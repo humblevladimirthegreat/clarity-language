@@ -680,7 +680,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💧,droplet,odele,nature,one,small,d,beginning,one droplet starts the flow; beginning is a small start,,source; original; initial; wet; liquid,
 🌊,ocean,ohala,nature,holds,big,h,overwhelm,ocean is vast surging water; flood is high-arousal surge,,sea; flood,very-and-slightly.md#beginner-practice
 🎃,jack-o-lantern,ohova,doing,holds,medium,h,concealment,jack-o-lantern hides a carved face; disguise hides true identity,,hide,
-🎄,christmas-tree,ogare,counting,one,big,g,tradition,christmas tree marks yearly ritual; tradition is repeated custom,,traditional; conservative; classic; convention; conventional; classical,abstract-landmarks.md#intermediate-practice
+🎄,christmas-tree,ogare,counting,one,big,g,tradition,christmas tree marks yearly ritual; tradition is repeated custom,,traditional; conservative; classic; convention; conventional; classical,extra-noun-hooks.md#beginner-practice
 🎆,fireworks,ovuva,doing,holds,none,v,year,fireworks greet each new year; year is the calendar-year unit,,,
 🎇,sparkle,uzeve,doing,one,small,z,coulomb,a sparkler holds electric charge in the hand; coulomb is the SI charge unit,,,
 🧨,firecracker,avevu,doing,takes-away,small,v,,,,,
@@ -920,7 +920,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ⛏️,pick,ebowu,tool,takes-away,medium,b,deep,a pick digs far below the surface; deep is far below,,,
 🗡️,weapon,ewowu,tool,takes-away,medium,w,,a blade stands for any weapon,,,
 ⚔️,duel,oduvu,doing,takes-away,none,d,conflict,two fighters face off to settle a quarrel,,attack; opposition; dispute; war,
-💣,bomb,abowu,tool,takes-away,medium,b,catastrophe,a bomb wrecks everything; catastrophe is disaster,,disaster; crisis,abstract-landmarks.md#intermediate-practice
+💣,bomb,abowu,tool,takes-away,medium,b,catastrophe,a bomb wrecks everything; catastrophe is disaster,,disaster; crisis,extra-noun-hooks.md#beginner-practice
 🪃,boomerang,obovo,doing,order,medium,b,,,v:throw,,no-subject.md#beginner-practice
 🏹,archery,aruno,title,order,none,r,aim,archery sends an arrow to a target; aim is directing toward target,v:hunt,focus,
 🛡️,shield,ehowu,tool,takes-away,medium,h,defense,shield blocks incoming blows; defense is guarding against harm,,defend,
@@ -956,7 +956,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🩻,x-ray,ogobe,body,one,medium,g,body,an x-ray shows a person inside; the body is the physical frame of a person,,,
 🚪,door,ohe,place,one,,,opportunity,door opens to what is beyond; opportunity is an opening ahead,v:open,,no-subject.md#beginner-practice
 🛗,elevator,ulaho,place,order,big,l,ascent,an elevator lifts you up through the floors,,,discourse-hooks.md#intermediate-practice
-🪞,mirror,ewe,tool,one,,,reflection,a mirror throws your own image back at you,,reflect,exactly-like.md#intermediate-practice
+🪞,mirror,ewe,tool,one,,,reflection,a mirror throws your own image back at you,,reflect,relations.md#beginner-practice
 🪟,window,uwohe,place,one,medium,w,transparency,you can see through a window's clear glass,,clear; glass,no-subject.md#beginner-practice
 🛏️,bed,ebahe,place,one,big,b,,,,,proper-names.md#intermediate-practice
 🛋️,furniture,ovahe,place,one,big,v,leisure,furniture is where you sit back; leisure is free time,,,

@@ -7,8 +7,8 @@ checkpoint:
   introduces: >-
     of-relations (`gobom`, `gadam`, `gulom`, `gaham`, `guvam`, `gehugom` / `hehugom`, `gozowum`)
   notes: >-
-    *Between* / across / around are Intermediate on `locative-relations.md`. Exactly like is Intermediate on
-    `exactly-like.md`. Recycle extra-noun hooks. Social ties are Beginner on `social-ties.md`
+    *Between* / across / around are Intermediate on `locative-relations.md`. Exactly like is Beginner on
+    `relations.md`. Recycle extra-noun hooks. Social ties are Beginner on `social-ties.md`
 movedFrom:
   - from: /relations.html#intermediate
 ---

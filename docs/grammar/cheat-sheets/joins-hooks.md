@@ -189,7 +189,7 @@ Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (
 | `aol` *using* | `aom` *by* | `aor` *with it* | `owurolael` *wield* | `gaoxowulal` *water-powered* | `gaomxorahol` *road-borne* |
 | `uol` *against* | `uom` *contrary to* | | `owuroluel` *oppose* | `guoxohalal` *sea-facing* | `guomxawulol` *headwind* |
 
-Stage: one-vowel extra-noun `-l` (`al` `el` `ul` `ol`) Beginner on [hooks](/hooks#extra-noun); two-vowel extra-noun and `om` Beginner on [extra nouns](/extra-noun-hooks#extra-noun-intermediate); abstract landmarks Intermediate; fused forms and prefixes Advanced.
+Stage: one-vowel extra-noun `-l` (`al` `el` `ul` `ol`) Beginner on [hooks](/hooks#extra-noun); two-vowel extra-noun, `om` and [abstract landmarks](/extra-noun-hooks#abstract-landmarks) Beginner on [extra nouns](/extra-noun-hooks#extra-noun-intermediate); fused forms and prefixes Advanced.
 
 <PageBreak />
 
