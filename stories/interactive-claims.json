@@ -17,9 +17,10 @@
       "1",
       "2"
     ],
-    "rest": false,
+    "rest": true,
     "sessions": [
-      "a4532efb-fb04-4af1-ba33-559e93eb3e30"
+      "a4532efb-fb04-4af1-ba33-559e93eb3e30",
+      "3430939a-0987-4b7d-b92b-be3d3f49ed55"
     ],
     "spent": [
       {
