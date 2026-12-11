@@ -1381,7 +1381,7 @@
     "reads": []
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "78a680b17e5c",
+    "hash": "28d227ddaeb1",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {

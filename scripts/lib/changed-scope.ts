@@ -90,10 +90,13 @@ export function scopedJobs(scope: ChangedScope, testShards = "1"): ScopedJob[] {
   const jobs = [...pad, ...LINT_JOBS.filter(runs)];
   if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
   else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages], env: atCwd });
-  if (scope.tests.length) {
-    jobs.push({ label: "test", cmd: "npm", args: ["test", "--silent", "--", ...scope.tests], env: { TEST_REPORT: "raw", TEST_SHARDS: testShards } });
-  }
+  if (scope.tests.length) jobs.push(testJob(scope.tests, testShards));
   return jobs;
+}
+
+/** The `test` job on some test files, in `testShards` shards, logged raw so its keys match the build's. */
+export function testJob(tests: readonly string[], testShards = "1"): ScopedJob {
+  return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: testShards } };
 }
 
 /**

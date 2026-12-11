@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT } from "./plan-paths.ts";
-import { reuseDecision, type LastFull } from "./verify-reuse.ts";
+import { LINT_JOBS } from "./changed-scope.ts";
+import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "./plan-paths.ts";
+import { READER_JOBS, readerPaths, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
@@ -53,5 +54,37 @@ describe("reuseDecision", () => {
     const decision = reuseDecision(record, null, []);
     assert.equal(decision.reuse, false);
     assert.match(!decision.reuse ? decision.reason : "", /no longer exists/);
+  });
+});
+
+describe("READER_JOBS", () => {
+  it("names lint jobs build.mjs runs, under their build labels", () => {
+    for (const job of READER_JOBS) assert.ok(LINT_JOBS.some((j) => j.label === job), job);
+  });
+});
+
+describe("readerPaths", () => {
+  it("keeps the backlog and plan paths, sorted and once each, and drops tmp/", () => {
+    const story = `${STORIES_DIR}/s.md`;
+    assert.deepEqual(readerPaths(["tmp/state/x.json", story, `${PLANS_ACTIVE_DIR}/p.md`, story]), [`${PLANS_ACTIVE_DIR}/p.md`, story].sort());
+  });
+});
+
+describe("reusedKeys", () => {
+  it("takes the reader jobs' keys from the rerun and keeps the record's other keys", () => {
+    const old = ["tsc | src/a.ts | x", "lint anchors | docs/backlog/stories/s.md | gone", "lint meta docs | a.md | old", "test | t | y"];
+    const rerun = ["lint anchors | docs/backlog/stories/s.md | broken link", "test | u | z"];
+    assert.deepEqual(reusedKeys(old, rerun), ["tsc | src/a.ts | x", "test | t | y", "lint anchors | docs/backlog/stories/s.md | broken link", "test | u | z"]);
+  });
+
+  it("keeps a key once when the record and the rerun both hold it", () => {
+    assert.deepEqual(reusedKeys(["test | t | y"], ["test | t | y"]), ["test | t | y"]);
+  });
+});
+
+describe("unkeyedFailure", () => {
+  it("is true only of a job's catch-all key", () => {
+    assert.equal(unkeyedFailure("lint anchors | (failed) | Error: boom"), true);
+    assert.equal(unkeyedFailure("lint anchors | docs/x.md | broken link"), false);
   });
 });

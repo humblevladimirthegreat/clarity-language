@@ -2,7 +2,7 @@
  * One quiet check per item: cheat-sheet blocks, build, and tests, compared with a saved baseline.
  *
  * Run: npm run verify -- --baseline          save the current errors to tmp/state/verify-baseline.json
- *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/, docs/plans/ and tmp/ changed since
+ *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/, docs/plans/ and tmp/ changed since (rerunning the jobs that read the first two)
  *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
@@ -30,7 +30,10 @@
  * may predate the change (it still fails on them). `--baseline --reuse` copies that
  * record's keys into the baseline when its commit still exists and the commits since it and the
  * tracked changes now touch only docs/backlog/, docs/plans/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
- * it prints why and runs the full baseline. --reuse needs --baseline.
+ * it prints why and runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`,
+ * and the tests the doc-reads map records as reading a changed file there, untracked ones included), so a reuse
+ * reruns those, in seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the
+ * full baseline instead. --reuse needs --baseline.
  *
  * A build that exits nonzero with no failed job line never reached its jobs (it died spawning a tool, say):
  * verify prints FAIL whatever the baseline holds, --baseline saves nothing, and a full run removes its
@@ -77,7 +80,7 @@ import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
-import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
+import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, testJob, type ChangedScope, type ScopedJob } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
@@ -87,7 +90,7 @@ import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
-import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
+import { outsideReusable, READER_JOBS, readerPaths, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./lib/verify-reuse.ts";
 import { baselineLine, buildCrashed, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -282,13 +285,7 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
   const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
-  const log: string[] = [];
-  for (const job of scopedJobs(scope, wave ? "1" : "4")) {
-    const start = Date.now();
-    const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env });
-    log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
-  }
-  const text = `${log.join("\n")}\n`;
+  const text = runJobs(scopedJobs(scope, wave ? "1" : "4"));
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
   writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
@@ -297,6 +294,17 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   const partial = partialJobs(scope);
   const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
   return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave, hubs };
+}
+
+/** Run `jobs` one at a time; their output, each closed by a status line in build.mjs's format, so keys match the baseline's. */
+function runJobs(jobs: readonly ScopedJob[]): string {
+  const log: string[] = [];
+  for (const job of jobs) {
+    const start = Date.now();
+    const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env });
+    log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
+  }
+  return `${log.join("\n")}\n`;
 }
 
 /** HEAD, and the tracked paths changed in the tree now. */
@@ -313,7 +321,11 @@ function writeJson(file: string, value: unknown): void {
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-/** --baseline --reuse: copy the last full run's keys when nothing the build reads changed since; false (with a line saying why) otherwise. */
+/**
+ * --baseline --reuse: copy the last full run's keys when only the backlog, plan and tmp folders changed since, after
+ * rerunning the jobs that read the first two (verify-reuse.ts) and taking their keys from the rerun; false (with a line
+ * saying why) otherwise.
+ */
 function reuseLastFull(): boolean {
   const record = existsSync(LAST_FULL) ? (JSON.parse(readFileSync(LAST_FULL, "utf8")) as LastFull) : undefined;
   const { head, dirty } = gitState();
@@ -328,9 +340,25 @@ function reuseLastFull(): boolean {
     console.log(`verify: no reuse: ${decision.reason}; running the full baseline`);
     return false;
   }
-  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, keys: record!.keys, head, reusedFrom: record!.head };
+  const started = Date.now();
+  const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
+  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
+  const tests = docTestsFor([])(readerPaths([...changed!, ...porcelainPaths(status.out)]));
+  const jobs = [...LINT_JOBS.filter((job) => READER_JOBS.includes(job.label)), ...(tests.length ? [testJob(tests)] : [])];
+  const text = runJobs(jobs);
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  writeFileSync(LAST_LOG, `$ verify --baseline --reuse: reran ${jobs.map((j) => j.label).join(", ")}; ${tests.join(" ") || "no test files"}\n${text}`);
+  const rerun = splitJobs(text).flatMap(jobKeys);
+  const unkeyed = rerun.find(unkeyedFailure);
+  if (unkeyed) {
+    console.log(`verify: no reuse: a rerun job failed with no error line (${unkeyed}); running the full baseline`);
+    return false;
+  }
+  const keys = reusedKeys(record!.keys, rerun);
+  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, keys, head, reusedFrom: record!.head };
   writeJson(BASELINE, baseline);
-  console.log(`verify: BASELINE reused from ${record!.head.slice(0, 12)} (${record!.keys.length} error key(s))`);
+  const reran = `reran ${jobs.map((j) => j.label).join(", ")}${tests.length ? ` on ${tests.length} test file(s)` : ""}`;
+  console.log(`verify: BASELINE reused from ${record!.head.slice(0, 12)} (${keys.length} error key(s); ${reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
   console.log(`  ${tmpRel("state", "verify-baseline.json")}; keys from ${tmpRel("state", "verify-last-full.json")}`);
   return true;
 }
