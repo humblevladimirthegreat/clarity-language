@@ -5,7 +5,8 @@ checkpoint:
   status: exists
   setting: a camera shop
   introduces: >-
-    Extra-noun stacks (`ael` / `oel` / `ual` / `uel` / `aol` / `uol`) and extra-noun **-m**
+    Extra-noun stacks (`ael` / `oel` / `ual` / `uel` / `aol` / `uol`) and extra-noun **-m**; abstract
+    landmarks (an extra-noun hook + an abstract `-m` landmark, landmark `-m` vs `-l`)
   notes: >-
     Recycle = all earlier Beginner. Whose (`om`) is on `social-ties.md`; its items moved there. Abstract
     landmarks moved here from `abstract-landmarks.md`. Not `/w/` on the hook, or ranges
@@ -284,6 +285,8 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *camera* | `ugewel` | 📷 |
 | *pencil* | `obewol` | ✏️ |
+| *catastrophe* | `abowum` | 💣 |
+| *tradition* | `ogarem` | 🎄 |
 
 **Review:**
 
@@ -327,6 +330,16 @@ z-Alazun | d-page | [using | b-pencil] | v-write
 z-Azozon | v-peek | [through | b-window]
 :::
 
+**4.** *Alazun writes a page by tradition.*
+
+::: details Show answer
+`zalazun dobonol aol bogarem varuyol.`
+
+z-Alazun | d-page | [using | b-tradition] | v-write
+
+A tradition is what Alazun goes by, so the hook is **`aol`** *using*, not a hook for *by*.
+:::
+
 #### Ageben → English {#beginner-ageben-to-english}
 
 **1.** `zazozon varuyol aol bobewol.`
@@ -353,6 +366,14 @@ z-Ahelan | d-pencil | [out-of | b-jar] | v-throw
 *Ahelan throws a pencil out of the jar.*
 :::
 
+**4.** `zazozon dobonol uel babowum varuyol.`
+
+::: details Show answer
+z-Azozon | d-page | [through | b-catastrophe] | v-write
+
+*Azozon writes a page through the catastrophe.* / *Azozon writes a page through the crisis.*
+:::
+
 #### Pick one {#beginner-pick-one}
 
 **1.** *Alazun runs toward the pencil.* `zalazun veruvol oel bobewol.` or `zalazun veruvol ul bobewol.`
@@ -373,4 +394,14 @@ z-Alazun | v-run | [toward | b-pencil]
 z-Azozon | v-sit | [near | b-camera]
 
 **`em`** makes the camera the setting Azozon sits in; **`el`** puts Azozon at the camera's exact point.
+:::
+
+**3.** *Alazun sits in a crisis.* `zalazun vehohel al babowum.` or `zalazun vehohel al babowul.`
+
+::: details Show answer
+`zalazun vehohel al babowum.`
+
+z-Alazun | v-sit | [in | b-catastrophe]
+
+A crisis is the abstract sense, so the landmark ends in **`-m`**; **`babowul`** would put Alazun inside a bomb.
 :::
