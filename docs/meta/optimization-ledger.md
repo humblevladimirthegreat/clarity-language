@@ -102,11 +102,11 @@ Notified is none until the first notice.
 
 ### heavy-lock-outside-queue
 
-- **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper` (low confidence on a fix)
-- **Estimate:** about 7 critical-path minutes per run, 1 retro, about 7 critical-path minutes in total
-- **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name; it touches the heavy lock and the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`
-- **Notified:** none
+- **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper`; and the other way round, in `runner-and-cloud-fixes.md` the interactive session's start baseline waited 10.4 minutes, and a later full verify 2.7, behind the queue runs `simplify-clause-words-attachment` and `drift-guards`, while the no-edits-before-baseline rule held the session (low confidence on a fix)
+- **Estimate:** about 7 to 13 critical-path minutes per run, 2 retros, about 20 critical-path minutes in total (backlog-store-types 7, runner-and-cloud-fixes 13)
+- **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name, or `verify -- --baseline --snapshot` runs a session's start baseline in a detached worktree of `HEAD` so it can edit while the baseline waits (medium-low confidence: generated files must land in the snapshot); the first two touch the heavy lock and the runner's machinery, so it is for the user
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`
+- **Notified:** 2026-12-11, about 20 critical-path minutes
 - **Status:** open
 
 ## Entries
