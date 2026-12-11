@@ -42,7 +42,7 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
     if (s.status === "done" || tr.parkedNow.has(s.id)) continue;
     const { life } = tr.get(s.id);
     const stop = stopOf(life);
-    if (stop === undefined || !openPark(life)) continue;
+    if (stop === undefined || !openPark(life) || !tr.resumable(s.id)) continue;
     tr.deps.log(`run-queue: --resume clears the stop of ${s.id} (was: ${stop.reason}); it stays parked until each decision is answered`);
     tr.apply({ kind: "stop-cleared", id: s.id });
   }

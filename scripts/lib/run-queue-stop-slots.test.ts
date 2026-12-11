@@ -7,6 +7,7 @@ import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { limitsOf, putStory, storyOf, world, type World } from "./run-queue-world.ts";
 import { storyId } from "./plan-paths.ts";
+import { sendCommand } from "./run-queue-store.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -162,11 +163,58 @@ describe("a failure stop", () => {
     w.deps.usage = usage;
     // A plain launch leaves the stopped story as it is.
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before phase 1); answer it, then run again with --resume")), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before phase 1); settle it, then npm run backlog -- resume alpha")), w.lines.join("\n"));
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
     assert.equal(w.story("alpha").status, "done");
     assert.equal(w.story("alpha").stop, undefined);
+  });
+});
+
+describe("story stops", () => {
+  it("--resume takes up a stop recorded before the launch, but not one the same run records", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.outcomesBy = { alpha: ["no outcome", "no outcome"] };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.match(w.story("alpha").stop!.reason, /has no outcome/);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3, w.lines.join("\n"));
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest"], "the second stop is not taken straight back up");
+    assert.match(w.story("alpha").stop!.reason, /has no outcome/);
+    assert.ok(w.lines.includes("run-queue: alpha is stopped (running): the report of phase 1 has no outcome on its first line"), w.lines.join("\n"));
+  });
+
+  it("the second story stop with no merge between stops the runner, and a merge between resets it", async () => {
+    const w = world(["alpha", "beta", "gamma"]);
+    w.usage = [10];
+    w.outcomesBy = { alpha: ["no outcome"], beta: ["no outcome"] };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.deepEqual(w.phases, ["alpha:1", "beta:1"], "gamma never starts");
+    assert.ok(w.lines.includes("run-queue: alpha waits for npm run backlog -- resume alpha; the other stories go on"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: the runner stops: a second story stop with no merge since alpha stopped"), w.lines.join("\n"));
+    const v = world(["alpha", "beta", "gamma"]);
+    v.usage = [10];
+    v.outcomesBy = { alpha: ["no outcome"], gamma: ["no outcome"] };
+    assert.equal(await new QueueRun(v.deps, { resume: false }).run(), 3, v.lines.join("\n"));
+    assert.deepEqual(v.merges, ["beta"]);
+    assert.ok(v.lines.includes("run-queue: gamma waits for npm run backlog -- resume gamma; the other stories go on"), v.lines.join("\n"));
+    assert.ok(!v.lines.some((l) => l.includes("the runner stops")), v.lines.join("\n"));
+    assert.ok(v.lines.includes("run-queue: alpha is stopped (running): the report of phase 1 has no outcome on its first line"), v.lines.join("\n"));
+  });
+
+  it("a stop cleared in the store while the runner runs is taken up at its next pick, with no --resume", async () => {
+    const w = twoSlots();
+    w.outcomesBy = { one: ["no outcome"] };
+    const releaseTwo = w.gate("two", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.story("one").stop !== undefined && w.started.includes("two:1"));
+    assert.ok(await pending(run), "the run goes on with two");
+    // As `npm run backlog -- resume one` sends it.
+    sendCommand(w.root, { kind: "stop-cleared", id: "one" }, "user");
+    releaseTwo();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("one:")), ["one:1", "one:1:rest", "one:2"], "one runs its stopped phase again");
   });
 });
 

@@ -399,7 +399,7 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.story("three").status, "todo", "three never started");
   });
 
-  it("stops the runner on a stop in one slot, holds the other at its next phase, and resumes both", async () => {
+  it("a story stop in one slot leaves the other running to its merge, and --resume takes the stopped story up", async () => {
     const w = parallelWorld(["one", "two"]);
     w.outcomesBy = { one: ["no outcome"] };
     const releaseOne = w.gate("one", "1");
@@ -410,16 +410,35 @@ describe("run-queue parallel slots", () => {
     await until(() => w.story("one").stop !== undefined);
     assert.ok(await pending(run), "the run waits for two's running phase");
     releaseTwo();
-    assert.equal(await run, 3);
+    assert.equal(await run, 3, w.lines.join("\n"));
     assert.match(w.story("one").stop!.reason, /has no outcome/);
     assert.equal(w.story("two").stop, undefined, "two records no stop");
+    assert.deepEqual(w.phases, ["one:1", "two:1", "two:2"], "two runs on past one's stop");
+    assert.deepEqual(w.merges, ["two"]);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.deepEqual(w.merges, ["two", "one"]);
+    assert.ok(w.phases.slice(3).includes("one:1:rest"), "one runs its stopped phase again");
+  });
+
+  it("a runner stop in one slot holds the other at its next phase, and --resume carries both on", async () => {
+    const w = parallelWorld(["one", "two"]);
+    const usage = w.deps.usage;
+    // The usage reading before one's second phase fails: a runner stop.
+    w.deps.usage = (cwd, label) => (label === "before one.md phase 2" ? null : usage(cwd, label));
+    const releaseTwo = w.gate("two", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.story("one").stop !== undefined && w.started.includes("two:1"));
+    assert.ok(await pending(run), "the run waits for two's running phase");
+    releaseTwo();
+    assert.equal(await run, 3, w.lines.join("\n"));
+    assert.equal(w.story("one").stop!.reason, "the usage reading failed before phase 2");
+    assert.equal(w.story("two").stop, undefined, "two records no stop");
     assert.equal(w.story("two").phase, "2", "two is held at its next phase");
-    assert.deepEqual(w.phases, ["one:1", "two:1"]);
     assert.deepEqual(w.merges, []);
+    w.deps.usage = usage;
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
     assert.ok(!w.phases.slice(2).includes("two:1"), "two goes on at 2");
-    assert.ok(w.phases.slice(2).includes("one:1:rest"), "one runs its stopped phase again");
   });
 
   it("logs the workers line once at launch", async () => {
