@@ -18,7 +18,7 @@
  * (Markdown under docs/grammar/ outside .vitepress/), whose slugs must stay
  * name-stable (`purpose.md`, `claritish/learn.md`, `cheat-sheets/to-english.md`).
  * A grammar page whose path still carries the name is a block: rename it first.
- * If a published page were moved, it would get a `pageMoves` row; `from` URLs
+ * If a published page were moved, it would get a redirect row; `from` URLs
  * and existing notes are never rewritten, in site-redirects.json or in a page's `movedFrom`.
  */
 import { execFileSync } from "node:child_process";
