@@ -176,9 +176,16 @@ export const CLASSES: Readonly<Record<string, ClassRow>> = {
   ),
 };
 
-/** The row for a key, if the table has one. */
+/** The row for a key, if the table has one: for keys built from words, whose callers record `noRow`. */
 export function classOf(key: string): ClassRow | undefined {
   return CLASSES[key];
+}
+
+/** The row for a key that must have one (a constant key, a key from a closed table); throws on a miss. */
+export function rowOf(key: string): ClassRow {
+  const row = CLASSES[key];
+  if (row === undefined) throw new Error(`no classification row for ${key}`);
+  return row;
 }
 
 // ── Construction ids → table keys (interpreter.md#classification-table) ─────

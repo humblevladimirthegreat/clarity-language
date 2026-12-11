@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
 import { camelKind, collectRejectionIds, collectSets, IDS_OUTPUT, inventorySet, kindSets, OUTPUT, renderIds, renderSets, syncSets, typeBase } from "./grammar-sets.ts";
 
 describe("grammar-sets", () => {
@@ -87,5 +88,16 @@ describe("grammar-sets", () => {
 
   it("the generated rejection ids are current (fix: npm run grammar-sets -- --write)", () => {
     assert.equal(readFileSync(join(import.meta.dirname, "..", IDS_OUTPUT), "utf8"), renderIds(collectRejectionIds()));
+  });
+});
+
+describe("membersOf", () => {
+  it("returns a set's members", () => {
+    assert.equal(membersOf("closed.discourseHook"), GRAMMAR_SETS["closed.discourseHook"].members);
+  });
+
+  it("throws naming a set that does not exist, even one Object.prototype has", () => {
+    assert.throws(() => membersOf("closed.nosuch"), /^Error: no grammar set closed\.nosuch$/);
+    assert.throws(() => membersOf("toString"), /no grammar set toString/);
   });
 });
