@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { assertNever } from "./assert-never.ts";
 import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
+import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, inCloud, isHeld } from "./run-story-cloud.ts";
 import { DEFAULT_PARALLEL, phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
@@ -128,6 +129,8 @@ export type BacklogStoryView = {
   reload: boolean;
   /** Whether it is marked to run alone (`"global": true`), only while `parallel` is 1. */
   global: boolean;
+  /** The areas of the repo it changes, its own or its epic's (`declaredAreas`); empty with none. */
+  areas: string[];
   /** Whether it is marked to skip its retro and optimize (`"skipRetro": true`). */
   skipRetro: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
@@ -196,6 +199,7 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     cloudSafe: story.cloud === true,
     reload: story.reload === true,
     global: story.global === true,
+    areas: declaredAreas(backlog, story) ?? [],
     skipRetro: story.skipRetro === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",
@@ -300,12 +304,14 @@ function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep |
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
  * `step`) and any stop's reason; any other by its status, phase and any stop. A park on the story follows the stop as
- * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`.
+ * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`, and one with
+ * areas with ` (areas <a>, <b>)`.
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): string {
   const parked = s.park ? `, ${parkHead(s.park)}` : "";
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
-  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
+  const areas = s.areas.length ? ` (areas ${s.areas.join(", ")})` : "";
+  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}${areas}`;
   if (underWay(s.status)) {
     // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
     const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });

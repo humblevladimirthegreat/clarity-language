@@ -4,6 +4,8 @@
 
 **Related:** [english-helper.md](../../meta/procedures/english-helper.md#regression-net) (*Regression net*), [planning.md](../../meta/procedures/planning.md#what-a-plan-holds) (*How a story is built*), [conducting.md](../../meta/procedures/conducting.md#running-with-subagents) (step 5, the recall paragraphs), [queues.md](../../meta/procedures/queues.md#stops) (*Stops*), `.claude/agents/conductor.md` (the background-Bash and recall items), `.claude/agents/worker.md`, `scripts/english-helper-recall.ts`, `scripts/lib/heavy-lock.mjs` (the recall lock), `scripts/conduct.ts`, `scripts/unit-worktree.ts` (`merge` waits on the recall lock). Stories `harness-diff-wait.md` (the same `--wait` pattern for `engine-diff`) and `heavy-build-machine-cap.md` (machine load across runs).
 
+**Areas:** `workflow`, `tooling`
+
 **Design authority:** *none* (tooling, agent rules and runner; the check's metrics, tolerances and baseline files unchanged).
 
 ## Problem

@@ -37,7 +37,7 @@ import {
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
-import { globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
+import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
@@ -1116,8 +1116,16 @@ describe("runner-ui page", () => {
     assert.deepEqual(globalMark({ global: true, status: "running" }), { text: "global", title });
     assert.equal(globalMark({ global: false, status: "todo" }), null);
     assert.equal(globalMark({ global: true, status: "done" }), null);
-    assert.deepEqual(storyMarkList({ reload: true, global: true, status: "todo" }).map((m) => m.text), ["reload", "global"]);
-    assert.deepEqual(storyMarkList({ reload: false, global: false, status: "todo" }), []);
+    assert.deepEqual(storyMarkList({ reload: true, global: true, areas: ["workflow"], status: "todo" }).map((m) => m.text), ["reload", "global"]);
+    assert.deepEqual(storyMarkList({ reload: false, global: false, areas: [], status: "todo" }), []);
+  });
+
+  it("marks an open story's areas after its other marks, and none for a story with none, a global one or a done one", () => {
+    assert.deepEqual(storyMarkList({ reload: true, global: false, areas: ["language", "engine"], status: "todo" }).map((m) => m.text), ["reload", "language · engine"]);
+    assert.match(areasMark({ areas: ["workflow"], global: false, status: "running" })!.title, /^Areas of the repo it changes: workflow;/);
+    assert.equal(areasMark({ areas: [], global: false, status: "todo" }), null);
+    assert.equal(areasMark({ areas: ["workflow"], global: true, status: "todo" }), null);
+    assert.equal(areasMark({ areas: ["workflow"], global: false, status: "done" }), null);
   });
 
   it("leaves a missing priority and the status out of a story's block row", () => {

@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
 
+**Areas:** `language`
+
 **Design authority:** the [restatements](#restate) and the [binding table](#binding) change no reading. These readings change, as the decisions settled them: (1) role pointers (`zwuzer`, `zwuzar`, `zwuder`) reach across a topic change, and `xazozor` while Azozon is the topic no longer clears anything; (2) `darth` (and the other `-rth` stand-ins, `blarth` included) and hook `-r` (`er`, `ar`, `ur`, `or`) with nothing before them read as the claim or place you both know, and a resume of a name not in the lexicon with no earlier mention (`zamananur`) reads as the person you both know instead of being rejected (`resumeUnbound` goes); (3) whole-stem resume and role pointers end at a goodbye and do not reach into or out of a quote, a resume after a goodbye falling back per (2); (4) `zwalx` becomes accepted, *some new ones, call them A*; (5) bare `zwan` / `zwaon` only recall, a pseudonym is introduced only after a person phrase (`zeyel zwan`), and D-70, D-74 and the pair-on-`-n` table go; (6) no reading change; (7) a set subject with a counted object and no verb `-x` leaves apiece or total open, verb `-x` keeps the total of one shared act, and apiece is said with a per-member count, `hrubal` + `bl-` the member's kind (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.`, *three cats per person*).
 
 ## Problem

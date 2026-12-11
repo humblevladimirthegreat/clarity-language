@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
 
+**Areas:** `language`
+
 **Design authority:** Restatements with no reading change: the turn-edge template ([turn-edge](#turn-edge)), stacked act words as one rule and table ([stacked-acts](#stacked-acts)), the intensity table for `/y/` words ([intensity](#intensity), its restating half), the `/y/` endings split ([endings-split](#endings-split)), reply-opening `yul` ([reply-yul](#reply-yul)), the span pages in the box traits ([boxes](#boxes)), the mention marker's adjacency taught with its reason ([mention](#mention)), short replies stated by owner ([short-replies](#short-replies)), and `speech-manner.md` folded into `tone-marks.md` behind a redirect ([fold-manner](#fold-manner)). One change of form and reading: two polar words in a row become well formed, with D-31 amended ([polar-doubling](#polar-doubling)): the same word twice (`yaol yaol`, `yuol yuol`) reads as insisting; two different words read as stacked acts, the first the answer and the second qualifying it (`yaol yuol` *yes, but partly no*; `yaol yuel` *true, but no thanks*). No other form or reading changes, and the parser's accept / reject behavior changes only there.
 
 ## Problem

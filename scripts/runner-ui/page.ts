@@ -747,8 +747,8 @@ function nextBadge(): HTMLSpanElement {
   return span;
 }
 
-/** A story's `reload` and `global` marks as badges (`storyMarkList`); none for a story without either. */
-function storyMarks(story: { reload: boolean; global: boolean; status: string | null }): HTMLSpanElement[] {
+/** A story's `reload`, `global` and areas marks as badges (`storyMarkList`); none for a story without any. */
+function storyMarks(story: { reload: boolean; global: boolean; areas: readonly string[]; status: string | null }): HTMLSpanElement[] {
   return storyMarkList(story).map(markBadge);
 }
 

@@ -26,6 +26,8 @@
  *     --reload            sets `reload`: the runner reloads after it merges
  *     --cloud             sets `cloud`: it is safe to run in the cloud
  *     --global            sets `global`: it runs only with parallel 1, alone
+ *     --areas A,B         sets `areas`, the areas of the repo it changes (`scripts/lib/story-areas.ts`); needed
+ *                         unless its epic has an **Areas:** line
  *     --skip-retro        it skips its retro and optimize, set in the store as `skip-retro on` sets it
  *   turn-down <id> "<reason>"
  *                         deletes a standing epic's story that has not started, with its record, adds the reason to
@@ -45,6 +47,11 @@
  *   close-epic <name>     closes a finished epic: moves its Decided by agent entries to the audit log
  *                         (`docs/backlog/agent-decisions.md`) and deletes its file and its record
  *                         (`backlog.md#finished-epics`)
+ *   areas <id>            a story's declared areas, then the areas its merged diff touched (its run branch's, not
+ *                         merged yet), the ones it did not declare, and each path no area owns
+ *                         (`scripts/lib/backlog-areas.ts`)
+ *     --done              in place of an id: every done story's areas from its merge commit, each path no area owns,
+ *                         and how many stories touched one area, two, or three or more
  *   refine                the refinement report (`scripts/lib/backlog-refine.ts`)
  *   follow-ups-prune      the items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each
  *                         with its story (`backlog.md#follow-ups`)
@@ -114,7 +121,7 @@ import {
   unblocks,
 } from "./lib/backlog.ts";
 import { CLOUD_OWNED, type Command } from "./lib/backlog-commands.ts";
-import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
+import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
@@ -136,6 +143,8 @@ import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
 import { git } from "./lib/git-run.ts";
+import { declaredAreas, doneAreasLines, storyAreasLines } from "./lib/backlog-areas.ts";
+import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { statusLines } from "./lib/run-queue-status.ts";
@@ -151,7 +160,8 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- ready [--epic E]
        npm run backlog -- show <id> [--json]
        npm run backlog -- graph [--epic E] [--mermaid]
-       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
+       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--areas A,B] [--reload] [--cloud] [--global] [--skip-retro]
+       npm run backlog -- areas <id> | --done
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
        npm run backlog -- done <id> "<reason>" [--by WHO]
        npm run backlog -- refill <epic>
@@ -191,8 +201,10 @@ export type BacklogArgs =
       reload: boolean;
       cloud: boolean;
       global: boolean;
+      areas: Area[] | null;
       skipRetro: boolean;
     }
+  | { command: "areas"; id: string | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string }
@@ -229,7 +241,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
   const [command, ...rest] = argv;
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
-  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--count", "--parallel", "--by"]);
+  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--count", "--parallel", "--by", "--areas"]);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith("--")) positional.push(arg);
@@ -275,7 +287,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command, epic: epic(), mermaid: flags.has("--mermaid") };
     case "new": {
-      allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--reload", "--cloud", "--global", "--skip-retro");
+      allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--areas", "--reload", "--cloud", "--global", "--skip-retro");
       positionals(1);
       const p = flags.get("--priority");
       const priority = typeof p === "string" ? priorityArg("--priority", p) : null;
@@ -285,6 +297,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       const audit = flags.get("--audit");
       if (typeof audit === "string" && !STORY_AUDITS.includes(audit as StoryAudit)) throw new Error(`\`--audit\` must be one of ${STORY_AUDITS.join(", ")}, not \`${audit}\``);
       const opportunity = flags.get("--opportunity");
+      const areas = flags.get("--areas");
+      const areaList = typeof areas === "string" ? areas.split(",").map((s) => s.trim()).filter(Boolean) : null;
+      const unknown = areaList?.filter((a) => !isArea(a)) ?? [];
+      if (unknown.length) throw new Error(`\`--areas\` names no area: ${unknown.join(", ")} (areas: ${AREAS.join(", ")})`);
       return {
         command,
         id: positional[0]!,
@@ -298,9 +314,18 @@ export function parseArgs(argv: string[]): BacklogArgs {
         reload: flags.has("--reload"),
         cloud: flags.has("--cloud"),
         global: flags.has("--global"),
+        areas: areaList as Area[] | null,
         skipRetro: flags.has("--skip-retro"),
       };
     }
+    case "areas":
+      allow("--done");
+      if (flags.has("--done")) {
+        positionals(0);
+        return { command, id: null };
+      }
+      positionals(1);
+      return { command, id: positional[0]! };
     case "turn-down":
       allow("--reverted");
       if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`turn-down` takes a story id and a reason: turn-down <id> "<reason>"');
@@ -400,8 +425,27 @@ function pickText(pick: QueuePick): string {
   return `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)})`;
 }
 
-/** A pick's `next --explain` walk, indented under its line. */
-const explainLines = (pick: SlotPick): string[] => ("result" in pick && pick.result ? explainNext(pick.result).split("\n").map((l) => `    ${l}`) : []);
+/** A story's areas as `show` and `next --slots` print them (`declaredAreas`): `global` for a global story, `none` with none. */
+function areasText(backlog: Backlog, s: Story): string {
+  if (s.global) return "global";
+  const areas = declaredAreas(backlog, s);
+  return areas?.length ? areas.join(", ") : "none";
+}
+
+/** A slot's story as `next --slots` prints it: `pickText` with its areas. */
+const slotText = (backlog: Backlog, pick: QueuePick): string => `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)}, areas ${areasText(backlog, pick.story)})`;
+
+/**
+ * A pick's `next --explain` walk, indented under its line. For a pick the area preference fell back to, the first
+ * pass's walk, whose lines name each story it passed over for an area, then the fallback's line.
+ */
+function explainLines(pick: SlotPick): string[] {
+  if (!("result" in pick) || !pick.result) return [];
+  const indent = (text: string) => text.split("\n").map((l) => `    ${l}`);
+  if (pick.kind !== "story" || !pick.fallback) return indent(explainNext(pick.result));
+  const { firstPass, shares } = pick.fallback;
+  return [...indent(explainNext(firstPass)), `    fallback: ${pick.story.id}, the plain pick, shares area ${shares.area} with ${shares.with} under way`];
+}
 
 /**
  * The stories under way at `root`, as the runner counts them (`underWayNow`): the running runner's lock first, then
@@ -442,7 +486,8 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     out.push(`parallel ${parallel} (${source})`);
     const slots = fillSlots(backlog, parallel, now.inSlot, heldOff, exclude, { stories: now.cloud, heldBy: cloudHeldBy(backlog) });
     slots.forEach((slot, i) => {
-      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${pickText(slot)} under way` : `${pickText(slot)} next`;
+      const shared = slot.kind === "story" && slot.fallback ? `, sharing area ${slot.fallback.shares.area} with ${slot.fallback.shares.with}` : "";
+      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${slotText(backlog, slot)} under way` : `${slotText(backlog, slot)} next${shared}`;
       out.push(`slot ${i + 1}: ${what}`);
       if (args.explain) out.push(...explainLines(slot));
     });
@@ -507,6 +552,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   if (s.supersedes?.length) out.push(`  supersedes ${s.supersedes.join(", ")}`);
   if (s.from) out.push(`  from     ${s.from}`);
   if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
+  out.push(`  areas    ${areasText(backlog, s)}${!s.global && !s.areas && declaredAreas(backlog, s) ? ` (epic ${s.epic})` : ""}`);
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.join("; ")}`);
   const unblocked = unblocks(backlog, s.id);
   if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
@@ -667,6 +713,9 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     if (epicStatus(text) !== "READY") throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
     checkKind(args, epicKinds(text));
   }
+  if (!args.areas?.length && !(args.epic !== null && readEpicFile(root, args.epic).areas)) {
+    throw new Error(`story \`${args.id}\` needs \`--areas\`${args.epic ? `: epic \`${args.epic}\` has no **Areas:** line` : ""} (areas: ${AREAS.join(", ")})`);
+  }
   const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
   const missing = args.after.filter((id) => !known.has(id));
   if (missing.length) throw new Error(`\`--after\` names no story: ${missing.join(", ")}`);
@@ -685,6 +734,7 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     ...(args.reload ? { reload: true } : {}),
     ...(args.cloud ? { cloud: true } : {}),
     ...(args.global ? { global: true } : {}),
+    ...(args.areas?.length ? { areas: args.areas } : {}),
   };
   const file = writeStoryFile(root, story);
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
@@ -1143,6 +1193,8 @@ function runCommand(argv: string[], path: string, env: NodeJS.ProcessEnv): { lin
       }
       case "close-epic":
         return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
+      case "areas":
+        return { lines: args.id === null ? doneAreasLines(root, backlog) : storyAreasLines(root, backlog, args.id), code: 0 };
       case "refine":
         return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
       case "follow-ups-prune":

@@ -177,6 +177,7 @@ const WHOLE_SITE = [
   "scripts/lib/page-readers.ts",
   "scripts/lib/run-bundled.mjs",
   "scripts/lib/run-queue-slots.ts",
+  "scripts/lib/story-areas.ts",
   "scripts/lint-agent-summaries.ts",
   "scripts/lint-ageben-docs.ts",
   "scripts/lint-anchors.ts",

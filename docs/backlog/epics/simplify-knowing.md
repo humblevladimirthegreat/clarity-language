@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`, `scope-traits.md`.
 
+**Areas:** `language`
+
 **Design authority:** Stories 1 and 2 restate, with no reading change: each family's ending table on these pages becomes a gloss row of the ending-grade principle; the ability vowels `xu` / `xe` / `xo` are taught as that scale on the vowel; the two expectation-word holder exceptions become one rule; the offset sign table becomes one rule over a time value per word; `/w/` narrowing of a mood word is taught once; frame carry and the three *against expectation* forms each get one statement. Story 3 changes forms or readings only as the user settled the [open decisions](#open-decisions): reverse intention stacks are taught with their text-order readings (D1); LIVE with a zero offset is taught (D2); MIRATIVE is named as not narrowing, D-35 unchanged (D3); `uom theguyom` is taught and gets a solver reading, and every other speaker attitude after `uom` is rejected (D4); universality.md is renamed (D5). Nothing here changes `thogem`, the scale's statement, or any reach, layer or carry value: those are `ending-grades.md`'s and `scope-traits.md`'s.
 
 ## Problem

@@ -7,6 +7,8 @@
 
 **Depends on:** `scope-traits.md`, `simplify-clause-words.md`, `simplify-feelings-sakes.md`, `simplify-hooks-relations.md`, `simplify-joins.md`, `simplify-knowing.md`, `simplify-numbers.md`, `simplify-reference.md`, `simplify-speech-spans.md`. **Order:** the epics `executable-grammar-tables.md` and `after-the-tables.md` have no part left to plan (the first split its rest into ideas, the second landed all three parts), so neither must land first. Two of their leftover ideas touch the same rows: step 2 of `word-grammar-from-rows.md` (generating `word.peggy` from the rows) would read the word-kind traits of [word-kind traits](#word-kind-traits), so it should come after this epic or be planned with it; `numeric-prefix-bodies.md` edits `numeric-prefixes.ts` rows, so it should not run beside [word-kind traits](#word-kind-traits).
 
+**Areas:** `language`, `engine`
+
 **Design authority:** *none*. No form is newly accepted or rejected, no reading changes, and no rejection id, message, construction id or witness changes. Every derived table equals the table written today (at the time the story runs, after the cluster epics); a difference is an override with its cite, never a change. Data formats change only inside `src/grammar/` and the three engine tables, and `expandRows` writes the same rows as before.
 
 ## Problem

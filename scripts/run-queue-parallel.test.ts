@@ -269,6 +269,35 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.merges, ["one", "two"]);
   });
 
+  it("starts a story whose areas are free before a higher-priority one that shares an area with the story under way", async () => {
+    const w = parallelWorld([]);
+    putStory(w.root, loneOf("one", { priority: 1, areas: ["workflow"] }));
+    putStory(w.root, loneOf("two", { priority: 2, areas: ["workflow", "tooling"] }));
+    putStory(w.root, loneOf("three", { priority: 3, areas: ["language"] }));
+    const release = w.gate("one", "1");
+    const releaseThree = w.gate("three", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.some((s) => s.startsWith("three:")));
+    assert.ok(!w.started.some((s) => s.startsWith("two:")), "two waits while one holds workflow");
+    assert.ok(w.lines.some((l) => /two +blocked area workflow: one under way/.test(l)), w.lines.join("\n"));
+    release();
+    releaseThree();
+    assert.equal(await run, 0);
+    assert.equal(w.merges.at(-1), "two");
+  });
+
+  it("falls back to the plain pick when every ready story shares an area, and logs the area it shares", async () => {
+    const w = parallelWorld([]);
+    putStory(w.root, loneOf("one", { priority: 1, areas: ["workflow"] }));
+    putStory(w.root, loneOf("two", { priority: 2, areas: ["workflow"] }));
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.some((s) => s.startsWith("two:")));
+    assert.ok(w.lines.includes("run-queue: no ready story has its areas free; taking two, which shares area workflow with one under way"), w.lines.join("\n"));
+    release();
+    assert.equal(await run, 0);
+  });
+
   it("never logs the story under way in a busy slot as passed over", async () => {
     const w = parallelWorld(["one"]);
     putStory(w.root, loneOf("two", { priority: 2, after: ["one"] }));

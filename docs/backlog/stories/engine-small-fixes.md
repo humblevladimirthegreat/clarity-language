@@ -5,6 +5,12 @@
   "related": [],
   "size": 2,
   "defer_until": null,
+  "areas": [
+    "language",
+    "engine",
+    "learner",
+    "tooling"
+  ],
   "kind": "other",
   "audit": "review"
 }

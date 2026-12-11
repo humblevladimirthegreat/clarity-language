@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, fillSlots, queueAhead, underWayNow } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, queueAhead, underWayNow } from "./backlog-queue.ts";
+import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
 import { checkoutAt } from "./checkouts.ts";
@@ -78,6 +79,44 @@ describe("underWayNow", () => {
       [["s-finishing", "s-holder"], ["s-planned", "s-holder"], ["s-running", "s-holder"], ["s-todo", "s-holder"]],
     );
     assert.deepEqual(ids(u.inSlot), ["s-holder"]);
+  });
+
+  it("fillSlots: prefers a ready story whose areas are free over a higher-priority one sharing an area with a story under way", () => {
+    const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow"] };
+    const shares: Story = { ...ready("a", 2), areas: ["workflow", "tooling"] };
+    const free: Story = { ...ready("b", 3), areas: ["language"] };
+    const slots = fillSlots(of(busy, shares, free), 2, [busy]);
+    assert.deepEqual(slots.map((s) => (s.kind === "none" ? null : s.story.id)), ["w", "b"]);
+    const pick = slots[1]!;
+    assert.ok(pick.kind === "story" && !pick.fallback);
+    assert.match(explainNext(pick.kind === "story" ? pick.result : (null as never)), /a {31} blocked area workflow: w under way/);
+  });
+
+  it("fillSlots: falls back to the higher-priority story when every ready story shares an area, naming the area", () => {
+    const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow", "language"] };
+    const a: Story = { ...ready("a", 2), areas: ["language"] };
+    const b: Story = { ...ready("b", 3), areas: ["workflow"] };
+    const slots = fillSlots(of(busy, a, b), 2, [busy]);
+    const pick = slots[1]!;
+    assert.ok(pick.kind === "story");
+    assert.equal(pick.story.id, "a");
+    assert.deepEqual(pick.fallback?.shares, { area: "language", with: "w" });
+    assert.equal(pick.fallback?.firstPass.story, null);
+    assert.match(explainNext(pick.fallback!.firstPass), /b {31} blocked area workflow: w under way/);
+  });
+
+  it("areaFirst: a story under way with no areas shares none, a global one shares every area, and one pass runs with none under way", () => {
+    const pick = (b: B) => (ex: (s: Story) => string | null) => next(b, { exclude: ex });
+    const old: Story = ready("o", 1, false, true);
+    const global: Story = { ...ready("g", 1, false, true), global: true };
+    const a: Story = { ...ready("a", 2), areas: ["engine"] };
+    const b1 = of(old, a);
+    assert.deepEqual(areaFirst(b1, [old], () => null, pick(b1)).fallback, undefined);
+    const b2 = of(global, a);
+    assert.deepEqual(areaFirst(b2, [global], () => null, pick(b2)).fallback?.shares, { area: "engine", with: "g" });
+    let calls = 0;
+    areaFirst(b1, [], () => null, (ex) => (calls++, next(b1, { exclude: ex })));
+    assert.equal(calls, 1);
   });
 
   it("fillSlots: starts no story beside a refill story it picks", () => {

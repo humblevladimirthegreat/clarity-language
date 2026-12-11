@@ -15,10 +15,11 @@ import type { Checkout } from "./checkouts.ts";
 
 import { type Backlog, epicDependencies, type EpicInfo, parseStoryText, type Story, type StoryAudit } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
-import { epicStanding, type Standing } from "./backlog-standing.ts";
+import { epicStanding, REFILL_KIND, type Standing } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
 import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS, type StoryId, storyId } from "./plan-paths.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
+import { AREAS, epicAreasLine } from "./story-areas.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** A cause key of the optimization ledger: an H3 of its `## Opportunities`, lowercase words joined by `-`. */
@@ -49,6 +50,8 @@ export const storyFileSchema = z.strictObject({
   cloud: z.boolean().exactOptional(),
   /** `true` marks a story whose change reaches across much of the repo, so it runs alone. */
   global: z.boolean().exactOptional(),
+  /** The areas of the repo it changes (`story-areas.ts`); left out, its epic's **Areas:** line gives them. */
+  areas: z.array(z.enum(AREAS)).exactOptional(),
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill`. */
   kind: z.string().refine((kind) => kind.trim() !== "").exactOptional(),
   /** A refill story's standing epic, its file name. */
@@ -82,8 +85,8 @@ export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state a
 export const EPIC_MOVE_SUBJECT = "backlog: every epic in one folder, ready or refining by its Status keyword";
 
 /** The keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
-const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "reload", "cloud", "global", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
+const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"];
 
 /** What is wrong with a key's value, in the words a story's author reads. */
 const KEY_PROBLEMS: Record<FrontKey, string> = {
@@ -97,6 +100,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   reload: "`reload` must be true or false, or left out",
   cloud: "`cloud` must be true or false, or left out",
   global: "`global` must be true or false, or left out",
+  areas: `\`areas\` must be a list of area names (${AREAS.join(", ")}), or left out`,
   kind: "`kind` must be a kind's name, or left out",
   standing: "standing must be an epic file name",
   audit: `\`audit\` must be one of ${AUDITS.join(", ")}, or left out`,
@@ -173,7 +177,11 @@ export function writeStoryFile(root: Checkout, file: StoryFile): string {
 // ---------------------------------------------------------------------------
 // Loading
 
-/** An epic as its file gives it: its folder (`null` when no epic folder has it), its **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not READY). */
+/**
+ * An epic as its file gives it: its folder (`null` when no epic folder has it), its **Depends on:** names, its
+ * **Standing:** line (null for an epic that is not standing, or not READY), and its **Areas:** names as written (null
+ * with no such line).
+ */
 export type EpicDoc = Omit<EpicInfo, "priority" | "created">;
 
 /** The backlog's files in the checkout at `root`. */
@@ -199,7 +207,7 @@ export function readEpicFile(root: Checkout, epic: string): EpicDoc {
   const text = file === null ? null : readFileSync(file, "utf8");
   const status = text === null ? null : epicStatus(text);
   const standing = text !== null && status === "READY" ? epicStanding(text) : null;
-  return { name, found: file !== null, status, dependsOn: epicDependencies(root, name), standing };
+  return { name, found: file !== null, status, dependsOn: epicDependencies(root, name), standing, areas: text === null ? null : epicAreasLine(text) };
 }
 
 const mdFiles = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : []);
@@ -312,11 +320,15 @@ export function validateFiles(files: BacklogFiles): string[] {
       ["from", s.from ? [s.from] : []],
     ];
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
-    if (!s.done && s.epic !== null) {
-      const epic = epicOf(s.epic);
-      if (!epic.found) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` is in no epic folder`);
-      else if (epic.status === null) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);
-    }
+    if (s.done) continue;
+    const epic = s.epic === null ? null : epicOf(s.epic);
+    if (s.epic !== null && !epic!.found) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` is in no epic folder`);
+    else if (s.epic !== null && epic!.status === null) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);
+    // A refill story writes only backlog files, which no area owns; a story whose epic is at fault above is reported once.
+    else if (s.kind !== REFILL_KIND && !s.areas && !epic?.areas) out.push(`story \`${s.id}\`: no \`areas\`, its own or its epic's **Areas:** line (\`backlog.md#stories\`)`);
+  }
+  for (const [name, epic] of files.epics) {
+    for (const area of epic.areas ?? []) if (!(AREAS as readonly string[]).includes(area)) out.push(`epic \`${name}\`: **Areas:** names \`${area}\`, no area (${AREAS.join(", ")})`);
   }
   out.push(...refillChecks(files, epicOf));
   out.push(...afterCycles(files));

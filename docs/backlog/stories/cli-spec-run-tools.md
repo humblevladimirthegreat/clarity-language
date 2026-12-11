@@ -8,7 +8,11 @@
   "size": 2,
   "defer_until": null,
   "reload": true,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "workflow",
+    "tooling"
+  ]
 }
 ---
 Part 4 of `cli-spec.md`, the run and build tooling batch (`cli-spec.md#part-4-moving-the-scripts-over`): `backlog`, `run-queue`, `run-story`, `runner-ui`, `conduct`, `optimize`, `optimization-ledger`, `unit-worktree`, `verify`, `token-report`, `usage-window`, `run-stats`, `fold-run-state`, `handoff-check`, `build`, `test`, `release`, `test-times`, `test-doc-reads`, `deps` and `move-decl` read their arguments with `defineCli`. `reload` is set, since the runner's own argument parsing changes.

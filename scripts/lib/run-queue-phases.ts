@@ -7,8 +7,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, relative, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, movedLinks, type Story } from "./backlog.ts";
+import { type Backlog, closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, movedLinks, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { ownPaths, readOwnPaths, undeclaredAreaLines } from "./backlog-areas.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
@@ -618,8 +619,46 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} main's dirty files unread before the merge (${clean.unread}); merging anyway`);
   const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
   if (!merge.ok) return tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`, "runner");
+  logAreaNotes(tr, id);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
+}
+
+/**
+ * After story `id`'s merge, a `note` line for each area its own commits on `main` touched (`readOwnPaths` of the merge
+ * commit's second parent) that it did not declare (`undeclaredAreaLines`). It stops nothing: a read git refuses, or a
+ * backlog that does not load, is logged as a note too.
+ */
+function logAreaNotes(tr: QueueRun, id: string): void {
+  const note = (line: string) => tr.deps.log(`run-queue: note: ${line}`);
+  const read = readOwnPaths(tr.deps.root, "main^1..main^2", tr.deps.gitRaw);
+  if (!read.ok) return note(`${id}'s areas were not checked after the merge: ${read.why}`);
+  let backlog: Backlog;
+  try {
+    backlog = loadBacklog(tr.deps.root, tr.deps.now());
+  } catch (e) {
+    return note(`${id}'s areas were not checked after the merge: ${(e as Error).message}`);
+  }
+  const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
+  for (const line of undeclaredAreaLines(backlog, story, read.paths)) note(line);
+}
+
+/**
+ * The retro pack's `## Areas` section: each area story `id`'s own commits on its branch in `cwd` (`main..HEAD`) touched
+ * that it did not declare, as the merge will note them, so the retro can name the tags to correct; a line saying so
+ * when there is none, and one saying why when the read fails.
+ */
+function areaPackSection(tr: QueueRun, id: string, cwd: string): string {
+  let lines: string[];
+  try {
+    const backlog = loadBacklog(tr.deps.worktree(id), tr.deps.now());
+    const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
+    lines = undeclaredAreaLines(backlog, story, ownPaths(cwd, "main..HEAD", tr.deps.gitRaw));
+    if (!lines.length) lines = [`${id} touched no area it did not declare`];
+  } catch (e) {
+    lines = [`${id}'s areas were not checked: ${(e as Error).message}`];
+  }
+  return `\n## Areas\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`;
 }
 
 /**
@@ -848,6 +887,7 @@ async function retroPack(tr: QueueRun, id: string, cwd: string): Promise<string 
     tr.deps.log(`run-queue: retro pack for ${id} failed (${[command, ...args].join(" ")}: ${why}); the retro measures on its own`);
     return null;
   }
+  outputs.push(areaPackSection(tr, id, cwd));
   const rel = tmpRel("state", "full-runs", `${id}-retro-pack.md`);
   mkdirSync(dirname(join(cwd, rel)), { recursive: true });
   writeFileSync(join(cwd, rel), outputs.join(""));

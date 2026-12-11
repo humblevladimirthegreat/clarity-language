@@ -40,10 +40,10 @@ let root: MainCheckout;
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
-/** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
+/** A story in an epic unless `epic: null`, in area `tooling` unless `areas` says otherwise; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, areas: ["tooling"], ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
@@ -139,7 +139,7 @@ describe("backlog: story files", () => {
   });
 
   it("writes kind, audit and opportunity after the model's other keys, only when set", () => {
-    const text = storyText(story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end" }));
+    const text = storyText(story("a", { areas: undefined, kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end" }));
     assert.match(text, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end"\n/);
     const a = fromText("a", text);
     assert.deepEqual([a.kind, a.audit, a.opportunity], ["dead-code", "auto", "tests-run-twice-at-phase-end"]);
@@ -148,7 +148,7 @@ describe("backlog: story files", () => {
   });
 
   it("writes a reload flag back in place, after defer_until", () => {
-    const text = storyText(story("a", { reload: true, kind: "move" }));
+    const text = storyText(story("a", { areas: undefined, reload: true, kind: "move" }));
     assert.match(text, /"defer_until": null,\n {2}"reload": true,\n {2}"kind": "move"\n/);
     const a = fromText("a", text);
     assert.equal(a.reload, true);
@@ -157,7 +157,7 @@ describe("backlog: story files", () => {
 
   it("writes a skipRetro flag back in place, after global", () => {
     const text = storyText(story("a", { global: true, skipRetro: true, kind: "move" }));
-    assert.match(text, /"global": true,\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
+    assert.match(text, /"global": true,\n {2}"areas": \[\n {4}"tooling"\n {2}\],\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
     const a = fromText("a", text);
     assert.equal(a.skipRetro, true);
     assert.equal(storyText(a), text);

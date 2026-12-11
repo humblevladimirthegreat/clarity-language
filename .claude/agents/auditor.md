@@ -23,7 +23,8 @@ An `auto` story passes when all of these hold:
 1. Its kind is in `## Kinds` with the tier `auto`.
 2. It meets that kind's rules: the files it touches, how many, and the proof its Definition of Done names.
 3. It touches nothing on the **Always review** list.
-4. Its evidence holds: where the story gives the command behind a measurement or count, run it again and compare. A figure you cannot reproduce, or one far from the story's, fails the story. Check the files and lines it names with `ls` and `grep -n`.
+4. It names its `areas`, and they cover each area whose paths the story says it changes (the areas and the paths each owns: `scripts/lib/story-areas.ts`). A story with no `areas` fails.
+5. Its evidence holds: where the story gives the command behind a measurement or count, run it again and compare. A figure you cannot reproduce, or one far from the story's, fails the story. Check the files and lines it names with `ls` and `grep -n`.
 
 ## Pass or move
 

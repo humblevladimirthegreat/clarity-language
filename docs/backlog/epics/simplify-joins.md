@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`.
 
+**Areas:** `language`
+
 **Design authority:** stories 1 and 2 restate, with no reading change: one grouping rule, two letter traits (role-filling / stacking, head side), two SHARED rules with named exceptions, one `/w/`-before-a-join slot, the join endings as glosses of the ending-grade principle, `-n` on a join as a fixed unit of its letter's kind, and one arity grid. The accept / reject set and every reading stay as they are. Stories 3 and 4 change only what the user picked under [Open decisions](#open-decisions): `named-phrases` merged into `set-joins` (a page name and URL); sentence-initial `xel`, `xem` and `xer` rejected with `xen` / `xaen` under one D-90; a scope island around a clause group. Plain `zem` / standalone `zuem` keep their readings. Story 5 (the `/ɡ/` swap) changes word order, not readings: a plain `/ɡ/` word describes the noun after it and a `gl-` word the noun before it, and a `/ɡ/` word that describes a list written after its join is spelled `gl-` until story 6. Story 6 (front joins) changes forms and readings, per decisions 5 to 10: a phrase join with two or more items goes before them (clause joins stay between their clauses), a standalone join takes `-l-` after its role letter, and a single-item reading becomes a modifier word before its head, with `ua`, `ar`, `er`, `ur` read as *every*, *some*, *any*, *another*; the right-close fence, the single-item joins and the standalone joins without `-l-` are rejected.
 
 ## Problem

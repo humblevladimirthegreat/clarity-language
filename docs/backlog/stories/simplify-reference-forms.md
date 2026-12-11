@@ -7,7 +7,11 @@
   "related": [],
   "size": 3,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "language",
+    "engine"
+  ]
 }
 ---
 The tag, pseudonym and group changes of `simplify-reference.md#groups`, as decided (`simplify-reference.md#od-zwalx`, `#od-pseudonym`, `#od-drop`, `#od-apiece`): decision 4 (a), `zwalx` accepted as *some new ones, call them A*; decision 5 (a), pseudonym `-n` assigned like `-l` (`zeyel zwan` introduces, bare `zwan` / `zwaon` only recall), retiring D-70, D-74 and the pair-on-`-n` table; decision 6 (b), the inner-subject drop after `dorl` / `durl` restated as one control rule (*an instruction stand-in's dropped subject is the one told*), same three conditions, no reading change; decision 7 (a), a counted object with a set subject and no verb `-x` leaves apiece or total open, verb `-x` keeps the total of one shared act, and apiece is taught as a per-member count, `hrubal` + `bl-` the member's kind (`hrubal bleyel`, *per person*), placed where the reading order allows since no stage page teaches `hrubal` yet. The solver's member rule (`Translator.members`, `src/interpret/translate.ts`) gets a guard so a counted object with a plain verb no longer yields per-member claims, and the four apiece examples (collectives.md and review-intermediate.md's Pick one) are rewritten.

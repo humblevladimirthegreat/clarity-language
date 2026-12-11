@@ -8,6 +8,9 @@
   "size": 1,
   "defer_until": null,
   "cloud": true,
+  "areas": [
+    "language"
+  ],
   "kind": "grammar",
   "audit": "review"
 }

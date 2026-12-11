@@ -13,6 +13,10 @@
   "size": 2,
   "defer_until": null,
   "cloud": true,
+  "areas": [
+    "workflow",
+    "tooling"
+  ],
   "kind": "other",
   "audit": "review"
 }

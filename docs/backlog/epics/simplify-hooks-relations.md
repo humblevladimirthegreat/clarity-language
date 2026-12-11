@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`.
 
+**Areas:** `language`
+
 **Design authority:** Stories `simplify-hooks-relations-restate` and `simplify-hooks-relations-merges` restate and move teaching with **no reading change**: every form keeps its reading and the parser's accept / reject set does not change. The other two stories change these forms and readings, as the user decided under [Open decisions](#open-decisions):
 
 - **Landmarks** (`simplify-hooks-relations-landmarks`): every hook landmark and the model of `wewem` / `wewel` is a `bl-` word (`al blohahal`, `wewel bladozal`); a plain `/b/` after a hook or `wewem` / `wewel` is then the recipient or not a sentence, and the *including* reading after a recipient goes. Relation roots stay as they are and are taught beside the hooks (no form change).

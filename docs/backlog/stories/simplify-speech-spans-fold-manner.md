@@ -7,7 +7,12 @@
   "related": [],
   "size": 1,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "language",
+    "engine",
+    "learner"
+  ]
 }
 ---
 Fold `speech-manner.md` into `tone-marks.md`, as the user settled decision 4 (a) (`simplify-speech-spans.md#fold-manner`): move its section and practice, delete the page, add the `pageMoves` row in `scripts/site-redirects.json`, drop the sidebar item in `docs/grammar/.vitepress/lib/reading-order.ts`, and retarget every link and anchor cite. Edits `intermediate/speech-manner.md` and `intermediate/tone-marks.md`. Outside the cluster: `cheat-sheets/talking.md`, `say-reasons.md`, `intermediate/review-intermediate.md`, `advanced/numeric-derivation.md`, `src/grammar/speech/more-turns.ts`, `src/grammar/feelings/more.ts`, the cites in `src/realize/acts.ts`, `src/realize/frames-stance.ts`, `src/interpret/` and `src/parse/scope.ts`, and `scripts/lib/test-doc-reads.json`.

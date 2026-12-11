@@ -45,6 +45,7 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise. A merge that changes the runner's code does not reload it by itself, at any `parallel`, so the flag is how a story gets the runner onto its new code.
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](cloud-runs.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its phases and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.
 - **`global`** is `true` for a story whose change reaches across much of the repo, such as a compiler flag that touches every folder of `src/`, so that it conflicts with any other run. The runner starts it only while `parallel` is `1` and no other story is under way, and starts no other story beside it ([slots](queues.md#slots)); it is left out otherwise.
+- **`areas`**: the story's [areas](#areas); left out, its epic's **Areas:** line gives them.
 - **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](standing-epics.md)).
 - **`standing`** is a [refill](standing-epics.md#refill) story's standing epic, its file name, such as `"optimization.md"`; it is left out on every other story. A refill story has `epic: null`, so it is a lone story that names the epic it refills.
 
@@ -56,6 +57,12 @@ Four things are the story's **record**'s, in [the store](#story-state-files), an
 - **Its park** is there while the story waits on decisions the user must settle that the runner met (a phase's `PARKED`, or the [phase cap](queues.md#the-loop)): who raised it and when, each decision with its recommendation, and each answer. The runner sets it; `npm run backlog -- decide` records each answer, and the last one lifts it ([lifting a park](queues.md#lifting-a-park)). It is apart from a stop and a hold: setting one never changes another. While a decision is open the story is not ready, and the runner takes a story parked mid-run up again once its park is lifted, at its next launch.
 
 A lone story has no epic to work from, so its body holds the whole spec, in words a phase owner with no other context can work from, with a **Design authority:** line as an epic has. A decision the user must settle when the story is written goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it. One the runner meets parks the story in the store, and `decide` writes the user's answer into the body.
+
+### Areas
+<a id="areas"></a>
+<!-- when: task=write-story, plan-story, audit-story, refine; edits=docs/backlog/stories/**, docs/backlog/epics/** -->
+
+A story's `areas` name the sides of the repo it changes, of five: `language`, `engine`, `learner`, `workflow` and `tooling`. The paths each owns are one table in `scripts/lib/story-areas.ts`; a path two areas' patterns match belongs to the more specific one, and the backlog and plan folders, the merge-safe and `merge=union` paths, and the hub paths that are not grammar belong to none. Name every area the story expects to change: an engine story that adds grammar examples names `engine` and `language`. A story's own `areas` replaces its epic's **Areas:** line ([epics](planning.md)); a refill story needs none, and a global story counts as every area. A free slot prefers a story whose areas are free ([slots](queues.md#slots)), and `npm run backlog -- areas <id>` measures a story's areas against the paths its own commits changed.
 
 ### Links
 <a id="links"></a>
@@ -181,7 +188,8 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 | `ready [--epic E]` | Lists the ready stories, or those of one epic |
 | `show <id> [--json]` | Prints one story with its record in [the store](#story-state-files); `--json` adds its events |
 | `graph [--epic E] [--mermaid]` | Prints the top level, or one epic, as a tree, or its `after` links as a Mermaid block |
-| `new <id>` | Writes a story file from flags; only those [who set a priority](#who-sets-a-priority) pass `--priority` |
+| `new <id>` | Writes a story file from flags; only those [who set a priority](#who-sets-a-priority) pass `--priority`. `--areas A,B` sets [`areas`](#stories), needed unless the epic has an **Areas:** line |
+| `areas <id> \| --done` | Prints a story's declared areas, the areas its own commits touched (its merge's, or its run branch's), those it did not declare, and each path no area owns; `--done` prints every done story's areas from its merge, each path no area owns, and how many stories touched one area, two, or three or more. The retro's and the optimize's commits are left out |
 | `refill <epic>` | Writes standing epic `<epic>`'s refill story, a lone story with no priority, and commits it alone, or prints why it writes none ([the refill](standing-epics.md#refill)) |
 | `done <id> "<reason>" [--by WHO]` | Marks a story built outside the runner done ([marking a story done](#marking-a-story-done)) |
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
@@ -211,7 +219,7 @@ The runner runs it at each start and resume, before it takes a story (`runDoctor
 <a id="story-checks"></a>
 <!-- when: task=write-story, refine; edits=docs/backlog/stories/**, docs/backlog/done/*.md, scripts/lib/backlog*.ts -->
 
-The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story. A missing priority is not a check, since it only keeps a story from being ready.
+The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story. Every area a story's `areas` or an epic's **Areas:** line names is one of the five, and a story not `done` has areas, its own or its epic's, unless it is a refill story; a done story needs none. A missing priority is not a check, since it only keeps a story from being ready.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
