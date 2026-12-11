@@ -31,7 +31,8 @@ import type {
   TurnWordMods,
   Unit,
 } from "../parse/types.js";
-import { classOf } from "./classes.js";
+import { assertNever, invariant } from "../assert.js";
+import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { overTermDenials } from "./read-joins.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
@@ -265,8 +266,11 @@ export function holderFrame(word: LexWord, here: Here): Frame {
   if (party) holder.party = party;
   const family = word.family;
   const tables = here.ctx.options.tables;
-  const row = family.kind === "x" && tables ? tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade ?? ""}`)) : undefined;
-  if (!row) return holder;
+  if (family.kind !== "x" || !tables) return holder;
+  // Only the channels and MAY take a holder (holder.md#naming-a-holder), so the host is always an overlay row.
+  const hostForm = `${family.leftRoots[0]}${family.grade ?? ""}`;
+  const row = tables.overlays.get(overlayKey("th", hostForm));
+  invariant(row, () => `holder word on \`${hostForm}\` has no host overlay row`);
   const host = frameOf(`overlay:${row.kind}:th`, word, here);
   host.values = { ...holderHostValues(word, tables), ...host.values };
   const member = row.kind === "evidential" ? "channel" : row.kind === "may" ? "may" : undefined;
@@ -326,6 +330,7 @@ function titleLeft(unit: Unit, clause: Clause): string | undefined {
       visitUnit(before, { word: (w) => void (pos ??= w.pos === "z" || w.pos === "d" || w.pos === "b" ? w.pos : undefined) });
       return pos;
     }
+    // fallback: no unit before the hook, or one with no role letter (a hook, a join): nothing is titled
     default:
       return undefined;
   }
@@ -362,10 +367,14 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
     case undefined:
       unread(here, "unplaced", "unit:hook", word);
       return;
-    default: {
+    case "clause":
+    case "extraNoun":
+    case "genitive":
+    case "plainLandmark":
+    case "span": {
       const key = `hookJob:${unit.job}`;
-      const row = classOf(key);
-      const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "hook");
+      const row = rowOf(key);
+      const detail = detailOf(key, word, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook");
       if (unit.onLeft) detail.values["onLeft"] = "true";
       if (unit.fromTo) detail.values["fromTo"] = "true";
       const titled = word.ending === "n" ? titleLeft(unit, clause) : undefined;
@@ -377,7 +386,10 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
         list.sharedDetails = [...(list.sharedDetails ?? []), detail];
       } else (unit.onLeft ? leftDetails(unit, here, clause) : undefined)?.push(detail) ?? here.reading.claim.details.push(detail);
       here.pendingHook = detail;
+      return;
     }
+    default:
+      return assertNever(unit.job, "hook job");
   }
 }
 
@@ -521,7 +533,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
         kind: "island",
         construction: "unit:island",
         key: "unit:island",
-        anchor: classOf("unit:island")?.anchor ?? "",
+        anchor: rowOf("unit:island").anchor,
         words: [],
         values: {},
         content: [readIsland(unit.island, here)],
@@ -752,7 +764,7 @@ function readClause(clause: Clause, utterance: number, body: number, id: Reading
       kind: "dependent",
       construction: "slot:dependent",
       key: "slot:dependent",
-      anchor: classOf("slot:dependent")?.anchor ?? "",
+      anchor: rowOf("slot:dependent").anchor,
       words: [clause.dependent.orodo],
       values: {},
       content: [dependent],
