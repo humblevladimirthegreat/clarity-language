@@ -127,7 +127,7 @@ import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, findEpic, epicFile, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, findEpic, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { git, worktreePath } from "./lib/run-queue-procs.ts";
@@ -838,7 +838,7 @@ function cleanUpRun(root: string, id: string): string[] {
   const out: string[] = [];
   const dir = worktreePath(id, root);
   const at = relative(root, dir).replace(/\\/g, "/");
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const firstLine = (text: string): string => text.trim().split("\n")[0] ?? "";
   if (existsSync(dir)) {
     let folded = true;

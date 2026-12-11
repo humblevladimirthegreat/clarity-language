@@ -10,7 +10,7 @@ import type { QueueRun } from "../run-queue.ts";
 import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, findEpic, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft } from "./run-queue-planning.ts";
 import { z } from "zod";
@@ -213,7 +213,7 @@ async function phaseGate(tr: QueueRun, id: string, cwd: string): Promise<string[
  * parks with its handoff for the user, one decision naming what to do.
  */
 async function capPark(tr: QueueRun, id: string, phase: string, cap: number): Promise<never> {
-  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`run/${id}\` lists what is left. Raise \`phaseCap\` in the settings file and answer to let it run on, or split the rest into a story of its own.`;
+  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the settings file and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 
@@ -230,7 +230,7 @@ function driftCheck(tr: QueueRun, id: string): void {
   if (!slot) return;
   const changed = (of: string): string[] => {
     try {
-      return handChanged(tr, of, changedFiles(tr.deps.root, `main...run/${of}`, tr.deps.gitRaw));
+      return handChanged(tr, of, changedFiles(tr.deps.root, `main...${runBranch(of)}`, tr.deps.gitRaw));
     } catch (e) {
       // An unread diff finds no overlap, as before; the log says why.
       tr.deps.log(`run-queue: ${id} drift check: ${(e as Error).message}`);
@@ -266,13 +266,13 @@ function driftCheck(tr: QueueRun, id: string): void {
 function handChanged(tr: QueueRun, id: string, files: string[]): string[] {
   const pages = files.filter(isGrammarPage);
   if (pages.length === 0) return files;
-  const base = tr.deps.git(tr.deps.root, "merge-base", "main", `run/${id}`);
+  const base = tr.deps.git(tr.deps.root, "merge-base", "main", runBranch(id));
   if (!base.ok || !base.out) return files;
   const show = (rev: string, f: string): string | null => {
     const r = tr.deps.git(tr.deps.root, "show", `${rev}:${f}`);
     return r.ok ? r.out : null;
   };
-  return files.filter((f) => !pages.includes(f) || !generatedBlocksOnly(show(base.out, f), show(`run/${id}`, f)));
+  return files.filter((f) => !pages.includes(f) || !generatedBlocksOnly(show(base.out, f), show(runBranch(id), f)));
 }
 
 /**
@@ -436,7 +436,7 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 export async function merge(tr: QueueRun, id: string): Promise<void> {
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(id);
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   // A merge resumed past its merge commit has its retro and optimize on main already, and may have no worktree left.
   if (!mergeLanded(tr, id)) await mergePrep(tr, id);
   tr.deps.step(id, "merge");
@@ -492,7 +492,7 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: string): Promise<voi
   const moved: BranchChange = { kind: "move", from: `${STORIES_DIR}/${id}.md`, to: `${DONE_STORIES_DIR}/${id}.md` };
   const message = `${id}: done, its story file moved to ${DONE_STORIES_DIR}/${ledger.changes.length ? `, opportunity ${story.opportunity} done` : ""}`;
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [moved, ...ledger.changes, ...epic.changes], message);
-  if (failed !== null) await tr.stop(id, `committing ${id}'s last files on run/${id} failed, so nothing is merged: ${failed}`);
+  if (failed !== null) await tr.stop(id, `committing ${id}'s last files on ${runBranch(id)} failed, so nothing is merged: ${failed}`);
 }
 
 /**
@@ -538,7 +538,7 @@ function mergeLanded(tr: QueueRun, id: string): boolean {
   if (past(tr, id, "merge")) return true;
   const { end } = narrow(tr.get(id), "finishing").life;
   if (end !== undefined && end.step !== "merge") return false;
-  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? `run/${id}`, "main").ok;
+  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? runBranch(id), "main").ok;
 }
 
 /**
@@ -550,7 +550,7 @@ function endCommits(tr: QueueRun, id: string): { main: string; tip: string } {
     const r = tr.deps.git(tr.deps.root, "rev-parse", "--verify", "--quiet", ref);
     return r.ok && r.out !== "" ? r.out : ref;
   };
-  return { main: read("main"), tip: read(`run/${id}`) };
+  return { main: read("main"), tip: read(runBranch(id)) };
 }
 
 /**
@@ -573,7 +573,7 @@ function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
  * refused `git merge`) owes a verify again only when the branch tip moved since it began, a rebase made after it.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const { end } = narrow(tr.get(id), "finishing").life;
   let owed = end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
@@ -628,7 +628,7 @@ export const MERGE_REBASES = 3;
 
 /** Whether local main has commits story `id`'s run branch lacks. */
 function mainMoved(tr: QueueRun, id: string): boolean {
-  return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok;
+  return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok;
 }
 
 /**
@@ -638,7 +638,7 @@ function mainMoved(tr: QueueRun, id: string): boolean {
  * ends the step.
  */
 export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: string): Promise<string[]> {
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   tr.deps.log(`run-queue: ${id} rebasing ${branch} onto main (${step})`);
   tr.begin(id, cwd, step);
   const base = tr.deps.git(cwd, "merge-base", "main", "HEAD");

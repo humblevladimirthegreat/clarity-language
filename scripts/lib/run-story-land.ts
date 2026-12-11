@@ -12,7 +12,7 @@ import type { LandingStep } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import type { RunCheckout } from "./checkouts.ts";
-import { runRecordFile, runStateDir } from "./plan-paths.ts";
+import { runBranch, runRecordFile, runStateDir } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { runOf } from "./run-queue-store.ts";
@@ -88,7 +88,7 @@ function failed(root: string, id: string, deps: WatchDeps, reason: string): numb
  * brings none of it to `main`. A branch that tracks nothing there is left alone, so a landing run again commits nothing.
  */
 export function removeRunState(cwd: string, id: string, git: WatchDeps["git"]): GitResult {
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const dir = relative(cwd, runStateDir(cwd, id));
   const tracked = git(cwd, "ls-files", "--", dir);
   if (!tracked.ok) return { ok: false, out: `git ls-files of ${dir} on ${branch} failed: ${tracked.out}`, reason: tracked.reason };
@@ -177,8 +177,8 @@ function beginStep(root: string, id: string, deps: WatchDeps, step: LandingStep)
   if (cloud === null) return null;
   const main = commitOf(root, deps, "main");
   if (main === null) return `the landing's ${step} step was not begun: main names no commit`;
-  const tip = cloud.tip ?? commitOf(root, deps, `origin/run/${id}`) ?? cloud.landingBegun?.tip ?? null;
-  if (tip === null) return `the landing's ${step} step was not begun: run/${id} has no tip in the record or on origin/run/${id}`;
+  const tip = cloud.tip ?? commitOf(root, deps, `origin/${runBranch(id)}`) ?? cloud.landingBegun?.tip ?? null;
+  if (tip === null) return `the landing's ${step} step was not begun: ${runBranch(id)} has no tip in the record or on origin/${runBranch(id)}`;
   sendCloud(root, { kind: "cloud-landing-begun", id, step, main, tip, at: deps.now().toISOString() });
   return null;
 }
@@ -192,7 +192,7 @@ function stepDone(root: string, id: string, deps: WatchDeps, step: LandingStep):
   const begun = cloudOf(root, id)?.landingBegun;
   if (begun?.step !== step) return false;
   if (step === "merged") return deps.git(root, "merge-base", "--is-ancestor", begun.tip, "main").ok;
-  const remote = deps.git(root, "ls-remote", "origin", step === "pushed" ? "refs/heads/main" : `refs/heads/run/${id}`);
+  const remote = deps.git(root, "ls-remote", "origin", step === "pushed" ? "refs/heads/main" : `refs/heads/${runBranch(id)}`);
   if (!remote.ok) return false;
   const head = remote.out.split("\n").find((l) => l.trim())?.split(/\s+/)[0] ?? null;
   if (step === "branch-deleted") return head === null;
@@ -219,12 +219,12 @@ function finishLanding(root: string, id: string, deps: WatchDeps, done: LandingS
     recordLanding(root, id, "pushed");
   }
   if (done !== "branch-deleted") {
-    if (stepDone(root, id, deps, "branch-deleted")) deps.log(`watch: ${id} origin has no run/${id} already; not deleted again`);
+    if (stepDone(root, id, deps, "branch-deleted")) deps.log(`watch: ${id} origin has no ${runBranch(id)} already; not deleted again`);
     else {
       const begun = beginStep(root, id, deps, "branch-deleted");
       if (begun !== null) return failed(root, id, deps, begun);
-      const deleted = deps.git(root, "push", "origin", "--delete", `run/${id}`);
-      if (!deleted.ok) deps.log(`watch: ${id} run/${id} not deleted on origin: ${deleted.out}`);
+      const deleted = deps.git(root, "push", "origin", "--delete", runBranch(id));
+      if (!deleted.ok) deps.log(`watch: ${id} ${runBranch(id)} not deleted on origin: ${deleted.out}`);
     }
     recordLanding(root, id, "branch-deleted");
   }
@@ -253,7 +253,7 @@ function copyTip(root: string, id: string, deps: WatchDeps): number | null {
     return 2;
   }
   if (read.tip === cloud.tip) return null;
-  const at = `origin/run/${id} at ${read.tip.slice(0, 12)}`;
+  const at = `origin/${runBranch(id)} at ${read.tip.slice(0, 12)}`;
   const branch = recordOfBranchFile(read.text, id);
   if (!branch.ok) return failed(root, id, deps, `${at}: ${branch.problem}`);
   const copied = storeFor(root).apply({ kind: "cloud-copied", id, tip: read.tip, life: branch.record.life }, "watcher");
@@ -285,11 +285,11 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps): Promise<n
     else continue;
     return 2;
   }
-  deps.log(`watch: ${id} landing run/${id}${cloud.tip === undefined ? "" : ` at ${cloud.tip.slice(0, 12)}`}`);
+  deps.log(`watch: ${id} landing ${runBranch(id)}${cloud.tip === undefined ? "" : ` at ${cloud.tip.slice(0, 12)}`}`);
   const begun = beginStep(root, id, deps, "merged");
   if (begun !== null) return failed(root, id, deps, begun);
-  const made = deps.makeWorktree(id, `origin/run/${id}`);
-  if (!made.ok) return failed(root, id, deps, `the run worktree from origin/run/${id} was not added: ${made.out}`);
+  const made = deps.makeWorktree(id, `origin/${runBranch(id)}`);
+  if (!made.ok) return failed(root, id, deps, `the run worktree from origin/${runBranch(id)} was not added: ${made.out}`);
   const cleared = removeRunState(deps.worktree(id), id, deps.gitRaw);
   if (!cleared.ok) return failed(root, id, deps, cleared.out);
   deps.log(`watch: ${id} ${cleared.out}`);

@@ -10,7 +10,7 @@ import { join, relative } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
 import { loadBacklog } from "./backlog.ts";
-import { findEpic, epicFile, planFile } from "./plan-paths.ts";
+import { epicFile, findEpic, planFile, runBranch } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
 import { finishedOf, heldOf, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
@@ -211,7 +211,7 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
 export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
   // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
-  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok) {
+  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");

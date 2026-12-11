@@ -5,6 +5,7 @@
 
 import { readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { join, sep } from "node:path";
+import { runBranch } from "./plan-paths.ts";
 
 /** What a sample takes from the process scan. */
 export type CheckoutMemory = {
@@ -24,7 +25,7 @@ export function checkoutLabel(cwd: string, mainRoot: string): string | null {
   if (cwd !== root && !cwd.startsWith(root + sep)) return null;
   const rel = cwd.slice(root.length + 1).split(sep);
   if (rel[0] === "tmp" && rel[1] === "worktrees" && rel[2]) return `unit/${rel[2]}`;
-  if (rel[0] === ".claude" && rel[1] === "worktrees" && rel[2]) return `run/${rel[2]}`;
+  if (rel[0] === ".claude" && rel[1] === "worktrees" && rel[2]) return runBranch(rel[2]);
   return "main";
 }
 

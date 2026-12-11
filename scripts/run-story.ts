@@ -59,6 +59,7 @@ import { landByHand, type WatchDeps } from "./lib/run-story-land.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
+import { runBranch } from "./lib/plan-paths.ts";
 
 /**
  * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), so the file is usable (a run
@@ -96,7 +97,7 @@ function watchDeps(root: MainCheckout): WatchDeps {
   return {
     git,
     gitRaw,
-    makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),
+    makeWorktree: (id, start) => makeWorktree(id, root, runBranch(id), start),
     worktree: (id) => runCheckout(worktreePath(id, root)),
     merge: async (run) => {
       const tr = new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false, writer: "watcher" });

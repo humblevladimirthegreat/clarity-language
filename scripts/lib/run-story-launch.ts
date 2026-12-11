@@ -24,7 +24,7 @@ import type { Who } from "./backlog-record.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
-import { runRecordFile, storyFile } from "./plan-paths.ts";
+import { runBranch, runRecordFile, storyFile } from "./plan-paths.ts";
 import type { GitResult, GitRun } from "./run-queue-procs.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
@@ -228,7 +228,7 @@ export type FireOutcome = { ok: true; url: string } | { ok: false; why: string; 
  */
 function seedBranch(root: string, id: string, git: FireDeps["git"]): string | null {
   const record = storeFor(root).story(id);
-  if (record === null) return `story ${id} has no record to push to run/${id}`;
+  if (record === null) return `story ${id} has no record to push to ${runBranch(id)}`;
   const file = runRecordFile(root, id);
   const branch = readBranchFile(git, root, id, file);
   let base: string;

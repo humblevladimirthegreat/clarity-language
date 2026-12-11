@@ -20,6 +20,7 @@ import { gateRel } from "./phase-gate.ts";
 import { endFields, startFields } from "./run-line.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
+import { runBranch } from "./plan-paths.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -422,7 +423,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
  * the worktree's own lockfile (`syncWorktree` of run-queue-phases.ts), which replaces the link with the worktree's own
  * when the lockfile needs it.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): GitResult {
+export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = "main"): GitResult {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`

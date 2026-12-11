@@ -7,6 +7,7 @@ import { assertNever } from "./assert-never.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
 import { rebaseBeforePhase, merge, cloudFinish } from "./run-queue-phases.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
+import { runBranch } from "./plan-paths.ts";
 
 /**
  * How a slot ends other than by merging, thrown as a `SlotEnd`:
@@ -199,11 +200,11 @@ export class CloudMode implements RunMode {
   push(tr: QueueRun, id: string, final = false): boolean {
     tr.flush(id);
     const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
-    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on run/${id} failed: ${uncommitted.split("\n")[0] ?? ""}`);
+    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${runBranch(id)} failed: ${uncommitted.split("\n")[0] ?? ""}`);
     const retries = final ? PUSH_RETRIES : 0;
     let pushed = false;
     for (let attempt = 0; !pushed; attempt++) {
-      const r = tr.deps.git(tr.deps.root, "push", "origin", `run/${id}`);
+      const r = tr.deps.git(tr.deps.root, "push", "origin", runBranch(id));
       pushed = r.ok;
       if (pushed) continue;
       tr.deps.log(`run-queue: push failed: ${r.out.trim().split("\n")[0] ?? ""}`);

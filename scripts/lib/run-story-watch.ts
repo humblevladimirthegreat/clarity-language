@@ -21,7 +21,7 @@ import type { Command } from "./backlog-commands.ts";
 import type { Cloud, CloudHeld, StoryRecord } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { runLogFile, runRecordFile } from "./plan-paths.ts";
+import { runBranch, runLogFile, runRecordFile } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { remoteTip } from "./run-queue-procs.ts";
 import { readBranchFile } from "./run-story-branch.ts";
@@ -81,7 +81,7 @@ function landable(life: Life): boolean {
 function seenLine(id: string, tip: string, life: Life, counted: Wait | null): string {
   const stop = counted ? `, ${counted.parked ? "parked" : "stop"}: ${counted.reason}` : "";
   const phase = ("phase" in life ? life.phase : undefined) ?? "-";
-  return `watch: ${id} run/${id} at ${tip.slice(0, 12)}: status ${life.status}, phase ${phase}${stop}`;
+  return `watch: ${id} ${runBranch(id)} at ${tip.slice(0, 12)}: status ${life.status}, phase ${phase}${stop}`;
 }
 
 /** Whether the held launch's `by` or `why` differ from the slot checks' answer now. */
@@ -155,7 +155,7 @@ function copyTip(root: string, id: string, git: WatchDeps["git"]): TipCopy {
   const file = runRecordFile(root, id);
   const read = readBranchFile(git, root, id, file);
   if (!read.ok) return read.missing === "file" ? { stop: read.why } : { retry: read.why };
-  const at = `origin/run/${id} at ${read.tip.slice(0, 12)}`;
+  const at = `origin/${runBranch(id)} at ${read.tip.slice(0, 12)}`;
   const parsed = recordOfBranchFile(read.text, id);
   if (!parsed.ok) return { stop: `${at}: ${relative(root, file).split(sep).join("/")} is not the story's record: ${parsed.problem}` };
   const refusal = send(root, { kind: "cloud-copied", id, tip: read.tip, life: parsed.record.life });
@@ -241,7 +241,7 @@ async function watch(root: string, id: string, deps: WatchDeps): Promise<number>
 /** The branch part of the watcher: the polls of `run/<id>`, each new tip's copy, and what the copied lifecycle asks for. */
 async function watchBranch(root: string, id: string, deps: WatchDeps): Promise<number> {
   const url = cloudOf(root, id)?.url ?? null;
-  deps.log(`watch: ${id} watching run/${id} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${url}`);
+  deps.log(`watch: ${id} watching ${runBranch(id)} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${url}`);
   // The tip this watcher last looked into: its lifecycle is weighed once, however often the polls see it.
   let weighed: string | null = null;
   let pushed = false;
@@ -254,19 +254,19 @@ async function watchBranch(root: string, id: string, deps: WatchDeps): Promise<n
     }
     let tip: string | null;
     try {
-      tip = remoteTip(root, `refs/heads/run/${id}`, deps.gitRaw);
+      tip = remoteTip(root, `refs/heads/${runBranch(id)}`, deps.gitRaw);
     } catch (e) {
       deps.log(`watch: ${id} ${(e as Error).message}`);
       continue;
     }
     if (tip === null) {
       if (!pushed && cloud.fired !== null && deps.now().getTime() - Date.parse(cloud.fired) > FIRST_PUSH_MS) {
-        const reason = `no run/${id} on origin ${FIRST_PUSH_MS / 60_000} minutes after the fire at ${cloud.fired}: the session pushed nothing`;
+        const reason = `no ${runBranch(id)} on origin ${FIRST_PUSH_MS / 60_000} minutes after the fire at ${cloud.fired}: the session pushed nothing`;
         recordStop(root, id, reason);
         deps.log(`watch: ${id} STOPPED: ${reason}; session ${cloud.url}`);
         return 3;
       }
-      if (!waiting) deps.log(`watch: ${id} no run/${id} on origin yet; waiting`);
+      if (!waiting) deps.log(`watch: ${id} no ${runBranch(id)} on origin yet; waiting`);
       waiting = true;
       continue;
     }
@@ -298,7 +298,7 @@ async function watchBranch(root: string, id: string, deps: WatchDeps): Promise<n
     const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
     deps.log(seenLine(id, tip, life, stop));
     if (stop) {
-      const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;
+      const reason = `${stop.parked ? "parked" : "stopped"} on ${runBranch(id)}: ${stop.reason}`;
       recordStop(root, id, reason);
       deps.log(`watch: ${id} ${stop.parked ? "PARKED" : "STOPPED"}: ${stop.reason}; session ${cloud.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
       return 3;
