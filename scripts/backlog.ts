@@ -1,111 +1,14 @@
 /**
- * `npm run backlog -- <command>`: the product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`).
- * `--help` or `-h` prints this comment.
- *
- *   next                  the story to run next
- *     --explain           logs each item passed over and why
- *     --count N           the next N in the order the runner takes them, each counted as merged before the next
- *     --slots             what each runner slot holds or would start now (`scripts/lib/backlog-queue.ts`)
- *     --parallel N        with `--slots` only: N slots (1 to 5) in place of the settings file's `parallel` (default 1)
- *   ready                 the ready stories
- *     --epic E            only those of epic E
- *   show <id>             one story: its fields, its blocks, what it unblocks, and its record in the store
- *     --json              its file's fields, its record and its events, as one JSON object
- *   graph                 the top level as a tree
- *     --epic E            only epic E
- *     --mermaid           its `after` links as a Mermaid block instead
- *   new <id>              writes a story file; a story is `todo` until the runner takes it
- *     --epic E            the ready epic it is a part of; with none, a lone story
- *     --priority N        its priority, set in the store as `priority` sets it; default none, so it waits until it
- *                         gets one
- *     --after A,B         the stories it waits on
- *     --part TEXT         its body; default empty
- *     --kind K            a standing epic's story field: a row of the epic's `## Kinds`
- *     --audit auto|review a standing epic's story field: its audit label; `auto` needs a kind whose tier is `auto`
- *     --opportunity KEY   a standing epic's story field: the optimization ledger opportunity it fixes
- *     --reload            sets `reload`: the runner reloads after it merges
- *     --cloud             sets `cloud`: it is safe to run in the cloud
- *     --global            sets `global`: it runs only with parallel 1, alone
- *     --areas A,B         sets `areas`, the areas of the repo it changes (`scripts/lib/story-areas.ts`); needed
- *                         unless its epic has an **Areas:** line
- *     --skip-retro        it skips its retro and optimize, set in the store as `skip-retro on` sets it
- *   turn-down <id> "<reason>"
- *                         deletes a standing epic's story that has not started, with its record, adds the reason to
- *                         its epic's `## Turned down`, and sets its opportunity to `dismissed`
- *                         (`backlog.md#turning-down`)
- *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
- *                         kind's tier to `review`
- *   done <id> "<reason>"  marks a story built outside the runner done (`backlog.md#marking-a-story-done`): moves its
- *                         file to `docs/backlog/done/`, deletes its handoff and run state, and sets its ledger
- *                         opportunity, if any, to `done`, committing those paths alone, then records it done in the
- *                         store with the reason. Then it folds its run worktree's
- *                         run state into this checkout's and removes the worktree and `run/<id>`, never forced, so
- *                         git keeps either while it holds work. Refused for a story done already, one in the cloud,
- *                         and one a live runner holds
- *     --by WHO            who marks it, as `priority` takes it
- *   refill <epic>         writes a standing epic's refill story, a lone story with no priority, and commits it alone
- *                         (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`)
- *   close-epic <name>     closes a finished epic: moves its Decided by agent entries to the audit log
- *                         (`docs/backlog/agent-decisions.md`) and deletes its file and its record
- *                         (`backlog.md#finished-epics`)
- *   areas <id>            a story's declared areas, then the areas its merged diff touched (its run branch's, not
- *                         merged yet), the ones it did not declare, and each path no area owns
- *                         (`scripts/lib/backlog-areas.ts`)
- *     --done              in place of an id: every done story's areas from its merge commit, each path no area owns,
- *                         and how many stories touched one area, two, or three or more
- *   refine                the refinement report (`scripts/lib/backlog-refine.ts`)
- *   follow-ups-prune      the items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each
- *                         with its story (`backlog.md#follow-ups`)
- *     --write             removes them
- *     --stale             instead lists the items likely stale, writing nothing: those whose repo paths are all
- *                         deleted, with the commit that deleted each, and repeats of an earlier item
- *   migrate               a dry run of the backlog's move into a store: the records each story and epic would get,
- *                         as counts, and each value that could not be carried over; exits 1 when there is one. It
- *                         writes no database and changes no file (`scripts/lib/backlog-migrate.ts`)
- *     --write             makes the clone's store from the files, cuts the moved values from them in one commit on
- *                         `main`, and undoes both when `next`, `refine` or the runner's `--status` then read
- *                         differently. It refuses while a story is in the cloud, a run branch is on `origin` or a
- *                         runner is alive. A store of an older version it upgrades instead, and files that hold
- *                         nothing to move get an empty store; exits 1 when it refused or failed
- *   priority <id|epic file> <n|none>
- *                         sets a story's or an epic's priority in the store, or takes it away with `none`
- *                         (`backlog.md#who-sets-a-priority`). A story whose file `main` does not have yet, set from
- *                         the run branch `run/<parent>` that wrote it, has it staged on `<parent>`'s record until
- *                         `<parent>` is done
- *     --by WHO            who sets it: user, ui, agent, runner, runner-carryover, auditor or watcher; default `agent`
- *                         in a Claude Code session (`CLAUDECODE` set), where `user` and `ui` are refused, else `user`
- *   skip-retro <id> on|off
- *                         has a story skip its retro and optimize (`on`) or run them (`off`), set in the store;
- *                         refused once the story's retro has run
- *   resume <id>           clears a stopped story's stop in the store once you have settled it; a running runner takes
- *                         the story up at its next pick, a stopped one at its next launch, with no `--resume`
- *                         (`queues.md#stops`); refused for a story with no stop
- *   decide <id|epic file> <n> "<answer>"
- *                         answers decision <n> of a parked story's or epic's park: writes it and a User decision line
- *                         into the story file, or the epic with a clause on its Status line, commits that file alone on
- *                         `main`, then records the answer in the store; the last answer lifts the park. Run again for
- *                         the same decision, it adds nothing (`scripts/lib/backlog-decide.ts`)
- *     --accept            in place of the answer: takes decision <n>'s recommendation
- *     --accept-all        in place of <n> and the answer: takes every decision's recommendation, in one commit
- *     --by WHO            who answers, as `priority` takes it
- *   state-log [<id>]      the store's events, oldest first: sequence, time, who, the story or epic, and the command
- *                         with its values; with a story id or an epic file, only the events about it. Past 40
- *                         events it prints the last 40 and writes them all to `tmp/logs/backlog-state-log.txt`
- *   backup                commits the store as a snapshot on `refs/backlog/state` and pushes it to `origin`, never
- *                         forced; exits 1 when `origin` does not hold the snapshot afterwards
- *   restore               builds the clone's store from the snapshot, fetched from `origin` when the clone has none;
- *                         it never replaces a store, and exits 1 when it builds none
- *   doctor                compares the store with the story files, the run worktrees, their branches and plans, and
- *                         git: prints each mismatch with the command that settles it, nothing on a clean backlog, and
- *                         exits 1 when one stops the runner (`scripts/lib/backlog-doctor.ts`)
- *
- * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
- * this file only parses flags and prints.
+ * The product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`): the next
+ * story, the ready ones, a story and its record, the epic tree, new stories and their priorities, parks and stops,
+ * marking a story done or turned down, the store's log, backup, restore and doctor. The library is
+ * `scripts/lib/backlog.ts`; this file reads the command line and prints.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { CliRefusal, defineCli, type Parsed } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import {
@@ -148,7 +51,7 @@ import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { statusLines } from "./lib/run-queue-status.ts";
-import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, type Parallel } from "./lib/run-queue-settings.ts";
+import { isParallel, parallelWord, readSettings, settingsPath, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { cloudIds, inCloud } from "./lib/run-story-cloud.ts";
@@ -156,28 +59,6 @@ import { claimIds, claimOf } from "./lib/run-story-claim.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
-
-export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
-       npm run backlog -- ready [--epic E]
-       npm run backlog -- show <id> [--json]
-       npm run backlog -- graph [--epic E] [--mermaid]
-       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--areas A,B] [--reload] [--cloud] [--global] [--skip-retro]
-       npm run backlog -- areas <id> | --done
-       npm run backlog -- turn-down <id> "<reason>" [--reverted]
-       npm run backlog -- done <id> "<reason>" [--by WHO]
-       npm run backlog -- refill <epic>
-       npm run backlog -- close-epic <name>
-       npm run backlog -- refine
-       npm run backlog -- follow-ups-prune [--write | --stale]
-       npm run backlog -- migrate [--write]
-       npm run backlog -- priority <id|epic file> <n|none> [--by WHO]
-       npm run backlog -- skip-retro <id> on|off
-       npm run backlog -- resume <id>
-       npm run backlog -- decide <id|epic file> <n> "<answer>" | <n> --accept | --accept-all [--by WHO]
-       npm run backlog -- state-log [<id>]
-       npm run backlog -- backup
-       npm run backlog -- restore
-       npm run backlog -- doctor`;
 
 /** A story or an epic, as a command names it. */
 type Subject = Extract<Command, { kind: "removed" }>["subject"];
@@ -227,182 +108,440 @@ const md =(name: string): string => (name.endsWith(".md") ? name : `${name}.md`)
 /** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes. */
 const FOLLOW_UPS_EPIC = epicFile("follow-ups.md");
 
-/** `text` as the priority `what` takes: a plain decimal number. Throws an Error naming `what` for any other text. */
-function priorityArg(what: string, text: string): number {
-  const value = Number(text);
-  if (!text.trim() || priorityProblem(value) !== null) throw new Error(`\`${what}\` must be a number such as 2 or 1.5, not \`${text}\``);
-  return value;
-}
-
 /** The story or epic a command line names: an epic by its file name, which ends `.md`, and a story by its id. */
 const subjectArg = (name: string): Key => (name.endsWith(".md") ? { kind: "epic", id: epicFile(name) } : { kind: "story", id: storyId(name) });
 
-/** Parses the command line; throws an Error whose message names the problem. */
-export function parseArgs(argv: string[]): BacklogArgs {
-  const [command, ...rest] = argv;
-  const positional: string[] = [];
-  const flags = new Map<string, string | true>();
-  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--count", "--parallel", "--by", "--areas"]);
-  for (let i = 0; i < rest.length; i++) {
-    const arg = rest[i]!;
-    if (!arg.startsWith("--")) positional.push(arg);
-    else if (valued.has(arg)) {
-      const value = rest[++i];
-      if (value === undefined) throw new Error(`\`${arg}\` needs a value`);
-      flags.set(arg, value);
-    } else flags.set(arg, true);
-  }
-  const allow = (...names: string[]): void => {
-    for (const name of flags.keys()) if (!names.includes(name)) throw new Error(`\`${command}\` takes no \`${name}\``);
+/** A whole number above 0, as `next --count` and `decide`'s decision number take it. */
+const wholeAbove0 = (text: string): true | string => {
+  const n = Number(text);
+  return (text.trim() !== "" && Number.isInteger(n) && n > 0) || "a whole number above 0";
+};
+
+/** A priority as `new --priority` and `priority` take it: a plain decimal number. */
+const priorityText = (text: string): true | string => (text.trim() !== "" && priorityProblem(Number(text)) === null) || "a number such as 2 or 1.5";
+
+/** A comma-separated list of areas, as `new --areas` takes it. */
+const areaList = (text: string): string[] => text.split(",").map((s) => s.trim()).filter(Boolean);
+
+/** Who writes, as `--by` takes it. */
+const BY = {
+  type: "string",
+  value: "WHO",
+  choices: WHOS,
+  help:
+    "who writes it; default `agent` in a Claude Code session (`CLAUDECODE` set), where `user` and `ui` are refused,\n" +
+    "else `user`",
+} as const;
+
+/** The exit-2 case every command that opens the checkout shares. */
+const STORE_REFUSED = "the folder is not a checkout, or its store cannot be opened or refuses the write";
+
+/** The command line: the spec drives parsing, refusal and `--help`. */
+export const cli = defineCli({
+  summary:
+    "The product backlog from the command line (docs/meta/procedures/backlog.md#commands-and-checks). Output is a\n" +
+    "short summary on stdout, and each error line on stderr.",
+  commands: {
+    next: {
+      summary: "The story the runner takes up once the stories under way finish.",
+      flags: {
+        explain: { type: "boolean", help: "logs each item passed over and why" },
+        count: {
+          type: "string",
+          value: "N",
+          check: wholeAbove0,
+          help: "the next N in the order the runner takes them, each counted as merged before the next",
+        },
+        slots: { type: "boolean", help: "what each runner slot holds or would start now (`scripts/lib/backlog-queue.ts`)" },
+        parallel: {
+          type: "string",
+          value: "N",
+          check: (text) => isParallel(parallelWord(text)) || "a whole number 1 to 5",
+          help: "with --slots only: N slots (1 to 5) in place of the settings file's `parallel` (default 1)",
+        },
+      },
+      exits: {
+        0: "the story or the list printed",
+        2: ["a bad argument", "--parallel without --slots", "a story record that does not parse", STORE_REFUSED],
+      },
+    },
+    ready: {
+      summary: "The ready stories, in the order `next` would take them within each item.",
+      flags: { epic: { type: "string", value: "E", help: "only those of epic E (its file name; `.md` may be left off)" } },
+      exits: { 0: "the list printed", 2: ["a bad argument", "a story record that does not parse", STORE_REFUSED] },
+    },
+    show: {
+      summary: "One story: its fields, its blocks, what it unblocks, and its record in the store.",
+      args: [{ name: "id", help: "the story's id" }],
+      flags: { json: { type: "boolean", help: "its file's fields, its record and its events, as one JSON object" } },
+      exits: { 0: "the story printed", 2: ["a bad argument", "no such story, or its file or record does not parse", STORE_REFUSED] },
+    },
+    graph: {
+      summary: "The top level as a tree.",
+      flags: {
+        epic: { type: "string", value: "E", help: "only epic E (its file name; `.md` may be left off)" },
+        mermaid: { type: "boolean", help: "its `after` links as a Mermaid block instead" },
+      },
+      exits: { 0: "the tree printed", 2: ["a bad argument", STORE_REFUSED] },
+    },
+    new: {
+      summary: "Writes a story file; a story is `todo` until the runner takes it.",
+      args: [{ name: "id", help: "the new story's id: lowercase letters, digits, `-` and `_`" }],
+      flags: {
+        epic: { type: "string", value: "E", help: "the ready epic it is a part of (its file name; `.md` may be left off); with none, a lone story" },
+        priority: {
+          type: "string",
+          value: "N",
+          check: priorityText,
+          help: "its priority, set in the store as `priority` sets it; default none, so it waits until it gets one",
+        },
+        after: { type: "string", value: "A,B", help: "the stories it waits on, comma-separated" },
+        part: { type: "string", value: "TEXT", help: "its body; default empty" },
+        kind: { type: "string", value: "K", help: "a standing epic's story field: a row of the epic's `## Kinds`" },
+        audit: {
+          type: "string",
+          value: "auto|review",
+          choices: STORY_AUDITS,
+          help: "a standing epic's story field: its audit label; `auto` needs a kind whose tier is `auto`",
+        },
+        opportunity: { type: "string", value: "KEY", help: "a standing epic's story field: the optimization ledger opportunity it fixes" },
+        reload: { type: "boolean", help: "sets `reload`: the runner reloads after it merges" },
+        cloud: { type: "boolean", help: "sets `cloud`: it is safe to run in the cloud" },
+        global: { type: "boolean", help: "sets `global`: it runs only with parallel 1, alone" },
+        areas: {
+          type: "string",
+          value: "A,B",
+          check: (text) => {
+            const unknown = areaList(text).filter((a) => !isArea(a));
+            return !unknown.length || `areas, comma-separated, of ${AREAS.join(", ")} (no area ${unknown.join(", ")})`;
+          },
+          help:
+            "sets `areas`, the areas of the repo it changes, comma-separated, of " + AREAS.join(", ") + "\n" +
+            "(`scripts/lib/story-areas.ts`); needed unless its epic has an **Areas:** line",
+        },
+        "skip-retro": { type: "boolean", help: "it skips its retro and optimize, set in the store as `skip-retro on` sets it" },
+      },
+      exits: {
+        0: "the story written",
+        2: [
+          "a bad argument",
+          "not a story id, or the story exists",
+          "no such epic, one not ready, or a kind or `--audit auto` its `## Kinds` does not allow",
+          "no --areas, and no **Areas:** line on its epic",
+          "--after names no story",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    areas: {
+      summary:
+        "A story's declared areas against the ones its diff touched.\n" +
+        "Its declared areas, then the areas its merged diff touched (its run branch's, not merged yet), the ones it did\n" +
+        "not declare, and each path no area owns (`scripts/lib/backlog-areas.ts`).",
+      args: [{ name: "id", optional: true, help: "the story's id; give it or --done" }],
+      flags: {
+        done: {
+          type: "boolean",
+          help:
+            "in place of an id: every done story's areas from its merge commit, each path no area owns, and how many\n" +
+            "stories touched one area, two, or three or more",
+        },
+      },
+      exits: { 0: "the areas printed", 2: ["a bad argument", "both an id and --done, or neither", "no such story", STORE_REFUSED] },
+    },
+    "turn-down": {
+      summary:
+        "Turns a standing epic's story down, or records a reverted one.\n" +
+        "Deletes a standing epic's story that has not started, with its record, adds the reason to its epic's\n" +
+        "`## Turned down`, and sets its opportunity to `dismissed` (`backlog.md#turning-down`). A refill story that has\n" +
+        "not started is deleted with its record and leaves no line.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "reason", check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why, for its epic's `## Turned down` line" },
+      ],
+      flags: {
+        reverted: {
+          type: "boolean",
+          help: "for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its kind's tier to `review`",
+        },
+      },
+      exits: {
+        0: "the story turned down",
+        2: [
+          "a bad argument",
+          "no such story, or one in the cloud or claimed here",
+          "a story that has started, a lone story, or one another story names in `after`",
+          "--reverted on a story that is not a done `auto` story, or names no kind",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    done: {
+      summary:
+        "Marks a story built outside the runner done.\n" +
+        "See `backlog.md#marking-a-story-done`. It moves its file to\n" +
+        "`docs/backlog/done/`, deletes its handoff and run state, and sets its ledger opportunity, if any, to `done`,\n" +
+        "committing those paths alone, then records it done in the store with the reason. Then it folds its run\n" +
+        "worktree's run state into this checkout's and removes the worktree and `run/<id>`, never forced, so git keeps\n" +
+        "either while it holds work.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "reason", check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why it is done, recorded in the store" },
+      ],
+      flags: { by: BY },
+      exits: {
+        0: "the story marked done",
+        2: [
+          "a bad argument",
+          "--by user or --by ui in a Claude Code session",
+          "no such story, or one done already, in the cloud, claimed here, or held by a live runner",
+          "the commit failed",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    refill: {
+      summary:
+        "Writes a standing epic's refill story and commits it alone.\n" +
+        "The refill story is a lone story with no priority (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`).",
+      args: [{ name: "epic", help: "the standing epic's file name; `.md` may be left off" }],
+      exits: { 0: "the refill story written", 1: "it writes none, and says why (not a standing epic, nothing to refill, …)", 2: ["a bad argument", STORE_REFUSED] },
+    },
+    "close-epic": {
+      summary:
+        "Closes a finished epic.\n" +
+        "Moves its Decided by agent entries to the audit log (`docs/backlog/agent-decisions.md`) and deletes its file and\n" +
+        "its record (`backlog.md#finished-epics`).",
+      args: [{ name: "name", help: "the epic's file name; `.md` may be left off" }],
+      exits: { 0: "the epic closed", 2: ["a bad argument", "no such epic, or one not finished", STORE_REFUSED] },
+    },
+    refine: {
+      summary: "The refinement report (`scripts/lib/backlog-refine.ts`).",
+      exits: { 0: "the report printed", 2: ["a bad argument", STORE_REFUSED] },
+    },
+    "follow-ups-prune": {
+      summary:
+        "The follow-ups epic's items a story already quotes.\n" +
+        "The items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each with its story\n" +
+        "(`backlog.md#follow-ups`).",
+      flags: {
+        write: { type: "boolean", help: "removes them" },
+        stale: {
+          type: "boolean",
+          help:
+            "instead lists the items likely stale, writing nothing: those whose repo paths are all deleted, with the\n" +
+            "commit that deleted each, and repeats of an earlier item",
+        },
+      },
+      exits: { 0: "the items listed, or removed", 2: ["a bad argument", "--write with --stale", STORE_REFUSED] },
+    },
+    migrate: {
+      summary:
+        "A dry run of the backlog's move into a store, or with --write the move.\n" +
+        "The dry run prints the records each story and epic would get, as counts, and each value that could not be\n" +
+        "carried over. It writes no database and changes no file (`scripts/lib/backlog-migrate.ts`).",
+      flags: {
+        write: {
+          type: "boolean",
+          help:
+            "makes the clone's store from the files, cuts the moved values from them in one commit on `main`, and undoes\n" +
+            "both when `next`, `refine` or the runner's `--status` then read differently. It refuses while a story is in\n" +
+            "the cloud, a run branch is on `origin` or a runner is alive. A store of an older version it upgrades instead,\n" +
+            "and files that hold nothing to move get an empty store",
+        },
+      },
+      exits: {
+        0: "the dry run carried every value over, or --write made or upgraded the store",
+        1: ["the dry run found a value it could not carry over", "--write refused or failed"],
+        2: ["a bad argument", STORE_REFUSED],
+      },
+    },
+    priority: {
+      summary:
+        "Sets a story's or an epic's priority in the store, or takes it away with `none`.\n" +
+        "See `backlog.md#who-sets-a-priority`.\n" +
+        "A story whose file `main` does not have yet, set from the run branch `run/<parent>` that wrote it, has it staged\n" +
+        "on `<parent>`'s record until `<parent>` is done.",
+      args: [
+        { name: "subject", help: "a story's id, or an epic's file name (ending `.md`)" },
+        { name: "value", check: (text) => text === "none" || priorityText(text), help: "the priority, a number such as 2 or 1.5, or `none` to take it away" },
+      ],
+      flags: { by: BY },
+      exits: {
+        0: "the priority set",
+        2: ["a bad argument", "--by user or --by ui in a Claude Code session", "not a story id, or no such story or epic", STORE_REFUSED],
+      },
+    },
+    "skip-retro": {
+      summary: "Has a story skip its retro and optimize (`on`) or run them (`off`), set in the store.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "state", choices: ["on", "off"], help: "`on` or `off`" },
+      ],
+      exits: { 0: "the setting recorded", 2: ["a bad argument", "no such story, or its retro has run", STORE_REFUSED] },
+    },
+    resume: {
+      summary:
+        "Clears a stopped story's stop in the store once you have settled it.\n" +
+        "A running runner takes the story up at its next pick, a stopped one at its next launch, with no `--resume`\n" +
+        "(`queues.md#stops`).",
+      args: [{ name: "id", help: "the story's id" }],
+      exits: { 0: "the stop cleared", 2: ["a bad argument", "no such story, or one with no stop", STORE_REFUSED] },
+    },
+    decide: {
+      summary:
+        "Answers a decision of a parked story's or epic's park.\n" +
+        "Writes answer <n> and a User decision line into the story file, or the epic with a clause on its Status line,\n" +
+        "commits that file alone on `main`, then records the answer in the store; the last answer lifts the park.\n" +
+        "Run again for the same decision, it adds nothing (`scripts/lib/backlog-decide.ts`). Give <n> and <answer>, <n> and --accept, or --accept-all alone.",
+      args: [
+        { name: "target", help: "a story's id, or an epic's file name (ending `.md`)" },
+        { name: "n", optional: true, check: wholeAbove0, help: "the decision's number" },
+        { name: "answer", optional: true, check: (text) => text.trim() !== "" || "an answer that is not empty", help: "the answer" },
+      ],
+      flags: {
+        accept: { type: "boolean", help: "in place of the answer: takes decision <n>'s recommendation" },
+        "accept-all": { type: "boolean", help: "in place of <n> and the answer: takes every decision's recommendation, in one commit" },
+        by: BY,
+      },
+      exits: {
+        0: "the answer recorded, or there was nothing to add",
+        2: [
+          "a bad argument",
+          "--accept with --accept-all, or arguments that do not fit the flag",
+          "--by user or --by ui in a Claude Code session",
+          "no such story or epic, no such decision, or no park",
+          "the commit failed",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    "state-log": {
+      summary:
+        "The store's events, oldest first.\n" +
+        "Each with its sequence, time, who, the story or epic, and the command with its values. Past 40 events it prints\n" +
+        "the last 40 and writes them all to `tmp/logs/backlog-state-log.txt`.",
+      args: [{ name: "subject", optional: true, help: "a story's id or an epic's file name (ending `.md`): only the events about it" }],
+      exits: { 0: "the events printed", 2: ["a bad argument", "not a story id", STORE_REFUSED] },
+    },
+    backup: {
+      summary: "Commits the store as a snapshot on `refs/backlog/state` and pushes it to `origin`, never forced.",
+      exits: { 0: "`origin` holds the snapshot", 1: "`origin` does not hold the snapshot afterwards", 2: ["a bad argument", "no store to back up", STORE_REFUSED] },
+    },
+    restore: {
+      summary:
+        "Builds the clone's store from the snapshot; it never replaces a store.\n" +
+        "The snapshot is fetched from `origin` when the clone has none.",
+      exits: { 0: "the store built", 1: "it built none, and says why", 2: ["a bad argument", STORE_REFUSED] },
+    },
+    doctor: {
+      summary:
+        "Compares the store with the files and git, and prints each mismatch with its fix.\n" +
+        "It compares the store with the story files, the run worktrees, their branches and plans, and git, and prints each\n" +
+        "mismatch with the command that settles it, and nothing on a clean backlog (`scripts/lib/backlog-doctor.ts`).",
+      exits: { 0: "no mismatch, or only `note` lines", 1: "a `stop` line: one stops the runner", 2: ["a bad argument", STORE_REFUSED] },
+    },
+  },
+});
+
+/** A command line as the spec reads it. */
+type Line = Parsed<typeof cli.spec>;
+
+/**
+ * The command line read through the spec as the commands take it, with the checks the spec cannot express: a
+ * refusal throws a `CliRefusal`, and a story id that is no id an Error.
+ */
+export function backlogArgs(line: Line): BacklogArgs {
+  const refuse = (message: string): never => {
+    throw Object.assign(new CliRefusal(message), { command: line.command });
   };
-  const positionals = (n: number): void => {
-    if (positional.length !== n) throw new Error(n ? `\`${command}\` takes one story id` : `\`${command}\` takes no argument \`${positional[0]}\``);
-  };
-  const epic = (): string | null => {
-    const value = flags.get("--epic");
-    return typeof value === "string" ? md(value) : null;
-  };
-  switch (command) {
+  const epic = (value: string | undefined): string | null => (value === undefined ? null : md(value));
+  switch (line.command) {
     case "next": {
-      allow("--explain", "--count", "--slots", "--parallel");
-      positionals(0);
-      const c = flags.get("--count");
-      const count = typeof c === "string" ? Number(c) : null;
-      if (count !== null && !(Number.isInteger(count) && count > 0)) throw new Error(`\`--count\` must be a whole number above 0, not \`${String(c)}\``);
-      const n = flags.get("--parallel");
-      const parallel = typeof n === "string" ? parallelWord(n) : null;
-      if (parallel !== null && !isParallel(parallel)) throw new Error(parallelRefusal(parallel));
-      if (n !== undefined && !flags.has("--slots")) throw new Error("`--parallel` goes with `--slots`");
-      return { command, explain: flags.has("--explain"), count, slots: flags.has("--slots"), parallel };
+      const { explain, count, slots, parallel } = line.flags;
+      if (parallel !== undefined && !slots) refuse("--parallel goes with --slots");
+      return { command: "next", explain, count: count === undefined ? null : Number(count), slots, parallel: parallel === undefined ? null : (parallelWord(parallel) as Parallel) };
     }
     case "ready":
-      allow("--epic");
-      positionals(0);
-      return { command, epic: epic() };
+      return { command: "ready", epic: epic(line.flags.epic) };
     case "show":
-      allow("--json");
-      positionals(1);
-      return { command, id: positional[0]!, json: flags.has("--json") };
+      return { command: "show", id: line.args.id, json: line.flags.json };
     case "graph":
-      allow("--epic", "--mermaid");
-      positionals(0);
-      return { command, epic: epic(), mermaid: flags.has("--mermaid") };
+      return { command: "graph", epic: epic(line.flags.epic), mermaid: line.flags.mermaid };
     case "new": {
-      allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--areas", "--reload", "--cloud", "--global", "--skip-retro");
-      positionals(1);
-      const p = flags.get("--priority");
-      const priority = typeof p === "string" ? priorityArg("--priority", p) : null;
-      const after = flags.get("--after");
-      const part = flags.get("--part");
-      const kind = flags.get("--kind");
-      const audit = flags.get("--audit");
-      if (typeof audit === "string" && !STORY_AUDITS.includes(audit as StoryAudit)) throw new Error(`\`--audit\` must be one of ${STORY_AUDITS.join(", ")}, not \`${audit}\``);
-      const opportunity = flags.get("--opportunity");
-      const areas = flags.get("--areas");
-      const areaList = typeof areas === "string" ? areas.split(",").map((s) => s.trim()).filter(Boolean) : null;
-      const unknown = areaList?.filter((a) => !isArea(a)) ?? [];
-      if (unknown.length) throw new Error(`\`--areas\` names no area: ${unknown.join(", ")} (areas: ${AREAS.join(", ")})`);
+      const f = line.flags;
       return {
-        command,
-        id: positional[0]!,
-        epic: epic(),
-        priority,
-        after: typeof after === "string" ? after.split(",").map((s) => s.trim()).filter(Boolean) : [],
-        part: typeof part === "string" ? part : "",
-        kind: typeof kind === "string" && kind.trim() ? kind.trim() : null,
-        audit: typeof audit === "string" ? (audit as StoryAudit) : null,
-        opportunity: typeof opportunity === "string" ? opportunity : null,
-        reload: flags.has("--reload"),
-        cloud: flags.has("--cloud"),
-        global: flags.has("--global"),
-        areas: areaList as Area[] | null,
-        skipRetro: flags.has("--skip-retro"),
+        command: "new",
+        id: line.args.id,
+        epic: epic(f.epic),
+        priority: f.priority === undefined ? null : Number(f.priority),
+        after: f.after === undefined ? [] : f.after.split(",").map((s) => s.trim()).filter(Boolean),
+        part: f.part ?? "",
+        kind: f.kind?.trim() ? f.kind.trim() : null,
+        audit: (f.audit as StoryAudit | undefined) ?? null,
+        opportunity: f.opportunity ?? null,
+        reload: f.reload,
+        cloud: f.cloud,
+        global: f.global,
+        areas: f.areas === undefined ? null : (areaList(f.areas) as Area[]),
+        skipRetro: f["skip-retro"],
       };
     }
     case "areas":
-      allow("--done");
-      if (flags.has("--done")) {
-        positionals(0);
-        return { command, id: null };
-      }
-      positionals(1);
-      return { command, id: positional[0]! };
+      if ((line.args.id === undefined) === !line.flags.done) refuse("give a story id or --done, one of them");
+      return { command: "areas", id: line.flags.done ? null : line.args.id! };
     case "turn-down":
-      allow("--reverted");
-      if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`turn-down` takes a story id and a reason: turn-down <id> "<reason>"');
-      return { command, id: positional[0]!, reason: positional[1]!.trim(), reverted: flags.has("--reverted") };
-    case "done": {
-      allow("--by");
-      if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`done` takes a story id and a reason: done <id> "<reason>"');
-      const who = flags.get("--by");
-      if (typeof who === "string" && !WHOS.includes(who as Who)) throw new Error(`\`--by\` must be one of ${WHOS.join(", ")}, not \`${who}\``);
-      return { command, id: positional[0]!, reason: positional[1]!.trim(), by: typeof who === "string" ? (who as Who) : null };
-    }
+      return { command: "turn-down", id: line.args.id, reason: line.args.reason.trim(), reverted: line.flags.reverted };
+    case "done":
+      return { command: "done", id: line.args.id, reason: line.args.reason.trim(), by: (line.flags.by as Who | undefined) ?? null };
     case "refill":
-      allow();
-      if (positional.length !== 1) throw new Error("`refill` takes one epic name: refill <epic>");
-      return { command, epic: md(positional[0]!) };
+      return { command: "refill", epic: md(line.args.epic) };
     case "close-epic":
-      allow();
-      if (positional.length !== 1) throw new Error('`close-epic` takes one epic name: close-epic <name>');
-      return { command, epic: md(positional[0]!) };
+      return { command: "close-epic", epic: md(line.args.name) };
     case "refine":
-      allow();
-      positionals(0);
-      return { command };
-    case "follow-ups-prune":
-      allow("--write", "--stale");
-      positionals(0);
-      if (flags.has("--write") && flags.has("--stale")) throw new Error("`--stale` writes nothing: give `--write` or `--stale`, not both");
-      return { command, write: flags.has("--write"), stale: flags.has("--stale") };
-    case "migrate":
-      allow("--write");
-      positionals(0);
-      return { command, write: flags.has("--write") };
     case "backup":
     case "restore":
     case "doctor":
-      allow();
-      positionals(0);
-      return { command };
+      return { command: line.command };
+    case "follow-ups-prune":
+      if (line.flags.write && line.flags.stale) refuse("--stale writes nothing: give --write or --stale, not both");
+      return { command: "follow-ups-prune", write: line.flags.write, stale: line.flags.stale };
+    case "migrate":
+      return { command: "migrate", write: line.flags.write };
     case "priority": {
-      allow("--by");
-      if (positional.length !== 2) throw new Error("`priority` takes a story id or an epic file, and a priority: priority <id|epic file> <n|none>");
-      const who = flags.get("--by");
-      if (typeof who === "string" && !WHOS.includes(who as Who)) throw new Error(`\`--by\` must be one of ${WHOS.join(", ")}, not \`${who}\``);
-      const value = positional[1] === "none" ? null : priorityArg("priority", positional[1]!);
-      return { command, subject: subjectArg(positional[0]!), value, by: typeof who === "string" ? (who as Who) : null };
+      const { subject, value } = line.args;
+      return { command: "priority", subject: subjectArg(subject), value: value === "none" ? null : Number(value), by: (line.flags.by as Who | undefined) ?? null };
     }
     case "skip-retro":
-      allow();
-      if (positional.length !== 2 || !["on", "off"].includes(positional[1]!)) throw new Error("`skip-retro` takes a story id and `on` or `off`: skip-retro <id> on|off");
-      return { command, id: positional[0]!, on: positional[1] === "on" };
+      return { command: "skip-retro", id: line.args.id, on: line.args.state === "on" };
     case "resume":
-      allow();
-      if (positional.length !== 1) throw new Error("`resume` takes one story id: resume <id>");
-      return { command, id: positional[0]! };
+      return { command: "resume", id: line.args.id };
     case "decide": {
-      allow("--by", "--accept", "--accept-all");
-      const all = flags.has("--accept-all");
-      const accept = flags.has("--accept");
-      const shape = '`decide` takes a story id or an epic file, then a decision number and an answer, a number and `--accept`, or `--accept-all`: decide <id|epic file> <n> "<answer>" | <n> --accept | --accept-all';
-      if (all && accept) throw new Error("`--accept` and `--accept-all` do not go together");
-      if (positional.length !== (all ? 1 : accept ? 2 : 3)) throw new Error(shape);
-      const n = all ? "all" : Number(positional[1]);
-      if (n !== "all" && !(Number.isInteger(n) && n > 0)) throw new Error(`the decision number must be a whole number above 0, not \`${positional[1]}\``);
-      if (!all && !accept && !positional[2]!.trim()) throw new Error("the answer is empty");
-      const who = flags.get("--by");
-      if (typeof who === "string" && !WHOS.includes(who as Who)) throw new Error(`\`--by\` must be one of ${WHOS.join(", ")}, not \`${who}\``);
-      const answer: DecideAnswer = all || accept ? { accept: true } : { text: positional[2]!.trim() };
-      return { command, target: positional[0]!, n, answer, by: typeof who === "string" ? (who as Who) : null };
+      const { target, n, answer } = line.args;
+      const all = line.flags["accept-all"];
+      const accept = line.flags.accept;
+      if (all && accept) refuse("--accept and --accept-all do not go together");
+      if (all ? n !== undefined : n === undefined || (accept ? answer !== undefined : answer === undefined)) {
+        refuse('give <n> "<answer>", <n> --accept, or --accept-all alone after the story id or epic file');
+      }
+      return {
+        command: "decide",
+        target,
+        n: all ? "all" : Number(n),
+        answer: all || accept ? { accept: true } : { text: answer!.trim() },
+        by: (line.flags.by as Who | undefined) ?? null,
+      };
     }
     case "state-log":
-      allow();
-      if (positional.length > 1) throw new Error("`state-log` takes at most one story id or epic file: state-log [<id>]");
-      return { command, of: positional.length ? subjectArg(positional[0]!) : null };
+      return { command: "state-log", of: line.args.subject === undefined ? null : subjectArg(line.args.subject) };
     default:
-      throw new Error(command ? `no command \`${command}\`` : "no command");
+      return refuse(`wants a command: ${Object.keys(cli.spec.commands).join(", ")}`);
   }
+}
+
+/** Parses the command line for a caller in code: a bad one throws a `CliRefusal`, or an Error for a story id that is no id. */
+export function parseArgs(argv: string[]): BacklogArgs {
+  return backlogArgs(cli.read(argv));
 }
 
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
@@ -1143,9 +1282,6 @@ function doctorRun(root: Checkout): Outcome {
   return { lines: found.flatMap(doctorText), errors: stops.flatMap(doctorText), code: stops.length ? 1 : 0 };
 }
 
-/** The `--help` text: this file's header comment. */
-const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
-
 /**
  * Stops a command whose answer every record bears on: throws the store's error, naming the record, when one does not
  * parse.
@@ -1167,19 +1303,24 @@ export type Outcome = { lines: string[]; errors: string[]; code: number };
  * be opened or refuses a write. `env` says who is writing (`writerOf`).
  */
 export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): Outcome {
-  const r = runCommand(argv, path, env);
-  return { lines: r.lines, errors: r.errors ?? (r.code ? r.lines : []), code: r.code };
-}
-
-/** {@link run}, with `errors` left out where every line of a nonzero exit is one. */
-function runCommand(argv: string[], path: string, env: NodeJS.ProcessEnv): { lines: string[]; errors?: string[]; code: number } {
-  if (argv.includes("--help") || argv.includes("-h")) return { lines: [HELP], code: 0 };
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);
   } catch (e) {
-    return { lines: [`backlog: ${(e as Error).message}`, USAGE], code: 2 };
+    const lines = [`backlog: ${(e as Error).message}`];
+    return { lines, errors: lines, code: 2 };
   }
+  return runArgs(args, path, env);
+}
+
+/** {@link run} on a command line already read. */
+export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): Outcome {
+  const r = runCommand(args, path, env);
+  return { lines: r.lines, errors: r.errors ?? (r.code ? r.lines : []), code: r.code };
+}
+
+/** {@link runArgs}, with `errors` left out where every line of a nonzero exit is one. */
+function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { lines: string[]; errors?: string[]; code: number } {
   let root: Checkout;
   try {
     root = checkoutAt(path);
@@ -1245,7 +1386,14 @@ function runCommand(argv: string[], path: string, env: NodeJS.ProcessEnv): { lin
 
 /** Prints each line in order: an error line on stderr, every other line on stdout. */
 function main(): void {
-  const { lines, errors, code } = run(process.argv.slice(2));
+  const line = cli.parse(process.argv.slice(2));
+  let args: BacklogArgs;
+  try {
+    args = backlogArgs(line);
+  } catch (e) {
+    return cli.refuse((e as Error).message);
+  }
+  const { lines, errors, code } = runArgs(args);
   let next = 0;
   for (const line of lines) {
     if (line === errors[next]) {

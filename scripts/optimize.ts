@@ -1,35 +1,18 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
 // (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#merging-the-run-branch).
 //
-// Run: npm run optimize -- [--in-place] [--model MODEL] <name | tips path>   (the flags come first, in either order)
-//   <name>          the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in the ideas folder's
-//                   optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the one with the highest -N suffix
-//   <tips path>     that tips file: a path with a `/`, repo-relative or absolute, or a bare tips-from_<name>[-N].md in
-//                   that folder
-//   --in-place      run in the checkout the command starts in (a run worktree); see below
-//   --model MODEL   the model the applier agent runs on; default opus
-//   --help, -h      prints this comment and exits 0
-//
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
-// gone is taken); finds the tips file (none for a name: prints `optimize: nothing to apply (no <the file looked
-// for>)`, exits 0; a named file that is missing: `optimize: FAIL no file at <path>`, exits 2); makes the worktree
-// .claude/worktrees/opt-<name> on branch opt/<name> from main; runs the optimization-applier agent there; lands the
-// branch (up to five tries of: rebase onto main, `npm run verify -- --since <old base>` when main moved,
-// `git merge --ff-only opt/<name>` in the main checkout); folds the worktree's run state into the main checkout's and
-// removes the worktree and the branch. It prints one line `optimize: <tips file> applied N, reverted N,
-// needs-user N, session <uuid>`, then `optimize: opportunity <key> <estimate> <idea file>` for each opportunity the
-// applier marked to notify.
-//
-// With --in-place, run in a run worktree (the checkout the command starts in): the applier works on that checkout's
-// branch, and there is no lock, worktree of its own, landing or cleanup; the run's merge lands the commits.
-//
-// Exits 0 when the tips landed or there were none; 1 on `optimize: FAIL …` (a rebase conflict, a failed check, a
-// refused merge or cleanup, no applier result), which names the branch and the worktree and leaves both; 2 on a
-// usage error or a named tips file that does not exist.
+// gone is taken); finds the tips file; makes the worktree .claude/worktrees/opt-<name> on branch opt/<name> from
+// main; runs the optimization-applier agent there; lands the branch (up to five tries of: rebase onto main,
+// `npm run verify -- --since <old base>` when main moved, `git merge --ff-only opt/<name>` in the main checkout);
+// folds the worktree's run state into the main checkout's and removes the worktree and the branch. Run in place, in
+// a run worktree, the applier works on that checkout's branch, and there is no lock, worktree of its own, landing or
+// cleanup; the run's merge lands the commits. Its lines and exit codes are in its help.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
@@ -270,10 +253,53 @@ export async function optimize(arg: string, deps: Deps): Promise<number> {
   }
 }
 
-const USAGE = "Usage: npm run optimize -- [--in-place] [--model MODEL] <name | tips path>";
-
-/** The `--help` text: this file's header comment. */
-export const HELP = readFileSync(new URL(import.meta.url), "utf8").split(/\nimport /)[0]!.replace(/^\/\/ ?/gm, "").trimEnd();
+/** The command line: the spec drives parsing, refusal and `--help`. */
+export const cli = defineCli({
+  summary:
+    "Applies a retro's optimization tips in a worktree of its own and lands them on main. Prints one line\n" +
+    "`optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then\n" +
+    "`optimize: opportunity <key> <estimate> <idea file>` for each opportunity the applier marked to notify.",
+  flags: {
+    "in-place": {
+      type: "boolean",
+      help:
+        "run in the checkout the command starts in (a run worktree): the applier works on its branch, and there is no\n" +
+        "lock, worktree of its own, landing or cleanup; the run's merge lands the commits",
+    },
+    model: { type: "string", value: "MODEL", default: "opus", help: "the model the applier agent runs on" },
+  },
+  args: [
+    {
+      name: "tips",
+      help:
+        "a retro's name (also written <name>.md): its tips file tips-from_<name>[-N].md in the ideas folder's\n" +
+        "optimization/, the one with the highest -N suffix; or that tips file: a path with a `/`, relative to the main\n" +
+        "checkout or absolute, or a bare tips-from_<name>[-N].md in that folder",
+    },
+  ],
+  exits: {
+    0: [
+      "the tips landed (or, in place, were applied)",
+      "a retro name with no tips file: prints `optimize: nothing to apply (no <the file looked for>)`",
+    ],
+    1: [
+      "each prints `optimize: FAIL …`; all but the first two name the branch and the worktree, which it leaves:",
+      "the tips file is outside the main checkout",
+      "`git worktree add` for opt/<name> refused",
+      "the tips file is not on main (commit it first)",
+      "the applier wrote no result",
+      "the main checkout is not on main",
+      "the rebase onto main conflicts",
+      "`npm run verify -- --since <old base>` failed after the rebase onto main",
+      "`git merge --ff-only opt/<name>` refused",
+      "main moved after each of the five rebases",
+      "`npm run fold-run-state` failed",
+      "`git worktree remove` or `git branch -d` refused",
+    ],
+    2: ["a bad argument", "a tips file named by path or file name that does not exist: `optimize: FAIL no file at <path>`"],
+    130: "stopped by Ctrl-C or SIGTERM (the applier's process group too; the lock left names a dead pid, which the next launcher takes)",
+  },
+});
 
 /** The main checkout, from any checkout of the repository. */
 function mainCheckout(): string {
@@ -291,30 +317,9 @@ function alive(pid: number): boolean {
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log(HELP);
-    return;
-  }
-  // `--in-place` and `--model MODEL` come before the positional, in either order.
-  let inPlace = false;
-  let model = "opus";
-  while (args[0] === "--in-place" || args[0] === "--model") {
-    if (args.shift() === "--in-place") {
-      inPlace = true;
-      continue;
-    }
-    const value = args.shift();
-    if (!value || value.startsWith("-")) {
-      console.error(`optimize: --model needs a value\n${USAGE}`);
-      process.exit(2);
-    }
-    model = value;
-  }
-  if (args.length !== 1 || args[0]!.startsWith("-")) {
-    console.error(`optimize: expected one retro name or tips path\n${USAGE}`);
-    process.exit(2);
-  }
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  const inPlace = flags["in-place"];
+  const model = flags.model;
   // A Ctrl-C ends the applier's process group too; the lock it leaves names a dead pid, which the next launcher takes.
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.on(signal, () => {
@@ -337,7 +342,7 @@ async function main(): Promise<void> {
     alive,
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
   };
-  process.exit(await optimize(args[0]!, deps));
+  process.exit(await optimize(args.tips, deps));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();
