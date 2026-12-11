@@ -58,7 +58,7 @@ row reserved.pluralOnPos | word | open | rejects pluralOnPos
   reject: zazozon vowurol hurolx.
 -->
 
-English *Azozon and them* doesn't say who belongs. Ageben [`-x`](/plurality#associative), the ending that adds the associates around a person or thing, is the same: who counts is **open** unless you say.
+English *Azozon and them* doesn't say who belongs. Ageben [`-x`](/plurality#associative) on a name is the same: who counts as an associate is **open** unless you say.
 
 > `zazozonx vowurol.`
 >
@@ -300,7 +300,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 >
 > "Azozon is always quiet."
 
-**Related form:** who is in the set uses `-x` on the noun.
+**Related form:** who is in the set uses [`-x` on the noun](/plurality#associative).
 
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
@@ -352,7 +352,7 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
 
 ### Vocatives (`/y/`)
-<!-- Agent summary: group call at the start of a turn = `-x` on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as an associative group (`yazozon.` vs `yazozonx.`). A call ends in `-n` (or resumes with `-r`) → a kind you address takes `-n` as a title (`yogozenx.` = hey, cats). `-nx` = a name, or a kind as a title, and associates; `-rx` = prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l` / `-m`) calls no one → no `-x`. -->
+<!-- Agent summary: group call at the start of a turn = `-x` on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as the set built on the call word (plurality#associative; `yazozon.` vs `yazozonx.`). A call ends in `-n` (or resumes with `-r`) → a kind you address takes `-n` as a title (`yogozenx.` = hey, cats). `-nx` = a name, or a kind as a title, and associates; `-rx` = as on a resume, prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l` / `-m`) calls no one → no `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
@@ -363,7 +363,7 @@ row pluralInterjection | word | open | rejects pluralInterjection
   reject: yogozelx.
 -->
 
-To call a group at the start of a turn, put `-x` on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun. That names who you are talking to as an associative group.
+To call a group at the start of a turn, put `-x` on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun. That names who you are talking to as the [set built on the call word](/plurality#associative).
 
 > `yazozon.`
 >
@@ -393,7 +393,7 @@ An interjection (`-l` / `-m`) calls no one, so it takes no `-x`.
 | `-rx` | prior addressee and associates | *hey, you (that one) and associates* |
 | `yawanx` | current addressees, no name | *hey, you all* |
 
-`-rx` calls a prior addressee again, now with associates: in `yazozon. yazozorx.` the second call is *hey, you (that one) and associates*.
+`-rx` works as on a resume: in `yazozon. yazozorx.` the second call is *hey, you (that one) and associates*.
 
 When you have no name to use, **`yawanx`** calls the people you are addressing now:
 
@@ -404,7 +404,7 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 > "Hey, you all!"
 
 ### Every word that takes `-x` {#where-x-sits}
-<!-- Agent summary: all `-x` hosts. Makes the word a group: nouns `/z/` `/d/` `/b/` (associative group on a name / resume; indefinite group on kind `-lx` / `-mx`, `zodozelx` = some dogs), vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
+<!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
@@ -414,21 +414,21 @@ row pluralOnPos | word | allowed | rejects pluralOnPos
   reject: zazozon vowurol hurolx.
 -->
 
-Beginner already used `-x` on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The table adds the rest of the words that take it:
+On each word that takes it, `-x` means the [set built on the word](/plurality#associative). Beginner already used `-x` on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The table adds the rest of the words that take it:
 
 | Word | Use | English |
 |------|-----|---------|
-| nouns `/z/` `/d/` `/b/` | associative group (name / resume); indefinite group (kind `-lx` / `-mx`) | *Azozon and associates*; *some dogs* |
-| vocatives `/y/` | group address | *hey, cats*; *hey, Ahelan and associates* |
-| person-role specials | speaker’s people / address set | *I and my people*; *you all* |
+| nouns `/z/` `/d/` `/b/` | the anchor and associates (name / resume / role pointer); some of the kind (`-lx` / `-mx`) | *Azozon and associates*; *some dogs* |
+| vocatives `/y/` | the one you call and associates: group address | *hey, cats*; *hey, Ahelan and associates* |
+| person-role specials | speaker’s people / address set (an [exception](/plurality#person-role-x)) | *I and my people*; *you all* |
 | join `-rx` (`zarx`) | [unnamed group](/joins#unspecified-member-r-phrase) of members | *some ones* / *some of them* |
-| `/v/`…`-x` | collective event | one shared act |
-| `/ɡ/`…`-x` | collective property | the set as one pile |
+| `/v/`…`-x` | collective event: the set taken as one unit | one shared act |
+| `/ɡ/`…`-x` | collective property: the set taken as one unit | the set as one pile |
 | inner words of a non-opaque span | group reference inside the span | `-x` on those inner words |
 
-The first six rows fall into two groups. On the first four, `-x` makes the word stand for a group. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`), and a call addresses a group the same way (`yogozenx`). The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
+The first six rows fall into two groups. On the first four, the word stands for the set itself. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`), and a call addresses a group the same way (`yogozenx`). The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
 
-On a verb or an adjective, `-x` doesn't say who is in the group. It says that the event is one shared act, or that the property holds of the set as one pile.
+On a verb or an adjective, `-x` doesn't say who is in the group. It takes the set as one unit: the event is one shared act, or the property holds of the set as one pile.
 
 The last row is about spans. Inside a span that isn't opaque, such as a [cite](/spans#writing), the inner words are Ageben and take `-x` for a group as they do outside. An [opaque](/spans#loans) span is taken exactly as spelled, so its inside isn't read as Ageben words and has no `-x` to read.
 
