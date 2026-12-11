@@ -110,13 +110,13 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       try {
         entries = statusEntries(cwd, tr.deps.gitRaw);
       } catch (e) {
-        await stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
+        return stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
       }
       const dirty = blockingDirtyPaths(entries, id, planText(cwd, id) ?? "", cwd);
-      if (dirty.length) await stopEnded(`the run worktree is dirty after phase ${phase}: ${dirty.join(", ")}`);
+      if (dirty.length) return stopEnded(`the run worktree is dirty after phase ${phase}: ${dirty.join(", ")}`);
     };
     await dirtyCheck();
-    if (outcome === null) await stopEnded(`the report of phase ${phase} has no outcome on its first line`);
+    if (outcome === null) return stopEnded(`the report of phase ${phase} has no outcome on its first line`);
     if (outcome === "PARKED" || outcome === "BLOCKED") {
       record({ next: null });
       return blocked(tr, id, cwd, phase);
@@ -143,7 +143,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       await dirtyCheck();
       if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
       const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`] };
-      if (still.issues.length) await stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
+      if (still.issues.length) return stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
     }
     tr.deps.step(id, null);
     const done = outcome === "DONE";
@@ -873,7 +873,7 @@ function retroSucceeded(retro: RetroRun): boolean {
 }
 
 /**
- * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --in-place`), waited for:
+ * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --model <model> --in-place <id>`), waited for:
  * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
  * Skipped, and logged, while another slot is busy, and skipped while the settings file's `skipRetro` is set, even
  * after a retro that ran before it was set.

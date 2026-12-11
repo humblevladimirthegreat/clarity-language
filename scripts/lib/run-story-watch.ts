@@ -243,12 +243,12 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
     const life = record.life;
     // A stop older than the fire is the lost session's, which `--again` resumes: it does not count.
     const recorded = waitOf(record);
-    const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
-    deps.log(seenLine(id, tip, life, stop));
-    if (stop) {
-      const reason = `${stop.parked ? "parked" : "stopped"} on ${runBranch(id)}: ${stop.reason}`;
+    const wait = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
+    deps.log(seenLine(id, tip, life, wait));
+    if (wait) {
+      const reason = `${wait.parked ? "parked" : "stopped"} on ${runBranch(id)}: ${wait.reason}`;
       recordStop(root, id, reason);
-      deps.log(`watch: ${id} ${stop.parked ? "PARKED" : "STOPPED"}: ${stop.reason}; session ${cloud.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
+      deps.log(`watch: ${id} ${wait.parked ? "PARKED" : "STOPPED"}: ${wait.reason}; session ${cloud.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
       return 3;
     }
     // A cloud run lands only with its retro recorded, whatever the local `skipRetro` says.

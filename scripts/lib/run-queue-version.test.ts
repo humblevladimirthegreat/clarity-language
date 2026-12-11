@@ -2,9 +2,7 @@
 // raises the store's version: the runner drains, reloads, and upgrades the store before it reads the backlog.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { rmSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { migrateToStore } from "../backlog.ts";
@@ -15,7 +13,7 @@ import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
 import { RunError } from "./run-queue-life.ts";
 import { clearOwedReloads, OWN_STORE_VERSION, owedReload, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { endOnVersionClash, runOf, sendCommand, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
-import { addLone, putStory, storyOf, world } from "./run-queue-world.ts";
+import { addLone, pending, putStory, storyOf, until, world } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { storyId } from "./plan-paths.ts";
 
@@ -112,19 +110,6 @@ describe("a store at another version", () => {
 function owedOf(root: string, id: string): { why: string; at: string } | undefined {
   const life = storeFor(root).story(storyId(id))?.life;
   return life?.status === "finishing" || life?.status === "done" ? life.reloadOwed : undefined;
-}
-
-/** Yields to the event loop until `done` holds, failing after many turns. */
-async function until(done: () => boolean): Promise<void> {
-  for (let i = 0; i < 1000 && !done(); i++) await new Promise((resolve) => setImmediate(resolve));
-  assert.ok(done(), "the condition never held");
-}
-
-/** Whether `p` is still pending once every queued task has had its turn. */
-async function pending(p: Promise<unknown>): Promise<boolean> {
-  const mark = Symbol("pending");
-  await new Promise((resolve) => setImmediate(resolve));
-  return (await Promise.race([p, Promise.resolve(mark)])) === mark;
 }
 
 describe("a merge that raises the store's version", () => {

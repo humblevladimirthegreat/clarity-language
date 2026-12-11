@@ -11,23 +11,10 @@ import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
-import { handoffWith, limitsOf, putRun, storyOf, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
+import { handoffWith, limitsOf, pending, putRun, storyOf, until, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
-
-/** Yields to the event loop until `done` holds, failing after many turns. */
-async function until(done: () => boolean): Promise<void> {
-  for (let i = 0; i < 1000 && !done(); i++) await new Promise((resolve) => setImmediate(resolve));
-  assert.ok(done(), "the condition never held");
-}
-
-/** Whether `p` is still pending once every queued task has had its turn. */
-async function pending(p: Promise<unknown>): Promise<boolean> {
-  const mark = Symbol("pending");
-  await new Promise((resolve) => setImmediate(resolve));
-  return (await Promise.race([p, Promise.resolve(mark)])) === mark;
-}
 
 /** Lone story `id`, with a Design authority line and the one Definition of Done item its handoff check needs. */
 function loneOf(id: string, front: Partial<Story> = {}): Story {

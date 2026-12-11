@@ -590,7 +590,7 @@ describe("runner-ui server", () => {
     /** Story `pick` and epic `e.md`, each parked, and story `free`, not parked, in a git repo; returns the store. */
     function parked(): BacklogStore {
       mkdirSync(join(root, EPICS_DIR), { recursive: true });
-      writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
+      writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** READY.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
       const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
       const story = (id: string, text: string): Story => ({ id: storyId(id), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
       const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });

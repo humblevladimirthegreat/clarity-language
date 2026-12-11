@@ -634,7 +634,7 @@ export class QueueRun {
       const unblocked = lifted && status !== "todo";
       // A passed `stopAt` or a fired `stopAfter` holds a start; a story taken up goes on whatever holds.
       const hold = stopHold(this, backlog);
-      if (hold !== null && !takenUp(status, stop, this.resume) && !(lifted && (this.resume || status !== "todo"))) {
+      if (hold !== null && !takenUp(status, stop, this.resume, parkOf(life))) {
         if (!busy) return stopsEnd(this, hold, id);
         this.logHold(hold);
         return null;
@@ -724,7 +724,7 @@ export class QueueRun {
     // A stopped story waits for `backlog resume`, or for `--resume` when its stop came before this launch.
     const stopped = runs.filter((r) => cloud(storyOf(r)) === null && this.waitsOnStop(r.id, r.life));
     this.logStopped(stopped);
-    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life)) && parkOf(r.life) === undefined && cloud(storyOf(r)) === null && !waiting.has(r.id) && !stopped.includes(r));
+    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life), parkOf(r.life)) && cloud(storyOf(r)) === null && !waiting.has(r.id) && !stopped.includes(r));
     const under = carry.find((r) => !heldOf(r.life)) ?? carry[0];
     if (under) return under.id;
     const parallel = this.settings.parallel;
