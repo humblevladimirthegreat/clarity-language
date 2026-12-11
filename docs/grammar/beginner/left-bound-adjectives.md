@@ -34,6 +34,7 @@ row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
   at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|gCoord)
   note: A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.
   advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
+  also cites: clause.md#role-letters
   accept: glonumul zodozel vowurol.
   reject: gonumul zodozel vowurol.
 row glNoNoun | predicate | open | rejects glNoNoun

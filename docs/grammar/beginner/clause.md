@@ -28,6 +28,7 @@ Sections named by data:
 - #stance-th: 2 grammar row cites (src/grammar/)
 - #which-covers-which: 100 pair-table rules, 15 grammar row cites (src/grammar/)
 - #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 16 grammar row cites (src/grammar/)
+- #role-letters: 4 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->
@@ -226,7 +227,7 @@ row wNoHost | predicate | open | rejects wNoHost
   on failure: at WBeforeOther
   note: `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.
   advice: Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).
-  also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action
+  also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action, clause.md#role-letters
   accept: zodozel welazem gonumul vowurol.
   reject: zodozel welazem dogozel vayebel.
 -->
@@ -441,7 +442,7 @@ row reserved.blAfterRole | word | closed | rejects blNoHost
   predicate: enforceLocks (kept as code)
   decision: D-22
   advice: Put the relation word in `/ɡ/`, `/h/` or `/th/` right before it (`hewem blazozon`), or write the recipient as a plain `/b/` (`balazun`).
-  also cites: clause.md#beginner-fix-it
+  also cites: clause.md#beginner-fix-it, clause.md#role-letters, clause.md#role-letters
   reject: zazozon varal blazozon.
 row reserved.blNoHost | word | open | rejects blNoHost
   slot: b
