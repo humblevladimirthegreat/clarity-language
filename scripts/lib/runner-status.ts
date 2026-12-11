@@ -20,6 +20,7 @@ import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
 import { cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
+import { claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, storyStage, type RunStep, type StageInput } from "./story-stage.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
@@ -81,10 +82,11 @@ export type RunnerSlot = {
  * the parser's message). `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
  * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
- * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive. `load` is the machine
+ * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive.
+ * `here` holds each story an interactive session has claimed (`claimViews`), sorted by id, with its last activity. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `usage` is the newest usage reading already on disk (`latestUsage`; no probe), null with none. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
- * slot, a reload): its file says `running` or `finishing`, yet no slot or hold has it and it is not in the cloud, so it goes on only
+ * slot, a reload): its file says `running` or `finishing`, yet no slot or hold has it and it is neither in the cloud nor claimed, so it goes on only
  * when a runner takes it up again, and its stage says where (`goes on at retro`, or its phase); it is listed whether or
  * not the runner runs. `staleCode` is the lock's stale-code
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
@@ -112,6 +114,7 @@ export type RunnerStatus = {
   parked: ({ id: string } & ParkView)[];
   canResume: boolean;
   cloud: CloudView[];
+  here: ClaimView[];
   load: RunnerLoad | null;
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
@@ -274,9 +277,10 @@ export function decisionLines(park: Park, indent: string): string[] {
  * The runner's status under `root`; `env` and `ppid` as `isRunning` takes them. `opts.backlog` is the backlog to read
  * the stories from, loaded from `root` when absent, so a caller that has loaded it already does not load it again.
  * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
- * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test.
+ * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test; `opts.claims` is how
+ * the claims are read (the clock, the transcripts' folder), for a test.
  */
-export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null } = {}): RunnerStatus {
+export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null; claims?: ClaimReadOptions } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
@@ -319,7 +323,9 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const parallel = typeof read === "string" ? 1 : (read?.parallel ?? 1);
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
   const cloud = cloudViews(root);
-  const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id)]);
+  const here = claimViews(root, opts.claims);
+  // A story in the cloud or claimed here is taken elsewhere, so it is not idle.
+  const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id), ...here.map((c) => c.id)]);
   const idle: RunnerSlot[] = backlog.stories
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
@@ -349,6 +355,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     parked,
     canResume: stops.length > 0,
     cloud,
+    here,
     load: loadOf(root),
     usage: latestUsage(mainCheckoutRoot(root) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
@@ -409,7 +416,8 @@ function cap(env: NodeJS.ProcessEnv): number {
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the backup's line when `origin` lacks snapshots of the backlog's store (`backlog backup: origin is 2 snapshots behind`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
- * one line for each (`cloudLines`).
+ * one line for each (`cloudLines`), then, when interactive sessions have claimed stories, the Here block, one line for
+ * each claim (`claimLines`).
  */
 export function runnerLine(status: RunnerStatus, now: Date = new Date()): string {
   const stops = status.settings
@@ -420,8 +428,9 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const backup = backupBehindText(status.backupBehind);
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
+  const here = status.here.length ? claimLines(status.here, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
-  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}`;
+  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${here}`;
 }
 
 /**

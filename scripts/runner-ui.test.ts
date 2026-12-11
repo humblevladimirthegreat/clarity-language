@@ -11,7 +11,7 @@ import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { doctor } from "./lib/backlog-doctor.ts";
-import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { seedCloud, seedDump, seedHere, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/git-run.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
@@ -35,6 +35,7 @@ import {
   type CloudView,
   liveStories,
 } from "./runner-ui/cloud-view.ts";
+import { buildHerePrompt, buildHereShown, hereActivity, hereRows, type HereView, releaseAction } from "./runner-ui/here-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
@@ -52,6 +53,9 @@ let cloudAnswer = { code: 0, out: "" };
 let cloudCancels: string[] = [];
 /** What the stub cancel answers next. */
 let cancelAnswer = { code: 0, out: "" };
+/** The id of each release the stub ran, and what it answers next. */
+let releases: string[] = [];
+let releaseAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
 /** The message of each `git commit` the server's git was asked for (a `decide` write's). */
 let commits: string[] = [];
@@ -80,6 +84,8 @@ async function setUp(): Promise<void> {
   cloudAnswer = { code: 0, out: "run-story: fired lone: https://claude.ai/code/session_1" };
   cloudCancels = [];
   cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud entry in the store is removed" };
+  releases = [];
+  releaseAnswer = { code: 0, out: "run-story: lone released: the runner carries it on from its handoff" };
   watchers = [];
   commits = [];
   logged = [];
@@ -98,6 +104,10 @@ async function setUp(): Promise<void> {
     cloudCancel: async (_root, id) => {
       cloudCancels.push(id);
       return cancelAnswer;
+    },
+    release: async (_root, id) => {
+      releases.push(id);
+      return releaseAnswer;
     },
     startWatcher: (r, id) => {
       watchers.push(id);
@@ -739,6 +749,31 @@ describe("runner-ui server", () => {
     assert.deepEqual(cloudLaunches, []);
   });
 
+  it("lists a claimed story in the status's here, with its fields", async () => {
+    put([{ id: storyId("lone"), status: "running", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" }], { lone: { phases: ["1"], phase: "1" } });
+    gitRepo();
+    seedHere(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
+    const status = statusBodySchema.parse(JSON.parse((await send("GET", "/api/status")).text));
+    assert.equal(status.here.length, 1);
+    const [view] = status.here;
+    assert.deepEqual([view!.id, view!.sessions, view!.worktree, view!.active, view!.tip], ["lone", ["session_lone"], ".claude/worktrees/lone", null, null]);
+    assert.deepEqual([view!.forced, view!.stopped], [{ by: ["sib"], why: "the user asked" }, "2026-12-10T08:00:00Z"]);
+    assert.deepEqual(status.idle, [], "a claimed story is not idle");
+  });
+
+  it("runs the release with the id and answers with its output, 409 for a refusal", async () => {
+    const got = await send("POST", "/api/control/release", JSON.stringify({ id: "lone" }));
+    assert.equal(got.status, 200);
+    assert.deepEqual(JSON.parse(got.text), { ok: true, message: releaseAnswer.out });
+    releaseAnswer = { code: 2, out: "run-story: lone is not claimed" };
+    const refused = await send("POST", "/api/control/release", JSON.stringify({ id: "lone" }));
+    assert.equal(refused.status, 409);
+    assert.deepEqual(JSON.parse(refused.text), { ok: false, message: releaseAnswer.out });
+    assert.equal((await send("POST", "/api/control/release", JSON.stringify({ id: "../x" }))).status, 400);
+    assert.deepEqual(releases, ["lone", "lone"]);
+    assert.deepEqual(cloudLaunches, []);
+  });
+
   it("refuses a cancel for a bad id or Origin, running nothing", async () => {
     assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "../x" }))).status, 400);
     assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({}))).status, 400);
@@ -1291,6 +1326,46 @@ describe("runner-ui page", () => {
     assert.equal(cloudAction({ ...story, cloudBlock: "after path from up" })?.confirm, "Hold lone and run it in the cloud once up merges?");
     assert.equal(cloudAction({ ...story, cloudBlock: "a refill" })?.confirm, "Hold lone and run it in the cloud once the stories under way merge?");
     assert.equal(cloudAction({ ...story, cloud: "running" }), null);
+  });
+
+  const now = new Date("2026-12-10T12:00:00Z");
+  const claim: HereView = { id: "lone", sessions: ["s1", "s2"], claimed: "2026-12-10T09:00:00Z", worktree: ".claude/worktrees/lone", active: "2026-12-10T11:56:00Z", stale: false, tip: "abc1234" };
+
+  it("shows a Here card's sessions, claimed, activity, branch, forced and stop", () => {
+    const rows = hereRows(claim, now);
+    assert.deepEqual(
+      rows.map(([name]) => name),
+      ["sessions", "claimed", "activity", "branch"],
+    );
+    const text = (r: [string, { text: string }][], name: string): string | undefined => r.find(([n]) => n === name)?.[1].text;
+    assert.equal(text(rows, "sessions"), "s1, s2");
+    assert.equal(text(rows, "activity"), "active 4 min ago");
+    assert.equal(text(rows, "branch"), "abc1234");
+    const stale = hereRows({ ...claim, active: null, stale: true, tip: null, forced: { by: ["sib"], why: "asked" }, stopped: "2026-12-10T10:00:00Z", stop: "its worktree is missing" }, now);
+    assert.deepEqual(
+      stale.map(([name]) => name),
+      ["sessions", "claimed", "activity", "branch", "forced", "stopped", "stop"],
+    );
+    assert.equal(text(stale, "activity"), "no activity seen, stale");
+    assert.equal(text(stale, "branch"), "branch missing");
+    assert.equal(text(stale, "forced"), "beside sib (asked)");
+    assert.equal(text(stale, "stop"), "its worktree is missing");
+    assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3 h ago");
+  });
+
+  it("offers Release on a stale and on a stopped claim, not on a live one, posting release with the id", () => {
+    assert.equal(releaseAction(claim), null);
+    assert.deepEqual(releaseAction({ ...claim, stale: true })?.body, { id: "lone" });
+    assert.equal(releaseAction({ ...claim, stale: true })?.path, "release");
+    assert.equal(releaseAction({ ...claim, stopped: "2026-12-10T10:00:00Z" })?.text, "Release");
+  });
+
+  it("offers Build here on a ready story not claimed and not in the cloud, with the prompt", () => {
+    assert.equal(buildHereShown(story, []), true);
+    assert.equal(buildHereShown(story, ["lone"]), false);
+    assert.equal(buildHereShown({ ...story, cloud: "running" }, []), false);
+    assert.equal(buildHereShown({ ...story, cloudReady: false }, []), false);
+    assert.equal(buildHerePrompt("lone"), "Implement story `lone` here");
   });
 
   /** An input holding `value`, checked or not. */

@@ -11,7 +11,7 @@
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel,release}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `minSize`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
@@ -29,7 +29,9 @@
 // epic's decisions as the writer `ui` (scripts/lib/backlog-decide.ts), committing the file alone, with 409 for its refusal; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which takes a story whose launch never fired out of the cloud,
-// and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
+// and answers with its output; `release` (`{ id }`) runs `run-story <id> --here --release`, which records the build's
+// spent and drops an interactive session's claim, leaving the story at its phase for the runner, and answers with its
+// output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
 // (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
 // run at most once a minute in a child process (`tsx scripts/lib/backlog-doctor.ts <root>`), so its git calls never hold the server up: the first
@@ -121,13 +123,15 @@ type Answer = { status: number; body: unknown };
 export type CloudLaunch = (root: string, id: string, again: boolean) => Promise<{ code: number; out: string }>;
 /** Runs story `id`'s cancel and waits for it: its exit code and its output. */
 export type CloudCancel = (root: string, id: string) => Promise<{ code: number; out: string }>;
+/** Runs the release of story `id`'s claim and waits for it: its exit code and its output. */
+export type HereRelease = (root: string, id: string) => Promise<{ code: number; out: string }>;
 /** Starts story `id`'s watcher, as `startWatcher` does. */
 export type StartWatcher = (root: string, id: string) => number | null;
 /**
- * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the git and the
+ * What the server runs: the runner's launch, the cloud launch and its cancel, a claim's release, a watcher's start, and the git and the
  * clock a `decide` write commits and dates its answers with, and the doctor's lines (cached); tests pass stubs.
  */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; git: GitRun; now: () => Date; doctor: () => Promise<DoctorLine[]> };
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: HereRelease; startWatcher: StartWatcher; git: GitRun; now: () => Date; doctor: () => Promise<DoctorLine[]> };
 
 /** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
@@ -159,6 +163,9 @@ const runCloudLaunch: CloudLaunch = (root, id, again) => runStory(root, ["script
 
 /** The default cancel: `tsx scripts/run-story.ts <id> --cancel` in the root, its stdout and stderr. */
 const runCloudCancel: CloudCancel = (root, id) => runStory(root, ["scripts/run-story.ts", id, "--cancel"]);
+
+/** The default release: `tsx scripts/run-story.ts <id> --here --release` in the root, its stdout and stderr. */
+const runHereRelease: HereRelease = (root, id) => runStory(root, ["scripts/run-story.ts", id, "--here", "--release"]);
 
 /** The page, its script bundled by esbuild in memory, and its style sheet, by path. */
 async function loadAssets(): Promise<Map<string, Asset>> {
@@ -232,6 +239,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return cloud(root, request.body, deps.cloudLaunch);
     case "cancel":
       return cancelCloud(root, request.body, deps.cloudCancel);
+    case "release":
+      return releaseHere(root, request.body, deps.release);
     default:
       return assertNever(request, "write");
   }
@@ -398,6 +407,15 @@ async function cloud(root: Checkout, body: ActionBody<"cloud">, cloudLaunch: Clo
 async function cancelCloud(root: Checkout, body: ActionBody<"cancel">, cloudCancel: CloudCancel): Promise<Answer> {
   const { id } = body;
   const run = await cloudCancel(root, id);
+  return replied({ ok: run.code === 0, message: run.out });
+}
+
+/**
+ * Runs the release for the body's `{ id }` and waits for it: 200 with its output on exit 0 (the claim is dropped and the
+ * story waits at its phase for the runner), 409 with its output otherwise (no claim).
+ */
+async function releaseHere(root: Checkout, body: ActionBody<"release">, release: HereRelease): Promise<Answer> {
+  const run = await release(root, body.id);
   return replied({ ok: run.code === 0, message: run.out });
 }
 
@@ -590,8 +608,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout,
 
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
- * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher`, `o.git` and `o.now` stand in for the runner's launch,
- * the cloud launch, its cancel, B2's `startWatcher`, and the git and the clock of a `decide` write in tests; `o.doctor`
+ * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.release`, `o.startWatcher`, `o.git` and `o.now` stand in for the
+ * runner's launch, the cloud launch, its cancel, a claim's release, B2's `startWatcher`, and the git and the clock of a `decide` write in tests; `o.doctor`
  * stands in for the doctor's child process (a test's seeded store is not one a child can open), and its lines are
  * cached by that clock. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
@@ -608,6 +626,7 @@ export async function createRunnerUi(o: {
   launch?: typeof launchRunner;
   cloudLaunch?: CloudLaunch;
   cloudCancel?: CloudCancel;
+  release?: HereRelease;
   startWatcher?: StartWatcher;
   git?: GitRun;
   now?: () => Date;
@@ -627,6 +646,7 @@ export async function createRunnerUi(o: {
     launch: o.launch ?? launchRunner,
     cloudLaunch: o.cloudLaunch ?? runCloudLaunch,
     cloudCancel: o.cloudCancel ?? runCloudCancel,
+    release: o.release ?? runHereRelease,
     startWatcher: o.startWatcher ?? ((at, id) => startWatcher(checkoutAt(at), id)),
     git: gitRun,
     now,

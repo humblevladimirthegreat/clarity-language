@@ -23,6 +23,7 @@ import {
   liveStories,
   when,
 } from "./cloud-view.ts";
+import { buildHerePrompt, buildHereShown, hereRows, type HereValue, type HereView, releaseAction, type ReleaseAction } from "./here-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { storyMarkList, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
 import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, stopText, storyCardView, unitsText } from "./stage-view.ts";
@@ -241,7 +242,7 @@ let lastStatus: RunnerStatus | null = null;
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
  * last load sample, with a `code` row in amber after them while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
  * doctor's lines (`doctorBlock`), the cards (local
- * slots, then each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
+ * slots, then each story in the cloud, then each story an interactive session has claimed, **Here**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here; only a settings file the parser refuses shows. A parked story's card lists the park's decisions
  * (`parkPanel`).
  */
@@ -265,6 +266,7 @@ function renderStatus(status: RunnerStatus): void {
   const head = fields(rows);
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
+  for (const view of status.here) cards.append(hereCard(view));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
   statusBox.replaceChildren(head, ...doctorBlock(status.doctor), cards, fields([["merged", merged]]));
 }
@@ -355,6 +357,63 @@ function cloudCard(record: CloudView): HTMLElement {
   const card = el("div", `slot cloud${toneClass(stage.tone)}`);
   card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyOpen(record.id)), ...cardActions(button), fields([["status", stageBadge(stage)], ...rows]));
   return card;
+}
+
+/**
+ * A card for one story an interactive session has claimed, shaped like a slot's card and labelled `here`: its id, then
+ * the rows `hereRows` gives: its sessions, when it was claimed, its last activity (`stale` past the threshold), its
+ * branch's tip, `forced`, `stopped` and the doctor's `stop`. A stale or stopped claim carries **Release**.
+ */
+function hereCard(view: HereView): HTMLElement {
+  const rows = hereRows(view, new Date()).map(([name, value]): [string, Child] => [name, hereValue(value)]);
+  const action = releaseAction(view);
+  const warn = view.stale || view.stopped !== undefined || view.stop !== undefined;
+  const card = el("div", `slot here${warn ? toneClass("warn") : ""}`);
+  card.append(el("div", "slot-head", el("span", "slot-label", "here"), storyOpen(view.id)), ...cardActions(action && releaseButton(action)), fields(rows));
+  return card;
+}
+
+/** One Here card value as the page draws it: text in its tone's class, or plain text. */
+function hereValue(value: HereValue): Child {
+  return value.tone ? el("span", value.tone, value.text) : value.text;
+}
+
+/** **Release** on a Here card: it confirms first, as Start does, and shows a refusal; the card goes with the next poll. */
+function releaseButton(action: ReleaseAction): HTMLButtonElement {
+  const button = el("button", "small", action.text);
+  button.type = "button";
+  button.title = action.title;
+  button.addEventListener("click", () => {
+    if (!confirm(action.confirm)) return;
+    button.disabled = true;
+    void post(action.path, action.body).then(() => {
+      button.disabled = false;
+      void pollBacklog();
+    });
+  });
+  return button;
+}
+
+/**
+ * **Build here** on a ready backlog story's row (`buildHereShown`): it copies the prompt that builds the story in an
+ * editor session (`buildHerePrompt`) to the clipboard, since the page cannot open one; no write.
+ */
+function buildHereButton(story: BacklogStoryView, live: boolean): HTMLButtonElement | null {
+  if (live || !buildHereShown(story, (lastStatus?.here ?? []).map((v) => v.id))) return null;
+  const prompt = buildHerePrompt(story.id);
+  const button = el("button", "small", "Build here");
+  button.type = "button";
+  button.title = `Copy “${prompt}” to the clipboard, for a new editor session`;
+  button.addEventListener("click", () => {
+    navigator.clipboard.writeText(prompt).then(
+      () => {
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = "Build here"), 2000);
+      },
+      (error: unknown) => showRefusal({ ok: false, message: `the clipboard refused the prompt: ${errorText(error)}` }),
+    );
+  });
+  return button;
 }
 
 /** One cloud card value as the page draws it: a session link, text in its tone's class, or plain text. */
@@ -914,7 +973,7 @@ function renderBacklog(view: BacklogView): void {
         nameRow,
         line(
           "story-data-row",
-          el("td", undefined, el("span", "story-actions-cell", cloudButton(story), resumeStoryButton(story.id, story.stop !== null, story.cloud), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
+          el("td", undefined, el("span", "story-actions-cell", cloudButton(story), buildHereButton(story, live !== null), resumeStoryButton(story.id, story.stop !== null, story.cloud), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
         ),
