@@ -1,0 +1,58 @@
+/** Tests of `npm run page-refs` on a meta page: one reference of each kind, and the cites it does not count. */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { CodeCiteTargets } from "./lib/meta-docs-code-cites.ts";
+import { metaRefs, refLines } from "./page-refs.ts";
+
+const TARGET = "docs/meta/procedures/cloud-runs.md";
+const PAGE = ["# Cloud runs", "", "## The launch", "", "See [the launch](#the-launch).", "", "## The merge lock", ""].join("\n");
+const TARGETS: CodeCiteTargets = {
+  pages: [
+    { file: TARGET, text: PAGE },
+    { file: "docs/meta/procedures/queues.md", text: "# Queues" },
+  ],
+  namesakes: [],
+};
+
+const PAGES = [
+  { file: TARGET, text: PAGE },
+  { file: "docs/meta/procedures/queues.md", text: "# Queues\n\nIt holds the [merge lock](cloud-runs.md#the-merge-lock); see `cloud-runs.md`." },
+  { file: "docs/meta/meta-docs.md", text: "Read [cloud runs](procedures/cloud-runs.md), not [queues](procedures/queues.md)." },
+  { file: "AGENTS.md", text: "| One story in the cloud | [`cloud-runs.md`](docs/meta/procedures/cloud-runs.md#the-launch) |" },
+  { file: ".claude/agents/worker.md", text: "A run in the cloud (docs/meta/procedures/cloud-runs.md#the-launch)." },
+  { file: "docs/backlog/epics/e.md", text: "The watcher (`cloud-runs.md#the-merge-lock`) lands it." },
+];
+const CODE = [
+  { file: "scripts/lib/run-story-deps.ts", text: "// The cloud's deps (docs/meta/procedures/cloud-runs.md#the-launch).\nconst a = 1;" },
+  { file: "scripts/lib/runner-lock.ts", text: "/** The merge lock (`cloud-runs.md#the-merge-lock`). */" },
+  { file: "scripts/lib/a.test.ts", text: 'it("lands", () => run("cloud-runs.md#the-launch")); // cloud-runs.md' },
+  { file: "scripts/lib/b.ts", text: "// docs/meta/cloud-runs.md, a page that is not this one" },
+];
+
+describe("metaRefs", () => {
+  const refs = metaRefs(TARGET, PAGES, CODE, TARGETS);
+  const rows = refs.map((r) => `${r.file}:${r.line} ${r.how} ${r.id ?? "(page)"}`);
+  it("finds a same-page link, a relative link, a link from the root, a bare cite in a page, an agent and an epic, and a cite in code", () => {
+    assert.deepEqual(rows, [
+      ".claude/agents/worker.md:1 (bare) the-launch",
+      "AGENTS.md:1 [`cloud-runs.md`] the-launch",
+      "docs/backlog/epics/e.md:1 (bare) the-merge-lock",
+      "docs/meta/meta-docs.md:1 [cloud runs] (page)",
+      "docs/meta/procedures/cloud-runs.md:5 [the launch] the-launch",
+      "docs/meta/procedures/queues.md:3 [merge lock] the-merge-lock",
+      "docs/meta/procedures/queues.md:3 (bare) (page)",
+      "scripts/lib/a.test.ts:1 (code) (page)",
+      "scripts/lib/run-story-deps.ts:1 (code) the-launch",
+      "scripts/lib/runner-lock.ts:1 (code) the-merge-lock",
+    ]);
+  });
+  it("groups by id, the page itself first, and keeps one id with --id", () => {
+    const all = refLines(refs, TARGET, undefined);
+    assert.deepEqual(all.order, ["(page)", "the-launch", "the-merge-lock"]);
+    assert.equal(all.summary, `10 reference(s) to ${TARGET} under 3 id(s).`);
+    const one = refLines(refs, TARGET, "the-merge-lock");
+    assert.deepEqual(one.order, ["the-merge-lock"]);
+    assert.equal(one.summary, `3 reference(s) to ${TARGET}#the-merge-lock.`);
+  });
+});

@@ -105,7 +105,7 @@ const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? tracke
 const retiredScan = (ctx: LintContext) => scanRetired([...ctx.pages, ...citeInputs(ctx.root).sources, ...epics(ctx.root)]);
 
 /** One allowlist entry as `allow-unused` matches it against a finding the list's rule makes with no allowlist. */
-interface AllowEntry {
+export interface AllowEntry {
   span: string;
   rule?: string;
   file?: string;
@@ -113,7 +113,7 @@ interface AllowEntry {
 }
 
 /** An allowlist: the module that declares it, its entries, and whether an entry passed a finding in this run. */
-interface AllowList {
+export interface AllowList {
   name: string;
   module: string;
   entries: readonly AllowEntry[];

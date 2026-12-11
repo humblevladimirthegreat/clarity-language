@@ -2,7 +2,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CODE_CITES_ALLOW, codeCites, scanCodeCites, testFileRanges, type CodeCiteTargets } from "./meta-docs-code-cites.ts";
+import {
+  backlogNamesOf,
+  citeBacklog,
+  citeNumber,
+  CODE_CITES_ALLOW,
+  codeCites,
+  commentRanges,
+  scanCodeCites,
+  testFileRanges,
+  type CodeCiteTargets,
+} from "./meta-docs-code-cites.ts";
 
 const GLOSSES = [
   "# Gloss guidelines",
@@ -141,5 +151,55 @@ describe("CODE_CITES_ALLOW", () => {
   });
   it("gives every entry a reason", () => {
     for (const entry of CODE_CITES_ALLOW) assert.ok(entry.span && entry.why.length > 10, entry.span);
+  });
+});
+
+describe("citeNumber", () => {
+  const STEPS = ["# Steps", "## The loop", "1. First.", "2. Second.", "## Rows", "- **Step 4. A labelled step.** Kept.", ""].join("\n");
+  const NUMBERED: CodeCiteTargets = { pages: [{ file: "docs/meta/procedures/queues.md", text: STEPS }], namesakes: [] };
+  const flagged = (text: string, file = "src/a.ts") => citeNumber([{ file, text }], NUMBERED).map((f) => `${f.line} ${f.span}`);
+  it("fails a cite of a meta page whose sentence names a step by its place in a list, before or after the cite", () => {
+    assert.deepEqual(flagged("/** Waits (queues.md#the-loop, step 2). */"), ["1 queues.md#the-loop … step 2"]);
+    assert.deepEqual(flagged("// Step 2 of docs/meta/procedures/queues.md#the-loop says so."), ["1 docs/meta/procedures/queues.md#the-loop … Step 2"]);
+  });
+  it("passes a number the section gives as a label, a row number, a number in another sentence, and a cite of no meta page", () => {
+    assert.deepEqual(flagged("// (queues.md#rows, step 4)"), []);
+    assert.deepEqual(flagged("// (queues.md#the-loop, row 2)"), []);
+    assert.deepEqual(flagged("// See queues.md#the-loop. Then step 2."), []);
+    assert.deepEqual(flagged("// (clause.md#roles, step 2)"), []);
+  });
+  it("reads a test file's comments and titles, not its strings", () => {
+    assert.deepEqual(flagged('const s = "queues.md#the-loop, step 2";\n// queues.md#the-loop, step 1', "src/a.test.ts"), ["2 queues.md#the-loop … step 1"]);
+  });
+});
+
+describe("citeBacklog", () => {
+  const names = backlogNamesOf([
+    "docs/backlog/stories/new-rule.md",
+    "docs/backlog/done/old-plan.md",
+    "docs/backlog/epics/joins.md",
+    "docs/backlog/follow-ups.md",
+    "docs/grammar/intermediate/joins.md",
+  ]);
+  const flagged = (text: string, file = "src/a.ts") => citeBacklog([{ file, text }], names).map((f) => `${f.line} ${f.span}`);
+  it("names only what a plan or a story has alone: no top-level backlog file, no name a page shares", () => {
+    assert.deepEqual([...names].sort(), ["new-rule.md", "old-plan.md"]);
+  });
+  it("fails a comment that names a plan or story by path or by its bare name", () => {
+    assert.deepEqual(flagged("// see docs/backlog/done/old-plan.md\n/** (new-rule.md#spec) */"), ["1 docs/backlog/done/old-plan.md", "2 new-rule.md#spec"]);
+    assert.deepEqual(flagged("// docs/plans/active/x.md holds it"), ["1 docs/plans/active/x.md"]);
+  });
+  it("passes a string, a shared name, and a top-level backlog file", () => {
+    assert.deepEqual(flagged('const f = "docs/backlog/stories/new-rule.md";\n// joins.md and docs/backlog/follow-ups.md'), []);
+  });
+  it("reads the comments of a single-file component by their shape", () => {
+    assert.deepEqual(flagged('<template><!-- old-plan.md --></template>\n<script>const u = "https://x/old-plan.md"; // new-rule.md\n</script>', "src/a.vue"), [
+      "1 old-plan.md",
+      "2 new-rule.md",
+    ]);
+  });
+  it("finds the comment ranges of a file", () => {
+    const text = 'const a = "b"; // c\n/* d */';
+    assert.deepEqual(commentRanges(text).map(([from, to]) => text.slice(from, to)), ["// c", "/* d */"]);
   });
 });

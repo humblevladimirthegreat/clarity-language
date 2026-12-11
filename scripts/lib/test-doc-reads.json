@@ -936,7 +936,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
-    "hash": "2a54b40d91db",
+    "hash": "bcd3746fe73f",
     "reads": []
   },
   "scripts/lib/meta-docs-commands.test.ts": {
@@ -957,6 +957,10 @@
       "AGENTS.md",
       "docs/meta/no-such-page.md"
     ]
+  },
+  "scripts/lib/meta-docs-retired.test.ts": {
+    "hash": "5b2ea6fab53a",
+    "reads": []
   },
   "scripts/lib/meta-docs-shape.test.ts": {
     "hash": "0146e19f9363",
@@ -1492,14 +1496,27 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "f72cf8f70c2e",
+    "hash": "d50317631477",
     "reads": [
       "AGENTS.md",
       "TODO.md",
       "docs",
+      "docs/backlog/epics/cli-spec.md",
+      "docs/backlog/epics/follow-ups.md",
+      "docs/backlog/epics/optimization.md",
+      "docs/backlog/epics/recall-check-in-runs.md",
+      "docs/backlog/epics/simplify-clause-words.md",
+      "docs/backlog/epics/simplify-feelings-sakes.md",
+      "docs/backlog/epics/simplify-hooks-relations.md",
+      "docs/backlog/epics/simplify-joins.md",
+      "docs/backlog/epics/simplify-knowing.md",
+      "docs/backlog/epics/simplify-reference.md",
+      "docs/backlog/epics/simplify-speech-spans.md",
+      "docs/backlog/epics/trait-tables.md",
+      "docs/backlog/epics/units.md",
       "docs/grammar",
       "docs/grammar/*/NAME.md",
-      "docs/grammar/<file>.md",
+      "docs/grammar/<band>/<file>.md",
       "docs/grammar/advanced/special-values.md",
       "docs/grammar/beginner/can-and-cant.md",
       "docs/grammar/beginner/clause.md",
@@ -1559,6 +1576,10 @@
     "reads": [
       "docs/grammar/terminology.md"
     ]
+  },
+  "scripts/page-refs.test.ts": {
+    "hash": "34e60db144a6",
+    "reads": []
   },
   "scripts/procedure.test.ts": {
     "hash": "2d57d830561d",

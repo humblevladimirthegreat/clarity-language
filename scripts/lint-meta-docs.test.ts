@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
@@ -11,6 +11,9 @@ import { issueLines } from "./lib/verify.ts";
 import { recordFor, type SizeRecords } from "./lib/meta-docs-shape.ts";
 import { taskCostLines, type TaskSizeRecords } from "./lib/meta-docs-tasks.ts";
 import {
+  type AllowEntry,
+  type AllowList,
+  allowUnused,
   CONTENT_RULES,
   findingLine,
   FIX_LINE,
@@ -288,6 +291,28 @@ describe("the command", () => {
     const text = result.out.join("\n");
     for (const flag of ["FILE…", "--rule NAME", "--report", "--record", "--tasks", "--help", "references", "shape", "tasks ", "content", "warning: "]) assert.ok(text.includes(flag), flag);
     for (const file of ["scripts/lib/meta-docs-sizes.json", "scripts/lib/meta-docs-agent-caps.json", "scripts/lib/meta-docs-task-sizes.json", "tmp/logs/meta-docs-report.txt"]) assert.ok(text.includes(file), file);
+  });
+});
+
+describe("allow-unused", () => {
+  const MODULE = "scripts/lib/meta-docs-paths.ts";
+  const list = (used: boolean, entries: AllowEntry[] = [{ span: ".claude/worktrees" }]): AllowList => ({ name: "PATHS_ALLOW", module: MODULE, entries, used: () => used });
+  const ALL: LintContext = { root: REPO_ROOT, pages: [], allPages: true };
+  it("flags an entry that passed no finding, at its line in its module", () => {
+    const line = readFileSync(join(REPO_ROOT, MODULE), "utf8").split("\n").findIndex((text) => text.includes('span: ".claude/worktrees"')) + 1;
+    assert.deepEqual(allowUnused(ALL, [list(false)]), [
+      { file: MODULE, line, rule: "allow-unused", span: ".claude/worktrees", note: "PATHS_ALLOW entry passed no finding: remove it" },
+    ]);
+  });
+  it("names the file a file-bound entry excuses", () => {
+    const [finding] = allowUnused(ALL, [list(false, [{ span: "gone/", file: "AGENTS.md" }])]);
+    assert.equal(finding?.note, "PATHS_ALLOW entry for AGENTS.md passed no finding: remove it");
+  });
+  it("passes an entry that passed a finding", () => {
+    assert.deepEqual(allowUnused(ALL, [list(true)]), []);
+  });
+  it("runs only when the run reads every page and keeps every finding", () => {
+    assert.deepEqual(allowUnused({ root: REPO_ROOT, pages: [] }), []);
   });
 });
 

@@ -183,6 +183,48 @@ export function codeCites(sources: readonly MetaPage[], targets: CodeCiteTargets
     .map(({ file, line, rule, span, note }) => ({ file, line, rule, span, ...(note ? { note } : {}) }));
 }
 
+/** A cite in code of one meta page, live or dead: its line, its id (none for the page or a `§` heading) and the text around it. */
+export interface CodeCite {
+  file: string;
+  line: number;
+  id: string | undefined;
+  context: string;
+}
+
+/**
+ * Every cite in `sources` that resolves to the meta page `file`, as `code-cites` resolves it: a path under
+ * `docs/meta/`, or the page's bare name, unless a site page of that name has the cited id and the meta page does
+ * not, or two meta pages share the name. In a test file only the comments and the test names count.
+ */
+export function codeCitesOf(sources: readonly MetaPage[], targets: CodeCiteTargets, file: string): CodeCite[] {
+  const index = targetIndex(targets);
+  const page = index.byFile.get(file);
+  const name = baseName(file);
+  const shared = (index.byName.get(name) ?? []).length > 1;
+  const out: CodeCite[] = [];
+  for (const source of sources) {
+    if (!source.text.includes(name)) continue;
+    const ranges = source.file.endsWith(".test.ts") ? testFileRanges(source.text, source.file) : undefined;
+    for (const m of source.text.matchAll(CITE)) {
+      const [whole, prefix, cited, id] = m as unknown as [string, string, string, string | undefined];
+      if (cited !== name) continue;
+      const meta = META.exec(prefix);
+      if (meta ? meta[1]! + cited !== file : prefix !== "" || shared) continue;
+      const elsewhere = (index.namesakes.get(name) ?? []).some((p) => id !== undefined && index.hasId(p, id, false));
+      if (!meta && elsewhere && !(page && id !== undefined && index.hasId(page, id))) continue;
+      if (ranges && !ranges.some(([from, to]) => from <= m.index && m.index < to)) continue;
+      const lineStart = source.text.lastIndexOf("\n", m.index) + 1;
+      const lineEnd = source.text.indexOf("\n", m.index);
+      const lineText = source.text.slice(lineStart, lineEnd < 0 ? undefined : lineEnd);
+      const at = m.index - lineStart;
+      const [from, to] = [Math.max(0, at - 30), Math.min(lineText.length, at + whole.length + 30)];
+      const context = `${from > 0 ? "…" : ""}${lineText.slice(from, to).trim()}${to < lineText.length ? "…" : ""}`;
+      out.push({ file: source.file, line: lineAt(source.text, m.index), id, context });
+    }
+  }
+  return out;
+}
+
 /**
  * A point named by its number in a numbered list (`step 3`, `principle 3`), which a trim or a reorder moves. Not `row`:
  * a row number here is an id, a grammar row's `table.row` or a row `solver.md` labels (*Row 6.*), and stays put.
@@ -229,7 +271,10 @@ export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTarget
   const index = targetIndex(targets);
   const out: MetaFinding[] = [];
   for (const source of sources) {
-    const ranges = source.file.endsWith(".test.ts") ? testFileRanges(source.text, source.file) : undefined;
+    const test = source.file.endsWith(".test.ts");
+    let ranges: [number, number][] | undefined;
+    // In a test file the parts the rule reads; elsewhere the comments, parsed only once a number is near a cite.
+    const rangesOf = () => (ranges ??= test ? testFileRanges(source.text, source.file) : commentRanges(source.text, source.file));
     for (const m of source.text.matchAll(CITE)) {
       const at = m.index;
       const [, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
@@ -238,8 +283,12 @@ export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTarget
       const pages = (meta ? [index.byFile.get(meta[1]! + name)] : (index.byName.get(name) ?? [])).filter((p) => p !== undefined);
       const cited = id === undefined ? pages : pages.filter((p) => index.hasId(p, id));
       if (cited.length === 0) continue; // not a meta page, or a dead cite `code-cites` reports
-      if (ranges && !ranges.some(([from, to]) => from <= at && at < to)) continue;
-      const [from, to] = sentenceAround(source.text, at, at + m[0].length);
+      if (test && !rangesOf().some(([from, to]) => from <= at && at < to)) continue;
+      let [from, to] = sentenceAround(source.text, at, at + m[0].length);
+      if (!NUMBERED.test(source.text.slice(from, to))) continue;
+      // A sentence stays inside the comment or title that holds the cite.
+      const holder = rangesOf().find(([start, end]) => start <= at && at < end);
+      if (holder) [from, to] = [Math.max(from, holder[0]), Math.min(to, holder[1])];
       const number = NUMBERED.exec(source.text.slice(from, to));
       if (!number) continue;
       const [word, n] = [number[0].split(/\s+/)[0]!.replace(/s$/i, ""), number[0].split(/\s+/)[1]!];
