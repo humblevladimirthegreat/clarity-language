@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "84c3cb4e4939",
+    "hash": "c7bcbad4d2f7",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -292,7 +292,7 @@
     "reads": []
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "a1e9955a7351",
+    "hash": "5deec96a2b74",
     "reads": []
   },
   "scripts/lib/backlog-decide.test.ts": {
@@ -331,26 +331,32 @@
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "3da5295d3834",
+    "hash": "6be90900c921",
     "reads": [
       "docs/backlog/done/a.md",
       "docs/backlog/done/b.md",
+      "docs/backlog/done/big.md",
       "docs/backlog/done/c.md",
       "docs/backlog/done/g.md",
       "docs/backlog/done/o.md",
       "docs/backlog/done/r.md",
+      "docs/backlog/done/s.md",
+      "docs/backlog/done/small.md",
       "docs/backlog/done/w.md",
       "docs/backlog/stories/a.md",
       "docs/backlog/stories/b.md",
+      "docs/backlog/stories/big.md",
       "docs/backlog/stories/c.md",
       "docs/backlog/stories/g.md",
       "docs/backlog/stories/o.md",
       "docs/backlog/stories/r.md",
+      "docs/backlog/stories/s.md",
+      "docs/backlog/stories/small.md",
       "docs/backlog/stories/w.md"
     ]
   },
   "scripts/lib/backlog-record.test.ts": {
-    "hash": "c9972207c9df",
+    "hash": "f7c860bd0f14",
     "reads": []
   },
   "scripts/lib/backlog-refill.test.ts": {
@@ -402,7 +408,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-scan.test.ts": {
-    "hash": "0ca80072387c",
+    "hash": "ca35837d9081",
     "reads": []
   },
   "scripts/lib/backlog-store-seed.test.ts": {
@@ -414,7 +420,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "fcd6891cd6f4",
+    "hash": "76f75cae666d",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
@@ -1216,6 +1222,10 @@
     "hash": "4ebff34e629f",
     "reads": []
   },
+  "scripts/lib/run-story-claim.test.ts": {
+    "hash": "d070f4f1eae7",
+    "reads": []
+  },
   "scripts/lib/run-story-cloud.test.ts": {
     "hash": "cff2d64fe70d",
     "reads": []
@@ -1241,7 +1251,7 @@
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "d57630f22f61",
+    "hash": "8c49a8c4197c",
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
@@ -1609,7 +1619,7 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "8c639852da06",
+    "hash": "5fb6768ee973",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
