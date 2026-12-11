@@ -195,16 +195,14 @@ function epicOf(backlog: Backlog, story: Story): string | null {
 /**
  * What holds `candidate` back from a free slot while the stories `underWay` run, or null when it may start. `why` is
  * the first check that holds it, checked against each of them, in the shape of a `next --explain` reason: the same
- * epic as one under way (never for a standing epic, whose stories are independent and run side by side, kept apart
- * only by footprints), an `after` path either way (through other stories too), the candidate a refill or global, or
+ * epic as one under way, an `after` path either way (through other stories too), the candidate a refill or global, or
  * a refill or a global story under way. `by` is the ids of every story under way that holds it back for any of those
  * reasons, in `underWay`'s order: each of the same epic, each with an `after` path either way, each refill or global
  * story, and for a candidate that is itself a refill or global, every one.
  */
 export function slotBlockers(backlog: Backlog, candidate: Story, underWay: readonly Story[]): { why: string; by: string[] } | null {
   if (!underWay.length) return null;
-  const found = epicOf(backlog, candidate);
-  const epic = found !== null && !backlog.epics.get(found)?.standing ? found : null;
+  const epic = epicOf(backlog, candidate);
   const after = unblocks(backlog, candidate.id);
   const isRefill = candidate.kind === REFILL_KIND;
   const alone = (s: Story): boolean => s.kind === REFILL_KIND || s.global === true;
