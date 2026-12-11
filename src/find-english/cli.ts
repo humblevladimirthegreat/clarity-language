@@ -22,7 +22,7 @@ const kind = flags.kind as EntryKind | undefined;
 const limit = Number(flags.limit);
 const includeExamples = flags["include-examples"];
 // A word that names a file or folder, from where the user ran npm, is a path; any other word is a phrase.
-const base = process.env.INIT_CWD || process.cwd();
+const base = process.env["INIT_CWD"] || process.cwd();
 const phrases = args.phrase.filter((word) => !existsSync(resolve(base, word)));
 const paths = args.phrase.filter((word) => existsSync(resolve(base, word))).map((word) => resolve(base, word));
 if (phrases.length === 0) cli.refuse("give at least one English phrase");
