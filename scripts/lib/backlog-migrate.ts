@@ -9,6 +9,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import { type CheckoutSteps, upgradeCheckout } from "./backlog-checkout-steps.ts";
 import { type Command, backlogRules } from "./backlog-commands.ts";
 import { LEGACY_KEYS, loadFiles, MIGRATION_SUBJECT } from "./backlog-files.ts";
 import { type Legacy, type LegacyBy, type LegacyPriority, type LegacySubject, readLegacy } from "./backlog-legacy.ts";
@@ -186,6 +187,8 @@ export type MigrateWriteOptions = MigrateOptions & {
   /** For a test of the upgrade of a database that exists: the steps to run and the version this code speaks. */
   steps?: UpgradeSteps;
   version?: number;
+  /** For a test of that upgrade: the checkout steps to run in place of the code's (`CHECKOUT_STEPS`). */
+  checkoutSteps?: CheckoutSteps;
 };
 
 /**
@@ -274,8 +277,9 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
   if (stored > expected) return { did: "refused", lines: [`${versions}: this checkout is behind the store, rebase it onto main`], code: 1 };
   if ((opts.runnerAlive ?? otherRunner)(main)) return { did: "refused", lines: [`${versions}: a runner is alive, and it upgrades the store at its next reload`], code: 1 };
   try {
+    const moved = upgradeCheckout({ root: mainCheckout(main), git }, stored, expected, opts.checkoutSteps);
     const { from, to } = upgradeStore(file, { ...(opts.steps ? { steps: opts.steps } : {}), ...(opts.version === undefined ? {} : { version: opts.version }) });
-    return { did: "upgraded", lines: [`upgraded the backlog store at ${file} from version ${from} to ${to}`], code: 0 };
+    return { did: "upgraded", lines: [...moved, `upgraded the backlog store at ${file} from version ${from} to ${to}`], code: 0 };
   } catch (e) {
     return { did: "failed", lines: [`the upgrade of the backlog store at ${file} failed, and the store is as it was: ${(e as Error).message}`], code: 1 };
   }
@@ -284,8 +288,9 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
 /**
  * `npm run backlog -- migrate --write` on the checkout at `root`.
  *
- * On a clone with a database it changes no file: a database at the code's version is left alone, and an older one is
- * upgraded when no other runner is alive.
+ * On a clone with a database, a database at the code's version is left alone, and an older one is upgraded when no
+ * other runner is alive: its checkout steps (`backlog-checkout-steps.ts`) first, which may commit files on `main` in
+ * the main checkout, then the store's own.
  *
  * On a clone with none it runs the dry run and refuses, changing nothing, when a value could not be carried over,
  * when a cloud record or an `origin/run/*` branch exists, when another runner is alive, or when `root` is not on

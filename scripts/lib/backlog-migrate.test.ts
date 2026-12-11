@@ -494,6 +494,20 @@ describe("migrateWrite on a clone with nothing to move, or with a database", () 
     assert.equal(storeVersion(dbOf(root)), STORE_VERSION + 1);
   });
 
+  it("runs the checkout steps on the main checkout before the store's, and a step that throws leaves the store as it was", () => {
+    database(STORE_VERSION);
+    const seen: string[] = [];
+    const steps = { [STORE_VERSION]: () => void seen.push("store") };
+    const failing = { [STORE_VERSION]: () => assert.fail("a file is dirty") };
+    const failed = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps, checkoutSteps: failing, runnerAlive: () => false });
+    assert.deepEqual([failed.did, failed.code, seen, storeVersion(dbOf(root))], ["failed", 1, [], STORE_VERSION]);
+    assert.match(failed.lines[0]!, /failed, and the store is as it was: a file is dirty$/);
+    const checkoutSteps = { [STORE_VERSION]: ({ root: at }: { root: string }) => (seen.push(`checkout ${at === root}`), ["moved the files"]) };
+    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps, checkoutSteps, runnerAlive: () => false });
+    assert.deepEqual(outcome.lines, ["moved the files", `upgraded the backlog store at ${dbOf(root)} from version ${STORE_VERSION} to ${STORE_VERSION + 1}`]);
+    assert.deepEqual(seen, ["checkout true", "store"]);
+  });
+
   it("leaves an older store alone while a runner is alive", () => {
     database(STORE_VERSION);
     const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => true });

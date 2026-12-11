@@ -70,7 +70,7 @@ function readVersionFile(): number {
 export const STORE_VERSION: number = readVersionFile();
 
 /** The steps `upgradeStore` runs. A change to the tables or the record shape adds one and raises the version file. */
-const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks, 3: stepReadingsAndPhaseUsd };
+const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks, 3: stepReadingsAndPhaseUsd, 4: epicsInOneFolder };
 
 /**
  * The step from version 3: a `spent` entry may carry its `before` and `after` readings and a phase's cost its `usd`,
@@ -78,6 +78,13 @@ const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsTo
  * changes nothing; the raise keeps code that knows only version 3 from reading the new fields.
  */
 function stepReadingsAndPhaseUsd(): void {}
+
+/**
+ * The step from version 4: no table or record changes. The raise is for the checkout step of the same version
+ * (`backlog-checkout-steps.ts`), which moves every epic into one folder on `main` before this step runs, so the
+ * runner drains and reloads first, and code that reads only the old folders stops at the new version.
+ */
+function epicsInOneFolder(): void {}
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
