@@ -1578,3 +1578,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: read docs/backlog/follow-ups.md` or `phase-owner: bash /follow-ups-prune/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-061 Size a cluster you may not finish without reading its bodies
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `90593edf4`, `tips-from_backlog-store-folders.md` #1
+- **Cause:** in `backlog-store-folders.md` the phase 1 owner read slices of C2's files (about 9k tokens) only to size it, carried them for 66 calls (about 76k carry), then handed C2 off; the phase 2 owner read the same files again to edit them, about 80k weighted avoidable
+- **Change:** `.claude/agents/phase-owner.md`, *Choosing your work*: size a cluster you may not finish this phase from `grep` and `outline --cluster` alone, and read its bodies only when you start it
+- **Expected:** about 80k weighted tokens per run whose phase owner hands off a cluster it mapped
+- **Watch:** phase owners that hand off a cluster: whether they read slices of its files during preflight, and how much context they carried before the first edit
+- **Harm:** an owner that misjudges a cluster's size for lack of a read and overruns or needs a continuation, or reads the same bodies twice when it does take the cluster
+- **Probe:** `phase-owner: report /(preflight|work map|map).{0,60}(read|slices|context)/i`
+- **Status:** trial
+- **Runs:**
