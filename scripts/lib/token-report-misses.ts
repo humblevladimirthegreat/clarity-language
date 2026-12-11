@@ -7,9 +7,9 @@ import path from "node:path";
 
 import { pageFile } from "../procedure.ts";
 import { resolveSection } from "./page-section.ts";
-import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
+import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { type ProcedurePage, isSelectionError, parsePage, selectTasks } from "./procedure-sections.ts";
-import { isMetaPage, oneLine, procedureCall } from "./token-report-meta-reads.ts";
+import { isMetaPage, procedureCall } from "./token-report-meta-reads.ts";
 import type { ToolCallRow } from "./token-report-parse.ts";
 
 /** One section read after it was left out, or one whole page read while some of its sections were. */
