@@ -216,7 +216,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "4da137fd0189",
+    "hash": "3ee946ca0b7a",
     "reads": []
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
@@ -228,7 +228,11 @@
     "reads": []
   },
   "scripts/hooks/fable-override.test.ts": {
-    "hash": "cf554d60581d",
+    "hash": "f8c50a1fe26e",
+    "reads": []
+  },
+  "scripts/hooks/fail-closed.test.ts": {
+    "hash": "d80e3550957c",
     "reads": []
   },
   "scripts/hooks/fire-log.test.ts": {
@@ -258,7 +262,7 @@
     "reads": []
   },
   "scripts/hooks/guard-worktree-cd.test.ts": {
-    "hash": "ffde25962441",
+    "hash": "c0a1b7e0e58c",
     "reads": []
   },
   "scripts/hooks/nudge-read-before-edit.test.ts": {
@@ -266,7 +270,7 @@
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "748a1d7720dd",
+    "hash": "a708e97634b8",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {

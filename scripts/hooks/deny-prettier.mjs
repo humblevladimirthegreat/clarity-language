@@ -11,12 +11,13 @@
  * ending in `/prettier`). A mention as an argument (`grep prettier`) passes.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the
- * call goes on) otherwise. Any internal error lets the call run.
+ * call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 const RUNNERS = new Set(["npx", "bunx", "pnpx"]);
 const RUNNER_SUBCOMMANDS = new Set(["exec", "dlx", "x"]);
@@ -69,7 +70,7 @@ export const REASON =
   "For JSON under data/, use `npm run format-json`.";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const command = input?.tool_input?.command;
     if (typeof command === "string" && runsPrettier(command)) {
@@ -84,8 +85,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         }),
       );
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }

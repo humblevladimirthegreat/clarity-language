@@ -7,8 +7,8 @@
  * Wired in .claude/settings.json; the worker rule is in .claude/agents/worker.md.
  *
  * Fires at most once per agent, keyed by the hook input's `agent_id` in one small file per agent
- * under tmp/cache/read-nudge/. Never denies: the main session (no `agent_id`), any other command and
- * any internal error let the call through silently.
+ * under tmp/cache/read-nudge/. Never denies: the main session (no `agent_id`) and any other command
+ * let the call through silently. A crash blocks the call (`failClosed`).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 export const TEXT =
   "Edit and Write refuse a file read only through Bash: read the ranges you will change with Read.";
@@ -50,7 +51,7 @@ export function firstFire(dir, agentId) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const agentId = input?.agent_id;
     const command = input?.tool_input?.command;
@@ -64,8 +65,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       logFire("nudge-read-before-edit", "nudge", input);
       process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: TEXT } }));
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }

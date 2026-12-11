@@ -9,8 +9,8 @@
  *
  * Acts only for the agent types in WARNED, keyed by the hook input's `agent_id`, with a marker file per agent under
  * tmp/cache/worker-context/. The context is input plus cache read plus cache write of the agent's latest call, read
- * from the tail of its transcript. Any other input (the main session, another agent type, no `agent_id`) and any
- * internal error (a missing or unreadable transcript included) let the call through silently: the hook never blocks.
+ * from the tail of its transcript. Any other input (the main session, another agent type, no `agent_id`)
+ * lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  *
  * For the agent types in COUNTED it also counts, under tmp/cache/idle-calls/, the calls since the agent last wrote a
  * file (`isWrite`). At IDLE calls with no write it says once per agent to write the first item now.
@@ -21,6 +21,7 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /** Agent types the idle nudge counts: those that write items as they go. */
 export const COUNTED = new Set(["worker", "checkpoint-writer"]);
@@ -181,12 +182,7 @@ export function contextDue(input, env, dir, context = (file) => contextTokens(re
 }
 
 function main() {
-  let input;
-  try {
-    input = JSON.parse(readFileSync(0, "utf8"));
-  } catch {
-    process.exit(0);
-  }
+  const input = JSON.parse(readFileSync(0, "utf8"));
   const agentId = input?.agent_id;
   if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) process.exit(0);
   let text = contextDue(input, process.env, tmpPath("cache", "worker-context"));
@@ -202,9 +198,5 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch {
-    process.exit(0);
-  }
+  failClosed(main);
 }

@@ -16,7 +16,7 @@
  * it denies that one call with the text as the reason, and the retry passes, as each section is delivered once.
  *
  * "Per session" is per context: the session's id, and the subagent's `agent_id` when there is one. What a context
- * was given is kept under tmp/cache/procedure-at-edit/. Any internal error lets the call through silently.
+ * was given is kept under tmp/cache/procedure-at-edit/. A crash blocks the call (`failClosed`).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -25,6 +25,7 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 export const MODE_ENV = "PROCEDURE_AT_EDIT";
 
@@ -291,12 +292,7 @@ export async function decide(input, dir, mode, lib = loadLib) {
 }
 
 async function main() {
-  let input;
-  try {
-    input = JSON.parse(readFileSync(0, "utf8"));
-  } catch {
-    process.exit(0);
-  }
+  const input = JSON.parse(readFileSync(0, "utf8"));
   const mode = process.env[MODE_ENV] === "block" ? "block" : "context";
   const out = await decide(input, tmpPath("cache", "procedure-at-edit"), mode);
   if (out) {
@@ -307,5 +303,5 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(() => process.exit(0));
+  failClosed(main);
 }

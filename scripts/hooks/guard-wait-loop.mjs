@@ -10,12 +10,13 @@
  * `while` or `until` loop or a `-c` shell. A lone `pgrep -f` check passes.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
- * Any internal error lets the call run.
+ * A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /** `pgrep` in command position with a short-flag cluster holding `f`, before its pattern. */
 const PGREP_F = /(?:^|[\s;&|(`$'"])pgrep(?:\s+-[a-zA-Z]+)*?\s+-[a-zA-Z]*f[a-zA-Z]*\b/;
@@ -36,7 +37,7 @@ export const REASON =
   "and then runs that save in the foreground.";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const command = input?.tool_input?.command;
     if (typeof command === "string" && isSelfMatchingWait(command)) {
@@ -51,8 +52,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         }),
       );
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }

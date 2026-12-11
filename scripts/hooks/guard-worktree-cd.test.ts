@@ -44,7 +44,9 @@ describe("guard-worktree-cd", () => {
       assert.equal(e.status, 2);
       assert.match(e.stderr.toString(), /git -C .*\( cd /s);
     }
-    execFileSync("node", [hook], { input: "not json", stdio: ["pipe", "pipe", "pipe"] });
+    const bad = spawnSync("node", [hook], { input: "not json", encoding: "utf8" });
+    assert.equal(bad.status, 2);
+    assert.match(bad.stderr, /the guard-worktree-cd hook .* crashed[^]*SyntaxError/);
   });
 });
 

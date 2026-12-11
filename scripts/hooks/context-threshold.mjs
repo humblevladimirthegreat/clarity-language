@@ -17,7 +17,7 @@
  * one small lookup, it tells it once per session to issue independent lookups in one turn, and logs the fire as
  * `lookup-chain`; it never denies.
  *
- * Any other input and any internal error let the call through silently: the hook never blocks.
+ * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,6 +26,7 @@ import { pathToFileURL } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /**
  * The environment variable that marks a phase owner's session and holds its threshold in tokens, and the threshold
@@ -171,12 +172,7 @@ export function chainDue(input, dir, tail = readTail) {
 }
 
 function main() {
-  let input;
-  try {
-    input = JSON.parse(readFileSync(0, "utf8"));
-  } catch {
-    process.exit(0);
-  }
+  const input = JSON.parse(readFileSync(0, "utf8"));
   const warned = due(input, process.env, tmpPath("cache", "context-threshold"));
   const text = warned ?? commitDue(input, process.env);
   if (text) logFire("context-threshold", "nudge", input);
@@ -190,9 +186,5 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch {
-    process.exit(0);
-  }
+  failClosed(main);
 }

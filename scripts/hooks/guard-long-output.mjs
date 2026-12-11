@@ -29,13 +29,14 @@
  * check in its own Bash call.
  *
  * Exit 2 with a message on stderr blocks the call and shows the message to
- * the model; exit 0 lets it run. Any internal error lets the call run.
+ * the model; exit 0 lets it run. A crash blocks the call (`failClosed`).
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 export const LIMIT = 150;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
@@ -236,12 +237,7 @@ export function check(command, cwd, root, agentType) {
 }
 
 function main() {
-  let input;
-  try {
-    input = JSON.parse(readFileSync(0, "utf8"));
-  } catch {
-    process.exit(0);
-  }
+  const input = JSON.parse(readFileSync(0, "utf8"));
   const command = input?.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
@@ -271,9 +267,5 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch {
-    process.exit(0);
-  }
+  failClosed(main);
 }

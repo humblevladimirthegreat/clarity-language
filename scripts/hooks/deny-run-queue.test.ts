@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -15,7 +15,7 @@ import type { MainCheckout } from "../lib/checkouts.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
+import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, SETTINGS_REASON, REASON, runsQueue, runsStory, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -372,6 +372,30 @@ describe("deny-run-queue: interactive claims", () => {
       assert.equal(own.updatedInput.command, `${SESSION_ENV}='session_me' npm run run-story -- foo --here --stop`);
       assert.equal(JSON.parse(run("npm run run-story -- foo --here --stop", "session_other")).hookSpecificOutput.permissionDecision, "deny");
       assert.equal(JSON.parse(run("npm run run-story -- bar --here", "session_other")).hookSpecificOutput.permissionDecision, "allow");
+    } finally {
+      forgetStore(clone);
+      rmSync(clone, { recursive: true, force: true });
+    }
+  });
+
+  it("reads an absent store as no claim, and denies a claim when the store cannot be read", () => {
+    const clone = mkdtempSync(join(tmpdir(), "deny-run-queue-clone-"));
+    try {
+      const init = spawnSync("git", ["init", "-q", clone], { encoding: "utf8" });
+      assert.equal(init.status, 0, init.stderr);
+      const run = (command: string) =>
+        spawnSync("node", [hook], { input: JSON.stringify({ session_id: "session_me", cwd: clone, tool_input: { command } }), encoding: "utf8" });
+      assert.equal(storedClaim(clone, "foo"), null);
+      assert.equal(JSON.parse(run("npm run run-story -- foo --here").stdout).hookSpecificOutput.permissionDecision, "allow");
+      const file = storePath(clone);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, "not a database, just text that sqlite cannot open as one\n".repeat(200));
+      assert.throws(() => storedClaim(clone, "foo"), /cannot read the backlog store .*store\.db/);
+      const out = run("npm run run-story -- foo --here");
+      assert.equal(out.status, 2);
+      assert.equal(out.stdout, "");
+      assert.match(out.stderr, /the deny-run-queue hook .* crashed/);
+      assert.match(out.stderr, /cannot read the backlog store/);
     } finally {
       forgetStore(clone);
       rmSync(clone, { recursive: true, force: true });

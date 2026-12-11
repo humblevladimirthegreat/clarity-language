@@ -10,15 +10,16 @@
  * Every other type, `fork` included, runs without a prompt.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the
- * call goes on) otherwise. Any internal error lets the call run.
+ * call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
 
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 const GENERIC = new Set(["general-purpose", "claude"]);
 
-try {
+failClosed(() => {
   const input = JSON.parse(readFileSync(0, "utf8"));
   const raw = input?.tool_input?.subagent_type;
   const type = typeof raw === "string" && raw.trim() !== "" ? raw.trim() : "general-purpose";
@@ -42,7 +43,5 @@ try {
       }),
     );
   }
-} catch {
-  // Never block on a hook failure.
-}
+});
 process.exit(0);

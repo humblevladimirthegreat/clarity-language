@@ -11,13 +11,14 @@
  * lock and who holds it, sleeping, using CPU, or else the kernel's wait channel. Syscall numbers are per
  * architecture (SYSCALLS); on another one, or off Linux, it says nothing.
  *
- * Returns the text as PostToolUse `additionalContext`; prints nothing for a call that finished, and on any internal
- * error.
+ * Returns the text as PostToolUse `additionalContext`; prints nothing for a call that finished.
+ * A crash prints its error and exits 2 (`failClosed`).
  */
 import { readFileSync, readdirSync, readlinkSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /** Syscall numbers by `process.arch`. */
 export const SYSCALLS = {
@@ -150,7 +151,7 @@ export function diagnose(taskId, outputPath, timedOutAfterMs, calls = SYSCALLS[p
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const response = input?.tool_response ?? {};
     const { backgroundTaskId: taskId, backgroundOutputPath: outputPath } = response;
@@ -161,8 +162,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
       }
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }

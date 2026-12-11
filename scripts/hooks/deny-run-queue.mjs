@@ -20,9 +20,9 @@
  * the part's `sessions`: `<id> --here` and `<id> --here --force <reason>` when the story has no part or its part names
  * the session; `<id> --here --again` when it has no part, a stopped one (`stopped` set, re-claimed from a new session),
  * or one naming the session; and `<id> --here` with `--footprint`, `--stop` or `--release`, and `<id> --land`, only
- * when the part names the session. Any other flag beside `--here` or `--land` keeps the call denied. A store, record
- * or part that cannot be read counts as no claim. When such a call is the command's lone segment, the hook allows it
- * with an `updatedInput` that runs it as `RUN_STORY_SESSION='<session_id>' <command>`, so `run-story` knows the
+ * when the part names the session. Any other flag beside `--here` or `--land` keeps the call denied. An absent store
+ * or record counts as no claim; a store that cannot be read or parsed blocks the call with the error (`failClosed`).
+ * When such a call is the command's lone segment, the hook allows it with an `updatedInput` that runs it as `RUN_STORY_SESSION='<session_id>' <command>`, so `run-story` knows the
  * session. A first claim or `--again`, which record the session, is denied unless it is the whole command (no `cd`,
  * pipe, redirect or other command beside it) and sets no `RUN_STORY_SESSION` of its own, so the hook's value is the
  * only one a claim from a session can get; `run-story` refuses a claim with the variable unset.
@@ -47,7 +47,7 @@
  * next reload, outside any session's permissions; the user sets it from the runner UI.
  *
  * Prints a PreToolUse decision of "deny" on stdout, or "allow" with the `RUN_STORY_SESSION` rewrite above; prints
- * nothing (and the call goes on) otherwise. Any internal error lets the call run unchanged.
+ * nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -55,6 +55,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 const RUN_SUBCOMMANDS = new Set(["run", "run-script"]);
@@ -208,7 +209,7 @@ export function storyCall(rest) {
 
 /**
  * True when story `id`'s claim lets a call of kind `claim` (`storyCall`) through from `session`: `part` is the story's
- * `interactive` part, or null when it has none (or the store could not be read).
+ * `interactive` part, or null when it has none.
  */
 export function claimAllows(claim, part, session) {
   const own = part !== null && typeof session === "string" && session !== "" && Array.isArray(part.sessions) && part.sessions.includes(session);
@@ -220,28 +221,29 @@ export function claimAllows(claim, part, session) {
 
 /**
  * The `interactive` part of story `id` in the backlog store of the clone `cwd` is in (`<git common dir>/backlog/store.db`),
- * read through a read-only connection, or null when the story has none, or there is no store, record or `cwd`, or
- * anything goes wrong reading it. Never throws.
+ * read through a read-only connection, or null when the story has none, or there is no store, record or `cwd`.
+ * Throws, naming the store, when the store cannot be opened or read or a record cannot be parsed, so that the hook
+ * denies the claim with the error instead of reading it as no claim.
  */
 export function storedClaim(cwd, id) {
   if (typeof cwd !== "string" || cwd === "") return null;
+  const dir = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const file = join(resolve(cwd, dir), "backlog", "store.db");
+  if (!existsSync(file)) return null;
   let db = null;
   try {
-    const dir = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    const file = join(resolve(cwd, dir), "backlog", "store.db");
-    if (!existsSync(file)) return null;
     const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
     db = new DatabaseSync(file, { readOnly: true });
     const row = db.prepare("SELECT json FROM records WHERE kind = 'story' AND id = ?").get(id);
     const part = row ? JSON.parse(String(row.json)).interactive : null;
     return part && typeof part === "object" ? part : null;
-  } catch {
-    return null;
+  } catch (error) {
+    throw new Error(`cannot read the backlog store ${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   } finally {
     try {
       db?.close();
     } catch {
-      // A failed close changes nothing that was read.
+      // fallback: best-effort cleanup; a failed close changes nothing that was read.
     }
   }
 }
@@ -417,15 +419,13 @@ export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const out = decision(input);
     if (out) {
       if (out.permissionDecision === "deny") logFire("deny-run-queue", "deny", input);
       process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }

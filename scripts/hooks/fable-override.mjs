@@ -9,11 +9,12 @@
  *
  * With `FABLE_OVERRIDE=1` and `tool_input.model === "opus"`, prints a PreToolUse decision of
  * "allow" whose `updatedInput` is the same input with `model: "fable"`. Prints nothing (and the
- * call is checked as usual) otherwise. Any internal error lets the call run unchanged.
+ * call is checked as usual) otherwise. A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
+import { failClosed } from "./fail-closed.mjs";
 
-try {
+failClosed(() => {
   if (process.env.FABLE_OVERRIDE === "1") {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const toolInput = input?.tool_input;
@@ -30,7 +31,5 @@ try {
       );
     }
   }
-} catch {
-  // Never block on a hook failure.
-}
+});
 process.exit(0);
