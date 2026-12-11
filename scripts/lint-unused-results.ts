@@ -1,6 +1,6 @@
 // Fails on a git or npm result thrown away unread: an expression
-// statement under scripts/ whose type is the procs module's git result (`Git` or `GitResult`, matched by their
-// declarations in scripts/lib/run-queue-procs.ts, so an alias of either counts and a look-alike type elsewhere does not),
+// statement under scripts/ whose type is the git module's git result (`Git` or `GitResult`, matched by their
+// declarations in scripts/lib/git-run.ts, so an alias of either counts and a look-alike type elsewhere does not),
 // or the `Promise<boolean>` of a `Deps.npm` call, awaited or not. A deliberate discard is written `void deps.git(...)`
 // with a comment on the line above saying why; a `void` discard with no comment is a finding too.
 // Two run-queue rules sit beside it, each matched by the declaration the checker resolves, never by name alone:
@@ -18,17 +18,17 @@ import ts from "typescript";
 import { readProject } from "./lib/deps.ts";
 
 /** The module whose `Git` / `GitResult` type is the git result. */
-export const PROCS_MODULE = "scripts/lib/run-queue-procs.ts";
+export const GIT_MODULE = "scripts/lib/git-run.ts";
 const GIT_TYPES = ["Git", "GitResult"];
 
 export type Finding = { file: string; line: number; message: string };
 
-/** The types the procs module declares as the git result; empty when it declares neither. */
+/** The types the git module declares as the git result; empty when it declares neither. */
 function gitResultTypes(program: ts.Program, checker: ts.TypeChecker, root: string): Set<ts.Type> {
   const out = new Set<ts.Type>();
-  const procs = program.getSourceFile(resolve(root, PROCS_MODULE));
-  if (!procs) return out;
-  const module = checker.getSymbolAtLocation(procs);
+  const gitModule = program.getSourceFile(resolve(root, GIT_MODULE));
+  if (!gitModule) return out;
+  const module = checker.getSymbolAtLocation(gitModule);
   if (!module) return out;
   for (const sym of checker.getExportsOfModule(module)) {
     if (!GIT_TYPES.includes(sym.name)) continue;

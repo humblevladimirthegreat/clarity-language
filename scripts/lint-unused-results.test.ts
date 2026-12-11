@@ -28,8 +28,8 @@ const TSCONFIG = {
   include: ["src/**/*.ts", "scripts/**/*.ts"],
 };
 
-/** The procs module as the type change leaves it: `GitResult`, and `Git` kept as its alias. */
-const PROCS = `export type GitFailure = "conflict" | "other";
+/** The git module as the type change leaves it: `GitResult`, and `Git` kept as its alias. */
+const GIT_RUN = `export type GitFailure = "conflict" | "other";
 export type GitResult = { ok: true; out: string } | { ok: false; out: string; reason: GitFailure };
 export type Git = GitResult;
 export function git(cwd: string, ...args: string[]): Git {
@@ -40,7 +40,7 @@ export function gitResult(cwd: string): GitResult {
 }
 `;
 
-const DEPS = `import type { Git } from "./lib/run-queue-procs.ts";
+const DEPS = `import type { Git } from "./lib/git-run.ts";
 export type Deps = {
   git(cwd: string, ...args: string[]): Git;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
@@ -48,11 +48,11 @@ export type Deps = {
 };
 `;
 
-/** A temp project with its own tsconfig.json, the procs module and `Deps`, plus `files` (path → text). */
+/** A temp project with its own tsconfig.json, the git module and `Deps`, plus `files` (path → text). */
 function project(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), "lint-unused-results-"));
   made.push(root);
-  const all: Record<string, string> = { "tsconfig.json": JSON.stringify(TSCONFIG), "scripts/lib/run-queue-procs.ts": PROCS, "scripts/deps.ts": DEPS, ...files };
+  const all: Record<string, string> = { "tsconfig.json": JSON.stringify(TSCONFIG), "scripts/lib/git-run.ts": GIT_RUN, "scripts/deps.ts": DEPS, ...files };
   for (const [path, text] of Object.entries(all)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -62,7 +62,7 @@ function project(files: Record<string, string>): string {
 
 /** The findings in `scripts/use.ts` of a project holding `body`, as `line: kind` strings. */
 function findings(body: string, extra: Record<string, string> = {}): string[] {
-  const head = `import { git, gitResult } from "./lib/run-queue-procs.ts";\nimport type { Deps } from "./deps.ts";\n`;
+  const head = `import { git, gitResult } from "./lib/git-run.ts";\nimport type { Deps } from "./deps.ts";\n`;
   const root = project({ "scripts/use.ts": head + body, ...extra });
   return unusedResults(root).map((f) => `${f.file}:${f.line}: ${f.message.startsWith("a `void`") ? "void" : f.message.match(/a (git|npm) result/)![1]}`);
 }
@@ -116,7 +116,7 @@ export const h = (deps: Deps) => deps.git(".", "status");
     assert.deepEqual(findings(body), []);
   });
 
-  it("matches the procs module's declaration, not the name: a look-alike `Git` elsewhere, or a discard outside scripts/, passes", () => {
+  it("matches the git module's declaration, not the name: a look-alike `Git` elsewhere, or a discard outside scripts/, passes", () => {
     const body = `type Git = { ok: boolean; out: string };
 function own(): Git {
   return { ok: true, out: "" };
@@ -125,12 +125,12 @@ export function f(): void {
   own();
 }
 `;
-    const extra = { "src/other.ts": `import { git } from "../scripts/lib/run-queue-procs.ts";\nexport function f(): void {\n  git(".", "fetch");\n}\n` };
+    const extra = { "src/other.ts": `import { git } from "../scripts/lib/git-run.ts";\nexport function f(): void {\n  git(".", "fetch");\n}\n` };
     assert.deepEqual(findings(body, extra), []);
   });
 
   it("prints `file:line: message` and a count, and exits 1 on a finding", () => {
-    const root = project({ "scripts/use.ts": `import { git } from "./lib/run-queue-procs.ts";\ngit(".", "fetch");\n` });
+    const root = project({ "scripts/use.ts": `import { git } from "./lib/git-run.ts";\ngit(".", "fetch");\n` });
     const run = spawnSync(process.execPath, ["--import", "tsx", join(repo, "scripts/lint-unused-results.ts"), root], { cwd: repo, encoding: "utf8" });
     assert.equal(run.status, 1, run.stderr);
     assert.match(run.stdout, /^scripts\/use\.ts:2: a git result is thrown away unread/m);
