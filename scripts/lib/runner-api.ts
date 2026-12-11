@@ -1,5 +1,5 @@
 /**
- * The runner UI's JSON API (scripts/runner-ui.ts serves it, scripts/runner-ui/page.ts codes against it): a zod schema
+ * The runner UI's JSON API (scripts/runner-ui.ts serves it, the page in scripts/runner-ui/ codes against it): a zod schema
  * for each GET body the page reads and for each write's body, `POST /api/control/<action>`. No Node import, so the
  * page's own compile (`tsc -p scripts/runner-ui`) takes it: the server types each body it answers as this module's
  * type, and the page reads this module's types, so a field renamed on one side fails the compile of the other.
@@ -130,7 +130,9 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` how many snapshots of the backlog's store `origin`
  * lacks, null with no snapshot; `reloadCommand` the shell command the launcher runs at the runner's next reload;
- * `here` each story an interactive session has claimed.
+ * `here` each story an interactive session has claimed. Each `cloud` and `here` entry carries its `story`: the facts a
+ * slot reads from its file and the store (its epic, marks, areas, stage time), null when its file is not in the backlog;
+ * its stop and hold are its record's or its claim's, so the story's own are left null.
  */
 export const statusBodySchema = z.object({
   running: z.boolean(),
@@ -146,8 +148,8 @@ export const statusBodySchema = z.object({
   parallel: z.number(),
   stops: z.array(stopSchema.extend({ id: z.string() })),
   canResume: z.boolean(),
-  cloud: z.array(cloudViewSchema),
-  here: z.array(hereViewSchema),
+  cloud: z.array(cloudViewSchema.extend({ story: statusSlotSchema.nullable() })),
+  here: z.array(hereViewSchema.extend({ story: statusSlotSchema.nullable() })),
   load: z.object({ at: z.string(), line: z.string(), overloaded: z.array(z.string()), units: z.object({ running: z.number(), kb: z.number() }).nullable() }).nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),

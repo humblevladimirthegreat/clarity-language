@@ -180,7 +180,8 @@ dl.fields dd {
   margin-bottom: 0.3rem;
 }
 
-.slot-head .slot-label {
+.slot-head .slot-label,
+.slot-head .badge.where {
   flex: none;
 }
 
@@ -208,20 +209,8 @@ ul {
   padding-left: 1.25rem;
 }
 
-/* A cloud story's card: a slot card with its label in the accent colour and its session link wrapping anywhere. */
-.slot.cloud .slot-label {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* A story claimed by an interactive session, and a cloud story while it runs: a slot card with its label in green. */
-.slot.here .slot-label,
-.slot.cloud.live .slot-label {
-  color: var(--ok);
-  font-weight: 600;
-}
-
-.slot.cloud .session-link {
+/* A cloud card's session link wraps anywhere. */
+.slot .session-link {
   font-family: var(--mono);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
@@ -623,6 +612,13 @@ button.toggle:hover .item-name {
 .badge.kind-epic {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+/* Where a story runs off the local runner (`cloud`, `here`, `cloud, held`): heading its card in a slot's label's place, and after its backlog status. */
+.badge.where {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .badge.warn {

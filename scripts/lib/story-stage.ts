@@ -105,6 +105,18 @@ export type StageInput = {
   cloud: boolean;
 };
 
+/** What a slot's stage reads of its story: every `StageInput` field but where it runs, which `slotStage` sets. */
+export type SlotStageFacts = Omit<StageInput, "idle" | "running" | "cloud">;
+
+/**
+ * The stage of a story in the local runner's care (in a slot, held off one, or `idle` with none), `running` saying
+ * whether a runner runs: `storyStage` over its own facts. The runner UI's cards and backlog and `--status` read it.
+ */
+export function slotStage(slot: SlotStageFacts, idle: boolean, running: boolean): Stage {
+  const { status, step, phase, size, cap, rest, stop, park, held } = slot;
+  return storyStage({ status, step, phase, size, cap, rest, stop, park, held, idle, running, cloud: false });
+}
+
 /** A story's stage: its word, its badge tone (none for a story at rest in the backlog), and its hover title. */
 export type Stage = { word: string; tone: "ok" | "warn" | "bad" | null; title: string };
 
@@ -140,7 +152,7 @@ export function storyStage(input: StageInput): Stage {
 }
 
 /** A phase as the stage word writes it: one stored as a bare number (`2`) as `P2`, any other as stored. */
-function phaseWord(phase: string): string {
+export function phaseWord(phase: string): string {
   return /^\d+$/.test(phase) ? `P${phase}` : phase;
 }
 

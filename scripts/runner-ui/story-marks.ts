@@ -1,6 +1,6 @@
 /**
  * The runner UI page's story marks, with no DOM: the badges a story carries on its backlog row and its slot card that
- * come from its front matter rather than its run. `page.ts` draws what these return; the tests import this module
+ * come from its front matter rather than its run. `cards.ts` draws what these return; the tests import this module
  * directly.
  */
 

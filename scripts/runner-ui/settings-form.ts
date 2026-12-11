@@ -3,7 +3,7 @@
  * the inputs. A change sends only the field the user changed, so a key the runner moved meanwhile (a merge counts
  * `stories` down) is never written back stale; the server keeps every key the body leaves out. A poll refreshes every
  * input the user is not editing, and an edit stops counting as one once its answer comes back, so a refused edit is
- * put back to the server's value on the next poll while its refusal stays shown. `page.ts` reads and writes the
+ * put back to the server's value on the next poll while its refusal stays shown. `controls.ts` reads and writes the
  * inputs; the tests import this module directly.
  */
 

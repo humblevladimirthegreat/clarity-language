@@ -184,6 +184,8 @@ describe("runner-status", () => {
       const s = runnerStatus(root, {}, 0, { claims: { projects } });
       rmSync(projects, { recursive: true, force: true });
       assert.deepEqual(s.here.map((v) => v.id), ["s-here"]);
+      // A claimed story carries its file's facts, as a slot does, for its card's badges.
+      assert.deepEqual([s.here[0]!.story?.id, s.here[0]!.story?.status], ["s-here", "running"]);
       assert.deepEqual(s.idle, []);
       const lines = runnerLine(s).split("\n");
       assert.match(lines.at(-2)!, /^cloud: s-cloud /);

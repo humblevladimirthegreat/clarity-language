@@ -24,20 +24,11 @@ import { until } from "./lib/run-queue-world.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
-import {
-  backlogWhere,
-  cancelAction,
-  cloudAction,
-  cloudCardAction,
-  cloudRows,
-  cloudStep,
-  type CloudStory,
-  type CloudView,
-  liveStories,
-} from "./runner-ui/cloud-view.ts";
-import { buildHerePrompt, buildHereShown, hereActivity, hereRows, type HereView, releaseAction } from "./runner-ui/here-view.ts";
+import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudStory, type CloudView } from "./runner-ui/cloud-view.ts";
+import { buildHerePrompt, buildHereShown, hereActivity, hereRows, hereStage, type HereView, releaseAction } from "./runner-ui/here-view.ts";
+import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
+import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
@@ -715,7 +706,10 @@ describe("runner-ui server", () => {
     writeWatcherPid(root, "lone", process.pid);
     const status = JSON.parse((await send("GET", "/api/status")).text);
     statusBodySchema.parse(status);
-    assert.deepEqual(status.cloud, [{ id: "lone", ...cloud, watcher: process.pid, watching: true }]);
+    const [{ story, ...record }] = status.cloud;
+    assert.deepEqual(record, { id: "lone", ...cloud, watcher: process.pid, watching: true });
+    // Its story's facts, read as a slot's, give its card a slot card's badges.
+    assert.deepEqual([story.id, story.epic, story.status, story.reload, story.areas], ["lone", null, "todo", false, []]);
     const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
     assert.equal(await storyCloud(), "running");
     seedCloud(root, "lone", { ...cloud, stop: "the branch stopped" });
@@ -1122,9 +1116,9 @@ describe("runner-ui page", () => {
     const rows = cloudRows(held);
     assert.deepEqual(
       rows.map(([name]) => name),
-      ["held for", "since", "watcher"],
+      ["held", "since", "watcher"],
     );
-    assert.equal(rows.find(([name]) => name === "held for")?.[1].text, "sib (same epic as sib)");
+    assert.equal(rows.find(([name]) => name === "held")?.[1].text, "for sib: same epic as sib", "as a slot's held row");
     assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
     assert.equal(cloudCardAction(held), "cancel");
     assert.equal(cloudCardAction({ ...held, stop: "the fire failed" }), "again");
@@ -1188,13 +1182,14 @@ describe("runner-ui page", () => {
     assert.equal(reloadMark({ ...slot, reload: false }), null);
   });
 
-  it("reads a held story's backlog row in cloud, held, and leaves held and stopped records out of the stories under way", () => {
+  it("reads a held story's backlog row cloud, held, and leaves held and stopped records out of the stories under way", () => {
     const status = { running: false, stories: [], cloud: [held, { ...fired, id: "gone", stop: "stopped" }, { ...fired, id: "live" }] };
     assert.deepEqual(liveStories(status).map((s) => s.id), ["live"]);
-    assert.equal(backlogWhere(null, "held"), "in cloud, held");
+    assert.equal(backlogWhere(null, "held"), "cloud, held");
     assert.equal(backlogWhere(null, null), null);
-    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: true }, "running"), "in cloud");
-    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: false }, null), null);
+    assert.equal(backlogWhere({ where: "cloud" }, "running"), "cloud");
+    assert.equal(backlogWhere({ where: "here" }, null), "here");
+    assert.equal(backlogWhere({ where: "slot" }, null), null);
   });
 
   it("a card's stage age and the Runner card's units row", () => {
@@ -1225,15 +1220,15 @@ describe("runner-ui page", () => {
     };
     const card = storyCardView(slot, false, true);
     assert.deepEqual(card.stage, { word: "retro", tone: "ok", title: "status: finishing" });
-    assert.deepEqual(card.rows.map(([name]) => name), ["epic"]);
+    assert.deepEqual(card.rows, [], "the epic and Done items are the fact rows every card draws");
+    assert.deepEqual(storyFactRows(slot).map(([name]) => name), ["epic"]);
     const running = storyCardView({ ...slot, status: "running" }, false, true).stage.word;
     assert.equal(running, "P2 of ~2");
     assert.equal(storyCardView({ ...slot, status: "running", rest: true, size: 3 }, false, true).stage.word, "P2 of ~3 (rest)");
     assert.equal(storyCardView({ ...slot, status: "running", size: null }, false, true).stage.word, "P2");
-    const done = storyCardView({ ...slot, status: "running", done: { hold: 3, total: 7 } }, false, true);
-    assert.deepEqual(done.rows[1], ["done items", [{ text: "3 / 7 hold" }]]);
+    assert.deepEqual(storyFactRows({ ...slot, done: { hold: 3, total: 7 } })[1], ["done items", { text: "3 / 7 hold" }]);
     assert.deepEqual(storyCardView({ ...slot, status: "running", size: 1 }, false, true).stage.tone, "warn");
-    assert.ok(card.rows.every(([, parts]) => parts.every((p) => !p.text.includes("finishing"))), "no row holds the file's status");
+    assert.ok(storyFactRows(slot).every(([, part]) => !part.text.includes("finishing")), "no row holds the file's status");
     const idle = storyCardView(slot, true, false).stage;
     assert.deepEqual([idle.word, idle.tone], ["goes on at retro on the next launch", "warn"]);
     const backlog = { id: "s", status: "running", size: 2, spent: { usd: 1, unpriced: 0 } };
@@ -1244,8 +1239,8 @@ describe("runner-ui page", () => {
     const seen = { tip: "abc", status: "finishing", phase: "P2", stop: null, step: "retro" as const, at: "2026-12-07T12:05:00Z" };
     const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...fired, id: "s", seen }] });
     assert.ok(cloud);
-    assert.equal(statusCellText(statusCell(backlog, cloud, "running")), "retro (in cloud)");
-    assert.equal(statusCellText(statusCell({ status: "planned" }, null, "held")), "planned (in cloud, held)");
+    assert.equal(statusCellText(statusCell(backlog, cloud, "running")), "retro (cloud)");
+    assert.equal(statusCellText(statusCell({ status: "planned" }, null, "held")), "planned (cloud, held)");
     assert.equal(statusCellText(statusCell({ status: "todo" }, null, null)), "todo");
     const todo = { ...backlog, id: "t", status: "todo", size: null };
     assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 running, 2 todo · ~2 units (2 unsized) · spend 0.24 pts");
@@ -1274,16 +1269,13 @@ describe("runner-ui page", () => {
     const answer = { text: "yes", accepted: true, at: "2026-12-10T10:00:00Z" };
     const parked = storyCardView({ ...slot, park: { decisions: [{}, { answer }] } }, false, true);
     assert.equal(parked.stage.word, "parked at P2");
-    assert.deepEqual(parked.rows, [
-      ["epic", [{ text: "e" }]],
-      ["park", [{ text: "2 decisions, 1 answered", tone: "warn" }]],
-    ]);
+    assert.deepEqual(parked.rows, [["park", { text: "2 decisions, 1 answered", tone: "warn" }]]);
     const stop = { reason: "verify failed" };
     const both = storyCardView({ ...slot, park: { decisions: [{}] }, stop }, false, true);
     assert.equal(both.stage.word, "parked and stopped at P2");
-    assert.deepEqual(both.rows.slice(1), [
-      ["park", [{ text: "1 decision", tone: "warn" }]],
-      ["stop", [{ text: "verify failed", tone: "bad" }]],
+    assert.deepEqual(both.rows, [
+      ["park", { text: "1 decision", tone: "warn" }],
+      ["stop", { text: "verify failed", tone: "bad" }],
     ]);
     assert.equal(stopText({ reason: "ask" }), "ask");
   });
@@ -1312,7 +1304,7 @@ describe("runner-ui page", () => {
       assert.equal(card.word, word);
       const [live] = liveStories({ running: true, stories: [one], cloud: [] });
       assert.ok(live);
-      assert.deepEqual([live.stop, live.held], [one.stop, one.held]);
+      assert.equal(live.where, "slot");
       assert.deepEqual(statusCell(backlog, live, null), { word: card.word, tone: card.tone, title: card.title, where: null });
     }
   });
@@ -1339,7 +1331,7 @@ describe("runner-ui page", () => {
     );
     const text = (r: [string, { text: string }][], name: string): string | undefined => r.find(([n]) => n === name)?.[1].text;
     assert.equal(text(rows, "sessions"), "s1, s2");
-    assert.equal(text(rows, "activity"), "active 4 min ago");
+    assert.equal(text(rows, "activity"), "active 4m ago");
     assert.equal(text(rows, "branch"), "abc1234");
     const stale = hereRows({ ...claim, active: null, stale: true, tip: null, forced: { by: ["sib"], why: "asked" }, stopped: "2026-12-10T10:00:00Z", stop: "its worktree is missing" }, now);
     assert.deepEqual(
@@ -1350,7 +1342,26 @@ describe("runner-ui page", () => {
     assert.equal(text(stale, "branch"), "branch missing");
     assert.equal(text(stale, "forced"), "beside sib (asked)");
     assert.equal(text(stale, "stop"), "its worktree is missing");
-    assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3 h ago");
+    const tone = (name: string): string | undefined => stale.find(([n]) => n === name)?.[1].tone;
+    assert.deepEqual([tone("stopped"), tone("stop")], ["bad", "bad"], "red, as a slot's and a cloud card's stop");
+    assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3h 00m ago", "as a card's stage age");
+  });
+
+  it("reads a claim's stage in a slot's words and tones, and shows the claimed story under way, here, in the backlog", () => {
+    const story = { status: "todo", phase: null };
+    assert.deepEqual(hereStage(claim, story), { word: "building", tone: "ok", title: "status: todo" });
+    assert.deepEqual([hereStage({ ...claim, stale: true }, story).word, hereStage({ ...claim, stale: true }, story).tone], ["building, stale", "warn"]);
+    assert.deepEqual([hereStage({ ...claim, landing: "merged" }, story).word, hereStage({ ...claim, landing: "merged" }, story).title], ["landing", "status: todo; landing: merged"]);
+    const stopped = hereStage({ ...claim, stale: true, stopped: "2026-12-10T10:00:00Z" }, { status: "running", phase: "2" });
+    assert.deepEqual([stopped.word, stopped.tone], ["stopped at P2", "bad"], "red, as a slot's stop");
+    assert.equal(hereStage({ ...claim, stop: "its worktree is missing" }, story).title, "status: todo; stop: its worktree is missing");
+    assert.deepEqual([hereStage(claim, { ...story, park: {} }).word, hereStage(claim, { ...story, park: {} }).tone], ["parked", "warn"]);
+    assert.equal(hereStage(claim, { ...story, park: { lifted: "2026-12-10T11:00:00Z" } }).word, "building", "a lifted park no longer holds it");
+    assert.equal(hereStage(claim, null).title, "status: unreadable");
+    const [live] = liveStories({ running: false, stories: [], cloud: [], here: [{ ...claim, story }] });
+    assert.ok(live);
+    assert.deepEqual([live.id, live.where], ["lone", "here"]);
+    assert.equal(statusCellText(statusCell({ status: "todo" }, live, null)), "building (here)");
   });
 
   it("offers Release on a stale and on a stopped claim, not on a live one, posting release with the id", () => {

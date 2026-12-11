@@ -1,0 +1,104 @@
+/**
+ * The runner UI page's controls: the settings inputs, the stop, reload and stop-after buttons, Start and Resume, and the
+ * **At next reload** command, refreshed from each status poll; `page.ts` wires their events.
+ */
+import { stopAtLabel } from "../lib/runner-stops.ts";
+import { statusStopNotes } from "./status-panel.ts";
+import { byId, press } from "./dom.ts";
+import { type RunnerStatus, post } from "./server.ts";
+import { type SettingsField, stopPressed, type StopButton, refreshedInputs, settingsBody } from "./settings-form.ts";
+import { when } from "./times.ts";
+
+/** The settings form, its inputs, and the control buttons, by their ids in `index.html`. */
+export const form = byId<HTMLFormElement>("settings-form");
+const ceilingInput = byId<HTMLInputElement>("ceiling");
+const storiesInput = byId<HTMLInputElement>("stories");
+const parallelSelect = byId<HTMLSelectElement>("parallel");
+const minSizeInput = byId<HTMLInputElement>("min-size");
+const skipRetroInput = byId<HTMLInputElement>("skip-retro");
+const fableOverrideInput = byId<HTMLInputElement>("fable-override");
+const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
+const stopAtInput = byId<HTMLInputElement>("stop-at");
+const stopAtShown = byId<HTMLSpanElement>("stop-at-label");
+export const startButton = byId<HTMLButtonElement>("start");
+export const resumeButton = byId<HTMLButtonElement>("resume");
+export const reloadButton = byId<HTMLButtonElement>("reload");
+export const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
+export const stopAfterMark = byId<HTMLButtonElement>("stop-after-mark");
+
+/** Each settings field's input, by its key in the settings file. */
+export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement> = {
+  ceiling: ceilingInput,
+  stories: storiesInput,
+  parallel: parallelSelect,
+  minSize: minSizeInput,
+  skipRetro: skipRetroInput,
+  fableOverride: fableOverrideInput,
+  haltOnPark: haltOnParkInput,
+  stopAt: stopAtInput,
+};
+
+/**
+ * The fields typed into and not yet applied (until the input is left), and below, the fields applied with no answer
+ * yet: the poll leaves both as the user left them, and refreshes every other input.
+ */
+export const typing = new Set<SettingsField>();
+
+const pending = new Set<SettingsField>();
+
+/** The controls as the status gives them: each settings input not being edited, the stop and reload buttons' pressed state, Start and Resume, the `stopAt` and `stopAfter` notes, and the **At next reload** part. */
+export function renderControls(status: RunnerStatus): void {
+  renderReloadCommand(status.reloadCommand);
+  startButton.hidden = status.running;
+  resumeButton.hidden = status.running || !status.canResume;
+  for (const button of stopButtons) press(button, stopPressed(button.dataset["stop"] as StopButton, status.running, status.settings, status.stories.length));
+  press(reloadButton, status.running && status.settings?.["reload"] === true);
+  // The `stopAfter` mark, `stop after <id> (waiting)` or `stopping after <id>`: a press clears it.
+  const stopAfter = typeof status.settings?.["stopAfter"] === "string" ? status.settings["stopAfter"] : null;
+  const [note] = statusStopNotes(status, "stopAfter");
+  stopAfterMark.hidden = stopAfter === null || note === undefined;
+  stopAfterMark.textContent = note ?? "";
+  stopAfterMark.dataset["story"] = stopAfter ?? "";
+  stopAfterMark.title = stopAfter === null ? "" : `Press to clear the stop after ${stopAfter}, so new stories start again`;
+  // Beside the time picker, the day and time its `stopAt` resolved to; empty while unset.
+  const stopAt = status.settings?.["stopAt"];
+  stopAtShown.textContent = typeof stopAt === "string" ? stopAtLabel(stopAt, new Date()) : "";
+  for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
+    const input = settingsInputs[field];
+    if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = state.checked;
+    else input.value = state.value;
+  }
+}
+
+/** A number input's value: null when empty, else its number. */
+export function numberOrNull(input: HTMLInputElement): number | null {
+  const text = input.value.trim();
+  return text === "" ? null : Number(text);
+}
+
+/**
+ * Writes the one field the user changed, as its input holds it, at once; the server keeps every other key. Once the
+ * answer comes back the field is no longer being edited: the next poll shows the server's value, which after a
+ * refusal puts the input back, while the refusal's message stays shown.
+ */
+export function applySettings(field: SettingsField): void {
+  const input = settingsInputs[field];
+  const checked = input instanceof HTMLInputElement && input.checked;
+  typing.delete(field);
+  pending.add(field);
+  void post("settings", settingsBody(field, { value: input.value, checked })).finally(() => pending.delete(field));
+}
+
+/** The **At next reload** part's form, input, waiting line and **Clear** button. */
+export const commandForm = byId<HTMLFormElement>("command-form");
+export const commandInput = byId<HTMLInputElement>("reload-command");
+const commandWaiting = byId<HTMLDivElement>("command-waiting");
+const commandText = byId<HTMLElement>("command-text");
+export const commandClear = byId<HTMLButtonElement>("command-clear");
+
+/** The **At next reload** part: the waiting command with its **Clear** button, hidden while none waits. */
+function renderReloadCommand(waiting: RunnerStatus["reloadCommand"]): void {
+  commandWaiting.hidden = waiting === null;
+  commandText.textContent = waiting?.command ?? "";
+  commandText.title = waiting ? `set ${when(waiting.setAt)}` : "";
+}
