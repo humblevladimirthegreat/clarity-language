@@ -134,12 +134,10 @@ export type BacklogStoryView = {
   /**
    * The `cloud` part of its record in the store: `held` while the launch waits on the slot checks (that part's `held`,
    * not the lifecycle's), `running` while it has no stop of its watcher's, `stopped` once it has, held or not; null
-   * for a story that is not in the cloud. `backlogView` never gives `unusable`: a record that does not parse is the
-   * store's refusal, which it throws.
+   * for a story that is not in the cloud. A record that does not parse is the store's refusal, which `backlogView`
+   * throws.
    */
-  cloud: "running" | "held" | "stopped" | "unusable" | null;
-  /** Always null from `backlogView`; a reason only beside `unusable`. */
-  cloudError: string | null;
+  cloud: "running" | "held" | "stopped" | null;
   /** For a cloud-safe story that is not in the cloud, the slot checks' reason a launch would hold on now; else null. */
   cloudBlock: string | null;
 };
@@ -197,7 +195,6 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     skipRetro: story.skipRetro === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",
-    cloudError: null,
     cloudBlock: story.cloud === true && cloud === null ? holdWhy(backlog, story.id) : null,
   };
 }

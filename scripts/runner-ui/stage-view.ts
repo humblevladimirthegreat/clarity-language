@@ -129,7 +129,7 @@ export function liveStage(live: LiveStory): Stage {
 
 /**
  * A backlog status cell: the stage word (with its tone and title) of a story under way, the file's status of any
- * other; then where it is, `in cloud`, `in cloud, held` or `cloud record unusable`, when that applies.
+ * other; then where it is, `in cloud` or `in cloud, held`, when that applies.
  */
 export type StatusCell = { word: string; tone: Stage["tone"]; title: string | null; where: string | null };
 

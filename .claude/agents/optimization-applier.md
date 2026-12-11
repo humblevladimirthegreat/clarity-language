@@ -30,7 +30,7 @@ Check with `npm run verify -- --changed` only, never the full `npm run verify`, 
 - Run a repo-wide grep with `-l` or `-c` first.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Tests: `npm test -- FILE` for one file, plus `--test-name-pattern=NAME` for one test; never a bare `tsx --test` or `npx vitest`.
-- `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.
+- `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, and a lint's anchor): read it instead of rerunning.
 - `npm run verify` prints only errors new since the baseline, then a `rerun: npm test -- …` line naming the test files behind them; `npm run verify -- --last` prints them again without a rerun, and the full log is `tmp/logs/verify-last.log`.
 - Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.
 - A hook that denies or nudges calls `logFire` from `scripts/hooks/fire-log.mjs`, so a retro can watch it; its test sets `HOOK_FIRE_LOG=/dev/null`.

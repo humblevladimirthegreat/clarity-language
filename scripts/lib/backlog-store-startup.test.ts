@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -115,16 +115,15 @@ describe("prepareStore", () => {
 
   it("leaves an older store alone while a cloud story's watcher is alive, by its pid file", () => {
     database(STORE_VERSION);
-    writeWatcherPid(root, "a", process.pid);
-    assert.equal(prepareStore(root, deps(upgrade())), inFlight("watched in the cloud: a"));
+    writeWatcherPid(root, "a", 4242);
+    assert.equal(prepareStore(root, deps({ ...upgrade(), alive: (pid) => pid === 4242 })), inFlight("watched in the cloud: a"));
     assert.equal(storeVersion(db()), STORE_VERSION);
   });
 
   it("upgrades an older store past the pid file of a watcher that is dead", () => {
     database(STORE_VERSION);
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
-    writeWatcherPid(root, "a", dead);
-    assert.equal(prepareStore(root, deps(upgrade())), null);
+    writeWatcherPid(root, "a", 4242);
+    assert.equal(prepareStore(root, deps({ ...upgrade(), alive: () => false })), null);
     assert.equal(storeVersion(db()), NEXT);
   });
 

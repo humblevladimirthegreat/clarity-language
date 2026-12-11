@@ -56,9 +56,15 @@ export function classifyGit(exit: number | null, stderr: string, stdout = ""): G
   return "other";
 }
 
+/**
+ * The most output a git command may give before `spawnSync` cuts it off: 256 MB, far above its 1 MB default, which a
+ * snapshot file of the store (a busy month's `events/<YYYY-MM>.json`, read by `readSnapshot`) can pass.
+ */
+export const GIT_MAX_BUFFER = 256 * 1024 * 1024;
+
 /** One git command in `cwd`, its stdout untrimmed: what the readers below parse. */
 export function gitRaw(cwd: string, ...args: string[]): GitResult {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", maxBuffer: GIT_MAX_BUFFER });
   const stdout = r.stdout ?? "";
   const stderr = r.stderr ?? "";
   if (r.status === 0) return { ok: true, out: stdout };
@@ -68,7 +74,7 @@ export function gitRaw(cwd: string, ...args: string[]): GitResult {
 
 /** `gitRaw` with `input` on git's stdin: for the commands that read their work from it (`hash-object --stdin-paths`, `mktree`). */
 export function gitInput(cwd: string, input: string, ...args: string[]): GitResult {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8", input });
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", input, maxBuffer: GIT_MAX_BUFFER });
   const stdout = r.stdout ?? "";
   const stderr = r.stderr ?? "";
   if (r.status === 0) return { ok: true, out: stdout };

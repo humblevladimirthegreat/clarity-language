@@ -27,6 +27,8 @@ export type PrepareDeps = {
   version?: number;
   /** For a test of the upgrade: the checkout steps to run in place of the code's (`CHECKOUT_STEPS`). */
   checkoutSteps?: CheckoutSteps;
+  /** For a test: whether a watcher's pid is alive, in place of `liveWatchers`'s real check, so no real pid is read. */
+  alive?: (pid: number, since: number) => boolean;
 };
 
 /** The statuses of a story the runner has taken and not finished. */
@@ -122,7 +124,7 @@ export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
 
   // The store is not at the code's version, so nothing may read a cloud story's record: both waits come from files.
   const stories = storiesOf(file, stored);
-  const watched = liveWatchers(root).map((watcher) => watcher.id);
+  const watched = liveWatchers(root, deps.alive).map((watcher) => watcher.id);
   const landing = lockedIds(root).filter((id) => landingLive(root, id));
   const waits = [
     ...(stories.underWay.length ? [`under way: ${stories.underWay.join(", ")}`] : []),

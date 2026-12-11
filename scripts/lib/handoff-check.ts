@@ -103,14 +103,19 @@ export function handoffIssues(root: string, handoffText: string, storyText: stri
   return issues;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [handoff, story] = process.argv.slice(2);
+/** The CLI: prints each issue of the handoff `HANDOFF` against the story `STORY`, or `ok`; exits 1 on an issue. */
+async function main(handoff: string | undefined, story: string | undefined): Promise<void> {
   if (!handoff || !story) {
     console.error("usage: npm run -s handoff-check -- HANDOFF STORY");
     process.exit(2);
   }
-  const issues = handoffIssues(process.cwd(), readFileSync(resolve(handoff), "utf8"), readFileSync(resolve(story), "utf8"));
+  // Loaded here, not at the top: `token-report` imports this file before it registers tsx, which the runner's modules
+  // that `handoff-progress.ts` reaches need. Not awaited at the top level, since that module imports this one.
+  const { cliIssues } = await import("./handoff-progress.ts");
+  const issues = cliIssues(process.cwd(), handoff, story);
   for (const i of issues) console.log(`- ${i}`);
   if (!issues.length) console.log("ok");
   process.exitCode = issues.length ? 1 : 0;
 }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main(process.argv[2], process.argv[3]);

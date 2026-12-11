@@ -174,12 +174,10 @@ export function liveStories(status: LiveSource | null): LiveStory[] {
 }
 
 /**
- * Where a backlog row's story is, in brackets after its stage or status: `cloud record unusable` for a story whose
- * cloud record does not parse or fails its schema, `in cloud` for a story under way in the cloud, `in cloud, held` for
- * a held cloud launch; null for any other.
+ * Where a backlog row's story is, in brackets after its stage or status: `in cloud` for a story under way in the
+ * cloud, `in cloud, held` for a held cloud launch; null for any other.
  */
 export function backlogWhere(live: LiveStory | null, cloud: CloudState): string | null {
-  if (cloud === "unusable") return "cloud record unusable";
   if (live?.cloud) return "in cloud";
   return !live && cloud === "held" ? "in cloud, held" : null;
 }
@@ -220,12 +218,11 @@ export function holdTarget(cloudBlock: string): string {
  * no cloud record that is ready but for its priority (`cloudReady`), **Run again in cloud** for a cloud-safe one whose
  * cloud run stopped; none while it runs there, when something else blocks it, or when it is not marked cloud-safe. A
  * launch the slot checks would hold (`cloudBlock`) asks whether to hold the story until the story it waits for merges.
- * A record that is not usable gets what no record gets, as the launch reads it as none.
  */
 export function cloudAction(story: CloudStory): CloudAction | null {
   if (story.cloud === "held") return cancelAction(story.id);
   const again = story.cloud === "stopped";
-  if (!story.cloudSafe || story.cloud === "running" || ((story.cloud === null || story.cloud === "unusable") && !story.cloudReady)) return null;
+  if (!story.cloudSafe || story.cloud === "running" || (story.cloud === null && !story.cloudReady)) return null;
   const run = again ? "run it again" : "run it";
   const confirm =
     story.cloudBlock !== null

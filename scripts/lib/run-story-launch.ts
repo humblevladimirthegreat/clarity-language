@@ -150,7 +150,7 @@ export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: 
   const cloud = cloudOf(root, id);
   const own = cloud !== null && opts.ownHeld === true && cloud.held !== undefined;
   if (cloud && !again && !own) return { refuse: `${id} is already in the cloud` };
-  if (!cloud && again) return { refuse: `no cloud record for ${id}: launch without --again` };
+  if (!cloud && again) return { refuse: `${id} has no cloud entry in the store: launch without --again` };
   if (cloud && again && isHeld(cloud)) return { refuse: `${id} is still held` };
   const ready = cloudReadiness(backlog, story);
   // The watcher's copy puts the branch's status in the store, so `--again` on a story in the cloud passes over it.
@@ -360,7 +360,7 @@ export type CancelDeps = {
 export function cancel(root: Checkout, id: string, deps: CancelDeps): number {
   const cloud = cloudOf(root, id);
   if (!cloud) {
-    deps.log(`run-story: ${id} not cancelled: no cloud record for ${id}`);
+    deps.log(`run-story: ${id} not cancelled: ${id} has no cloud entry in the store`);
     return 2;
   }
   if (cloud.fired !== null) {
@@ -378,6 +378,6 @@ export function cancel(root: Checkout, id: string, deps: CancelDeps): number {
   }
   send(root, { kind: "cloud-ended", id });
   removeWatcherPid(root, id);
-  deps.log(`run-story: ${id} cancelled: its cloud record is removed`);
+  deps.log(`run-story: ${id} cancelled: its cloud entry in the store is removed`);
   return 0;
 }

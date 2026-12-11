@@ -122,7 +122,7 @@ describe("run-story landing", () => {
     assert.equal(w.merged.length, 1);
     assert.equal(w.merged[0]!.life.status, "finishing");
     assert.deepEqual(w.merged[0]!.life.spent, RETRO.spent);
-    assert.deepEqual(w.worktrees, ["w origin/run/w"]);
+    assert.deepEqual(w.worktrees, ["w bbb"], "the run worktree is made from the tip the record copied");
     assert.deepEqual(pushes(w), ["push origin main", "push origin --delete run/w"]);
     assert.equal(cloudOf(root, "w"), null);
     noMainRewrite(w.gitCalls);
@@ -151,11 +151,12 @@ describe("run-story landing", () => {
 
   it("lands the run its record holds, never reading the branch, and each landing step adds one event", async () => {
     copied();
-    const w = watchFakes({ tips: ["aaa"], branches: {} });
+    // The session pushed bbb after the copy of aaa: the landing merges aaa, the run the record checked.
+    const w = watchFakes({ tips: ["bbb"], branches: {} });
     const before = count();
     assert.equal(await landStory(root, "w", w.deps), 0);
     assert.deepEqual(w.merged.map((run) => [run.id, run.life.status, run.life.spent]), [["w", "finishing", RETRO.spent]]);
-    assert.deepEqual(w.worktrees, ["w origin/run/w"]);
+    assert.deepEqual(w.worktrees, ["w aaa"]);
     assert.deepEqual(pushes(w), ["push origin main", "push origin --delete run/w"]);
     assert.ok(!w.gitCalls.some((a) => a[0] === "fetch" || a[0] === "show"), "the run is the record's");
     assert.deepEqual(events(before), [
@@ -170,6 +171,25 @@ describe("run-story landing", () => {
     assert.equal(cloudOf(root, "w"), null);
     assert.ok(w.lines.some((l) => /^watch: w landing run\/w at aaa$/.test(l)));
     noMainRewrite(w.gitCalls);
+  });
+
+  it("refuses to land a record that holds no copied tip, and merges nothing", async () => {
+    copied(RETRO, "finishing", { tip: undefined });
+    const w = watchFakes({ tips: ["bbb"], branches: {} });
+    assert.equal(await landStory(root, "w", w.deps), 2);
+    assert.deepEqual([w.merged, w.worktrees], [[], []]);
+    assert.ok(w.lines.some((l) => /^watch: w not landed: its record holds no copied tip of run\/w; a copy of the branch comes first$/.test(l)), w.lines.join("\n"));
+    assert.equal(cloudOf(root, "w")?.stop, undefined);
+  });
+
+  it("--land logs the session's log lines new since the tip the record copied, as the watcher does", async () => {
+    copied({ phases: PHASES, phase: "P2" }, "running");
+    const spent = [{ id: "runner-1", step: phaseStep(phaseName("1")), points: 2 }, { id: "runner-2", step: "retro" as const, points: 1 }];
+    const files = { aaa: { log: "one\ntwo\n" }, bbb: { record: branchFileText("w", onBranch({ phase: "P2", spent })), log: "two\nthree\n" } };
+    const w = watchFakes({ tips: ["bbb"], branches: {}, files });
+    assert.equal(await landByHand(root, "w", w.deps), 0);
+    const cloud = w.lines.filter((l) => l.startsWith("watch: w cloud: "));
+    assert.deepEqual(cloud, ["watch: w cloud: three"], w.lines.join("\n"));
   });
 
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the story in the cloud", async () => {

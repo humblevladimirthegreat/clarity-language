@@ -4,9 +4,9 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { parseStoryText } from "./backlog.ts";
-import { doneItems, h2Sections, namedIds, refillDone } from "./handoff-check.ts";
+import { doneItems, h2Sections, handoffIssues, namedIds, refillDone } from "./handoff-check.ts";
 import { findEpic, epicFile, planFile, STORIES_DIR } from "./plan-paths.ts";
 import type { RunCheckout } from "./checkouts.ts";
 
@@ -57,4 +57,16 @@ export function withRefillDone(cwd: RunCheckout, id: string, text: string): stri
   if (file === null) return text;
   const items = refillDone(readFileSync(file, "utf8"), id);
   return items.length ? `${text.trimEnd()}\n\n## Definition of Done\n\n${items.join("\n")}\n` : text;
+}
+
+/**
+ * `handoff-check`'s CLI issues: the handoff at `handoffPath` against the story at `storyPath`, read as the runner
+ * reads it, with a refill story's standing epic Done list added (`withRefillDone`); the story id is the file name
+ * without `.md`.
+ */
+export function cliIssues(cwd: string, handoffPath: string, storyPath: string): string[] {
+  const story = resolve(cwd, storyPath);
+  const id = basename(story, ".md");
+  const text = withRefillDone(cwd as RunCheckout, id, readFileSync(story, "utf8"));
+  return handoffIssues(cwd, readFileSync(resolve(cwd, handoffPath), "utf8"), text);
 }

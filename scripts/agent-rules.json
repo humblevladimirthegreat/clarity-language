@@ -142,7 +142,7 @@
     },
     {
       "id": "failure-footer",
-      "text": "`npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.",
+      "text": "`npm test` and `npm run build` end with a failure footer (`file:line`, the fix, and a lint's anchor): read it instead of rerunning.",
       "agents": [
         "optimization-applier"
       ]

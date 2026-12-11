@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { resultJsonPath } from "../conduct.ts";
-import { type AgentLaunch, changedFiles, makeWorktree, remoteTip, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
-import { classifyGit, git } from "./git-run.ts";
+import { type AgentLaunch, changedFiles, childEnv, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { classifyGit, git, gitRaw } from "./git-run.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -156,6 +156,32 @@ describe("run-queue procs: git", () => {
     assert.throws(() => changedFiles(repo, "main..nope"), /no-such-ref/);
     assert.throws(() => remoteTip(repo, "refs/heads/main"), /origin/);
   });
+
+  it("reads output over spawnSync's 1 MB default whole", () => {
+    const big = `${"x".repeat(3 * 1024 * 1024)}\n`;
+    const file = join(dir, "big.txt");
+    writeFileSync(file, big);
+    const blob = must(repo, "hash-object", "-w", file);
+    const read = gitRaw(repo, "cat-file", "-p", blob);
+    assert.ok(read.ok, read.out.slice(0, 200));
+    assert.equal(read.out.length, big.length);
+  });
+});
+
+describe("run-queue procs: the child environment", () => {
+  it("drops npm_config_allow_scripts and keeps the rest", () => {
+    const saved = process.env["npm_config_allow_scripts"];
+    process.env["npm_config_allow_scripts"] = "true";
+    try {
+      const env = childEnv();
+      assert.ok(!("npm_config_allow_scripts" in env));
+      assert.equal(env["PATH"], process.env["PATH"]);
+      assert.equal(process.env["npm_config_allow_scripts"], "true", "this process's own environment is left as it was");
+    } finally {
+      if (saved === undefined) delete process.env["npm_config_allow_scripts"];
+      else process.env["npm_config_allow_scripts"] = saved;
+    }
+  });
 });
 
 describe("run-queue procs: removing a run worktree", () => {
@@ -247,7 +273,7 @@ describe("run-queue procs: agent lines", () => {
   const logs: string[] = [];
 
   before(() => {
-    for (const key of [...Object.keys(process.env).filter((k) => k.startsWith("GIT_")), "PATH", "TOKEN_REPORT_PROJECTS", "STUB_RESULT", "STUB_RESULT_PATH"]) saved[key] = process.env[key];
+    for (const key of [...Object.keys(process.env).filter((k) => k.startsWith("GIT_")), "PATH", "TOKEN_REPORT_PROJECTS", "STUB_RESULT", "STUB_RESULT_PATH", "STUB_BACKDATE_MS"]) saved[key] = process.env[key];
     for (const key of Object.keys(saved).filter((k) => k.startsWith("GIT_"))) delete process.env[key];
     dir = mkdtempSync(join(tmpdir(), "run-queue-procs-agent-"));
     root = join(dir, "repo");
@@ -260,10 +286,12 @@ describe("run-queue procs: agent lines", () => {
     must(root, "add", "-A");
     must(root, "commit", "-q", "-m", "base");
     // A stub `claude`: it writes the result file the test names, then prints a result object. It waits first, as a
-    // file's mtime comes from a coarse clock that can lag the launch's start by a few milliseconds.
+    // file's mtime comes from a coarse clock that can lag the launch's start by a few milliseconds. With
+    // STUB_BACKDATE_MS it then sets the file's mtime that many milliseconds before now.
     const bin = join(dir, "bin");
     mkdirSync(bin);
-    const stub = ["#!/bin/sh", 'if [ -n "$STUB_RESULT_PATH" ]; then sleep 0.05; printf \'%s\' "$STUB_RESULT" > "$STUB_RESULT_PATH"; fi', "printf '%s' '{\"type\":\"result\",\"result\":\"done\",\"total_cost_usd\":0.5}'", ""];
+    const backdate = `if [ -n "$STUB_BACKDATE_MS" ]; then node -e "const t = (Date.now() - Number(process.env.STUB_BACKDATE_MS)) / 1000; require('fs').utimesSync(process.env.STUB_RESULT_PATH, t, t)"; fi`;
+    const stub = ["#!/bin/sh", 'if [ -n "$STUB_RESULT_PATH" ]; then sleep 0.05; printf \'%s\' "$STUB_RESULT" > "$STUB_RESULT_PATH"; fi', backdate, "printf '%s' '{\"type\":\"result\",\"result\":\"done\",\"total_cost_usd\":0.5}'", ""];
     writeFileSync(join(bin, "claude"), stub.join("\n"), { mode: 0o755 });
     mkdirSync(join(dir, "projects"));
     process.env["PATH"] = `${bin}:${saved["PATH"] ?? ""}`;
@@ -273,6 +301,7 @@ describe("run-queue procs: agent lines", () => {
   afterEach(() => {
     delete process.env["STUB_RESULT"];
     delete process.env["STUB_RESULT_PATH"];
+    delete process.env["STUB_BACKDATE_MS"];
   });
 
   after(() => {
@@ -321,5 +350,19 @@ describe("run-queue procs: agent lines", () => {
     const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line["session"] as string });
     assert.equal(resumed["start"], line["start"]);
     assert.equal(resumed["wall_ms"], Date.parse(resumed["end"] as string) - Date.parse(line["start"] as string));
+  });
+
+  it("reads a result file stamped a little before the launch, and not one stamped well before it", async () => {
+    const read = async (id: string, backdateMs: number): Promise<unknown> => {
+      process.env["STUB_RESULT"] = '{"ok":true}';
+      process.env["STUB_RESULT_PATH"] = resultPath(root, { id, role: "retro" });
+      process.env["STUB_BACKDATE_MS"] = String(backdateMs);
+      const run = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, role: "retro", id });
+      logs.push(run.log);
+      return run.result;
+    };
+    // Written 50 ms after the launch, then stamped 500 ms before now: before the launch, within the slack.
+    assert.deepEqual(await read(`rqp-early-${process.pid}`, 500), { ok: true });
+    assert.equal(await read(`rqp-stale-${process.pid}`, 5000), null, "an earlier run's file is not read");
   });
 });

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, relative, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
+import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, movedLinks, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
@@ -110,13 +110,13 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       try {
         entries = statusEntries(cwd, tr.deps.gitRaw);
       } catch (e) {
-        await stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
+        return stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
       }
       const dirty = blockingDirtyPaths(entries, id, planText(cwd, id) ?? "", cwd);
-      if (dirty.length) await stopEnded(`the run worktree is dirty after phase ${phase}: ${dirty.join(", ")}`);
+      if (dirty.length) return stopEnded(`the run worktree is dirty after phase ${phase}: ${dirty.join(", ")}`);
     };
     await dirtyCheck();
-    if (outcome === null) await stopEnded(`the report of phase ${phase} has no outcome on its first line`);
+    if (outcome === null) return stopEnded(`the report of phase ${phase} has no outcome on its first line`);
     if (outcome === "PARKED" || outcome === "BLOCKED") {
       record({ next: null });
       return blocked(tr, id, cwd, phase);
@@ -143,7 +143,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       await dirtyCheck();
       if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
       const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`] };
-      if (still.issues.length) await stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
+      if (still.issues.length) return stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
     }
     tr.deps.step(id, null);
     const done = outcome === "DONE";
@@ -326,7 +326,7 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseNam
   const entries = decidedByAgent(readFileSync(file, "utf8"));
   const { epic } = storyOf(tr.get(id));
   const target = epic === null ? null : findEpic(cwd, epicFile(epic));
-  const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries ?? undefined);
+  const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries === null ? undefined : movedLinks(entries, relative(cwd, file), relative(cwd, target)));
   const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
   const moved = target === null || text === null ? null : { target, text };
   const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
@@ -348,7 +348,8 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseNam
 /**
  * Epic text `text` with *plan `plan` landed `date`* added to its **Status:** line and, when given, `entries` under
  * *Decided by agent* with the plan's filename on a line after it (and after the Status line's own continuation lines);
- * null when the epic has no Status line.
+ * null when the epic has no Status line. The caller passes `entries` through `movedLinks`, so a link in them still
+ * resolves from the epic.
  */
 function withLandedPlan(text: string, plan: string, date: string, entries?: string): string | null {
   const lines = text.split("\n");
@@ -425,9 +426,8 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
  */
 export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
   await mergePrep(tr, id);
-  // Logged before the flush, so the story's cloud log file ends with it.
+  // Logged before the push, which flushes the story's log itself (`CloudMode.push`), so the pushed log ends with it.
   tr.deps.log(`run-queue: ${id} reached finishing in the cloud; the landing merges it`);
-  tr.flush(id);
   tr.mode.push(tr, id, true);
 }
 
@@ -874,7 +874,7 @@ function retroSucceeded(retro: RetroRun): boolean {
 }
 
 /**
- * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --in-place`), waited for:
+ * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --model <model> --in-place <id>`), waited for:
  * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
  * Skipped, and logged, while another slot is busy, and skipped while the settings file's `skipRetro` is set, even
  * after a retro that ran before it was set.

@@ -1,4 +1,5 @@
 // The fake world for the runner's tests: a temp main checkout, fake agents, phases and git.
+import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, relative } from "node:path";
@@ -445,4 +446,17 @@ export function quietRun(w: World): void {
 /** Adds lone story `id` to the world's backlog, with a Design authority line and a Definition of Done. */
 export function addLone(w: World, id: string, priority: number | null): void {
   putStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n\n## Definition of Done\n\n- ${id} is done.\n` }));
+}
+
+/** Yields to the event loop until `done` holds, failing after many turns. */
+export async function until(done: () => boolean): Promise<void> {
+  for (let i = 0; i < 1000 && !done(); i++) await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(done(), "the condition never held");
+}
+
+/** Whether `p` is still pending once every queued task has had its turn. */
+export async function pending(p: Promise<unknown>): Promise<boolean> {
+  const mark = Symbol("pending");
+  await new Promise((resolve) => setImmediate(resolve));
+  return (await Promise.race([p, Promise.resolve(mark)])) === mark;
 }

@@ -124,7 +124,6 @@ import {
   stepCost,
   stepReading,
   type NewStepCost,
-  type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines, sizedNext } from "./lib/run-queue-slots.ts";
@@ -132,7 +131,7 @@ import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib
 import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
-import { clearOwedReloads, owedReload, owedReloads } from "./lib/run-queue-reload.ts";
+import { clearOwedReloads, owedReload, owedReloads, storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
   clearedStops,
@@ -285,8 +284,14 @@ export class QueueRun {
   get reloadAfter(): { id: string; reason: string } | null {
     return owedReload(this.deps.root);
   }
-  /** The stories under way but those whose records owe a reload: while one is owed, each ends at its next phase, as a reload asked in the file ends it. */
+  /**
+   * The stories under way but those whose records owe a reload: while a story's reload flag owes one, each ends at its
+   * next phase, as a reload asked in the file ends it. None while a raised store version owes one (`storeRaised`):
+   * the stories under way then finish and merge first, so the reloaded runner finds none under way and upgrades the
+   * store.
+   */
   get reloadSlots(): ReadonlySet<string> {
+    if (storeRaised(this.deps.root, this.deps.git)) return new Set();
     const owing = new Set(owedReloads(this.deps.root).map((o) => o.id));
     return new Set(this.busy.map((s) => s.id).filter((id) => !owing.has(id)));
   }
@@ -592,7 +597,7 @@ export class QueueRun {
         const { stories, reload } = this.refreshLimits();
         const full = busy >= this.settings.parallel;
         if (full || (stories !== null && stories <= busy) || reload || this.reloadAfter) {
-          if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories));
+          if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories, this.reloadAfter !== null && this.reloadSlots.size === 0));
           return null;
         }
       }
@@ -628,7 +633,7 @@ export class QueueRun {
       const unblocked = lifted && status !== "todo";
       // A passed `stopAt` or a fired `stopAfter` holds a start; a story taken up goes on whatever holds.
       const hold = stopHold(this, backlog);
-      if (hold !== null && !takenUp(status, stop, this.resume) && !(lifted && (this.resume || status !== "todo"))) {
+      if (hold !== null && !takenUp(status, stop, this.resume, parkOf(life))) {
         if (!busy) return stopsEnd(this, hold, id);
         this.logHold(hold);
         return null;
@@ -693,7 +698,7 @@ export class QueueRun {
  * no ready story reaches it or unblocks one that does (`sizedNext`). A parked story is never under way.
    * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
    * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
-   * A held cloud record (the cloud record's `held`, not the story record's) counts as under way too, but never holds back a
+   * A story held in the cloud (the `held` of its cloud entry in the store, not the story's own) counts as under way too, but never holds back a
    * story named in its own `by` (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed.
    * Null when no story is ready. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken
    * up; any other, a refill story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
@@ -718,7 +723,7 @@ export class QueueRun {
     // A stopped story waits for `backlog resume`, or for `--resume` when its stop came before this launch.
     const stopped = runs.filter((r) => cloud(storyOf(r)) === null && this.waitsOnStop(r.id, r.life));
     this.logStopped(stopped);
-    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life)) && parkOf(r.life) === undefined && cloud(storyOf(r)) === null && !waiting.has(r.id) && !stopped.includes(r));
+    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life), parkOf(r.life)) && cloud(storyOf(r)) === null && !waiting.has(r.id) && !stopped.includes(r));
     const under = carry.find((r) => !heldOf(r.life)) ?? carry[0];
     if (under) return under.id;
     const parallel = this.settings.parallel;
@@ -749,8 +754,8 @@ export class QueueRun {
 
   /**
    * With no ready story: exits 3 printing each parked or stopped story and why each open story waits, or 0 when none is open or
-   * each open one is in the cloud or, ready otherwise, held back beside one (`slotBlock`). A held cloud record (the
-   * record's `held`) holds back each story beside it but those named in its own `by` (`exceptCloudHolders`), as in `pick`.
+   * each open one is in the cloud or, ready otherwise, held back beside one (`slotBlock`). A story held in the cloud (the
+   * `held` of its cloud entry in the store) holds back each story beside it but those named in its own `by` (`exceptCloudHolders`), as in `pick`.
    */
   noneReady(backlog: Backlog): number {
     if (!backlog.stories.some((s) => s.status !== "done")) {
@@ -1286,7 +1291,13 @@ async function main(): Promise<void> {
   // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog;
   // then the doctor compares it with the files and git, settling what it may and stopping on what it may not.
   const log = (line: string) => console.log(`run-queue: ${line}`);
-  const unready = prepareStore(checkout, { log, migrate: migrateToStore }) ?? runDoctor(checkout, { log });
+  // A throw (git failing under the store's checks) ends the launch as a refusal does, so the lock is not left behind.
+  let unready: string | null;
+  try {
+    unready = prepareStore(checkout, { log, migrate: migrateToStore }) ?? runDoctor(checkout, { log });
+  } catch (e) {
+    unready = e instanceof Error ? e.message : String(e);
+  }
   if (unready) {
     console.error(`run-queue: ${unready}`);
     rmSync(lock, { force: true });

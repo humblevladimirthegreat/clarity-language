@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { launchSync, npmCiLog } from "./node-modules-sync.ts";
 import { merge } from "./run-queue-phases.ts";
-import { world, type World, putStory } from "./run-queue-world.ts";
+import { world, type World } from "./run-queue-world.ts";
 import { seedState } from "./backlog-store-seed.ts";
 
 type Packages = Record<string, { version: string }>;

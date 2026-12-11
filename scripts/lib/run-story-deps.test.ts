@@ -18,7 +18,7 @@ import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
 /** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
 function addStory(root: string, id: string, cloud = true, kind?: string): void {
   mkdirSync(join(root, "docs", "backlog", "stories"), { recursive: true });
-  const front = { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, ...(cloud ? { cloud: true } : {}), ...(kind ? { kind } : {}) };
+  const front = { epic: null, after: [], related: [], size: 1, defer_until: null, ...(cloud ? { cloud: true } : {}), ...(kind ? { kind } : {}) };
   writeFileSync(join(root, "docs", "backlog", "stories", `${id}.md`), `---\n${JSON.stringify(front, null, 2)}\n---\nThe spec.\n`);
 }
 

@@ -113,6 +113,19 @@ describe("opening a clone's store", () => {
   });
 
   describe("with no database", () => {
+    it("says in a cloud session's clone that its store is the record file on its branch, and names no migration", () => {
+      const root = repo("a");
+      // Story files with state, which elsewhere would name the migration.
+      write(root, "docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ status: "todo", size: 1 }, null, 2)}\n---\n\nTidy up.\n`);
+      const e = refused(root, "cloud", { cloud: true });
+      assert.equal(
+        e.message,
+        `there is no backlog store at ${storeFile(root)}: this is a cloud session's clone, whose store is the story's record file on its run branch, which only the runner (\`npm run run-story -- --in-cloud\`) reads and writes`,
+      );
+      assert.ok(!e.message.includes("migrate"));
+      assert.equal(existsSync(storeFile(root)), false);
+    });
+
     it("names the migration when a story file has a status in its frontmatter", () => {
       const root = repo("a");
       // A snapshot too: the story files are looked at first.
@@ -211,6 +224,26 @@ describe("opening a clone's store", () => {
       assert.equal(e.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: run ${MIGRATE} to upgrade the store`);
       assert.deepEqual(bytes(file), before);
       assert.equal(storeVersion(file), STORE_VERSION);
+    });
+
+    it("opens a store one version older for reading, from an upgraded copy whose apply refuses, and leaves the file as it was", () => {
+      const root = repo("a");
+      const file = makeStore(root);
+      const before = bytes(file);
+      let stepped = 0;
+      const opts: CloneStoreOptions = { version: STORE_VERSION + 1, readOnly: true, running: () => true, steps: { [STORE_VERSION]: () => void stepped++ } };
+      const store = openClone(root, opts);
+      open.push(store);
+      assert.equal(stepped, 1, "the copy was upgraded");
+      assert.deepEqual(store.all(), { stories: {}, epics: {} });
+      const applied = store.apply({ kind: "reloaded", id: storyId("a") }, "runner");
+      assert.ok(!applied.ok && /opened for reading only/.test(applied.refusal), JSON.stringify(applied));
+      assert.deepEqual(bytes(file), before, "the store itself is only read");
+      assert.equal(storeVersion(file), STORE_VERSION);
+      // A store no step upgrades, or a store newer than the code, is refused as without the option.
+      refused(root, "older-runner", { version: STORE_VERSION + 1, readOnly: true, running: () => true });
+      makeStore(repo("b"), STORE_VERSION + 1);
+      refused(join(dir, "b"), "newer", { readOnly: true });
     });
   });
 

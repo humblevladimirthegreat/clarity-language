@@ -284,11 +284,11 @@ export function sizedNext(backlog: Backlog, exclude: (s: Story) => string | null
 }
 
 /**
- * `underWay` without each story whose held cloud record (`cloudHeld`, each held record's id to its `by`; the cloud
- * record's `held`, not the story record's) names `candidate`: a held record keeps its epic's place for the slot checks,
- * but never holds back a story it waits for itself (`cloud-runs.md#a-held-launch`). Without the exception, a
- * parked blocker resumed through `pick`'s `back` path would meet the held record in `slotBlock`, and would wait
- * forever on the record that waits for it.
+ * `underWay` without each story held in the cloud (`cloudHeld`, each held story's id to its `by`: the `held` of its
+ * cloud entry in the store, not the story's own) whose `by` names `candidate`: a held story keeps its epic's place for
+ * the slot checks, but never holds back a story it waits for itself (`cloud-runs.md#a-held-launch`). Without the
+ * exception, a parked blocker resumed through `pick`'s `back` path would meet the held story in `slotBlock`, and would
+ * wait forever on the story that waits for it.
  */
 export function exceptCloudHolders(underWay: readonly Story[], cloudHeld: ReadonlyMap<string, readonly string[]>, candidate: Story): Story[] {
   return underWay.filter((s) => !cloudHeld.get(s.id)?.includes(candidate.id));
@@ -368,11 +368,12 @@ export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, st
 
 /**
  * Why a free slot starts no story while others are under way, from the settings file's `reload` and `stories` and a
- * merge's reload (`reloadAfter`), in the order the runner acts on them.
+ * merge's reload (`reloadAfter`), in the order the runner acts on them. `drain` says the merge's reload waits for the
+ * stories under way to merge (a raised store version) rather than ending them at their next phase.
  */
-export function heldReason(reload: boolean, reloadAfter: { id: string; reason: string } | null, stories: number | null): string {
+export function heldReason(reload: boolean, reloadAfter: { id: string; reason: string } | null, stories: number | null, drain = false): string {
   if (reload) return "reload in the settings file; the runner reloads at their next phase";
-  if (reloadAfter) return `reload after ${reloadAfter.id} (${reloadAfter.reason}); the runner reloads at their next phase`;
+  if (reloadAfter) return `reload after ${reloadAfter.id} (${reloadAfter.reason}); the runner reloads ${drain ? "once they merge" : "at their next phase"}`;
   return `the stories limit (${stories}) leaves no room for another`;
 }
 

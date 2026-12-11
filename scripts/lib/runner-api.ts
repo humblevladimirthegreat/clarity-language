@@ -135,14 +135,14 @@ export type StatusBody = z.infer<typeof statusBodySchema>;
 
 // ---- GET /api/backlog ----
 
-/** A story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, a record that is not usable, or none. */
-export const cloudStateSchema = z.enum(["running", "stopped", "held", "unusable"]).nullable();
+/** A story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
+export const cloudStateSchema = z.enum(["running", "stopped", "held"]).nullable();
 export type CloudState = z.infer<typeof cloudStateSchema>;
 
 /**
  * One open story of the backlog: `park` the park on the story itself (its epic's is on the epic's item); `cloudSafe`
  * whether the cloud launch may take it, `cloudReady` whether it is ready but for its priority or its epic's;
- * `cloudError` why its cloud record is not usable when `cloud` is `unusable`; `cloudBlock` the slot check's reason a
+ * `cloudBlock` the slot check's reason a
  * cloud launch would hold on now, or null when it would fire at once.
  */
 export const backlogStorySchema = z.object({
@@ -163,7 +163,6 @@ export const backlogStorySchema = z.object({
   skipRetro: z.boolean(),
   cloudReady: z.boolean(),
   cloud: cloudStateSchema,
-  cloudError: z.string().nullable(),
   cloudBlock: z.string().nullable(),
 });
 export type BacklogStoryView = z.infer<typeof backlogStorySchema>;
@@ -236,7 +235,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -308,6 +307,8 @@ const ACTION_SCHEMAS = {
   "reload-command": z.object({ command: z.string({ error: "command must be a string, or null to clear it" }).nullable() }),
   start: z.object({}),
   resume: z.object({}),
+  /** Clears one stopped story's stop, as `npm run backlog -- resume <id>` does. */
+  "resume-story": z.object({ id: fileName("id must be a story's id") }),
   priority: z.discriminatedUnion("kind", [priorityOf("story"), priorityOf("epic")], { error: "kind must be story or epic" }),
   "skip-retro": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "stop-after": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),

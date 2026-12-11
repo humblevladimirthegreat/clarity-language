@@ -340,6 +340,15 @@ describe("run-queue settings file", () => {
     assert.deepEqual(readdirSync(dirname(file)), ["x.json"]);
   });
 
+  it("writeAtomic removes its temp file when the rename fails, and throws", () => {
+    checkout();
+    // A rename of a file onto a folder that holds a file fails.
+    const file = join(root, "a", "dir");
+    mkdirSync(join(file, "inner"), { recursive: true });
+    assert.throws(() => writeAtomic(file, "one"));
+    assert.deepEqual(readdirSync(dirname(file)), ["dir"], "no <file>.<pid>.tmp is left");
+  });
+
   it("setRunKeys creates the file, changes only ceiling and stories, and refuses a bad set", () => {
     checkout();
     const made = setRunKeys(root, { ceiling: 85, stories: 2 });

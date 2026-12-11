@@ -17,7 +17,7 @@ import { saveParts, type StorySpec } from "./run-queue-life.ts";
 export type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
 /** Builds the store of a root nothing was provided for: the store of the clone the root is a checkout of. */
-const defaultProvider: (root: string) => BacklogStore = (root) => openClone(root);
+const defaultProvider: (root: string, readOnly: boolean) => BacklogStore = (root, readOnly) => openClone(root, { readOnly });
 
 /** The environment variable that, set to `none`, has `storeFor` throw where it would build a store by default. */
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -39,16 +39,17 @@ function drop(key: string): void {
  * The store of the checkout at `root`, one per process and root: the store provided for it, else the clone's own,
  * opened on the first call and handed to every later one. Throws when none was provided and `BACKLOG_STORE_DEFAULT` is
  * `none`, which is how a test run finds a test that seeded no store, and throws the one line of a `CloneStoreError`
- * when the clone's store is missing or at another version than this code.
+ * when the clone's store is missing or at another version than this code. `readOnly`, for a process that only reads,
+ * opens a store older than the code for reading (`openClone`); it counts only on the call that opens the store.
  */
-export function storeFor(root: string): BacklogStore {
+export function storeFor(root: string, opts: { readOnly?: boolean } = {}): BacklogStore {
   const key = resolve(root);
   const have = kept.get(key);
   if (have) return have.store;
   if (process.env[DEFAULT_ENV] === "none") {
     throw new Error(`no backlog store was provided for ${key}, and ${DEFAULT_ENV}=none forbids the default one: seed the folder with seedRoot or provideStore`);
   }
-  const store = defaultProvider(key);
+  const store = defaultProvider(key, opts.readOnly ?? false);
   kept.set(key, { store, built: true });
   return store;
 }

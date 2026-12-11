@@ -247,7 +247,7 @@ describe("run-story launch", () => {
     assert.match(lines.join("\n"), /f not cancelled: .*a session is running/);
     assert.deepEqual([cloudOf(root, "f")?.session, watcherPid(root, "f")], ["session_f", process.pid], "the fired story stays in the cloud");
     assert.equal(cancel(root, "ghost", deps), 2);
-    assert.match(lines.join("\n"), /ghost not cancelled: no cloud record for ghost/);
+    assert.match(lines.join("\n"), /ghost not cancelled: ghost has no cloud entry in the store/);
     assert.deepEqual(kills, []);
   });
 
@@ -458,7 +458,7 @@ describe("run-story launch", () => {
     stories(lone("a"));
     const none = fakes();
     assert.equal(await launch(root, launchArgs("a", { again: true }), none.deps), 2);
-    assert.match(none.lines.join("\n"), /no cloud record for a: launch without --again$/);
+    assert.match(none.lines.join("\n"), /a has no cloud entry in the store: launch without --again$/);
     assert.deepEqual(none.fires, []);
 
     const copied = { tip: "abc", copied: "2026-12-06T10:00:00.000Z" };
