@@ -6,6 +6,7 @@
  */
 
 import type { HereView } from "../lib/runner-api.ts";
+import { phaseWord, type Stage } from "../lib/story-stage.ts";
 import { when } from "./cloud-view.ts";
 
 /** A claimed story (`/api/status`'s `here`): the API's (scripts/lib/runner-api.ts). */
@@ -25,6 +26,27 @@ export function hereAgo(at: string, now: Date): string {
 /** A claim's activity: `active 4 min ago` or `no activity seen`, then `, stale` past the threshold, as `activityText` gives it. */
 export function hereActivity(view: Pick<HereView, "active" | "stale">, now: Date): string {
   return `${view.active === null ? "no activity seen" : `active ${hereAgo(view.active, now)}`}${view.stale ? ", stale" : ""}`;
+}
+
+/** What a Here stage reads of the claimed story's file and the store, null when its file is not in the backlog. */
+export type HereFacts = { status: string | null; phase: string | null; park?: { lifted?: string | undefined } | null | undefined };
+
+/**
+ * A claimed story's stage, in the words and tones a slot's stage uses (`storyStage`), by the first that holds: a claim
+ * its session stopped, or the doctor's `stop`, `stopped` (red); a park not yet lifted `parked` (orange), each `at` the
+ * phase the store holds, when it holds one; a landing under way `landing` (green); a stale claim `building, stale`
+ * (orange); else `building` (green). The claim leaves the story file's status as it was, so the stage comes from the
+ * claim, and the title gives the file's status as a slot's does, then the landing step and the doctor's stop.
+ */
+export function hereStage(view: Pick<HereView, "stale" | "stopped" | "stop" | "landing">, story: HereFacts | null): Stage {
+  const extra = [view.landing !== undefined && `landing: ${view.landing}`, view.stop !== undefined && `stop: ${view.stop}`].filter(Boolean);
+  const title = [`status: ${story?.status ?? "unreadable"}`, ...extra].join("; ");
+  const at = story?.phase ? ` at ${phaseWord(story.phase)}` : "";
+  if (view.stopped !== undefined || view.stop !== undefined) return { word: `stopped${at}`, tone: "bad", title };
+  if (story?.park && story.park.lifted === undefined) return { word: `parked${at}`, tone: "warn", title };
+  if (view.landing !== undefined) return { word: "landing", tone: "ok", title };
+  if (view.stale) return { word: "building, stale", tone: "warn", title };
+  return { word: "building", tone: "ok", title };
 }
 
 /** One value on a Here card: its text, and the class it shows in. */

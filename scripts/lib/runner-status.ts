@@ -4,7 +4,7 @@
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { assertNever } from "./assert-never.ts";
-import { loadBacklog, shownStop, type Backlog, type StoryState, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { blockers, type Blocker } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { backupBehind } from "./backlog-store-backup.ts";
@@ -113,8 +113,8 @@ export type RunnerStatus = {
   stops: ({ id: string } & StoryStop)[];
   parked: ({ id: string } & ParkView)[];
   canResume: boolean;
-  cloud: CloudView[];
-  here: ClaimView[];
+  cloud: (CloudView & { story: RunnerSlot | null })[];
+  here: (ClaimView & { story: RunnerSlot | null })[];
   load: RunnerLoad | null;
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
@@ -291,12 +291,31 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const sinceOf = stageSince(root);
   const phaseCap = phaseCapOf(readSettings(settingsPath(root)));
   const progressOf = (id: string): DoneProgress | null => handoffProgress(runCheckout(worktreePath(id, root)), id);
+  // Every card's story, in a slot or not, reads the same facts from its file and the store; `parts` sets what differs.
+  const slotOf = (spec: Story | undefined, id: string, parts: Pick<RunnerSlot, "step" | "stop" | "held" | "park" | "since">): RunnerSlot => {
+    const state = stateOf(id);
+    return {
+      id,
+      epic: spec?.epic ?? null,
+      status: spec?.status ?? null,
+      phase: state.phase || null,
+      size: spec?.size ?? null,
+      cap: phaseCap,
+      done: progressOf(id),
+      rest: !!state.rest,
+      reload: spec?.reload === true,
+      global: spec?.global === true,
+      areas: spec ? (declaredAreas(backlog, spec) ?? []) : [],
+      skipRetro: spec?.skipRetro === true,
+      ...parts,
+    };
+  };
+  const specOf = (id: string): Story | undefined => backlog.stories.find((s) => s.id === id);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
-    const spec = backlog.stories.find((s) => s.id === id);
+    const spec = specOf(id);
     const state = stateOf(id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
-    const park = parkFor(id, spec?.epic ?? null);
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, size: spec?.size ?? null, cap: phaseCap, done: progressOf(id), rest: !!state.rest, stop: stopOf(state), held, park, reload: spec?.reload === true, global: spec?.global === true, areas: spec ? (declaredAreas(backlog, spec) ?? []) : [], skipRetro: spec?.skipRetro === true, since: sinceOf(id, lock?.stepAt?.[id]) };
+    return slotOf(spec, id, { step: lock?.steps?.[id] ?? null, stop: stopOf(state), held, park: parkFor(id, spec?.epic ?? null), since: sinceOf(id, lock?.stepAt?.[id]) });
   });
   // A held story that waits gives up its slot, so it is not in the lock: its record says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
@@ -306,7 +325,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     .map((spec) => {
       const state = stateOf(spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, size: spec.size ?? null, cap: phaseCap, done: progressOf(spec.id), rest: !!state.rest, stop: null, held, park: parkFor(spec.id, spec.epic ?? null), reload: spec.reload === true, global: spec.global === true, areas: declaredAreas(backlog, spec) ?? [], skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) };
+      return slotOf(spec, spec.id, { step: null, stop: null, held, park: parkFor(spec.id, spec.epic ?? null), since: sinceOf(spec.id) });
     });
   const stops: RunnerStatus["stops"] = [];
   const parked: RunnerStatus["parked"] = [];
@@ -322,8 +341,14 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const read = readSettings(settingsPath(root));
   const parallel = typeof read === "string" ? 1 : (read?.parallel ?? 1);
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
-  const cloud = cloudViews(root);
-  const here = claimViews(root, opts.claims);
+  // A story in the cloud or claimed here carries its file's and the store's facts too, so its card shows the badges a
+  // slot's does. Its stop and hold are its record's or its claim's, which its card reads instead.
+  const storyOf = (id: string): RunnerSlot | null => {
+    const spec = specOf(id);
+    return spec ? slotOf(spec, id, { step: null, stop: null, held: null, park: parkFor(id, spec.epic ?? null), since: sinceOf(id) }) : null;
+  };
+  const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id) }));
+  const here = claimViews(root, opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
   // A story in the cloud or claimed here is taken elsewhere, so it is not idle.
   const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id), ...here.map((c) => c.id)]);
   const idle: RunnerSlot[] = backlog.stories
@@ -336,7 +361,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
       if (parkFor(spec.id, spec.epic ?? null)) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
       const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
-      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, size: spec.size ?? null, cap: phaseCap, done: progressOf(spec.id), rest: !!state.rest, stop: null, held: null, park: null, reload: spec.reload === true, global: spec.global === true, areas: declaredAreas(backlog, spec) ?? [], skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) }];
+      return [slotOf(spec, spec.id, { step, stop: null, held: null, park: null, since: sinceOf(spec.id) })];
     });
   return {
     running,

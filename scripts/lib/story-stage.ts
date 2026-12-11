@@ -140,7 +140,7 @@ export function storyStage(input: StageInput): Stage {
 }
 
 /** A phase as the stage word writes it: one stored as a bare number (`2`) as `P2`, any other as stored. */
-function phaseWord(phase: string): string {
+export function phaseWord(phase: string): string {
   return /^\d+$/.test(phase) ? `P${phase}` : phase;
 }
 

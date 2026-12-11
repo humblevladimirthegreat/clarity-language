@@ -1,42 +1,20 @@
 /**
- * The runner UI page's cloud helpers, with no DOM: what a story in the cloud shows on its card and its backlog row, and
- * the wording and request of the buttons that launch, rerun or cancel it. `page.ts` draws what these return; the tests
+ * The runner UI page's cloud helpers, with no DOM: what a story in the cloud shows on its card (its backlog row's stage
+ * is `live-stories.ts`'s), and the wording and request of the buttons that launch, rerun or cancel it. `page.ts` draws what these return; the tests
  * import this module directly. A cloud record's `held` is the launch's hold (a launch waiting on the slot checks), not
  * the `held` of the story's record (a story waiting on footprints), which the page shows on its `off slot` cards.
  */
 
 import type { CloudState, CloudView } from "../lib/runner-api.ts";
-import { type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import { type Stage, storyStage } from "../lib/story-stage.ts";
 
 // ---- The API's shapes ----
 
 /** A story in the cloud (`/api/status`'s `cloud`), and a backlog story's cloud run: the API's (scripts/lib/runner-api.ts). */
 export type { CloudState, CloudView };
 
-/** What the page's stage reads of a story's park: its decisions, each answered or not. */
-export type LivePark = { decisions: readonly { answer?: unknown }[] };
-
 /** What the cloud buttons read of a backlog story. */
 export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; cloud: CloudState; cloudBlock: string | null };
-
-/** What `liveStories` reads of the runner's status. */
-export type LiveSource = {
-  running: boolean;
-  stories: {
-    id: string;
-    status: string | null;
-    step: RunStep | null;
-    phase: string | null;
-    size?: number | null | undefined;
-    cap?: number | null | undefined;
-    rest: boolean;
-    stop: LiveStop | null;
-    held: LiveHold | null;
-    /** The park the story waits on, its own or its epic's. */
-    park?: LivePark | null | undefined;
-  }[];
-  cloud: CloudView[];
-};
 
 // ---- Times ----
 
@@ -119,67 +97,6 @@ export function cloudRows(record: CloudView): [string, CloudValue][] {
 export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
   if (isHeldView(record)) return "cancel";
   return effectiveStop(record) !== null ? "again" : null;
-}
-
-// ---- The backlog row ----
-
-/** A slot story's stop as the runner's status gives it: its reason. */
-export type LiveStop = { reason: string };
-
-/** A slot story's hold as the runner's status gives it: the story it waits for and the paths they share. */
-export type LiveHold = { by: string; paths: readonly string[] };
-
-/**
- * A story under way as the backlog shows it: in a local slot, with its slot's stop and hold, or in the cloud with
- * `status`, `step` and `phase` as its branch last read (and no `stop` or `held`: a cloud story under way has neither).
- * `step` is the end step a `finishing` story goes on at, and `size` and `cap` a local story's forecast in phases and the phase cap, when known. `park` is
- * the park it waits on: a slot's (its own or its epic's), or a cloud record's.
- */
-export type LiveStory = {
-  id: string;
-  status: string | null;
-  step: RunStep | null;
-  phase: string | null;
-  size?: number | null | undefined;
-  cap?: number | null | undefined;
-  rest: boolean;
-  stop: LiveStop | null;
-  held: LiveHold | null;
-  park?: LivePark | null | undefined;
-  cloud: boolean;
-};
-
-/**
- * Every story under way: the local runner's slots, then each story in the cloud with no stop that counts
- * (`effectiveStop`) and no hold. A cloud story runs whether or not the local runner does, so it reads **under way** in
- * the backlog either way; a held one has not fired, so it does not.
- */
-export function liveStories(status: LiveSource | null): LiveStory[] {
-  const slots = status?.running ? status.stories : [];
-  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, size: s.size, cap: s.cap, rest: s.rest, stop: s.stop, held: s.held, park: s.park ?? null, cloud: false }));
-  const cloud = (status?.cloud ?? [])
-    .filter((r) => effectiveStop(r) === null && !r.held)
-    .map((r) => ({
-      id: r.id,
-      status: r.seen?.status ?? null,
-      step: r.seen?.step ?? null,
-      phase: r.seen?.phase ?? null,
-      rest: false,
-      stop: null,
-      held: null,
-      park: r.park ?? null,
-      cloud: true,
-    }));
-  return [...local, ...cloud];
-}
-
-/**
- * Where a backlog row's story is, in brackets after its stage or status: `in cloud` for a story under way in the
- * cloud, `in cloud, held` for a held cloud launch; null for any other.
- */
-export function backlogWhere(live: LiveStory | null, cloud: CloudState): string | null {
-  if (live?.cloud) return "in cloud";
-  return !live && cloud === "held" ? "in cloud, held" : null;
 }
 
 // ---- The cloud buttons ----

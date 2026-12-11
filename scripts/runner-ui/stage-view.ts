@@ -6,7 +6,8 @@
 
 import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
 import { type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
-import { backlogWhere, type CloudState, type LiveStory } from "./cloud-view.ts";
+import type { CloudState } from "./cloud-view.ts";
+import { backlogWhere, type LiveStory } from "./live-stories.ts";
 
 // ---- The shapes read ----
 
@@ -71,7 +72,7 @@ export function doneText(done: { hold: number; total: number }): string {
 /** One piece of a card row's value: its text and the class it shows in, if any. */
 export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "rest" };
 
-/** A story card: the stage its badge shows (word, tone and hover title), then its rows. */
+/** A story card: the stage its badge shows (word, tone and hover title), then its own rows. */
 export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
 
 /**
@@ -83,17 +84,27 @@ export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stag
 }
 
 /**
- * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, its
- * Done items by its handoff (`3 / 7 hold`, when it has one), park, stop and hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
+ * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then the rows of its
+ * own, its park, stop and hold. The page draws its epic and Done items before them as on every card
+ * (`storyFactRows`), with the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
  * and its word the phase, so no row repeats either.
  */
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
-  const rows: [string, CardText[]][] = [["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]]];
-  if (slot.done) rows.push(["done items", [{ text: doneText(slot.done) }]]);
+  const rows: [string, CardText[]][] = [];
   if (slot.park) rows.push(["park", [{ text: parkText(slot.park), tone: "warn" }]]);
   if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "bad" }]]);
   if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);
   return { stage: slotStage(slot, idle, running), rows };
+}
+
+/**
+ * The rows every story card takes from its story's file and handoff, a cloud or a claimed story's included: its epic
+ * (`lone story` with none), then its Done items by its handoff (`3 / 7 hold`) when it has one.
+ */
+export function storyFactRows(story: Pick<CardSlot, "epic" | "done">): [string, CardText[]][] {
+  const rows: [string, CardText[]][] = [["epic", [story.epic === null ? { text: "lone story", tone: "muted" } : { text: story.epic }]]];
+  if (story.done) rows.push(["done items", [{ text: doneText(story.done) }]]);
+  return rows;
 }
 
 /**
@@ -120,16 +131,9 @@ export function unitsText(units: { running: number; kb: number }): string {
 // ---- The backlog ----
 
 /**
- * A story under way's stage, from what the runner's status (or its branch, in the cloud) says of it: a slot story's
- * park, stop and hold read as on its card (`slotStage`), and a cloud story's park as on its cloud card.
- */
-export function liveStage(live: LiveStory): Stage {
-  return storyStage({ status: live.status, step: live.step, phase: live.phase, size: live.size, cap: live.cap, rest: live.rest, stop: live.stop, park: live.park, held: live.held, idle: false, running: true, cloud: live.cloud });
-}
-
-/**
- * A backlog status cell: the stage word (with its tone and title) of a story under way, the file's status of any
- * other; then where it is, `in cloud` or `in cloud, held`, when that applies.
+ * A backlog status cell: the stage word (with its tone and title) of a story under way, as its card shows it
+ * (`liveStories`), the file's status of any other; then where it is, `cloud`, `here` or `cloud, held`, when that
+ * applies, which the page draws as a badge after the stage's.
  */
 export type StatusCell = { word: string; tone: Stage["tone"]; title: string | null; where: string | null };
 
@@ -137,11 +141,10 @@ export type StatusCell = { word: string; tone: Stage["tone"]; title: string | nu
 export function statusCell(story: Pick<SummaryStory, "status">, live: LiveStory | null, cloud: CloudState): StatusCell {
   const where = backlogWhere(live, cloud);
   if (!live) return { word: story.status, tone: null, title: null, where };
-  const stage = liveStage(live);
-  return { word: stage.word, tone: stage.tone, title: stage.title, where };
+  return { word: live.stage.word, tone: live.stage.tone, title: live.stage.title, where };
 }
 
-/** A status cell's text as it reads: `retro`, `retro (in cloud)`, `planned (in cloud, held)`. */
+/** A status cell's text as it reads: `retro`, `retro (cloud)`, `building (here)`, `planned (cloud, held)`. */
 export function statusCellText(cell: StatusCell): string {
   return cell.where === null ? cell.word : `${cell.word} (${cell.where})`;
 }
