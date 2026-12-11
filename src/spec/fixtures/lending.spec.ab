@@ -29,10 +29,10 @@ zuan gegayaxeyel geyel.
 xanaxageran zanalohahan danalx grawal uel grazal begayaxeyel vageral hwovul.
 = Policy forbids the library to lend a member more than five books.
 @ L2
-zanalohahan dual gageram al banaxageran varuyol hwovol.
+zanalohahan dual gageram al blanaxageran varuyol hwovol.
 = Policy requires the library to record every loan in Anaxageran.
 @ L3
-zanalohahan danel om begayaxeyel vayebel hwovom blalazun.
+zanalohahan danel om blegayaxeyel vayebel hwovom blalazun.
 = Alazun requires the library to check a member's ID.
 @ L4
 zegayaxeyel danal banalohahan vewuhom hwovor.
@@ -50,7 +50,7 @@ zegayaxeyel dageram vuravam hwoval thebem blarl zul geyel danar vubowam.
 zanalohahan danal goguvom vageral hal.
 = The library never lends a lost book.
 @ L9
-zual gegayaxeyel dageram om begayaxeyel bur vayebel hwovul.
+zual gegayaxeyel dageram om blegayaxeyel bur vayebel hwovul.
 = No member may see another member's loans.
 
 # Due dates
@@ -84,7 +84,7 @@ zegayaxeyel danal vewuhom hwovol thezem thohem blarl zegayaxeyer dageram vuravam
 
 # Fines
 @ F1
-xaruxuderem zanalohahan daruxuderem aol bemunal voboham thahum blarl zemunal gadurom.
+xaruxuderem zanalohahan daruxuderem aol blemunal voboham thahum blarl zemunal gadurom.
 = The library sends late fees by email, because email is fast.
 @ F2
 zanalohahan daruxuderem vezohum thunathom blegayaxeyel.
@@ -114,7 +114,7 @@ zanalohahan daruxuderem henam bl_#1,3,2027 varuyol.
 zaruxuderem haram varal.
 = Late fees paid before the change still count.
 @ F11
-zegayaxeyelx daruxuderem aol baral varal helam.
+zegayaxeyelx daruxuderem aol blaral varal helam.
 = Members used to pay late fees in cash.
 @ F12
 h_2,00 zanalohahan daruxuderem vaborom.
@@ -146,7 +146,7 @@ zunoxemunan begayaxeyel demunal voboham thohem blarl zegayaxeyer varaxol.
 yol yal zunoxemunan demunal gamezem varuyol.
 = Reminder emails are short.
 @ R9
-yor yal zunoxemunan degayaxeyel aol bemunal vunom.
+yor yal zunoxemunan degayaxeyel aol blemunal vunom.
 = For now, Unoxemunan reminds only by email.
 @ R10
 zunoxemunan danaxageran vayebel xan zunoxemunar demunal varuyol xan zunoxemunar dwuder voboham.
@@ -166,7 +166,7 @@ zunoxemunan degayaxeyel vunom huvum.
 
 # Payment
 @ P1
-xaraxugowan zegayaxeyel howam aol bageral varal xen zegayaxeyer aol baral varal.
+xaraxugowan zegayaxeyel howam aol blageral varal xen zegayaxeyer aol blaral varal.
 = A member tries to pay by card; failing that, the member pays cash.
 @ P2
 zegayaxeyel varal hanurul heyaham hol.
@@ -181,32 +181,32 @@ zaraxugowan thagor dageral vohurol.
 zaraxugowan thogel dageral vohurol.
 = Decided, final: Araxugowan takes cards.
 @ P6
-zaraxugowan thalom aol bovewel varal.
+zaraxugowan thalom aol blovewel varal.
 = Nice to have: members pay by phone through Araxugowan.
 @ P7
-zaraxugowan howar aol bovewel varal.
+zaraxugowan howar aol blovewel varal.
 = Spike: try phone payments as a trial run.
 @ P8
-zegayaxeyel aol bageral varaxal.
+zegayaxeyel aol blageral varaxal.
 = Members can pay by card.
 @ P9
-zegayaxeyel aol bovewel varaxel.
+zegayaxeyel aol blovewel varaxel.
 = Members cannot pay by phone yet.
 @ P10
 yol d<charge_fee> varuyol.
 = Write the function <charge_fee>.
 @ P11
-zegayaxeyelx aol bageral hadurom varal thomal.
+zegayaxeyelx aol blageral hadurom varal thomal.
 = Members may pay faster by card: find out before building.
 @ P12
 zual gegayaxeyel demunal vohurol theyur.
 = Assume every member has an email address.
 @ P13
-zegayaxeyel aol bageral voguvom xan zegayaxeyer aol baral varal theyul.
+zegayaxeyel aol blageral voguvom xan zegayaxeyer aol blaral varal theyul.
 = Scenario: a member's card fails, and then the member pays cash.
 @ P14
 yel har zaraxugowan daruxuderem varal.
 = When does Araxugowan charge the late fee?
 @ P15
-zual gegayaxeyel zwal daruxuderem om bwar varal thubol.
+zual gegayaxeyel zwal daruxuderem om blwar varal thubol.
 = Every member pays their own late fees, well established.

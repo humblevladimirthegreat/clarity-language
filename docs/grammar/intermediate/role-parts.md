@@ -111,16 +111,16 @@ Don't use this form for English *like a teacher*. That's resemblance, which is [
 **Compare with:** an ordinary `/h/` adverb is how the event goes (`hadurom` *hastily*).
 
 ### Places, tools, and times {#places-tools-times}
-<!-- Agent summary: a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al bohahal`, `aol banewul`), no role compound. A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime). The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol banewul. zahelan danewur vayebel.`). That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol banewul. zahelan vuguyol aor.`). A landmark nobody named → say it as *somewhere* with `el bar`, then the pointer (`zazozon vezuvel el bar. zahelan vezuvel er.`). Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume. -->
+<!-- Agent summary: a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al blohahal`, `aol blanewul`), no role compound. A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime). The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol blanewul. zahelan danewur vayebel.`). That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol blanewul. zahelan vuguyol aor.`). A landmark nobody named → say it as *somewhere* with `el blar`, then the pointer (`zazozon vezuvel el blar. zahelan vezuvel er.`). Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume. -->
 
-English *a writing tool*, *bedtime*, and *that knife* name a tool or a time, where *a teacher* names someone who takes part in an event. A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party. A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al bohahal` *in a house*, `aol banewul` *using a knife*), and it has no role compound. Name it with words you already have:
+English *a writing tool*, *bedtime*, and *that knife* name a tool or a time, where *a teacher* names someone who takes part in an event. A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party. A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al blohahal` *in a house*, `aol blanewul` *using a knife*), and it has no role compound. Name it with words you already have:
 
 | Job | Ageben | English |
 |-----|--------|---------|
 | a kind of tool, place, or time | an ordinary [compound](/compounds#two-roots-one-word) with a head root: `daruyoxuwal` (write + tool), `dezuvexodurol` (sleep + time) | *a writing tool*, *bedtime* |
-| the landmark a clause named | resume its noun: after `aol banewul`, `danewur` | *that knife* |
+| the landmark a clause named | resume its noun: after `aol blanewul`, `danewur` | *that knife* |
 | that landmark as a place or means | the hook's own [pointer](in-clause-hooks.md#hook-resume): `ar` *in there*, `er` *there*, `ur` *from there*, `aor` *with it* | *there*, *with it* |
-| a landmark nobody named | say it as *somewhere* with `el bar`, then point back with the hook's pointer | *wherever it happened* |
+| a landmark nobody named | say it as *somewhere* with `el blar`, then point back with the hook's pointer | *wherever it happened* |
 | who pays, who it is for | the hook in a clause (`uol` *against*, `ol` *for* plus `/b/`), then a resume | *the one it was stolen from* |
 
 A kind of tool, place, or time is an ordinary compound whose head root is the tool, place, or time. Here the roots are *write* and *tool*:
@@ -133,37 +133,37 @@ A kind of tool, place, or time is an ordinary compound whose head root is the to
 
 Once a clause has named a landmark, you can point back to it in two ways. Resume the noun when you mean the thing:
 
-> `zazozon vuguyol aol banewul. zahelan danewur vayebel.`
+> `zazozon vuguyol aol blanewul. zahelan danewur vayebel.`
 >
-> z-Azozon | v-cook | [using | b-knife] . z-Ahelan | d-←knife | v-see
+> z-Azozon | v-cook | [using | bl-knife] . z-Ahelan | d-←knife | v-see
 >
 > "Azozon cooks with a knife. Ahelan sees the knife."
 
 Use the hook's own pointer when the landmark is a place or a means again. The pointer is the hook with `-r` and no `/b/` word, and it points back to the landmark already in play:
 
-> `zazozon vuguyol aol banewul. zahelan vuguyol aor.`
+> `zazozon vuguyol aol blanewul. zahelan vuguyol aor.`
 >
-> z-Azozon | v-cook | [using | b-knife] . z-Ahelan | v-cook | with.it
+> z-Azozon | v-cook | [using | bl-knife] . z-Ahelan | v-cook | with.it
 >
 > "Azozon cooks with a knife. Ahelan cooks with it too."
 
 The place pointers go in the same spot. `ar` is *in there*, `er` is *there*, and `ur` is *from there*:
 
-> `zazozon vezuvel al bohahal. zahelan vezuvel ar.`
+> `zazozon vezuvel al blohahal. zahelan vezuvel ar.`
 >
-> z-Azozon | v-sleep | [in | b-house] . z-Ahelan | v-sleep | in.there
+> z-Azozon | v-sleep | [in | bl-house] . z-Ahelan | v-sleep | in.there
 >
 > "Azozon sleeps in a house. Ahelan sleeps in there."
 
-When nobody has named the landmark, name it as *somewhere* with [`el bar`](/here-there#place-indefinites). The pointer then has a place to point back to:
+When nobody has named the landmark, name it as *somewhere* with [`el blar`](/here-there#place-indefinites). The pointer then has a place to point back to:
 
-> `zazozon vezuvel el bar. zahelan vezuvel er.`
+> `zazozon vezuvel el blar. zahelan vezuvel er.`
 >
-> z-Azozon | v-sleep | [at | b-something] . z-Ahelan | v-sleep | there
+> z-Azozon | v-sleep | [at | bl-something] . z-Ahelan | v-sleep | there
 >
 > "Azozon sleeps somewhere. Ahelan sleeps there too."
 
-*Who pays* and *who it is for* work like the named landmark. Name the person or thing in a clause on a hook, `uol` *against* or `ol` *for*, and then resume the noun. After `zazozon vuguyol ol bodozel.` (*Azozon cooks for a dog*), `dodozer` is *that dog*, the one it was cooked for.
+*Who pays* and *who it is for* work like the named landmark. Name the person or thing in a clause on a hook, `uol` *against* or `ol` *for*, and then resume the noun. After `zazozon vuguyol ol blodozel.` (*Azozon cooks for a dog*), `dodozer` is *that dog*, the one it was cooked for.
 
 ### Content of the event {#content-of-the-event}
 <!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h` how, when, or where it happened (`dwuhowurol`, `dwuher`); `g` the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th` a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w` how much or how intense (`dwuwowurol`, `dwuwer`); `y` the turn that said it (`dwuyowurol`, `dwuyer`); `x` what followed from it (`dwuxowurol`, `dwuxer`); `v` the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; no manner word → the event's own manner, unnamed; it skips a restrictor, a time hinge, a say word on `/h/`. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g` pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w` pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a` pointer on `g` or `w`. `th` pointer reads sake words, feeling roots, causation hinges on `/th/`; skips a channel, MAY, the notional, a holder; with none, still the reason for it. `y` pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; `dwuyem` what the saying did. `x` pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h` part is a quality of the event. -->
@@ -347,9 +347,9 @@ z-Azozon | v-go | h-role-agent-steal
 **3.** *Alazun goes toward the mask. Azozon sees the mask.*
 
 ::: details Show answer
-`zalazun vavobol oel bumebul. zazozon dumebur vayebel.`
+`zalazun vavobol oel blumebul. zazozon dumebur vayebel.`
 
-z-Alazun | v-go | [toward | b-mask] . z-Azozon | d-←mask | v-see
+z-Alazun | v-go | [toward | bl-mask] . z-Azozon | d-←mask | v-see
 :::
 
 **4.** *Ahelan punches. Azozon sees the way it was done.*
@@ -370,18 +370,18 @@ z-Ahelan | d-episode-manner-steal | v-see
 *Ahelan sees a way of stealing.*
 :::
 
-**2.** `zazozon vavobol oel bumebul. zalazun vowurol er.`
+**2.** `zazozon vavobol oel blumebul. zalazun vowurol er.`
 
 ::: details Show answer
-z-Azozon | v-go | [toward | b-mask] . z-Alazun | v-walk | there
+z-Azozon | v-go | [toward | bl-mask] . z-Alazun | v-walk | there
 
 *Azozon goes toward the mask. Alazun walks there.*
 :::
 
-**3.** `zazozon vavobol ul bumebul. zalazun vowurol ur.`
+**3.** `zazozon vavobol ul blumebul. zalazun vowurol ur.`
 
 ::: details Show answer
-z-Azozon | v-go | [from | b-mask] . z-Alazun | v-walk | from.there
+z-Azozon | v-go | [from | bl-mask] . z-Alazun | v-walk | from.there
 
 *Azozon goes from the mask. Alazun walks from there.*
 :::

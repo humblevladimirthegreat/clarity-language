@@ -45,7 +45,7 @@ A word right after a list, or inside it, can describe the whole list or one item
 
 ### A word for the whole list {#a-word-for-the-whole-list}
 <a id="scope-fence-p-join"></a>
-<!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om bahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om bahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om bahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. Two SHARED rules: (1) what can be SHARED = any word that could go with one item, written once after the join (after nouns a `/ɡ/` or hook + `/b/`; after verbs a `/d/` object, recipient `/b/` or `/h/` adverb; after clauses, adverbs or stance words nothing); (2) what it says = with items it describes them or gives their comparison scale, with none it names the join's range. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel` every dog, `zul gogozel` no cat; with `ua` the items are the ones left out, so `zodozel zual godozel` = every dog but this one). Three named exceptions: an `/h/` after nouns is SHARED only as a scale (after `o` / `uo`, `oe`, `ao`); a `/ɡ/` + `/b/` is SHARED only for legal ownership; nothing is SHARED after an adjective row (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
+<!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om blahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om blahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om blahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. Two SHARED rules: (1) what can be SHARED = any word that could go with one item, written once after the join (after nouns a `/ɡ/` or hook + `/b/`; after verbs a `/d/` object, recipient `/b/` or `/h/` adverb; after clauses, adverbs or stance words nothing); (2) what it says = with items it describes them or gives their comparison scale, with none it names the join's range. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel` every dog, `zul gogozel` no cat; with `ua` the items are the ones left out, so `zodozel zual godozel` = every dog but this one). Three named exceptions: an `/h/` after nouns is SHARED only as a scale (after `o` / `uo`, `oe`, `ao`); a `/ɡ/` + `/b/` is SHARED only for legal ownership; nothing is SHARED after an adjective row (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/joins/structure.ts)
 row sentence.npCoordPart.itemHook | placement | allowed
@@ -53,14 +53,14 @@ row sentence.npCoordPart.itemHook | placement | allowed
   template: [list] items:z|d|b+ hook:hook landmark:b join:{parser.JOIN_SERIES}
   at: listLast
   also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
-  accept: zodozel zogozel om bahelan zal vowurol.
-  reject: zodozel om bahelan zogozel zal vowurol. (listHookNotLast)
+  accept: zodozel zogozel om blahelan zal vowurol.
+  reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
 row sentence.npCoordPart.itemHookBound | placement | allowed
   slot: b
   template: [list] hook:hook landmark:b
   at: hosted
-  accept: zodozel zogozel om bahelan zal vowurol.
-  reject: zodozel om bahelan zogozel zal vowurol. (listHookNotLast)
+  accept: zodozel zogozel om blahelan zal vowurol.
+  reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
 row shared.distribute | partner | allowed
   slot: g
   partner: before root a {parser.JOIN_SERIES} [required, adjacent]
@@ -131,27 +131,27 @@ In the second one you can also put the adjective before its noun with `gl-`: `gl
 
 A hook and its `/b/` noun can belong to one item the same way. The hook here is `om` *used by*, which goes right after a noun and has the user as its `/b/` noun (English *'s*). Put the two right after the item, before the join word. In this sentence the `/b/` noun is a resume, a pronoun that points back to Azozon, so the list is *Azozon and his dog*:
 
-> `zazozon zodozel om bazozor zal vowurol.`
+> `zazozon zodozel om blazozor zal vowurol.`
 >
-> [z-Azozon | [z-dog | [used-by | b-←Azozon]] | z-and] | v-walk
+> [z-Azozon | [z-dog | [used-by | bl-←Azozon]] | z-and] | v-walk
 >
 > "Azozon and his dog walk."
 
 Only the item just before the join word takes a hook this way. A hook right after the join word is SHARED, like an adjective there, and belongs to every item. Watch which side of `zal` the hook is on:
 
-> `zodozel zogozel om bahelan zal vowurol.`
+> `zodozel zogozel om blahelan zal vowurol.`
 >
-> [z-dog | [z-cat | [used-by | b-Ahelan]] | z-and] | v-walk
+> [z-dog | [z-cat | [used-by | bl-Ahelan]] | z-and] | v-walk
 >
 > "The dog and Ahelan's cat walk."
 
-> `zodozel zogozel zal om bahelan vowurol.`
+> `zodozel zogozel zal om blahelan vowurol.`
 >
-> [z-dog | z-cat | z-and | [used-by | b-Ahelan]] | v-walk
+> [z-dog | z-cat | z-and | [used-by | bl-Ahelan]] | v-walk
 >
 > "Ahelan's dog and cat walk."
 
-A hook after an earlier item of the list is not a sentence. The hook's `/b/` noun would end the list there, and the items after it would have nothing to join them. So an item with a hook of its own is the last item of its list, as *his dog* and *Ahelan's cat* are above. When the item with the hook can't go last, as in a ranked list, close it with its own `zal` first and then continue: `zodozel om bahelan zal zogozel zol garolem.` is *Ahelan's dog is heavier than the cat*.
+A hook after an earlier item of the list is not a sentence. The hook's `/b/` noun would end the list there, and the items after it would have nothing to join them. So an item with a hook of its own is the last item of its list, as *his dog* and *Ahelan's cat* are above. When the item with the hook can't go last, as in a ranked list, close it with its own `zal` first and then continue: `zodozel om blahelan zal zogozel zol garolem.` is *Ahelan's dog is heavier than the cat*.
 
 Plain *Ahelan's dog and cat* is `om` after the join, as above; use `gegunum` (*ownership*) only when you mean [legal ownership](/social-ties#genitive). A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `gegunum` with its `bl-` word right after the join gives the whole list one legal owner:
 
@@ -410,9 +410,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **2.** *Alazun eats the cake and her lollipop.* (only the lollipop is hers)
 
 ::: details Show answer
-`zalazun degodel doledel om balazur dal vozedal.`
+`zalazun degodel doledel om blalazur dal vozedal.`
 
-z-Alazun | [d-cake | [d-lollipop | [used-by | b-←Alazun]] | d-and] | v-eat
+z-Alazun | [d-cake | [d-lollipop | [used-by | bl-←Alazun]] | d-and] | v-eat
 :::
 
 **3.** *Alazun eats the cake and doughnut Ahelan owns.*
@@ -495,12 +495,12 @@ z-Alazun | [[d-lollipop | g-red] | d-candy | d-and] | v-eat
 A modifier for one item stays on that item. `gerulol` right after the join word is SHARED: both sweets would be red.
 :::
 
-**2.** *Ahelan eats the cake and her doughnut.* (only the doughnut is hers) `zahelan degodel dededel om bahelar dal vozedal.` or `zahelan degodel dededel dal om bahelar vozedal.`
+**2.** *Ahelan eats the cake and her doughnut.* (only the doughnut is hers) `zahelan degodel dededel om blahelar dal vozedal.` or `zahelan degodel dededel dal om blahelar vozedal.`
 
 ::: details Show answer
-`zahelan degodel dededel om bahelar dal vozedal.`
+`zahelan degodel dededel om blahelar dal vozedal.`
 
-z-Ahelan | [d-cake | [d-doughnut | [used-by | b-←Ahelan]] | d-and] | v-eat
+z-Ahelan | [d-cake | [d-doughnut | [used-by | bl-←Ahelan]] | d-and] | v-eat
 
 Only the item just before the join word takes a hook this way. In the other form the hook follows the join word, so it is SHARED: the cake would be hers too. A hook on the cake instead, before the doughnut, is not a sentence: an item with its own hook goes last.
 :::

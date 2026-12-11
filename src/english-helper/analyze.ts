@@ -74,7 +74,7 @@ export type RootSuggestion = LexiconSuggestion & {
 };
 /** A doc example from the section a suggestion links, so the prompt shows the job in a sentence. */
 export type SectionExample = { form: string; english: string; link: string };
-/** A hook job or entry followed by a noun spells the whole phrase: the hook, then the noun's `/b/` word (`al bahazal`). */
+/** A hook job or entry followed by a noun spells the whole phrase: the hook, then the noun's `bl-` word (`al blahazal`). */
 type HookPhrase = { phrase?: string };
 /** Shown when the suggestion spells no word of its own (a pattern, a detector). */
 type Exampled = { example?: SectionExample };
@@ -756,7 +756,7 @@ function landmarkWord(slots: readonly Slot[], n: number): string | undefined {
   return undefined;
 }
 
-/** Spell each hook job with the landmark that follows it (`al bahazal`); a hosted relation locks it with `bl-` (`hewom blahazal`). */
+/** Spell each hook job or hosted relation with the landmark that follows it, as a `bl-` word (`al blahazal`, `hewom blahazal`). */
 function spellHookPhrases(slots: readonly Slot[]): void {
   slots.forEach((slot, n) => {
     const hooks = slot.suggestions.filter((s): s is JobSuggestion | EntrySuggestion => (s.kind === "job" || s.kind === "entry") && !!hookHead(s.form, s.link));
@@ -764,7 +764,7 @@ function spellHookPhrases(slots: readonly Slot[]): void {
     if (!landmark) return;
     for (const s of hooks) {
       const head = hookHead(s.form, s.link)!;
-      s.phrase = `${head} ${HOOK_FORM.test(head) ? landmark : `bl${landmark.slice(1)}`}`;
+      s.phrase = `${head} bl${landmark.slice(1)}`;
     }
   });
 }

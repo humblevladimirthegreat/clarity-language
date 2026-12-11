@@ -72,7 +72,7 @@ Uzozen sleeps at the house.	at	not:hooked-joins.md#hooked-joins	a hook after a v
 You have never listened since the storm.	since	has:hooked-join-time	*never … since* bounds the times
 Whose dog walks?	Whose	link:fill-ask-jobs.md#whose	*whose* is the used-by extra-noun hook
 Uzozen writes using a pen.	using	link:extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m	*using* is the extra-noun hook, not a tool case
-Where does Ahelan walk?	Where	link:fill-ask-jobs.md#where	*where?* is `el bar`
+Where does Ahelan walk?	Where	link:fill-ask-jobs.md#where	*where?* is `el blar`
 # Label reach: the seam spelled on the word it labels
 Uzozen sang this once.	this once	reach:thu:sing	the cue run leaves *sang* its own slot
 Uzozen sang this once.	sang	sense:sing	*sang* is not swallowed by the cue

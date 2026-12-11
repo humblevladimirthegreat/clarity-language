@@ -196,7 +196,7 @@ describe("run: questions and shared replies", () => {
   });
 
   it("yes, from a statement with a first-mention landmark: the claim holds of one such thing (joins.md#new-member-in-a-statement)", async () => {
-    const [told, r] = await say(toy(), "z-Alazun | v-go | [in | b-house]", "y-question | z-Alazun | v-go");
+    const [told, r] = await say(toy(), "z-Alazun | v-go | [in | bl-house]", "y-question | z-Alazun | v-go");
     assert.equal(r!.outcome, "ok");
     assert.deepEqual(shapes(r!), ["yes", "why"]);
     assert.deepEqual(r!.replies[1]!.because, told!.readings.map((x) => x.reading.id));
@@ -241,23 +241,23 @@ describe("run: questions and shared replies", () => {
   });
 
   it("a where blank in a detail, answered from held state keyed by its at", async () => {
-    const WHERE = "y-question | [at | b-wh] | z-Azozon | v-sit";
+    const WHERE = "y-question | [at | bl-wh] | z-Azozon | v-sit";
     const holds: Host["holds"] = (claim) => {
       const where = blankSites(claim).find((b) => b.detail);
-      return where ? [{ holds: true, source: "map", answers: { [where.at]: { leaf: "[at | b-house]", english: "at the house" } } }] : [];
+      return where ? [{ holds: true, source: "map", answers: { [where.at]: { leaf: "[at | bl-house]", english: "at the house" } } }] : [];
     };
     const [r] = await say(toy({ holds }), WHERE);
     assert.equal(r!.outcome, "ok");
     assert.deepEqual(blankSites(r!.readings[0]!.reading.claim).map((b) => b.at), ["claim/detail.0/hosted"]);
     assert.deepEqual(shapes(r!), ["fillFragment", "fillClause", "why"]);
-    assert.equal(r!.replies[0]!.gloss, "[at | b-house]");
+    assert.equal(r!.replies[0]!.gloss, "[at | bl-house]");
     assert.ok(r!.replies[0]!.ageben);
-    assert.equal(r!.replies[1]!.gloss, "[at | b-house] | z-Azozon | v-sit");
+    assert.equal(r!.replies[1]!.gloss, "[at | bl-house] | z-Azozon | v-sit");
     assert.deepEqual(r!.replies[2]!.because, ["map"]);
   });
 
-  const WHERE = "y-question | [at | b-wh] | z-Azozon | v-sit";
-  const placeReplies = (r: TurnResult, landmark = "b-house"): void => {
+  const WHERE = "y-question | [at | bl-wh] | z-Azozon | v-sit";
+  const placeReplies = (r: TurnResult, landmark = "bl-house"): void => {
     assert.equal(r.outcome, "ok");
     assert.deepEqual(shapes(r).slice(0, 2), ["fillFragment", "fillClause"]);
     assert.equal(r.replies[0]!.gloss, `[at | ${landmark}]`);
@@ -267,8 +267,8 @@ describe("run: questions and shared replies", () => {
   };
 
   it("a where blank answered from the log (a named landmark): the question's hook and the landmark, as a fragment and a full clause", async () => {
-    const [, r] = await say(toy(), "z-Azozon | v-sit | [at | b-Ahelan]", WHERE);
-    placeReplies(r!, "b-Ahelan");
+    const [, r] = await say(toy(), "z-Azozon | v-sit | [at | bl-Ahelan]", WHERE);
+    placeReplies(r!, "bl-Ahelan");
   });
 
   it("a where blank answered from held state that names the landmark alone", async () => {

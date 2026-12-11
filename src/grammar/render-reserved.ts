@@ -100,6 +100,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "hooks|ranges.md#ranges": "Hooks — in-clause",
   "hooks|ranges.md#number-ranges": "Hooks — in-clause",
   "hooks|design-decisions.md#D-84": "Hooks — in-clause",
+  "hooks|design-decisions.md#D-22": "Hooks — in-clause",
   "hooks|design-decisions.md#D-49": "Hooks — in-clause",
   "hooks|hook-compounds.md#hook-compounds": "Hook compounds",
   "hooks|hook-compounds.md#hook-prefixes": "Hook prefixes",

@@ -2,9 +2,9 @@
 # Run: npm run -s reading -- view --actions src/interpret/fixtures/actions-wizard.txt src/interpret/fixtures/view-cases.txt azozon alazun ahelan abodun narrator
 
 --- call: two calls, two claims
-azozon: yalazun. zanal el bubogal.
+azozon: yalazun. zanal el blubogal.
 azozon: yahelan. zalazun vezuvel.
-? yel zanal el bubogal.
+? yel zanal el blubogal.
 ? yel zalazun vezuvel.
 
 --- carried call: the last call holds past a period and into the next turn
@@ -62,9 +62,9 @@ abodun: zalazun theyomahelan vozuyel.
 ? yel zalazun vozuyel.
 
 --- unseen: a reply resumes a term from a turn the party missed
-azozon: yahelan. zogozel om balazun vuzuvem.
+azozon: yahelan. zogozel om blalazun vuzuvem.
 azozon: yalazun. zogozer vubulel.
-? yel zogozel om balazun vubulel.
+? yel zogozel om blalazun vubulel.
 
 --- told: a telling with a darl clause
 narrator: zazozon vezuyol balazun darl zodozel veruvol.

@@ -33,7 +33,7 @@ export const grammar = {
         },
         {
           anchor: "permission-consent.md#consent",
-          quote: "The book is the one it's done to, and you appear only inside its phrase (`om bawan`), so `hwudam` there would say the book agreed.",
+          quote: "The book is the one it's done to, and you appear only inside its phrase (`om blawan`), so `hwudam` there would say the book agreed.",
         },
         { anchor: "permission-consent.md#consent", quote: "By the same rule, a parent's yes is never the child's." },
       ],
@@ -41,7 +41,7 @@ export const grammar = {
       reject: [],
       differ: [
         ["zalazun vezuvel hwuzam.", "zalazun vezuvel hwuvam."],
-        ["zuwen dodozel om balazun vowurol hwudam.", "zuwen dodozel om balazun vowurol hwuvam blalazun."],
+        ["zuwen dodozel om blalazun vowurol hwudam.", "zuwen dodozel om blalazun vowurol hwuvam blalazun."],
       ],
     },
     // ---- reservations: the say-word spellings with no reading ----
@@ -116,8 +116,8 @@ export const grammar = {
         "zazozon vowurol hwuvam blalazun.",
         "zahelan dalazun vayebel hwedam blazozon.",
         "zazozon dalazun vayebel hwudam.",
-        "zuwen danal om bawan vanalayebel hwevar blawan.",
-        "zuwen dodozel om balazun vowurol hwudar hwevam blalazun.",
+        "zuwen danal om blawan vanalayebel hwevar blawan.",
+        "zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.",
       ],
       reject: ["zazozon vowurol hwudam blalazun."],
     },

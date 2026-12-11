@@ -94,10 +94,10 @@ Notified is none until the first notice.
 ### gate-reruns-owner-verify
 
 - **Cause:** each phase owner ends with a passing full `npm run verify`, whose build runs the test suite, then commits only the handoff and follow-ups; the runner's gate in `phaseGate` (`scripts/lib/run-queue-phases.ts`) then runs the full `npm test` and `npm run verify -- --since main` on the same code; in `backlog-store-types.md` the gate took 4, 4, 6, 8 and 2 minutes after phases 1 to 5 (medium confidence: timed from `tmp/logs/queue/runner.log`, the reuse not tried)
-- **Estimate:** up to about 7 to 24 critical-path minutes per run, 3 retros, up to about 40 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7, interactive-claims 9); an upper bound, since it is the gate's whole time and only phases whose record holds save it, and it counts again the heavy-lock waits before a gate that `heavy-lock-outside-queue` counts (backlog-store-types phase 4, 2.0 minutes)
+- **Estimate:** up to about 7 to 24 critical-path minutes per run, 4 retros, up to about 62 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7, interactive-claims 9, simplify-hooks-relations-landmarks 21.6, about 7.4 of it a heavy-slot wait behind another checkout); an upper bound, since it is the gate's whole time and only phases whose record holds save it, and it counts again the heavy-lock waits before a gate that `heavy-lock-outside-queue` counts (backlog-store-types phase 4, 2.0 minutes)
 - **Fix size:** small to medium, about 30 lines in `phaseGate` (`scripts/lib/run-queue-phases.ts`) and their tests: when `reuseDecision` (`scripts/lib/verify-reuse.ts`) accepts the run worktree's `tmp/state/verify-last-full.json`, the gate reruns the reader jobs as `verify --baseline --reuse` does (`READER_JOBS` and the doc-reading tests of the changed backlog and plan paths, seconds) and merges their keys with `reusedKeys`; the record has no pass flag, so the gate skips the full `npm test` only when the merged keys hold no `test | ` key, and skips `verify --since main` only when the keys new against the worktree's `verify-baseline.json` pass the Closed-files rule, which means taking the key loop of `closedFileErrors` (`scripts/lib/phase-gate.ts`) out into a function of keys rather than log text; otherwise both run in full, as now. It logs each reuse with the record's `head`. It is the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`, `tips-from_interactive-claims.md`
-- **Notified:** 2026-12-10, about 24 critical-path minutes
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`, `tips-from_interactive-claims.md`, `tips-from_simplify-hooks-relations-landmarks.md`
+- **Notified:** 2026-12-11, about 62 critical-path minutes
 - **Status:** open
 
 ### heavy-lock-outside-queue
@@ -429,6 +429,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, its `kill` clause matched P2 call 45, which stopped a slow `find.mjs` loop (six queries, about 7 s each with stdin closed) with no empty file variable; no owner idled after its report
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -825,6 +826,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -877,6 +879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -930,6 +933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, a queue run with no runner session
   - cli-spec-lint 2026-12-11: not exercised, an interactive build with no runner session
   - test-cost-tool-tests 2026-12-11: not exercised, no runner session; the interactive session read procedure slices only (call 6, 8k)
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, a queue run with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -980,6 +984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1281,6 +1286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1314,6 +1320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1346,6 +1353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1446,6 +1454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1474,6 +1483,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1565,6 +1575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: helped, 9 `diagnose-background` fires (session 5, C2 worker 4) and 0 `deny-stdin-read`; after each, the session waited (`verify --wait`) or did other work (C3 edits during call 50's wait), and the worker started another poll; no moved verify was started again
   - test-cost-tool-tests 2026-12-11: no effect, 1 `diagnose-background` fire on the session's background baseline verify (call 7), started there on purpose, and the session went on briefing; 0 `deny-stdin-read` fires; about 30 heredoc Bash calls by the leaves, none timed out
+  - simplify-hooks-relations-landmarks 2026-12-11: helped, 5 `diagnose-background` fires (each owner's start baseline, and P2's `find.mjs` loop at 21:27:55); after P2's fire the owner killed the loop in its next call (45); 0 `deny-stdin-read` fires and no heredoc call hit its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1634,6 +1645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, no edit of `scripts/lib/backlog-schemas.ts`
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1705,6 +1717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session's one new `lint meta docs` key (drill-generation.md `--band`) was expected until C2 landed, and the session checked it again with `lint:meta-docs -- --rule flags` (call 69), not with the scoped verify
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1728,6 +1741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1750,6 +1764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, no handoff in an interactive build
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: no effect, P1 read slices of C3's `src/parse/hook-jobs.ts` while mapping (call 8, 3k, carry 21k) and was at 107k before C1's first edit, then handed off C2 and C3; P3 read `hook-jobs.ts` again whole (call 7, carry 66k)
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1771,6 +1786,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1809,6 +1825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's *Cluster growth* (mean ratio 7.51 over 3 spans in 1 session, against CLUSTER_FACTOR 2.5) includes the user conversation and is left out of the factor
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: no verdict, mean ratio 8.40 over 4 spans in 3 phases (C1 2.0, C3 6.4, C5 1.2, C4 24.0 on a 0k read) against 2.5; 3 of the 4 spans are under half or over twice the mean, so the spread is the **Harm:** shape; runs recorded now hold 9 phases, span-weighted mean about 5.1 (about 4.0 without C4); see *Open questions*
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1828,6 +1845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: no effect. The pack's *Hook fires* said none, but the run worktree's `tmp/state/hook-fires.jsonl` logged `lookup-chain` for both owners (P1 18:36:09 near call 7, P2 19:07:10 near call 8). This is the triage gap already listed in `follow-ups.md`. P1 still made chains of 3 turns at calls 24 to 26 and 33 to 35 (60k); P2 made none after its fire.
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the one `lookup-chain` fire was in the interactive session (judged under OPT-067)
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session's fire is judged under OPT-067
+  - simplify-hooks-relations-landmarks 2026-12-11: no effect, `lookup-chain` fired once in each owner (P1 20:54, P2 21:18, P3 21:57, P4 22:45; the pack missed them, as `follow-ups.md` notes); later one-lookup chains still cost P3 159k (calls 65 to 69, 107 to 109, 144 to 146), P1 35k (calls 20 to 22) and P4 19k (calls 22 to 24); P2 made none
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1846,6 +1864,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, the full verify (call 76, about 3 min) showed no token-report shard on the critical path
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach an interactive session
 
@@ -1864,6 +1883,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, no interactive session; the chains were in a queue phase owner and a subagent
   - cli-spec-lint 2026-12-11: no effect, `lookup-chain` fired at 20:14:40 after the session's 3 one-lookup turns (calls 1 to 3); calls 10 to 25 then grouped several lookups per call, but a 4-turn chain (calls 56 to 59, 74k at 185k to 190k context, partly dependent) came later
   - test-cost-tool-tests 2026-12-11: helped, 1 `lookup-chain` fire in the interactive session after its 3-turn chain (calls 10 to 12, 20k); the report flags no later chain in it over its 72 later calls
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, no interactive session; all its `lookup-chain` fires were in phase owners and the run-merger
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -1881,6 +1901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - cli-spec-lint 2026-12-11: not exercised, the C2 worker ran the `until grep -qE "verify[^:]*: (PASS|FAIL)"` loop (calls 39, 40, 42, 43), but its verify was queued on the checkout lock for the whole time, so no verify line was written while a loop ran; each loop ended at the 180 s Bash cap
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -1896,6 +1917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -1911,6 +1933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no `verify --changed` on a clean tree
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
+  - simplify-hooks-relations-landmarks 2026-12-11: helped, P4's `verify --changed` at 22:59 ran on a clean tree (113 s) and printed the nothing-checked line; the owner did not take the PASS as its verdict (its report says it checked nothing) and ran the full verify; the probe misses this case because no `--since` ran
 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
@@ -1926,6 +1949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session had no flagged chain after its fire
+  - simplify-hooks-relations-landmarks 2026-12-11: promote, P3's one-lookup chains after its 21:57 `lookup-chain` fire cost 159k weighted (calls 65 to 69, 107 to 109, 144 to 146), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -1939,6 +1963,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /BUILD_VERBOSE=1[^|]*npm test[^|]*--test-reporter=spec/` or `bash /npm test -- --times/`
 - **Status:** trial
 - **Runs:**
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -1951,4 +1976,31 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a `.compare-old` copy left in the tree after a run, a compare whose medians misreport a test, or a target set from the alone time against the printed full-run line
 - **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/` or `bash /test-times -- --compare/`
 - **Status:** trial
+- **Runs:**
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+
+### OPT-074 Size a respelling cluster by where the old form occurs
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `bfa1a340a`, `tips-from_simplify-hooks-relations-landmarks.md` #1
+- **Cause:** in `simplify-hooks-relations-landmarks` a cluster that respelled a landmark was sized from the files it changes, while the old spelling also sat in tests and fixtures across six `src` areas; C3 grew 6.4 times its size, P3 ran calls 96 to 169 at 205k to 272k of context, and P2's C2 overran the same way
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: list every file that holds the old form with one `grep -rlE` before sizing, and make their respell its own cluster when they are not the cluster's own files)
+- **Expected:** about 1.0M weighted tokens per run that respells a form across many files
+- **Watch:** phase owners whose cluster changes a spelling or form: whether they grep for the old form before sizing, and whether the cluster still grows past its plan or tests holding the old form are found late
+- **Harm:** an owner that splits a small respell into its own cluster and phase for no saving, or spends many calls grepping before it edits
+- **Probe:** `phase-owner: report /grew (well )?past its (plan|size)|had not mapped|found late/i`
+- **Status:** trial
+- **Runs:**
+
+### OPT-075 Dry-run a pattern rewrite before it writes
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `773123337`, `tips-from_simplify-hooks-relations-landmarks.md` #2
+- **Cause:** in `simplify-hooks-relations-landmarks` P3's hand-written respell regex (`tmp/scratch/c3-respell.mjs`) also changed English text in string literals; the owner reverted it, fixed the regex twice and ran it again, calls 89 to 95 costing about 209k weighted where a dry run and one sample read would have cost about 60k
+- **Change:** `docs/meta/procedures/conducting.md` (bulk-edit paragraph: a rewrite by pattern rather than anchor gets a `--dry` mode that prints each changed line, and the owner reads a sample before writing)
+- **Expected:** about 190k weighted tokens per run that respells by pattern across string literals
+- **Watch:** phase owners that run a scripted rewrite by pattern: whether it was reverted or rerun because it changed text it should not have, and whether a dry run came first
+- **Harm:** an owner that dry-runs and reads a long changed-line list for a rewrite that anchors already make safe
+- **Probe:** `phase-owner: report /revert\w* .{0,40}(script|respell)|respell script|ran it again stricter/i`
+- **Status:** deferred: a later retro finds another scripted rewrite that was reverted or rerun because it changed text it should not have
 - **Runs:**

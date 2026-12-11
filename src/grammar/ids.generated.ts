@@ -44,6 +44,7 @@ export type RejectionId =
   | "holderTwice"
   | "hookBeforeJoin"
   | "hookDiscourseStack"
+  | "hookPlainLandmark"
   | "hookPrefixSlot"
   | "hookResumeNoun"
   | "hookSameRole"
@@ -173,8 +174,8 @@ export const REJECTION_IDS = [
   "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay", "directiveMirative",
   "discourseHookCall", "emotionTail", "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun",
   "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
-  "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPrefixSlot", "hookResumeNoun", "hookSameRole",
-  "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
+  "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
+  "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
   "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
   "intentionHost", "islandBinder", "islandOneSlot", "islandSlotRole", "islandStrayClose", "islandUnclosed",
   "joinDetail", "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot", "labelReachStem",

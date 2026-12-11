@@ -40,19 +40,19 @@ describe("discourse-hook rulings", () => {
       assert.equal(rejectionOf(text), "hookBeforeJoin", text);
     }
     // A point-back `-r` and an extra-noun hook there still parse.
-    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."]) {
+    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al blazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."]) {
       assert.equal(rejectionOf(text), undefined, text);
     }
   });
 
   it("gives a hook right after a linker the discourse job, and a hook + /b/ there its front job", () => {
     assert.deepEqual(hookJobs("xahom al zalazun vezuvel."), ["discourse"]);
-    assert.deepEqual(hookJobs("xahom al bazozon zalazun vezuvel."), ["extraNoun"]);
-    assert.equal(rejectionOf("xodozel ur bazozon zalazun vezuvel."), "hookResumeNoun");
+    assert.deepEqual(hookJobs("xahom al blazozon zalazun vezuvel."), ["extraNoun"]);
+    assert.equal(rejectionOf("xodozel ur blazozon zalazun vezuvel."), "hookResumeNoun");
   });
 
   it("gives a resume hook + /b/ right after a clause join its front job, so it takes no noun there either", () => {
-    for (const text of ["zazozon vowurol xam ur bazozon zalazun vezuvel.", "zazozon vowurol xan ur bazozon zalazun vezuvel."]) {
+    for (const text of ["zazozon vowurol xam ur blazozon zalazun vezuvel.", "zazozon vowurol xan ur blazozon zalazun vezuvel."]) {
       assert.equal(rejectionOf(text), "hookResumeNoun", text);
     }
     assert.deepEqual(hookJobs("zazozon vowurol xam ur zalazun vezuvel."), ["discourse"]);

@@ -105,10 +105,10 @@ describe("sentence-parser synthetic", () => {
   });
 
   it("reads a sentence-initial hook with /b/ after it as an extra-noun hook", () => {
-    const utt = parseSentenceTokens(tokens("el bohahal zazozon vowurol.")).utterances[0]!;
+    const utt = parseSentenceTokens(tokens("el blohahal zazozon vowurol.")).utterances[0]!;
     assert.equal(utt.left.hook, undefined);
     assert.equal(utt.bodies[0]!.clause.units[0]!.kind, "hook");
-    const vocative = parseSentenceTokens(tokens("yazozon el bohahal zalazun vowurol.")).utterances[0]!;
+    const vocative = parseSentenceTokens(tokens("yazozon el blohahal zalazun vowurol.")).utterances[0]!;
     assert.equal(vocative.left.hook, undefined);
     assert.equal(parseSentenceTokens(tokens("al zazozon vowurol.")).utterances[0]!.left.hook?.raw, "al");
   });
@@ -139,7 +139,7 @@ describe("sentence-parser synthetic", () => {
   });
 
   it("puts a hook + /b/ before a join word on the item before it", () => {
-    const units = parseSentenceTokens(tokens("zazozon zodozel om bazozor zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("zazozon zodozel om blazozor zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
     assert.equal(units.length, 2);
     const np = units[0]!;
     const items = np.kind === "np" ? np.coord.parts[0]!.items : [];
@@ -147,11 +147,11 @@ describe("sentence-parser synthetic", () => {
     const dog = items[1]!;
     const hook = dog.kind === "package" ? dog.package.adjs[0] : undefined;
     assert.equal(hook?.word.raw, "om");
-    assert.equal(hook?.hosted?.bound.raw, "bazozor");
+    assert.equal(hook?.hosted?.bound.raw, "blazozor");
   });
 
   it("keeps a hook that is not right before a join word on the clause", () => {
-    const units = parseSentenceTokens(tokens("zodozel om bazozon zogozel zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("zodozel om blazozon zogozel zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
     assert.equal(units[1]!.kind, "hook");
   });
 

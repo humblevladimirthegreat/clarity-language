@@ -20,7 +20,7 @@ Inbound links: npm run page-refs -- join-relations.md
 # With and without {#with-and-without}
 
 ### Join-relations {#join-relations}
-<!-- Agent summary: join-relation = adjective `g` or adverb `h` + join vowel (same ten as the list verbs) + `-n`, then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`), placed wherever an adverb goes, the `bl-` word right after `han` (`zazozon vowurol han blalazun.` = the same). Any join-relation can stand with no `/b/` word; the extra thing is then left unstated (`zugedal gan`; `zazozon han vowurol.`). The pair is optional: unsure which of the ten fits → leave it out. `-n` = one fixed unit of the join (joins#join-endings), here a relation word, no name; associative group → noun `-x` on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`); unnamed member or none → a standalone `/b/` join as the only `/b/` word (`gan blar` including something, `guan blal` excluding nothing). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`. Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol bohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
+<!-- Agent summary: join-relation = adjective `g` or adverb `h` + join vowel (same ten as the list verbs) + `-n`, then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`), placed wherever an adverb goes, the `bl-` word right after `han` (`zazozon vowurol han blalazun.` = the same). Any join-relation can stand with no `/b/` word; the extra thing is then left unstated (`zugedal gan`; `zazozon han vowurol.`). The pair is optional: unsure which of the ten fits → leave it out. `-n` = one fixed unit of the join (joins#join-endings), here a relation word, no name; associative group → noun `-x` on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`); unnamed member or none → a standalone `/b/` join as the only `/b/` word (`gan blar` including something, `guan blal` excluding nothing). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`. Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol blohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/joins/relations.ts)
 form gan / han = including | job include | set overlay.joinRelation
@@ -102,13 +102,13 @@ On a join, `-n` makes [one fixed unit](/joins#join-endings), and under `g` and `
 >
 > "Azozon repairs with Alazun."
 
-> `zazozon vuruyel aol bohowel.`
+> `zazozon vuruyel aol blohowel.`
 >
-> z-Azozon | v-repair | [using | b-hammer]
+> z-Azozon | v-repair | [using | bl-hammer]
 >
 > "Azozon repairs with a hammer."
 
-*Tells on behalf of Alazun* is [proxy](/relations#proxy) (`hanem`), not `hen` *exclusively for*. With `hanem` Azozon acts as Alazun's agent: `zazozon hanem blalazun vuguyol` is *Azozon cooks on behalf of Alazun*, and `zazozon hen blalazun vuguyol` is *Azozon cooks exclusively for Alazun*. *Against* a party is `uol`, not `hun` *refusing*: `uol balazun` names Alazun as the opponent, and `hun blumudel` names meat as what is refused.
+*Tells on behalf of Alazun* is [proxy](/relations#proxy) (`hanem`), not `hen` *exclusively for*. With `hanem` Azozon acts as Alazun's agent: `zazozon hanem blalazun vuguyol` is *Azozon cooks on behalf of Alazun*, and `zazozon hen blalazun vuguyol` is *Azozon cooks exclusively for Alazun*. *Against* a party is `uol`, not `hun` *refusing*: `uol blalazun` names Alazun as the opponent, and `hun blumudel` names meat as what is refused.
 
 **Not the same job as:** adjective [joins](/joins) (`gal` / `gam` / `gar`). An adjective join closes a row of adjectives as one list, as in `zodozel gonumul gelazem gal vowurol` (*the angry and big dog walks*). A join-relation takes `-n` and is followed by one `/b/` word.
 
@@ -283,7 +283,7 @@ z-Alazun | [h-including | bl-trophy] | v-run
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *a group including Ahelan* <!-- lint: error -->`zegayal al bahelan.`
+**1.** *a group including Ahelan* <!-- lint: error -->`zegayal al blahelan.`
 
 ::: details Show answer
 `zegayal gan blahelan`

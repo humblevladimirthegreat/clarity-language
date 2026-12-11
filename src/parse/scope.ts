@@ -348,13 +348,13 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
  * (numeric-derivation.md#numeric-derivation); or a "new one" pointer in `-l` (pronouns.md#a-new-one), which brings in a
  * new thing as the noun it copies would (joins.md#new-member-in-a-statement).
  */
-function memberNoun(head: LexWord): boolean {
+function memberNoun(head: LexWord, landmark: boolean): boolean {
   if (head.family.kind === "x" && head.family.xFamily === "pointer") return head.ending === "l";
   // A numeric-prefixed word reads as `number` (classify.ts), never `ordinary`.
   const numeric = head.family.kind === "x" && head.family.xFamily === "numeric";
   const kind = head.family.kind === "content" || (head.family.kind === "x" && head.family.xFamily === "compound");
   const reading = kind ? head.reading === "ordinary" : numeric && head.reading === "number";
-  return reading && !head.bl && (head.ending === "l" || head.ending === "m");
+  return reading && (landmark || !head.bl) && (head.ending === "l" || head.ending === "m");
 }
 
 /**
@@ -378,14 +378,14 @@ function memberJoin(join: LexWord | undefined, ending: "l" | "r"): boolean {
  * items. A hook's landmark counts like a role phrase (*at a house*). A fill-ask blank in `blanks` asks and brings no
  * member in (questions.md#fill-ask); nor does a measure phrase (measures-and-percent.md#units).
  */
-export function newMemberHead(coord: NpCoord, blanks?: ReadonlySet<LexWord>): LexWord | undefined {
+export function newMemberHead(coord: NpCoord, blanks?: ReadonlySet<LexWord>, landmark = false): LexWord | undefined {
   const parts = coord.parts;
   const first = parts[0];
   if (!first) return undefined;
   const lead = first.items[0]?.kind === "package" ? first.items[0].package.head : first.items.length === 0 ? first.join : undefined;
   if (!lead) return undefined;
   if (blanks && isBlankPhrase(coord, blanks)) return undefined;
-  const nouns = parts.every((part) => part.items.every((item) => item.kind === "package" && memberNoun(item.package.head) && !isMeasure(item.package)));
+  const nouns = parts.every((part) => part.items.every((item) => item.kind === "package" && memberNoun(item.package.head, landmark) && !isMeasure(item.package)));
   if (parts.length === 1 && !first.join) return first.items.length === 1 && nouns ? lead : undefined;
   if (!parts.every((part) => memberJoin(part.join, "l") || memberJoin(part.join, "r"))) return undefined;
   return parts.some((part) => memberJoin(part.join, "r")) || nouns ? lead : undefined;
@@ -425,6 +425,16 @@ function hookModifierFrame(word: LexWord): FrameKeyRow | undefined {
  * (clause.md#which-covers-which, joins.md#everything-ua, in-clause-hooks.md#hook-w). Such a landmark binds under that
  * frame, not over the clause.
  */
+/** The phrases right after a hook: its landmark, a `bl-` word that brings in a new member as a role phrase does (hooks.md#extra-noun). */
+function hookLandmarks(units: readonly Unit[]): Set<NpCoord> {
+  const out = new Set<NpCoord>();
+  units.forEach((unit, k) => {
+    const next = units[k + 1];
+    if (unit.kind === "hook" && next?.kind === "np") out.add(next.coord);
+  });
+  return out;
+}
+
 export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
   const out = new Set<NpCoord>();
   units.forEach((unit, k) => {
@@ -497,8 +507,9 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
   const frames: ScopeFrame[] = [];
   const titled = titledPhrases(clause.units);
   const framed = framedLandmarks(clause.units);
+  const landmarks = hookLandmarks(clause.units);
   for (const coord of rolePhrases(clause)) {
-    const head = titled.has(coord) || framed.has(coord) ? undefined : newMemberHead(coord, blanks);
+    const head = titled.has(coord) || framed.has(coord) ? undefined : newMemberHead(coord, blanks, landmarks.has(coord));
     const member = head ? frame("slot:newMember", head) : undefined;
     if (member) frames.push(member);
   }

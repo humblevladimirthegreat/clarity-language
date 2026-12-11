@@ -403,7 +403,7 @@ The `/ɡ/` word asks for the state. When you want the doing instead, use the ver
 > "Don't be angry!"
 
 ### Describing a call or reaction {#describe-turn-word}
-<!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol bazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
+<!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/speech/more-turns.ts)
 row sentence.turnWord.W | partner | allowed
@@ -473,7 +473,7 @@ A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) r
 
 A call takes none: the person you call is not more or less called. The degree word is about the reaction itself, and a tone mark is about how you sound saying it, so the two can go together.
 
-To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol bazozon.` `ol` is the hook for *for*, so `ol bazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
+To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol blazozon.` `ol` is the hook for *for*, so `ol blazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
 
 ### Practice {#intermediate-practice}
 

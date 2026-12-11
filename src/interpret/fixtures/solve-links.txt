@@ -4,7 +4,7 @@
 # Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # A line may start "Name: " to set the turn's speaker, as the log reader does; an entry with no name is the default speaker.
 # The golden reads the file as one log, so each verdict here answers the entry before it; solve.test.ts puts the
-# questions lk7 (yel zalazun vowurol.), lk15 (yel zalazun vezuvel.) and lk17 (yel zazozon vowurol ul bamahal.) before them.
+# questions lk7 (yel zalazun vowurol.), lk15 (yel zalazun vezuvel.) and lk17 (yel zazozon vowurol ul blamahal.) before them.
 # R4d-1: lk1 to lk5, a linker, topic word or agenda number is a note (lk4: a topic word alone writes nothing); lk1, O-1:
 # xahom adds cause(Prior, Next). R4d-2: lk7 + lk8 to lk11, lk12 + lk13 (clash), lk14. R4d-3: lk7 / lk15 / lk17 + lk16, lk18.
 # R4d-4: lk19 to lk22. R4d-5: lk23 to lk27. O-4: lk40, the -r ending claims as -l does.
@@ -112,19 +112,19 @@ yaor zazozon vowurol.
 # withdraw the claim before them. O-3: lk39, lk42, lk43, ul skips the members the exception names.
 
 @ lk28
-zawan vebal huxal blarl zayan vavobol al bohahal.
+zawan vebal huxal blarl zayan vavobol al blohahal.
 = You haven't listened once since we went into the house.
 
 @ lk29
-zazozon vehohel el bohahal. zalazun vehohel er.
+zazozon vehohel el blohahal. zalazun vehohel er.
 = Azozon sits at the house. Alazun sits there too.
 
 @ lk30
-zazozon vehohel el bohahal. zalazun vehohel vul er.
+zazozon vehohel el blohahal. zalazun vehohel vul er.
 = Azozon sits at the house. Alazun doesn't sit there.
 
 @ lk31
-zazozon danal aol babewol varuyol. zalazun varuyol aor.
+zazozon danal aol blabewol varuyol. zalazun varuyol aor.
 = Azozon writes a book with a pen. Alazun writes with it too.
 
 @ lk32

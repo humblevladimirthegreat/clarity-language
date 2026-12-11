@@ -206,7 +206,7 @@ Type Ageben, or click a sentence below, and press **Play**. Pick a channel to se
 
 - `zazozon vowurol thohem blerulal.` *Azozon walks if it rains.*
 - `zerulal gohem blugalal.` *There is rain if there are clouds.*
-- `zazozon vowurol uom berulal.` *Azozon walks despite the rain.*
+- `zazozon vowurol uom blerulal.` *Azozon walks despite the rain.*
 - `zodozel vowurol. xahom zogozel veruvol.` *A dog walks. Therefore a cat runs.*
 
 </FingerCode>

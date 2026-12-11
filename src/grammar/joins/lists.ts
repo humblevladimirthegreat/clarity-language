@@ -637,7 +637,7 @@ export const grammar = {
       accept: [
         "zazozon zalazun zal vowurol.",
         "zazozon vowurol veruvol val.",
-        "zazozon ol balazun vezuyol ol bahelan.",
+        "zazozon ol blalazun vezuyol ol blahelan.",
         "zazozon hadurom zalazun zal vowurol.",
         "zazozon dodozel thomam dogozel dal vayebel.",
         "zazozon hadurom zalazun thomam zahelan zal vowurol.",

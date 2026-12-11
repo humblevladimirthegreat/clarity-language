@@ -254,10 +254,10 @@ function watch(child: ChildProcess): Watched {
 describe("engine-diff runs and scripts", { concurrency: true }, () => {
   describe("engine-diff run", { concurrency: false }, () => {
     it("records accept with the gloss, reject with the rejection id, and the reading", async () => {
-      const ok = "zazozon vehohel el bedohel.";
-      const bad = "zazozon vehohel el bedohel?";
+      const ok = "zazozon vehohel el bledohel.";
+      const bad = "zazozon vehohel el bledohel?";
       const run = await runEngines(["parse", "read"], [ok, bad]);
-      assert.equal(run.records.parse!.get(sentenceKey(ok)), "accept z-Azozon | v-sit | [at | b-table]");
+      assert.equal(run.records.parse!.get(sentenceKey(ok)), "accept z-Azozon | v-sit | [at | bl-table]");
       assert.equal(run.records.parse!.get(sentenceKey(bad)), "reject sentenceEndMark");
       assert.match(run.records.read!.get(sentenceKey(ok))!, /^#[0-9a-f]{12}$/);
       assert.match(run.records.read!.get(sentenceKey(bad))!, /^error /);
@@ -265,7 +265,7 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     });
 
     it("records a round-trip text's realized spelling and gloss", async () => {
-      const text = "zazozon vehohel el bedohel.";
+      const text = "zazozon vehohel el bledohel.";
       const tables = loadDefaultTables();
       const meanings = project(readTurn(text, tables), tables);
       // Both at once: the two child processes of the run with 2 jobs build their engines while this one realizes.

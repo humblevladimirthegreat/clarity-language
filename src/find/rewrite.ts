@@ -77,7 +77,8 @@ export function mergeMaps(into: FieldMaps, add: FieldMaps): FieldMaps {
   return into;
 }
 
-function posPrefix(word: MorphWord): string {
+/** The PoS prefix as written: the letter, with its `l` on a `gl-` / `bl-` word. */
+export function posPrefix(word: MorphWord): string {
   if (!word.pos) return "";
   return word.gl || word.bl ? `${word.pos}l` : word.pos;
 }

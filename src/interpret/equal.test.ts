@@ -38,7 +38,7 @@ describe("sameReadings: the practice-item cases", () => {
   });
 
   it("matches a hook phrase or an adverb moved as a whole", () => {
-    assert.equal(verdict("zazozon vowurol el balazun.", "el balazun zazozon vowurol."), "same");
+    assert.equal(verdict("zazozon vowurol el blalazun.", "el blalazun zazozon vowurol."), "same");
     assert.equal(verdict("zazozon hehohel hayebel vowurol.", "hehohel zazozon hayebel vowurol."), "same");
   });
 
@@ -79,7 +79,7 @@ describe("sameReadings: the practice-item cases", () => {
 
   it("does not match swapped hook sides or swapped hooks", () => {
     assert.equal(verdict("zazozon el zalazun vayebel.", "zalazun el zazozon vayebel."), "different");
-    assert.equal(verdict("ul balazun zazozon ol bahelan vowurol.", "ol balazun zazozon ul bahelan vowurol."), "different");
+    assert.equal(verdict("ul blalazun zazozon ol blahelan vowurol.", "ol blalazun zazozon ul blahelan vowurol."), "different");
   });
 
   it("reordered /h/ words before a restrictor: the frame holds its occasion list in text order (restrictors.md#only-when-never-hal)", () => {
@@ -287,8 +287,8 @@ describe("sameReadings: hook order and range ends", () => {
   it("`oel`, `uol` and `ual` name the same members in either order, `uel` and `aol` do not (ranges.md#ranges)", () => {
     for (const hook of ["oel", "uol", "ual"]) assert.equal(verdict(`zazozon ${hook} zahelan vowurol.`, `zahelan ${hook} zazozon vowurol.`), "same", hook);
     for (const hook of ["uel", "aol"]) assert.equal(verdict(`zazozon ${hook} zahelan vowurol.`, `zahelan ${hook} zazozon vowurol.`), "different", hook);
-    assert.equal(verdict("zazozon al burahal g_3 oel g_5 vowurol.", "zazozon al burahal g_5 oel g_3 vowurol."), "same");
-    assert.equal(verdict("zazozon al burahal g_3 uel g_5 vowurol.", "zazozon al burahal g_5 uel g_3 vowurol."), "different");
+    assert.equal(verdict("zazozon al blurahal g_3 oel g_5 vowurol.", "zazozon al blurahal g_5 oel g_3 vowurol."), "same");
+    assert.equal(verdict("zazozon al blurahal g_3 uel g_5 vowurol.", "zazozon al blurahal g_5 uel g_3 vowurol."), "different");
     assert.equal(verdict("zazozon oel zahelan vowurol.", "zazozon oel zalazun vowurol."), "different");
   });
 });

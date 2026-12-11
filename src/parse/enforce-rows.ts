@@ -113,15 +113,20 @@ let openings: Map<OpeningPosition, Opening> | undefined;
  */
 function checkUnitPartner(id: string, partner: Partner): void {
   const extra = Object.keys(partner).filter((key) => !["side", "need", "adjacent", "slot"].includes(key));
-  const slotExtra = Object.keys(partner.slot).filter((key) => key !== "letters");
+  const slotExtra = Object.keys(partner.slot).filter((key) => key !== "letters" && key !== "bl");
   if (extra.length || slotExtra.length || partner.side !== "after" || !partner.adjacent || partner.need === "optional") {
-    throw new Error(`grammar row ${id}: a partner on the next unit is read only as required or forbidden, adjacent, after the word, by its letters`);
+    throw new Error(`grammar row ${id}: a partner on the next unit is read only as required or forbidden, adjacent, after the word, by its letters and bl`);
   }
 }
 
-/** Whether a partner checked by `checkUnitPartner` stands right after the word: `next` is the next unit's letter, or none. */
-export function unitPartnerFound(partner: Partner, next: string | undefined, hasNext: boolean): boolean {
-  return hasNext && (!partner.slot.letters || (partner.slot.letters as readonly string[]).includes(next ?? ""));
+/** The unit right after a word, as a partner checked by `checkUnitPartner` reads it: its letter (a noun phrase's level), and whether it is a `bl-` phrase. */
+export type NextUnit = { letter?: string | undefined; bl?: boolean | undefined };
+
+/** Whether a partner checked by `checkUnitPartner` stands right after the word: `next` is the next unit, or none. */
+export function unitPartnerFound(partner: Partner, next: NextUnit | undefined): boolean {
+  if (!next) return false;
+  if (partner.slot.letters && !(partner.slot.letters as readonly string[]).includes(next.letter ?? "")) return false;
+  return !partner.slot.bl || Boolean(next.bl);
 }
 
 /**
@@ -215,7 +220,7 @@ export type Placed = {
   /** The stand-in after an offset (`Hosted.grounds`), where the site reads one: a partner's `grounds` asks whether it is there. */
   grounds?: LexWord | undefined;
   /** The unit right after it, where the site reads a unit list: whether there is one, and its letter (a noun phrase's level). */
-  next?: { letter?: string | undefined } | undefined;
+  next?: NextUnit | undefined;
   /** At a unit position, the unit at the position: a slot's `unit` and `hosts` read it, and its other fields its own word (`unitWord`). */
   unit?: Unit | undefined;
   /** At a unit position, the units after it in its unit list, nearest first (none: an empty list): `when`, `skip` and a partner after it read them. */
@@ -688,7 +693,7 @@ export function enforceUnitListHook(placed: Placed): void {
   for (const row of unitListHookRows) {
     if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job))) continue;
     if (row.shape === "placement") throw new ConstructionError(row.rejection, placed.word.raw);
-    const found = unitPartnerFound(row.partner!, placed.next?.letter, placed.next !== undefined);
+    const found = unitPartnerFound(row.partner!, placed.next);
     if (row.partner!.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.word.raw);
   }
 }

@@ -150,9 +150,9 @@ export const grammar = {
         { anchor: "digit-strings.md#time", quote: "Right after an `ul` extra noun, `oel` and its `/b/` close the pair: `ul X oel Y` is one unit, *from X to Y*." },
         { anchor: "digit-strings.md#time", quote: "It works for any two endpoints, not only times." },
       ],
-      accept: ["zazozon ul b_9 oel b_17 vowurol."],
+      accept: ["zazozon ul bl_9 oel bl_17 vowurol."],
       reject: [],
-      differ: [["zazozon ul b_9 oel b_17 vowurol.", "zazozon ul b_9 vowurol oel b_17."]],
+      differ: [["zazozon ul bl_9 oel bl_17 vowurol.", "zazozon ul bl_9 vowurol oel bl_17."]],
     },
   ],
   prose: {

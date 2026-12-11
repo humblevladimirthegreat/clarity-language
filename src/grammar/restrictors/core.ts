@@ -70,7 +70,7 @@ export const grammar = {
             title: "A restrictor's occasion clause (R4d-6)",
             keys: "`lexReading:standIn` (link) on a restrictor's `blarl` (`huxal blarl …`)",
             anchors: "`restrictors.md#only-when-never-hal`",
-            program: "Row 15 with listed occasions: only the marker, `never(P)` / `always(P)`, with the occasion's nested reading in the marker's data (`zawan vebal huxal blarl zayan vavobol al bohahal.`). The stand-in is used",
+            program: "Row 15 with listed occasions: only the marker, `never(P)` / `always(P)`, with the occasion's nested reading in the marker's data (`zawan vebal huxal blarl zayan vavobol al blohahal.`). The stand-in is used",
           },
         },
       ],

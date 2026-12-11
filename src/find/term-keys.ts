@@ -12,6 +12,7 @@ export const TERM_KEYS = [
   "frame",
   "reach",
   "unit",
+  "job",
   "raw",
   "series",
   "form",

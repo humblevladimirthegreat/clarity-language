@@ -287,10 +287,10 @@ First-taught checkpoint for **morphology** agents leak most often. If this check
 | **IDENTITY** `gorel` | `predication.md` Beginner |
 | Phrase joins, **`zal`/`zam`/`zol`**, negation **`u`** | `joins.md` Beginner |
 | Fill-ask join **-r** (`zar` / `var` / `xar`); polar **`yuol`/`yael`** as the *system* | `questions.md` Beginner |
-| Fill-ask role blanks (`gar`, `har`, `el bar`, `om bar`, `hewem blar`, `thahum blar`) | `fill-ask-jobs.md` Beginner |
+| Fill-ask role blanks (`gar`, `har`, `el blar`, `om blar`, `hewem blar`, `thahum blar`) | `fill-ask-jobs.md` Beginner |
 | Blank in a dependent | `fill-ask-roles.md` Intermediate |
 | Topic pronoun **`alen`**; `/x/` introduce / return / clear | `topic.md` Intermediate |
-| `el bar` *somewhere*; `em buwen` *here* | `here-there.md` Beginner |
+| `el blar` *somewhere*; `em bluwen` *here* | `here-there.md` Beginner |
 | Resume hooks (`er` / `ar` / `aor`) | `in-clause-hooks.md` Intermediate |
 | Front **-m** / **-r** (`am`, `er` *Anyway*); stacked discourse (`aol` / `ael` at the front) | `discourse-hooks.md` Intermediate |
 | Extra-noun stacks (`ael` / `aol`) | `extra-noun-hooks.md` Beginner |

@@ -125,19 +125,19 @@ describe("construction registry", () => {
       "zodozel gelazem.",
       "zazozon gamahum.",
       "zagayul gorel blazozon.",
-      "zodozel al bohahal.",
+      "zodozel al blohahal.",
       "zol garolem.",
       "zoledel zagedal zal gerulol.",
       "zegodel zededel zoel gelazem.",
       "zual gohalaxowulal gozudal.",
       "zuan gogozel gozudal.",
       "zazozon zalazun zal gamahum.",
-      "zodozel gelazem om buwen.",
+      "zodozel gelazem om bluwen.",
     ];
     for (const input of claims) assert.ok(!has(input, "reading.shortReply") && !has(input, "reading.existence"), input);
     // A lone feeling or sake word, a citation, a command with no command before it, a bare can't, a lone clause join.
     for (const input of ["thawetham.", "thudathumum.", "azozon.", "yol hadurom.", "zazozon hodaxol.", "hodaxol zazozon.", "xal."]) assert.ok(!has(input, "reading.shortReply"), input);
-    const replies = ["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om buwen.", "zazozon hodaxol.", "hodaxol zazozon."];
+    const replies = ["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om bluwen.", "zazozon hodaxol.", "hodaxol zazozon."];
     for (const reply of replies) assert.ok(has(`zazozon vowurol. ${reply}`, "reading.shortReply"), reply);
     assert.ok(has("yol vowurol. yol hadurom.", "reading.shortReply"));
     // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.
@@ -189,14 +189,14 @@ describe("construction registry", () => {
       assert.equal(kind(input), "claim", input);
     }
     // A feeling or sake word with its stance words, a lone topic word, a prohibition, a reaction's hook and `/b/`.
-    const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yohumal ol bazozon."];
+    const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yohumal ol blazozon."];
     for (const input of kept) assert.equal(kind(input), "kept", input);
     // Any other verbless sentence with nothing before is a short reply with nothing to answer.
     for (const input of ["gelazem.", "hal.", "dodozel.", "gamahum gul.", "thahum blerulal.", "zodozel thewom blazozon.", "zevelal thohem blerulal.", "thahum blarl zazozon vehohel.", "herom blarl zazozon vowurol.", "ul barl zalazun vezuvel."]) {
       assert.throws(() => parse(input), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence", input);
     }
     // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a sentence it parses.
-    for (const input of ["zalazun veruvol. thahum blarl zazozon vehohel.", "zalazun veruvol. herom blarl zazozon vowurol.", "zalazun veruvol. ul barl zalazun vezuvel."]) assert.doesNotThrow(() => parse(input), input);
+    for (const input of ["zalazun veruvol. thahum blarl zazozon vehohel.", "zalazun veruvol. herom blarl zazozon vowurol.", "zalazun veruvol. ul blarl zalazun vezuvel."]) assert.doesNotThrow(() => parse(input), input);
     // The error's detail prints the hinge's stand-in once.
     assert.throws(() => parse("thahum blarl zazozon vehohel."), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence" && error.message.startsWith("thahum blarl zazozon vehohel: "));
   });

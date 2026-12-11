@@ -7,10 +7,10 @@
 xanaxageran zanaxohahan danalx grawal uel grazal begayaxeyel vageral hwovul.
 = Policy forbids the library to lend a member more than five books.
 @ s2
-zanaxohahan dual gageram al banaxageran varuyol hwovol.
+zanaxohahan dual gageram al blanaxageran varuyol hwovol.
 = Policy requires the library to record every loan in Anaxageran.
 @ s3
-zanaxohahan danel om begayaxeyel vayebel hwovom blalazun.
+zanaxohahan danel om blegayaxeyel vayebel hwovom blalazun.
 = Alazun requires the library to check a member's ID.
 @ s4
 zanaxohahan danal bazurom grabahul vageral hwovol.
@@ -25,7 +25,7 @@ zegayaxeyel dageram vuravam hwoval thebem blarl zul geyel danar vubowam.
 zanaxohahan danal goguvom vageral hal.
 = The library never lends a lost book.
 @ s8
-zul gegayaxeyel dageram om begayaxeyel vayebel hwovul.
+zul gegayaxeyel dageram om blegayaxeyel vayebel hwovul.
 = No member may see another member's loans.
 
 # Due dates and fines
@@ -42,7 +42,7 @@ zegayaxeyel daruxuderem varal thewum blarl zegayaxeyer danal harum vewuhom hul.
 zanaxohahan daruxuderem begayaxeyel voboham thohem blurl zegayaxeyel danal vewuhom.
 = The library sends a member a late fee unless the member returns the book.
 @ s13
-zanaxohahan daruxuderem aol bemunal voboham.
+zanaxohahan daruxuderem aol blemunal voboham.
 = The library sends late fees by email.
 @ s14
 zanaxohahan daruxuderem vezohum.
@@ -74,7 +74,7 @@ zunoxemunan degayaxeyel vunom harum hal.
 zunoxemunan begayaxeyel demunal voboham thohem blarl zegayaxeyer varaxol.
 = When a member's payment fails, Unoxemunan emails the member.
 @ s23
-yor yal zunoxemunan degayaxeyel aol bemunal vunom.
+yor yal zunoxemunan degayaxeyel aol blemunal vunom.
 = For now, Unoxemunan reminds only by email.
 @ s24
 zunoxemunan danaxageran vayebel xan zunoxemunar demunal varuyol xan zunoxemunar dwuder voboham.
@@ -85,7 +85,7 @@ yom yal zunoxemunan h_9,00 vunom.
 
 # Payment
 @ s26
-xaraxugowan zegayaxeyel howam aol bageral varal xen zegayaxeyer aol baral varal.
+xaraxugowan zegayaxeyel howam aol blageral varal xen zegayaxeyer aol blaral varal.
 = A member tries to pay by card; failing that, the member pays cash.
 @ s27
 zanaxohahan daral vohurol huol.
@@ -94,11 +94,11 @@ zanaxohahan daral vohurol huol.
 zaraxugowan thogel dageral vohurol.
 = Decided, final: Araxugowan takes cards.
 @ s29
-zegayaxeyel aol bageral varaxal.
+zegayaxeyel aol blageral varaxal.
 = Members can pay by card.
 @ s30
-zegayaxeyel aol bovewel varaxel.
+zegayaxeyel aol blovewel varaxel.
 = Members cannot pay by phone yet.
 @ s31
-zual gegayaxeyel zwal daruxuderem om bwar varal thubol.
+zual gegayaxeyel zwal daruxuderem om blwar varal thubol.
 = Every member pays their own late fees, well established.

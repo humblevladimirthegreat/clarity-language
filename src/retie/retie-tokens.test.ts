@@ -688,11 +688,11 @@ describe("source literals — one spelling per file", () => {
     english: new Set(["one", "the", "unused", "root", "use", "here"]),
     currentRoots: new Set<string>(),
   });
-  const file = 'parse("zazawan zodogal em bazawar zal vowogal.");\nassert.equal(bound, "bazawar");\n';
+  const file = 'parse("zazawan zodogal em blazawar zal vowogal.");\nassert.equal(bound, "bazawar");\n';
 
   it("gives a lone resume the spelling its sentence gave it", () => {
     const { text } = rewriteSourceLiterals(file, "x.test.ts", ctxOf(mapOf(["azawa", "ululo"], ["aza", "ozo"])));
-    assert.equal(text, 'parse("zululon zodogal em bululor zal vowogal.");\nassert.equal(bound, "bululor");\n');
+    assert.equal(text, 'parse("zululon zodogal em blululor zal vowogal.");\nassert.equal(bound, "bululor");\n');
   });
 
   it("leaves a lone resume alone when only a shorter root moves", () => {

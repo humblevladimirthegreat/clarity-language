@@ -274,7 +274,7 @@ export function detectHook(c: HookContext): DetectorHit[] {
     return [{ id: "same-role-hook", label: `*${c.word}* between two phrases in one role: what follows keeps ${keeps}`, links: [same, ...HOOK_LINKS.sameRole] }];
   }
   const out: DetectorHit[] = [];
-  if (c.next?.cls === "question" || c.stranded) out.push({ id: "hook-blank", label: `*${c.word}* + a question word: the hook + blank \`bar\` (\`el bar\` *where?*, \`aol bar\` *with what?*)`, links: [...HOOK_LINKS.blank] });
+  if (c.next?.cls === "question" || c.stranded) out.push({ id: "hook-blank", label: `*${c.word}* + a question word: the hook + blank \`blar\` (\`el blar\` *where?*, \`aol blar\` *with what?*)`, links: [...HOOK_LINKS.blank] });
   else if (c.next && RESUME_TARGETS.has(c.next.normal)) out.push({ id: "hook-resume", label: `*${c.word} ${c.next.normal}*: the hook points back with -r (\`aer\` *on it*)`, links: [...HOOK_LINKS.resume] });
   if (c.bounds) {
     const form = hookedJoinSpelling(c.bounds.word, c.word, c.bounds.role);

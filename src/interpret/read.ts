@@ -467,7 +467,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     hook.values["part"] = unit.coord.level;
     const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
-    else memberFrame(unit.coord, hook.hosted, here);
+    else memberFrame(unit.coord, hook.hosted, here, true);
     return;
   }
   if (hook && unit.kind === "vp") {

@@ -25,6 +25,7 @@ Keys (TERM is key=regex[,key!=regex…]; each regex must match a whole value; ke
                another frame), list (a list term, a stance list's join), adjective (one adjective), noun (one term),
                word (one other describing word); with frame= in one term, both hold of one frame
   unit         kind of the clause unit the word sits in: np, vp, hook
+  job          job of the in-clause hook unit the word sits in, "" outside one: extraNoun, genitive, clause, span
   raw          the spelling as parsed: zazozon, blarl, yel
   series       join-series vowels of a join word: a, ua, uo
   form         hook form, of a hook or the hook in a compound or join: el, ul, oel
@@ -110,7 +111,7 @@ Examples:
     replace: {
       type: "string",
       value: "TEMPLATE",
-      help: "replace each matched word with TEMPLATE; {raw} {root} {pos} {ending} and each --map field\n({series} {form} …) name the word's parts, after --map; other text is literal; a name the word\nlacks is a review, not a write",
+      help: "replace each matched word with TEMPLATE; {raw} {root} {pos} {stem} (after the PoS prefix) {ending} and each\n--map field ({series} {form} …) name the word's parts, after --map; other text is literal; a name the word\nlacks is a review, not a write",
     },
     order: {
       type: "string",

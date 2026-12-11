@@ -360,11 +360,11 @@ describe("enforce-rows: a word rule's letters", () => {
 });
 
 describe("enforce-rows: the opening of a later clause", () => {
-  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no /b/ noun right after", () => {
+  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no landmark right after", () => {
     assert.deepEqual(openingAt("afterJoin"), { max: undefined, when: undefined });
     const linker = openingAt("afterLinker");
     assert.equal(linker?.max, undefined);
-    assert.deepEqual(linker?.when, { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } });
+    assert.deepEqual(linker?.when, { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } });
   });
 
   it("gives the discourse job to a run of hooks after a clause join, and to a hook after a linker with no /b/ noun after it", () => {

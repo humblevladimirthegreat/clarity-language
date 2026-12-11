@@ -321,7 +321,7 @@ export const grammar = {
       { anchor: "very-and-slightly.md#grading-a-quality", quote: "In *a dog about as big as a house*, which a later page teaches with likeness, the adjective names the scale and claims only the match: it doesn't say the dog is big.", why: "a likeness reading, taught on a later page; no form is ruled out" },
       { anchor: "very-and-slightly.md#grading-the-action", quote: "It takes `/h/`, the letter for adverbs, because it grades the verb itself: it says the action happened only to some degree, not fully.", why: "the meaning of `haburom`; no form is ruled out" },
       { anchor: "very-and-slightly.md#beginner-what-changes", quote: "The first pours the wine once more; the second only sort of pours it, a hedged pour.", why: "a practice answer's meaning; no form is ruled out" },
-      { anchor: "longer-chains.md#complex-chaining", quote: "A landmark is never a `bl-` word.", why: "a pointer to the hooks page; the rule is `blNoHost` of `clause.md#extra-nouns` (`zazozon vowurol al blohahal.`)" },
+      { anchor: "longer-chains.md#complex-chaining", quote: "The `bl-` noun after a hook is a landmark (*in* / *at* / *for* it), and the hook has no role letter, so it is not one of the verb's `/h/` units.", why: "a pointer to the hooks page; the landmark rule is `hookPlainLandmark` of `hooks.md#extra-noun` (`zazozon vowurol al blohahal.`)" },
     ],
     pending: [],
   },

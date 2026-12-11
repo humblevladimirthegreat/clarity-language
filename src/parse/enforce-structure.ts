@@ -6,6 +6,7 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
+import { nextUnit } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
@@ -430,6 +431,8 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
       return;
     }
     if (unit.kind === "hook") enforcePlacementRow("genitiveHost", { word: unit.word, job: unit.job }, tables);
+    // A landmark is spelled `bl-`; a plain `/b/` after a hook is a recipient, paired with one before it (hooks.md#extra-noun).
+    if (unit.kind === "hook") enforcePlacementRow("hookPlainLandmark", { word: unit.word, job: unit.job }, tables);
     // A hook on a noun, or an extra-noun hook, ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#a-word-for-the-whole-list).
     if (unit.kind === "hook" && (unit.onLeft || unit.job === "extraNoun") && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
     // A clause hook between two phrases of one role (hooks.md#including-am-al).
@@ -442,7 +445,7 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceAfterRow("hookStandIn", { word: unit.word, job: unit.job, after: bPhraseHead(units[i + 1]) }, tables);
     const next = units[i + 1];
-    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: next && { letter: next.kind === "np" ? next.coord.level : undefined } });
+    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: nextUnit(next) });
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
     // A hook before the verb, with the last word of the unit before it (a stacked point-back hook, in-clause-hooks.md#hook-resume).
     if (unit.kind === "hook" && beforeVerb(units, i)) enforceAt("beforeVerb", { word: unit.word, job: unit.job, before: unitWords(units[i - 1]).at(-1) }, tables);

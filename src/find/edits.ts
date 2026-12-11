@@ -15,6 +15,7 @@ import { fieldValues, type FoundWord } from "./query.js";
 import {
   MAP_FIELDS,
   mapSlot,
+  posPrefix,
   replacePositionCore,
   spliceWord,
   type ExampleRewrite,
@@ -102,6 +103,10 @@ function templateValue(name: string, item: FoundWord, raw: string, maps: FieldMa
     }
     case "pos":
       return word.pos ? { value: word.pos } : lacks;
+    case "stem": {
+      const prefix = posPrefix(word);
+      return prefix && raw.startsWith(prefix) ? { value: raw.slice(prefix.length) } : lacks;
+    }
     case "ending":
       return word.ending ? { value: word.ending } : lacks;
   }

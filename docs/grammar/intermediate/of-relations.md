@@ -27,7 +27,7 @@ Inbound links: npm run page-refs -- of-relations.md
 
 ### Of relations (*part of*, *cup of*, *made of*, *from*) {#of-relations}
 <a id="noun-relations"></a>
-<!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-` word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-` word = what follows English *of* / *about*, not a recipient; a recipient (plain `/b/`, hooks#landmark-test linked, not restated) can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event: `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-` word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-` (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-` word in the work's phrase → their yes = `hwevam` + `bl-`. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul banaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
+<!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-` word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-` word = what follows English *of* / *about*, not a recipient; a recipient (plain `/b/`, hooks#landmark-test linked, not restated) can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event: `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-` word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-` (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-` word in the work's phrase → their yes = `hwevam` + `bl-`. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul blanaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/relations/of-and-locative.ts)
 form gobom / hobom = part-of | set overlay.ofRelation
@@ -149,7 +149,7 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 
 The hand in the first example took `gobom`, because `gobom` is a part that belongs to the thing's structure, as a bone belongs to the body. `gozowum` is a piece taken off the thing, such as a slice of bread.
 
-With `gadam`, the noun before it is the vessel and the `bl-` word is the filling. Turned around, `dedudal gadam bledodal` says the tea is the vessel and the teapot is its filling. *Tea of the teapot*, tea that is in that pot, says where the tea is, so it takes the *in* hook `al` (`al bedodal`).
+With `gadam`, the noun before it is the vessel and the `bl-` word is the filling. Turned around, `dedudal gadam bledodal` says the tea is the vessel and the teapot is its filling. *Tea of the teapot*, tea that is in that pot, says where the tea is, so it takes the *in* hook `al` (`al bledodal`).
 
 `guvam` is for a work that reproduces how a thing looks, sounds or is shaped: a photo, a recording, a model, a map, a statue, an imitation. Everything else a work conveys is `gehugom`, however the work conveys it: *a description of the house* and a character based on Alazun are both *about*. So footage of a storm is `guvam`, and a documentary about the storm is `gehugom`. A transcript is neither of the two. It is made from the speech, so it is origin, as *the sound of the drums* is: `zazozon dobonol gaham blezuyol vayebel.` is *Azozon sees the transcript of the speech*.
 
@@ -161,7 +161,7 @@ One work can have both ties. In the next example the photo reproduces how a dog 
 >
 > "Azozon sees a photo of a dog, about liberty."
 
-English *her photo* can mean two things. The photo Alazun keeps is plain `om` (`zugewel om balazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). The person a photo shows, or a work is about, is a `bl-` word inside the work's phrase. That person isn't a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
+English *her photo* can mean two things. The photo Alazun keeps is plain `om` (`zugewel om blalazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). The person a photo shows, or a work is about, is a `bl-` word inside the work's phrase. That person isn't a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
 
 > `zuwen dugewel guvam blayan vobohal hwevam blalazun.`
 >
@@ -187,9 +187,9 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 
 With the hook instead, the sentence names the source of the walk:
 
-> `zual ul banaham vowurol.`
+> `zual ul blanaham vowurol.`
 >
-> z-everything | [from | b-town] | v-walk
+> z-everything | [from | bl-town] | v-walk
 >
 > "Everyone walks from the town."
 
@@ -210,7 +210,7 @@ As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *
 
 **Compare with:**
 
-- When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om bazozon`). Ownership is `gegunum` + a `bl-` word (`zodozel gegunum blazozon`, [joins](list-structure.md#scope-fence-p-join)). A need from [sakes](/sakes) on `/ɡ/` also says the thing is the speaker's.
+- When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om blazozon`). Ownership is `gegunum` + a `bl-` word (`zodozel gegunum blazozon`, [joins](list-structure.md#scope-fence-p-join)). A need from [sakes](/sakes) on `/ɡ/` also says the thing is the speaker's.
 - Place *in* is the hook `al`, and path *from* is the hook `ul` ([extra nouns](/extra-noun-hooks#extra-noun-intermediate)).
 - *A house like Azozon’s* is [likeness](/relations#likeness) (`gewem`), not *made of*. *A book for a hammer* as a swap is [exchange](/relations#exchange) (`geham`).
 - `guvam` is what a picture shows. A photo that looks like another photo is likeness (`gewem`).
@@ -351,7 +351,7 @@ z-Azozon | [d-teapot | [g-contents | bl-wine]] | v-see
 The vessel takes **`gadam`**; the filling sits in `/b/`.
 :::
 
-**2.** *Ahelan sees a photo of Alazun, one that shows her.* <!-- lint: error -->`zahelan dugewel om balazun vayebel.`
+**2.** *Ahelan sees a photo of Alazun, one that shows her.* <!-- lint: error -->`zahelan dugewel om blalazun vayebel.`
 
 ::: details Show answer
 `zahelan dugewel guvam blalazun vayebel.`

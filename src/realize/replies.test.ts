@@ -75,7 +75,7 @@ describe("realizer: short replies", () => {
   });
 
   it("writes a stand-in for a clause an extra noun hosts as its word, the clause right after it", () => {
-    for (const text of ["yel zazozon vowurol ul bar. ul barl zalazun vezuvel.", "zazozon vowurol ul barl zalazun vezuvel."]) {
+    for (const text of ["yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.", "zazozon vowurol ul blarl zalazun vezuvel."]) {
       assert.deepEqual(trip(text), { verdict: "ok", realized: lastSentence(text) }, text);
     }
   });

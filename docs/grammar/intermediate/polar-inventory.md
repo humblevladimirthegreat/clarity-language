@@ -78,17 +78,17 @@ A claim takes `o`, not `a`, as its second vowel: the six stacks in the table are
 
 `yual` answers a question that assumes something false. *Have you stopped saying untrue things?* has no honest *yes* or *no* if you never did. `yual.` says so in one word, and you don't have to accept what the question assumed.
 
-> `yel zazozon vowurol ul bohahal. yual.`
+> `yel zazozon vowurol ul blohahal. yual.`
 >
-> y-question | z-Azozon | v-walk | [from | b-house] . y-reject-frame
+> y-question | z-Azozon | v-walk | [from | bl-house] . y-reject-frame
 >
 > "Did Azozon walk away from the house?" "The question doesn't apply." (Azozon was never at the house)
 
 `yuol` after the same question says only that the claim is false:
 
-> `yel zazozon vowurol ul bohahal. yuol.`
+> `yel zazozon vowurol ul blohahal. yuol.`
 >
-> y-question | z-Azozon | v-walk | [from | b-house] . y-no
+> y-question | z-Azozon | v-walk | [from | bl-house] . y-no
 >
 > "Did Azozon walk away from the house?" "No."
 
@@ -142,17 +142,17 @@ The option words take the endings too. `yaem` is *okay*, and `yaer` is *fine, fo
 
 The `ua` words reject what the question assumes, and they take the same three endings. `yuam` is the soft form:
 
-> `yel zazozon vowurol ul bohahal. yuam.`
+> `yel zazozon vowurol ul blohahal. yuam.`
 >
-> y-question | z-Azozon | v-walk | [from | b-house] . y-reject-frame-soft
+> y-question | z-Azozon | v-walk | [from | bl-house] . y-reject-frame-soft
 >
 > "Is Azozon walking away from the house?" "It's more complicated than that."
 
 **`yuar`** says the question's premise fails at the moment, though it may hold later. With `yuor` you hold off on the claim, and with `yuar` you hold off on what the question took for granted.
 
-> `yel zazozon vowurol ul bohahal. yuar.`
+> `yel zazozon vowurol ul blohahal. yuar.`
 >
-> y-question | z-Azozon | v-walk | [from | b-house] . y-reject-frame-for-now
+> y-question | z-Azozon | v-walk | [from | bl-house] . y-reject-frame-for-now
 >
 > "Is Azozon walking away from the house?" "The question doesn't apply, for now." (Azozon isn't at the house yet)
 

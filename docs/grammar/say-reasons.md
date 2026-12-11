@@ -300,7 +300,7 @@ From one English verb to the next, the verb root changes, and some rows add word
 | *make X angry* / *paint it red* (a result) | `zazozon vonumul thewom blalazun.` | the adjective's verb root, Azozon becomes angry, Alazun makes it happen |
 | *arrived tired* / *left angry* (a state during) | `zalazun vudurul herom blarl zalazur gadamul.` or `zalazun gadamul. zalazur vudurul.` | a `/ɡ/` word right after the verb has no reading, so the state is its own clause |
 | *feed* (a child, nurture) | `zalazun dazozon vevuyal.` | the nurturing root, no `thewom` |
-| *remove* | `zanal vudurul ual bedohel thewom blazozon.` | the book leaves the table, Azozon makes it happen |
+| *remove* | `zanal vudurul ual bledohel thewom blazozon.` | the book leaves the table, Azozon makes it happen |
 | *discard* | `zanal vululul thewom blazozon.` | the book is disposed of |
 | *ensure* / *make sure* (that it happens) | `zalazun vudurul thewom blazozon.` | Alazun leaves, Azozon makes it happen |
 | *prevent* (make it not happen) | `zalazun vudurul vul thewom blazozon.` | Alazun does not leave, Azozon makes that so |

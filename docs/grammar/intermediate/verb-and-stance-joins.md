@@ -75,7 +75,7 @@ row sentence.vpItemUnit.hCoord | placement | allowed
 row sentence.vpItemUnit.hookUnit | placement | allowed
   template: [list] hook:hook noun:b
   reads: structure | key unit:vp
-  accept: zazozon vowurol al bahaham vezuvel val.
+  accept: zazozon vowurol al blahaham vezuvel val.
 row sentence.vJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin
@@ -194,9 +194,9 @@ Each verb takes its own recipient the same way, so one clause can name two:
 
 A hook with its `/b/`, the pair Ageben uses where English has a preposition and its noun, is an item word too:
 
-> `zazozon vowurol al bahaham vezuvel val.`
+> `zazozon vowurol al blahaham vezuvel val.`
 >
-> z-Azozon | [v-walk | [[in | b-locality] | v-sleep] | v-and]
+> z-Azozon | [v-walk | [[in | bl-locality] | v-sleep] | v-and]
 >
 > "Azozon walks, and sleeps in the village."
 

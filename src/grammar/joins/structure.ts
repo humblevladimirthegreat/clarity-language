@@ -190,9 +190,9 @@ export const grammar = {
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook after an earlier item of the list is not a sentence." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook right after the join word is SHARED, like an adjective there, and belongs to every item." },
       ],
-      accept: ["zodozel zogozel om bahelan zal vowurol.", "zazozon zodozel om bazozor zal vowurol.", "zodozel om bahelan zal zogozel zol garolem."],
-      reject: [{ text: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
-      differ: [["zodozel zogozel om bahelan zal vowurol.", "zodozel zogozel zal om bahelan vowurol."]],
+      accept: ["zodozel zogozel om blahelan zal vowurol.", "zazozon zodozel om blazozor zal vowurol.", "zodozel om blahelan zal zogozel zol garolem."],
+      reject: [{ text: "zodozel om blahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
+      differ: [["zodozel zogozel om blahelan zal vowurol.", "zodozel zogozel zal om blahelan vowurol."]],
     },
     {
       id: "sentence.npCoordPart.itemHookBound",
@@ -210,8 +210,8 @@ export const grammar = {
       at: ["hosted"],
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "The hook's `/b/` noun would end the list there, and the items after it would have nothing to join them." },
-      accept: ["zodozel zogozel om bahelan zal vowurol.", "zazozon zodozel om bazozor zal vowurol."],
-      reject: [{ text: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
+      accept: ["zodozel zogozel om blahelan zal vowurol.", "zazozon zodozel om blazozor zal vowurol."],
+      reject: [{ text: "zodozel om blahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
     },
 
     // ---- SHARED: a word right after the join, by the join's series (`classifySharedRole`, resolve.ts) ----
@@ -237,7 +237,7 @@ export const grammar = {
             title: "SHARED details after a join (R4c-5)",
             keys: "`shared:distribute` (link)",
             anchors: "`list-structure.md#a-word-for-the-whole-list`",
-            program: "After a noun join of first-mention members, a hosting `/ɡ/` word (`gegunum blahelan`), a hook (`om bahelan`, its `hookJob` detail) or a likeness with its `bl-` model is a detail of each, `detail(nm(Id, P), dt(Key, Words, Hosted, w))`, as row 14's adjective; the claim stays row 11's per member. A question with the genitive on one member (`yel zogozel om bahelan vowurol.`) fits, since `match()` reads a clause-level genitive as a detail of the `/z/` noun ([matching](interpreter.md#matching)). After a verb join on a plain claim, a SHARED `/h/` adverb or a `/d/` or `/b/` after it (the `verbShared` link) is in each verb's term: `holds(T[v]) :- on(Id).` per verb (`zazozon vowurol veruvol val hahunom.`)",
+            program: "After a noun join of first-mention members, a hosting `/ɡ/` word (`gegunum blahelan`), a hook (`om blahelan`, its `hookJob` detail) or a likeness with its `bl-` model is a detail of each, `detail(nm(Id, P), dt(Key, Words, Hosted, w))`, as row 14's adjective; the claim stays row 11's per member. A question with the genitive on one member (`yel zogozel om blahelan vowurol.`) fits, since `match()` reads a clause-level genitive as a detail of the `/z/` noun ([matching](interpreter.md#matching)). After a verb join on a plain claim, a SHARED `/h/` adverb or a `/d/` or `/b/` after it (the `verbShared` link) is in each verb's term: `holds(T[v]) :- on(Id).` per verb (`zazozon vowurol veruvol val hahunom.`)",
           },
         },
         {
@@ -451,7 +451,7 @@ export const grammar = {
       { anchor: "list-structure.md#respectively", quote: "You can tell from the closing join: with `gal` ending the row, every `/ɡ/` in it belongs to the list and so to the subjects.", why: "a reading claim inside a respectively list; no form is ruled out" },
       { anchor: "list-structure.md#fence-nesting", quote: "By the [grouping rule](/joins#right-close), each join sits after only the stretch it closes, so the order of the joins shows which items group together.", why: "how a nested fence reads; no form is ruled out" },
       { anchor: "list-structure.md#intermediate-english-to-ageben", quote: "(only the lollipop is hers)", why: "a practice answer's gloss" },
-      { anchor: "list-structure.md#intermediate-pick-one", quote: "(only the doughnut is hers) `zahelan degodel dededel om bahelar dal vozedal.` or `zahelan degodel dededel dal om bahelar vozedal.`", why: "a practice answer's gloss" },
+      { anchor: "list-structure.md#intermediate-pick-one", quote: "(only the doughnut is hers) `zahelan degodel dededel om blahelar dal vozedal.` or `zahelan degodel dededel dal om blahelar vozedal.`", why: "a practice answer's gloss" },
       { anchor: "list-structure.md#intermediate-what-changes", quote: "Each join closes only its own stretch.", why: "a recap of how a nested fence reads; no form is ruled out" },
       { anchor: "rank-joins.md#invert-u-stacks", quote: "SHARED is a word right after the join word: *every cat* is `zual gogozel`.", why: "defines SHARED and glosses an example; no form is ruled out" },
       { anchor: "rank-joins.md#invert-u-stacks", quote: "It doesn't mean *optional*, which is the reading of plain `…em` only.", why: "the reading of an ending; no form is ruled out" },

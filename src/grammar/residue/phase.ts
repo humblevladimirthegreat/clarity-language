@@ -156,7 +156,7 @@ export const grammar = {
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       status: "allowed",
       cite: { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-      accept: ["zazozon huvum vowurol.", "zazozon huvum vowurol el bohahal."],
+      accept: ["zazozon huvum vowurol.", "zazozon huvum vowurol el blohahal."],
       reject: [],
       differ: [["zazozon huvum vowurol.", "zazozon huvur vowurol."]],
     },
@@ -261,7 +261,7 @@ export const grammar = {
       { anchor: "already-still-yet.md#ever-never", quote: "English *has ever* and *has never* are about whether something happened at least once, at no particular time.", why: "a reading claim about English; no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "**Compare with:** [`huvul`](#stage-of-change) *never again*.", why: "a pointer to the `huvul` row; no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "`zazozon huvul vowurol.` says Azozon walked until a change and won't again; `zazozon vowurol hal.` (*never*) says there's no time Azozon walks, before or after.", why: "two readings compared; no form is ruled out" },
-      { anchor: "already-still-yet.md#beginner-english-to-ageben", quote: "z-Azozon | h-no-longer | v-walk | [at | b-school]", why: "a practice answer's gloss line; *no longer* is a gloss" },
+      { anchor: "already-still-yet.md#beginner-english-to-ageben", quote: "z-Azozon | h-no-longer | v-walk | [at | bl-school]", why: "a practice answer's gloss line; *no longer* is a gloss" },
     ],
     pending: [
       { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, you use *never* alone.", why: "the parser accepts `havem` with `hal` (`zazozon havem vazuvol hal.`); not ruled whether the sentence is advice or a ban" },

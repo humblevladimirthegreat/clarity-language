@@ -133,7 +133,7 @@ describe("every and pointing back", () => {
   it("runs *go to every book* once per book, each as the place", async () => {
     const engine = await called();
     const books = booksInHall(engine);
-    const result = await engine.turn(spell("y-command | v-go | [at | [b-everything | g-book]]"));
+    const result = await engine.turn(spell("y-command | v-go | [at | [bl-everything | g-book]]"));
     assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
     const landmarks = engine.world.events.filter((e) => e.agent === "guard" && e.place).map((e) => e.place!.landmark);
     assert.deepEqual(landmarks, books);

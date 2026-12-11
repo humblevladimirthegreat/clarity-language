@@ -106,6 +106,7 @@ export const grammar = {
       cite: [
         { anchor: "locative-relations.md#locative-relations", quote: "Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a noun:" },
         { anchor: "locative-relations.md#path-and-far-side", quote: "Here are the four, each with its verb form and its noun form:" },
+        { anchor: "locative-relations.md#locative-relations", quote: "A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it." },
       ],
       accept: [
         "zalazun vehohel hedam bledavol blezahol bal.",
@@ -149,10 +150,14 @@ export const grammar = {
     judged: ["of-relations.md", "locative-relations.md"],
     noise: [
       { anchor: "of-relations.md#of-relations", quote: "With no `/b/`, the whole it was cut from is left open.", why: "what `gozowum` leaves unsaid with no landmark: the sentence is its meaning, not a rule of form" },
-      { anchor: "of-relations.md#of-relations", quote: "When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om bazozon`).", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
+      { anchor: "of-relations.md#of-relations", quote: "When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om blazozon`).", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
       { anchor: "locative-relations.md#locative-relations", quote: "`oel` *toward* gives only the heading.", why: "the meaning of a hook, by contrast with the relation words" },
       { anchor: "locative-relations.md#locative-relations", quote: "The hook `em` *near* says only that the person or thing is close.", why: "the meaning of a hook, by contrast with `hevam`" },
-      { anchor: "locative-relations.md#locative-relations", quote: "**Compare with:** the [landmark test](/hooks#landmark-test) tells a hook's plain `/b/` landmark from the recipient.", why: "a compare-with pointer to the recipient, taught on its own page" },
+      { anchor: "locative-relations.md#locative-relations", quote: "**Compare with:** a plain `/b/` word is the recipient, never a landmark ([landmark rule](/hooks#landmark-test)).", why: "a compare-with pointer to the recipient, taught on its own page" },
+      { anchor: "locative-relations.md#locative-relations", quote: "Neither one places a thing between two landmarks.", why: "the meaning of the hook `uol`, by contrast with `hedam`" },
+      { anchor: "locative-relations.md#locative-relations", quote: "A hook has no role letter, so its position says it instead", why: "restates where an extra-noun hook attaches, which `sentence.hookUnit.ExtraNoun` cites from `hooks.md#extra-noun` and `extra-noun-hooks.md`" },
+      { anchor: "locative-relations.md#path-and-far-side", quote: "No hook says *along*: `uel` *through* would take the path through the inside of the train.", why: "the meaning of the hook `uel`, by contrast with `herahom`" },
+      { anchor: "locative-relations.md#path-and-far-side", quote: "`huzurum` names no path, only the far side.", why: "the meaning of `huzurum`, by contrast with the hook `ual`" },
       { anchor: "locative-relations.md#path-and-far-side", quote: "The hook `em` *near* says only that the person is close:", why: "the meaning of a hook, by contrast with `hegalom`" },
       { anchor: "locative-relations.md#path-and-far-side", quote: "`zohahal guzurum blezahol` *a house beyond the station* names only the far side, with no route.", why: "the meaning of `guzurum` against `gegalom`, not a rule of form" },
       { anchor: "locative-relations.md#intermediate-pick-one", quote: "**`gegalom`** would say where Ahelan is, and leave the walk with no route.", why: "a practice answer's meaning, not a rule of form" },

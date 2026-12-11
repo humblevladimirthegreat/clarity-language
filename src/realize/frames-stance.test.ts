@@ -37,7 +37,7 @@ describe("stance word resumes", () => {
 
 describe("stance word places", () => {
   it("write a channel the subject covers before a stance number and the hook's new member it covers (clause.md#which-covers-which)", () => {
-    const text = "zanal thebam blalazun throdol el bubogal.";
+    const text = "zanal thebam blalazun throdol el blubogal.";
     assert.deepEqual(realized(text), [text]);
   });
 });

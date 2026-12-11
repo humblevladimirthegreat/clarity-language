@@ -208,7 +208,7 @@ describe("hooks", () => {
 
   it("spells a preposition's hook with the landmark noun after it", () => {
     const jobs = hookSlot("A dog sleeps in the house.", "in").suggestions.filter((s): s is JobSuggestion => s.kind === "job");
-    assert.ok(jobs.some((j) => j.phrase === `al ${roleWord(hookSlot("A dog sleeps in the house.", "house"))}`));
+    assert.ok(jobs.some((j) => j.phrase === `al bl${roleWord(hookSlot("A dog sleeps in the house.", "house"))!.slice(1)}`));
   });
 
   it("does not spell a range or same-role row as a place phrase", () => {

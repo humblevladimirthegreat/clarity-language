@@ -31,7 +31,7 @@ export function definePackageRules(p: GrammarParser): void {
   p.asOfWPairs = Object.fromEntries(
     PAIR_TARGETS.map((target) => [target, wPairRule(p, target === "G" ? "asOfWPair" : `asOfWPair${target}`, "AsOf", target)]),
   ) as Record<WTarget | WGroupName, ParserRule>;
-  /** A likeness `/w/` and its model, by the adjective it grades (relations.md#likeness: `wewem bohahal gelazem`). */
+  /** A likeness `/w/` and its model, by the adjective it grades (relations.md#likeness: `wewem blohahal gelazem`). */
   p.likenessWPairs = Object.fromEntries(
     PAIR_TARGETS.map((target) => [target, wPairRule(p, target === "G" ? "likenessWPair" : `likenessWPair${target}`, "Likeness", target)]),
   ) as Record<WTarget | WGroupName, ParserRule>;

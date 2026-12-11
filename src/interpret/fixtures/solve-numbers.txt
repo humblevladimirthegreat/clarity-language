@@ -33,9 +33,9 @@ zogozelx zodozelx zol gral.
 = There are more cats than dogs.
 
 @ n8
-zazozon al burahal g_3 oel g_5 vowurol.
+zazozon al blurahal g_3 oel g_5 vowurol.
 = Azozon walks in rooms 3 through 5.
 
 @ n9
-zahelan al burahal gragel oel grazal vowurol.
+zahelan al blurahal gragel oel grazal vowurol.
 = Ahelan walks in three to five rooms.

@@ -29,7 +29,7 @@ Inbound links: npm run page-refs -- hook-compounds.md
 A hook can join a dictionary word in two ways. A hook compound fuses an extra-noun hook onto the end of a dictionary form to make one verb, such as *leave* from *walk* + *from*. A hook prefix writes a hook's vowels in front of a stem to make one describing word, such as *water-powered*.
 
 ### Hook compounds (cite + extra-noun hook) {#hook-compounds}
-<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul bezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l` / `-m` + hook (`owuro` + `l` + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluol.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul banal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
+<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul blezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l` / `-m` + hook (`owuro` + `l` + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluol.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul blanal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/joined.ts)
 row word.family.hookCompound | word | allowed
@@ -59,9 +59,9 @@ The left word is the citation, with no role letter, because the same stem can ta
 
 In a clause, add a role letter to that citation (`vowurolul`). The two-word version still says *walks from a station*, with the station as a `/b/` landmark after the hook. Once you fuse, the station is the verb's ordinary object, so it takes `/d/`:
 
-> `zazozon vowurol ul bezahol.`
+> `zazozon vowurol ul blezahol.`
 >
-> z-Azozon | v-walk | [from | b-station]
+> z-Azozon | v-walk | [from | bl-station]
 >
 > "Azozon walks from a station."
 
@@ -85,7 +85,7 @@ Fuse the hook with its own ending. `ul` is *from* and `um` is *away from*, so *w
 >
 > "Azozon recedes from a station."
 
-The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound. `anal` *book* has a three-letter root, so *from a book* is always the two words, `ul banal`.
+The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound. `anal` *book* has a three-letter root, so *from a book* is always the two words, `ul blanal`.
 
 The left word keeps its own ending inside the fused verb, so you can always find the two pieces: the five letters of the root, its `-l` or `-m`, and then the hook (`owuro` + `l` + `ul`). When you say the word, that ending begins the hook's syllable, so no consonant closes a syllable mid-word: `owurolul` is *o-wu-ro-lul*.
 
@@ -125,7 +125,7 @@ Other roots fuse with a hook too: `vezuyoluol` *contradict* is *tell* fused with
 **Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse. They are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* joins two content roots with a join letter; a hook compound joins a citation to an extra-noun hook.
 
 ### Hook prefixes (hook + `x` + stem) {#hook-prefixes}
-<!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x` + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x` = the hook's `-l` reading; `m` right before `x` = its `-m`, a looser version of the `-l` relation (for a place, the zone; extra-noun-hooks) (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l` concrete, `-m` abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r` resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x` starts the stem's first syllable (*guo-xu-vu-vul*); in `mx` the `m` closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol boduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word. -->
+<!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x` + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x` = the hook's `-l` reading; `m` right before `x` = its `-m`, a looser version of the `-l` relation (for a place, the zone; extra-noun-hooks) (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l` concrete, `-m` abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r` resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x` starts the stem's first syllable (*guo-xu-vu-vul*); in `mx` the `m` closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol bloduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/hooks/joined.ts)
 row word.xFamily.hookPrefix | word | allowed
@@ -258,7 +258,7 @@ And `-r` resumes the whole word, so the second sentence here points back to the 
 
 A common hook prefix can enter the dictionary as a citation, with no role letter (`uoxuvuvul`). When you say the word, `x` begins the stem's first syllable (`guoxuvuvul`, *guo-xu-vu-vul*). With `mx`, the `m` closes the hook's syllable (`guemxohol`, *guem-xo-hol*).
 
-**Compare with:** the free hook keeps the landmark as its own word: `zeyel zar uol boduvul vowurol.` is *someone against the duel walks*, and a later `boduvur` points back to that duel. The prefix makes one word for a kind: `zuoxoduvul vowurol.` is *an opponent of dueling walks*, with no landmark to point back to. So use the free hook when the landmark needs anything of its own: a describing word, a number, or a later word that points back to it. Use the prefix when the bare stem says enough and you want the relation as one word, to describe a noun, to fill a noun role, or to name a kind of person or thing.
+**Compare with:** the free hook keeps the landmark as its own word: `zeyel zar uol bloduvul vowurol.` is *someone against the duel walks*, and a later `boduvur` points back to that duel. The prefix makes one word for a kind: `zuoxoduvul vowurol.` is *an opponent of dueling walks*, with no landmark to point back to. So use the free hook when the landmark needs anything of its own: a describing word, a number, or a later word that points back to it. Use the prefix when the bare stem says enough and you want the relation as one word, to describe a noun, to fill a noun role, or to name a kind of person or thing.
 
 ### Practice {#advanced-practice}
 
@@ -350,7 +350,7 @@ z-Azozon | d-ship | v-enter
 A fused verb takes its extra participant as an ordinary object, `/d/`; after a verb, `/b/` is a recipient.
 :::
 
-**2.** *Ahelan is anti-guard.* `zahelan guoxagayul.` or `zahelan uol bagayul.`
+**2.** *Ahelan is anti-guard.* `zahelan guoxagayul.` or `zahelan uol blagayul.`
 
 ::: details Show answer
 `zahelan guoxagayul.`

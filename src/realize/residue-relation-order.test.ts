@@ -46,5 +46,5 @@ describe("realizer: an object every joined verb shares, before the subject (verb
 describe("realizer: a verb list's item ends at its verb (verb-and-stance-joins.md#vp-clause-forms)", () => {
   it("writes an item's recipient before its verb", () => same("zazozon vowurol bahelan vezuyol val."));
   it("writes each item's recipient before its verb", () => same("zalazun bahelan vezuyol bazozon varal val."));
-  it("writes an item's hook and its /b/ before its verb", () => same("zazozon vowurol al bahaham vezuvel val."));
+  it("writes an item's hook and its /b/ before its verb", () => same("zazozon vowurol al blahaham vezuvel val."));
 });

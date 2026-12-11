@@ -252,7 +252,7 @@ A tradition root takes the same endings. `zalazun gugugem.` is *Alazun is Christ
 
 ### Titled phrases (hook, join, span)
 <a id="titled-phrases"></a>
-<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`); a two-vowel hook likewise, verb + landmark as a titled act (`zazozon vozuyel aon bedudal.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
+<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`); a two-vowel hook likewise, verb + landmark as a titled act (`zazozon vozuyel aon bledudal.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
 
 A store name, a title, or a handle can be several words. Put `-n` on the hook, join, or span that holds those words together, and that ending names the whole phrase. Each inner word keeps its own ending: a kind stays `-l`, an abstract stays `-m`, a resume stays `-r`, and a person or place that is itself a name still takes `-n`.
 
@@ -274,9 +274,9 @@ Both nouns still end in `-l`, because tea and coffee are kinds here. Here is tha
 
 A two-vowel hook, the kind that brings in a landmark after the verb, names its phrase the same way. `aol` is *using*; with `aon`, the verb and its landmark together are the title of an act:
 
-> `zazozon vozuyel aon bedudal.`
+> `zazozon vozuyel aon bledudal.`
 >
-> z-Azozon | NAME[v-sing | using | b-tea]
+> z-Azozon | NAME[v-sing | using | bl-tea]
 >
 > "Azozon performs Singing-Using-Tea." (a titled act)
 
@@ -303,7 +303,7 @@ A span is named at its fence, the `@` mark; a span exists only in writing, and a
 A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`.
 
 ### Multipart names {#multipart-names}
-<!-- Agent summary: full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`): like a brand, a family is a named group the person falls under; the person is one noun in one role. Given name first is usual; family name first, through `gl-` (`glolowon zalon`), only when your culture names people family first. A resume repeats the given name's stem (`zalor` = Alon Olowon); drop the family name once the person is known. Citation `alon golowon` has no role letter and only names; `alon golowon.` greets; `yalon golowon.` calls; `zalon golowon.` alone is a sentence, *Alon is an Olowon*. The family itself: `zuvayal golowon`; what it uses takes the *whose* hook (`dohahal om buvayal golowon`). A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`); only a `bl-` word would complete the family name. Two people in one role → a join after them (`zalon zolowon zal`). Hyphenated name = one word: roots joined left to right with mid-word `x`, `-n` names the whole (`zaloxolowon`, `zaloxolowon golowon`, `zogudaxedudan`). Business or product name: compact label = one `x` word; a maker = the product's `/ɡ/` name; a name with grammar inside = a titled phrase or a span. A nativized loan takes the same four endings as any content word. A dictionary compound is one stem with no mid-word `x` (`zebahehal`). -->
+<!-- Agent summary: full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`): like a brand, a family is a named group the person falls under; the person is one noun in one role. Given name first is usual; family name first, through `gl-` (`glolowon zalon`), only when your culture names people family first. A resume repeats the given name's stem (`zalor` = Alon Olowon); drop the family name once the person is known. Citation `alon golowon` has no role letter and only names; `alon golowon.` greets; `yalon golowon.` calls; `zalon golowon.` alone is a sentence, *Alon is an Olowon*. The family itself: `zuvayal golowon`; what it uses takes the *whose* hook (`dohahal om bluvayal golowon`). A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`); only a `bl-` word would complete the family name. Two people in one role → a join after them (`zalon zolowon zal`). Hyphenated name = one word: roots joined left to right with mid-word `x`, `-n` names the whole (`zaloxolowon`, `zaloxolowon golowon`, `zogudaxedudan`). Business or product name: compact label = one `x` word; a maker = the product's `/ɡ/` name; a name with grammar inside = a titled phrase or a span. A nativized loan takes the same four endings as any content word. A dictionary compound is one stem with no mid-word `x` (`zebahehal`). -->
 
 English writes a given name and a family name as two words (*Alon Olowon*). Ageben does too. The given name is the noun, with `-n`, and the family name follows it as a `/ɡ/` word with `-n`: like a brand, a family is a named group the person falls under. Given name first is the usual order.
 
@@ -325,7 +325,7 @@ The family name describes the given name, so the person is still one noun in one
 
 Put the family name first, through [`gl-`](/left-bound-adjectives) (`glolowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
 
-The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om buvayal golowon` is *the Olowon family’s house*.
+The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om bluvayal golowon` is *the Olowon family’s house*.
 
 A full name can be a [greeting](/word-endings#greeting) too: `alon golowon.` is Alon Olowon saying hello. A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*).
 
@@ -475,14 +475,14 @@ z-Uhaha-x-Ebahen | v-write
 *Hospital-Bed writes.* (the ward, as an office)
 :::
 
-**6.** `zalazun varuyol aon bazabanam.`
+**6.** `zalazun varuyol aon blazabanam.`
 
 ::: details Show answer
-z-Alazun | NAME[v-write | using | b-japanese]
+z-Alazun | NAME[v-write | using | bl-japanese]
 
 *Alazun performs Writing-Using-Japanese.* (the ward's titled language hour)
 
-With **`aon`**, the verb and its landmark together are the title; with **`aol`**, `zalazun varuyol aol bazabanam.` is *Alazun writes using Japanese.*
+With **`aon`**, the verb and its landmark together are the title; with **`aol`**, `zalazun varuyol aol blazabanam.` is *Alazun writes using Japanese.*
 :::
 
 #### Pick one {#intermediate-pick-one}

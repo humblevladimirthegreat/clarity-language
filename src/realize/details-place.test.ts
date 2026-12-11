@@ -28,13 +28,13 @@ describe("placeDetail", () => {
     const ctx = context();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "u", ending: "l" }, HOSTED), placed, ctx), true);
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "oe", ending: "l", fromTo: "1" }, HOSTED), placed, ctx), true);
-    assert.deepEqual(ctx.extraNouns, [["[from | b-x | toward | b-x]"]]);
+    assert.deepEqual(ctx.extraNouns, [["[from | bl-x | toward | bl-x]"]]);
     assert.deepEqual(placed.before, []);
   });
   it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
     const placed = out();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "n", titleLeft: "d" }, HOSTED), placed, context()), true);
-    assert.deepEqual(placed.attached.get("d"), ["using", "b-x"]);
+    assert.deepEqual(placed.attached.get("d"), ["using", "bl-x"]);
     assert.deepEqual([...placed.named], ["d"]);
     assert.equal(placed.attached.has("v"), false);
   });

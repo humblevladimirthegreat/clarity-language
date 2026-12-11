@@ -328,7 +328,7 @@ The *thread* and *pointer* rows hold words you know from their own pages:
 
 - Once `xodozel` sets a dog as the topic, a topic pronoun in a later sentence is still the dog: `xodozel zazozon dalen vayebel. zalen veruvol.` *Now, about a dog: Azozon sees it. It runs.* A sentence that starts with `xan` clears the topic, as *next* does ([sentence linkers](sentence-linkers.md#sentence-linkers)).
 - A stand-in on `-rth` points back to the latest content of its kind, as `darth` does to the claim in `zalazun vehohel. zazozon vezuyol darth.` *Alazun sits. Azozon says so.*
-- A hook on `-r` points back to the latest landmark, which is the house in `zazozon vehohel el bohahal. zalazun vehohel er.` *Azozon sits at the house. Alazun sits there too.*
+- A hook on `-r` points back to the latest landmark, which is the house in `zazozon vehohel el blohahal. zalazun vehohel er.` *Azozon sits at the house. Alazun sits there too.*
 - A resume points back to the latest word with its stem: `zazozon vowurol. zazozor vehohel.` *Azozon walks. Azozon sits.*
 - A role pointer points back to the latest sentence with someone in its part, so in `zazozon dalazun vayebel. zwuder veruvol.` *Azozon sees Alazun. Alazun runs.* the runner is the one who was seen.
 - A tag on `-r` points back to whoever the tag was given to, until it's given to someone new: `zodozel zwal vowurol. zwar vehohel.` *A dog walks. It sits.*

@@ -242,7 +242,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   });
 
   it("hooked-joins.md:9: a free hook after a join is a detail of the clause, not the join's bound; its landmark is a new member", () => {
-    const reading = one("z-everything | v-sleep | [at | b-house]");
+    const reading = one("z-everything | v-sleep | [at | bl-house]");
     assert.deepEqual(reading.frames.map((f) => f.key), ["joinSeries:ua", "slot:newMember"]);
     assert.equal(reading.claim.details.length, 1);
     assert.equal(reading.claim.details[0]!.hosted?.kind, "thing");
@@ -379,7 +379,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   });
 
   it("list-structure.md#a-word-for-the-whole-list: a hook right after the join word is SHARED, each item's", () => {
-    const reading = readText("zodozel zogozel zal om bahelan vowurol.", tables)[0]!;
+    const reading = readText("zodozel zogozel zal om blahelan vowurol.", tables)[0]!;
     const z = reading.claim.roles.z;
     assert.ok(z?.kind === "list");
     const [hook] = z.sharedDetails ?? [];
@@ -388,10 +388,10 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(hook?.hosted?.kind === "thing" && hook.hosted.root === "ahela");
     assert.equal(reading.claim.details.length, 0);
     // On the item before the join word, the hook is that item's alone.
-    const item = readText("zazozon zodozel om bazozor zal vowurol.", tables)[0]!.claim.roles.z;
+    const item = readText("zazozon zodozel om blazozor zal vowurol.", tables)[0]!.claim.roles.z;
     assert.ok(item?.kind === "list" && !item.sharedDetails);
     // Anywhere else it is an extra noun of the clause.
-    const clause = readText("zodozel zogozel zal gamahum om bahelan vowurol.", tables)[0]!;
+    const clause = readText("zodozel zogozel zal gamahum om blahelan vowurol.", tables)[0]!;
     assert.deepEqual(clause.claim.details.map((d) => d.key), ["hookJob:genitive"]);
   });
 
@@ -791,7 +791,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
   });
 
   it("a hook's landmark brings in a new member: its frame hosts the landmark and covers a later stance word", () => {
-    const [reading] = placedAll("z-Azozon | v-sleep | [in | b-house] | th-MAY");
+    const [reading] = placedAll("z-Azozon | v-sleep | [in | bl-house] | th-MAY");
     assert.deepEqual(reading!.frames.map((f) => f.key), ["slot:newMember", "overlay:may:th"]);
     assert.deepEqual(orders(reading!), ["binder>stance rule"]);
     const hook = reading!.claim.details.find((d) => d.hosted);
@@ -924,7 +924,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 
 describe("reader audit (R8): doc examples, one per test, checked against the doc's meaning", () => {
   it("hooked-joins.md:170: an `/h/` hooked join before `blarl` is an occasion whose stretch is the next clause", () => {
-    const reading = one("z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | b-house]");
+    const reading = one("z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | bl-house]");
     assert.deepEqual(families(reading), ["occasion"]);
     assert.equal(frame(reading, "occasion").hosted?.kind, "clause");
   });
@@ -996,8 +996,8 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
   it(
     "in-clause-hooks.md:86: `never` on the hook covers the house after it (*never in a house*)",
     () => {
-      const reading = one("z-dog | v-sleep | [[w-never | in] | b-house]");
-      const house = reading.frames.find((f) => f.family === "binder" && f.words[0]?.raw === "bohahal");
+      const reading = one("z-dog | v-sleep | [[w-never | in] | bl-house]");
+      const house = reading.frames.find((f) => f.family === "binder" && f.words[0]?.raw === "blohahal");
       assert.ok(!house, "the house's binder sits under `never`, not over the clause");
     },
   );
@@ -1110,7 +1110,7 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
   });
 
   it("ranges.md#number-ranges: a range on a hooked landmark's label sits on its number, no stray predicate", () => {
-    const [reading] = readText("zazozon al burahal g_3 oel g_5 vowurol.", tables);
+    const [reading] = readText("zazozon al blurahal g_3 oel g_5 vowurol.", tables);
     assert.deepEqual(reading!.claim.predicate, []);
     const landmark = reading!.claim.details.find((d) => d.key === "hookJob:extraNoun")?.hosted;
     assert.ok(landmark?.kind === "thing");
@@ -1120,7 +1120,7 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     assert.equal(range?.key, "hookJob:span");
     assert.ok(range?.hosted?.kind === "number" && range.hosted.word.raw === "g_5");
     // A `/b/` on the right is the path's other end, from room 3 to room 5.
-    const [path] = readText("zazozon ul burahal g_3 oel burahal g_5 vowurol.", tables);
+    const [path] = readText("zazozon ul blurahal g_3 oel blurahal g_5 vowurol.", tables);
     assert.deepEqual(path!.claim.details.map((d) => d.key), ["hookJob:extraNoun", "hookJob:extraNoun"]);
   });
 });
@@ -1148,15 +1148,15 @@ describe("reader: links that point back past a period", () => {
   });
 
   it("in-clause-hooks.md#hook-resume: a point-back hook takes the landmark already in play", () => {
-    const [first, second] = readText("zazozon vehohel el bohahal. zalazun vehohel er.", tables);
+    const [first, second] = readText("zazozon vehohel el blohahal. zalazun vehohel er.", tables);
     const resume = linkOf(second!, "hookResume");
     assert.equal(resume?.to, first!.id);
     assert.equal(resume?.resumed?.key, "hookJob:extraNoun");
-    assert.equal(resume?.resumed?.hosted?.kind === "thing" ? resume.resumed.hosted.head.raw : undefined, "bohahal");
+    assert.equal(resume?.resumed?.hosted?.kind === "thing" ? resume.resumed.hosted.head.raw : undefined, "blohahal");
     // Stacked vowels keep the extra they named: `aor` takes the `aol` landmark, not the later `ael` one.
-    const [, writes] = readText("zazozon danal aol babewol ael behohel varuyol. zalazun varuyol aor.", tables);
+    const [, writes] = readText("zazozon danal aol blabewol ael blehohel varuyol. zalazun varuyol aor.", tables);
     const means = linkOf(writes!, "hookResume")?.resumed?.hosted;
-    assert.equal(means?.kind === "thing" ? means.head.raw : undefined, "babewol");
+    assert.equal(means?.kind === "thing" ? means.head.raw : undefined, "blabewol");
     // No earlier landmark: no `to`.
     assert.equal(linkOf(readText("zalazun vehohel er.", tables)[0]!, "hookResume")?.to, undefined);
   });
@@ -1174,7 +1174,7 @@ describe("reader: links that point back past a period", () => {
     const [inner] = quoted("zalazun vehohel. zahelan d[ zazozon vowurol. zazozon vezuyol darth ] varuyol.", "standInBack");
     assert.match(inner?.to ?? "", /\/q\d+:0\.0$/);
     // `er` in the quote does not take the landmark named before it.
-    const [resume] = quoted("zazozon vehohel el bohahal. zahelan d[ zalazun vehohel er ] varuyol.", "hookResume");
+    const [resume] = quoted("zazozon vehohel el blohahal. zahelan d[ zalazun vehohel er ] varuyol.", "hookResume");
     assert.ok(resume);
     assert.equal(resume.to, undefined);
   });
@@ -1183,7 +1183,7 @@ describe("reader: links that point back past a period", () => {
   it("interpreter.md#discourse-slots: nothing after a goodbye reads what came before it", () => {
     const [, , , back] = readText("alazuxan. zazozon vowurol. alazuxan. zawan vebal darth.", tables);
     assert.equal(linkOf(back!, "standInBack")?.to, undefined);
-    const [, , , resume] = readText("alazuxan. zazozon danal aol babewol varuyol. alazuxan. zalazun varuyol aor.", tables);
+    const [, , , resume] = readText("alazuxan. zazozon danal aol blabewol varuyol. alazuxan. zalazun varuyol aor.", tables);
     assert.equal(linkOf(resume!, "hookResume")?.to, undefined);
     const [, , , after] = readText("alazuxan. zazozon vowurol. alazuxan. el zalazun vezuvel.", tables);
     assert.equal(linkOf(after!, "discourse")?.to, undefined);
@@ -1194,7 +1194,7 @@ describe("reader: links that point back past a period", () => {
   it("interpreter.md#discourse-slots: the goodbye sentence itself still reads all four, so you can answer as you leave", () => {
     const [, said, back] = readText("alazuxan. zazozon vowurol. alazuxan zawan vebal darth.", tables);
     assert.equal(linkOf(back!, "standInBack")?.to, said!.id);
-    const [, named, resume] = readText("alazuxan. zazozon danal aol babewol varuyol. alazuxan zalazun varuyol aor.", tables);
+    const [, named, resume] = readText("alazuxan. zazozon danal aol blabewol varuyol. alazuxan zalazun varuyol aor.", tables);
     assert.equal(linkOf(resume!, "hookResume")?.to, named!.id);
     const [, asked, yes] = readText("alazuxan. yel zazozon develal vowurol. yaol alazuxan.", tables);
     assert.equal(linkOf(yes!, "polar")?.to, asked!.id);

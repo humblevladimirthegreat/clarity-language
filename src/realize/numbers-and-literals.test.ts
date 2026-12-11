@@ -28,7 +28,7 @@ const SAME: readonly string[] = [
   "zazozon thruwul vehohel.",
   "zalazun th+70 vowurol.",
   "yel drar zazozon vayebel.",
-  "yel el bror zalazun vehohel.",
+  "yel el blror zalazun vehohel.",
   "xrowal zazozon vowurol.",
   "xrowul zazozon vowurol.",
   "zazozon vrawal.",

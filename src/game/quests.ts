@@ -105,10 +105,10 @@ export const QUESTS: Quest[] = [
     walkthroughs: [
       [
         "y-{guard}",
-        "y-question | z-←book | [at | b-wh]",
+        "y-question | z-←book | [at | bl-wh]",
         "z-speaker | d-←magnify | v-carry",
         "y-command | v-open | d-door",
-        "z-speaker | v-go | [in | b-←room]",
+        "z-speaker | v-go | [in | bl-←room]",
         "z-speaker | d-←book | v-find",
         "z-speaker | d-←book | v-carry",
         "z-speaker | d-←book | v-give | b-{hibiscus}",

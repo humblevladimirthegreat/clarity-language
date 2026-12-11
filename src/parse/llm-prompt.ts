@@ -32,7 +32,7 @@ export type ExamplePair = {
 export const GLOSS_READER = {
   layout: [
     "Words are separated by ` | `. Sentences are separated by ` . `.",
-    "`[ … ]` groups the words that fill one slot. Nesting shows what modifies what: `[z-dog | g-blue]` is a blue dog, `[in | b-house]` is in the house.",
+    "`[ … ]` groups the words that fill one slot. Nesting shows what modifies what: `[z-dog | g-blue]` is a blue dog, `[in | bl-house]` is in the house.",
     "A join word comes last in its bracket and says how the items combine: `[d-tea | d-coffee | d-or-exactly-one]` = tea or coffee, exactly one of them.",
     "Count the items before the join word. With exactly one, a closed join says that one item is the whole list: `[z-X | z-and]` = just X, no one else; `[d-cup | d-and]` = just a cup, nothing more. This is not associates: `z-X-x` (trailing `-x`) is X and their people. Only `.open` leaves a list open.",
     "`LABEL[ … ]` is a package: `CITE[…]` quoted wording, `ASIDE[…]` a side remark, `SCOPE[…]` a group that a word scopes over, `NAME[…]` a titled phrase. `OPAQUE[\"…\"]` is a foreign word or raw writing: keep it as written.",
@@ -51,7 +51,7 @@ export const GLOSS_READER = {
     h: "adverb: how, when, where; with a `bl-` noun in its bracket, a relation (`[h-while | bl-month]`). A plan, decision, try, ability, say word, RESIDUE or FORMER on `h-` covers the whole sentence; a plan or decision does not say the act happens",
     th: "what is in a mind: by default the speaker's stance on the claim (how they know it, how sure they are, why, what for, as if, a want, a plan, a decision, a feeling), never the subject's: `z-X | th-WANT-these-days | v-sing` = I want X to sing, and `z-X | th-plan-itinerary | v-go` = I plan for X to go. In a question a bare want, plan, or decision is the listener's: `y-question | z-listener | v-walk | th-WANT-these-days` = do you want to walk? With a person joined to a channel (`th-CLUES-Azozon`), that person's view",
     x: "links this sentence to the one before (`x-however`), or names the topic",
-    "": "no prefix: a hook. Between two words of the same role it relates them, and the right one is what holds: `d-tea | instead | d-coffee` = coffee instead of tea. With a `b-` noun in its bracket it is a relation (`[from | b-dog]`)",
+    "": "no prefix: a hook. Between two words of the same role it relates them, and the right one is what holds: `d-tea | instead | d-coffee` = coffee instead of tea. With a `bl-` noun in its bracket it is a relation (`[from | bl-dog]`)",
   } as Record<string, string>,
   /** Part names in `REACH-PART-verb` and pointers (roles.md#role-compounds, role-parts.md#content-of-the-event). */
   roles: {

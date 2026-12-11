@@ -50,19 +50,19 @@ describe("parseTerm", () => {
 });
 
 describe("regex conditions", () => {
-  const { words } = sentence("zazozon vowurol al bahaham om buwen.");
+  const { words } = sentence("zazozon vowurol al blahaham om bluwen.");
   const raws = (term: string) => words.filter((w) => matchesTerm(w, parseTerm(term))).map((w) => w.word.raw);
 
   it("match the whole value", () => {
     assert.deepEqual(raws("raw=om"), ["om"]);
-    assert.deepEqual(raws("raw=b.*m"), ["bahaham"]);
+    assert.deepEqual(raws("raw=b.*m"), ["blahaham"]);
   });
   it("take alternations and classes on any key", () => {
     assert.deepEqual(raws("family=hook,raw=al|om"), ["al", "om"]);
     assert.deepEqual(raws("role=[zv]"), ["zazozon", "vowurol"]);
   });
   it("negate with !=", () => {
-    assert.deepEqual(raws("role=b,raw!=.*n"), ["bahaham"]);
+    assert.deepEqual(raws("role=b,raw!=.*n"), ["blahaham"]);
   });
   it("match roots inside mid-word x compounds", () => {
     // Two roots picked from the lexicon, so the terms and the word move together in a retie.
@@ -75,14 +75,14 @@ describe("regex conditions", () => {
 
 describe("example words", () => {
   it("lists words in surface order with their unit", () => {
-    const { words } = sentence("zazozon vavobol oel buwen.");
+    const { words } = sentence("zazozon vavobol oel bluwen.");
     assert.deepEqual(
       words.map((w) => [w.word.raw, w.unit]),
       [
         ["zazozon", "np"],
         ["vavobol", "vp"],
         ["oel", "hook"],
-        ["buwen", "np"],
+        ["bluwen", "np"],
       ],
     );
   });
@@ -172,7 +172,7 @@ describe("parse field keys", () => {
       .map((w) => w.word.raw);
 
   it("matches join series o, not a hook or polar yes", () => {
-    const text = "zazozon zol vowurol al buwen. yaol.";
+    const text = "zazozon zol vowurol al bluwen. yaol.";
     assert.deepEqual(raws(text, "family=joinMarker,series=o"), ["zol"]);
     assert.deepEqual(raws(text, "family=hook,form=al|om"), ["al"]);
     assert.deepEqual(raws(text, "family=joinMarker,role=y,series=ao"), ["yaol"]);
@@ -255,6 +255,12 @@ describe("parse field keys", () => {
     assert.deepEqual(raws("zexual blohahal", "family=joinMarker,form=el"), ["zexual"]);
     const locus = { word: classify(parseWord("wuwathuraer"), tables), unit: "", position: 0 };
     assert.ok(matchesTerm(locus, parseTerm("xFamily=sake,locus=ae")));
+  });
+
+  it("matches an in-clause hook's job", () => {
+    assert.deepEqual(raws("zazozon vowurol al blohahal.", "job=extraNoun"), ["al"]);
+    assert.deepEqual(raws("zazozon vezuyol bazozon al balazun.", "family=hook,job=clause"), ["al"]);
+    assert.deepEqual(raws("zazozon vowurol al blohahal.", "role=b,job="), ["blohahal"]);
   });
 });
 
