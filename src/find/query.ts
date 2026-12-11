@@ -6,6 +6,7 @@ import type { Reading } from "../interpret/types.js";
 import { wordConstructions } from "../parse/construction-trace.js";
 import type { LexWord, NumberMarker, NumberStem } from "../parse/types.js";
 import { wordFrames, type FrameEntry } from "./frames.js";
+import { TERM_KEYS, type TermKey } from "./term-keys.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {
@@ -22,29 +23,7 @@ export type FoundWord = {
   frameEntries?: FrameEntry[];
 };
 
-export const TERM_KEYS = [
-  "role",
-  "ending",
-  "root",
-  "family",
-  "overlay",
-  "overlayKind",
-  "frame",
-  "reach",
-  "unit",
-  "raw",
-  "series",
-  "form",
-  "marker",
-  "xFamily",
-  "reading",
-  "scope",
-  "answer",
-  "stance",
-  "pointer",
-  "locus",
-] as const;
-export type TermKey = (typeof TERM_KEYS)[number];
+export { TERM_KEYS, type TermKey };
 /** One `key=regex` (or negated `key!=regex`) condition; the regex must match a whole field value. */
 export type Condition = { key: TermKey; value: string; negate: boolean; pattern: RegExp };
 /** One `--seq` slot. `parseTerm` never returns an empty term, so in a sequence `[]` is `...`, a gap of zero or more words. */

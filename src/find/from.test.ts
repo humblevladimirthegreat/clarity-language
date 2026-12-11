@@ -77,7 +77,7 @@ describe("--from arguments", () => {
     const options = parseFindArgs(["--from", "HEAD"]);
     assert.equal(options.from, "HEAD");
     assert.deepEqual(options.queries, []);
-    assert.throws(() => parseFindArgs(["--from"]), /--from needs a commit/);
+    assert.throws(() => parseFindArgs(["--from"]), /--from needs a value \(REV\)/);
     assert.throws(() => parseFindArgs(["--from", "HEAD", "--map", "series=i:e"]), /give at least one/);
   });
 

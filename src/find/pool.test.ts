@@ -17,7 +17,8 @@ describe("--jobs", () => {
     assert.equal(parseFindArgs(["--word", "role=v", "--jobs", "3"]).jobs, 3);
     assert.equal(parseFindArgs(["--word", "role=v"]).jobs, undefined);
     assert.throws(() => parseFindArgs(["--word", "role=v", "--jobs", "0"]), FindUsageError);
-    assert.throws(() => parseFindArgs(["--word", "role=v", "--jobs"]), /--jobs needs a positive whole number/);
+    assert.throws(() => parseFindArgs(["--word", "role=v", "--jobs", "0"]), /--jobs wants a positive whole number/);
+    assert.throws(() => parseFindArgs(["--word", "role=v", "--jobs"]), /--jobs needs a value \(N\)/);
   });
 
   it("caps the job count at the file count", () => {

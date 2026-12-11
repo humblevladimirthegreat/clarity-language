@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadDefaultTables } from "../parse/index.js";
+import { cli } from "./cli-args.js";
 import { FindUsageError, parseFindArgs, passFiles, runPass, scanFile } from "./pass.js";
 import { TERM_KEYS } from "./query.js";
 
@@ -34,7 +35,8 @@ describe("parseFindArgs", () => {
     assert.throws(() => parseFindArgs(["--word", "role=v", "--write"]), /--write needs --map/);
     assert.throws(() => parseFindArgs(["--construction", "/(/"]), /bad --construction regex/);
     assert.throws(() => parseFindArgs(["--seq", "..."]), /--seq needs at least one term/);
-    assert.throws(() => parseFindArgs(["--values", "nope"]), /--values needs a key/);
+    assert.throws(() => parseFindArgs(["--values", "nope"]), /--values wants one of role, /);
+    assert.throws(() => parseFindArgs(["--word", "role=v", "--bogus"]), /unknown flag --bogus/);
   });
 
   it("reads the edit flags into one spec", () => {
@@ -67,7 +69,7 @@ describe("parseFindArgs", () => {
     bad([...seq, "--insert-after", "3:ol"], /term 3 is past the hit: the --seq query has 2/);
     bad(["--word", "role=v", "--delete", "2"], /term 2 is past the hit: a --word query has one term/);
     bad(["--word", "role=v", "--insert-before", "el"], /bad --insert-before "el"/);
-    bad(["--word", "role=v", "--delete", "0"], /--delete needs a 1-based term number/);
+    bad(["--word", "role=v", "--delete", "0"], /--delete wants a 1-based term number/);
     bad(["--word", "role=v", "--write"], /--write needs --map or an edit flag/);
     bad(["--values", "role", "--replace", "x"], /do not take --map or the edit flags/);
     bad(["--diff", "HEAD", "--word", "role=v", "--delete", "1"], /--diff does not take/);
@@ -83,14 +85,19 @@ describe("parseFindArgs", () => {
     assert.deepEqual(parseFindArgs(["--constructions"]).list, { kind: "constructions" });
   });
 
+  it("makes queries in command-line order, --over F --under G side by side one pair", () => {
+    const options = parseFindArgs(["--seq", "role=z", "role=v", "--over", "stance", "--under", "sake", "--word", "role=b", "--under", "force"]);
+    assert.deepEqual(
+      options.queries.map((q) => (q.kind === "scope" ? [q.over, q.under] : q.kind)),
+      ["seq", ["stance", "sake"], "word", [undefined, "force"]],
+    );
+    assert.equal(parseFindArgs(["--word", "role=v", "--count", "--json"]).output, "json");
+    assert.deepEqual(parseFindArgs(["--values", "role", "--constructions"]).list, { kind: "constructions" });
+  });
+
   it("--help carries every key", () => {
-    try {
-      parseFindArgs(["--help"]);
-      assert.fail("expected help");
-    } catch (error) {
-      assert.ok(error instanceof FindUsageError && error.code === 0);
-      for (const key of TERM_KEYS) assert.match(error.message, new RegExp(`^  ${key} `, "m"));
-    }
+    const help = cli.help("find");
+    for (const key of TERM_KEYS) assert.match(help, new RegExp(`^  ${key} `, "m"));
   });
 });
 
