@@ -7,6 +7,8 @@ checkpoint:
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (src/lint/allowlist.ts)
 Inbound links: npm run page-refs -- singability.md
 -->
 

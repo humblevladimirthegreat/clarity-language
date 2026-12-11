@@ -13,6 +13,8 @@ checkpoint:
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (src/lint/allowlist.ts)
 Sections named by data:
 - #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #ordinals: 1 construction home, 2 grammar row cites (src/grammar/)

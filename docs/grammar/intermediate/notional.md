@@ -10,6 +10,8 @@ checkpoint:
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (src/lint/allowlist.ts)
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
 - #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 12 grammar row cites (src/grammar/)

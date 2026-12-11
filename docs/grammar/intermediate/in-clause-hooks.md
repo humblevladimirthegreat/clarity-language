@@ -18,6 +18,7 @@ checkpoint:
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (src/lint/allowlist.ts)
 Sections named by data:
 - #in-clause: 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #parallel-chains: 1 grammar row cite (src/grammar/)
