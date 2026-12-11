@@ -4,6 +4,7 @@
  * the translation prompt's doc examples inlined, so an agent can run it with no repo and no network.
  * Importable from Node, Deno, Bun, or a browser; run directly with Node it is a small CLI.
  */
+import { defineCli } from "../define-cli.mjs";
 import { createClassifyTables, inspectText, morphGlossLine, type InspectResult } from "../parse/browser.js";
 import { reportInput } from "../parse/cli-report.js";
 import { promptForPassage } from "../parse/llm-passage.js";
@@ -81,16 +82,6 @@ function firstLine(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).split("\n")[0]!;
 }
 
-const USAGE = `Usage: node ageben.mjs [--prompt [--loose] [--examples N] | --json] '<Ageben text>' ['<Ageben text>' ...]
-       node ageben.mjs [flags] - < inputs.txt   (one input per line)
-  Prints each input, then its morph gloss or a one-line error, then words the lexicon does not know.
-  Exits 1 when any input does not parse.
-  --prompt       print a prompt that asks an LLM to translate the inputs (several inputs make one passage)
-  --loose        with --prompt: ask for the sentence only, no note
-  --examples N   with --prompt: how many doc examples to show (default 4; 0 for none)
-  --json         print check() results as JSON
-Import it instead for check(), report(), parseTree(), inspect(), and translationPrompt().`;
-
 type NodeProcess = {
   argv: string[];
   exitCode?: number;
@@ -108,38 +99,66 @@ function runAsCli(proc: NodeProcess | undefined): proc is NodeProcess {
 }
 
 async function cli(proc: NodeProcess): Promise<void> {
-  const args = proc.argv.slice(2);
-  let prompt = false;
-  let loose = false;
-  let json = false;
-  let examples: number | undefined;
+  const spec = defineCli({
+    summary:
+      "Print each input, then its morph gloss or a one-line error, then words the lexicon does not know. Import it instead for check(), report(), parseTree(), inspect() and translationPrompt().",
+    flags: {
+      prompt: { type: "boolean", help: "Print a prompt that asks an LLM to translate the inputs (several inputs make one passage)." },
+      loose: { type: "boolean", help: "With --prompt: ask for the sentence only, no note." },
+      examples: {
+        type: "string",
+        value: "N",
+        check: (value) => (/^\d+$/.test(value) ? true : "a whole number"),
+        help: "With --prompt: how many doc examples to show (default 4; 0 for none).",
+      },
+      json: { type: "boolean", help: "Print check() results as JSON." },
+    },
+    args: [{ name: "TEXT", help: "An Ageben text; `-` reads one input per line from stdin.", variadic: true }],
+    exits: { 1: "an input does not parse, or the prompt cannot be built" },
+  });
+  const io = {
+    argv1: proc.argv[1]!,
+    out: (text: string) => void proc.stdout.write(text),
+    err: (text: string) => void proc.stderr.write(text),
+    exit: (code: number): never => {
+      throw new Exit(code);
+    },
+  };
+  let parsed;
+  try {
+    parsed = spec.parse(proc.argv.slice(2), io);
+  } catch (error) {
+    if (!(error instanceof Exit)) throw error;
+    proc.exitCode = error.code;
+    return;
+  }
+  const { prompt, loose, json } = parsed.flags;
+  const examples = parsed.flags.examples === undefined ? undefined : Number(parsed.flags.examples);
   const inputs: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    if (arg === "--prompt") prompt = true;
-    else if (arg === "--loose") loose = true;
-    else if (arg === "--json") json = true;
-    else if (arg === "--examples") {
-      examples = Number(args[++i]);
-      if (!Number.isInteger(examples) || examples < 0) return fail(proc, "--examples needs a whole number");
-    } else if (arg === "--help" || arg === "-h") {
-      proc.stdout.write(`${USAGE}\n`);
-      return;
-    } else if (arg === "-") {
+  for (const arg of parsed.args.TEXT) {
+    if (arg === "-") {
       let text = "";
       for await (const chunk of proc.stdin) text += String(chunk);
       inputs.push(...text.split("\n").map((line) => line.trim()).filter(Boolean));
-    } else if (arg.startsWith("--")) return fail(proc, `unknown flag ${arg}`);
-    else inputs.push(arg);
+    } else inputs.push(arg);
   }
-  if (inputs.length === 0) return fail(proc, "no input");
-  if (prompt && json) return fail(proc, "--prompt prints text; it does not combine with --json");
-  if (!prompt && (loose || examples !== undefined)) return fail(proc, "--loose and --examples go with --prompt");
+  const refuse = (message: string): void => {
+    try {
+      spec.refuse(message, io);
+    } catch (error) {
+      if (!(error instanceof Exit)) throw error;
+      proc.exitCode = error.code;
+    }
+  };
+  if (inputs.length === 0) return refuse("no input");
+  if (prompt && json) return refuse("--prompt prints text; it does not combine with --json");
+  if (!prompt && (loose || examples !== undefined)) return refuse("--loose and --examples go with --prompt");
   if (prompt) {
     try {
       proc.stdout.write(translationPrompt(inputs, { loose, ...(examples !== undefined && { examples }) }));
     } catch (error) {
-      fail(proc, firstLine(error), false);
+      proc.stderr.write(`${firstLine(error)}\n`);
+      proc.exitCode = 1;
     }
     return;
   }
@@ -149,9 +168,9 @@ async function cli(proc: NodeProcess): Promise<void> {
   if (results.some((result) => !result.ok)) proc.exitCode = 1;
 }
 
-function fail(proc: NodeProcess, message: string, usage = true): void {
-  proc.stderr.write(`${message}\n${usage ? `${USAGE}\n` : ""}`);
-  proc.exitCode = 1;
+/** Thrown by the injected `exit`, so `cli` can set the exit code and return instead of ending the process. */
+class Exit {
+  constructor(readonly code: number) {}
 }
 
 const proc = (globalThis as { process?: NodeProcess }).process;

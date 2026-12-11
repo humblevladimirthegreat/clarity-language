@@ -8,6 +8,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { defineCli } from "../../src/define-cli.mjs";
+
 import type { BacklogRecords, BacklogSubject, Command } from "./backlog-commands.ts";
 import { hasAnswer } from "./backlog-decisions.ts";
 import type { Cloud, Interactive, StoryRecord } from "./backlog-record.ts";
@@ -433,7 +435,11 @@ export function doctorText(line: DoctorLine): string[] {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const root = process.argv[2];
-  if (!root) throw new Error("usage: tsx scripts/lib/backlog-doctor.ts <root>");
+  const cli = defineCli({
+    summary: "Check the backlog records of the checkout at ROOT and print the findings as one line of JSON.",
+    args: [{ name: "ROOT", help: "The checkout's root folder." }],
+    exits: {},
+  });
+  const { ROOT: root } = cli.parse(process.argv.slice(2)).args;
   process.stdout.write(`${JSON.stringify(doctor(checkoutAt(root)))}\n`);
 }

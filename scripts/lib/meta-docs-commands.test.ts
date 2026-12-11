@@ -1,18 +1,13 @@
 /** Tests of the `commands` and `flags` rules of the meta-docs lint, on string fixtures. */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, describe, it } from "node:test";
+import { pathToFileURL } from "node:url";
 
-import {
-  COMMANDS_ALLOW,
-  TOOL_FLAGS,
-  commandFindings,
-  commandSources,
-  flagFindings,
-  flagRefs,
-  hasFlag,
-  loadCommandInputs,
-  npmRunRefs,
-} from "./meta-docs-commands.ts";
+import { COMMANDS_ALLOW, TOOL_FLAGS, commandFindings, flagFindings, flagRefs, loadCommandInputs, npmRunRefs } from "./meta-docs-commands.ts";
+import { repoSpecs, targetKey, type RunHelp, type SpecLookup, type SpecSource } from "./script-specs.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 
 const SCRIPTS = {
@@ -22,23 +17,6 @@ const SCRIPTS = {
   parse: "node scripts/parse.mjs",
   find: "node scripts/find.mjs",
 };
-
-const FILES: Record<string, string> = {
-  "scripts/build.ts": `if (args.includes("--fast")) fast();`,
-  "scripts/lint-anchors.ts": `const github = args.includes("--github");`,
-  "scripts/verify.ts": `import { parseArgs } from "./lib/verify-args.ts";\nimport { run } from "../src/run/index.js";`,
-  "scripts/lib/verify-args.ts": `import "./deep.ts";\nexport const FLAGS = ["--changed", "--check-lexicon"];`,
-  "scripts/lib/deep.ts": `export const DEEP = "--two-levels";`,
-  "src/run/index.ts": `export const run = (a: string[]) => a.includes("--from-src");`,
-  "scripts/parse.mjs": `import { runBundled } from "./lib/run-bundled.mjs";\nawait runBundled("parse");`,
-  "scripts/lib/run-bundled.mjs": `export async function runBundled(name, extraEntries = []) {}`,
-  "src/parse/cli.ts": `import { usage } from "./usage.js";\nif (arg === "--llm-prompt") prompt();`,
-  "src/parse/usage.ts": `export const usage = "parse [--at N]";`,
-  "scripts/find.mjs": `await runBundled("find", ["worker.ts"]);`,
-  "src/find/cli.ts": `const count = argv.includes("--count");`,
-  "src/find/worker.ts": `const batch = "--batch";`,
-};
-const read = (path: string): string | undefined => FILES[path];
 
 const page = (text: string, file = "docs/meta/x.md") => [{ file, text }];
 const spans = (findings: { line: number; span: string }[]) => findings.map((f) => [f.line, f.span]);
@@ -99,14 +77,30 @@ describe("commands", () => {
   });
 });
 
-describe("flags", () => {
-  const flags = (md: string) => spans(flagFindings(page(md), SCRIPTS, read, []));
+/** A spec source over fixed specs, by target key; a target missing from it does not exist. */
+const fixed = (specs: Record<string, SpecLookup>): SpecSource => (targets) => new Map(targets.map((t) => [targetKey(t), specs[targetKey(t)]]));
 
-  it("reports a flag that is in none of the script's sources", () => {
-    const found = flagFindings(page("`npm run build -- --gone`"), SCRIPTS, read, []);
+const SPECS = fixed({
+  "script build": { spec: { flags: ["fast"] } },
+  "script verify": { spec: { flags: ["changed", "check-lexicon", "quiet"] } },
+  "script backlog": { spec: { flags: [], commands: { show: { flags: ["json"] }, next: { flags: ["count"] } } } },
+  "file scripts/parse.mjs": { spec: { flags: ["llm-prompt", "at"] } },
+  "file scripts/build.ts": { spec: { flags: ["fast"] } },
+  "script old": { error: "--help=json printed no spec: the script does not read its arguments with defineCli" },
+});
+
+describe("flags", () => {
+  const flags = (md: string) => spans(flagFindings(page(md), SPECS, []));
+
+  it("reports a flag that is not in the command's spec", () => {
+    const found = flagFindings(page("`npm run build -- --gone`"), SPECS, []);
     assert.deepEqual(spans(found), [[1, "--gone"]]);
     assert.equal(found[0]!.rule, "flags");
-    assert.equal(found[0]!.note, "not in the sources of `npm run build`");
+    assert.equal(found[0]!.note, "not a flag of `npm run build`");
+  });
+
+  it("passes every flag of the spec, and --help", () => {
+    assert.deepEqual(flags("`npm run verify -- --changed --check-lexicon --quiet --help`"), []);
   });
 
   it("reports a dead flag after a direct command, with or without npx", () => {
@@ -115,48 +109,40 @@ describe("flags", () => {
     assert.deepEqual(flags("`npx --no-install tsx scripts/build.ts --gone --fast`"), [[1, "--gone"]]);
   });
 
+  it("checks a flag after a subcommand against that command's spec", () => {
+    assert.deepEqual(flags("`npm run backlog -- show <id> --json`, `npm run backlog -- next --count 3`"), []);
+    const found = flagFindings(page("`npm run -s backlog -- next --json`"), SPECS, []);
+    assert.deepEqual(spans(found), [[1, "--json"]]);
+    assert.equal(found[0]!.note, "not a flag of `npm run backlog next`");
+  });
+
+  it("checks a line that names no command against the spec's own flags", () => {
+    assert.deepEqual(flags("`npm run backlog -- --json`"), [[1, "--json"]]);
+    assert.deepEqual(flags("`npm run backlog -- gone --json`"), [[1, "--json"]]);
+  });
+
+  it("passes a flag of any command after a word that stands for any", () => {
+    assert.deepEqual(flags("`npm run backlog -- <command> --json`, `npm run backlog -- show|next --count`, `npm run backlog -- CMD --json`"), []);
+    assert.deepEqual(flags("`npm run backlog -- <command> --gone`"), [[1, "--gone"]]);
+  });
+
+  it("reports each flag of a command that gave no spec", () => {
+    const found = flagFindings(page("`npm run old -- --x`"), SPECS, []);
+    assert.deepEqual(spans(found), [[1, "--x"]]);
+    assert.match(found[0]!.note!, /^`npm run old` gave no spec: .*defineCli/);
+  });
+
   it("reads a line of a fenced block as a code span", () => {
-    assert.deepEqual(flags(["```bash", "npm run build -- --fast", "npm run -s build -- --gone", "```"].join("\n")), [
-      [3, "--gone"],
-    ]);
+    assert.deepEqual(flags(["```bash", "npm run build -- --fast", "npm run -s build -- --gone", "```"].join("\n")), [[3, "--gone"]]);
   });
 
   it("leaves a flag outside code alone", () => {
     assert.deepEqual(flags("run npm run build with --gone, or `npm run build` with `--gone`"), []);
   });
 
-  it("finds a flag in the package.json value, a file it names, and a file that one imports", () => {
-    assert.deepEqual(flags("`npm run verify -- --quiet --changed --from-src`"), []);
-    assert.deepEqual(flags("`npm run lint:anchors -- --github`"), []);
-  });
-
-  it("follows relative imports one level only", () => {
-    assert.deepEqual(flags("`npm run verify -- --two-levels`"), [[1, "--two-levels"]]);
-  });
-
-  it("follows runBundled to its entry, its extra entries, and what they import", () => {
-    assert.deepEqual(flags("`node scripts/parse.mjs --llm-prompt --at 3 'x'`, `npm run parse -- --at 3`"), []);
-    assert.deepEqual(flags("`node scripts/find.mjs --count --batch f`, `npm run -s find -- --batch f`"), []);
-    assert.deepEqual(
-      commandSources("file", "scripts/find.mjs", SCRIPTS, read),
-      ["scripts/find.mjs", "src/find/cli.ts", "src/find/worker.ts"].map((f) => FILES[f]),
-    );
-  });
-
-  it("matches a whole flag, so --check is not found in --check-lexicon", () => {
+  it("matches a whole flag, so --check is not --check-lexicon", () => {
     assert.deepEqual(flags("`npm run verify -- --check`"), [[1, "--check"]]);
     assert.deepEqual(flags("`npm run verify -- --check-lexicon`"), []);
-    assert.equal(hasFlag(`"--check-lexicon"`, "--check"), false);
-    assert.equal(hasFlag(`x--check`, "--check"), false);
-    assert.equal(hasFlag(`"--check=<n>"`, "--check"), true);
-  });
-
-  it("finds a flag as a key of a defineCli spec, and only there", () => {
-    const spec = `const cli = defineCli({ summary: "x", flags: { since: { type: "string" }, "tsv-only": { type: "boolean" } } });`;
-    assert.equal(hasFlag(spec, "--since"), true);
-    assert.equal(hasFlag(spec, "--tsv-only"), true);
-    assert.equal(hasFlag(spec, "--only"), false);
-    assert.equal(hasFlag(spec.replace("defineCli(", "other("), "--since"), false);
   });
 
   it("reads a flag up to its = value", () => {
@@ -205,19 +191,75 @@ describe("flags", () => {
 
   it("leaves an unknown script to the commands rule and a missing file to the paths rule", () => {
     assert.deepEqual(flags("`npm run gone -- --x`, `node scripts/gone.mjs --x`"), []);
-    assert.equal(commandSources("script", "gone", SCRIPTS, read), undefined);
-    assert.equal(commandSources("file", "scripts/gone.mjs", SCRIPTS, read), undefined);
   });
 
   it("does not read `npm test` as a command", () => {
     assert.deepEqual(flags("`npm test -- --gone`"), []);
   });
 
+  it("asks the spec source for every command of the pages at once", () => {
+    const asked: string[][] = [];
+    const source: SpecSource = (targets) => (asked.push(targets.map(targetKey)), SPECS(targets));
+    flagFindings([...page("`npm run build -- --fast`"), ...page("`npm run verify -- --quiet`", "docs/meta/y.md")], source, []);
+    assert.deepEqual(asked, [["script build", "script verify"]]);
+  });
+
   it("drops a finding an allow entry names", () => {
     const md = "`npm run build -- --gone`";
-    assert.deepEqual(flagFindings(page(md), SCRIPTS, read, [{ span: "--gone", why: "test" }]), []);
+    assert.deepEqual(flagFindings(page(md), SPECS, [{ span: "--gone", why: "test" }]), []);
     const other = [{ span: "--gone", why: "test", file: "docs/meta/other.md" }];
-    assert.equal(flagFindings(page(md), SCRIPTS, read, other).length, 1);
+    assert.equal(flagFindings(page(md), SPECS, other).length, 1);
+  });
+});
+
+describe("flags, on specs read from the scripts", () => {
+  // A fixture repo whose script still reads an old flag by hand, so `--legacy` is in its source but not in its spec.
+  const root = mkdtempSync(join(tmpdir(), "meta-docs-flags-"));
+  const cacheFile = join(root, "specs.json");
+  const tool = `import { defineCli } from ${JSON.stringify(pathToFileURL(join(REPO_ROOT, "src", "define-cli.mjs")).href)};
+if (process.argv.includes("--legacy")) console.log("legacy");
+const cli = defineCli({
+  summary: "A fixture tool.",
+  commands: {
+    show: { summary: "Show one.", flags: { json: { type: "boolean", help: "print JSON" } } },
+    list: { summary: "List all.", flags: { all: { type: "boolean", help: "every one" } } },
+  },
+});
+cli.parse(process.argv.slice(2));
+`;
+  mkdirSync(join(root, "scripts"));
+  writeFileSync(join(root, "scripts", "tool.mjs"), tool);
+  writeFileSync(join(root, "package.json"), JSON.stringify({ scripts: { tool: "node scripts/tool.mjs" } }));
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it("passes a flag of a subcommand's spec and fails one that is only in the script's source", () => {
+    const specs = repoSpecs(root, loadCommandInputs(root), { cacheFile });
+    const md = "`npm run tool -- show <id> --json`, `node scripts/tool.mjs list --all`\n\n`npm run tool -- show --legacy`";
+    const found = flagFindings(page(md), specs, []);
+    assert.deepEqual(spans(found), [[3, "--legacy"]]);
+    assert.equal(found[0]!.note, "not a flag of `npm run tool show`");
+  });
+
+  it("never runs a script that does not read its arguments with defineCli", () => {
+    const inputs = { scripts: { old: "node scripts/old.mjs" }, read: (path: string) => (path === "scripts/old.mjs" ? `if (process.argv.includes("--x")) work();` : undefined) };
+    const refuse: RunHelp = () => assert.fail("ran a script with no defineCli");
+    const found = flagFindings(page("`npm run old -- --x`"), repoSpecs(root, inputs, { cacheFile, run: refuse }), []);
+    assert.match(found[0]!.note!, /^`npm run old` gave no spec: the script does not read its arguments with defineCli$/);
+  });
+
+  it("reads a spec from the cache until a source it imports changes", () => {
+    const inputs = loadCommandInputs(root);
+    const target = { kind: "script", target: "tool" } as const;
+    repoSpecs(root, inputs, { cacheFile })([target]);
+    const refuse: RunHelp = () => assert.fail("ran a script the cache holds");
+    assert.deepEqual(repoSpecs(root, inputs, { cacheFile, run: refuse })([target]).get("script tool"), {
+      spec: { flags: [], commands: { show: { flags: ["json"] }, list: { flags: ["all"] } } },
+    });
+    const changed = { scripts: inputs.scripts, read: (path: string) => (path === "scripts/tool.mjs" ? `${tool}\n` : inputs.read(path)) };
+    let ran = 0;
+    const count: RunHelp = (_root, commands) => commands.map(() => (ran++, { code: 0, stdout: '{"summary":"x"}', stderr: "" }));
+    repoSpecs(root, changed, { cacheFile, run: count })([target]);
+    assert.equal(ran, 1);
   });
 });
 
@@ -228,13 +270,6 @@ describe("loadCommandInputs", () => {
     assert.match(readRepo("scripts/lib/run-bundled.mjs") ?? "", /export async function runBundled/);
     assert.equal(readRepo("scripts/no-such-file.ts"), undefined);
     assert.equal(readRepo("scripts/lib"), undefined);
-  });
-
-  it("resolves the flags of the bundled CLIs on the tree", () => {
-    const { scripts, read: readRepo } = loadCommandInputs(REPO_ROOT);
-    const md = "`node scripts/parse.mjs --check-lexicon 'x'`, `node scripts/find.mjs --batch f`";
-    assert.deepEqual(flagFindings(page(md), scripts, readRepo, []), []);
-    assert.equal(flagFindings(page("`node scripts/parse.mjs --no-such-flag-here`"), scripts, readRepo, []).length, 1);
   });
 });
 

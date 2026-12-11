@@ -18,6 +18,7 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
 import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCites, loadCodeCites, scanCodeCites } from "./lib/meta-docs-code-cites.ts";
 import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
+import { repoSpecs, type SpecSource } from "./lib/script-specs.ts";
 import { CONTENT_ALLOW, history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
 import { IDENTIFIER_ALLOW, identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
@@ -69,6 +70,8 @@ export interface LintContext {
   caps?: AgentCaps;
   taskSizes?: TaskSizeRecords;
   tracked?: readonly string[];
+  /** The commands' specs, for a test; by default each command's `--help=json`, cached. */
+  specs?: SpecSource;
 }
 
 export interface MetaRule {
@@ -88,6 +91,7 @@ function once<T>(load: (root: string) => T): (root: string) => T {
 
 const pathsEnv = once(loadPaths);
 const commandInputs = once(loadCommandInputs);
+const commandSpecs = once((root) => repoSpecs(root, commandInputs(root)));
 const declared = once((root) => loadDeclared(root));
 const citeInputs = once(loadCodeCites);
 const scriptNames = once(loadScriptNames);
@@ -101,6 +105,7 @@ const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.
 const capsOf = (ctx: LintContext): AgentCaps => ctx.caps ?? agentCaps(ctx.root);
 const taskSizesOf = (ctx: LintContext): TaskSizeRecords => ctx.taskSizes ?? taskSizeRecords(ctx.root);
 const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? trackedFiles(ctx.root);
+const specsOf = (ctx: LintContext): SpecSource => ctx.specs ?? commandSpecs(ctx.root);
 
 /** What `retired-terms` reads: the lint's pages, the code `code-cites` reads, and the epics. */
 const retiredScan = (ctx: LintContext) => scanRetired([...ctx.pages, ...citeInputs(ctx.root).sources, ...epics(ctx.root)]);
@@ -142,7 +147,7 @@ function allowLists(ctx: LintContext): AllowList[] {
       name: "COMMANDS_ALLOW",
       module: "scripts/lib/meta-docs-commands.ts",
       entries: COMMANDS_ALLOW,
-      used: usedBy([...commandFindings(pages, inputs.scripts, []), ...flagFindings(pages, inputs.scripts, inputs.read, [])]),
+      used: usedBy([...commandFindings(pages, inputs.scripts, []), ...flagFindings(pages, specsOf(ctx), [])]),
     },
     {
       name: "CONTENT_ALLOW",
@@ -183,7 +188,7 @@ export const REFERENCE_RULES: MetaRule[] = [
   {
     rule: "flags",
     group: "references",
-    run: (ctx) => flagFindings(ctx.pages, commandInputs(ctx.root).scripts, commandInputs(ctx.root).read),
+    run: (ctx) => flagFindings(ctx.pages, specsOf(ctx)),
   },
   { rule: "identifiers", group: "references", run: (ctx) => identifierFindings(ctx.pages, declared(ctx.root)) },
   // The one rule that reads code, not the pages: its sources are the tracked files under src/ and scripts/.
