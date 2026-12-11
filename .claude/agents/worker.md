@@ -71,7 +71,7 @@ Use the format your prompt asks for. If it gives none, report in at most 10 line
 - Skipped: item, reason, and any open decision (problem, options, your recommendation with its confidence: high, medium or low)
 - Left: steps not done, if you stopped early
 - Read: when you stopped early, the file ranges you read and the facts you found there, one line each, at most about 10; a continuation's prompt copies them
-- Follow-ups: small fixes outside your task that you noticed and left alone (a dead link, a stale name, a page that disagrees with the code, a tooling bug), one line each with file and line, or none
+- Follow-ups: small fixes outside your task that you noticed (a dead link, a stale name, a page that disagrees with the code, a tooling bug), one line each with file and line, or none. Make one yourself when it lies in a file your prompt lets you edit, needs no decision, and your check proves it, and mark its line *fixed*; leave the rest ([fix it instead](../../docs/meta/procedures/backlog.md#follow-ups))
 - Inefficient: anything wasteful in your run, or none
 
 ## Harness

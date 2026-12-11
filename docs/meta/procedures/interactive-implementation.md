@@ -44,7 +44,7 @@ First read the phase owner's rules: `sed -n '/^## Rules that hold/,/^## Prefligh
 - **The baseline.** Start `npm run verify -- --baseline --reuse` once, at the start, in the worktree ([quiet verification](conducting.md#quiet-verification)). The rule against editing before the baseline ends still applies.
 - **Settled decisions.** A decision that its class lets the owner settle is settled as [settling a decision](conducting.md#settling-a-decision) says. Its *Decided by agent* entry goes where a landing phase would move it: onto the epic's **Status:** line, or, for a lone story, into the [agent decisions](backlog.md#agent-decisions) log. It goes in the commit that applies the decision.
 - **No hand-off.** Do not stop at a cluster boundary because the context has grown. Stop only when the Definition of Done holds ([landing](#landing)), when the user stops the build ([stopping with work left](#stopping)), or when a finding changes the story ([stop and alert](conducting.md#stop-and-alert), its *In a session* branch).
-- **Follow-ups.** Append each small fix you noticed outside the story and left alone to `docs/backlog/follow-ups.md` ([follow-ups](backlog.md#follow-ups)). This includes the fixes the leaves name in their reports.
+- **Follow-ups.** Fix and commit each small fix you noticed outside the story that lies in a file the branch already changes ([fix it instead](backlog.md#follow-ups)); append the rest to `docs/backlog/follow-ups.md`. This includes the fixes the leaves name in their reports.
 
 ## Landing
 <a id="landing"></a>

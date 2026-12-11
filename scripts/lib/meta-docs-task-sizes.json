@@ -22,13 +22,13 @@
     },
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
-      "add-follow-up": 600,
-      "ask-next": 2150,
+      "add-follow-up": 700,
+      "ask-next": 2350,
       "audit-story": 2350,
       "close-epic": 950,
-      "mark-done": 550,
-      "plan-story": 2600,
-      "refine": 5700,
+      "mark-done": 600,
+      "plan-story": 2350,
+      "refine": 5900,
       "set-priority": 1100,
       "turn-down": 500,
       "write-story": 2850
