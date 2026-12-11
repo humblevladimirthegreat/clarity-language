@@ -14,7 +14,7 @@ import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicPaths, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
@@ -173,9 +173,8 @@ const quoted = (text: string): string => `"${text.replace(/["\\$`]/g, "\\$&")}"`
 
 /** The file of a story or an epic, absolute, from the folders it may be in; null when none has it. */
 function subjectFile(ctx: Ctx, subject: BacklogSubject): string | null {
-  const name = subject.kind === "story" ? `${subject.id}.md` : subject.id.endsWith(".md") ? subject.id : `${subject.id}.md`;
-  const dirs: readonly string[] = subject.kind === "story" ? STORY_DIRS : EPIC_DIRS;
-  return dirs.map((dir) => join(ctx.root, dir, name)).find((file) => ctx.deps.exists(file)) ?? null;
+  const files = subject.kind === "story" ? STORY_DIRS.map((dir) => join(ctx.root, dir, `${subject.id}.md`)) : epicPaths(ctx.root, subject.id);
+  return files.find((file) => ctx.deps.exists(file)) ?? null;
 }
 
 /**

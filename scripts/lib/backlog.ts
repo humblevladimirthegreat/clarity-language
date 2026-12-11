@@ -13,9 +13,10 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { basename, dirname, join, relative } from "node:path";
 import type { z } from "zod";
 
-import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
-import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
-import { joinBacklog, LEGACY_KEYS, loadFiles, validateFiles } from "./backlog-files.ts";
+import { AGENT_DECISIONS_FILE, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
+import { awaitingReview, type Standing } from "./backlog-standing.ts";
+import { joinBacklog, LEGACY_KEYS, loadFiles, readEpicFile, validateFiles } from "./backlog-files.ts";
+import { EPIC_REFINING, type EpicStatus } from "./epic-status.ts";
 import { doneItems, refillDone } from "./handoff-check.ts";
 import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
@@ -112,11 +113,12 @@ export type StoryState = {
 };
 
 /**
- * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
- * **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not in `ready/`).
- * `created` is when its file first reached main (an ISO time), where a record of the epic gives it.
+ * An epic a story names, or a standing epic: whether an epic folder has its file, its **Status:** keyword (`epicStatus`;
+ * null with no file, or a line with neither keyword), its priority, its **Depends on:** names, and its **Standing:**
+ * line (null for an epic that is not standing, or not `READY`). `created` is when its file first reached main (an ISO
+ * time), where a record of the epic gives it.
  */
-export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null; created?: string | null };
+export type EpicInfo = { name: string; found: boolean; status: EpicStatus | null; priority: number | null; dependsOn: string[]; standing: Standing | null; created?: string | null };
 
 export type Backlog = {
   root: string;
@@ -202,26 +204,23 @@ export function landed(root: string, epic: string): boolean {
 
 /**
  * Whether epic `epic` is finished (`docs/meta/procedures/backlog.md`, *Finished epics*): false while a story naming it
- * is not done, apart from story `doneNow` (the one being merged), while no story names it, while its file is not in
- * `ready/`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
+ * is not done, apart from story `doneNow` (the one being merged), while no story names it, while its keyword is not
+ * `READY`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
 export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): boolean {
   const name = md(epic);
   const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name);
   if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return false;
   const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
-  return info.folder === "ready" && !info.standing;
+  return info.status === "READY" && !info.standing;
 }
 
 /** An epic a backlog does not list, read as `loadBacklog` reads one: its file, and its priority from its record. */
 function epicInfo(root: string, epic: string): EpicInfo {
   const name = md(epic);
-  const file = epicFile(root, name);
-  const folder = !file ? null : relative(root, dirname(file)).replace(/\\/g, "/") === EPICS_READY_DIR ? "ready" : "refining";
-  const standing = folder === "ready" ? epicStanding(readFileSync(file!, "utf8")) : null;
   const { epics } = recordsOf(root, [], [name]).records;
   const record = Object.hasOwn(epics, name) ? epics[name]! : null;
-  return { name, folder, priority: record?.priority?.value ?? null, dependsOn: epicDependencies(root, name), standing, created: record?.created ?? null };
+  return { ...readEpicFile(root, name), priority: record?.priority?.value ?? null, created: record?.created ?? null };
 }
 
 const AGENT_DECISIONS_HEADER = [
@@ -406,7 +405,7 @@ function parkBlocks(backlog: Backlog, story: Story): string[] {
 
 /**
  * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block as a reason in the shape of the
- * `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`, `epic in refining/`).
+ * `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`, `epic refining`).
  */
 export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: string[] = [];
@@ -423,9 +422,10 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   blocks.push(...parkBlocks(backlog, story));
   if (story.epic !== null) {
     const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
-    if (epic.folder === null) blocks.push(`epic ${epic.name} not found`);
+    if (!epic.found) blocks.push(`epic ${epic.name} not found`);
     else {
-      if (epic.folder === "refining") blocks.push(`epic in ${EPICS_REFINING_DIR.split("/").pop()}/`);
+      if (epic.status === "REFINING") blocks.push(EPIC_REFINING);
+      else if (epic.status === null) blocks.push(`epic ${epic.name} has no **Status:** keyword`);
       if (epic.priority === null) blocks.push(EPIC_NO_PRIORITY);
       for (const dep of epic.dependsOn) if (!landed(backlog.root, dep)) blocks.push(`epic depends on ${dep} (not landed)`);
     }

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { DONE_STORIES_DIR, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, epicFiles, epicPaths, isEditorNote, isNoLinkPath, newEpicFile, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -31,12 +31,20 @@ describe("plan-paths", () => {
     assert.equal(newPlanFile(r, "c"), join(r, PLANS_READY_DIR, "c.md"));
   });
 
-  it("finds an epic in ready before refining, with or without .md", () => {
-    const r = checkout([`${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
-    assert.deepEqual([...EPIC_DIRS], [EPICS_READY_DIR, EPICS_REFINING_DIR]);
+  it("finds an epic in the one folder before the old ones, with or without .md", () => {
+    const r = checkout([`${EPICS_DIR}/d.md`, `${EPICS_READY_DIR}/d.md`, `${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
+    assert.deepEqual([...EPIC_DIRS], [EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]);
+    assert.equal(epicFile(r, "d"), join(r, EPICS_DIR, "d.md"));
     assert.equal(epicFile(r, "e"), join(r, EPICS_READY_DIR, "e.md"));
     assert.equal(epicFile(r, "f.md"), join(r, EPICS_REFINING_DIR, "f.md"));
     assert.equal(epicFile(r, "g"), null);
+    assert.equal(newEpicFile(r, "g"), join(r, EPICS_DIR, "g.md"));
+    assert.deepEqual(epicPaths(r, "g.md"), [join(r, EPICS_DIR, "g.md"), join(r, EPICS_READY_DIR, "g.md"), join(r, EPICS_REFINING_DIR, "g.md")]);
+    assert.deepEqual(epicFiles(r), [
+      { name: "d.md", rel: `${EPICS_DIR}/d.md` },
+      { name: "e.md", rel: `${EPICS_READY_DIR}/e.md` },
+      { name: "f.md", rel: `${EPICS_REFINING_DIR}/f.md` },
+    ]);
   });
 
   it("names story and story state files", () => {
