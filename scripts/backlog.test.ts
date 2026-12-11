@@ -1010,10 +1010,10 @@ describe("backlog: resume", () => {
       a: { ...STARTED, stop: { reason: "the verify failed", at: "2026-12-11T10:00:00.000Z" } },
       b: { ...STARTED },
     });
-    assert.deepEqual(cli("resume", "b"), { lines: ["backlog: story `b` is not stopped"], code: 2 });
-    assert.deepEqual(cli("resume", "zz"), { lines: ["backlog: no story `zz`"], code: 2 });
+    assert.deepEqual(cli("resume", "b"), refused(["backlog: story `b` is not stopped"], 2));
+    assert.deepEqual(cli("resume", "zz"), refused(["backlog: no story `zz`"], 2));
     assert.deepEqual(written(), []);
-    assert.deepEqual(cli("resume", "a"), { lines: ["story a's stop is cleared, by user (was: the verify failed); the runner takes it up at its next pick, or at its next launch"], code: 0 });
+    assert.deepEqual(cli("resume", "a"), { lines: ["story a's stop is cleared, by user (was: the verify failed); the runner takes it up at its next pick, or at its next launch"], errors: [], code: 0 });
     assert.equal(stateOf(root, storyId("a")).stop, undefined);
     assert.deepEqual(written(), [["user", { kind: "stop-cleared", id: "a" }]]);
   });
