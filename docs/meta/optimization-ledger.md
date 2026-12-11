@@ -1809,3 +1809,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /move-heading .*--emptying/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-070 verify --changed says a clean tree checked nothing
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `dd95848fd`, `tips-from_simplify-hooks-relations-merges.md` #2
+- **Cause:** `verify --changed` scopes only `git status`, so on a clean tree it printed PASS with 0 pages and 0 test files; in `simplify-hooks-relations-merges` the session ran it after every commit (call 91), read the PASS as *the branch is green*, and missed the level-review cap its committed review items broke, about 100k weighted tokens, about 70k avoidable
+- **Change:** `scripts/lib/verify.ts`: `cleanTreeLine`; `scripts/verify.ts`: when `--changed` found no path and `--since` was not given, one line after the PASS/FAIL line saying nothing was checked, with how many commits HEAD is past main and `npm run verify -- --since main`; `scripts/lib/verify.test.ts` checks the line
+- **Expected:** about 30k to 70k weighted tokens per run whose session runs a scoped verify after committing
+- **Watch:** sessions whose `verify --changed` ran on a clean tree: whether they follow with `verify -- --since main` or a scoped check before committing, against reading the PASS as the branch's verdict
+- **Harm:** a script or wait loop that reads verify's last line and misreads the new one, or a session that runs `--since main` where its uncommitted check sufficed
+- **Probe:** `bash /verify -- --since/`
+- **Status:** trial
+- **Runs:**
