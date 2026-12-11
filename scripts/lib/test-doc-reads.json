@@ -269,7 +269,7 @@
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "8450e38a9222",
+    "hash": "748a1d7720dd",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {

@@ -119,7 +119,7 @@ describe("procedure-at-edit", () => {
       assert.equal(await decide(edit(root, "src/x.test.ts"), dir, "context"), null);
       const bash = (command: string) => ({ session_id: "s1", tool_name: "Bash", cwd: root, tool_input: { command } });
       const diff = await decide(bash("npm run -s engine-diff -- --diff"), dir, "context");
-      assert.match(diff.hookSpecificOutput.additionalContext, /^engine-diff: run `npm run engine-diff -- --save --reuse`/);
+      assert.match(diff.hookSpecificOutput.additionalContext, /^engine-diff: a phase owner.s start record comes from `--harness`/);
       assert.equal(await decide(bash("npm run engine-diff -- --save"), dir, "context"), null);
       assert.equal(await decide(bash("npm run -s outline -- src/x.test.ts"), dir, "context"), null, "a script no rule names gets nothing");
       assert.match((await decide(edit(root, "data/a.json"), dir, "context")).hookSpecificOutput.additionalContext, /^data-files: /);
