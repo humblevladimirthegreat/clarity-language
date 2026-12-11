@@ -94,9 +94,9 @@ Notified is none until the first notice.
 ### gate-reruns-owner-verify
 
 - **Cause:** each phase owner ends with a passing full `npm run verify`, whose build runs the test suite, then commits only the handoff and follow-ups; the runner's gate in `phaseGate` (`scripts/lib/run-queue-phases.ts`) then runs the full `npm test` and `npm run verify -- --since main` on the same code; in `backlog-store-types.md` the gate took 4, 4, 6, 8 and 2 minutes after phases 1 to 5 (medium confidence: timed from `tmp/logs/queue/runner.log`, the reuse not tried)
-- **Estimate:** about 24 critical-path minutes per run, 1 retro, about 24 critical-path minutes in total
+- **Estimate:** about 7 to 24 critical-path minutes per run, 2 retros, about 31 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7)
 - **Fix size:** small to medium, `phaseGate` skips both runs when `tmp/state/verify-last-full.json` passed with no failing test and the changes since its `head` touch only `docs/backlog/`, `docs/plans/` and `tmp/` (the rule of `scripts/lib/verify-reuse.ts`), and logs the reuse; it is the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`
 - **Notified:** 2026-12-10, about 24 critical-path minutes
 - **Status:** open
 
