@@ -1,6 +1,6 @@
 /**
  * Retie Ageben in the docs, AGENTS.md / README.md, source string literals, and solver and Spec fixtures
- * from the map dumped by convert-word --lexicon (which already retied the lexicon CSVs).
+ * from the map convert-word writes when it respells the lexicon (which already retied the lexicon CSVs).
  *
  * Only spans the doc lint reads as Ageben are rewritten (plus emphasised prose runs that parse
  * as an Ageben sentence or phrase); other hits are listed for review. English copies follow
