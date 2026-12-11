@@ -1,12 +1,10 @@
 /**
  * Validate data/lexicon-compounds.csv against published roots and uniqueness rules,
  * and the published roots against their tails and the hook-compound and holder checks (src/root-tails.ts).
- *
- * Run: npm run check-compounds
- *      npm run check-compounds -- --json
  */
 import { readFileSync } from "node:fs";
 
+import { defineCli } from "../src/define-cli.mjs";
 import {
   parseCompoundCsv,
   validateCompoundRows,
@@ -19,24 +17,18 @@ import { holderHostForms, validateRootTails } from "../src/root-tails.js";
 const publishedPath = dataPath("lexicon-published.csv");
 const compoundsPath = dataPath("lexicon-compounds.csv");
 
-function parseArgs(argv: string[]): { json: boolean } {
-  let json = false;
-  for (const arg of argv) {
-    if (arg === "--json") {
-      json = true;
-      continue;
-    }
-    if (arg === "--help" || arg === "-h") {
-      console.error("Usage: npm run check-compounds [--json]");
-      process.exit(0);
-    }
-    throw new Error(`Unknown argument: ${arg}`);
-  }
-  return { json };
-}
+const cli = defineCli({
+  summary:
+    "Validates data/lexicon-compounds.csv against published roots and uniqueness rules, and the published roots\n" +
+    "against their tails and the hook-compound and holder checks (src/root-tails.ts).",
+  flags: {
+    json: { type: "boolean", help: "print the result as JSON ({ ok, count, errors }) instead of text" },
+  },
+  exits: { 0: "every compound and root passed", 1: "a compound or root failed a check" },
+});
 
 function main(): void {
-  const { json } = parseArgs(process.argv.slice(2));
+  const { json } = cli.parse(process.argv.slice(2)).flags;
   const publishedRoots = new Set(
     parsePublishedCsv(readFileSync(publishedPath, "utf8"))
       .map((row) => row.root.trim())

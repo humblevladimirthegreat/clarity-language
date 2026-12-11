@@ -1,26 +1,6 @@
 /**
  * Tooling for the head-by-head compound pass (docs/meta/procedures/lexicon.md, "Adding compounds").
  * Roots are named by seed or English label, never by spelling.
- *
- * Run: npm run compound-fill -- heads                       (heads by compound count)
- *      npm run compound-fill -- heads 🐦 bird house          (one head: its row and compounds)
- *      npm run compound-fill -- synsets herb spice           (WordNet noun senses, to pick a synset)
- *      npm run compound-fill -- candidates herb.n.02 spice.n.02 [--depth N] [--max-rank N] [--all]
- *      npm run compound-fill -- check basil mint parsley     (or `-` for one word per line on stdin)
- *      npm run compound-fill -- draft path/to/draft.csv [--write]
- *      npm run compound-fill -- --help                       (print this text)
- *
- * candidates: hyponyms ranked by word frequency (a multiword lemma counts as unranked); covered
- * senses are hidden unless --all. --depth N: how many hyponym levels below each synset to walk
- * (default 1, direct hyponyms only). --max-rank N: drop candidates ranked past N (default: no cap).
- * For a broad head (bird.n.01) walk deep with a rank cap: --depth 8 --max-rank 15000.
- *
- * draft: checks each row and prints the compounds it would make; exits 1 when a row has an error.
- * With --write it appends the rows to data/lexicon-compounds.csv, only when no row has an error.
- *
- * Add --json to any command. The draft CSV has the header
- *   english,left,join,head,abstract,mnemonic
- * where `left` and `head` are seeds or English labels and `join` is l, m, n, or r.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -38,6 +18,7 @@ import {
   type Lexicon,
 } from "../src/compound-fill.js";
 import { parseCsv } from "../src/csv.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { parseCompoundCsv, serializeCompoundCsv } from "../src/lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../src/lexicon-search.js";
 import { ensureFrequencyFile, loadFrequencyRanks } from "../src/lexicon-place.js";
@@ -48,12 +29,68 @@ const compoundsPath = dataPath("lexicon-compounds.csv");
 /** Rank for a lemma outside the 50k frequency list, multiword lemmas included. */
 const UNRANKED = 50001;
 
-function usage(help = false): never {
-  const text = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, "");
-  if (help) console.log(text);
-  else console.error(text);
-  process.exit(help ? 0 : 2);
-}
+const json = { type: "boolean", help: "print the result as JSON" } as const;
+const number = (value: string) => (value.trim() !== "" && !Number.isNaN(Number(value))) || "a number";
+
+const cli = defineCli({
+  summary:
+    "Tooling for the head-by-head compound pass (docs/meta/procedures/lexicon.md, \"Adding compounds\").\n" +
+    "Roots are named by seed or English label, never by spelling.",
+  commands: {
+    heads: {
+      summary: "Heads by compound count; with cues, each head's row and compounds.",
+      flags: { json },
+      args: [{ name: "cue", optional: true, variadic: true, help: "heads by seed or English label (🐦 bird house); default every head" }],
+      exits: { 0: "the heads printed" },
+    },
+    synsets: {
+      summary: "WordNet noun senses of each word, to pick a synset.",
+      flags: { json },
+      args: [{ name: "word", variadic: true, help: "English words (herb spice)" }],
+      exits: { 0: "the senses printed" },
+    },
+    candidates: {
+      summary:
+        "Hyponyms of each synset, ranked by word frequency.\n" +
+        "A multiword lemma counts as unranked; covered senses are hidden unless --all.\n" +
+        "For a broad head (bird.n.01) walk deep with a rank cap: --depth 8 --max-rank 15000.",
+      flags: {
+        depth: {
+          type: "string",
+          value: "N",
+          default: "1",
+          check: number,
+          help: "how many hyponym levels below each synset to walk (1: direct hyponyms only)",
+        },
+        "max-rank": { type: "string", value: "N", check: number, help: "drop candidates ranked past N (default: no cap)" },
+        all: { type: "boolean", help: "show senses already covered too" },
+        json,
+      },
+      args: [{ name: "synset", variadic: true, help: "WordNet synsets (herb.n.02 spice.n.02)" }],
+      exits: { 0: "the candidates printed" },
+    },
+    check: {
+      summary: "Exact hits of each English word on an existing sense.",
+      flags: { json },
+      args: [{ name: "word", variadic: true, help: "English words (basil mint parsley), or `-` alone for one word per line on stdin" }],
+      exits: { 0: "the hits printed", 2: "`-` read no word from stdin" },
+    },
+    draft: {
+      summary:
+        "Checks each row of a draft CSV and prints the compounds it would make.\n" +
+        "The draft CSV has the header\n" +
+        "  english,left,join,head,abstract,mnemonic\n" +
+        "where `left` and `head` are seeds or English labels and `join` is l, m, n, or r.",
+      flags: {
+        write: { type: "boolean", help: "append the rows to data/lexicon-compounds.csv, only when no row has an error" },
+        json,
+      },
+      args: [{ name: "draft.csv", path: true, help: "the draft CSV" }],
+      exits: { 0: "every row passed (and was appended, with --write)", 1: "a row has an error (nothing written)" },
+    },
+  },
+  exits: { 1: "a lexicon, WordNet or frequency file could not be read or fetched" },
+});
 
 function loadLexicon(): Lexicon {
   return {
@@ -263,52 +300,28 @@ function draft(path: string, write: boolean, lexicon: Lexicon, json: boolean): n
 }
 
 async function main(): Promise<number> {
-  const args = process.argv.slice(2);
-  const flag = (name: string) => {
-    const at = args.indexOf(name);
-    if (at < 0) return false;
-    args.splice(at, 1);
-    return true;
-  };
-  const value = (name: string) => {
-    const at = args.indexOf(name);
-    if (at < 0) return undefined;
-    const [, v] = args.splice(at, 2);
-    return v;
-  };
-  if (flag("--help") || flag("-h")) usage(true);
-  const json = flag("--json");
-  const all = flag("--all");
-  const write = flag("--write");
-  const depth = Number(value("--depth") ?? 1);
-  const maxRank = Number(value("--max-rank") ?? Infinity);
-  const [command, ...rest] = args;
+  const parsed = cli.parse(process.argv.slice(2));
   const lexicon = loadLexicon();
 
-  switch (command) {
+  switch (parsed.command) {
     case "synsets":
-      if (rest.length === 0) usage();
-      return synsets(rest, json);
+      return synsets(parsed.args.word, parsed.flags.json);
     case "heads":
-      return heads(rest, lexicon, json);
+      return heads(parsed.args.cue, lexicon, parsed.flags.json);
     case "check": {
+      const rest = parsed.args.word;
       const words = rest.length === 1 && rest[0] === "-"
         ? readFileSync(0, "utf8").split("\n").map((w) => w.trim()).filter(Boolean)
         : rest;
-      if (words.length === 0) usage();
-      return check(words, lexicon, json);
+      if (words.length === 0) cli.refuse("check: `-` read no word from stdin");
+      return check(words, lexicon, parsed.flags.json);
     }
     case "candidates": {
-      if (rest.length === 0) usage();
-      return candidates(rest, { depth, maxRank, all }, lexicon, json);
+      const { depth, "max-rank": maxRank, all, json } = parsed.flags;
+      return candidates(parsed.args.synset, { depth: Number(depth), maxRank: Number(maxRank ?? Infinity), all }, lexicon, json);
     }
-    case "draft": {
-      const path = rest[0];
-      if (!path) usage();
-      return draft(path, write, lexicon, json);
-    }
-    default:
-      usage();
+    case "draft":
+      return draft(parsed.args["draft.csv"], parsed.flags.write, lexicon, parsed.flags.json);
   }
 }
 

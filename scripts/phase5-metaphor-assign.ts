@@ -1,17 +1,13 @@
 #!/usr/bin/env node
 /**
- * Phase 5: two-pass LLM metaphor assignment (Approach B — target lemma).
- *
- * propose — Pass 1 (random chunks → pool 50) + Pass 2 (top 5 + mnemonics)
- * review  — print top-5 table for human
- * apply   — write human accept decision to lexicon-published.csv
- *
- * Env: LM_STUDIO_BASE_URL, LM_STUDIO_MODEL, OPENAI_API_KEY
+ * Phase 5: two-pass LLM metaphor assignment (Approach B — target lemma): propose candidates for a lemma,
+ * review them, and apply the human's decision to lexicon-published.csv.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { escapeCsvField, parseCsv } from "../src/csv.js";
+import { defineCli } from "../src/define-cli.mjs";
 import {
   chunkEmptyRowsRandom,
   enrichPass2Candidates,
@@ -48,7 +44,48 @@ import {
 import { loadProjectEnv } from "./lib/load-env.js";
 import { REPO_ROOT, dataPath } from "../src/repo-paths.js";
 
-loadProjectEnv(REPO_ROOT);
+const lemmaFlag = { type: "string", value: "WORD", help: "the target lemma (required)" } as const;
+const integer = (least?: number) => (value: string) =>
+  (Number.isInteger(Number(value)) && (least === undefined || Number(value) >= least)) ||
+  (least === undefined ? "an integer" : `an integer >= ${least}`);
+
+const cli = defineCli({
+  summary:
+    "Phase 5: two-pass LLM metaphor assignment (Approach B — target lemma).\n" +
+    "Env: LM_STUDIO_BASE_URL, LM_STUDIO_MODEL, OPENAI_API_KEY.",
+  commands: {
+    propose: {
+      summary: "Pass 1 (random chunks → pool 50) + Pass 2 (top 5 + mnemonics), saved to the lemma's staging file.",
+      flags: {
+        lemma: lemmaFlag,
+        seed: { type: "string", value: "N", default: "42", check: integer(), help: "the seed for the random chunks" },
+        chunks: { type: "string", value: "N", default: "5", check: integer(1), help: "how many chunks pass 1 asks about" },
+        "per-chunk": { type: "string", value: "N", default: "10", check: integer(1), help: "rows per chunk" },
+        pass: { type: "string", value: "PASS", default: "all", choices: ["1", "2", "all"], help: "run only pass 1, only pass 2, or both" },
+      },
+      exits: { 0: "the staging file written", 1: ["the lemma is invalid or already assigned", "pass 2 alone with an empty pass 1 pool", "the model failed"] },
+    },
+    review: {
+      summary: "Prints the top-5 table for human review.",
+      flags: { lemma: lemmaFlag },
+      exits: { 0: "the table printed", 1: "the lemma has no staging file" },
+    },
+    apply: {
+      summary: "Writes the human accept decision to lexicon-published.csv.",
+      flags: {
+        lemma: lemmaFlag,
+        "dry-run": { type: "boolean", help: "print the change instead of writing it" },
+      },
+      exits: { 0: "the decision applied (or REVIEW: no change)", 1: ["the lemma has no staging file", "the staging decision is not valid", "the chosen row was not found"] },
+    },
+    ping: {
+      summary: "Checks the LM Studio server and lists its models.",
+      flags: { "smoke-test": { type: "boolean", help: "also send one chat completion" } },
+      exits: { 0: "the server answered", 1: "the server or the model failed" },
+    },
+  },
+});
+
 const assignDir = dataPath("phase5-assign");
 
 type CliArgs = {
@@ -63,65 +100,17 @@ type CliArgs = {
 };
 
 function parseArgs(argv: string[]): CliArgs {
-  const tokens = argv.slice(2);
-  const command = tokens[0];
-  if (command !== "propose" && command !== "review" && command !== "apply" && command !== "ping") {
-    throw new Error(
-      "Usage: npm run metaphor-assign -- <propose|review|apply|ping> [--lemma=WORD] [options]",
-    );
+  const parsed = cli.parse(argv);
+  const args: CliArgs = { command: parsed.command, lemma: "", seed: 42, chunks: 5, perChunk: 10, pass: "all", dryRun: false, smokeTest: false };
+  if (parsed.command === "ping") return { ...args, smokeTest: parsed.flags["smoke-test"] };
+  args.lemma = parsed.flags.lemma ?? "";
+  if (!args.lemma) cli.refuse(`${parsed.command}: --lemma=WORD is required`);
+  if (parsed.command === "apply") args.dryRun = parsed.flags["dry-run"];
+  if (parsed.command === "propose") {
+    const { seed, chunks, "per-chunk": perChunk, pass } = parsed.flags;
+    return { ...args, seed: Number(seed), chunks: Number(chunks), perChunk: Number(perChunk), pass: pass as CliArgs["pass"] };
   }
-
-  let lemma = "";
-  let seed = 42;
-  let chunks = 5;
-  let perChunk = 10;
-  let pass: "1" | "2" | "all" = "all";
-  let dryRun = false;
-  let smokeTest = false;
-
-  for (const token of tokens.slice(1)) {
-    if (token === "--dry-run") {
-      dryRun = true;
-      continue;
-    }
-    if (token === "--smoke-test") {
-      smokeTest = true;
-      continue;
-    }
-    const eq = token.indexOf("=");
-    if (eq === -1) continue;
-    const key = token.slice(0, eq);
-    const value = token.slice(eq + 1);
-    switch (key) {
-      case "--lemma":
-        lemma = value;
-        break;
-      case "--seed":
-        seed = Number(value);
-        break;
-      case "--chunks":
-        chunks = Number(value);
-        break;
-      case "--per-chunk":
-        perChunk = Number(value);
-        break;
-      case "--pass":
-        if (value === "1" || value === "2" || value === "all") pass = value;
-        else throw new Error('--pass must be "1", "2", or "all"');
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (command !== "ping" && !lemma) throw new Error("--lemma=WORD is required");
-  if (command === "propose" || command === "review" || command === "apply") {
-    if (!Number.isInteger(seed)) throw new Error("--seed must be an integer");
-    if (!Number.isInteger(chunks) || chunks < 1) throw new Error("--chunks must be >= 1");
-    if (!Number.isInteger(perChunk) || perChunk < 1) throw new Error("--per-chunk must be >= 1");
-  }
-
-  return { command, lemma, seed, chunks, perChunk, pass, dryRun, smokeTest };
+  return args;
 }
 
 function loadStaging(lemma: string): StagingFile | null {
@@ -448,7 +437,8 @@ async function cmdPropose(args: CliArgs): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv);
+  const args = parseArgs(process.argv.slice(2));
+  loadProjectEnv(REPO_ROOT);
 
   switch (args.command) {
     case "propose":

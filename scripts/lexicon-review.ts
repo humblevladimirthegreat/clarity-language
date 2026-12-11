@@ -5,20 +5,10 @@
  * The model only sees English: every check is one atomic question about a concrete / abstract /
  * mnemonic tuple or a word pair. Results are a triage queue for a human; nothing here edits
  * the lexicon CSVs. Plan: docs/meta/lexicon-review.md.
- *
- *   ping [--smoke-test]
- *   calibrate <check,…> [--sample N --seed S]     write gold.jsonl skeleton, or score labeled gold
- *   run <check> [--limit N] [--only A,B] [--single-pass | --full] [--model ID] [--reasoning none|low|medium|high|default]
- *       default: adaptive (pass 2 only near the flag boundary); reasoning none unless LEXICON_REVIEW_REASONING is set
- *   pairs [--embed] [--scan] [--min-sim 0.85] [--max-pairs 300] [--max-overlay 100]
- *   report <check> [--worst N]
- *   triage
- *   status
- *
- * Env: LM_STUDIO_BASE_URL, LM_STUDIO_MODEL (or LEXICON_REVIEW_MODEL), LEXICON_REVIEW_EMBED_MODEL.
  */
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { concreteAbstractCollide } from "../src/lexicon-published-lint.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import {
@@ -60,26 +50,113 @@ import {
 } from "./lib/lexicon-review-subjects.js";
 import type { Check, Subject } from "./lib/lexicon-review-types.js";
 
+const REASONING: Reasoning[] = ["none", "low", "medium", "high", "default"];
+
+const number = (value: string) => Number.isFinite(Number(value)) || "a number";
+const checkIds = (list: boolean) => (value: string) =>
+  value === "all" ||
+  (list ? value.split(",") : [value]).every((id) => CHECKS.some((c) => c.id === id.trim())) ||
+  `${list ? "check ids, comma-separated, or all" : "a check id"} (${CHECKS.map((c) => c.id).join(", ")})`;
+
+const model = {
+  type: "string",
+  value: "ID",
+  help: "the model (default: LEXICON_REVIEW_MODEL, else LM_STUDIO_MODEL; `ping` lists loaded models)",
+} as const;
+const reasoning = {
+  type: "string",
+  value: "LEVEL",
+  choices: REASONING,
+  help: "the model's reasoning effort (default: LEXICON_REVIEW_REASONING, else none; none is about 6x faster)",
+} as const;
+const asked = { model, reasoning };
+
+const cli = defineCli({
+  summary:
+    "LLM-driven lexicon review with a local model (LM Studio). The model only sees English: every check is one atomic\n" +
+    "question about a concrete / abstract / mnemonic tuple or a word pair. Results are a triage queue for a human;\n" +
+    "nothing here edits the lexicon CSVs. Plan: docs/meta/lexicon-review.md.\n" +
+    "Env: LM_STUDIO_BASE_URL, LM_STUDIO_MODEL (or LEXICON_REVIEW_MODEL), LEXICON_REVIEW_EMBED_MODEL.",
+  commands: {
+    ping: {
+      summary: "Checks the LM Studio server and lists its loaded models.",
+      flags: {
+        "smoke-test": { type: "boolean", help: "also ask the model for one short reply" },
+        model,
+      },
+      exits: { 0: "the server answered", 1: "the server or the model failed" },
+    },
+    calibrate: {
+      summary: "Writes a gold.jsonl skeleton to label (--sample), or scores the labeled gold against the model.",
+      flags: {
+        sample: { type: "string", value: "N", check: number, help: "write a skeleton of N entries per check instead of scoring" },
+        seed: { type: "string", value: "S", check: number, help: "the sampling seed (default 1)" },
+        force: { type: "boolean", help: "with --sample, overwrite gold.jsonl, discarding its labels" },
+        ...asked,
+      },
+      args: [{ name: "checks", check: checkIds(true), help: "check ids, comma-separated, or all" }],
+      exits: { 0: "the skeleton written or the scores printed", 1: ["gold.jsonl exists (without --force)", "the model or a file failed"] },
+    },
+    run: {
+      summary:
+        "Asks the model one check over its subjects, caching each answer. By default adaptive: the 2nd pass only near\n" +
+        "the flag boundary.",
+      flags: {
+        limit: { type: "string", value: "N", check: number, help: "ask about at most N subjects" },
+        only: { type: "string", value: "A,B", help: "only these subject keys, comma-separated" },
+        "single-pass": { type: "boolean", help: "one pass per subject, never a second" },
+        full: { type: "boolean", help: "two passes for every subject" },
+        ...asked,
+      },
+      args: [{ name: "check", check: checkIds(false), help: "the check id" }],
+      exits: { 0: "the check ran", 1: ["the check has no subjects (run pairs or run bias-prone first)", "the model failed"] },
+    },
+    pairs: {
+      summary: "Writes the word pairs the pair checks ask about: spelling-based, then by embeddings or a synonym scan.",
+      flags: {
+        embed: { type: "boolean", help: "add pairs by embedding similarity (LEXICON_REVIEW_EMBED_MODEL)" },
+        scan: { type: "boolean", help: "add pairs from one synonym-scan prompt over every abstract" },
+        "min-sim": { type: "string", value: "X", check: number, help: "with --embed, the least similarity of a pair (default 0.85)" },
+        "max-pairs": { type: "string", value: "N", check: number, help: "with --embed, at most N row pairs (default 300)" },
+        "max-overlay": { type: "string", value: "N", check: number, help: "with --embed, at most N overlay pairs (default 100)" },
+        ...asked,
+      },
+      exits: { 0: "the pairs written", 1: "the model failed" },
+    },
+    report: {
+      summary: "Prints the worst findings of each check from the cached answers.",
+      flags: {
+        worst: { type: "string", value: "N", check: number, help: "how many findings per check (default 30)" },
+        ...asked,
+      },
+      args: [{ name: "checks", check: checkIds(true), help: "check ids, comma-separated, or all" }],
+      exits: { 0: "the findings printed" },
+    },
+    triage: {
+      summary: "Writes the triage queue from every check's cached answers, keeping human_decision and notes.",
+      flags: asked,
+      exits: { 0: "the triage queue written" },
+    },
+    status: {
+      summary: "Counts each check's subjects by status from the cached answers.",
+      flags: asked,
+      exits: { 0: "the counts printed" },
+    },
+  },
+  exits: { 1: "no model set (LM_STUDIO_MODEL or --model), or the run failed" },
+});
+
+const parsed = cli.parse(process.argv.slice(2));
+
 loadProjectEnv(REPO_ROOT);
 
 type Args = { command: string; positional: string[]; flags: Map<string, string | true> };
 
-function parseArgs(argv: string[]): Args {
-  const [command = "", ...rest] = argv.slice(2);
-  const positional: string[] = [];
+function parseArgs(): Args {
   const flags = new Map<string, string | true>();
-  for (let i = 0; i < rest.length; i++) {
-    const token = rest[i]!;
-    if (!token.startsWith("--")) {
-      positional.push(token);
-      continue;
-    }
-    const [name, inline] = token.slice(2).split("=", 2) as [string, string | undefined];
-    if (inline !== undefined) flags.set(name, inline);
-    else if (rest[i + 1] !== undefined && !rest[i + 1]!.startsWith("--")) flags.set(name, rest[++i]!);
-    else flags.set(name, true);
-  }
-  return { command, positional, flags };
+  for (const { name, value } of parsed.given) flags.set(name, Array.isArray(value) ? value.join(",") : value);
+  const positional = Object.values(parsed.args as Record<string, string>);
+  return { command: parsed.command, positional, flags };
 }
 
 const flagStr = (a: Args, name: string): string | undefined => {
@@ -102,8 +179,6 @@ function config(args: Args): LlmClientConfig {
   }
   return { ...base, model };
 }
-
-const REASONING: Reasoning[] = ["none", "low", "medium", "high", "default"];
 
 /** `none` skips the thinking trace (about 6x faster); calibrate before trusting it over `default`. */
 function reasoningOf(args: Args): Reasoning {
@@ -310,7 +385,7 @@ function cmdTriage(args: Args): void {
 }
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv);
+  const args = parseArgs();
   switch (args.command) {
     case "ping":
       return cmdPing(args);
@@ -326,8 +401,6 @@ async function main(): Promise<void> {
       return cmdTriage(args);
     case "status":
       return status(args);
-    default:
-      throw new Error("Usage: npm run lexicon-review -- <ping|calibrate|run|pairs|report|triage|status> [options]");
   }
 }
 

@@ -1,13 +1,10 @@
 /**
  * Validate data/lexicon-published.csv literal vs abstract sense separation, and
  * that every root + ending glosses to its own label (docs/meta/glosses.md § Round trip).
- *
- * Run: npm run lint:lexicon
- *      npm run lint:lexicon -- --json
  */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import {
   validatePublishedSenseSeparation,
   type PublishedSenseError,
@@ -19,24 +16,21 @@ import { dataPath } from "../src/repo-paths.js";
 
 const publishedPath = dataPath("lexicon-published.csv");
 
-function parseArgs(argv: string[]): { json: boolean } {
-  let json = false;
-  for (const arg of argv) {
-    if (arg === "--json") {
-      json = true;
-      continue;
-    }
-    if (arg === "--help" || arg === "-h") {
-      console.error("Usage: npm run lint:lexicon [--json]");
-      process.exit(0);
-    }
-    throw new Error(`Unknown argument: ${arg}`);
-  }
-  return { json };
-}
+const cli = defineCli({
+  summary:
+    "Validates data/lexicon-published.csv: each row's concrete and abstract senses differ, and every root + ending\n" +
+    "glosses to its own label (docs/meta/glosses.md § Round trip).",
+  flags: {
+    json: {
+      type: "boolean",
+      help: "print the sense check as JSON ({ ok, count, errors }) instead of text; gloss collisions still set the exit but are not printed",
+    },
+  },
+  exits: { 0: "every row passed and no gloss label collides", 1: ["a row's concrete and abstract senses collide", "one morph gloss label names several forms"] },
+});
 
 function main(): void {
-  const { json } = parseArgs(process.argv.slice(2));
+  const { json } = cli.parse(process.argv.slice(2)).flags;
   const rows = parsePublishedCsv(readFileSync(publishedPath, "utf8"));
   const errors: PublishedSenseError[] = validatePublishedSenseSeparation(rows);
 

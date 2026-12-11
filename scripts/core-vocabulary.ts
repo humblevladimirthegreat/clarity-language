@@ -1,26 +1,11 @@
 /**
- * Core vocabulary seed (docs/meta/procedures/lexicon.md#core-vocabulary-column).
- *
- * Run: npm run core-vocabulary                 report against the `core` column (or the seed when it is empty):
- *                                              per checkpoint, the roots it introduces, its review count, and a
- *                                              flag when it is over the cap of new roots
- *      npm run core-vocabulary -- --write      fill the empty `core` column from first appearance in stage banks;
- *                                              refuses when any `core` cell is already set
- *      npm run core-vocabulary -- --write --force   reseed, overwriting hand edits (--force does nothing alone)
- *      npm run core-vocabulary -- --for clause.md:beginner [--limit 12]
- *                                              spacing for one checkpoint (page.md:band or page.md#id): roots it may
- *                                              introduce, roots it could pull forward, review roots unused longest
- *      npm run core-vocabulary -- --look-alikes [--limit 12]
- *                                              fix options for each look-alike pair: where each root could be
- *                                              introduced instead, and clash-free substitutes of the same kind
- *      npm run core-vocabulary -- --help       print this text
- *
- * --limit N: how many review roots (--for) or substitutes (--look-alikes) to list; default 12.
- * --for and --look-alikes do not combine with --write.
+ * Core vocabulary seed (docs/meta/procedures/lexicon.md#core-vocabulary-column): report the `core` column per
+ * checkpoint, space one checkpoint, list fix options for look-alike pairs, or seed an empty column.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { levelReviewPages, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import {
   CORE_CAP,
@@ -53,20 +38,53 @@ const files = [
 /** Pull-forward candidates shown with `--for`. */
 const PULL_FORWARD_SHOWN = 5;
 
+const cli = defineCli({
+  summary:
+    "Reports the core column (or the seed from first appearance in the stage banks, when the column is empty):\n" +
+    "per checkpoint, the roots it introduces, its review count, and a flag when it is over the cap of new roots.",
+  flags: {
+    write: {
+      type: "boolean",
+      help: "fill the empty core column from first appearance in stage banks; refuses when any core cell is already set",
+    },
+    force: { type: "boolean", help: "with --write, reseed over cells already set, overwriting hand edits (does nothing alone)" },
+    for: {
+      type: "string",
+      value: "CHECKPOINT",
+      help:
+        "spacing for one checkpoint (page.md:band or page.md#id, e.g. clause.md:beginner): roots it may introduce,\n" +
+        "roots it could pull forward, review roots unused longest",
+    },
+    "look-alikes": {
+      type: "boolean",
+      help: "fix options for each look-alike pair: where each root could be introduced instead, and clash-free substitutes of the same kind",
+    },
+    limit: {
+      type: "string",
+      value: "N",
+      default: "12",
+      check: (value) => /^\d+$/.test(value) || "a whole number",
+      help: "how many review roots (--for) or substitutes (--look-alikes) to list",
+    },
+  },
+  exits: {
+    0: "the report printed (and the column seeded, with --write)",
+    1: ["--write without --force found core cells already set", "a bank root has no lexicon row (after --write)", "a checkpoint named by --for was not found"],
+  },
+});
+
 type Options = { write: boolean; force: boolean; for?: string | undefined; lookAlikes: boolean; limit: number };
 
 function parseArgs(argv: string[]): Options {
-  const options: Options = { write: false, force: false, lookAlikes: false, limit: 12 };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--write") options.write = true;
-    else if (arg === "--force") options.force = true;
-    else if (arg === "--for" && argv[i + 1]) options.for = argv[++i];
-    else if (arg === "--look-alikes") options.lookAlikes = true;
-    else if (arg === "--limit" && /^\d+$/.test(argv[i + 1] ?? "")) options.limit = Number(argv[++i]);
-    else throw new Error(`Unknown argument: ${arg}`);
-  }
-  if ((options.for || options.lookAlikes) && options.write) throw new Error("--for and --look-alikes do not combine with --write");
+  const { flags } = cli.parse(argv);
+  const options: Options = {
+    write: flags.write,
+    force: flags.force,
+    for: flags.for,
+    lookAlikes: flags["look-alikes"],
+    limit: Number(flags.limit),
+  };
+  if ((options.for || options.lookAlikes) && options.write) cli.refuse("--for and --look-alikes do not combine with --write");
   return options;
 }
 
@@ -144,10 +162,6 @@ function printLookAlikes(checkpoints: Checkpoint[], core: ReadonlyMap<string, st
 }
 
 function main(): void {
-  if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
-    return;
-  }
   const options = parseArgs(process.argv.slice(2));
   const tables = loadDefaultTables();
   const pages = pathPages();
