@@ -33,12 +33,13 @@
       "3",
       "4"
     ],
-    "rest": false,
+    "rest": true,
     "sessions": [
       "0daa4efa-1c8a-44fd-8fd3-f1ff634ed7b9",
       "5156ba52-682e-4c6d-aca5-c13851806931",
       "f6eda57e-07a4-4c5b-a4c8-682868825e7e",
-      "4beb86cd-4d0e-47ce-91a6-c6dd9b6f89f8"
+      "4beb86cd-4d0e-47ce-91a6-c6dd9b6f89f8",
+      "54d35adf-394d-446e-825c-d8306674552a"
     ],
     "spent": [
       {

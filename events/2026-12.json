@@ -4372,5 +4372,61 @@
       "id": "verify-and-token-report-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T03:45:00.723Z",
+    "by": "ui",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 246,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:45:38.653Z",
+    "by": "ui",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "skip-retro-set",
+      "on": false
+    },
+    "seq": 247,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:47:03.323Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "phase-started",
+      "session": "54d35adf-394d-446e-825c-d8306674552a"
+    },
+    "seq": 248,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:49:16.500Z",
+    "by": "agent",
+    "command": {
+      "id": "cli-spec-helper",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 249,
+    "subject": {
+      "id": "cli-spec-helper",
+      "kind": "story"
+    }
   }
 ]
