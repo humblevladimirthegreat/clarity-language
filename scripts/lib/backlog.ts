@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { basename, dirname, join, relative } from "node:path";
 import type { z } from "zod";
 
-import { AGENT_DECISIONS_FILE, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, epicFile, findEpic, REJECTED_DIR, storyFile } from "./plan-paths.ts";
 import { awaitingReview, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, readEpicFile, validateFiles } from "./backlog-files.ts";
 import { EPIC_REFINING, type EpicStatus } from "./epic-status.ts";
@@ -135,7 +135,6 @@ export type Backlog = {
   records?: BacklogRecords;
 };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 // ---------------------------------------------------------------------------
 // Story files
@@ -182,7 +181,7 @@ export function storyText(story: Story): string {
 // Epics
 
 function epicText(root: string, epic: string): string | null {
-  const file = epicFile(root, epic);
+  const file = findEpic(root, epicFile(epic));
   return file ? readFileSync(file, "utf8") : null;
 }
 
@@ -199,7 +198,7 @@ export function epicDependencies(root: string, epic: string): string[] {
 
 /** Whether epic `epic` has landed: deleted, so no epic folder and not `rejected/` holds a file of that name. */
 export function landed(root: string, epic: string): boolean {
-  return epicFile(root, epic) === null && !existsSync(join(root, REJECTED_DIR, md(epic)));
+  return findEpic(root, epicFile(epic)) === null && !existsSync(join(root, REJECTED_DIR, epicFile(epic)));
 }
 
 /**
@@ -208,8 +207,8 @@ export function landed(root: string, epic: string): boolean {
  * `READY`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
 export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): boolean {
-  const name = md(epic);
-  const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name);
+  const name = epicFile(epic);
+  const stories = backlog.stories.filter((s) => s.epic !== null && epicFile(s.epic) === name);
   if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return false;
   const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
   return info.status === "READY" && !info.standing;
@@ -217,7 +216,7 @@ export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): 
 
 /** An epic a backlog does not list, read as `loadBacklog` reads one: its file, and its priority from its record. */
 function epicInfo(root: string, epic: string): EpicInfo {
-  const name = md(epic);
+  const name = epicFile(epic);
   const { epics } = recordsOf(root, [], [name]).records;
   const record = Object.hasOwn(epics, name) ? epics[name]! : null;
   return { ...readEpicFile(root, name), priority: record?.priority?.value ?? null, created: record?.created ?? null };
@@ -255,7 +254,7 @@ export function agentDecisionSections(root: string): string[] {
  * and whether entries moved; nothing when the epic has no file.
  */
 export function closeFinishedEpic(root: string, epic: string, date: string): { files: string[]; moved: boolean } {
-  const file = epicFile(root, epic);
+  const file = findEpic(root, epicFile(epic));
   if (file === null) return { files: [], moved: false };
   const entries = decidedByAgentText(readFileSync(file, "utf8"));
   const files = entries === null ? [] : [logAgentDecisions(root, `epic \`${basename(file)}\``, date, entries)];
@@ -340,7 +339,7 @@ export const NO_DONE = "no Definition of Done";
 export function hasDone(root: string, story: Story): boolean {
   if (doneItems(story.body).length > 0) return true;
   if (typeof story.standing !== "string") return false;
-  const file = epicFile(root, story.standing);
+  const file = findEpic(root, epicFile(story.standing));
   return file !== null && refillDone(readFileSync(file, "utf8"), story.id).length > 0;
 }
 
@@ -396,8 +395,8 @@ const openDecisions = (park: Park): string => `${park.decisions.filter((d) => d.
  * A story with no record is blocked by its epic's park alone.
  */
 function parkBlocks(backlog: Backlog, story: Story): string[] {
-  const epicFile = story.epic === null ? null : md(story.epic);
-  const epic = epicFile === null ? null : (backlog.records?.epics[epicFile] ?? null);
+  const name = story.epic === null ? null : epicFile(story.epic);
+  const epic = name === null ? null : (backlog.records?.epics[name] ?? null);
   const record = backlog.records?.stories[story.id];
   const found = record ? blockers(record, epic) : story.status !== "done" && epic?.park !== undefined && epic.park.lifted === undefined ? [{ kind: "parked" as const, on: "epic" as const, park: epic.park }] : [];
   return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${epicFile} parked: ${openDecisions(b.park)}`]));
@@ -421,7 +420,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
   blocks.push(...parkBlocks(backlog, story));
   if (story.epic !== null) {
-    const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
+    const epic = backlog.epics.get(epicFile(story.epic)) ?? epicInfo(backlog.root, story.epic);
     if (!epic.found) blocks.push(`epic ${epic.name} not found`);
     else {
       if (epic.status === "REFINING") blocks.push(EPIC_REFINING);
@@ -557,11 +556,11 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
       items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), created: s.created ?? null, stories: [s] });
       continue;
     }
-    const name = md(s.epic);
+    const name = epicFile(s.epic);
     let item = epics.get(name);
     if (!item) {
       const info = backlog.epics.get(name);
-      item = { kind: "epic", name, priority: info?.priority ?? null, file: epicFile(backlog.root, name), created: info?.created ?? null, stories: [] };
+      item = { kind: "epic", name, priority: info?.priority ?? null, file: findEpic(backlog.root, name), created: info?.created ?? null, stories: [] };
       epics.set(name, item);
       items.push(item);
     }
@@ -569,7 +568,7 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   }
   for (const [name, info] of backlog.epics) {
     if (!info.standing || epics.has(name)) continue;
-    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), created: info.created ?? null, stories: [] };
+    const item: Item = { kind: "epic", name, priority: info.priority, file: findEpic(backlog.root, epicFile(name)), created: info.created ?? null, stories: [] };
     epics.set(name, item);
     items.push(item);
   }

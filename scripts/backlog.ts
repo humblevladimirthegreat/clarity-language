@@ -127,7 +127,7 @@ import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, epicFile, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, findEpic, epicFile, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { git, worktreePath } from "./lib/run-queue-procs.ts";
@@ -645,7 +645,7 @@ function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   if (!PLAN_ID.test(args.id)) throw new Error(`\`${args.id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
   if (existsSync(storyFile(root, args.id)) || backlog.stories.some((s) => s.id.toLowerCase() === args.id.toLowerCase())) throw new Error(`story \`${args.id}\` exists`);
   if (args.epic !== null) {
-    const found = epicFile(root, args.epic);
+    const found = findEpic(root, epicFile(args.epic));
     if (!found) throw new Error(`no epic \`${args.epic}\` in an epic folder`);
     const text = readFileSync(found, "utf8");
     if (epicStatus(text) !== "READY") throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
@@ -754,7 +754,7 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   }
   if (s.epic === null) throw new Error(`story \`${s.id}\` is a lone story: only a standing epic's story is turned down`);
   const epic = md(s.epic);
-  const file = epicFile(root, epic);
+  const file = findEpic(root, epicFile(epic));
   if (!file) throw new Error(`no epic \`${epic}\` in an epic folder`);
   const what = `epic \`${epic}\``;
   const line = `- ${backlog.today}, \`${s.id}\`, ${s.kind ? `\`${s.kind}\`` : "no kind"}${args.reverted ? ", reverted" : ""}: ${args.reason}`;
@@ -864,7 +864,7 @@ function cleanUpRun(root: string, id: string): string[] {
 
 /** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`), its record with its file; refuses one that is not finished. */
 function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): string[] {
-  if (epicFile(root, epic) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
+  if (findEpic(root, epicFile(epic)) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
   if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not \`READY\`, is standing, has no story, or has a story not done`);
   send(root, removed("epic", epic), by);
   const { files, moved } = closeFinishedEpic(root, epic, backlog.today);
@@ -911,7 +911,7 @@ function setPriority(root: string, args: Extract<BacklogArgs, { command: "priori
   const by = args.by ?? writerOf(env);
   const { kind, id } = args.subject;
   if (kind === "epic") {
-    if (epicFile(root, id) === null) throw new Error(`no epic \`${id}\` in an epic folder`);
+    if (findEpic(root, epicFile(id)) === null) throw new Error(`no epic \`${id}\` in an epic folder`);
     send(root, { kind: "priority-set", subject: args.subject, value: args.value }, by);
     return [`set epic ${id} to ${p(args.value)}, by ${by}`];
   }

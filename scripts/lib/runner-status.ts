@@ -27,6 +27,7 @@ import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts"
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
+import { epicFile } from "./plan-paths.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
@@ -170,7 +171,6 @@ function stopOf(state: StoryState): StoryStop | null {
 /** No reader of a state looks at the story file, so a record's lifecycle is wrapped with this in its place. */
 const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /**
  * What the status views read of the store, read in one go: `stateOf` gives a story's lifecycle by its id, flat and
@@ -195,7 +195,7 @@ export function storeReads(root: string): StoreReads {
   const { stories: records, epics } = storeFor(root).all();
   const states = new Map<string, StoryState>();
   const epicPark = (file: string): Park | null => {
-    const park = Object.hasOwn(epics, md(file)) ? epics[md(file)]!.park : undefined;
+    const park = Object.hasOwn(epics, epicFile(file)) ? epics[epicFile(file)]!.park : undefined;
     return park !== undefined && park.lifted === undefined ? park : null;
   };
   return {
@@ -209,7 +209,7 @@ export function storeReads(root: string): StoreReads {
     },
     blockersOf: (id, epic) => {
       if (!Object.hasOwn(records, id)) return [];
-      const file = epic === null ? null : md(epic);
+      const file = epic === null ? null : epicFile(epic);
       return blockers(records[id]!, file !== null && Object.hasOwn(epics, file) ? epics[file]! : null);
     },
     epicPark,

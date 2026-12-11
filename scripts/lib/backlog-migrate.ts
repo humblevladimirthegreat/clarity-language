@@ -20,7 +20,7 @@ import { forgetStore, provideStore } from "./backlog-store-for.ts";
 import { clip } from "./build-output.ts";
 import { mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
+import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 import { isRunning } from "./runner-lock.ts";
 
@@ -245,7 +245,7 @@ function oldPaths(root: string): { stories: string[]; epics: string[]; states: s
   const tracked = git(root, "ls-files", "-z", "--", STATE_FILES);
   if (!tracked.ok) throw new Error(`git ls-files failed in ${root} (${tracked.reason}): ${tracked.out}`);
   for (const path of tracked.out.split("\0")) if (path.trim()) states.add(path.trim());
-  return { stories: within(STORY_DIRS), epics: within(EPIC_DIRS), states: [...states].sort() };
+  return { stories: within(STORY_DIRS), epics: within([EPICS_DIR, ...OLD_EPIC_DIRS]), states: [...states].sort() };
 }
 
 /** The first place two readings of the views differ, as one line, or null when they are the same. */

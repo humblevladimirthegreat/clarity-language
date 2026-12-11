@@ -14,6 +14,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
+import { epicFile } from "./plan-paths.ts";
 
 /** The ledger's open opportunities, one line each. */
 function openOpportunities(ledgerFile: string): string[] {
@@ -28,7 +29,6 @@ export function opportunitySummary(ledgerFile = LEDGER_PATH): string[] {
 
 type Item = { kind: "epic" | "story"; name: string; priority: number | null; created: string | null; stories: Story[] };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
 /** Whether a story with `status` shows in the backlog view: every status but `done`. */
@@ -66,7 +66,7 @@ function openItems(backlog: Backlog): Item[] {
       items.push({ kind: "story", name: s.id, priority: s.priority, created: s.created ?? null, stories: [s] });
       continue;
     }
-    const name = md(s.epic);
+    const name = epicFile(s.epic);
     let item = epics.get(name);
     if (!item) {
       const info = backlog.epics.get(name);
@@ -219,7 +219,7 @@ function epicSpend(backlog: Backlog, reads: StoreReads): Map<string, { usd: numb
   const spend = new Map<string, { usd: number; unpriced: number }>();
   for (const s of backlog.stories) {
     if (s.epic === null) continue;
-    const name = md(s.epic);
+    const name = epicFile(s.epic);
     const sum = spend.get(name) ?? { usd: 0, unpriced: 0 };
     const steps = reads.stateOf(s.id).spent ?? [];
     if (!steps.length && s.status === "done") sum.unpriced++;

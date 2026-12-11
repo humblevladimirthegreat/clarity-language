@@ -10,7 +10,7 @@ import { join, relative } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
 import { loadBacklog } from "./backlog.ts";
-import { epicFile, planFile } from "./plan-paths.ts";
+import { findEpic, epicFile, planFile } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
 import { finishedOf, heldOf, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
@@ -91,7 +91,7 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: string): Promise<void>
  * writing the file when it removed any; null when the epic has no **Source:** line.
  */
 function pruneRefillSource(cwd: string, epic: string | null): { source: string; removed: number } | null {
-  const file = epic === null ? null : epicFile(cwd, epic);
+  const file = epic === null ? null : findEpic(cwd, epicFile(epic));
   const source = file === null ? undefined : epicStanding(readFileSync(file, "utf8"))?.source;
   if (source === undefined) return null;
   const { quoted, text } = pruneQuotedItems(cwd, source);

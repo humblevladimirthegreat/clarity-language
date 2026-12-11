@@ -14,10 +14,9 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf } from "./backlog-store-for.ts";
-import { AGENT_DECISIONS_FILE, epicFiles as listEpics, epicPaths, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, epicFile, epicFiles as listEpics, epicPath, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
 const day = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10);
 const DAY = 86400;
@@ -85,7 +84,7 @@ export const aiCommit = (subject: string, coAuthors: string): boolean => /\bclau
 
 const mdFiles = (root: string, dir: string): string[] => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith(".md")).sort() : []);
 
-const rejected = (root: string, epic: string): boolean => existsSync(join(root, REJECTED_DIR, md(epic)));
+const rejected = (root: string, epic: string): boolean => existsSync(join(root, REJECTED_DIR, epicFile(epic)));
 
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
@@ -112,7 +111,7 @@ function behindCycle(backlog: Backlog): Set<string> {
 function neverLands(backlog: Backlog, s: Story, cycle: Set<string>): string[] {
   const out: string[] = [];
   if (s.epic !== null) {
-    if (rejected(backlog.root, s.epic)) out.push(`epic ${md(s.epic)} rejected`);
+    if (rejected(backlog.root, s.epic)) out.push(`epic ${epicFile(s.epic)} rejected`);
     for (const dep of epicDependencies(backlog.root, s.epic)) if (rejected(backlog.root, dep)) out.push(`epic depends on ${dep}, rejected`);
   }
   if (cycle.has(s.id)) out.push("an `after` cycle");
@@ -143,7 +142,7 @@ function standingLines(backlog: Backlog): string[] {
   const out: string[] = [];
   for (const [name, info] of [...backlog.epics].sort(([a], [b]) => a.localeCompare(b))) {
     if (!info.standing) continue;
-    const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name && s.status !== "done");
+    const stories = backlog.stories.filter((s) => s.epic !== null && epicFile(s.epic) === name && s.status !== "done");
     const ready = stories.filter((s) => readiness(backlog, s).ready).length;
     const awaiting = awaitingReview(backlog, name).length;
     const open = openRefill(backlog, name);
@@ -158,11 +157,11 @@ function standingLines(backlog: Backlog): string[] {
 
 /** The standing epics' stories not done with no priority, with their kind and `audit` label (`backlog.md#who-sets-a-priority`). */
 function awaitingLines(backlog: Backlog, open: Story[]): string[] {
-  const standing = (s: Story) => s.epic !== null && !!backlog.epics.get(md(s.epic))?.standing;
+  const standing = (s: Story) => s.epic !== null && !!backlog.epics.get(epicFile(s.epic))?.standing;
   return open
     .filter((s) => standing(s) && s.priority === null && s.kind !== REFILL_KIND)
-    .sort((a, b) => md(a.epic!).localeCompare(md(b.epic!)) || a.id.localeCompare(b.id))
-    .map((s) => `${s.id.padEnd(32)} ${md(s.epic!)}, kind ${s.kind ?? "none"}, ${s.audit ?? "no audit label"}`);
+    .sort((a, b) => epicFile(a.epic!).localeCompare(epicFile(b.epic!)) || a.id.localeCompare(b.id))
+    .map((s) => `${s.id.padEnd(32)} ${epicFile(s.epic!)}, kind ${s.kind ?? "none"}, ${s.audit ?? "no audit label"}`);
 }
 
 /**
@@ -183,11 +182,11 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const { root } = backlog;
   const open = backlog.stories.filter((s) => s.status !== "done");
   const epicFiles = listEpics(root).map((e) => ({ ...e, status: readEpicFile(root, e.name).status }));
-  const epicAt = new Map(epicFiles.map((e) => [e.name, e]));
+  const epicAt = new Map<string, (typeof epicFiles)[number]>(epicFiles.map((e) => [e.name, e]));
   const storyEdits = lastEdits(root, [STORIES_DIR]);
   // An epic's last edit in any epic folder, by its name: one that moved between folders keeps the edits made before.
   const epicEdits = new Map<string, number>();
-  for (const [file, time] of lastEdits(root, epicFiles.flatMap((e) => epicPaths("", e.name)))) {
+  for (const [file, time] of lastEdits(root, epicFiles.map((e) => epicPath("", e.name)))) {
     const name = file.split("/").pop()!;
     if ((epicEdits.get(name) ?? -1) < time) epicEdits.set(name, time);
   }
@@ -195,9 +194,9 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const recheck: string[] = [];
   for (const s of open) {
     if (s.epic === null) continue;
-    const epic = epicAt.get(md(s.epic));
+    const epic = epicAt.get(epicFile(s.epic));
     if (epic?.status === "REFINING") recheck.push(`${s.id}: epic ${epic.name} refining`);
-    else if (!epic && rejected(root, s.epic)) recheck.push(`${s.id}: epic ${md(s.epic)} in ${folderName(REJECTED_DIR)}`);
+    else if (!epic && rejected(root, s.epic)) recheck.push(`${s.id}: epic ${epicFile(s.epic)} in ${folderName(REJECTED_DIR)}`);
     if (!epic) continue;
     const storyDate = storyEdits.get(`${STORIES_DIR}/${s.id}.md`);
     const epicDate = epicEdits.get(epic.name);
@@ -217,7 +216,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...open.filter((s) => s.epic === null && s.priority === null).map((s) => `story ${s.id}`),
   ];
 
-  const named = new Set(backlog.stories.flatMap((s) => (s.epic === null ? [] : [md(s.epic)])));
+  const named = new Set<string>(backlog.stories.flatMap((s) => (s.epic === null ? [] : [epicFile(s.epic)])));
   const emptyEpics = epicFiles.filter((e) => e.status === "READY" && !named.has(e.name)).map((e) => e.name);
   const finished = epicFiles.filter((e) => e.status === "READY" && finishedEpic(backlog, e.name)).map((e) => e.name);
   const ideas = mdFiles(root, IDEAS_DIR).filter((name) => !epicAt.has(name));
@@ -236,7 +235,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   });
   const allBlocked: string[] = [];
   for (const name of [...named].sort()) {
-    const stories = open.filter((s) => s.epic !== null && md(s.epic) === name);
+    const stories = open.filter((s) => s.epic !== null && epicFile(s.epic) === name);
     if (stories.length && stories.every((s) => !readiness(backlog, s).ready)) allBlocked.push(`${name}: ${stories.length} open, none ready`);
   }
 
@@ -245,7 +244,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const byPriority = (a: Story, b: Story) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id);
   for (const name of [...named].sort()) {
     sizes.push(`epic ${name} (${p(epicAt.has(name) ? epicPriority(name) : null)})`);
-    sizes.push(...backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name).sort(byPriority).map(sizeLine));
+    sizes.push(...backlog.stories.filter((s) => s.epic !== null && epicFile(s.epic) === name).sort(byPriority).map(sizeLine));
   }
   const lone = backlog.stories.filter((s) => s.epic === null).sort(byPriority);
   if (lone.length) sizes.push("lone stories", ...lone.map(sizeLine));
@@ -253,7 +252,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   return [
     ...section("stories to recheck against their epic:", recheck),
     ...section("no priority, not ready until they get one:", noPriority),
-    ...section(`${NO_DONE}, not ready until they get one:`, open.filter((s) => s.status === "todo" && !hasDone(root, s)).map((s) => `${s.id} (${s.epic === null ? "lone" : md(s.epic)})`)),
+    ...section(`${NO_DONE}, not ready until they get one:`, open.filter((s) => s.status === "todo" && !hasDone(root, s)).map((s) => `${s.id} (${s.epic === null ? "lone" : epicFile(s.epic)})`)),
     ...section("ready epics with no story:", emptyEpics),
     ...section("finished epics, every story done (`npm run backlog -- close-epic NAME` moves its Decided by agent entries to the audit log and deletes it):", finished),
     ...section(`agent decisions to review, in ${AGENT_DECISIONS_FILE}:`, agentDecisionSections(root)),
@@ -264,7 +263,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...section("standing epics:", standingLines(backlog)),
     ...section("awaiting review, a priority or a turn-down:", awaitingLines(backlog, open)),
     ...section("agent-set priorities:", agentSetLines(records, open)),
-    ...section("no retro (skipRetro):", open.filter((s) => s.skipRetro === true).map((s) => `${s.id} (${s.epic === null ? "lone" : md(s.epic)})`)),
+    ...section("no retro (skipRetro):", open.filter((s) => s.skipRetro === true).map((s) => `${s.id} (${s.epic === null ? "lone" : epicFile(s.epic)})`)),
     ...opportunitySummary(ledgerFile),
   ];
 }

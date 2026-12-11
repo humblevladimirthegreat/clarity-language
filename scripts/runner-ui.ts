@@ -55,7 +55,7 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
-import { DONE_STORIES_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, findEpic, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/run-queue-procs.ts";
@@ -268,7 +268,7 @@ function priority(root: string, body: Record<string, unknown>): Answer {
   if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, `name must be a ${kind}'s file name`);
   const problem = priorityProblem(value);
   if (problem) return replied({ ok: false, message: problem });
-  const file = kind === "story" ? storyFile(root, name) : epicFile(root, name);
+  const file = kind === "story" ? storyFile(root, name) : findEpic(root, epicFile(name));
   if (file === null || !existsSync(file)) return refused(404, `no ${kind} named ${JSON.stringify(name)}`);
   const p = (n: number | null): string => (n === null ? "none" : String(n));
   const to = value as number | null;

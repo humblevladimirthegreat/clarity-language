@@ -7,7 +7,7 @@ import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
 import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { dumpToFiles } from "./backlog-snapshot.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
@@ -35,9 +35,11 @@ type World = {
   worktrees: string[];
   branches: Record<string, string>;
   main: string[];
-  /** A story file's text by story id (empty when not given), and each epic's file in ready/ by its name. */
+  /** A story file's text by story id (empty when not given), and each epic's file in the epic folder by its name. */
   texts: Record<string, string>;
   epics: Record<string, { record: EpicRecord; text: string }>;
+  /** The files under the old epic folders at a branch tip, by tip (none when not given). */
+  oldEpics?: Record<string, string[]>;
   /** The branches on origin, by name, and the stories whose watcher is alive or whose landing is under way. */
   origin: Record<string, string>;
   watchers: string[];
@@ -59,8 +61,8 @@ function depsOf(w: World): DoctorDeps {
     texts.set(file, w.texts[id] ?? "");
   }
   for (const [name, { text }] of Object.entries(w.epics)) {
-    paths.add(join(ROOT, EPICS_READY_DIR, name));
-    texts.set(join(ROOT, EPICS_READY_DIR, name), text);
+    paths.add(join(ROOT, EPICS_DIR, name));
+    texts.set(join(ROOT, EPICS_DIR, name), text);
   }
   for (const id of w.worktrees) paths.add(worktreePath(id, ROOT));
   const git = (_cwd: string, ...args: string[]): GitResult => {
@@ -69,6 +71,7 @@ function depsOf(w: World): DoctorDeps {
       const tip = id === undefined ? undefined : w.branches[id];
       return tip === undefined ? { ok: false, out: "", reason: "other" } : { ok: true, out: tip };
     }
+    if (args[0] === "ls-tree") return { ok: true, out: (w.oldEpics?.[args[3]!] ?? []).join("\n") };
     if (args[0] === "merge-base" && args[1] === "--is-ancestor") return w.main.includes(args[2]!) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
     if (args[0] === "ls-remote" && args[1] === "origin") {
       const tip = w.origin[args[2]!.replace(/^refs\/heads\//, "")];
@@ -246,6 +249,17 @@ describe("backlog doctor", () => {
     assert.equal(fix.journal, "git merge --no-ff run/journal");
     assert.equal(fix.nobranch, "git -C .claude/worktrees/nobranch switch -c run/nobranch");
     assert.equal(fix.nowt, "git worktree add .claude/worktrees/nowt run/nowt");
+  });
+
+  it("stops on a run branch that still has an epic in an old folder, with the git mv that settles it", () => {
+    const w = clean();
+    w.oldEpics = { "t-run1": [`${EPICS_READY_DIR}/e.md`] };
+    const lines = doctor(ROOT, depsOf(w));
+    assert.deepEqual(
+      lines.map((l) => [l.check, l.subject, l.severity, l.problem]),
+      [["epic-folder", "run1", "stop", `run/run1 has the epic ${EPICS_READY_DIR}/e.md in an old folder`]],
+    );
+    assert.equal(lines[0]!.fix, `git -C .claude/worktrees/run1 mv ${EPICS_READY_DIR}/e.md ${EPICS_DIR}/e.md && git -C .claude/worktrees/run1 commit -m "run1: ${EPICS_DIR}/e.md in the one epic folder"`);
   });
 
   it("reads a journal entry against git: a merge main holds early, a branch moved or lost, and a merge landed past it", () => {

@@ -10,7 +10,7 @@ import type { QueueRun } from "../run-queue.ts";
 import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, findEpic, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft } from "./run-queue-planning.ts";
 import { z } from "zod";
@@ -322,7 +322,7 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string):
   const removed = [file, runStateDir(cwd, id)].filter((p) => existsSync(p)).map((p) => relative(cwd, p));
   const entries = decidedByAgent(readFileSync(file, "utf8"));
   const { epic } = storyOf(tr.get(id));
-  const target = epic === null ? null : epicFile(cwd, epic);
+  const target = epic === null ? null : findEpic(cwd, epicFile(epic));
   const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries ?? undefined);
   const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
   const moved = target === null || text === null ? null : { target, text };
@@ -507,7 +507,7 @@ function closeEpic(cwd: string, main: string, story: Story): { changes: BranchCh
   const name = story.epic;
   if (name === null) return { changes: [], line: null };
   const backlog = loadBacklog(cwd);
-  const file = epicFile(cwd, name);
+  const file = findEpic(cwd, epicFile(name));
   if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main), name, story.id)) return { changes: [], line: null };
   let moved = false;
   const changes = changesBy(cwd, [relative(cwd, file), AGENT_DECISIONS_FILE], () => {

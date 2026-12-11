@@ -16,7 +16,7 @@ import { type Backlog, epicDependencies, type EpicInfo, parseStoryText, type Sto
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { epicStanding, type Standing } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
-import { DONE_STORIES_DIR, epicFile, epicFiles, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -102,7 +102,6 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   opportunity: "`opportunity` must be a ledger cause key, or left out",
 };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /** The problems of a frontmatter object the schema refused: one per key at fault, and one per key a story file does not hold. */
 function frontProblems(issues: readonly z.core.$ZodIssue[]): string[] {
@@ -173,15 +172,15 @@ export function writeStoryFile(root: string, file: StoryFile): string {
 // ---------------------------------------------------------------------------
 // Loading
 
-/** An epic as its file gives it: its folder (`null` when no epic folder has it), its **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not in `ready/`). */
-export type EpicFile = Omit<EpicInfo, "priority" | "created">;
+/** An epic as its file gives it: its folder (`null` when no epic folder has it), its **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not READY). */
+export type EpicDoc = Omit<EpicInfo, "priority" | "created">;
 
 /** The backlog's files in the checkout at `root`. */
 export type BacklogFiles = {
   root: string;
   stories: StoryFile[];
   /** Each epic a story names, and each standing epic, by file name with `.md`. */
-  epics: Map<string, EpicFile>;
+  epics: Map<string, EpicDoc>;
   /** Story files that did not parse, as `validateFiles` messages. */
   problems: string[];
   /** Ids of story files that did not parse, so links to them are not reported twice. */
@@ -193,9 +192,9 @@ export type BacklogFiles = {
 };
 
 /** Epic `epic`'s file in the checkout at `root`, read as `loadFiles` reads it: its **Status:** keyword, not its folder, says whether it is ready. */
-export function readEpicFile(root: string, epic: string): EpicFile {
-  const name = md(epic);
-  const file = epicFile(root, name);
+export function readEpicFile(root: string, epic: string): EpicDoc {
+  const name = epicFile(epic);
+  const file = findEpic(root, name);
   const text = file === null ? null : readFileSync(file, "utf8");
   const status = text === null ? null : epicStatus(text);
   const standing = text !== null && status === "READY" ? epicStanding(text) : null;
@@ -235,7 +234,7 @@ export function loadFiles(root: string): BacklogFiles {
   files.stories.sort((a, b) => (fileName(a) < fileName(b) ? -1 : fileName(a) > fileName(b) ? 1 : 0));
   for (const story of files.stories) {
     if (story.epic === null) continue;
-    const name = md(story.epic);
+    const name = epicFile(story.epic);
     if (!files.epics.has(name)) files.epics.set(name, readEpicFile(root, name));
   }
   const epics = epicFiles(root);
@@ -293,7 +292,7 @@ export function validateFiles(files: BacklogFiles): string[] {
     if (twin) out.push(`story \`${id}\`: the id is not unique (\`${twin}\`)`);
     lower.set(id.toLowerCase(), id);
   }
-  const epicOf = (name: string): EpicFile => files.epics.get(md(name)) ?? readEpicFile(files.root, name);
+  const epicOf = (name: string): EpicDoc => files.epics.get(epicFile(name)) ?? readEpicFile(files.root, name);
   for (const s of files.stories) {
     const raw = readFrontId(files.root, s);
     if (raw !== undefined && raw !== s.id) out.push(`story \`${s.id}\`: frontmatter \`id\` \`${String(raw)}\` does not match the file name`);
@@ -306,8 +305,8 @@ export function validateFiles(files: BacklogFiles): string[] {
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
     if (!s.done && s.epic !== null) {
       const epic = epicOf(s.epic);
-      if (!epic.found) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
-      else if (epic.status === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);
+      if (!epic.found) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` is in no epic folder`);
+      else if (epic.status === null) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);
     }
   }
   out.push(...refillChecks(files, epicOf));
@@ -319,7 +318,7 @@ export function validateFiles(files: BacklogFiles): string[] {
  * The refill rules on each story that is not done: a refill story has no epic and names a standing epic that is `READY`, no
  * other story has `standing`, and a standing epic has at most one refill story (`standing-epics.md#refill`).
  */
-function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicFile): string[] {
+function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicDoc): string[] {
   const out: string[] = [];
   const open = files.stories.filter((s) => !s.done);
   for (const s of open) {

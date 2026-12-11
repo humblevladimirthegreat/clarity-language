@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import { explainNext, loadBacklog, next } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, epicFiles, newEpicFile, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicFiles, epicPath, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
@@ -35,7 +35,7 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
 
 /** Sets the keyword on epic `name`'s **Status:** line in the checkout at `root` to `keyword`, moving no file. */
 function setEpicStatus(root: string, name: string, keyword: "READY" | "REFINING"): void {
-  const file = newEpicFile(root, name);
+  const file = epicPath(root, epicFile(name));
   const text = readFileSync(file, "utf8");
   const changed = text.replace(/^\*\*Status:\*\* [A-Z]+/m, `**Status:** ${keyword}`);
   assert.notEqual(changed, text, `${name} had another keyword`);

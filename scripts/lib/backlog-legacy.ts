@@ -12,7 +12,10 @@ import { firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from ".
 import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, epicFile, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, EPICS_DIR, findEpic, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+
+/** Every folder an epic sat in before the store's upgrade to version 5: the one folder first, then the old ones. */
+const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git } from "./run-queue-procs.ts";
 
@@ -31,7 +34,7 @@ export function legacyCloudIds(root: string): string[] {
 
 /** The number on epic `epic`'s **Priority:** line, where its file still has one; null when it has none, or no file. */
 function epicPriority(root: string, epic: string): number | null {
-  const file = epicFile(root, epic);
+  const file = findEpic(root, epicFile(epic));
   const line = file ? readFileSync(file, "utf8").match(/^\*\*Priority:\*\*(.*)$/m) : null;
   const m = line?.[1]!.match(/^\s*(-?\d+(?:\.\d+)?)\b/);
   return m ? Number(m[1]) : null;

@@ -13,7 +13,7 @@ import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "./backlog-standing.ts";
 import { mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { epicFile, STORIES_DIR } from "./plan-paths.ts";
+import { epicFile, findEpic, STORIES_DIR } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 
 /** What `writeRefill` takes beyond the epic: the date of the id (the backlog's today by default), and who asked. */
@@ -22,7 +22,6 @@ export type RefillOptions = { today?: string; via?: string };
 /** The story `writeRefill` wrote and committed, its file relative to the root; or why it wrote none. */
 export type RefillResult = { ok: true; id: string; file: string } | { ok: false; reason: string };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /** The body of standing epic `epic`'s refill story: one sentence, then the epic's **Design authority:** line when it has one. */
 function refillBody(epic: string, epicText: string): string {
@@ -37,12 +36,12 @@ function refillBody(epic: string, epicText: string): string {
  * refused commit leaves no file and no staged path.
  */
 export function writeRefill(root: string, epic: string, opts: RefillOptions = {}): RefillResult {
-  const name = md(epic);
+  const name = epicFile(epic);
   const backlog = loadBacklog(root);
   const refusal = refillRefusal(backlog, name);
   if (refusal !== null) return { ok: false, reason: refusal };
   const id = refillId(name.slice(0, -3), opts.today ?? backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
-  const epicText = readFileSync(epicFile(root, name)!, "utf8");
+  const epicText = readFileSync(findEpic(root, name)!, "utf8");
   const file: StoryFile = { ...refillFileFront(name), id, body: refillBody(name, epicText), done: false };
   const message = `${REFILL_COMMIT_PREFIX}${id}: written for ${name}${opts.via ? ` (${opts.via})` : ""}`;
   const path = `${STORIES_DIR}/${id}.md`;

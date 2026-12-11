@@ -11,6 +11,7 @@ import { type Cloud, type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, 
 import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
+import { epicFile } from "./plan-paths.ts";
 
 /** The one time of a seeded store's clock: when every seeded record was created and every seeded priority set. */
 export const SEED_AT = "2026-01-02T03:04:05.000Z";
@@ -21,7 +22,6 @@ export type SeedOptions = { now?: () => Date };
 /** The records and events a seeded store starts from, as stored: nothing here is checked until it is read. */
 export type SeedDump = { stories?: Record<string, unknown>; epics?: Record<string, unknown>; events?: StoreEvent[] };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /**
  * A memory store holding `dump` as it stands. The rules accept any record while the store is filled and parse from
@@ -120,7 +120,7 @@ export function seedRoot(root: string, stories: Story[], states: Record<string, 
   }
   const unlisted = Object.keys(states).filter((id) => !Object.hasOwn(dump.stories, id));
   if (unlisted.length) throw new Error(`seedRoot: a state for ${unlisted.join(", ")}, which the stories do not list`);
-  for (const [name, value] of Object.entries(epics)) dump.epics[md(name)] = parseEpic(md(name), { priority: priorityOf(value), created: SEED_AT });
+  for (const [name, value] of Object.entries(epics)) dump.epics[epicFile(name)] = parseEpic(epicFile(name), { priority: priorityOf(value), created: SEED_AT });
   const store = new SeededStore(dump, opts);
   provideStore(root, store);
   return store;
@@ -178,7 +178,7 @@ export function seedPriority(root: string, subject: Subject, value: number | nul
     const record = store.story(subject.id) ?? newStoryRecord(SEED_AT);
     store.refill({ stories: { ...dump.stories, [subject.id]: parseStory(subject.id, { ...record, priority }) }, epics: dump.epics, events: dump.events });
   } else {
-    const file = md(subject.id);
+    const file = epicFile(subject.id);
     const record = store.epic(file) ?? newEpicRecord(SEED_AT);
     store.refill({ stories: dump.stories, epics: { ...dump.epics, [file]: parseEpic(file, { ...record, priority }) }, events: dump.events });
   }

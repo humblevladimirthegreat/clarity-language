@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseStoryText } from "./backlog.ts";
 import { doneItems, h2Sections, namedIds, refillDone } from "./handoff-check.ts";
-import { epicFile, planFile, STORIES_DIR } from "./plan-paths.ts";
+import { findEpic, epicFile, planFile, STORIES_DIR } from "./plan-paths.ts";
 
 /** How many of a story's Definition of Done items a handoff lists as holding, of how many. */
 export type DoneProgress = { hold: number; total: number };
@@ -52,7 +52,7 @@ export function withRefillDone(cwd: string, id: string, text: string): string {
   } catch {
     return text;
   }
-  const file = typeof standing === "string" ? epicFile(cwd, standing) : null;
+  const file = typeof standing === "string" ? findEpic(cwd, epicFile(standing)) : null;
   if (file === null) return text;
   const items = refillDone(readFileSync(file, "utf8"), id);
   return items.length ? `${text.trimEnd()}\n\n## Definition of Done\n\n${items.join("\n")}\n` : text;

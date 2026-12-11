@@ -11,7 +11,7 @@ import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.t
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { BACKLOG_ROOT, DONE_STORIES_DIR, newEpicFile, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
@@ -91,7 +91,7 @@ export function putStory(root: string, story: Story, state?: StoryState): void {
 
 /** Writes the ready epic `name`, and gives its record `priority` in the store seeded for `root`. */
 function writeEpic(root: string, name: string, priority: number | null): void {
-  const file = newEpicFile(root, name);
+  const file = epicPath(root, epicFile(name));
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n`);
   seedPriority(root, { kind: "epic", id: name }, priority, "user");

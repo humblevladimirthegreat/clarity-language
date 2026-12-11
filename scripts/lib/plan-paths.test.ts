@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { DONE_STORIES_DIR, EPIC_DIRS, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, epicFiles, epicPaths, isEditorNote, isNoLinkPath, newEpicFile, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, epicFiles, epicPath, findEpic, formatPhase, isEditorNote, isNoLinkPath, phaseName, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, runBranch, storyId, RUN_STATE_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -23,28 +23,34 @@ describe("plan-paths", () => {
     root = "";
   });
 
-  it("finds a plan in the active folder before the ready one, with or without .md", () => {
-    const r = checkout([`${PLANS_READY_DIR}/a.md`, `${PLANS_ACTIVE_DIR}/a.md`, `${PLANS_READY_DIR}/b.md`]);
+  it("finds a handoff in the active folder only, with or without .md", () => {
+    const r = checkout([`${PLANS_ACTIVE_DIR}/a.md`, `${PLANS_READY_DIR}/b.md`]);
     assert.equal(planFile(r, "a"), join(r, PLANS_ACTIVE_DIR, "a.md"));
-    assert.equal(planFile(r, "b.md"), join(r, PLANS_READY_DIR, "b.md"));
-    assert.equal(planFile(r, "c"), null);
-    assert.equal(newPlanFile(r, "c"), join(r, PLANS_READY_DIR, "c.md"));
+    assert.equal(planFile(r, "a.md"), join(r, PLANS_ACTIVE_DIR, "a.md"));
+    assert.equal(planFile(r, "b"), null, "plans/ready/ is never read");
   });
 
-  it("finds an epic in the one folder before the old ones, with or without .md", () => {
-    const r = checkout([`${EPICS_DIR}/d.md`, `${EPICS_READY_DIR}/d.md`, `${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
-    assert.deepEqual([...EPIC_DIRS], [EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]);
-    assert.equal(epicFile(r, "d"), join(r, EPICS_DIR, "d.md"));
-    assert.equal(epicFile(r, "e"), join(r, EPICS_READY_DIR, "e.md"));
-    assert.equal(epicFile(r, "f.md"), join(r, EPICS_REFINING_DIR, "f.md"));
-    assert.equal(epicFile(r, "g"), null);
-    assert.equal(newEpicFile(r, "g"), join(r, EPICS_DIR, "g.md"));
-    assert.deepEqual(epicPaths(r, "g.md"), [join(r, EPICS_DIR, "g.md"), join(r, EPICS_READY_DIR, "g.md"), join(r, EPICS_REFINING_DIR, "g.md")]);
-    assert.deepEqual(epicFiles(r), [
-      { name: "d.md", rel: `${EPICS_DIR}/d.md` },
-      { name: "e.md", rel: `${EPICS_READY_DIR}/e.md` },
-      { name: "f.md", rel: `${EPICS_REFINING_DIR}/f.md` },
-    ]);
+  it("finds an epic in the one folder only, never in the old ones", () => {
+    const r = checkout([`${EPICS_DIR}/d.md`, `${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
+    assert.equal(findEpic(r, epicFile("d")), join(r, EPICS_DIR, "d.md"));
+    assert.equal(findEpic(r, epicFile("e")), null);
+    assert.equal(findEpic(r, epicFile("f.md")), null);
+    assert.equal(epicPath(r, epicFile("g")), join(r, EPICS_DIR, "g.md"));
+    assert.deepEqual(epicFiles(r), [{ name: "d.md", rel: `${EPICS_DIR}/d.md` }]);
+  });
+
+  it("makes each name once: story ids, epic files, run branches and phases", () => {
+    assert.equal(storyId("a-b"), "a-b");
+    assert.throws(() => storyId("a.md"), /no `\.md`/);
+    assert.throws(() => storyId("a/b"), /not a story id/);
+    assert.throws(() => storyId(""), /not a story id/);
+    assert.equal(epicFile("e"), "e.md");
+    assert.equal(epicFile("e.md"), "e.md");
+    assert.throws(() => epicFile("x/e.md"), /not an? epic file/);
+    assert.equal(runBranch("a-b"), "run/a-b");
+    assert.deepEqual([phaseName("2"), phaseName("P2"), phaseName(3), phaseName("2a")], ["2", "2", "3", "2a"]);
+    assert.throws(() => phaseName("two"), /not a phase name/);
+    assert.equal(formatPhase(phaseName("P2")), "P2");
   });
 
   it("names story and story state files", () => {

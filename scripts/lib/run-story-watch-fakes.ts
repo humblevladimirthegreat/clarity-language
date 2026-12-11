@@ -13,7 +13,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { runCheckout } from "./checkouts.ts";
-import { newEpicFile, STORIES_DIR, DONE_STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, epicPath, STORIES_DIR } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
@@ -31,7 +31,7 @@ export const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { ep
 
 /** The ready epic `e.md`'s file, with no priority in it: the store holds that. */
 export function putEpic(root: string): void {
-  const epic = newEpicFile(root, "e.md");
+  const epic = epicPath(root, epicFile("e.md"));
   mkdirSync(join(epic, ".."), { recursive: true });
   writeFileSync(epic, "# e.md\n\n**Status:** READY\n\n## Problem\n");
 }
@@ -60,7 +60,7 @@ export function put(root: string, known: Known, list: Story[], states: Record<st
     writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...story, done } as unknown as StoryFile));
   }
   const all = [...known.values()];
-  const epics = existsSync(newEpicFile(root, "e.md")) ? { "e.md": 1 } : {};
+  const epics = existsSync(epicPath(root, epicFile("e.md"))) ? { "e.md": 1 } : {};
   const clouds: [string, Cloud][] = [];
   if (seededFor.has(known)) {
     for (const [id, record] of Object.entries(storeFor(root).dump().stories)) {
