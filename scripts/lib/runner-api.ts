@@ -318,7 +318,7 @@ const decideSchema = z
 const ACTION_SCHEMAS = {
   /**
    * The run keys `ceiling`, `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
-   * `minSize`, `fableOverride` and `haltOnPark`: an absent key keeps the file's value and `null` clears it. Each is taken as
+   * `prioritize`, `fableOverride` and `haltOnPark`: an absent key keeps the file's value and `null` clears it. Each is taken as
    * given: the settings parser checks the values and names a bad one (a 409).
    */
   settings: z.object({
@@ -327,7 +327,7 @@ const ACTION_SCHEMAS = {
     skipRetro: z.unknown().optional(),
     stopAt: z.unknown().optional(),
     parallel: z.unknown().optional(),
-    minSize: z.unknown().optional(),
+    prioritize: z.unknown().optional(),
     fableOverride: z.unknown().optional(),
     haltOnPark: z.unknown().optional(),
   }),

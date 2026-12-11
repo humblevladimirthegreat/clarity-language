@@ -19,7 +19,7 @@
               <label>ceiling <input id="ceiling" class="narrow" type="number" min="0" step="any" placeholder="none" /></label>
               <label>stories <input id="stories" class="narrow" type="number" min="0" step="1" placeholder="none" /></label>
               <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
-              <label title="Prefer stories of at least this many phases, then stories that unblock one that big; a smaller story starts only when neither is ready, the biggest first; empty for no minimum">min size <input id="min-size" class="narrow" type="number" min="1" step="1" placeholder="none" /></label>
+              <label title="Which ready story a free slot starts: by priority alone; the most phases first (largest); or the most areas first, a global story widest (widest). Ties go by priority, and a story whose areas are free still starts first">prioritize <select id="prioritize"><option value="">priority</option><option value="largest">largest</option><option value="widest">widest</option></select></label>
             </div>
             <div class="control-row">
               <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop after step</button>

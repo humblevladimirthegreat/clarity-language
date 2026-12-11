@@ -5,12 +5,13 @@
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "./assert-never.ts";
 import { type Backlog, explainNext, next, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
+import { declaredAreas, slotAreas } from "./backlog-areas.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { Life } from "./run-queue-life.ts";
-import { formatSettings, parseSettings, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
+import { formatSettings, parseSettings, type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
@@ -247,40 +248,52 @@ export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly
   return slotBlockers(backlog, candidate, underWay)?.why ?? null;
 }
 
-/** The reason a story below `floor` phases is passed over; a refill story, and one with no `size`, never are. */
-export function sizeBlock(story: Story, floor: number): string | null {
-  return story.kind !== REFILL_KIND && story.size !== null && story.size < floor ? `size ${story.size} below ${floor}` : null;
+/**
+ * Story `s`'s measure under `by`: its `size` in phases for `largest`, the number of its areas for `widest` (a global
+ * story counts every area, `slotAreas`); null when the order never holds it back: a refill story, one with no `size`
+ * under `largest`, and one with neither areas nor `global` under `widest`.
+ */
+export function rankMeasure(backlog: Backlog, s: Story, by: Prioritize): number | null {
+  if (s.kind === REFILL_KIND) return null;
+  if (by === "largest") return s.size;
+  return s.global || declaredAreas(backlog, s) !== null ? slotAreas(backlog, s).length : null;
 }
 
-/** `next`'s answer under `minSize`, with `why` when the story it gives is below `minSize`: the line the runner logs. */
-export type SizedNext = NextResult & { why?: string };
+/** Story `s`'s measure as a log line names it: `size 3`, `2 areas`, `global`. */
+function measureText(backlog: Backlog, s: Story, by: Prioritize): string {
+  const m = rankMeasure(backlog, s, by);
+  if (by === "largest") return `size ${m ?? "none"}`;
+  return s.global ? "global" : `${m ?? 0} area${m === 1 ? "" : "s"}`;
+}
+
+/** The reason a story whose measure under `by` is below `floor` is passed over; one with no measure never is. */
+export function rankBlock(backlog: Backlog, s: Story, by: Prioritize, floor: number): string | null {
+  const m = rankMeasure(backlog, s, by);
+  return m !== null && m < floor ? `${measureText(backlog, s, by)} below ${floor}${by === "widest" ? " areas" : ""}` : null;
+}
+
+/** `next`'s answer under `prioritize`, with `why` when the order took a story other than `next`'s own pick: the line the runner logs. */
+export type RankedNext = NextResult & { why?: string };
 
 /**
- * `next` with the standing key `minSize` as a soft floor (`queues.md#standing-keys`). At each floor, `minSize` first
- * and then each smaller size an open story has, biggest first: a ready story that reaches the floor, else a ready
- * story whose `after` path reaches (`unblocks`) an open story with a priority that does, each in `next`'s order. The
- * first floor that finds one gives it, so a smaller story runs only when nothing ready reaches `minSize` or unblocks
- * a story that does. With none at any floor, or `minSize` null, `next` as `exclude` alone gives it.
+ * `next` under the standing key `prioritize` (`queues.md#standing-keys`): the ready story with the greatest measure
+ * (`rankMeasure`), ties in `next`'s order. It tries floors in turn, each measure an open story has, greatest first,
+ * and takes the first ready story at the first floor that finds one; a story with no measure passes every floor. With
+ * `prioritize` null, `next` as `exclude` alone gives it.
  */
-export function sizedNext(backlog: Backlog, exclude: (s: Story) => string | null, minSize: number | null): SizedNext {
-  if (minSize === null) return next(backlog, { exclude });
+export function rankedNext(backlog: Backlog, exclude: (s: Story) => string | null, prioritize: Prioritize | null): RankedNext {
+  const plain = next(backlog, { exclude });
+  if (prioritize === null || !plain.story) return plain;
   const open = backlog.stories.filter((s) => s.status !== "done");
-  const floors = [minSize, ...[...new Set(open.flatMap((s) => (s.size !== null && s.size < minSize ? [s.size] : [])))].sort((a, b) => b - a)];
-  const why = (story: Story, how: string) => (sizeBlock(story, minSize) ? { why: `no ready story reaches minSize ${minSize}; taking ${story.id} (size ${story.size}), ${how}` } : {});
+  const floors = [...new Set(open.flatMap((s) => rankMeasure(backlog, s, prioritize) ?? []))].sort((a, b) => b - a);
   for (const floor of floors) {
-    const sized = next(backlog, { exclude: (s) => exclude(s) ?? sizeBlock(s, floor) });
-    if (sized.story) return { ...sized, ...why(sized.story, "the biggest ready story") };
-    const big = new Set<string>(open.filter((s) => s.priority !== null && sizeBlock(s, floor) === null && s.size !== null && s.kind !== REFILL_KIND).map((s) => s.id));
-    if (!big.size) continue;
-    const bigOne = (s: Story) => unblocks(backlog, s.id).find((id) => big.has(id));
-    // Every story the sized pass let through was taken there, so here each one `exclude` lets through is below the floor.
-    const unblocking = next(backlog, { exclude: (s) => exclude(s) ?? (bigOne(s) === undefined ? `${sizeBlock(s, floor)}, unblocks none of size ${floor} or more` : null) });
-    if (unblocking.story) {
-      const target = open.find((s) => s.id === bigOne(unblocking.story!))!;
-      return { ...unblocking, ...why(unblocking.story, `which unblocks ${target.id} (size ${target.size})`) };
-    }
+    const ranked = next(backlog, { exclude: (s) => exclude(s) ?? rankBlock(backlog, s, prioritize, floor) });
+    if (!ranked.story) continue;
+    if (ranked.story.id === plain.story.id) return ranked;
+    const taken = `${ranked.story.id} (${measureText(backlog, ranked.story, prioritize)})`;
+    return { ...ranked, why: `prioritize ${prioritize}: taking ${taken} before ${plain.story.id} (${measureText(backlog, plain.story, prioritize)})` };
   }
-  return next(backlog, { exclude });
+  return plain;
 }
 
 /**

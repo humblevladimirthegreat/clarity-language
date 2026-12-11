@@ -11,8 +11,8 @@ import { type Backlog, type NextResult, type Story, type StoryState, type StoryS
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { DEFAULT_PARALLEL, readSettings, settingsPath } from "./run-queue-settings.ts";
-import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type SizedNext, sizedNext, slotBlock, waitingStories } from "./run-queue-slots.ts";
+import { DEFAULT_PARALLEL, type Prioritize, readSettings, settingsPath } from "./run-queue-settings.ts";
+import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type RankedNext, rankedNext, slotBlock, waitingStories } from "./run-queue-slots.ts";
 import { cloudHeldBy, cloudIds } from "./run-story-cloud.ts";
 import { claimIds, elsewhere } from "./run-story-claim.ts";
 
@@ -21,22 +21,22 @@ export type SharedArea = { area: Area; with: string };
 
 /**
  * One story the runner holds or would take: `underWay` for one a slot already holds, else the runner's pick
- * (`pickStory`), with the `sizedNext` result it came from (for `--explain`), null for a story taken up again. A pick
+ * (`pickStory`), with the `rankedNext` result it came from (for `--explain`), null for a story taken up again. A pick
  * the area preference fell back to (`areaFirst`) also has the first pass's result, which passed every ready story
  * over, and the area it shares.
  */
 export type QueuePick =
   | { kind: "under-way"; story: Story }
-  | { kind: "story"; story: Story; result: SizedNext | null; fallback?: AreaFallback };
+  | { kind: "story"; story: Story; result: RankedNext | null; fallback?: AreaFallback };
 
 /** The first pass of an area preference that found nothing, and the area the pick it fell back to shares (`areaFirst`). */
-export type AreaFallback = { firstPass: SizedNext; shares: SharedArea };
+export type AreaFallback = { firstPass: RankedNext; shares: SharedArea };
 
 /** Whether `pick` is a refill story `next` picked (`standing-epics.md#refill`). */
 export const isRefillPick = (pick: SlotPick): boolean => pick.kind === "story" && pick.story.kind === REFILL_KIND;
 
 /** A free slot `next` found nothing for, with the result that says why. */
-export type EmptySlot = { kind: "none"; result: SizedNext | null; reason: string };
+export type EmptySlot = { kind: "none"; result: RankedNext | null; reason: string };
 
 export type SlotPick = QueuePick | EmptySlot;
 
@@ -170,9 +170,9 @@ export type PickContext = {
   busy: readonly Story[];
   /** Each open story's lifecycle as its record holds it, its stop, park and hold included. */
   stateOf: (s: Story) => BlockedState;
-  /** The standing keys `parallel` and `minSize` (`queues.md#standing-keys`). */
+  /** The standing keys `parallel` and `prioritize` (`queues.md#standing-keys`). */
   parallel: number;
-  minSize: number | null;
+  prioritize: Prioritize | null;
   /** Whether this pick may clear story `s`'s stop: the runner's `--resume`, for a stop recorded before this launch. None when left out. */
   resumable?: (s: Story) => boolean;
   /** The runner's `--resume`: a story parked before it was taken up comes back once its park is lifted, as one parked mid-run does. */
@@ -181,14 +181,14 @@ export type PickContext = {
 
 /**
  * The runner's pick: `carry` a story under way outside the slots, carried on; `back` a parked story whose park is
- * lifted, taken up again; `start` a new story, with the `sizedNext` result that chose it and, when the area preference
+ * lifted, taken up again; `start` a new story, with the `rankedNext` result that chose it and, when the area preference
  * fell back, its first pass and the area shared (`areaFirst`); `none` with the result that says why.
  */
 export type StoryPick =
   | { kind: "carry"; story: Story }
   | { kind: "back"; story: Story }
-  | { kind: "start"; story: Story; result: SizedNext; fallback?: AreaFallback }
-  | { kind: "none"; result: SizedNext };
+  | { kind: "start"; story: Story; result: RankedNext; fallback?: AreaFallback }
+  | { kind: "none"; result: RankedNext };
 
 /** A pick, with what the runner logs and records beside it: the held stories that wait off a slot, and the stopped stories passed over. */
 export type PickRead = { pick: StoryPick; waiting: Map<string, string>; stopped: Story[] };
@@ -197,7 +197,7 @@ export type PickRead = { pick: StoryPick; waiting: Map<string, string>; stopped:
  * The story the runner takes up at its next pick (`queues.md`): first one under way (past `todo`, or stopped) and not
  * in a slot, so a stop or a reload carries on where it was, one with no hold before a held one; then a story parked
  * mid-run whose park is lifted (each decision answered), and with `resume` also one parked before it was taken up;
- * else `sizedNext`'s pick under `minSize`. A stopped story waits unless `resumable` clears its stop: it is neither
+ * else `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
  * carried on nor started. A held story that
  * waits (`waitingStories`) is never taken up, and counts as under way for the slot checks, as do the stories in the
  * cloud or claimed by an interactive session and every story under way outside the slots but a parked one. A story in
@@ -229,22 +229,22 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const held = (s: Story): string | null =>
     cloud(s) ?? (stopped.includes(s) ? "stopped" : null) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
   // A story parked mid-run comes back once each decision of its park is answered, `resume` or not (a stop beside the
-  // park still waits for it); one parked before it was taken up comes through `sizedNext`.
+  // park still waits for it); one parked before it was taken up comes through `rankedNext`.
   const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);
   if (back) return { pick: { kind: "back", story: back }, waiting, stopped };
   // A story whose areas are free beside the stories under way first, then any.
-  const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => sizedNext(backlog, ex, ctx.minSize));
+  const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => rankedNext(backlog, ex, ctx.prioritize));
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, waiting, stopped };
 }
 
 /**
  * The standing keys `pickStory` reads, from the settings file of `root`: `parallel` (its default with no file, or one
- * that does not parse) and `minSize` (none then).
+ * that does not parse) and `prioritize` (plain priority order then).
  */
-export function pickSettings(root: string): { parallel: number; minSize: number | null } {
+export function pickSettings(root: string): { parallel: number; prioritize: Prioritize | null } {
   const read = readSettings(settingsPath(root));
   const settings = read === null || typeof read === "string" ? null : read;
-  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, minSize: settings?.minSize ?? null };
+  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null };
 }
 
 /**
@@ -272,7 +272,7 @@ export function fillSlots(backlog: Backlog, ctx: PickContext): SlotPick[] {
 }
 
 /** `queueAhead`'s picks, and the result of the pick that found none ready, null when the list ended otherwise. */
-export type QueueAhead = { picks: QueuePick[]; none: SizedNext | null };
+export type QueueAhead = { picks: QueuePick[]; none: RankedNext | null };
 
 /**
  * The next `count` stories after `taken`, in the order the runner would take them one at a time (`pickStory`, with no

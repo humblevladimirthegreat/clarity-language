@@ -6,6 +6,7 @@ import { allUnderWay, areaFirst, fillSlots, pickStory, queueAhead, underWayNow }
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
+import type { Prioritize } from "./run-queue-settings.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { phaseName, storyId } from "./plan-paths.ts";
@@ -45,8 +46,8 @@ function ready(id: string, priority: number, refill = false, running = false): S
 /** A backlog of `stories`, read from no checkout. */
 const of = (...stories: Story[]): Backlog => ({ ...backlog(), stories });
 
-/** The pick's reads with no story busy: no record but `states`, `parallel` slots, `minSize` as given. */
-const ctx = (parallel = 1, minSize: number | null = null, states: Record<string, BlockedState> = {}) => ({ busy: [] as Story[], stateOf: stateFrom(states), parallel, minSize });
+/** The pick's reads with no story busy: no record but `states`, `parallel` slots, `prioritize` as given. */
+const ctx = (parallel = 1, prioritize: Prioritize | null = null, states: Record<string, BlockedState> = {}) => ({ busy: [] as Story[], stateOf: stateFrom(states), parallel, prioritize });
 
 describe("underWayNow", () => {
   it("carries on with each status past todo, never a todo story with no stop and never a done one", () => {
@@ -192,10 +193,10 @@ describe("pickStory", () => {
     assert.equal(picked(of(ready("a", 2), ready("p", 3)), { ...ctx(1, null, { p: parked(true) }), resume: true }), "back p");
   });
 
-  it("starts a story below `minSize` only when no ready story reaches it", () => {
+  it("starts the biggest ready story first under `prioritize` largest", () => {
     const b = of(sized("small", 1, 1), sized("big", 2, 3));
     assert.equal(picked(b, ctx()), "start small");
-    assert.equal(picked(b, ctx(1, 3)), "start big");
+    assert.equal(picked(b, ctx(1, "largest")), "start big");
   });
 });
 

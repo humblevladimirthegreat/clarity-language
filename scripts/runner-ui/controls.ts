@@ -14,7 +14,7 @@ export const form = byId<HTMLFormElement>("settings-form");
 const ceilingInput = byId<HTMLInputElement>("ceiling");
 const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
-const minSizeInput = byId<HTMLInputElement>("min-size");
+const prioritizeSelect = byId<HTMLSelectElement>("prioritize");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const fableOverrideInput = byId<HTMLInputElement>("fable-override");
 const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
@@ -31,7 +31,7 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   ceiling: ceilingInput,
   stories: storiesInput,
   parallel: parallelSelect,
-  minSize: minSizeInput,
+  prioritize: prioritizeSelect,
   skipRetro: skipRetroInput,
   fableOverride: fableOverrideInput,
   haltOnPark: haltOnParkInput,

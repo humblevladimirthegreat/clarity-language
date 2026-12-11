@@ -296,20 +296,20 @@ describe("runner-ui server", () => {
     assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, stories: null }, "null clears stories");
   });
 
-  it("writes minSize as a standing key, answers with it, clears it with null, and refuses a bad one leaving the file as it was", async () => {
+  it("writes prioritize as a standing key, answers with it, clears it with null, and refuses a bad one leaving the file as it was", async () => {
     writeSettings(root, parseSettings('{"ceiling": 80, "stories": 1}') as RunnerSettings);
-    const minSize = () => (parseSettings(readFileSync(settingsPath(root), "utf8")) as RunnerSettings).minSize;
-    const set = await send("POST", "/api/control/settings", JSON.stringify({ minSize: 2 }));
+    const prioritize = () => (parseSettings(readFileSync(settingsPath(root), "utf8")) as RunnerSettings).prioritize;
+    const set = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: "largest" }));
     assert.equal(set.status, 200);
-    assert.match(JSON.parse(set.text).message, /set minSize in .*: minSize 2$/);
-    assert.equal(minSize(), 2);
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ minSize: 0 }));
+    assert.match(JSON.parse(set.text).message, /set prioritize in .*: prioritize largest$/);
+    assert.equal(prioritize(), "largest");
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: "smallest" }));
     assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "minSize must be null or a whole number of phases, at least 1" });
-    assert.equal(minSize(), 2, "a refused value leaves the file");
-    const cleared = await send("POST", "/api/control/settings", JSON.stringify({ minSize: null }));
-    assert.match(JSON.parse(cleared.text).message, /minSize none$/);
-    assert.equal(minSize(), null);
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: 'prioritize must be null, "largest" or "widest"' });
+    assert.equal(prioritize(), "largest", "a refused value leaves the file");
+    const cleared = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: null }));
+    assert.match(JSON.parse(cleared.text).message, /prioritize priority \(default\)$/);
+    assert.equal(prioritize(), null);
   });
 
   it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
@@ -1386,8 +1386,8 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("ceiling", typed(" 80 ")), { ceiling: 80 });
     assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
-    assert.deepEqual(settingsBody("minSize", typed("2")), { minSize: 2 });
-    assert.deepEqual(settingsBody("minSize", typed(" ")), { minSize: null }, "an emptied min size clears it");
+    assert.deepEqual(settingsBody("prioritize", typed("widest")), { prioritize: "widest" });
+    assert.deepEqual(settingsBody("prioritize", typed("")), { prioritize: null }, "the priority option clears it");
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
@@ -1408,10 +1408,10 @@ describe("runner-ui page", () => {
     assert.deepEqual(all.get("fableOverride"), { value: "", checked: true }, "the checkbox shows the file's fableOverride");
     assert.deepEqual(refreshedInputs({ ...settings, fableOverride: false }, new Set()).get("fableOverride"), typed(""));
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["stories", "parallel", "minSize", "skipRetro", "fableOverride", "haltOnPark", "stopAt"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], ["stories", "parallel", "prioritize", "skipRetro", "fableOverride", "haltOnPark", "stopAt"], "the input being edited is left alone, the others refresh");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
-    assert.deepEqual(refreshedInputs({ ...settings, minSize: 3 }, new Set()).get("minSize"), typed("3"), "the input shows the file's minSize");
-    assert.deepEqual(all.get("minSize"), typed(""), "no minSize shows empty");
+    assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
+    assert.deepEqual(all.get("prioritize"), typed(""), "no prioritize shows the priority option");
     const none = refreshedInputs(null, new Set());
     assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("fableOverride")], [typed(""), typed(""), typed("1"), typed(""), typed("")]);
     assert.deepEqual(none.get("stopAt"), typed(""));

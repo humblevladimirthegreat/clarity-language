@@ -43,7 +43,7 @@
 //              carries over to later launches.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `minSize`;
+// the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `prioritize`;
 // null or missing is the default) and the run keys. A file that still holds an older runner's `planner` loads, the key ignored and logged.
 // `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
@@ -693,10 +693,10 @@ export class QueueRun {
 
   /**
    * The story to run, as `pickStory` picks it with the stories in this runner's slots busy, the settings' `parallel`
-   * and `minSize`, and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
+   * and `prioritize`, and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
    * Besides the pick, it keeps each held story that waits ahead of any story taken up after it (`seqOf`), logs each
-   * stopped story passed over once, and logs the items `sizedNext` passed over and why a story below `minSize` was
-   * taken. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken up; any other, a refill
+   * stopped story passed over once, and logs the items `rankedNext` passed over and why `prioritize` took a story ahead of
+   * priority order. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken up; any other, a refill
    * story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
    */
   pickNext(backlog: Backlog): string | null {
@@ -705,7 +705,7 @@ export class QueueRun {
       busy,
       stateOf: (s) => this.stateOf(s.id),
       parallel: this.settings.parallel,
-      minSize: this.settings.minSize,
+      prioritize: this.settings.prioritize,
       resumable: (s) => this.resumable(s.id),
       resume: this.resume,
     });

@@ -83,11 +83,15 @@ export type QueueSettings = {
   /** The context size, in tokens, at which the context hook tells a phase owner to hand off; `DEFAULT_CONTEXT_THRESHOLD` when the file leaves it out. */
   contextThreshold: number;
   /**
-   * The story size, in phases, a new story should have at least: a soft floor (`sizedNext`), so a smaller story starts
-   * only when no ready story reaches it. Null, as when the file leaves it out, is no floor.
+   * The order in which the runner starts new stories (`rankedNext`): `largest` the most phases first, `widest` the most
+   * areas first, each tie in priority order. Null, as when the file leaves it out, is plain priority order.
    */
-  minSize: number | null;
+  prioritize: Prioritize | null;
 };
+
+/** The values of the standing key `prioritize` besides null, in the runner UI's order. */
+export const PRIORITIZE_ORDERS = ["largest", "widest"] as const;
+export type Prioritize = (typeof PRIORITIZE_ORDERS)[number];
 
 /** The standing keys as the file holds them: null uses the default. */
 export type StandingKeys = { [K in keyof QueueSettings]: QueueSettings[K] | null };
@@ -99,7 +103,7 @@ export const DEFAULT_PARALLEL = 1;
 export const DEFAULT_PHASE_CAP = 6;
 /** The context hook's own default, 200k tokens: `DEFAULT_THRESHOLD` of `scripts/hooks/count-calls.mjs`, which `context-threshold.mjs` re-exports; `count-calls.test.ts` checks that they agree. */
 export const DEFAULT_CONTEXT_THRESHOLD = 200000;
-export const NO_STANDING: StandingKeys = { owner: null, checker: null, parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, minSize: null };
+export const NO_STANDING: StandingKeys = { owner: null, checker: null, parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null };
 
 /** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
 export function resolveModel(model: string, settings: { fableOverride: boolean }): string {
@@ -125,7 +129,7 @@ export function standingOf(keys: StandingKeys): QueueSettings {
     haltOnPark: keys.haltOnPark ?? false,
     phaseCap: keys.phaseCap ?? DEFAULT_PHASE_CAP,
     contextThreshold: keys.contextThreshold ?? DEFAULT_CONTEXT_THRESHOLD,
-    minSize: keys.minSize,
+    prioritize: keys.prioritize,
   };
 }
 
@@ -148,8 +152,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { owner, checker, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, minSize } = settings;
-  return { owner, checker, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, minSize };
+  const { owner, checker, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize } = settings;
+  return { owner, checker, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize };
 }
 
 /**
@@ -222,7 +226,7 @@ export const settingsFileSchema = z.object({
   haltOnPark: orNull(z.boolean()),
   phaseCap: orNull(z.number().int().min(1)),
   contextThreshold: orNull(z.number().int().positive()),
-  minSize: orNull(z.number().int().min(1)),
+  prioritize: orNull(z.enum(PRIORITIZE_ORDERS)),
   ceiling: orNull(z.number().refine(validCeiling)),
   stories: orNull(z.number().int().min(0)),
   reload: flag,
@@ -240,7 +244,7 @@ const SETTINGS_REFUSALS: Record<keyof z.infer<typeof settingsFileSchema>, (value
   haltOnPark: () => "haltOnPark must be null, true or false",
   phaseCap: () => "phaseCap must be null or a whole number, at least 1",
   contextThreshold: () => "contextThreshold must be null or a whole number of tokens above 0",
-  minSize: () => "minSize must be null or a whole number of phases, at least 1",
+  prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.map((o) => `"${o}"`).join(" or ")}`,
   ceiling: () => "ceiling must be null or a percentage above 0 and at most 100",
   stories: () => "stories must be null or a whole number, at least 0",
   reload: () => "reload must be true or false",
@@ -304,7 +308,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     haltOnPark: existing?.haltOnPark ?? null,
     phaseCap: existing?.phaseCap ?? null,
     contextThreshold: existing?.contextThreshold ?? null,
-    minSize: existing?.minSize ?? null,
+    prioritize: existing?.prioritize ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
   const stops = { stopAt: existing?.stopAt ?? null, stopAfter: existing?.stopAfter ?? null };
@@ -466,7 +470,7 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
  * One line for the log and `--status`: `owner opus/high (default), checker opus/high (default), parallel 1 (default),
  * phaseCap 6 (default), contextThreshold 200000 (default)`. The owner and checker show resolved, each followed by
  * ` (fableOverride)` when the override changed its model (before any ` (default)`), and `, fableOverride on`,
- * `, haltOnPark on` and `, minSize N` end the line when those keys are set.
+ * `, haltOnPark on` and `, prioritize largest` end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
@@ -474,5 +478,5 @@ export function standingLine(keys: StandingKeys): string {
   const swapped = (key: "owner" | "checker", base: AgentSetting) => (s[key].model !== base.model ? " (fableOverride)" : "");
   const agent = (key: "owner" | "checker", base: AgentSetting) => `${key} ${s[key].model}/${s[key].effort}${swapped(key, keys[key] ?? base)}${dflt(key)}`;
   const counts = `phaseCap ${s.phaseCap}${dflt("phaseCap")}, contextThreshold ${s.contextThreshold}${dflt("contextThreshold")}`;
-  return `${agent("owner", DEFAULT_OWNER)}, ${agent("checker", DEFAULT_CHECKER)}, parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.minSize !== null ? `, minSize ${s.minSize}` : ""}`;
+  return `${agent("owner", DEFAULT_OWNER)}, ${agent("checker", DEFAULT_CHECKER)}, parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}`;
 }

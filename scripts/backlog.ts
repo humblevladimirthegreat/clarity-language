@@ -427,7 +427,7 @@ function nextLines(backlog: Backlog, explain: boolean): string[] {
   return [open ? "no story is ready (`next --explain` says why)" : "no story is open"];
 }
 
-/** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the settings file's `parallel` and `minSize`. */
+/** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the settings file's `parallel` and `prioritize`. */
 function pickContext(backlog: Backlog): Omit<PickContext, "busy"> {
   return { stateOf: (s) => stateOf(backlog.root, s.id), ...pickSettings(backlog.root) };
 }
@@ -449,7 +449,7 @@ function areasText(backlog: Backlog, s: Story): string {
 const slotText = (backlog: Backlog, pick: QueuePick): string => `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)}, areas ${areasText(backlog, pick.story)})`;
 
 /**
- * A pick's `next --explain` walk, indented under its line, then why a story below `minSize` was taken, when it was. For
+ * A pick's `next --explain` walk, indented under its line, then why `prioritize` took a story ahead of priority order, when it did. For
  * a pick the area preference fell back to, the first pass's walk, whose lines name each story it passed over for an
  * area, then the fallback's line.
  */

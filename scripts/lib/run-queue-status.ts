@@ -258,7 +258,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
 /**
  * The story the runner takes up once the stories under way finish, as `next` names it: the first of `queueAhead`'s
  * list after every story under way (`underWayStories`, with no runner lock, since the backlog view reads none), so it
- * is the runner's own pick (`pickStory`) under the settings file's `parallel` and `minSize`. Null when none would be
+ * is the runner's own pick (`pickStory`) under the settings file's `parallel` and `prioritize`. Null when none would be
  * ready.
  */
 function nextUp(backlog: Backlog, reads: StoreReads): string | null {

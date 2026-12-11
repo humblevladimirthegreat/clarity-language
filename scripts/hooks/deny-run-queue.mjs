@@ -327,7 +327,7 @@ export const REASON =
 
 export const SETTINGS_REASON =
   "The runner's settings file (tmp/state/queues/runner.settings.json) steers the runner: its " +
-  "owner, checker, phaseCap, contextThreshold, minSize, ceiling, stories left, reload and skipRetro are the user's to set. Give the user the " +
+  "owner, checker, phaseCap, contextThreshold, prioritize, ceiling, stories left, reload and skipRetro are the user's to set. Give the user the " +
   "edit, or the `npm run run-queue` command (`--stop`, `--reload`, or a launch flag), from " +
   "docs/meta/procedures/queues.md#the-settings-file instead. Reading it (Read, cat, jq) is allowed.";
 
