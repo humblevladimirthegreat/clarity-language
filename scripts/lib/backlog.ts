@@ -429,10 +429,8 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
       if (epic.priority === null) blocks.push(EPIC_NO_PRIORITY);
       for (const dep of epic.dependsOn) if (!landed(backlog.root, dep)) blocks.push(`epic depends on ${dep} (not landed)`);
     }
-  } else {
-    if (!hasDesignAuthority(story.body)) blocks.push("no **Design authority:** line");
-    if (hasOpenDecision(story.body)) blocks.push("user decision open");
-  }
+  } else if (!hasDesignAuthority(story.body)) blocks.push("no **Design authority:** line");
+  if (hasOpenDecision(story.body)) blocks.push("user decision open");
   return blocks.length ? { ready: false, blocks } : { ready: true };
 }
 

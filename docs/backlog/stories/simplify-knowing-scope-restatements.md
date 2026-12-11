@@ -14,4 +14,15 @@ One statement each for the holder fence on expectation words (S5), the offset si
 
 Pages: `intermediate/holder.md`, `intermediate/contrary-to.md`, `intermediate/dated-channel.md`, `beginner/already-still-yet.md`, `advanced/universality.md`, `intermediate/residue-and-former.md`, `beginner/can-and-cant.md`, `intermediate/mirative.md`, `intermediate/evidentiality.md`, `intermediate/notional.md`. Check every new cross-page link with `npm run -s lint:forward-links` before writing it; the `/w/` home and the contrast table's page are picked by that order.
 
-**Definition of Done:** each of the five rules is stated on one page and cited from the others; `npm run verify -- --changed` passes; `npm run build` clean.
+## Definition of Done
+
+- The holder fence on expectation words (S5) is stated on one page and cited from the others.
+- The offset sign is stated as one time rule (S6) on one page and cited from the others, with LIVE's wording left until D2.
+- `/w/` narrowing of mood words (S7) is stated on one page and cited from the others, with no MIRATIVE change.
+- Frame carry is stated as two named behaviors (S9) on one page and cited from the others.
+- One *against expectation* contrast table (S10) is on one page and cited from the others.
+- Scope statements cite the glossary sections in `word-reach.md` and add no trait value.
+- No reading changes.
+- `npm run -s lint:forward-links` passes.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

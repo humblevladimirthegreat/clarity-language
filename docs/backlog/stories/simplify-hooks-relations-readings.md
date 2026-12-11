@@ -15,4 +15,14 @@ The time and carry readings, `simplify-hooks-relations.md#readings`, as settled 
 
 Pages: hooks#since, hooked-joins#hooked-joins-time, as-of#as-of, relations#likeness; code in `src/parse/` and `src/grammar/hooks/`, `src/grammar/relations/` as each decision needs; outside the cluster, `docs/meta/design-decisions.md` and `docs/meta/unassigned-reserved.md`, batched at the story's end.
 
-**Definition of Done:** `npm run verify -- --changed` passes; `npm run round-trip` shows no new failure; `npm run build` clean.
+## Definition of Done
+
+- `hooks#since` and `hooked-joins#hooked-joins-time` teach the hook + `blarl` time readings, with the *Hooked joins* time bullet reworded.
+- As-of resumes carry like every other resume: the latest pair of their letter across sentences until a new pair or a goodbye.
+- The parser rejects an as-of resume with no earlier pair.
+- `relations#likeness` teaches *exactly like* as `wuhuram` + `hewem` / `gewem` / `wewem`, and `-l` on `hewel` / `gewel` / `wewel` reads as closed, with a cell that has no sensible closed reading reserved.
+- Each parser change lands with the grammar-doc edit that teaches it.
+- `design-decisions.md` and `unassigned-reserved.md` record each change.
+- `npm run round-trip` shows no new failure.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

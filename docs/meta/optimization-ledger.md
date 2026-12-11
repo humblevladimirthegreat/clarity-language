@@ -393,6 +393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -780,6 +781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -823,6 +825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-cloud 2026-12-10: not exercised, trigger not met: the 7 matched `verify-last.log` lookups (R1, S1, C1) were after test failures and job lists, none after a `no verdict` sentence
   - backlog-store-parks 2026-12-10: not exercised, no grammar rows job; the 4 matched calls were X2's `verify --last` on its own tsc errors and scripts that only quote the log name
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -864,6 +867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, `run-queue` ran the plan, with no runner session
   - calculated-points 2026-12-10: not exercised, a run-queue run has no runner session transcript
   - code-doc-comments 2026-12-10: not exercised, `npm run run-queue` ran the story, so there was no runner session
+  - done-sections 2026-12-10: not exercised, a run-queue run has no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -905,6 +909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1197,6 +1202,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1221,6 +1227,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1244,6 +1251,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - calculated-points 2026-12-10: not exercised, no worker ran `sweep`
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1333,6 +1341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - calculated-points 2026-12-10: not exercised, no `lint:cheat-sheet-print` ran
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1350,6 +1359,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, every phase's baseline reached its jobs; the 2 matched worker calls were E1's script body and X3's grep of its own saved scoped output, not a search for whose keys they were
   - calculated-points 2026-12-10: helped, the baseline stopped at `tsc` and 2 workers (F2, R1) got the unbaselined note; neither searched `verify-last.log` or set edits aside; F2 spent 1 `verify --last` call (12k)
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1409,6 +1419,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: helped, about 73 `npm test | tail` runs. After a failing run, the phase 3 and 4 conductors grepped `tmp/logs/test-last.log` (calls 39 to 40 and 62) instead of running the tests again, and no worker reran a failure the tail cut
   - calculated-points 2026-12-10: not exercised, every `npm test` piped through `tail` (2 conductors, G1) passed
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-051 Deny a stdin read beside a heredoc; diagnose a call moved to the background
 
@@ -1426,6 +1437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: no effect, 5 `diagnose-background` fires, one per conductor, each on the phase-start baseline it had started in the background on purpose; 0 `deny-stdin-read` fires, and no heredoc call ran to its timeout
   - calculated-points 2026-12-10: no effect, 3 `diagnose-background` fires, one on each conductor's background baseline verify; each conductor went on writing briefs and read the saved output once; 0 `deny-stdin-read` fires, 0 timeouts
   - code-doc-comments 2026-12-10: not exercised, 71 heredoc Bash calls across the phase owner and its ten leaves; no `deny-stdin-read` or `diagnose-background` fire, and no call ran to its timeout
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1483,6 +1495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
+  - done-sections 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1509,3 +1522,30 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - code-doc-comments 2026-12-10: helped, one phase owner landed the 1-point story in one phase for $16.71 and 22 min (planned run of `calculated-points.md`: $21.98, 52 min). It ran its ten leaves at once, so no handoff and no file-closure reads were needed. The owner's own spend was 22.5%, and its peak context was 148k with no context-hook fire
+  - done-sections 2026-12-10: helped, one phase owner landed the 0-point story in one phase (two sessions around a user decision) for $4.31 and 23 min, against the planned run of `calculated-points.md` ($21.98, 52 min); no file-closure reads, no handoff fix session, peak context 167k with no threshold fire
+
+### OPT-058 verify --wait blocks until the start baseline ends
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `1422b8143`, `tips-from_done-sections.md` #1
+- **Cause:** the `done-sections.md` phase owner had no way to wait for its background start baseline, so it polled the log and task output in turns of their own (`tail`, `cat`, `ps`), and a resumed owner built a wait by hand with `flock -s …/heavy.lock` (about 98k weighted tokens avoidable over two sessions)
+- **Change:** `scripts/verify.ts`, `scripts/lib/verify.ts`: `npm run verify -- --wait` takes the heavy lock shared, so it blocks until no baseline or build of the checkout runs, then prints the saved baseline's line; `docs/meta/procedures/conducting.md`: *Quiet verification*: the owner does not check the baseline's log or task output between reads, and with nothing left to read runs `verify -- --wait` in the foreground
+- **Expected:** about 70k weighted tokens per phase whose start baseline runs past the owner's reads
+- **Watch:** phase owners whose start baseline is still running: the calls that only `tail` or `cat` the baseline log or task output, or run `ps` or `flock` by hand, against one `verify -- --wait` call
+- **Harm:** a `verify -- --wait` that returns before the baseline ends (the owner edits against a running baseline), or one that blocks on a lock no baseline holds, such as a full build in the same checkout, for minutes the owner could have read through
+- **Probe:** `phase-owner: bash /verify -- --wait|flock -s \S*heavy\.lock|tail \S+ \S*baseline\S*\.log|cat \S*\/tasks\/\S+\.output/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-059 verify prints a rerun line for meta-docs keys
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `2c4956011`, `tips-from_done-sections.md` #2
+- **Cause:** in `done-sections.md` a scoped verify failed one `lint meta docs` key (`section-size` on `docs/meta/procedures/backlog.md`), and verify printed a rerun line only for test keys, so the phase owner re-checked each of three trims with a whole scoped verify (5.4 critical-path minutes, where the lint alone takes seconds)
+- **Change:** `scripts/lib/build-output.ts`: `metaDocsRerunLine`; `scripts/verify.ts`: for new `lint meta docs` keys, a `rerun: npm run lint:meta-docs -- <files>` line from where the keys were printed, on stdout and in the log's closing list
+- **Expected:** about 5 critical-path minutes per run whose scoped verify fails a meta-docs key the owner trims more than once
+- **Watch:** phase owners whose scoped verify fails a `lint meta docs` key: whether they re-check the fix with the printed `lint:meta-docs` rerun line, or run the whole scoped verify again
+- **Harm:** a meta-docs rerun that passes on the named files while the scoped verify still fails the key (a finding the file scope misses), costing a verify round anyway
+- **Probe:** `phase-owner: bash /lint:meta-docs/` or `phase-owner: report /section-size|size cap/i`
+- **Status:** trial
+- **Runs:**

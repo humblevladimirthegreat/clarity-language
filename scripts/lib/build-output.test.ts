@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
+import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
 import { jobKeys, splitJobs } from "./verify.ts";
 
 const LOG = "tmp/logs/build-last.log";
@@ -154,6 +154,20 @@ describe("test failures", () => {
     const keys = ["test | fails deep", "lint anchors | x", "test | renders", "test | top-level fail", "test | unknown"];
     assert.equal(rerunLine(keys, more), "rerun: npm test -- scripts/lib/demo.test.ts src/render.test.ts");
     assert.equal(rerunLine(["lint anchors | x"], more), null);
+  });
+
+  it("names the files behind the new meta-docs keys on one lint rerun line, once each", () => {
+    const sizeKey = "lint meta docs | docs/meta/procedures/backlog.md: section-size: ## Stories";
+    const pathKey = "lint meta docs | docs/meta/runs.md: paths: missing.md";
+    const locations = new Map([
+      [sizeKey, ["docs/meta/procedures/backlog.md:18"]],
+      [pathKey, ["docs/meta/runs.md:4", "docs/meta/procedures/backlog.md:30"]],
+      ["lint anchors | x", ["docs/grammar/a.md:3"]],
+    ]);
+    const keys = ["test | renders", sizeKey, "lint anchors | x", pathKey];
+    assert.equal(metaDocsRerunLine(keys, locations), "rerun: npm run lint:meta-docs -- docs/meta/procedures/backlog.md docs/meta/runs.md");
+    assert.equal(metaDocsRerunLine(["lint meta docs | AGENTS.md: cap"], new Map()), "rerun: npm run lint:meta-docs");
+    assert.equal(metaDocsRerunLine(["test | renders", "lint anchors | x"], locations), null);
   });
 
   it("clips a long line and counts the lines past the cap, so a matched program never prints whole", () => {

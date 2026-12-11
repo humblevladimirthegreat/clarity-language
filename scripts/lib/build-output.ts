@@ -149,6 +149,17 @@ export function rerunLine(keys: readonly string[], files: ReadonlyMap<string, st
   return named.length ? `rerun: npm test -- ${[...new Set(named)].join(" ")}` : null;
 }
 
+/**
+ * The one-line rerun of the meta-docs lint on the files behind `keys`' `lint meta docs | …` keys, read
+ * from where each key was printed (`file:line`), deduplicated in key order; null when no key is one.
+ */
+export function metaDocsRerunLine(keys: readonly string[], locations: ReadonlyMap<string, readonly string[]>): string | null {
+  const lint = keys.filter((key) => key.startsWith("lint meta docs | "));
+  if (!lint.length) return null;
+  const files = [...new Set(lint.flatMap((key) => (locations.get(key) ?? []).map((at) => at.replace(/(?::\d+)+$/, ""))))];
+  return `rerun: npm run lint:meta-docs${files.length ? ` -- ${files.join(" ")}` : ""}`;
+}
+
 /** Error keys, each `test | name` key followed by its first assertion line (indented, already clipped) when the log has one. */
 export function keysWithAssertions(keys: readonly string[], assertions: ReadonlyMap<string, string>): string[] {
   return keys.flatMap((key) => {

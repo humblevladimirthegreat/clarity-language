@@ -281,6 +281,21 @@ export function buildJobLabels(source: string): string[] {
   return [...source.matchAll(/\brun\("([^"]+)"/g)].map((m) => m[1]!);
 }
 
+/** The line `verify --wait` prints for a baseline file's content (null when there is no file). */
+export function baselineLine(text: string | null): string {
+  if (text === null) return "verify --wait: no baseline saved; run npm run verify -- --baseline --reuse";
+  let saved: { saved?: unknown; keys?: unknown; head?: unknown; reusedFrom?: unknown };
+  try {
+    saved = JSON.parse(text) as typeof saved;
+  } catch {
+    return "verify --wait: the saved baseline cannot be read; run npm run verify -- --baseline --reuse";
+  }
+  const keys = Array.isArray(saved.keys) ? saved.keys.length : 0;
+  const head = typeof saved.head === "string" && saved.head ? `, head ${saved.head.slice(0, 12)}` : "";
+  const reused = typeof saved.reusedFrom === "string" ? `, reused from ${saved.reusedFrom.slice(0, 12)}` : "";
+  return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}`;
+}
+
 export function jobOf(key: ErrorKey): string {
   return key.split(" | ", 1)[0]!;
 }

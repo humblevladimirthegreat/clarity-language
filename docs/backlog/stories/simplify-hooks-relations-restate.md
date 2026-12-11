@@ -12,4 +12,17 @@ The restatement part, `simplify-hooks-relations.md#restate`, with no reading cha
 
 Pages: hooks, extra-noun-hooks, in-clause-hooks, ranges, hook-compounds, hooked-joins, discourse-hooks, here-there, relations, of-relations, locative-relations, social-ties, as-of, same-role-words, restrictors, more-occasions; row glosses in `src/grammar/hooks/`, `src/grammar/relations/`, `src/grammar/restrictors/` where they say *zone*. It may add this cluster's own rows to `cheat-sheets/consonants.md` and `cheat-sheets/vowels.md`, kept small. A new learner-facing name in `docs/grammar/terminology.md` (outside the cluster) is a review-later decision.
 
-**Definition of Done:** the parser's accept / reject set is unchanged (`npm test -- src/parse/invalid-forms.test.ts` passes with the file untouched); `npm run verify -- --changed` passes; `npm run build` clean.
+## Definition of Done
+
+- The A rules and the place / time registers are probed before the between-pair box and the carry rule are written; a difference is reported, not unified.
+- The between-pair box (S7) is on its page.
+- The hook `-r` is one rule with `aor` named (S4), and the hook `-m` loose / indirect with `om` named (S3).
+- The extra-noun, range and restrictor vowels are glosses of `vowel-series.md`, and each ending table a gloss of `ending-grades.md`.
+- One landmark test is stated, and the other pages link it.
+- `closesFromTo` is a corollary on ranges.
+- Point-back has one carry rule.
+- Here-there is taught as hook grid × join grid.
+- The row glosses in `src/grammar/hooks/`, `src/grammar/relations/` and `src/grammar/restrictors/` no longer say *zone*.
+- The parser's accept / reject set is unchanged: `npm test -- src/parse/invalid-forms.test.ts` passes with the file untouched.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

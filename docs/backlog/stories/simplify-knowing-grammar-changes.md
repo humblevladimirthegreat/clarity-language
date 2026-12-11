@@ -20,4 +20,14 @@ Carry out the user's rulings on the epic's decisions D1 to D5, each stated on it
 
 Batch the `docs/meta/design-decisions.md` and `docs/meta/unassigned-reserved.md` edits at the end of the story.
 
-**Definition of Done:** each settled decision is on its grammar page, the parser and rows agree with it; `npm run verify -- --changed` passes; `npm run build` clean.
+## Definition of Done
+
+- D1 (a): `want-and-decide.md#decision-revisability` (and `intention.md` if it states an order) teaches the intention stack as earlier-covers-later, with the reverse readings.
+- D2 (a): `dated-channel.md#now` teaches LIVE under the one time rule, and the `channelOffsetSign` message drops *LIVE takes no offset*, with no acceptance change.
+- D3 (b): the renamed universality page names MIRATIVE among the words that stay on their own letter, with D-35's reason, and says `wemem` before an adjective is a degree word; `mirative.md`'s `wemem` paragraph cites it.
+- D4 (a): `contrary-to.md#contrary-to-stance` teaches `uom theguyom` beside `uom thalom`, with a solver row on the zone written as the plan row is.
+- D4 (a): the `zoneKind` check keeps `theguyom` and rejects every other speaker attitude after `uom`, its message naming hope; `unassigned-reserved.md` marks the others **open**, and the *Contrary to a stance* note in `design-decisions.md` names hope.
+- D5 (a): `universality.md` is `git mv`ed to `mood-on-one-adjective.md`, with a redirect per `site-redirects.md` and every inbound link retargeted.
+- The rows in `src/grammar/knowing/`, `src/grammar/residue/` and `src/grammar/intention/` agree with each ruling.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

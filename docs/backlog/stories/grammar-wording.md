@@ -23,7 +23,7 @@
 ---
 Settle the grammar-page wording recent plans left loose: shorthand sentences and labels, the term passages that predate the ending traits and vowel series, the command wording the bounded evaluator left, and the scope wording the scope-traits plans left.
 
-It runs in 4 parts, in this order (1. grammar-page-wording; 2. grammar-terms-series; 3. grammar-commands-restrictors; 4. grammar-scope-wording). Each part keeps its items, its change and its own Definition of Done; the story is done when every part's is met.
+It runs in 4 parts, in this order (1. grammar-page-wording; 2. grammar-terms-series; 3. grammar-commands-restrictors; 4. grammar-scope-wording). Each part keeps its items and its change; the story's Definition of Done lists every part's checks.
 
 ## Part 1: grammar-page-wording
 
@@ -53,8 +53,6 @@ Run `npm run -s grammar-rows -- --prose` on each edited grammar page and fix any
 
 **Files:** `docs/grammar/advanced/join-limits.md`, `docs/grammar/intermediate/place-name-roots.md`, `docs/grammar/intermediate/tone-marks.md`, `docs/grammar/cheat-sheets/talking.md`, `docs/grammar/intermediate/proper-names.md`, `docs/grammar/intermediate/phonotactics.md`, `docs/grammar/beginner/phonology.md`, `docs/grammar/intermediate/polar-inventory.md`, `src/grammar/joins/universals.ts`, `src/grammar/speech/tone.ts`, `src/grammar/endings.ts`.
 
-**Definition of Done:** `npm run -s grammar-rows -- --prose join-limits.md place-name-roots.md tone-marks.md proper-names.md phonotactics.md phonology.md polar-inventory.md` reports `0 with no verdict` on each page and no stale noise entry; `node scripts/parse.mjs --check-lexicon 'zazozon gazabanam.' 'zazozon dazabanal vayebel.' 'yaal.'` glosses the first two and rejects `yaal`; `grep -rn "only sounds unsure\|joins with no minimum" docs/grammar src/grammar` prints nothing; `npm run -s lint:forward-links` passes; `npm run verify -- --changed` passes; `npm run build` passes.
-
 ## Part 2: grammar-terms-series
 
 Bring three grammar-term passages up to date with the ending traits and the named vowel series: one want-and-decide sentence that overstates the open ending, the number grid's role names, and the terminology entries that predate the size, join and order series.
@@ -77,8 +75,6 @@ Run `npm run -s grammar-rows -- --prose want-and-decide.md number-roles.md termi
 
 **Files:** `docs/grammar/intermediate/want-and-decide.md`, `src/grammar/intention/core.ts`, `docs/grammar/intermediate/number-roles.md`, `docs/grammar/cheat-sheets/numbers.md`, `docs/grammar/terminology.md`.
 
-**Definition of Done:** `grep -n "every stance word" docs/grammar/intermediate/want-and-decide.md src/grammar/intention/core.ts`, `grep -n "a cheer\|a list point" docs/grammar/intermediate/number-roles.md docs/grammar/cheat-sheets/numbers.md` and `grep -n "hang on" docs/grammar/terminology.md` print nothing; `npm run -s grammar-rows -- --prose want-and-decide.md number-roles.md terminology.md` reports `0 with no verdict` and no stale noise entry; `npm run verify -- --changed` passes; `npm run build` passes.
-
 ## Part 3: grammar-commands-restrictors
 
 Finish the command wording the bounded evaluator left on the grammar pages: agent summaries that name the command readings, how the two ways to end a standing order differ, when to pick *only if* over *if* on a command, and a plain word for what makes an `/h/` word an occasion.
@@ -100,8 +96,6 @@ Finish the command wording the bounded evaluator left on the grammar pages: agen
 5. If a reworded sentence is quoted by a row (`grep -rn` the old sentence under `src/grammar/`, for example `src/grammar/restrictors/core.ts`), change the quote in the same edit. Run `npm run -s grammar-rows -- --prose causation.md joins.md already-still-yet.md restrictors.md` after the edits and fix any line that does not say `0 with no verdict`.
 
 **Files:** `docs/grammar/beginner/causation.md`, `docs/grammar/beginner/joins.md`, `docs/grammar/beginner/already-still-yet.md`, `docs/grammar/beginner/restrictors.md`, and the `src/grammar/` row file of any quoted sentence (likely `src/grammar/restrictors/core.ts`). `simplify-hooks-relations-restate` edits `restrictors.md` too; whichever lands second rebases.
-
-**Definition of Done:** `npm run -s grammar-rows -- --prose causation.md joins.md already-still-yet.md restrictors.md` says `0 with no verdict` for each; `npm run -s grammar-rows -- --check` passes; `node scripts/parse.mjs --check-lexicon 'yul vowurol.' 'yol huvum vowurol.' 'yol vowurol thebem blarl zalazun vehohel.'` glosses each with no error; `npm run verify -- --changed` passes; `npm run build` clean.
 
 ## Part 4: grammar-scope-wording
 
@@ -134,4 +128,48 @@ Settle the scope wording the scope-traits plans left loose: the `blarth` hinge's
 
 **Files:** `docs/grammar/intermediate/stand-in-vowels.md`, `scripts/cheat-sheet-blocks.ts` (and its test), `docs/grammar/cheat-sheets/word-reach.md` (its block regenerates), `docs/grammar/intermediate/contrary-to.md`, `docs/grammar/intermediate/verb-and-stance-joins.md`, `docs/grammar/intermediate/word-reach.md`, `docs/grammar/intermediate/more-turn-words.md`, `docs/grammar/advanced/stacked-markers.md`, `docs/grammar/advanced/as-of.md`, `src/grammar/residue/contrary.ts`, `src/grammar/joins/verbs.ts`, `src/grammar/word-reach.ts`, `src/grammar/numbers/roles.ts`, and the row file of any as-of sentence a row quotes.
 
-**Definition of Done:** `npm run -s grammar-rows -- --prose stand-in-vowels.md contrary-to.md verb-and-stance-joins.md word-reach.md more-turn-words.md stacked-markers.md as-of.md` says `0 with no verdict` for each; `npm run -s grammar-rows -- --check` passes; `grep -n "contrary" docs/grammar/cheat-sheets/word-reach.md` no longer shows *contrary to* on the text-order row after the block refresh; `grep -c "smaller reach wins" docs/grammar/intermediate/word-reach.md` prints 0; `npm run verify -- --changed` passes; `npm run build` clean.
+## Definition of Done
+
+Part 1:
+
+- `join-limits.md#rare-arities-and-edge-readings` says what sets its first two rows apart instead of "the joins with no minimum", and the noise quote in `src/grammar/joins/universals.ts` matches the new sentence.
+- `place-name-roots.md`'s summary and line 22 give `azabanan`, `gazabanam` and `dazabanal` in `proper-names.md#countries-traditions`'s form, and `node scripts/parse.mjs --check-lexicon 'zazozon gazabanam.' 'zazozon dazabanal vayebel.'` glosses both.
+- `grep -rn "only sounds unsure\|joins with no minimum" docs/grammar src/grammar` prints nothing.
+- `proper-names.md` line 311 reads "as a [`gl-` adjective](/left-bound-adjectives) before the given name", with its noise quote in `src/grammar/endings.ts` changed with it.
+- `phonotactics.md`'s word-edge table names the `th` seam row for all three families, glosses *facing person*, and glosses the bare labels of its other rows; `phonology.md#word-edges` glosses *ordinary word* at its first use, summary included.
+- `polar-inventory.md` line 40 states the near miss (`yaal`) before the rule, and `node scripts/parse.mjs --check-lexicon 'yaal.'` rejects `yaal`.
+- `npm run -s grammar-rows -- --prose join-limits.md place-name-roots.md tone-marks.md proper-names.md phonotactics.md phonology.md polar-inventory.md` reports `0 with no verdict` on each page and no stale noise entry.
+- `npm run -s lint:forward-links` passes.
+
+Part 2:
+
+- `grep -n "every stance word" docs/grammar/intermediate/want-and-decide.md src/grammar/intention/core.ts` prints nothing, and `#endings-changeability` says `-m` is the one to use when you don't know whether the decision is final, keeping the [when unsure](/knowing#when-unsure) link.
+- `grep -n "a cheer\|a list point" docs/grammar/intermediate/number-roles.md docs/grammar/cheat-sheets/numbers.md` prints nothing.
+- `terminology.md` `### Join series` links `/joins#join-series`, and `### Vowel series` names the size, order and join series as the maps the other series take their cells from.
+- `grep -n "hang on" docs/grammar/terminology.md` prints nothing.
+- `npm run -s grammar-rows -- --prose want-and-decide.md number-roles.md terminology.md` reports `0 with no verdict` and no stale noise entry.
+
+Part 3:
+
+- The agent summaries of `causation.md#only-if` and `joins.md#clause-joins` name their command readings, and those of `joins.md#and-lists-a` and `#everything-ua` name one where their sections teach it.
+- `already-still-yet.md` and `restrictors.md` each say both ways to end a standing order and how they differ, linking the other page's way.
+- `causation.md#only-if` says when to pick `thebem blarl` over `thohem blarl` on a command, stating the current reading.
+- `restrictors.md`'s *only when / never* section says what makes an `/h/` word an occasion in a plain word, with no circular clause, and its summary uses the same word.
+- `npm run -s grammar-rows -- --prose causation.md joins.md already-still-yet.md restrictors.md` says `0 with no verdict` for each, and `npm run -s grammar-rows -- --check` passes.
+- `node scripts/parse.mjs --check-lexicon 'yul vowurol.' 'yol huvum vowurol.' 'yol vowurol thebem blarl zalazun vehohel.'` glosses each with no error.
+
+Part 4:
+
+- `stand-in-vowels.md#stand-in-back` and its agent summary say where a `blarth` hinge counts as the probe or `src/parse/scope.ts` shows it.
+- `grep -n "contrary" docs/grammar/cheat-sheets/word-reach.md` no longer shows *contrary to* on the text-order row after the block refresh, and `scripts/cheat-sheet-blocks.test.ts` (if present) has a case for it.
+- The three row-quoted sentences on `contrary-to.md`, `verb-and-stance-joins.md` and `word-reach.md` are reworded per `doc-style.md`, each with the quote that cites it.
+- The lead of `more-turn-words.md` has had a style pass.
+- `grep -c "smaller reach wins" docs/grammar/intermediate/word-reach.md` prints 0.
+- `stacked-markers.md` line 46 says the number takes no digitless exponent, and the `pending` entry in `src/grammar/numbers/roles.ts` is turned into the row's accepted state or dropped.
+- `as-of.md` `#as-of` and `#stance-as-of` have had a style pass, with any row quote of a reworded sentence changed.
+- `npm run -s grammar-rows -- --prose stand-in-vowels.md contrary-to.md verb-and-stance-joins.md word-reach.md more-turn-words.md stacked-markers.md as-of.md` says `0 with no verdict` for each, and `npm run -s grammar-rows -- --check` passes.
+
+Every part:
+
+- `npm run verify -- --changed` passes.
+- `npm run build` passes.

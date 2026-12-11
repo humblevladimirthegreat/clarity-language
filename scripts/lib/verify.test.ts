@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { baselineLine, buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -220,5 +220,25 @@ describe("checkout-free keys", () => {
 
   it("masks the root and its file:// form", () => {
     assert.equal(maskRoot("file:///r/x and /r/y", "/r"), "<repo>/x and <repo>/y");
+  });
+});
+
+describe("baselineLine", () => {
+  it("says when no baseline is saved", () => {
+    assert.match(baselineLine(null), /^verify --wait: no baseline saved; run npm run verify -- --baseline --reuse$/);
+  });
+
+  it("says when the baseline cannot be read", () => {
+    assert.match(baselineLine("{"), /^verify --wait: the saved baseline cannot be read/);
+  });
+
+  it("gives the saved baseline's time, key count and head", () => {
+    const text = JSON.stringify({ saved: "2026-12-10T00:01:00.000Z", fast: false, keys: ["a", "b"], head: "0123456789abcdef", ran: ["tsc"] });
+    assert.equal(baselineLine(text), "verify --wait: BASELINE saved 2026-12-10T00:01:00.000Z, 2 error key(s), head 0123456789ab");
+  });
+
+  it("names the run a reused baseline came from", () => {
+    const text = JSON.stringify({ saved: "2026-12-10T00:01:00.000Z", fast: false, keys: [], head: "0123456789abcdef", reusedFrom: "fedcba9876543210" });
+    assert.equal(baselineLine(text), "verify --wait: BASELINE saved 2026-12-10T00:01:00.000Z, 0 error key(s), head 0123456789ab, reused from fedcba987654");
   });
 });

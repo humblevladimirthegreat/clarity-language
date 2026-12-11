@@ -129,7 +129,7 @@ Every other story an agent writes, with `backlog new` in a split or as a refinem
 
 A story is **ready** when all of these hold ([Definition of Ready](planning.md#definition-of-ready) has the epic's and the plan's lists beside it):
 
-- its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and neither it nor its epic has a park in [the store](#story-state-files) with a decision still open;
+- its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, neither it nor its epic has a park in [the store](#story-state-files) with a decision still open, and its own **Open decisions** has no item without a **User decision** line ([stories](#stories));
 - it has a Done list ([stories](#stories)): at least one bullet under its top-level `## Definition of Done` (an inline `**Definition of Done:**` paragraph or a `###` section does not count), or, for a [refill](standing-epics.md#refill) story, under its standing epic's `### Definition of Done` in `## Refill`. Without one, `next --explain`, the refinement report and the runner UI name the block *no Definition of Done*. It is a readiness block, as a missing priority is, not a test failure;
 - in an epic: the epic is in `docs/backlog/epics/ready/` and has a priority, and every epic on its **Depends on:** line has landed;
 - a lone story: it meets a lone story's [Definition of Ready](planning.md#definition-of-ready).
