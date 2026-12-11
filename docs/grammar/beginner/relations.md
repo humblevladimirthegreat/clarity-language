@@ -68,7 +68,7 @@ row sentence.likenessWPair.W | placement | allowed
 row sentence.likenessWPair.B | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl)
   reads: detail:likeness | key slot:likeness
-  also cites: relations.md#likeness, relations.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zodozel wewem blohahal gelazem vowurol.
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
