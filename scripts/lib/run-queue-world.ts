@@ -37,6 +37,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     haltOnPark: false,
     phaseCap: 6,
     contextThreshold: 200000,
+    minSize: null,
     ...extra,
   };
 }

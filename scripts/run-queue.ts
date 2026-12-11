@@ -41,8 +41,8 @@
 //              carries over to later launches.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`; null or
-// missing is the default) and the run keys. A file that still holds an older runner's `planner` loads, the key ignored and logged.
+// the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `minSize`;
+// null or missing is the default) and the run keys. A file that still holds an older runner's `planner` loads, the key ignored and logged.
 // `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
 // made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
@@ -128,7 +128,7 @@ import {
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
-import { passedOverLines } from "./lib/run-queue-slots.ts";
+import { passedOverLines, sizedNext } from "./lib/run-queue-slots.ts";
 import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
 import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
@@ -690,7 +690,8 @@ export class QueueRun {
    * (each decision answered), and with `--resume` also one parked before it was taken up; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
    * `slotBlock` holds back is passed over with its reason: no story starts beside a refill story under way, and a refill
    * story waits while any story is under way, a held one that waits included. A global story is passed over while
-   * `parallel` is above 1 (`parallelBlock`), whatever is busy. A parked story is never under way.
+   * `parallel` is above 1 (`parallelBlock`), whatever is busy. A story below the standing key `minSize` starts only when
+ * no ready story reaches it or unblocks one that does (`sizedNext`). A parked story is never under way.
    * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
    * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
    * A held cloud record (the record's `held`, not the state file's) counts as under way too, but never holds back a
@@ -729,9 +730,10 @@ export class QueueRun {
     // comes through `next`.
     const back = runs.find((r) => parkOf(r.life) !== undefined && (this.resume || r.life.status !== "todo") && !stopped.includes(r) && held(storyOf(r)) === null && settled(r));
     if (back) return back.id;
-    const result = next(backlog, { exclude: held });
+    const result = sizedNext(backlog, held, this.settings.minSize);
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
     if (result.story || busy.length) for (const line of passedOverLines(result, inSlot)) this.deps.log(`run-queue: ${line}`);
+    if (result.why) this.deps.log(`run-queue: ${result.why}`);
     return result.story?.id ?? null;
   }
 

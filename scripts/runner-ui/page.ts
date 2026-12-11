@@ -1082,6 +1082,7 @@ const form = byId<HTMLFormElement>("settings-form");
 const ceilingInput = byId<HTMLInputElement>("ceiling");
 const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
+const minSizeInput = byId<HTMLInputElement>("min-size");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const fableOverrideInput = byId<HTMLInputElement>("fable-override");
 const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
@@ -1096,6 +1097,7 @@ const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement
   ceiling: ceilingInput,
   stories: storiesInput,
   parallel: parallelSelect,
+  minSize: minSizeInput,
   skipRetro: skipRetroInput,
   fableOverride: fableOverrideInput,
   haltOnPark: haltOnParkInput,

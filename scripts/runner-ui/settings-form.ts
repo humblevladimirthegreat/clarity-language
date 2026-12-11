@@ -10,13 +10,13 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro", "fableOverride", "haltOnPark", "stopAt"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "minSize", "skipRetro", "fableOverride", "haltOnPark", "stopAt"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or the select) and whether it is checked (the checkbox). */
 export type InputState = { value: string; checked: boolean };
 
-/** An input's text as a key: empty is null (no cap, or the default); any other text goes to the server's parser as a number. */
+/** An input's text as a key: empty is null (no cap, no floor, or the default); any other text goes to the server's parser as a number. */
 function numberOrNull(text: string): number | null {
   const trimmed = text.trim();
   return trimmed === "" ? null : Number(trimmed);
@@ -31,6 +31,7 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
   switch (field) {
     case "ceiling":
     case "stories":
+    case "minSize":
       return { [field]: numberOrNull(input.value) };
     case "parallel":
       return { parallel: Number(input.value) };
@@ -70,6 +71,7 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
   switch (field) {
     case "ceiling":
     case "stories":
+    case "minSize":
       return { value: runKeyText(settings?.[field]), checked: false };
     case "parallel":
       return { value: String(settings?.["parallel"] ?? 1), checked: false };

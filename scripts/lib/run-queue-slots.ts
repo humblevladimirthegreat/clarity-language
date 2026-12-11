@@ -4,7 +4,7 @@
 // (`Mutex`). Pure functions over a loaded backlog and handoff text; no I/O, no CLI. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "./assert-never.ts";
-import { type Backlog, explainNext, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
+import { type Backlog, explainNext, next, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -245,6 +245,42 @@ export function parallelBlock(candidate: Story, parallel: number): string | null
  */
 export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly Story[]): string | null {
   return slotBlockers(backlog, candidate, underWay)?.why ?? null;
+}
+
+/** The reason a story below `floor` phases is passed over; a refill story, and one with no `size`, never are. */
+export function sizeBlock(story: Story, floor: number): string | null {
+  return story.kind !== REFILL_KIND && story.size !== null && story.size < floor ? `size ${story.size} below ${floor}` : null;
+}
+
+/** `next`'s answer under `minSize`, with `why` when the story it gives is below `minSize`: the line the runner logs. */
+export type SizedNext = NextResult & { why?: string };
+
+/**
+ * `next` with the standing key `minSize` as a soft floor (`queues.md#standing-keys`). At each floor, `minSize` first
+ * and then each smaller size an open story has, biggest first: a ready story that reaches the floor, else a ready
+ * story whose `after` path reaches (`unblocks`) an open story with a priority that does, each in `next`'s order. The
+ * first floor that finds one gives it, so a smaller story runs only when nothing ready reaches `minSize` or unblocks
+ * a story that does. With none at any floor, or `minSize` null, `next` as `exclude` alone gives it.
+ */
+export function sizedNext(backlog: Backlog, exclude: (s: Story) => string | null, minSize: number | null): SizedNext {
+  if (minSize === null) return next(backlog, { exclude });
+  const open = backlog.stories.filter((s) => s.status !== "done");
+  const floors = [minSize, ...[...new Set(open.flatMap((s) => (s.size !== null && s.size < minSize ? [s.size] : [])))].sort((a, b) => b - a)];
+  const why = (story: Story, how: string) => (sizeBlock(story, minSize) ? { why: `no ready story reaches minSize ${minSize}; taking ${story.id} (size ${story.size}), ${how}` } : {});
+  for (const floor of floors) {
+    const sized = next(backlog, { exclude: (s) => exclude(s) ?? sizeBlock(s, floor) });
+    if (sized.story) return { ...sized, ...why(sized.story, "the biggest ready story") };
+    const big = new Set<string>(open.filter((s) => s.priority !== null && sizeBlock(s, floor) === null && s.size !== null && s.kind !== REFILL_KIND).map((s) => s.id));
+    if (!big.size) continue;
+    const bigOne = (s: Story) => unblocks(backlog, s.id).find((id) => big.has(id));
+    // Every story the sized pass let through was taken there, so here each one `exclude` lets through is below the floor.
+    const unblocking = next(backlog, { exclude: (s) => exclude(s) ?? (bigOne(s) === undefined ? `${sizeBlock(s, floor)}, unblocks none of size ${floor} or more` : null) });
+    if (unblocking.story) {
+      const target = open.find((s) => s.id === bigOne(unblocking.story!))!;
+      return { ...unblocking, ...why(unblocking.story, `which unblocks ${target.id} (size ${target.size})`) };
+    }
+  }
+  return next(backlog, { exclude });
 }
 
 /**

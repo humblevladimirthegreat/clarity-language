@@ -13,7 +13,7 @@
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
-// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `fableOverride` and `haltOnPark`, where an
+// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `minSize`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
 // standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
@@ -236,13 +236,13 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
 
 /**
  * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, the
- * standing keys `parallel`, `fableOverride` and `haltOnPark`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * standing keys `parallel`, `minSize`, `fableOverride` and `haltOnPark`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
  * the one field the user changed. A body with only standing keys leaves the run keys as they are. The run keys go first,
- * since the parser refuses a new file with no limit; a refused `parallel` or a non-boolean `fableOverride` or `haltOnPark` leaves the file as they left it.
+ * since the parser refuses a new file with no limit; a refused `parallel` or `minSize`, or a non-boolean `fableOverride` or `haltOnPark`, leaves the file as they left it.
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const file = relative(root, settingsPath(root));
-  const standingKeys = (["parallel", "fableOverride", "haltOnPark"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "minSize", "fableOverride", "haltOnPark"] as const).filter((k) => k in body);
   let limits = "";
   if (standingKeys.length === 0 || "ceiling" in body || "stories" in body || "skipRetro" in body || "stopAt" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
@@ -257,11 +257,14 @@ function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   // A value of the wrong type goes to the parser as given, which names it; an absent key is left out, so it keeps the file's value.
   const standing = setStandingKeys(root, {
     ...("parallel" in body ? { parallel: (body.parallel ?? null) as Parallel | null } : {}),
+    ...("minSize" in body ? { minSize: (body.minSize ?? null) as number | null } : {}),
     ...("fableOverride" in body ? { fableOverride: (body.fableOverride ?? null) as boolean | null } : {}),
     ...("haltOnPark" in body ? { haltOnPark: (body.haltOnPark ?? null) as boolean | null } : {}),
   });
   if (typeof standing === "string") return replied({ ok: false, message: standing });
-  const shown = standingKeys.map((k) => (k === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : `${k} ${standing[k] ? "on" : "off"}`));
+  const shown = standingKeys.map((k) =>
+    k === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : k === "minSize" ? `minSize ${standing.minSize ?? "none"}` : `${k} ${standing[k] ? "on" : "off"}`,
+  );
   const names = standingKeys.join(" and ");
   return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names} in ${file}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
 }

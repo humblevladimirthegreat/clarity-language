@@ -9,7 +9,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
-import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, sizeBlock, sizedNext, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -234,6 +234,55 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "g"), null);
     assert.deepEqual(blockers(b, "g", "x", "y"), { why: "a global story", by: ["x", "y"] });
     assert.deepEqual(blockers(b, "x", "y", "g"), { why: "global story g under way", by: ["g"] });
+  });
+
+  /** A lone story `next` can pick: ready, with a Definition of Done. */
+  const ready = (id: string, spec: StorySpec = {}): Story => lone(id, { body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- It is done.\n", ...spec });
+
+  it("sizedNext prefers a story of at least minSize, and with none ready takes the biggest ready one, ties by priority", () => {
+    const b = checkout([ready("a", { priority: 1, size: 1 }), ready("b", { priority: 2, size: 3 }), ready("c", { priority: 3, size: 2 }), ready("d", { priority: 4, size: 3 })]);
+    const pick = (minSize: number | null, ...held: string[]) => sizedNext(b, (s) => (held.includes(s.id) ? "held" : null), minSize).story?.id ?? null;
+    assert.equal(pick(null), "a", "no minSize: priority order");
+    assert.equal(pick(1), "a");
+    assert.equal(pick(3), "b", "the first in priority order that reaches minSize");
+    assert.equal(pick(4), "b", "none reaches 4: the biggest, the first in priority order among them");
+    assert.equal(pick(3, "b", "d"), "c", "the size-3 stories held: the next biggest");
+    assert.equal(pick(3, "b", "c", "d"), "a");
+    assert.equal(pick(3, "a", "b", "c", "d"), null);
+    const passed = sizedNext(b, () => null, 3).passedOver.flatMap((i) => i.stories.map((s) => `${s.id}: ${s.blocks.join(", ")}`));
+    assert.deepEqual(passed, ["a: size 1 below 3"], "the size is the reason logged");
+    assert.equal(sizedNext(b, () => null, 3).why, undefined, "a story that reaches minSize needs no note");
+    assert.equal(sizedNext(b, (s) => (["b", "d"].includes(s.id) ? "held" : null), 3).why, "no ready story reaches minSize 3; taking c (size 2), the biggest ready story");
+  });
+
+  it("sizedNext with nothing ready at minSize prefers a story that unblocks one that reaches it, over a bigger one", () => {
+    const b = checkout([
+      ready("a", { priority: 1, size: 2 }),
+      ready("blocker", { priority: 3, size: 1 }),
+      ready("mid", { priority: 4, size: 1, after: ["blocker"] }),
+      ready("big", { priority: 2, size: 4, after: ["mid"] }),
+      ready("other", { priority: 5, size: 1 }),
+    ]);
+    const found = sizedNext(b, () => null, 3);
+    assert.equal(found.story?.id, "blocker", "blocker reaches big through mid, so it goes before the bigger a");
+    assert.equal(found.why, "no ready story reaches minSize 3; taking blocker (size 1), which unblocks big (size 4)");
+    const passed = found.passedOver.flatMap((i) => i.stories.map((s) => `${s.id}: ${s.blocks.join(", ")}`));
+    assert.ok(passed.includes("a: size 2 below 3, unblocks none of size 3 or more"), passed.join("\n"));
+    assert.equal(sizedNext(b, (s) => (s.id === "blocker" ? "held" : null), 3).story?.id, "a", "with the blocker held, the biggest ready story");
+  });
+
+  it("sizedNext counts only a big story with a priority as worth unblocking", () => {
+    const b = checkout([ready("a", { priority: 1, size: 2 }), ready("blocker", { priority: 3, size: 1 }), ready("big", { priority: null, size: 4, after: ["blocker"] })]);
+    assert.equal(sizedNext(b, () => null, 3).story?.id, "a");
+  });
+
+  it("sizeBlock never holds a refill story or one with no size", () => {
+    assert.equal(sizeBlock(lone("r", { kind: REFILL_KIND, size: 1 }), 3), null);
+    assert.equal(sizeBlock(lone("n", { size: null }), 3), null);
+    assert.equal(sizeBlock(lone("s", { size: 2 }), 3), "size 2 below 3");
+    assert.equal(sizeBlock(lone("s", { size: 3 }), 3), null);
+    const b = checkout([ready("big", { priority: 2, size: 3 }), ready("r", { kind: REFILL_KIND, priority: 1, size: 1 }), ready("n", { priority: 0.5, size: null })]);
+    assert.equal(sizedNext(b, () => null, 3).story?.id, "n");
   });
 
   it("parallelBlock holds a global story only while parallel is above 1", () => {

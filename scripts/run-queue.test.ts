@@ -750,6 +750,21 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):"));
   });
 
+  it("with minSize set, runs a story that reaches it first, then a smaller one once none does, logging why", async () => {
+    const w = world(["alpha", "beta"], { settings: { minSize: 2 } });
+    putStory(w.root, storyOf("alpha", { size: 1 }));
+    putStory(w.root, storyOf("beta", { size: 3 }));
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.merges, ["beta", "alpha"], "beta reaches minSize, so it runs before alpha despite its priority");
+    assert.match(lines.find((l) => /^run-queue: {3}alpha /.test(l)) ?? "", /size 1 below 2$/, "alpha is passed over for its size");
+    const fallback = lines.indexOf("run-queue: no ready story reaches minSize 2; taking alpha (size 1), the biggest ready story");
+    assert.ok(fallback >= 0, lines.join("\n"));
+    assert.ok(fallback < lines.findIndex((l) => l.startsWith("run-queue: alpha taken up")));
+  });
+
   it("takes the items in priority order across two epics and a lone story, and runs the lone story", async () => {
     const w = world(["alpha", "beta"]);
     addLone(w, "solo", 1.5);
