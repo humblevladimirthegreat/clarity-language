@@ -23,8 +23,26 @@ export type Raw =
   | { ok: true; unsat: boolean; witnesses: string[][]; more: boolean }
   | { ok: false; why: string };
 
+/** How many solved calls {@link call} keeps: a job asks the same program again (a question's worlds, then its consequences). */
+const SOLVED_KEPT = 512;
+
+/** Solved calls by models, arguments and program, oldest first: Clingo gives one program the same answer every time. */
+const solved = new Map<string, Raw & { ok: true }>();
+
 /** One Clingo call: every witness printed, whether the program had no world, and whether more models were left. */
 export async function call(program: string, models: number, args: string[]): Promise<Raw> {
+  const key = `${models}\n${args.join(" ")}\n${program}`;
+  const kept = solved.get(key);
+  if (kept) return { ...kept, witnesses: kept.witnesses.map((w) => [...w]) };
+  const raw = await solve(program, models, args);
+  if (raw.ok) {
+    if (solved.size >= SOLVED_KEPT) solved.delete(solved.keys().next().value!);
+    solved.set(key, { ...raw, witnesses: raw.witnesses.map((w) => [...w]) });
+  }
+  return raw;
+}
+
+async function solve(program: string, models: number, args: string[]): Promise<Raw> {
   try {
     const result = (await clingo.run(program, models, args)) as {
       Result: string;

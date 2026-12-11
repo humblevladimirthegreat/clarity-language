@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { buildLog } from "./log.js";
+import { buildLog, type Log } from "./log.js";
 import { match } from "./match.js";
 import { readText } from "./read.js";
 import { whyReply } from "./reply.js";
@@ -16,9 +16,18 @@ import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
+// test-shard-group: clingo
+
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
+
+/** Each log built once per file: building one is most of a case's time outside Clingo, and no solver job changes a log. */
+const logs = new Map<string, Log>();
+function logOf(turns: Parameters<typeof buildLog>[0], at: typeof tables): Log {
+  const key = JSON.stringify(turns);
+  return logs.get(key) ?? logs.set(key, buildLog(turns, at)).get(key)!;
+}
 
 /** A solver fixture's Ageben lines by label. */
 function fixture(name: string): Map<string, string> {
@@ -35,7 +44,7 @@ function fixture(name: string): Map<string, string> {
 function log(name: string, labels: string[], extra: string[] = []) {
   const f = fixture(name);
   const texts = [...labels.map((l) => f.get(l)!), ...extra];
-  return buildLog(texts.map((text, at) => named(text, at)), tables);
+  return logOf(texts.map((text, at) => named(text, at)), tables);
 }
 
 /** A fixture line's turn: a leading "Name: " sets its speaker, as the log reader does; else the default speaker "a". */
@@ -86,7 +95,7 @@ describe("solve: the worked example (Sketch, what the solver may conclude)", () 
 
 describe("solve: a question's witness carries no claim (solver.md#jobs, R4c-1)", () => {
   // Only a first-mention noun's kind, count and details stay on; a lone-adjective claim on it is the question's own.
-  const unrelated = buildLog([{ speaker: "a", at: 0, text: "zazozon vowurol." }], tables);
+  const unrelated = logOf([{ speaker: "a", at: 0, text: "zazozon vowurol." }], tables);
   for (const text of ["yel zodozel gamahum.", "yel zobonol garolem."]) {
     it(`${text} after an unrelated claim: cannot say`, async () => {
       assert.equal((await follows(unrelated, q(text), base)).verdict, "unknown");
@@ -94,7 +103,7 @@ describe("solve: a question's witness carries no claim (solver.md#jobs, R4c-1)",
   }
 
   it("the same claim stated answers it: yes", async () => {
-    const stated = buildLog([{ speaker: "a", at: 0, text: "zodozel gamahum." }], tables);
+    const stated = logOf([{ speaker: "a", at: 0, text: "zodozel gamahum." }], tables);
     const a = await follows(stated, q("yel zodozel gamahum."), base);
     assert.equal(a.verdict, "yes");
     assert.deepEqual(a.because, ["t:0.0"]);
@@ -248,7 +257,7 @@ describe("solve: the two engines agree on one-step cases (match.test.ts)", () =>
       const question = q(fromGloss(query));
       const stated = q(target);
       const matcher = match(question.claim, stated.claim, { switches: { infer: true }, targetSite: { reading: stated } });
-      const solver = await follows(buildLog([{ speaker: "a", at: 0, text: target }], tables), question, base);
+      const solver = await follows(logOf([{ speaker: "a", at: 0, text: target }], tables), question, base);
       assert.equal(solver.verdict === "yes", matcher !== undefined, `matcher ${matcher ? "matches" : "does not match"}; solver says ${solver.verdict}`);
     });
   }
@@ -258,7 +267,7 @@ describe("solve: the two engines agree on one-step cases (match.test.ts)", () =>
     const question = q(fromGloss("z-Azozon | d-bell | v-see"));
     for (const widen of [false, true]) {
       const matcher = match(question.claim, q(stated).claim, { switches: { widen }, lexicon: tables });
-      const solver = await follows(buildLog([{ speaker: "a", at: 0, text: stated }], tables), question, { ...base, widen });
+      const solver = await follows(logOf([{ speaker: "a", at: 0, text: stated }], tables), question, { ...base, widen });
       assert.equal(solver.verdict === "yes", matcher !== undefined);
       assert.deepEqual(solver.switches, matcher?.switches ?? []);
     }
@@ -366,12 +375,12 @@ describe("solve: holders over restrictors, denials, say words and hinges (R4a-1 
     const t = translate(log("holders", ["k14"]), { lexicon: tables });
     assert.deepEqual(t.left, []);
     assert.deepEqual((await clashes(log("holders", ["k14", "k15"]), base)).clashes.map((c) => c.atom), ["view(azozo,uduru(z(alazu)))"]);
-    const u = translate(buildLog([{ speaker: "a", at: 0, text: "zodozel vudurul. zalazun theyomodozer vezuvel." }], tables));
+    const u = translate(logOf([{ speaker: "a", at: 0, text: "zodozel vudurul. zalazun theyomodozer vezuvel." }], tables));
     assert.match(u.program, /^holds\(view\(nm\("t:0\.0",z\),ezuve\(z\(alazu\)\)\)\) :- on\("t:0\.1"\)\.$/m);
   });
 
   it("R4a-5: a listener holder is the turn's listener; two views of one turn's listener clash", async () => {
-    const one = buildLog([{ speaker: "a", at: 0, text: "zalazun theyomawan vudurul. zalazun theyomawan vudurul vul." }], tables);
+    const one = logOf([{ speaker: "a", at: 0, text: "zalazun theyomawan vudurul. zalazun theyomawan vudurul vul." }], tables);
     const result = await clashes(one, base);
     assert.deepEqual(result.clashes.map((c) => [c.atom, c.english]), [["view(listener(0),uduru(z(alazu)))", "In your view these cannot all hold: t:0.0, t:0.1."]]);
   });
@@ -435,7 +444,7 @@ describe("solve: say words (R2-1 row 4, R2-6 to R2-9)", () => {
   });
 
   it("the turn's speaker is the one with the say on -m: two speakers' say never clash", async () => {
-    const two = (speakers: string[]) => buildLog([say.get("p8")!.replace("hwovam", "hwuvam"), say.get("p9")!].map((text, at) => ({ speaker: speakers[at]!, at, text })), tables);
+    const two = (speakers: string[]) => logOf([say.get("p8")!.replace("hwovam", "hwuvam"), say.get("p9")!].map((text, at) => ({ speaker: speakers[at]!, at, text })), tables);
     assert.deepEqual((await clashes(two(["a", "a"]), base)).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
     assert.deepEqual((await clashes(two(["a", "b"]), base)).clashes, []);
   });
@@ -464,7 +473,7 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
   });
 
   it("zawanx is everyone the speaker's calls named since the last goodbye, else everyone else talking", async () => {
-    const program = (turns: [string, string][]): string => translate(buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables), { lexicon: tables }).program;
+    const program = (turns: [string, string][]): string => translate(logOf(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables), { lexicon: tables }).program;
     // collectives.md#addressing-several-people: a later call adds to the set.
     assert.match(program([["Bea", "yazozon. zawan vowurol. yalazun. zawanx vehohel."]]), /^holds\(ehohe\(z\(you\(alazu,azozo\)\)\)\) :- on\("t:3\.0"\)\.$/m);
     // One person called: *you all* is that person, as a name with `-x` is written as the name.
@@ -476,7 +485,7 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
     const bye = program([["Azozon", "azozon. yalazun. zawanx vehohel."], ["Azozon", "azozon."], ["Azozon", "yogozenx. zawanx vowurol."]]);
     assert.match(bye, /^holds\(owuro\(z\(ogoze\)\)\) :- on\("t:4\.0"\)\.$/m);
     // The question matches through the link too: in a turn that calls two people, `zawan` is the one its link names.
-    const two = buildLog([{ speaker: "Bea", at: 0, text: "yalazun. zawan vowurol. yazozon." }], tables);
+    const two = logOf([{ speaker: "Bea", at: 0, text: "yalazun. zawan vowurol. yazozon." }], tables);
     assert.equal((await follows(two, q("zalazun vowurol."), base)).verdict, "yes");
   });
 
@@ -728,7 +737,7 @@ describe("solve: because, fault, contrary to (R2-1 rows 5 to 9, R2-10, R2-11)", 
   });
 
   it("R4b decision 3: a want or a decision after uom is a zone as a plan is", () => {
-    const t = translate(buildLog(["zazozon vowurol uom thalom.", "zazozon vowurol uom thogem.", "zazozon vowurol uom theyomazozon thalom."].map((text, at) => ({ speaker: "a", at, text })), tables), { lexicon: tables });
+    const t = translate(logOf(["zazozon vowurol uom thalom.", "zazozon vowurol uom thogem.", "zazozon vowurol uom theyomazozon thalom."].map((text, at) => ({ speaker: "a", at, text })), tables), { lexicon: tables });
     assert.deepEqual(t.left, []);
     assert.deepEqual(t.program.split("\n").filter((l) => l.startsWith("holds(against(") && l.includes("on(\"t:")), [
       'holds(against(owuro(z(azozo)),want(sp("a")))) :- on("t:0.0").',
@@ -750,7 +759,7 @@ describe("solve: because, fault, contrary to (R2-1 rows 5 to 9, R2-10, R2-11)", 
       'holds(against(owuro(z(azozo)),plan(sp("a")))) :- on("t:0.0").',
       'always(against(owuro(z(azozo)),plan(sp("a")))) :- on("t:0.0").',
     ]);
-    const hal = translate(buildLog([{ speaker: "a", at: 0, text: "hal zazozon vowurol uom thagom." }], tables), { lexicon: tables });
+    const hal = translate(logOf([{ speaker: "a", at: 0, text: "hal zazozon vowurol uom thagom." }], tables), { lexicon: tables });
     assert.deepEqual(hal.left, []);
     assert.ok(!hal.program.includes("against(owuro"));
   });
@@ -809,7 +818,7 @@ describe("solve: what stands (R2-12, R2-13)", () => {
 describe("solve: faithfulness (the 2026-11-19 triage, fixture solve-faithful)", () => {
   const f = fixture("faithful");
   /** A log of fixture entries, each with its speaker. */
-  const turns = (...pairs: [string, string][]) => buildLog(pairs.map(([speaker, label], at) => ({ speaker, at, text: f.get(label)! })), tables);
+  const turns = (...pairs: [string, string][]) => logOf(pairs.map(([speaker, label], at) => ({ speaker, at, text: f.get(label)! })), tables);
   const clashSets = async (l: ReturnType<typeof turns>) => (await clashes(l, base)).clashes.map((c) => c.readings);
 
   it("uwen is the turn's speaker: two speakers' I walk / I don't walk never clash; one speaker's do", async () => {
@@ -841,7 +850,7 @@ describe("solve: faithfulness (the 2026-11-19 triage, fixture solve-faithful)", 
   });
 
   it("a question that denies a list asks about each item (set-joins.md#and-or-and-denying-a-whole-list, rows 4 and 21)", async () => {
-    const said = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+    const said = (...texts: string[]) => logOf(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
     const ask = async (texts: string[], asked: string) => {
       const a = await follows(said(...texts), q(asked), base);
       return [a.verdict, a.because.join(" ")];

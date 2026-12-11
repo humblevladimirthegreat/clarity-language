@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { buildLog, readQuestion } from "./log.js";
+import { buildLog, readQuestion, type Log } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, stands, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
@@ -13,8 +13,17 @@ import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
+// test-shard-group: clingo
+
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
+
+/** Each log built once per file: building one is most of a case's time outside Clingo, and no solver job changes a log. */
+const logs = new Map<string, Log>();
+function logOf(turns: Parameters<typeof buildLog>[0], at: typeof tables): Log {
+  const key = JSON.stringify(turns);
+  return logs.get(key) ?? logs.set(key, buildLog(turns, at)).get(key)!;
+}
 
 /** A solver fixture's Ageben lines by label. */
 function fixture(name: string): Map<string, string> {
@@ -31,7 +40,7 @@ function fixture(name: string): Map<string, string> {
 function log(name: string, labels: string[], extra: string[] = []) {
   const f = fixture(name);
   const texts = [...labels.map((l) => f.get(l)!), ...extra];
-  return buildLog(texts.map((text, at) => named(text, at)), tables);
+  return logOf(texts.map((text, at) => named(text, at)), tables);
 }
 
 /** A fixture line's turn: a leading "Name: " sets its speaker, as the log reader does; else the default speaker "a". */
@@ -515,7 +524,7 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
 
 describe("solve: links that add no term (R4d-1 to R4d-5, R4d decisions O-1, O-4, O-5)", () => {
   // Each item is a solve-links.txt label or an Ageben line (a question the fixture cannot hold).
-  const lk = (...items: string[]) => buildLog(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
+  const lk = (...items: string[]) => logOf(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
   const said = async (l: ReturnType<typeof lk>, question: string) => (await follows(l, q(question), base)).verdict;
   const notes = (l: ReturnType<typeof lk>) => translate(l, { lexicon: tables }).notes.map((n) => `${n.reading} ${n.frame.key}`);
   const ask = (text: string) => `Azozon: ${text}`;
@@ -601,7 +610,7 @@ describe("solve: links that add no term (R4d-1 to R4d-5, R4d decisions O-1, O-4,
 });
 
 describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)", () => {
-  const lk = (...items: string[]) => buildLog(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
+  const lk = (...items: string[]) => logOf(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
   const said = async (l: ReturnType<typeof lk>, question: string) => (await follows(l, q(question), base)).verdict;
   const left = (l: ReturnType<typeof lk>) => translate(l, { lexicon: tables }).left;
 
@@ -645,7 +654,7 @@ describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)"
 });
 
 describe("solve: joined verbs (R4d-9, R4d-10)", () => {
-  const lk = (...items: string[]) => buildLog(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
+  const lk = (...items: string[]) => logOf(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
   const said = async (l: ReturnType<typeof lk>, question: string) => (await follows(l, q(question), base)).verdict;
   const left = (l: ReturnType<typeof lk>) => translate(l, { lexicon: tables }).left;
 
@@ -692,7 +701,7 @@ describe("solve: joined verbs (R4d-9, R4d-10)", () => {
 });
 
 describe("solve: NOTIONAL (R4d decision O-6, decision 4)", () => {
-  const lk = (...items: string[]) => buildLog(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
+  const lk = (...items: string[]) => logOf(items.map((x, at) => named(fixture("links").get(x) ?? x, at)), tables);
   const said = async (l: ReturnType<typeof lk>, question: string) => (await follows(l, readQuestion(l, question, tables)[0]!, base)).verdict;
   const left = (l: ReturnType<typeof lk>) => translate(l, { lexicon: tables }).left.map((x) => [x.reason, x.construction]);
   const notes = (l: ReturnType<typeof lk>) => translate(l, { lexicon: tables }).notes.map((n) => `${n.reading} ${n.frame.key}`);

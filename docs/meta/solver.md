@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-The solver answers questions that take more than one step over a log: *does this follow*, *could this be*, *what clashes*, *what to give up*, *why not*, *what stands*. It translates the log's [readings](interpreter.md#terms) to a Clingo program and runs it with `clingo-wasm`; `src/interpret/solve-clingo.ts` is the only file that imports `clingo-wasm`. The one-step matcher and its switches are the [interpreter's](interpreter.md#matching).
+The solver answers questions that take more than one step over a log: *does this follow*, *could this be*, *what clashes*, *what to give up*, *why not*, *what stands*. It translates the log's [readings](interpreter.md#terms) to a Clingo program and runs it with `clingo-wasm`; `src/interpret/solve-clingo.ts` is the only file that imports `clingo-wasm`, and it keeps the last 512 solved calls in memory, keyed by program, models and arguments, since Clingo gives one program the same answer every time and a job often asks the same program again. The one-step matcher and its switches are the [interpreter's](interpreter.md#matching).
 
 The grammar pages decide every reading, through the [classification table](interpreter.md#classification-table). A row copies what a grammar anchor and its classification row already say; it never decides a reading.
 
