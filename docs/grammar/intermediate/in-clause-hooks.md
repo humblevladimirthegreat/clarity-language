@@ -11,8 +11,8 @@ checkpoint:
     Top up the existing checkpoint: parallel chains and point back moved here from `discourse-hooks.md` (one item each
     came with them), and the discourse items left with the *Discourse* H3, so it is one decision item short and has no
     stacked **-r** item. `review-intermediate.md` has no item for this page (both hook items now link
-    `discourse-hooks.md`): add one. Abstract landmarks are Intermediate on `abstract-landmarks.md`; ranges on
-    `ranges.md`. Extra-noun stacks are Beginner on `extra-noun-hooks.md`, and whose (`om`) on `social-ties.md`
+    `discourse-hooks.md`): add one. Ranges are on `ranges.md`. Extra-noun stacks and abstract landmarks are Beginner on
+    `extra-noun-hooks.md`, and whose (`om`) on `social-ties.md`
 movedFrom:
   - from: /ending-grids.html
     note: Public URL after renaming ending-grids.md to in-clause-hooks.md.

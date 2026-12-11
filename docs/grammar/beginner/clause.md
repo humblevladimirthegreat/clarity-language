@@ -489,7 +489,7 @@ row overlay.ewel.h | word | allowed
   slot: h root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
   prefer: slot detailsBefore | realizer likenessDetail
-  also cites: exactly-like.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zazozon hewel bladozal vowurol.
 -->
 

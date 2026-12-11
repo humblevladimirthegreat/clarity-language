@@ -75,7 +75,6 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *possibility* | `hogugem` |
 | *around* | `hevam` |
 | *french* | `avranzam` |
-| *catastrophe* | `abowum` |
 | *find* | `vumewel` |
 | *presence* | `vuzuvem` |
 | *revelation* | `thavewom` |
@@ -607,19 +606,7 @@ Inside braces, **`hogugem`** reaches only that chunk.
 **Rule:** [Scope islands](scope-islands.md#scope-islands)
 :::
 
-**23.** *Alazun walks exactly like a duck.* `zalazun hewel bladozal vowurol.` or `zalazun hewem bladozal vowurol.`
-
-::: details Show answer
-`zalazun hewel bladozal vowurol.`
-
-z-Alazun | [h-exactly-like | bl-duck] | v-walk
-
-**`-l`** locks an exact match; **`-m`** is resemblance.
-
-**Rule:** [Exactly like](exactly-like.md#exactly-like)
-:::
-
-**24.** *Alazun sits around a sandwich.* `zalazun vehohel hevam bledal.` or `zalazun gevam bledal vehohel.`
+**23.** *Alazun sits around a sandwich.* `zalazun vehohel hevam bledal.` or `zalazun gevam bledal vehohel.`
 
 ::: details Show answer
 `zalazun vehohel hevam bledal.`
@@ -631,7 +618,7 @@ z-Alazun | v-sit | [h-around | bl-sandwich]
 **Rule:** [Locative relations](locative-relations.md#locative-relations)
 :::
 
-**25.** *Azozon adds a sandwich.* `zazozon dedal van.` or `zazozon dedal ven.`
+**24.** *Azozon adds a sandwich.* `zazozon dedal van.` or `zazozon dedal ven.`
 
 ::: details Show answer
 `zazozon dedal van.`
@@ -643,7 +630,7 @@ z-Azozon | d-sandwich | v-includes
 **Rule:** [List verbs](list-verbs.md#list-verbs)
 :::
 
-**26.** *Alazun walks with Ahelan.* `zalazun han blahelan vowurol.` or `zalazun hun blahelan vowurol.`
+**25.** *Alazun walks with Ahelan.* `zalazun han blahelan vowurol.` or `zalazun hun blahelan vowurol.`
 
 ::: details Show answer
 `zalazun han blahelan vowurol.`
@@ -655,7 +642,7 @@ z-Alazun | [h-including | bl-Ahelan] | v-walk
 **Rule:** [Join-relations](join-relations.md#join-relations)
 :::
 
-**27.** *Alazun is French.* `zalazun gavranzam.` or `zalazun gavranzan.`
+**26.** *Alazun is French.* `zalazun gavranzam.` or `zalazun gavranzan.`
 
 ::: details Show answer
 `zalazun gavranzam.`
@@ -667,7 +654,7 @@ Belonging takes **`-m`**; **`-n`** is the named country.
 **Rule:** [Place-name roots](place-name-roots.md#place-name-roots)
 :::
 
-**28.** *Who cooks?* (nobody does) `yal yel ?zar vuguyol.` or `yel yal ?zar vuguyol.`
+**27.** *Who cooks?* (nobody does) `yal yel ?zar vuguyol.` or `yel yal ?zar vuguyol.`
 
 ::: details Show answer
 `yal yel ?zar vuguyol.`
@@ -679,7 +666,7 @@ The statement word first makes it rhetorical; **`yel yal`** is a quiz that wants
 **Rule:** [Rhetorical question](more-turn-words.md#rhetorical)
 :::
 
-**29.** *Azozon makes Alazun sing.* `zalazun vozuyel thewom blazozon.` or `zazozon vozuyel thewom blalazun.`
+**28.** *Azozon makes Alazun sing.* `zalazun vozuyel thewom blazozon.` or `zazozon vozuyel thewom blalazun.`
 
 ::: details Show answer
 `zalazun vozuyel thewom blazozon.`
@@ -691,7 +678,7 @@ The singer stays the subject; the one who makes it happen follows **`thewom`**.
 **Rule:** [CAUSE](cause.md#make)
 :::
 
-**30.** *Ahelan tells Alazun not to climb.* `zahelan vezuyol balazun durl voguvol.` or `zahelan vezuyol balazun dorl voguvol.`
+**29.** *Ahelan tells Alazun not to climb.* `zahelan vezuyol balazun durl voguvol.` or `zahelan vezuyol balazun dorl voguvol.`
 
 ::: details Show answer
 `zahelan vezuyol balazun durl voguvol.`
@@ -703,7 +690,7 @@ z-Ahelan | v-tell | b-Alazun | d-lest-clause | v-climb
 **Rule:** [Stand-in vowels](stand-in-vowels.md#stand-in)
 :::
 
-**31.** *To put it one way, Alazun cries.* `om zalazun vagamul.` or `ol zalazun vagamul.`
+**30.** *To put it one way, Alazun cries.* `om zalazun vagamul.` or `ol zalazun vagamul.`
 
 ::: details Show answer
 `om zalazun vagamul.`
@@ -715,7 +702,7 @@ Open **`-m`** offers one of several ways to say it; **`ol`** is *in other words*
 **Rule:** [Opening a sentence with a hook](discourse-hooks.md#discourse)
 :::
 
-**32.** *a cookie bucket* (one bucket) `zugedexobowal` or `zobowaxugedel`
+**31.** *a cookie bucket* (one bucket) `zugedexobowal` or `zobowaxugedel`
 
 ::: details Show answer
 `zugedexobowal`
@@ -727,7 +714,7 @@ The last root is the thing; the root before **`x`** says which kind.
 **Rule:** [Left and right of `x`](compound-families.md#families-by-shape)
 :::
 
-**33.** *Azozon walks for the third time.* `zazozon vowurol hrogel.` or `zazozon vowurol hragel.`
+**32.** *Azozon walks for the third time.* `zazozon vowurol hrogel.` or `zazozon vowurol hragel.`
 
 ::: details Show answer
 `zazozon vowurol hrogel.`
@@ -739,19 +726,7 @@ A rank on `/h/` (**`ro`**) counts which time the event happens; **`ra`** would b
 **Rule:** [Number as adverb (by marker)](number-roles.md#number-as-adverb-by-marker)
 :::
 
-**34.** *Alazun walks out of a catastrophe.* `zalazun vowurol ual babowum.` or `zalazun vowurol ual babowul.`
-
-::: details Show answer
-`zalazun vowurol ual babowum.`
-
-z-Alazun | v-walk | [out-of | b-catastrophe]
-
-The landmark's **`-m`** picks the abstract sense; **`-l`** would be a real bomb.
-
-**Rule:** [Abstract landmarks](abstract-landmarks.md#abstract-landmarks)
-:::
-
-**35.** *Frankly, Azozon cooks.* `thavewom zazozon vuguyol.` or `zazozon vuguyol havewom.`
+**33.** *Frankly, Azozon cooks.* `thavewom zazozon vuguyol.` or `zazozon vuguyol havewom.`
 
 ::: details Show answer
 `thavewom zazozon vuguyol.`
@@ -763,7 +738,7 @@ th-revelation | z-Azozon | v-cook
 **Rule:** [Speech manner](speech-manner.md#speech-manner)
 :::
 
-**36.** *There are enough cookies.* `zugedelx thudatham zoel gral vuzuvem.` or `zugedelx thudatham zol gral vuzuvem.`
+**34.** *There are enough cookies.* `zugedelx thudatham zoel gral vuzuvem.` or `zugedelx thudatham zol gral vuzuvem.`
 
 ::: details Show answer
 `zugedelx thudatham zoel gral vuzuvem.`
@@ -775,7 +750,7 @@ th-revelation | z-Azozon | v-cook
 **Rule:** [Enough and too](bars.md#sake-bars)
 :::
 
-**37.** *Azozon said, “Don't climb.”* `zazozon d[yul voguvol] vezuyol.` or `yul zazozon d[voguvol] vezuyol.`
+**35.** *Azozon said, “Don't climb.”* `zazozon d[yul voguvol] vezuyol.` or `yul zazozon d[voguvol] vezuyol.`
 
 ::: details Show answer
 `zazozon d[yul voguvol] vezuyol.`
@@ -787,7 +762,7 @@ The ban belongs to the quoted words, so `yul` goes inside the cite; in front, it
 **Rule:** [Act words in a quote](quote-contents.md#quote-acts)
 :::
 
-**38.** *Azozon climbs first, then Ahelan.* (a turn order) `zazozon zahelan zaol voguvol.` or `zazozon zahelan zol voguvol.`
+**36.** *Azozon climbs first, then Ahelan.* (a turn order) `zazozon zahelan zaol voguvol.` or `zazozon zahelan zol voguvol.`
 
 ::: details Show answer
 `zazozon zahelan zaol voguvol.`

@@ -174,7 +174,7 @@ More: [parallel chains](/in-clause-hooks#parallel-chains) `zuvayal am zazozon ul
 
 Hook, then the landmark in `/b/`. `-m` makes the landmark the general setting. `-r` drops the landmark and [points back](/in-clause-hooks#hook-resume).
 
-Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (shown from *walk*). Its vowels before `x` (or `mx` for the `-m` setting) and a stem make a [hook prefix](/hook-compounds#hook-prefixes). With an [abstract landmark](/abstract-landmarks#abstract-landmarks) the hook keeps its place meaning: `al babowum` *in a crisis*, `ual baram` *out of debt*.
+Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (shown from *walk*). Its vowels before `x` (or `mx` for the `-m` setting) and a stem make a [hook prefix](/hook-compounds#hook-prefixes). With an [abstract landmark](/extra-noun-hooks#abstract-landmarks) the hook keeps its place meaning: `al babowum` *in a crisis*, `ual baram` *out of debt*.
 
 | `-l` | `-m` | `-r` | Fused `-l` | Prefix `-l` | Prefix `-m` |
 |--------|--------|--------|--------------|---------------|---------------|
@@ -189,7 +189,7 @@ Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (
 | `aol` *using* | `aom` *by* | `aor` *with it* | `owurolael` *wield* | `gaoxowulal` *water-powered* | `gaomxorahol` *road-borne* |
 | `uol` *against* | `uom` *contrary to* | | `owuroluel` *oppose* | `guoxohalal` *sea-facing* | `guomxawulol` *headwind* |
 
-Stage: one-vowel extra-noun `-l` (`al` `el` `ul` `ol`) Beginner on [hooks](/hooks#extra-noun); two-vowel extra-noun and `om` Beginner on [extra nouns](/extra-noun-hooks#extra-noun-intermediate); abstract landmarks Intermediate; fused forms and prefixes Advanced.
+Stage: one-vowel extra-noun `-l` (`al` `el` `ul` `ol`) Beginner on [hooks](/hooks#extra-noun); two-vowel extra-noun, `om` and [abstract landmarks](/extra-noun-hooks#abstract-landmarks) Beginner on [extra nouns](/extra-noun-hooks#extra-noun-intermediate); fused forms and prefixes Advanced.
 
 <PageBreak />
 

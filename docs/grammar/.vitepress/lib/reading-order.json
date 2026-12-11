@@ -462,10 +462,6 @@
       "text": "Places and viewpoint",
       "items": [
         {
-          "text": "In a crisis, out of debt",
-          "link": "/abstract-landmarks"
-        },
-        {
           "text": "Landmark relations",
           "link": "/locative-relations"
         },
@@ -489,10 +485,6 @@
         {
           "text": "Part of, made of, from",
           "link": "/of-relations"
-        },
-        {
-          "text": "Exactly like",
-          "link": "/exactly-like"
         },
         {
           "text": "Before, after, while, and like",

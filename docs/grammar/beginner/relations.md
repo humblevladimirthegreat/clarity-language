@@ -5,21 +5,28 @@ checkpoint:
   status: exists
   setting: a tool crib
   introduces: >-
-    Hosted pair for likeness **`hewem`**, exchange **`heham`**, proxy **`hanem`**
+    Hosted pair for likeness **`hewem`**, exactly like **`hewel`** / **`gewel`**, exchange **`heham`**, proxy **`hanem`**
   notes: >-
     Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
     **`hewem`**, for an event model. Not **`hahebam`**
 movedFrom:
   - from: /relations.html#beginner
+  - from: /exactly-like.html
+    note: Exactly like merged into relations.md as part of Likeness.
+  - from: /exactly-like.html#exactly-like
+    to: exactly-like
+  - from: /exactly-like.html#intermediate-practice
+    to: beginner-practice
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
+- #exactly-like: 3 overlay rows, 4 grammar row cites (src/grammar/)
 - #exchange: 2 overlay rows, 2 interpreter classes, 2 grammar row cites (src/grammar/)
 - #proxy: 2 overlay rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -60,7 +67,7 @@ row sentence.likenessWPair.W | placement | allowed
 row sentence.likenessWPair.B | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b !bl)
   reads: detail:likeness | key slot:likeness
-  also cites: relations.md#likeness, exactly-like.md#exactly-like
+  also cites: relations.md#likeness, relations.md#exactly-like
   accept: zodozel wewem bohahal gelazem vowurol.
   reject: zodozel wewem blohahal gelazem vowurol. (blNoHost)
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
@@ -78,12 +85,12 @@ row overlay.ewel.g | word | allowed
   slot: g root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
   prefer: slot afterHost | realizer relationWord
-  also cites: exactly-like.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zohahal gewel blazozon
 row overlay.ewel.w | word | allowed
   slot: w root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:w
-  also cites: exactly-like.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zodozel wewel badozal gelazem vowurol.
 -->
 
@@ -200,6 +207,57 @@ English *as … as* is about how far two things have a quality, and you already 
 |--------|-----|---------|--------------|-----|
 | **`hewem` / `gewem`** | resemblance to a model | *like* | `ewel` *mirror* | 🪞: the image is of the model |
 
+#### Exactly like (`hewel` / `gewel`) {#exactly-like}
+<!-- Agent summary: exact match to a model = the likeness relation word ending in `-l`: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks exactly like a duck), `gewel` on a noun (`zohahal gewel blazozon` = a house just like Azozon's). Model = the `bl-` word right after it; the event or thing is still real. `-m` (`hewem`, `gewem`) = resembles the model; `-l` = matches it exactly. *As … as* takes the same `-l`: `wewel` + model as a plain `/b/` word (no `l`) + `/ɡ/` adjective, all right after the noun = *exactly as … as* (`zodozel wewel badozal gelazem vowurol.`), where `wewem` = *about as … as*. A degree word before `hewem` grades the match instead (`wamezem hewem bladozal` = a bit like a duck). Cue: `-l` ≈ locked. -->
+
+The likeness words above, `hewem` and `gewem`, end in `-m`: the event or thing resembles the model. When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun. The model still sits in a `bl-` word right after it, and the event or thing is still real, but now it matches the model exactly. (cue: think of `-l` as *locked*: the reflection matches the model line for line)
+
+Here is one walk with each ending. Watch the last letter of the relation word:
+
+> `zazozon hewem bladozal vowurol.`
+>
+> z-Azozon | [h-like | bl-duck] | v-walk
+>
+> "Azozon walks like a duck."
+
+> `zazozon hewel bladozal vowurol.`
+>
+> z-Azozon | [h-exactly-like | bl-duck] | v-walk
+>
+> "Azozon walks exactly like a duck."
+
+On a noun, `gewem` and `gewel` make the same split:
+
+> `zohahal gewem blazozon`
+>
+> z-house | [g-like | bl-Azozon]
+>
+> "A house like Azozon's."
+
+> `zohahal gewel blazozon`
+>
+> z-house | [g-exactly-like | bl-Azozon]
+>
+> "A house just like Azozon's."
+
+The form for *as … as* takes the same `-l`. Above, `wewem` says *about as … as*. **`wewel`** in the same place says *exactly as … as*.
+
+> `zodozel wewem badozal gelazem vowurol.`
+>
+> [z-dog | [[w-like | b-duck] | g-big]] | v-walk
+>
+> "A dog about as big as a duck walks."
+
+> `zodozel wewel badozal gelazem vowurol.`
+>
+> [z-dog | [[w-exactly-like | b-duck] | g-big]] | v-walk
+>
+> "A dog exactly as big as a duck walks."
+
+The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`. After `hewel` and `gewel` it's a `bl-` word.
+
+**Related form:** a degree word before `hewem` grades the match instead (`wamezem hewem bladozal` *a bit like a duck*). It says how close the resemblance is, where `-l` says the match is exact.
+
 ### Exchange (*for*) {#exchange}
 <a id="in-exchange-for"></a>
 <!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-` word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-` word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
@@ -312,7 +370,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *hammer* | `ohowel` | 🔨 |
 | *duck* | `adozal` | 🦆 |
-| *like* | `hewem` | 🪞 from *mirror*: the image is of the model |
+| *mirror* / *like* / *exactly-like* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l` is locked, a line-for-line match |
 | *in-exchange-for* | `heham` | 💱 from *currency-exchange*: the arrows swap one side for the other |
 | *on-behalf-of* | `hanem` | 🪪 from *id*: the card stands as their face |
 
@@ -338,14 +396,14 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *Alazun walks like a guard.*
+**1.** *Ahelan runs exactly like a guard.*
 
 ::: details Show answer
-`zalazun hewem blagayul vowurol.`
+`zahelan hewel blagayul veruvol.`
 
-z-Alazun | [h-like | bl-guard] | v-walk
+z-Ahelan | [h-exactly-like | bl-guard] | v-run
 
-**Also correct:** `zalazun vowurol hewem blagayul.`
+**Also correct:** `zahelan veruvol hewel blagayul.`
 :::
 
 **2.** *Ahelan pays money for a knife.*
@@ -372,16 +430,16 @@ z-Alazun | [h-on-behalf-of | bl-Azozon] | v-write
 z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 :::
 
-**5.** *Ahelan finds a knife about as big as a hammer.*
+**5.** *Ahelan finds a mirror exactly as big as a hammer.*
 
 ::: details Show answer
-`zahelan danewul wewem bohowel gelazem vumewel.`
+`zahelan dewel wewel bohowel gelazem vumewel.`
 
-z-Ahelan | [d-knife | [[w-like | b-hammer] | g-big]] | v-find
+z-Ahelan | [d-mirror | [[w-exactly-like | b-hammer] | g-big]] | v-find
 
-**`wewem`** grades *big* against the model; the `/b/` word right after it is the hammer, not a recipient.
+**`wewel`** says the sizes match exactly (`wewem` would be *about as big*); the model after it is a plain `/b/` word, not `bl-`.
 
-**Also correct:** `zahelan vumewel danewul wewem bohowel gelazem.`
+**Also correct:** `zahelan vumewel dewel wewel bohowel gelazem.`
 :::
 
 **6.** *Azozon and Ahelan walk alike.*
@@ -420,12 +478,12 @@ z-Azozon | h-haste | v-walk | [h-like | bl-that-clause] | z-duck | v-run
 *Ahelan and Alazun are alike.*
 :::
 
-**4.** `zagayul hewem blazozon vezuyol bahelan.`
+**4.** `zagayul dewel gewel blahelan vumewel.`
 
 ::: details Show answer
-z-guard | [h-like | bl-Azozon] | v-tell | b-Ahelan
+z-guard | [d-mirror | [g-exactly-like | bl-Ahelan]] | v-find
 
-*The guard talks to Ahelan, like Azozon does.*
+*The guard finds a mirror just like Ahelan's.*
 :::
 
 **5.** `zazozon welazem gewem bladozal.`
@@ -456,14 +514,14 @@ z-Azozon | [h-on-behalf-of | bl-Alazun] | v-tell | b-Ahelan
 The `bl-` word right after **`hanem`** is the one acted for; the plain `/b/` is who hears it.
 :::
 
-**2.** *Ahelan walks like a duck.* `zahelan hewem bladozal vowurol.` or `zahelan hewem badozal vowurol.`
+**2.** *Alazun walks like a guard.* (resembles it) `zalazun hewem blagayul vowurol.` or `zalazun hewel blagayul vowurol.`
 
 ::: details Show answer
-`zahelan hewem bladozal vowurol.`
+`zalazun hewem blagayul vowurol.`
 
-z-Ahelan | [h-like | bl-duck] | v-walk
+z-Alazun | [h-like | bl-guard] | v-walk
 
-The model is the relation word's extra noun, so it takes a `bl-` word right after **`hewem`**; a plain `badozal` is a recipient.
+**`hewem`** (`-m`) says the walk resembles the guard's; **`hewel`** (`-l`) would claim it matches exactly.
 :::
 
 #### Fix it {#beginner-fix-it}

@@ -3065,7 +3065,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "31973ebe8057",
+    "hash": "f58e70f27b37",
     "reads": [
       "docs/meta/glosses.md"
     ]
