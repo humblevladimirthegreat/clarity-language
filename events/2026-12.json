@@ -8405,5 +8405,77 @@
       "id": "simplify-hooks-relations-merges",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T19:19:26.209Z",
+    "by": "here",
+    "command": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 471,
+    "subject": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:19:26.227Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T19:19:26.221Z",
+      "id": "simplify-hooks-relations-merges",
+      "kind": "here-landing-begun",
+      "main": "3bb599d9ccbfd4e341b31d1e38cc77689c368e0e",
+      "step": "pushed",
+      "tip": "d67d2e4d49172a5875903562e33f744cd9d1f3bb"
+    },
+    "seq": 472,
+    "subject": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:19:26.500Z",
+    "by": "here",
+    "command": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 473,
+    "subject": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:19:26.653Z",
+    "by": "here",
+    "command": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 474,
+    "subject": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:19:26.661Z",
+    "by": "here",
+    "command": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "here-ended"
+    },
+    "seq": 475,
+    "subject": {
+      "id": "simplify-hooks-relations-merges",
+      "kind": "story"
+    }
   }
 ]
