@@ -6,8 +6,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { CliRefusal } from "../src/define-cli.mjs";
 import {
   checkLedger,
+  cli,
   dormantChanges,
   gitHasCommit,
   gitIsShallow,
@@ -374,7 +376,7 @@ describe("setOpportunityStatus", () => {
     assert.equal(main(["--set", "slow-sweep", "queued:", "speed-up-sweep"], { file, print: (l) => out.push(l) }), 0);
     assert.equal(parseLedger(readFileSync(file, "utf8")).opportunities[1]!.story, "speed-up-sweep");
     assert.equal(main(["--set", "nope", "done"], { file, print: (l) => out.push(l) }), 1);
-    assert.equal(main(["--set", "slow-sweep"], { file, print: (l) => out.push(l) }), 2);
+    assert.throws(() => main(["--set", "slow-sweep"], { file, print: (l) => out.push(l) }), /--set wants a status/);
   });
 });
 
@@ -570,21 +572,17 @@ describe("main", () => {
     }
   });
 
-  it("rejects no flag or an unknown flag", () => {
-    assert.equal(run([]).code, 2);
-    assert.equal(run(["--all"]).code, 2);
+  it("refuses no flag, an unknown flag, or --set or --triage beside another", () => {
+    for (const argv of [[], ["--all"], ["--ledger", "x.md"], ["--open", "--set", "k", "done"], ["--triage", "a", "--check"]]) {
+      assert.throws(() => run(argv), CliRefusal, argv.join(" "));
+    }
   });
 
-  it("prints the header for --help or -h and exits 0 before any argument check", () => {
-    for (const argv of [["--help"], ["--ledger", "-h"], ["--set", "--help"]]) {
-      const { code, out } = run(argv);
-      assert.equal(code, 0);
-      const help = out.join("\n");
-      assert.doesNotMatch(help, /^#!|^\/\*\*|^ \*/m);
-      for (const flag of ["--open", "--opportunities", "--check", "--dormant", "--set <key> <status>", "--triage <story id>", "--ledger FILE", "Exits 0"]) {
-        assert.ok(help.includes(flag), flag);
-      }
-    }
+  it("reads --set's key and every word after it, and --open, --opportunities, --check and --dormant together", () => {
+    assert.deepEqual(cli.read(["--set", "OPT-001", "reverted", "abc1234", "2026-01-02:", "slower"]).flags.set, ["OPT-001", "reverted", "abc1234", "2026-01-02:", "slower"]);
+    assert.deepEqual(cli.read(["--set", "k", "queued:", "alpha", "--ledger", "/x.md"]).flags.set, ["k", "queued:", "alpha"]);
+    const { flags } = cli.read(["--dormant", "--open", "--opportunities", "--check"]);
+    assert.ok(flags.dormant && flags.open && flags.opportunities && flags.check);
   });
 
   it("is the --triage flag, which takes one story id", () => {
@@ -600,8 +598,8 @@ describe("main", () => {
       assert.deepEqual(asked, ["alpha"]);
       assert.equal(out[0], "## Ledger triage");
       assert.equal(out.at(-1), "OPT-001: not exercised, probe matched nothing");
-      assert.equal(run(["--triage"], file).code, 2);
-      assert.equal(run(["--triage", "a", "b"], file).code, 2);
+      assert.throws(() => run(["--triage"], file), CliRefusal);
+      assert.throws(() => run(["--triage", "a", "b"], file), CliRefusal);
       const failed: string[] = [];
       const missing = main(["--triage", "nope"], { file, print: (line) => failed.push(line), storyEvidence: () => { throw new Error("token-report: no story nope"); } });
       assert.equal(missing, 1);
@@ -640,8 +638,8 @@ describe("main", () => {
       const dormant = run(["--ledger", file, "--dormant"], other);
       assert.deepEqual(dormant, { code: 0, out: ["OPT-001: trial -> dormant (was trial)"] });
       assert.match(readFileSync(file, "utf8"), /\*\*Status:\*\* dormant \(was trial\)/);
-      assert.equal(run(["--check", "--ledger"]).code, 2);
-      assert.equal(run(["--ledger", "--check"]).code, 2);
+      assert.throws(() => run(["--check", "--ledger"]), CliRefusal);
+      assert.throws(() => run(["--ledger", "--check"]), CliRefusal);
       const missing = run(["--check", "--ledger", other]);
       assert.equal(missing.code, 1);
       assert.match(missing.out.join("\n"), /other\.md: missing$/);

@@ -1,26 +1,8 @@
 #!/usr/bin/env tsx
 /**
  * Reads docs/meta/optimization-ledger.md, the record of applied optimizations and of the
- * opportunities retros have found (`optimizations.md#ledger`).
- *
- * Run: npm run -s optimization-ledger -- [--ledger FILE] <flag>
- *   --open              one line per entry in trial, deferred or regressed, and per open opportunity
- *   --opportunities     one line per open opportunity
- *   --check             the format: unique ids, every field, a known status, a well-formed probe, known commits
- *                       (in a shallow clone, a note line in place of the commit lookup)
- *   --dormant           sets `dormant` each trial or deferred entry with a probe and 10 trailing `not exercised`
- *                       runs, and brings a dormant one whose last run says otherwise back to its earlier status
- *   --set <key> <status>
- *                       rewrites that entry's or opportunity's Status line; the words after the key are the status
- *                       (an entry takes any entry status but `dormant`); stands alone
- *   --triage <story id> runs each trial, deferred, regressed or dormant entry's probe over that story's run: the
- *                       entries to judge, then a ready `not exercised` line per entry its probe ruled out; stands alone
- *   --ledger FILE       reads and writes FILE in place of the ledger page; anywhere on the line
- *   --help, -h          prints this comment
- * `--open`, `--opportunities`, `--check` and `--dormant` combine; `--dormant` runs first.
- *
- * Exits 0 on success; 1 when `--check` finds a problem (one line each), the ledger file is missing, or `--set`,
- * `--triage` or `--dormant` is refused; 2 on bad usage, with the usage line. All output goes to stdout.
+ * opportunities retros have found (`optimizations.md#ledger`): lists what is open, checks the format, marks idle
+ * entries dormant, sets a Status line, and triages a story's run against the entries' probes.
  *
  * The page has an `## Opportunities` and an `## Entries` section; each item is an H3 with one `- **Field:** value`
  * line per field, and an entry's `**Runs:**` field holds one sub-item per observed run. HTML
@@ -31,6 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CliRefusal, defineCli, type Parsed } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
@@ -646,7 +629,73 @@ export function triageLines(ledger: Ledger, evidence: ProbeEvidence, story: stri
   ];
 }
 
-const USAGE = "usage: npm run -s optimization-ledger -- [--ledger FILE] --open | --opportunities | --check | --dormant | --set <entry id | opportunity key> <status> | --triage <story id>";
+/** The command line: the spec drives parsing, refusal and `--help`. */
+export const cli = defineCli({
+  summary:
+    "Reads the optimization ledger (docs/meta/optimization-ledger.md): give --open, --opportunities, --check or\n" +
+    "--dormant (they combine, and --dormant runs first), or --set or --triage alone. Every line it prints,\n" +
+    "a failure's too, goes to stdout; only a bad argument's goes to stderr.",
+  flags: {
+    open: { type: "boolean", help: "one line per entry in trial, deferred or regressed, and per open opportunity" },
+    opportunities: { type: "boolean", help: "one line per open opportunity" },
+    check: {
+      type: "boolean",
+      help:
+        "the format: unique ids, every field, a known status, a well-formed probe, known commits (in a shallow clone,\n" +
+        "a note line in place of the commit lookup)",
+    },
+    dormant: {
+      type: "boolean",
+      help:
+        "sets `dormant` each trial or deferred entry with a probe and 10 trailing `not exercised` runs, and brings a\n" +
+        "dormant one whose last run says otherwise back to its earlier status",
+    },
+    set: {
+      type: "string",
+      value: "KEY",
+      more: () => true,
+      help:
+        "--set <entry id | opportunity key> <status>: rewrites that entry's or opportunity's Status line; the words\n" +
+        "after the key are the status (an entry takes any entry status but `dormant`); stands alone",
+    },
+    triage: {
+      type: "string",
+      value: "STORY",
+      help:
+        "runs each trial, deferred, regressed or dormant entry's probe over that story's run: the entries to judge,\n" +
+        "then a ready `not exercised` line per entry its probe ruled out; stands alone",
+    },
+    ledger: { type: "string", value: "FILE", path: true, help: "reads and writes FILE in place of the ledger page" },
+  },
+  exits: {
+    0: "the lines printed, the Status set, or --check found no problem",
+    1: [
+      "--check found a problem (one line each)",
+      "the ledger file is missing",
+      "--set refused: no such entry or opportunity, an unknown status, or one the page lacks",
+      "--triage refused: no such story",
+      "--dormant refused: the page has a format problem",
+    ],
+    2: ["a bad argument", "no flag that reads the ledger, or --set or --triage beside another", "--set with no status"],
+  },
+});
+
+/** What one command line asks for, as `run` takes it. */
+export type LedgerLine = Parsed<typeof cli.spec>;
+
+/**
+ * The checks the spec cannot express: some flag that reads the ledger, `--set` and `--triage` each alone, and a
+ * status after `--set`'s key. Throws each as a `CliRefusal`.
+ */
+export function checkLine(line: LedgerLine): LedgerLine {
+  const { flags, given } = line;
+  const modes = given.filter((g) => g.name !== "ledger").map((g) => `--${g.name}`);
+  if (!modes.length) throw new CliRefusal("give --open, --opportunities, --check, --dormant, --set or --triage");
+  const alone = modes.find((mode) => mode === "--set" || mode === "--triage");
+  if (alone && modes.length > 1) throw new CliRefusal(`${alone} stands alone, not with ${modes.filter((m) => m !== alone).join(" ")}`);
+  if (flags.set && flags.set.length < 2) throw new CliRefusal("--set wants a status after the key");
+  return line;
+}
 
 export interface MainOptions {
   file?: string | undefined;
@@ -668,36 +717,17 @@ function readStoryEvidence(id: string): ProbeEvidence {
   return { ...storyEvidence(run, storyAnalyses(run), mainRoot), missing: run.missing };
 }
 
-/** The `--help` text: this file's header comment. */
-export const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^#!.*\n\/\*\*\n|^ \* ?/gm, "").trimEnd();
-
 /**
- * Runs the CLI as the header comment says and returns its exit code. `--set`'s key goes to `setLedgerStatus`, so
- * `queued: <id>` and `reverted <commit> <date>: <reason>` need no quotes; `--ledger FILE` wins over `options.file`.
+ * The CLI on a command line already read (`checkLine`); returns its exit code. `--set`'s key goes to
+ * `setLedgerStatus`, so `queued: <id>` and `reverted <commit> <date>: <reason>` need no quotes; `--ledger FILE`
+ * wins over `options.file`.
  */
-export function main(argv: string[], options: MainOptions = {}): number {
-  const print = options.print ?? ((line: string) => console.log(line));
-  if (argv.includes("--help") || argv.includes("-h")) {
-    print(HELP);
-    return 0;
-  }
-  const at = argv.indexOf("--ledger");
-  let file = options.file ?? LEDGER_PATH;
-  if (at >= 0) {
-    const given = argv[at + 1];
-    if (!given || given.startsWith("--")) {
-      print(USAGE);
-      return 2;
-    }
-    file = resolve(given);
-    argv = [...argv.slice(0, at), ...argv.slice(at + 2)];
-  }
-  if (argv[0] === "--set") {
-    const [, key, ...rest] = argv;
-    if (!key || !rest.length) {
-      print(USAGE);
-      return 2;
-    }
+export function run(line: LedgerLine, options: MainOptions = {}): number {
+  const print = options.print ?? ((text: string) => console.log(text));
+  const { flags } = line;
+  const file = flags.ledger ?? options.file ?? LEDGER_PATH;
+  if (flags.set) {
+    const [key, ...rest] = flags.set as [string, ...string[]];
     try {
       setLedgerStatus(key, rest.join(" "), file);
     } catch (error) {
@@ -707,12 +737,8 @@ export function main(argv: string[], options: MainOptions = {}): number {
     print(`${key}: ${rest.join(" ")}`);
     return 0;
   }
-  if (argv[0] === "--triage") {
-    const [, id, ...rest] = argv;
-    if (!id || rest.length) {
-      print(USAGE);
-      return 2;
-    }
+  if (flags.triage !== undefined) {
+    const id = flags.triage;
     const label = relative(REPO_ROOT, file) || file;
     if (!existsSync(file)) {
       print(`${label}: missing`);
@@ -720,27 +746,19 @@ export function main(argv: string[], options: MainOptions = {}): number {
     }
     try {
       const evidence = (options.storyEvidence ?? readStoryEvidence)(id);
-      triageLines(parseLedger(readFileSync(file, "utf8")), evidence, id).forEach((line) => print(line));
+      triageLines(parseLedger(readFileSync(file, "utf8")), evidence, id).forEach((text) => print(text));
     } catch (error) {
       print((error as Error).message);
       return 1;
     }
     return 0;
   }
-  const flags = new Set(argv);
-  const known = ["--open", "--opportunities", "--check", "--dormant"];
-  const unknown = argv.filter((a) => !known.includes(a));
-  if (!argv.length || unknown.length) {
-    if (unknown.length) print(`unknown argument: ${unknown.join(" ")}`);
-    print(USAGE);
-    return 2;
-  }
   const label = relative(REPO_ROOT, file) || file;
   if (!existsSync(file)) {
     print(`${label}: missing`);
     return 1;
   }
-  if (flags.has("--dormant")) {
+  if (flags.dormant) {
     try {
       for (const { id, from, to } of setDormantStatuses(file)) print(clip(`${id}: ${from} -> ${to}`));
     } catch (error) {
@@ -750,9 +768,9 @@ export function main(argv: string[], options: MainOptions = {}): number {
   }
   const ledger = parseLedger(readFileSync(file, "utf8"));
   let code = 0;
-  if (flags.has("--open")) openLines(ledger).forEach((line) => print(line));
-  if (flags.has("--opportunities")) opportunityLines(ledger).forEach((line) => print(line));
-  if (flags.has("--check")) {
+  if (flags.open) openLines(ledger).forEach((text) => print(text));
+  if (flags.opportunities) opportunityLines(ledger).forEach((text) => print(text));
+  if (flags.check) {
     const shallow = (options.isShallow ?? (() => gitIsShallow()))();
     if (shallow) print(`${label}: commits not checked: shallow clone`);
     const problems = checkLedger(ledger, options.commitExists, shallow);
@@ -763,4 +781,20 @@ export function main(argv: string[], options: MainOptions = {}): number {
   return code;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+/** The CLI on `argv`, for a caller in code: a bad argument throws a `CliRefusal`; returns the exit code. */
+export function main(argv: string[], options: MainOptions = {}): number {
+  return run(checkLine(cli.read(argv)), options);
+}
+
+function entry(): void {
+  const line = cli.parse(process.argv.slice(2));
+  try {
+    checkLine(line);
+  } catch (error) {
+    if (error instanceof CliRefusal) cli.refuse(error.message);
+    throw error;
+  }
+  process.exitCode = run(line);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) entry();

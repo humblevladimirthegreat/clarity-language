@@ -1,76 +1,36 @@
-// Runs the stories of the product backlog one after another, unattended, one phase owner a phase (docs/meta/procedures/queues.md).
-//
-// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro]
-//        [--parallel N] [--owner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]
-//        [--stop-at HH:MM]   run the backlog's ready stories, the one
-//        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
-//        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
-//        by each launch), exiting with its code; a child that exits RELOAD_EXIT is started again, on the code as it now stands
-//      npm run run-queue -- --stop [now|after-story [<id>]|clear]   ask the running runner to stop: `now` (the default)
-//        sets the file's `stories` to 0; `after-story` lowers it to the stories under way; `after-story <id>` writes
-//        `stopAfter` (whether or not the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`
-//      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
-//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits;
-//        after the cloud block, a **Here** block: each claim's story, its sessions, when it was claimed, its last
-//        activity (or `stale`), its branch's tip, and `forced` and `stop` when set
-//      npm run run-queue -- --help (-h)   print this and exit
-//   --resume   clear the stop recorded on the stopped story and carry on with it, and the stop beside each park, then
-//              take up each parked story whose decisions are all answered, before asking `next` again (a story parked
-//              mid-run is taken up without it too, when no stop is beside its park)
-//   --ceiling PERCENT  the share of the 7-day window the runner may fill, for this run: no phase, a story's first
-//              included, starts once the window's reading is at or past it. A phase already running finishes.
-//              The only ceiling: no tracked file holds one. Default with only a stories limit: the 7-day use at launch
-//              plus 20, at most 98.
-//   --stories N  merge at most N stories in this run, then exit 0 before taking up the next story; no stop is recorded.
-//              No cap when absent (needs --ceiling). The ceiling check still stops the runner sooner when it would.
-//              The runner lowers the file's `stories` by one at each merge, so it always says how many more may merge;
-//              at 0 each slot ends at its next step boundary (Graceful stop).
-//              `--ceiling` or `--stories` replaces the file's run keys `ceiling`, `stories` and `skipRetro` (a limit not
-//              passed is unset) and keeps `stopAt` and `stopAfter`; with neither, the file's limits stand.
-//   --skip-retro  skip each merge's retro and optimize: sets the file's `skipRetro`, which `--resume` and a reload
-//              keep and a launch without `--resume` clears unless the flag is passed again.
-//   --stop-at HH:MM  set the file's `stopAt` to the next time that local time of day comes round (at most 24 hours
-//              ahead): from then no new story starts, and the run exits 0 once no slot is busy.
-//   --owner MODEL/EFFORT  the phase owner's model and effort (default opus/high).
-//   --checker MODEL/EFFORT  the model and effort of the run merger, the auditor and the retro (default opus/high).
-//   --parallel N  how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when
-//              `next` finds one that shares no epic and no `after` path with any story under way, and no refill story
-//              runs beside another story. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their
-//              merges go one at a time. A stop in one slot stops the runner once the other stories' running steps finish.
-//   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
-//              each `opus` launch runs on `fable`, except an `owner` or `checker` the file sets.
-//   --parallel, --owner, --checker and the fable flags each set the standing key of that name, which
-//              carries over to later launches.
+// Runs the stories of the product backlog one after another, unattended, one phase owner a phase
+// (docs/meta/procedures/queues.md); or asks the running runner to stop or to reload, or prints the backlog's and the
+// runner's status. The command line's spec, which the help prints, is in scripts/lib/run-queue-args.ts.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
 // the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `prioritize`;
 // null or missing is the default) and the run keys. A file that still holds an older runner's `planner` loads, the key ignored and logged.
-// `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
-// standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
-// made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
+// A launch's limits only write the run keys, each standing setting given only its own key, every launch clears the
+// reload and sets a `stories` of 0 to null (a launch a reload made keeps the 0), a stop request writes its `stories`, and
+// a reload request its reload. The running runner reads it again at each
 // point that checks a limit or uses a standing setting, so an edit takes effect there; a file that does not parse is
-// logged and the last good settings stand. A run needs a limit in the file or a flag.
+// logged and the last good settings stand. A run needs a limit in the file or on the command line.
 //
-// Before each story the runner carries on a story already under way (a stopped one only with --resume), then a story parked mid-run whose decisions are settled, else asks
+// Before each story the runner carries on a story already under way (a stopped one only on a resume), then a story parked mid-run whose decisions are settled, else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
-// with none open it exits 0. For each story: make the run worktree, run each phase through `conduct` (a phase owner,
-// `--agent phase-owner`) once the ceiling check passes (the 7-day window's reading below the ceiling), with the checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
+// with none open it exits 0. For each story: make the run worktree, run each phase through `conduct` (a phase owner)
+// once the ceiling check passes (the 7-day window's reading below the ceiling), with the checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
 // handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
-// retro that exits 0 `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge
+// retro that exits 0 the optimize, in place (output in tmp/logs/queue/optimize-<id>.log), so the merge
 // carries both. Each status change writes the story's record in the store and commits nothing. Any stop records its
-// reason in the story's record, commits nothing, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (a
+// reason in the story's record, commits nothing, and exits 3; a resume clears the stop and carries on from where the story stood. A blocking decision (a
 // phase's `PARKED`, or the phase cap) parks the story instead: the park and its decisions go in the backlog's store, a
 // started run's state moves on the run branch, nothing is written on main, and the runner goes on with the next story.
 // A story parked before it was taken up comes back through `next` once each decision is answered (`npm run backlog --
-// decide`); one parked mid-run, at the runner's next pick (`--resume` or not): the runner rebases the run branch onto
-// main, clears the park and reruns the phase with --rest. `--status`, and the runner
-// when it exits, end with the optimization ledger's open opportunities.
+// decide`); one parked mid-run, at the runner's next pick (on a resume or not): the runner rebases the run branch onto
+// main, clears the park and reruns the rest of the phase. The status, and the runner when it exits, show the
+// optimization ledger's open opportunities.
 //
 // Graceful stop: `stories` 0 ends each slot at its next step boundary (a phase, the retro, the merge) or the run
 // between stories, and 1 after the next merge,
-// exiting 0 with no stop recorded, so the next launch carries the story on without --resume (`--stop now` writes 0,
-// `--stop after-story` lowers it to the stories under way, and the runner's own count reaches it at the last merge).
+// exiting 0 with no stop recorded, so the next launch carries the story on without a resume (a stop `now` writes 0,
+// one `after-story` lowers it to the stories under way, and the runner's own count reaches it at the last merge).
 // The end line says which: `N stories merged, no story left in the stories limit`, or that the run was stopped on
 // request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
 // writing the file. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
@@ -80,13 +40,12 @@
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
 // start), or between stories, never at the other step boundaries, with no stop recorded and the story's record saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
-// far, for `--status`; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
+// far, for the status; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
 // A story's `"reload": true` ends the child between stories the same way. Nothing else reloads it: a merge that
-// changes a file in the runner's import closure, at any `parallel`, only makes the runner log `run-queue: <id> changed
-// the runner's code (<files>); no reload without the story's reload flag, so the runner goes on with its launch code
-// until a reload (--reload or the runner UI)` and keep a stale-code note in the lock, which
-// `--status` and the runner UI show as `runner code changed since launch (by <id>: <files>); reload to pick it up`
-// until any reload, whose new child starts a fresh lock. Between the two children the launcher runs the UI's command at reload.
+// changes a file in the runner's import closure, at any `parallel`, only makes the runner log that it goes on with its
+// launch code until a reload, and keep a stale-code note in the lock, which the status and the runner UI show as
+// `runner code changed since launch (by <id>: <files>); reload to pick it up` until any reload, whose new child starts
+// a fresh lock. Between the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -172,7 +131,8 @@ import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
-import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
+import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
+import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT, type StopScope } from "./lib/run-queue-modes.ts";
 import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "./lib/run-usage.ts";
@@ -1155,12 +1115,16 @@ export { opportunitySummary, statusLines };
 async function main(): Promise<void> {
   let args: QueueArgs;
   let cap: number;
-  if (wantsHelp(process.argv.slice(2))) {
-    process.stdout.write(headerHelp(readFileSync(new URL(import.meta.url), "utf8")));
-    process.exit(0);
+  // First: `--help` prints and exits here, and a bad argument is refused, before anything is read or written.
+  const cli = defineCli(QUEUE_SPEC);
+  const words = process.argv.slice(2);
+  try {
+    args = queueArgs(cli.parse(words), words);
+  } catch (e) {
+    if (e instanceof CliRefusal) return cli.refuse(e.message);
+    throw e;
   }
   try {
-    args = parseArgs(process.argv.slice(2));
     cap = unitCap();
   } catch (e) {
     console.error(`run-queue: ${(e as Error).message}`);

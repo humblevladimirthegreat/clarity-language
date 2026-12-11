@@ -53,11 +53,11 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "c7bcbad4d2f7",
+    "hash": "57de580b0ed3",
     "reads": []
   },
   "scripts/conduct.test.ts": {
-    "hash": "b755242f4db4",
+    "hash": "398ab6c40dee",
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
@@ -1100,7 +1100,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-args.test.ts": {
-    "hash": "750949e5c650",
+    "hash": "af854f7d1029",
     "reads": []
   },
   "scripts/lib/run-queue-blocked.test.ts": {
@@ -1171,7 +1171,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "24c19c279195",
+    "hash": "00c851b3cbc0",
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
@@ -1357,7 +1357,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "2a837d53ebaa",
+    "hash": "c60bc7474cbc",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -1585,13 +1585,13 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "ffcafabc6db1",
+    "hash": "04cc2f4aad2f",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
   },
   "scripts/optimize.test.ts": {
-    "hash": "4f054bdb8126",
+    "hash": "b72468d02734",
     "reads": []
   },
   "scripts/outline.test.ts": {
@@ -1645,11 +1645,11 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "f18f0a19ad98",
+    "hash": "9c1914814262",
     "reads": []
   },
   "scripts/run-story.test.ts": {
-    "hash": "abedc2104dd0",
+    "hash": "449691ac2ff9",
     "reads": []
   },
   "scripts/runner-ui-park.test.ts": {
@@ -1657,11 +1657,11 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "c8a420bec8f7",
+    "hash": "cc3f571e30a6",
     "reads": []
   },
   "scripts/script-help.test.ts": {
-    "hash": "7527a78bd43a",
+    "hash": "418d9d171fe3",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
@@ -1669,11 +1669,11 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "63e66aa32f47",
+    "hash": "a7f2558b0009",
     "reads": []
   },
   "scripts/verify.test.ts": {
-    "hash": "296ef18b9b2a",
+    "hash": "1a9888473c56",
     "reads": []
   },
   "src/browser-entries.test.ts": {

@@ -5,7 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP_WHENS, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
+import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
 import { RUN_STEPS, type RunStep } from "./story-stage.ts";
 
 /**
@@ -265,10 +265,6 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
   }
 }
 
-export const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--stop-at HH:MM] [--parallel N] [--owner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]` +
-  ` | --stop [${STOP_WHENS.map((w) => (w === "after-story" ? "after-story [<id>]" : w)).join("|")}] | --reload | --status | --help`;
-
 /**
  * The lock under `root`, read through its schema: the lock, null when there is none, or why it is not usable (its file
  * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
@@ -440,10 +436,10 @@ export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolea
   const settingsRel = relative(root, settingsFile);
   const existing = readSettings(settingsFile);
   if (typeof existing === "string" && flags.ceiling === undefined && flags.stories === undefined) {
-    return `run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --stories N or --ceiling PERCENT\n${USAGE}`;
+    return `run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --stories N or --ceiling PERCENT (see npm run run-queue -- --help)`;
   }
   const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded);
-  if (!limits) return `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${settingsRel} to take them from)\n${USAGE}`;
+  if (!limits) return `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${settingsRel} to take them from; see npm run run-queue -- --help)`;
   return null;
 }
 

@@ -23,17 +23,18 @@ import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { format } from "node:util";
 
+import { CliRefusal } from "../src/define-cli.mjs";
 import { unitOwner } from "./lib/heavy-lock.mjs";
 import { configureDrivers, TEST_ATTRIBUTES } from "./merge-drivers/test-repo.ts";
 import {
   POST_MERGE_GENERATORS,
   UnitWorktreeError,
   addUnits,
+  cli as unitCli,
   generatorCommand,
   listUnits,
   main,
   mergeUnits,
-  parseArgs,
   pendingCommits,
   removeUnits,
   runGenerators,
@@ -421,21 +422,32 @@ describe("unit-worktree merge --generate", () => {
   });
 });
 
-describe("unit-worktree parseArgs", () => {
-  it("takes --generate and --trailer values out of the IDs", () => {
-    assert.deepEqual(parseArgs("merge", ["U1", "--generate", "plan", "U2", "--trailer", "T: x"]), {
-      ids: ["U1", "U2"],
-      force: false,
-      generate: "plan",
-      trailer: "T: x",
-    });
-    assert.deepEqual(parseArgs("remove", ["--force", "U1"]), { ids: ["U1"], force: true });
+describe("unit-worktree arguments", () => {
+  const read = (...argv: string[]) => unitCli.read(argv);
+  it("takes --generate and --trailer values out of the IDs, and --force anywhere", () => {
+    const merge = read("merge", "U1", "--generate", "plan", "U2", "--trailer", "T: x");
+    assert.equal(merge.command, "merge");
+    assert.deepEqual(merge.args, { ID: ["U1", "U2"] });
+    assert.deepEqual(merge.flags, { generate: "plan", trailer: "T: x" });
+    const remove = read("remove", "U1", "--force");
+    assert.deepEqual([remove.command, remove.args, remove.flags], ["remove", { ID: ["U1"] }, { force: true }]);
+    assert.deepEqual(read("list").command, "list");
   });
-  it("is a usage error for a flag with no value, or one off merge", () => {
-    assert.equal(parseArgs("merge", ["U1", "--generate"]), "--generate needs a value");
-    assert.equal(parseArgs("merge", ["U1", "--generate", "--trailer", "x"]), "--generate needs a value");
-    assert.equal(parseArgs("merge", ["U1", "--trailer", "x"]), "--trailer goes with --generate <plan>");
-    assert.equal(parseArgs("add", ["U1", "--generate", "p"]), "--generate and --trailer go with merge");
+  it("refuses a flag with no value, one off merge, a bad or missing ID, and no command", () => {
+    for (const argv of [
+      ["merge", "U1", "--generate"],
+      ["merge", "U1", "--generate", "--trailer", "x"],
+      ["merge", "U1", "--generate", " "],
+      ["add", "U1", "--generate", "p"],
+      ["remove", "--trailer", "x", "U1"],
+      ["path", "../x"],
+      ["add"],
+      ["list", "U1"],
+      ["bogus"],
+      [],
+    ]) {
+      assert.throws(() => read(...argv), CliRefusal, argv.join(" "));
+    }
   });
 });
 
@@ -541,16 +553,28 @@ describe("unit-worktree CLI", () => {
   /**
    * main() in-process, with what it prints. Only for commands that take no lock: `add` re-runs the
    * process under flock. main() reaches no await before it returns for these, so the console is
-   * mocked only while it runs.
+   * mocked only while it runs. A help or a refusal ends the run through the io's exit, which throws here.
    */
   async function cli(...argv: string[]): Promise<{ status: number; stdout: string; stderr: string }> {
     const stdout: string[] = [];
     const stderr: string[] = [];
     const log = mock.method(console, "log", (...args: unknown[]) => stdout.push(`${format(...args)}\n`));
     const error = mock.method(console, "error", (...args: unknown[]) => stderr.push(`${format(...args)}\n`));
+    const ended = { code: -1 };
+    const io = {
+      out: (text: string) => stdout.push(text),
+      err: (text: string) => stderr.push(text),
+      exit: (code: number): never => {
+        ended.code = code;
+        throw ended;
+      },
+    };
     let status: Promise<number>;
     try {
-      status = main(argv, repo);
+      status = main(argv, repo, io).catch((thrown: unknown) => {
+        if (thrown !== ended) throw thrown;
+        return ended.code;
+      });
     } finally {
       log.mock.restore();
       error.mock.restore();
@@ -629,14 +653,19 @@ describe("unit-worktree CLI", () => {
     const noPlan = await cli("merge", "U1", "--generate");
     assert.equal(noPlan.status, 2);
     assert.match(noPlan.stderr, /--generate needs a value/);
+    const trailerAlone = await cli("merge", "U1", "--trailer", "T: x");
+    assert.equal(trailerAlone.status, 2);
+    assert.match(trailerAlone.stderr, /--trailer goes with --generate/);
   });
 
-  it("prints the help to stdout and exits 0 for --help or -h, before any argument check", async () => {
-    for (const argv of [["--help"], ["merge", "--generate", "-h"]]) {
-      const help = await cli(...argv);
-      assert.equal(help.status, 0, help.stderr);
-      assert.equal(help.stderr, "");
-      for (const word of ["`add", "`merge", "`remove", "`list", "`path", "--generate", "--trailer", "--help"]) assert.ok(help.stdout.includes(word), word);
-    }
+  it("prints the help to stdout and exits 0 for --help or -h, listing the commands, and each command's own", async () => {
+    const help = await cli("--help");
+    assert.equal(help.status, 0, help.stderr);
+    assert.equal(help.stderr, "");
+    assert.ok(help.stdout.includes("--help"));
+    for (const word of ["add", "merge", "remove", "list", "path"]) assert.match(help.stdout, new RegExp(`^  ${word}\\b`, "m"), word);
+    const merge = await cli("merge", "U1", "-h");
+    assert.equal(merge.status, 0, merge.stderr);
+    for (const word of ["--generate", "--trailer", "<ID>"]) assert.ok(merge.stdout.includes(word), word);
   });
 });

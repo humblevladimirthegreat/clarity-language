@@ -1,68 +1,7 @@
 // Runs one story of the product backlog in a cloud session instead of the local runner (docs/meta/procedures/cloud-runs.md),
-// or claims one for the interactive session that builds it (docs/meta/procedures/interactive-implementation.md).
-//
-// Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   the launch, quick, in the main checkout (`launch`,
-//        scripts/lib/run-story-launch.ts): refuse with exit 2 a story that is not ready for the cloud (not marked
-//        cloud-safe, done, already in the cloud, or not ready but for its priority), whose file has uncommitted
-//        changes, or with a routine key missing from .env. When the slot checks keep it back beside a story under way,
-//        hold it: mark it held in the backlog's store and start its watcher, which fires it once those stories land;
-//        exit 0, pushing and firing nothing. Else push `main` when it is ahead of `origin/main` (never pull or rebase
-//        it), push `run/<id>` with the story's record, fire the routine once with `<id>` (and `--ceiling N`), never
-//        retried (a refused push exits 2, a failed fire 1), record the session in the store, start the story's
-//        watcher detached, and print the session URL and the watcher's log. `--again` fires a new session on a story
-//        whose session was lost or whose held launch stopped, and starts a watcher only when none is alive
-//      npm run run-story -- --in-cloud <id> [--ceiling N]   the run, in the cloud session: refuse with `payload
-//        rejected` and exit 2, before anything else, unless the line matches the payload's pattern and names a story in
-//        docs/backlog/stories/; run `npm ci` when node_modules is missing; then the runner's steps on the one story,
-//        with `--resume` semantics (a recorded stop is cleared and logged), in the clone, which is the main checkout
-//        and the run worktree at once, on `run/<id>` (from `origin/run/<id>` when the branch is there, a re-fire after
-//        a lost session, else `origin/main`); push the branch after the plan, each phase and at the end; at `finishing` run the audit, the retro and
-//        the optimize, push and exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the
-//        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to
-//        docs/plans/run-state/<id>/cloud.log on the branch
-//      npm run run-story -- --watch <id>   the story's watcher, local, which the launch starts: poll `run/<id>` on
-//        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `finishing` with
-//        the retro recorded (the existing `merge` under the merge lock, then push `main`, delete `origin/run/<id>`,
-//        take the story out of the cloud, exit 0); a stop on the branch or a failed landing is recorded, keeps the
-//        story in the cloud and exits 3
-//      npm run run-story -- <id> --land   land once with the watcher's code, without polling: copy the branch's tip
-//        into the story's record, then land from the record; refuses unless it says `finishing` with no stop. On a
-//        story an interactive session claimed, land the claim from its run worktree: record the build's cost, run the
-//        retro gate with the build as one phase and write the retro pack when it runs the retro, then, under the
-//        landing and merge locks, rebase, verify and merge as the runner does, close the story (its file to
-//        docs/backlog/done/, `done`, the run state folded, worktree and `run/<id>` removed), push `main`, delete
-//        `origin/run/<id>` if it is there, drop the claim, back the store up and print the retro pack's path; each step
-//        is journaled, so a landing run again goes on after its last step done, and a failure is recorded as the
-//        claim's stop (exit 3), the story staying claimed
-//      npm run run-story -- <id> --cancel   remove a cloud record that never fired (a held launch) and end its
-//        watcher's process group; refuses a record that fired, since a session is running
-//      npm run run-story -- <id> --here [--force "<reason>"]   an interactive session's claim, in any checkout of the
-//        clone (it works on the main checkout's): refuse with exit 2 a story the launch checks refuse (no such story,
-//        done, in the cloud, claimed already, not ready but for its priority; neither cloud-safe nor refill is checked),
-//        one the doctor has a stop about, and one the slot checks block beside a story under way, printing each
-//        blocking story grouped by kind (a live run, a stopped or idle story, a held cloud launch, a refill or global
-//        story under way) with its state and the step that clears it; `--force` (the user's reason, required) claims
-//        past every block but a refill or global one and records `forced`. Then make or keep the run worktree on
-//        `run/<id>`, sync its packages, do a refill's take-up commit, take a window reading, write the record's
-//        `interactive` part with the session's id (`RUN_STORY_SESSION`, which the run-queue hook sets, else the newest
-//        transcript under ~/.claude/projects/<slug>/), move the story to its phase, and print the worktree's path
-//      npm run run-story -- <id> --here --again [--force "<reason>"]   take a stopped claim on from a new session (its id
-//        added, a fresh reading); with no claim, a new claim as above
-//      npm run run-story -- <id> --here --footprint <path…>   print each story under way whose handoff's footprint
-//        overlaps the paths, with the paths; exit 0 with or without overlaps
-//      npm run run-story -- <id> --here --stop   record the build's cost so far (a `spent` entry and the sessions'
-//        full-runs.jsonl lines) and mark the claim stopped; the claim stays and the runner passes the story over
-//      npm run run-story -- <id> --here --release   record the cost as --stop does and drop the claim, leaving the
-//        story at its phase with its handoff on `run/<id>`, so the runner's next pick carries it on
-//      npm run run-story -- --status [<id>]   each story in the cloud, from the backlog's store (one story's with an
-//        id): its session URL, when it was fired, whether its watcher is alive, and the branch's status, phase and any
-//        stop as its watcher last copied them; then the **Here** block, each claim's story, sessions, when claimed,
-//        last activity (stale past 6 h), branch tip, `forced` and stop
-//      npm run run-story -- --help (-h)   print this and exit
-// A story in the cloud or claimed counts as under way: `next` and the runner's `pick` pass it over, and the launch's slot checks
-// count it as the runner's do.
-//   --ceiling N  the share of the 7-day window the cloud run may fill, an integer from 1 to 99; without it, the
-//              runner's default ceiling from a usage reading at the cloud run's start
+// or claims one for the interactive session that builds it (docs/meta/procedures/interactive-implementation.md): the
+// cloud launch, the cloud run itself, the story's watcher and its landing, a held launch's cancel, the claim with its
+// stop, release and landing, and the status of both. The command line's spec, which the help prints, is `cli` below.
 import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, mkdirSync, readFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
@@ -70,8 +9,9 @@ import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { CliRefusal, type CliIo, defineCli } from "../src/define-cli.mjs";
 import { checkoutAt, mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
-import { headerHelp, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
+import { logStamp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
@@ -80,10 +20,10 @@ import { git, gitRaw } from "./lib/git-run.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING, parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
-import { cancel, launch, type LaunchDeps, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
+import { cancel, launch, type LaunchDeps, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-cloud.ts";
 import { claimLines, claimViews } from "./lib/run-story-claim.ts";
-import { here, hereDeps } from "./lib/run-story-here.ts";
+import { type HereAction, here, hereDeps } from "./lib/run-story-here.ts";
 import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { HELD_POLL_MS, WATCH_POLL_MS, watchStory } from "./lib/run-story-watch.ts";
 import { landByHand, type WatchDeps } from "./lib/run-story-land.ts";
@@ -94,6 +34,200 @@ import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
 import { runBranch, storyId } from "./lib/plan-paths.ts";
+
+/** The flag that picks each mode. */
+const MODES = { cloud: "launch", "in-cloud": "in-cloud", watch: "watch", land: "land", cancel: "cancel", status: "status", here: "here" } as const;
+
+/** The flags that pick what `--here` does, besides a plain claim. */
+const HERE_ACTIONS = { footprint: "footprint", stop: "stop", release: "release" } as const;
+
+/** A story id, as the routine's payload accepts one. */
+const STORY_ID = /^[a-z0-9-]+$/;
+
+export const cli = defineCli({
+  summary:
+    "Runs one story of the product backlog in a cloud session instead of the local runner\n" +
+    "(docs/meta/procedures/cloud-runs.md), or claims one for the interactive session that builds it\n" +
+    "(docs/meta/procedures/interactive-implementation.md). Give one mode: --cloud, --in-cloud, --watch, --land,\n" +
+    "--cancel, --here or --status; each but --status needs the story id. A story in the cloud or claimed counts as under\n" +
+    "way: `next` and the runner's pick pass it over, and the launch's slot checks count it as the runner's do.",
+  flags: {
+    cloud: {
+      type: "boolean",
+      help:
+        "the launch, quick, in the main checkout (`launch`, scripts/lib/run-story-launch.ts): refuse with exit 2 a story\n" +
+        "that is not ready for the cloud (not marked cloud-safe, done, already in the cloud, or not ready but for its\n" +
+        "priority), whose file has uncommitted changes, or with a routine key missing from .env. When the slot checks\n" +
+        "keep it back beside a story under way, hold it: mark it held in the backlog's store and start its watcher,\n" +
+        "which fires it once those stories land; exit 0, pushing and firing nothing. Else push `main` when it is ahead\n" +
+        "of `origin/main` (never pull or rebase it), push `run/<id>` with the story's record, fire the routine once with\n" +
+        "`<id>` (and `--ceiling N`), never retried (a refused push exits 2, a failed fire 1), record the session in the\n" +
+        "store, start the story's watcher detached, and print the session URL and the watcher's log",
+    },
+    "in-cloud": {
+      type: "boolean",
+      help:
+        "the run, in the cloud session: refuse with `payload rejected` and exit 2, before anything else, unless the line\n" +
+        "matches the payload's pattern and names a story in docs/backlog/stories/; run `npm ci` when node_modules is\n" +
+        "missing; then the runner's steps on the one story, with --resume semantics (a recorded stop is cleared and\n" +
+        "logged), in the clone, which is the main checkout and the run worktree at once, on `run/<id>` (from\n" +
+        "`origin/run/<id>` when the branch is there, a re-fire after a lost session, else `origin/main`); push the branch\n" +
+        "after the plan, each phase and at the end; at `finishing` run the audit, the retro and the optimize, push and\n" +
+        "exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the runner's log\n" +
+        "(tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to\n" +
+        "docs/plans/run-state/<id>/cloud.log on the branch",
+    },
+    watch: {
+      type: "boolean",
+      help:
+        "the story's watcher, local, which the launch starts: poll `run/<id>` on `origin` every 5 minutes and log its\n" +
+        "status, phase and any stop; land the story when it says `finishing` with the retro recorded (the existing\n" +
+        "`merge` under the merge lock, then push `main`, delete `origin/run/<id>`, take the story out of the cloud,\n" +
+        "exit 0); a stop on the branch or a failed landing is recorded, keeps the story in the cloud and exits 3",
+    },
+    land: {
+      type: "boolean",
+      help:
+        "land once with the watcher's code, without polling: copy the branch's tip into the story's record, then land\n" +
+        "from the record; refuses unless it says `finishing` with no stop. On a story an interactive session claimed,\n" +
+        "land the claim from its run worktree: record the build's cost, run the retro gate with the build as one phase\n" +
+        "and write the retro pack when it runs the retro, then, under the landing and merge locks, rebase, verify and\n" +
+        "merge as the runner does, close the story (its file to docs/backlog/done/, `done`, the run state folded,\n" +
+        "worktree and `run/<id>` removed), push `main`, delete `origin/run/<id>` if it is there, drop the claim, back the\n" +
+        "store up and print the retro pack's path; each step is journaled, so a landing run again goes on after its last\n" +
+        "step done, and a failure is recorded as the claim's stop (exit 3), the story staying claimed",
+    },
+    cancel: {
+      type: "boolean",
+      help:
+        "remove a cloud record that never fired (a held launch) and end its watcher's process group; refuses a record\n" +
+        "that fired, since a session is running",
+    },
+    here: {
+      type: "boolean",
+      help:
+        "an interactive session's claim, in any checkout of the clone (it works on the main checkout's): refuse with\n" +
+        "exit 2 a story the launch checks refuse (no such story, done, in the cloud, claimed already, not ready but for\n" +
+        "its priority; neither cloud-safe nor refill is checked), one the doctor has a stop about, and one the slot\n" +
+        "checks block beside a story under way, printing each blocking story grouped by kind (a live run, a stopped or\n" +
+        "idle story, a held cloud launch, a refill or global story under way) with its state and the step that clears\n" +
+        "it. Then make or keep the run worktree on `run/<id>`, sync its packages, do a refill's take-up commit, take a\n" +
+        "window reading, write the record's `interactive` part with the session's id (`RUN_STORY_SESSION`, which the\n" +
+        "run-queue hook sets, else the newest transcript under ~/.claude/projects/<slug>/), move the story to its phase,\n" +
+        "and print the worktree's path",
+    },
+    status: {
+      type: "boolean",
+      help:
+        "print each story in the cloud, from the backlog's store (one story's with an id): its session URL, when it was\n" +
+        "fired, whether its watcher is alive, and the branch's status, phase and any stop as its watcher last copied\n" +
+        "them; then the **Here** block, each claim's story, sessions, when claimed, last activity (stale past 6 h),\n" +
+        "branch tip, `forced` and stop",
+    },
+    again: {
+      type: "boolean",
+      help:
+        "with --cloud: fire a new session on a story whose session was lost or whose held launch stopped, and start a\n" +
+        "watcher only when none is alive. With --here: take a stopped claim on from a new session (its id added, a fresh\n" +
+        "reading); with no claim, a new claim as --here makes",
+    },
+    ceiling: {
+      type: "string",
+      value: "N",
+      check: (value) => (/^[0-9]+$/.test(value) && Number(value) >= 1 && Number(value) <= 99) || "an integer from 1 to 99",
+      help:
+        "with --cloud or --in-cloud: the share of the 7-day window the cloud run may fill, an integer from 1 to 99;\n" +
+        "without it, the runner's default ceiling from a usage reading at the cloud run's start",
+    },
+    force: {
+      type: "string",
+      value: "REASON",
+      check: (value) => value.trim() !== "" || "the user's reason",
+      help: "with --here or --here --again: claim past every block but a refill or global one, recording `forced` with the user's reason (required)",
+    },
+    footprint: {
+      type: "string",
+      value: "PATH",
+      gathers: true,
+      help: "with --here: print each story under way whose handoff's footprint overlaps the paths (repo-relative), with the paths; exit 0 with or without overlaps",
+    },
+    stop: {
+      type: "boolean",
+      help:
+        "with --here: record the build's cost so far (a `spent` entry and the sessions' full-runs.jsonl lines) and mark\n" +
+        "the claim stopped; the claim stays and the runner passes the story over",
+    },
+    release: {
+      type: "boolean",
+      help:
+        "with --here: record the cost as --stop does and drop the claim, leaving the story at its phase with its handoff\n" +
+        "on `run/<id>`, so the runner's next pick carries it on",
+    },
+  },
+  args: [{ name: "id", optional: true, check: (value) => STORY_ID.test(value) || "a story id (lowercase letters, digits and hyphens)", help: "the story; needed by every mode but --status" }],
+  exits: {
+    0: [
+      "the launch fired, or held the story, or the story's watcher landed it",
+      "the cloud run reached `finishing` and pushed",
+      "a claim made, taken on, stopped or released, or a footprint printed",
+      "a landing done, a held launch cancelled, or the status printed",
+    ],
+    1: [
+      "the routine's fire failed",
+      "in the cloud: `npm ci` failed, or `run/<id>` could not be checked out",
+      "the cloud run's child could not start",
+      "a watcher on code at another store version could not start a fresh one",
+    ],
+    2: [
+      "a bad argument",
+      "the launch refused the story, or a push it makes was refused",
+      "the claim refused, or a stop or release of a story no session claimed",
+      "a landing or a cancel refused",
+      "in the cloud: the payload rejected, a refill or a story not cloud-safe, or a branch with no usable record file",
+    ],
+    3: [
+      "a cloud run's stop or park, recorded and pushed",
+      "the watcher saw a stop on the branch, or its landing failed",
+      "a claim's landing failed, recorded as the claim's stop",
+    ],
+  },
+});
+
+/**
+ * The command line read through `cli` into one mode; a bad one throws a `CliRefusal` naming the problem, and `--help`
+ * prints the help and ends the process.
+ */
+export function storyArgs(argv: readonly string[], io?: CliIo): StoryArgs {
+  const { flags, args, given } = cli.read(argv, io);
+  const fail = (why: string): never => {
+    throw new CliRefusal(why);
+  };
+  const twice = given.find((g, i) => given.findIndex((h) => h.name === g.name) !== i);
+  if (twice) fail(`--${twice.name} given twice`);
+  const modes = given.filter((g) => Object.hasOwn(MODES, g.name));
+  if (modes.length > 1) fail(`one mode at a time, not --${modes[1]!.name} as well`);
+  const actions = given.filter((g) => Object.hasOwn(HERE_ACTIONS, g.name));
+  if (actions.length > 1) fail(`one of --footprint, --stop and --release, not --${actions[1]!.name} as well`);
+  const paths = flags.footprint ?? [];
+  if (flags.footprint !== undefined && !paths.length) fail("--footprint takes the paths the work map plans to change");
+  const mode = modes.length ? MODES[modes[0]!.name as keyof typeof MODES] : fail("no mode given");
+  const action: HereAction | null = actions.length ? HERE_ACTIONS[actions[0]!.name as keyof typeof HERE_ACTIONS] : null;
+  const { again } = flags;
+  const ceiling = flags.ceiling === undefined ? null : Number(flags.ceiling);
+  const force = flags.force === undefined ? null : flags.force.trim();
+  const id = args.id ?? null;
+  if (again && mode !== "launch" && mode !== "here") fail("--again goes with --cloud or --here only");
+  if (action !== null && mode !== "here") fail(`--${action} goes with --here only`);
+  if (force !== null && (mode !== "here" || action !== null)) fail("--force goes with a --here claim or --again only");
+  if (again && action !== null) fail(`--again and --${action} go apart`);
+  if (ceiling !== null && mode !== "launch" && mode !== "in-cloud") fail("--ceiling goes with --cloud or --in-cloud only");
+  if (mode === "status") return { mode, id };
+  if (id === null) return fail("a story id is needed");
+  if (mode === "launch") return { mode, id, again, ceiling };
+  if (mode === "in-cloud") return { mode, id, ceiling };
+  if (mode === "here") return { mode, id, action: action ?? (again ? "again" : "claim"), force, paths };
+  return { mode, id };
+}
 
 /**
  * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), so the file is usable (a run
@@ -228,15 +362,12 @@ async function inCloud(args: Extract<StoryArgs, { mode: "in-cloud" }>): Promise<
 
 async function main(): Promise<number> {
   let args: StoryArgs;
-  if (wantsHelp(process.argv.slice(2))) {
-    process.stdout.write(headerHelp(readFileSync(new URL(import.meta.url), "utf8")));
-    return 0;
-  }
+  // First: `--help` prints and exits here, and a bad argument is refused, before anything is read or written.
   try {
-    args = parseStoryArgs(process.argv.slice(2));
+    args = storyArgs(process.argv.slice(2));
   } catch (error) {
-    console.error((error as Error).message);
-    return 2;
+    if (error instanceof CliRefusal) return cli.refuse(error.message);
+    throw error;
   }
   switch (args.mode) {
     case "launch":

@@ -1,105 +1,16 @@
 /**
- * One quiet check per item: cheat-sheet blocks, build, and tests, compared with a saved baseline.
- *
- * Run: npm run verify -- --baseline          save the current errors to tmp/state/verify-baseline.json
- *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/, docs/plans/ and tmp/ changed since (rerunning the jobs that read the first two)
- *      npm run verify -- --baseline --reuse --snapshot [--harness]
- *                                            the same, but a full build runs in a throwaway worktree of HEAD, so you can edit meanwhile (see below)
- *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
- *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
- *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
- *      npm run verify -- --changed           check only this checkout's uncommitted change (see below)
- *      npm run verify -- --since REV         --changed, plus what the branch has committed since REV
- *      npm run verify -- --last              print the last run's new errors again, all of them, without building
- *      npm run verify -- --wait              block until no baseline or build of this checkout runs, then print the saved baseline's line
- *      npm run verify -- --help              print this comment and exit, before any other work (also -h)
- *
- * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
- * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
- * its stdout. Output stays under about 30 lines; the full log is in tmp/logs/verify-last.log. Exit
- * code 0 means no new errors. A failed run lists at most about 22 lines of new keys, then one
- * `rerun: npm test -- …` line naming every test file behind its new test keys, and for new `lint meta docs`
- * keys a `rerun: npm run lint:meta-docs -- …` line naming the files they were printed at; the full list of new
- * keys goes at the end of tmp/logs/verify-last.log, and `--last` prints it again without building.
- * A full run prints a start line at once and, while it runs, the log
- * gains the cheat-sheet step's output and then the build's status lines, one per job as it
- * finishes, so a run in the background shows progress; at the end the log holds the full output.
- *
- * A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw
- * keys and the HEAD it started on, unless tracked files outside docs/backlog/, docs/plans/ and tmp/ were changed
- * then (it removes a stale record). --baseline records `head` too, and `ran`, the jobs its build
- * reached: it names the ones it did not, and a later verify notes the new keys from those jobs, which
- * may predate the change (it still fails on them). `--baseline --reuse` copies that
- * record's keys into the baseline when its commit still exists and the commits since it and the
- * tracked changes now touch only docs/backlog/, docs/plans/ and tmp/ (scripts/lib/verify-reuse.ts). Every such
- * record is also filed in the clone's shared store, `verify-full/` in the common git directory (the newest 20), under
- * its commit's inputs key, a hash of the tree without those three folders. When this checkout's own record does not
- * serve, --reuse takes the one filed under HEAD's key, from any checkout of the clone, and its line names the commit
- * and the checkout the keys came from (`BASELINE reused from <sha> (<checkout folder>)`); otherwise it prints its
- * own record's reason and runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`,
- * and the tests the doc-reads map records as reading a changed file there, untracked ones included), so a reuse
- * reruns those, in seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the
- * full baseline instead. --reuse needs --baseline.
- *
- * --snapshot (with --baseline, not --fast) reads HEAD once, at the start, and builds that commit, even if you commit
- * meanwhile. Its reuse judges that commit, not the tree, so your edits neither block a reuse nor reach the build; when
- * the tree has a change outside the three folders, the reuse's reruns run in a snapshot of the commit. When the build
- * must run, it takes this checkout's heavy lock exclusive and a slot, makes a detached worktree of the commit at
- * tmp/worktrees/<checkout folder>.baseline of the main checkout (seeded as a run worktree: node_modules and .venv
- * linked, tmp/cache/ and tmp/state/ copied), runs `verify --baseline` there, writes its baseline into this checkout's
- * tmp/state/verify-baseline.json with that commit as `head`, copies its log to tmp/logs/verify-last.log, and removes
- * the worktree, whether the build passed, failed or was stopped by a signal (scripts/lib/verify-snapshot.ts). This
- * checkout's scoped checks and --wait wait for it, as for a baseline built here; the heavy-run log names this
- * checkout. When every run it was asked for is reused, it makes no worktree and takes no lock.
- *
- * --harness (with --snapshot) adds the `engine-diff` start save: with --reuse, a record that serves the snapshot's
- * commit (this checkout's own, or the shared store's for its engine-inputs key) is written to tmp/state/engine-diff.json
- * without running the engines; otherwise `engine-diff --save` runs in the same snapshot, first, under this checkout's
- * `engine-diff` harness lock and the same hold of its heavy lock and slot. Its record goes into this checkout's
- * tmp/state/engine-diff.json with the snapshot's commit as `head` and `clean` true, and its run line into
- * tmp/state/engine-diff-run.json, so `npm run engine-diff -- --wait` here blocks until it ends and prints it.
- *
- * A build that exits nonzero with no failed job line never reached its jobs (it died spawning a tool, say):
- * verify prints FAIL whatever the baseline holds, --baseline saves nothing, and a full run removes its
- * verify-last-full.json, so no later run can match a crash as a key.
- *
- * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
- * never commit, so that is the unit's whole change); on a clean tree it says it checked nothing, and how
- * many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared
- * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's
- * full build. In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it
- * waits for a running baseline first), and warns when that baseline is not from the unit's fork
- * commit (scripts/lib/unit-baseline.ts). `--since REV` adds the
- * paths that differ between HEAD and its merge base with REV, so a committed branch (or a rebase)
- * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
- * a time under the same labels (`tsc` only when something other than Markdown or plain text
- * changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test
- * files, each changed source's sibling test, the test files that import a changed source directly, the
- * test files that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
- * (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; a test with no current record runs for
- * any doc change, and `npm run test-doc-reads -- --write FILE…` records it). While unit worktrees
- * of this run exist (scripts/lib/wave-active.ts) the tests run in one shard, and the doc-reading tests and
- * the importing tests of a hub source (more than HUB_IMPORTERS) are left to the phase's `npm test` and full
- * verify, so four checks fit beside it; otherwise they run in four shards;
- * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
- * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
- * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
- * A stale generated block whose inputs the change touches counts as expected (a cheat-sheet block,
- * a grammar page's read-by block, or its grammar-rows blocks, with the job's frame lines): the
- * orchestrator refreshes the blocks after the merge (`regeneratedBlockKeys`).
- * Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count as not checked.
- * It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank
- * padding of the changed pages, as the build's own step would.
- *
- * --wait takes the same shared heavy lock as --changed, so it returns at once when no baseline or full
- * build of this checkout (or, in a unit worktree, of its orchestrator) holds the lock, and otherwise
- * blocks until it ends. It then prints one line: the saved baseline's time, key count and head, or that
- * there is none. It takes no other flag and builds nothing.
+ * One quiet check per item: cheat-sheet blocks, build, and tests, compared with a saved baseline, so a change is
+ * judged by the errors it adds. A full run, a saved baseline (built here, reused from an earlier full run, or built in
+ * a snapshot of HEAD), a scoped check of the uncommitted change, a reprint of the last run, or a wait for a running
+ * baseline; the spec below says which flag does what (scripts/lib/verify.ts, verify-reuse.ts, verify-snapshot.ts,
+ * changed-scope.ts).
  */
 import { spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
+import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { hasCheckpointEntry, loadAllowlist } from "../src/lint/allowlist.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
@@ -136,42 +47,154 @@ const HUB_IMPORTERS = 10;
 /** `ran`: the jobs the baseline's build reached; a reused baseline has none. */
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };
 
-function parseArgs(argv: string[]) {
+export const cli = defineCli({
+  summary:
+    "One quiet check per item: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one\n" +
+    "of its jobs, so tests run once), compared with the baseline saved in tmp/state/verify-baseline.json. Alone it prints\n" +
+    "PASS or FAIL, the errors new since the baseline, and a resolved count. Keys come from the build's full log,\n" +
+    "tmp/logs/build-last.log, not its stdout. Output stays under about 30 lines; the full log is in\n" +
+    "tmp/logs/verify-last.log. A failed run lists at most about 22 lines of new keys, then one `rerun: npm test -- …`\n" +
+    "line naming every test file behind its new test keys, and for new `lint meta docs` keys a\n" +
+    "`rerun: npm run lint:meta-docs -- …` line naming the files they were printed at; the full list of new keys goes at\n" +
+    "the end of tmp/logs/verify-last.log. A full run prints a start line at once and, while it runs, the log gains the\n" +
+    "cheat-sheet step's output and then the build's status lines, one per job as it finishes, so a run in the background\n" +
+    "shows progress.\n\n" +
+    "A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw keys and the HEAD\n" +
+    "it started on, unless tracked files outside docs/backlog/, docs/plans/ and tmp/ were changed then (it removes a\n" +
+    "stale record). Every such record is also filed in the clone's shared store, `verify-full/` in the common git\n" +
+    "directory (the newest 20), under its commit's inputs key, a hash of the tree without those three folders.\n\n" +
+    "A build that exits nonzero with no failed job line never reached its jobs (it died spawning a tool, say): verify\n" +
+    "prints FAIL whatever the baseline holds, --baseline saves nothing, and a full run removes its\n" +
+    "verify-last-full.json, so no later run can match a crash as a key. A full run refuses in a unit worktree\n" +
+    "(FULL_RUN_IN_WORKTREE=1 overrides).",
+  flags: {
+    baseline: {
+      type: "boolean",
+      help:
+        "save the current errors to tmp/state/verify-baseline.json, with `head` and `ran`, the jobs its build reached: it\n" +
+        "names the ones it did not, and a later verify notes the new keys from those jobs, which may predate the change\n" +
+        "(it still fails on them)",
+    },
+    reuse: {
+      type: "boolean",
+      help:
+        "with --baseline: copy the last full run's keys into the baseline instead of building, when its commit still\n" +
+        "exists and the commits since it and the tracked changes now touch only docs/backlog/, docs/plans/ and tmp/\n" +
+        "(scripts/lib/verify-reuse.ts). When this checkout's own record does not serve, it takes the one the shared store\n" +
+        "filed under HEAD's key, from any checkout of the clone, and its line names the commit and the checkout the keys\n" +
+        "came from (`BASELINE reused from <sha> (<checkout folder>)`); otherwise it prints its own record's reason and\n" +
+        "runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`, and the tests the\n" +
+        "doc-reads map records as reading a changed file there, untracked ones included), so a reuse reruns those, in\n" +
+        "seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the full baseline",
+    },
+    snapshot: {
+      type: "boolean",
+      help:
+        "with --baseline, not --fast: read HEAD once, at the start, and build that commit, even if you commit meanwhile,\n" +
+        "so you can edit while it runs. Its reuse judges that commit, not the tree, so your edits neither block a reuse\n" +
+        "nor reach the build; when the tree has a change outside the three folders, the reuse's reruns run in a snapshot\n" +
+        "of the commit. When the build must run, it takes this checkout's heavy lock exclusive and a slot, makes a\n" +
+        "detached worktree of the commit at tmp/worktrees/<checkout folder>.baseline of the main checkout (seeded as a\n" +
+        "run worktree: node_modules and .venv linked, tmp/cache/ and tmp/state/ copied), runs `verify --baseline` there,\n" +
+        "writes its baseline into this checkout's tmp/state/verify-baseline.json with that commit as `head`, copies its\n" +
+        "log to tmp/logs/verify-last.log, and removes the worktree, whether the build passed, failed or was stopped by a\n" +
+        "signal (scripts/lib/verify-snapshot.ts). This checkout's scoped checks and --wait wait for it, as for a baseline\n" +
+        "built here; the heavy-run log names this checkout. When every run it was asked for is reused, it makes no\n" +
+        "worktree and takes no lock",
+    },
+    harness: {
+      type: "boolean",
+      help:
+        "with --snapshot: add the `engine-diff` start save. With --reuse, a record that serves the snapshot's commit\n" +
+        "(this checkout's own, or the shared store's for its engine-inputs key) is written to tmp/state/engine-diff.json\n" +
+        "without running the engines; otherwise `engine-diff --save` runs in the same snapshot, first, under this\n" +
+        "checkout's `engine-diff` harness lock and the same hold of its heavy lock and slot. Its record goes into this\n" +
+        "checkout's tmp/state/engine-diff.json with the snapshot's commit as `head` and `clean` true, and its run line\n" +
+        "into tmp/state/engine-diff-run.json, so `npm run engine-diff -- --wait` here blocks until it ends and prints it",
+    },
+    "allow-generate": { type: "boolean", help: "also treat checkpoint errors on allowlist **generate** rows as expected" },
+    fast: { type: "boolean", help: "skip tests (cheat-sheet blocks and build only)" },
+    changed: {
+      type: "boolean",
+      help:
+        "check only this checkout's uncommitted change: `git status --porcelain` (modified, added and untracked files;\n" +
+        "workers never commit, so that is the unit's whole change); on a clean tree it says it checked nothing, and how\n" +
+        "many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared\n" +
+        "(scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
+        "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
+        "baseline first), and warns when that baseline is not from the unit's fork commit (scripts/lib/unit-baseline.ts).\n" +
+        "It runs build.mjs's lint jobs one at a time under the same labels (`tsc` only when something other than Markdown\n" +
+        "or plain text changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test\n" +
+        "files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
+        "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
+        "change, and the tests recorded as reading a changed doc (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts;\n" +
+        "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
+        "While unit worktrees of this run exist (scripts/lib/wave-active.ts) the tests run in one shard, and the\n" +
+        `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
+        "full verify, so four checks fit beside it; otherwise they run in four shards. No site build, `lint game`, eslint,\n" +
+        "flashcards or full test suite, and no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
+        "Practice section, the drill allowlist, a `core` column) runs `lint ageben` over the whole corpus. A stale\n" +
+        "generated block whose inputs the change touches counts as expected (a cheat-sheet block, a grammar page's\n" +
+        "read-by block, or its grammar-rows blocks, with the job's frame lines): the orchestrator refreshes the blocks\n" +
+        "after the merge. Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count\n" +
+        "as not checked. It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank\n" +
+        "padding of the changed pages, as the build's own step would",
+    },
+    since: {
+      type: "string",
+      value: "REV",
+      help:
+        "--changed, plus the paths that differ between HEAD and its merge base with REV, so a committed branch (or a\n" +
+        "rebase) is checked against what it adds to REV",
+    },
+    last: { type: "boolean", help: "alone: print the last run's new errors again, all of them, without building" },
+    wait: {
+      type: "boolean",
+      help:
+        "alone: take the same shared heavy lock as --changed, so it returns at once when no baseline or full build of\n" +
+        "this checkout (or, in a unit worktree, of its orchestrator) holds the lock, and otherwise blocks until it ends;\n" +
+        "then print one line: the saved baseline's time, key count and head, or that there is none. It builds nothing",
+    },
+  },
+  exits: {
+    0: ["PASS: no error new since the baseline", "the baseline saved or reused", "--last printed the list", "--wait printed the baseline's line"],
+    1: [
+      "FAIL: an error new since the baseline",
+      "the build never reached its jobs (no baseline saved)",
+      "--last found no list of new keys in the last run's log",
+      "a full run asked for in a unit worktree",
+      "a step failed with an error, printed on stderr",
+    ],
+    2: ["a bad argument", "flags that do not combine", "a flag npm took for itself (give it after `--`)"],
+    129: "--snapshot stopped by SIGHUP (it removes its worktree first)",
+    130: "--snapshot stopped by SIGINT (it removes its worktree first)",
+    143: "--snapshot stopped by SIGTERM (it removes its worktree first)",
+  },
+});
+
+export type VerifyOptions = ReturnType<typeof readOptions>;
+
+/** The run a command line asks for, read through the spec; a bad or clashing flag throws a `CliRefusal`. */
+export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env) {
+  const { flags, given } = cli.read(argv, { env });
+  // npm takes a flag given before `--` as its own config and passes the script nothing.
   for (const name of ["fast", "baseline", "reuse", "snapshot", "harness", "allow_generate", "changed", "since", "last", "wait"]) {
-    if (process.env[`npm_config_${name}`]) {
+    if (env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
-      throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
+      throw new CliRefusal(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
-  const usage = "Usage: npm run verify -- [--baseline [--reuse] [--snapshot [--harness]]] [--allow-generate] [--fast | --changed | --since REV] | --last | --wait";
-  let since: string | undefined;
-  const at = argv.indexOf("--since");
-  if (at >= 0) {
-    since = argv[at + 1];
-    if (!since || since.startsWith("--")) throw new Error(`--since needs a revision\n${usage}`);
-    argv = [...argv.slice(0, at), ...argv.slice(at + 2)];
-  }
-  const flags = new Set(argv);
-  for (const flag of flags) {
-    if (!["--baseline", "--reuse", "--snapshot", "--harness", "--allow-generate", "--fast", "--changed", "--last", "--wait"].includes(flag)) {
-      throw new Error(`Unknown argument: ${flag}\n${usage}`);
-    }
-  }
-  if (flags.has("--last") && (flags.size > 1 || since !== undefined)) throw new Error(`--last takes no other flag: it only reprints the last run\n${usage}`);
-  if (flags.has("--wait") && (flags.size > 1 || since !== undefined)) throw new Error(`--wait takes no other flag: it only waits for a running baseline\n${usage}`);
-  if (flags.has("--reuse") && !flags.has("--baseline")) throw new Error(`--reuse needs --baseline: it reuses the last full run as the baseline\n${usage}`);
-  if (flags.has("--snapshot") && !flags.has("--baseline")) throw new Error(`--snapshot needs --baseline: it builds the start baseline in a worktree of HEAD\n${usage}`);
-  if (flags.has("--snapshot") && flags.has("--fast")) throw new Error(`--snapshot cannot take --fast: the snapshot builds the full baseline\n${usage}`);
-  if (flags.has("--harness") && !flags.has("--snapshot")) throw new Error(`--harness needs --snapshot: it adds the engine-diff start save to the snapshot\n${usage}`);
-  const changed = flags.has("--changed") || since !== undefined;
-  const refused: [string, string][] = [
-    ["--baseline", "a baseline comes from a full run"],
-    ["--fast", "--changed already runs only the tests beside the change"],
-  ];
-  for (const [flag, why] of refused) {
-    if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
-  }
-  return { last: flags.has("--last"), wait: flags.has("--wait"), baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), snapshot: flags.has("--snapshot"), harness: flags.has("--harness"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
+  const since = flags.since;
+  if (flags.last && given.length > 1) throw new CliRefusal("--last takes no other flag: it only reprints the last run");
+  if (flags.wait && given.length > 1) throw new CliRefusal("--wait takes no other flag: it only waits for a running baseline");
+  if (flags.reuse && !flags.baseline) throw new CliRefusal("--reuse needs --baseline: it reuses the last full run as the baseline");
+  if (flags.snapshot && !flags.baseline) throw new CliRefusal("--snapshot needs --baseline: it builds the start baseline in a worktree of HEAD");
+  if (flags.snapshot && flags.fast) throw new CliRefusal("--snapshot cannot take --fast: the snapshot builds the full baseline");
+  if (flags.harness && !flags.snapshot) throw new CliRefusal("--harness needs --snapshot: it adds the engine-diff start save to the snapshot");
+  const changed = flags.changed || since !== undefined;
+  if (changed && flags.baseline) throw new CliRefusal("--changed cannot take --baseline: a baseline comes from a full run");
+  if (changed && flags.fast) throw new CliRefusal("--changed cannot take --fast: --changed already runs only the tests beside the change");
+  return { last: flags.last, wait: flags.wait, baseline: flags.baseline, reuse: flags.reuse, snapshot: flags.snapshot, harness: flags.harness, allowGenerate: flags["allow-generate"], fast: flags.fast, changed, since };
 }
 
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = [], cwd = REPO_ROOT): { code: number; out: string } {
@@ -449,8 +472,7 @@ function printLast(): void {
   process.stdout.write(log.slice(at + 1));
 }
 
-async function main(): Promise<void> {
-  const options = parseArgs(process.argv.slice(2));
+async function main(options: VerifyOptions): Promise<void> {
   if (options.last) return printLast();
   // --wait: the shared heavy lock taken before main() let a running baseline end.
   if (options.wait) return void console.log(baselineLine(readUnitBaseline(REPO_ROOT).text));
@@ -549,20 +571,22 @@ async function main(): Promise<void> {
   process.exit(pass ? 0 : 1);
 }
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
-  process.exit(0);
-}
-
-try {
-  const scoped = process.argv.includes("--changed") || process.argv.includes("--since");
-  const last = process.argv.includes("--last");
-  const wait = process.argv.includes("--wait");
-  const refusal = scoped || last || wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
-  if (refusal) throw new Error(refusal);
-  if (scoped || wait) await holdHeavyLock(REPO_ROOT, { shared: true });
-  await main();
-} catch (err) {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  let options: VerifyOptions;
+  try {
+    options = readOptions(process.argv.slice(2));
+  } catch (error) {
+    if (error instanceof CliRefusal) cli.refuse(error.message);
+    throw error;
+  }
+  try {
+    const scoped = options.changed;
+    const refusal = scoped || options.last || options.wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
+    if (refusal) throw new Error(refusal);
+    if (scoped || options.wait) await holdHeavyLock(REPO_ROOT, { shared: true });
+    await main(options);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  }
 }

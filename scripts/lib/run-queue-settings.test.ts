@@ -37,7 +37,7 @@ import {
   type StoryStanding,
 } from "./run-queue-settings.ts";
 import { logStamp, parseArgs } from "./run-queue-args.ts";
-import { USAGE } from "./runner-lock.ts";
+import { CliRefusal } from "../../src/define-cli.mjs";
 
 /** Settings with every standing key unset and the given run keys. */
 function settingsOf(keys: Partial<RunnerSettings>): RunnerSettings {
@@ -235,15 +235,13 @@ describe("run-queue settings file", () => {
     assert.deepEqual(countedMerge(settingsOf({ ceiling: 90 })), settingsOf({ ceiling: 90 }));
   });
 
-  it("--stories and --stop now, after-story or clear parse; --plans, --stop after-phase and --stop after-plan are refused with the usage", () => {
+  it("--stories and --stop now, after-story or clear parse; --plans, --stop after-phase and --stop after-plan are refused", () => {
     assert.deepEqual(parseArgs(["--stories", "2"]), { mode: "run", resume: false, stories: 2 });
     assert.deepEqual(parseArgs(["--stop"]), { mode: "stop", resume: false });
     for (const when of STOP_WHENS) assert.deepEqual(parseArgs(["--stop", when]), { mode: "stop", resume: false, when });
     for (const argv of [["--plans", "2"], ["--stop", "after-phase"], ["--stop", "after-plan"], ["--stories", "0"]]) {
-      assert.throws(() => parseArgs(argv), (e: Error) => e.message.endsWith(`\n${USAGE}`), argv.join(" "));
+      assert.throws(() => parseArgs(argv), CliRefusal, argv.join(" "));
     }
-    assert.match(USAGE, /\[--stories N\]/);
-    assert.match(USAGE, /--stop \[now\|after-story \[<id>\]\|clear\]/);
   });
 
   it("bug K: setRunKeys keeps an absent key, so a merge's count survives a ceiling change; null clears", () => {

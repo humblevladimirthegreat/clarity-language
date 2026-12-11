@@ -8,8 +8,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import { CliRefusal } from "../../src/define-cli.mjs";
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { tokenReport } from "../token-report.mjs";
+import { cli, tokenReport } from "../token-report.mjs";
 
 type Call = { name: string; input: Record<string, unknown>; result: string };
 
@@ -474,14 +475,30 @@ describe("token-report refuses a bad window", () => {
     for (const flag of ["--since", "--until"]) {
       const out = await run(flag, "notadate");
       assert.equal(out.status, 2, out.stderr);
-      assert.equal(out.stderr, `${flag} takes a date such as 2026-12-01, not "notadate"\n`);
+      assert.equal(out.stderr, `token-report: ${flag} wants a date such as 2026-12-01, not "notadate" (see --help)\n`);
     }
+  });
+
+  it("refuses a --top, --gaps or --show value it cannot read, naming what it wanted", async () => {
+    for (const [args, wanted] of [
+      [["--calls", "--top", "0"], /--top wants a whole number of rows/],
+      [["--top", "1.5"], /--top wants a whole number of rows/],
+      [["--gaps", "soon"], /--gaps wants a number of minutes/],
+      [["--gaps", "-1"], /--gaps/],
+      [["--show", "a1b2:12"], /--show wants <agent id prefix/],
+      [["--show", "a1b2:s1:1-2"], /--show wants <agent id prefix/],
+    ] as const) {
+      assert.throws(() => cli.read([...args]), (e: unknown) => e instanceof CliRefusal && wanted.test(e.message), args.join(" "));
+      assert.equal((await run(...args)).status, 2, args.join(" "));
+    }
+    const flags = cli.read(["--top", "15", "--gaps", "0.5", "--show", "main:ab:3-4"]).flags as Record<string, unknown>;
+    assert.deepEqual([flags["top"], flags["gaps"], flags["show"]], ["15", "0.5", "main:ab:3-4"]);
   });
 
   it("refuses --meta-reads --agent with no --since, since it would read every date of every folder", async () => {
     const out = await run("--meta-reads", "--agent", "main");
     assert.equal(out.status, 2, out.stderr);
-    assert.match(out.stderr, /^--meta-reads --agent reads every folder of the repo: give it --since$/m);
+    assert.match(out.stderr, /^token-report: --meta-reads --agent reads every folder of the repo: give it --since \(see --help\)$/m);
   });
 });
 

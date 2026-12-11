@@ -1,38 +1,38 @@
-// The launch's argument parsing, the cloud launch over its real deps and the help of `npm run run-story`. The launch's
+// The command line's parsing, the cloud launch over its real deps and the help of `npm run run-story`. The launch's
 // own tests are in `lib/run-story-launch-flow.test.ts`, the watcher's in `lib/run-story-watch.test.ts` and the
 // landing's in `lib/run-story-land.test.ts`.
 import assert from "node:assert/strict";
 import { type spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { forgetStore } from "./lib/backlog-store-for.ts";
-import { headerHelp } from "./lib/run-queue-args.ts";
+import { CliRefusal } from "../src/define-cli.mjs";
 import { cloudOf } from "./lib/run-story-cloud.ts";
 import type { FireResult, Routine } from "./lib/run-story-fire.ts";
-import { launch, parseStoryArgs } from "./lib/run-story-launch.ts";
+import { launch } from "./lib/run-story-launch.ts";
 import { type Known, lone, put, putEpic, ROUTINE } from "./lib/run-story-watch-fakes.ts";
-import { launchDeps } from "./run-story.ts";
+import { cli, launchDeps, storyArgs } from "./run-story.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
 describe("run-story launch", () => {
   it("parses each mode, and refuses --ceiling 100 and anything else", () => {
-    assert.deepEqual(parseStoryArgs(["a", "--cloud", "--again", "--ceiling", "99"]), { mode: "launch", id: "a", again: true, ceiling: 99 });
-    assert.deepEqual(parseStoryArgs(["--in-cloud", "a", "--ceiling", "1"]), { mode: "in-cloud", id: "a", ceiling: 1 });
-    assert.deepEqual(parseStoryArgs(["--watch", "a"]), { mode: "watch", id: "a" });
-    assert.deepEqual(parseStoryArgs(["a", "--land"]), { mode: "land", id: "a" });
-    assert.deepEqual(parseStoryArgs(["a", "--cancel"]), { mode: "cancel", id: "a" });
-    assert.deepEqual(parseStoryArgs(["--status"]), { mode: "status", id: null });
-    assert.deepEqual(parseStoryArgs(["--status", "a"]), { mode: "status", id: "a" });
+    assert.deepEqual(storyArgs(["a", "--cloud", "--again", "--ceiling", "99"]), { mode: "launch", id: "a", again: true, ceiling: 99 });
+    assert.deepEqual(storyArgs(["--in-cloud", "a", "--ceiling", "1"]), { mode: "in-cloud", id: "a", ceiling: 1 });
+    assert.deepEqual(storyArgs(["--watch", "a"]), { mode: "watch", id: "a" });
+    assert.deepEqual(storyArgs(["a", "--land"]), { mode: "land", id: "a" });
+    assert.deepEqual(storyArgs(["a", "--cancel"]), { mode: "cancel", id: "a" });
+    assert.deepEqual(storyArgs(["--status"]), { mode: "status", id: null });
+    assert.deepEqual(storyArgs(["--status", "a"]), { mode: "status", id: "a" });
     const here = { mode: "here", id: "a", force: null, paths: [] };
-    assert.deepEqual(parseStoryArgs(["a", "--here"]), { ...here, action: "claim" });
-    assert.deepEqual(parseStoryArgs(["a", "--here", "--force", "the user says b is idle"]), { ...here, action: "claim", force: "the user says b is idle" });
-    assert.deepEqual(parseStoryArgs(["a", "--here", "--again"]), { ...here, action: "again" });
-    assert.deepEqual(parseStoryArgs(["a", "--here", "--stop"]), { ...here, action: "stop" });
-    assert.deepEqual(parseStoryArgs(["a", "--here", "--release"]), { ...here, action: "release" });
-    assert.deepEqual(parseStoryArgs(["a", "--here", "--footprint", "scripts/x.ts", "docs/meta/y.md"]), { ...here, action: "footprint", paths: ["scripts/x.ts", "docs/meta/y.md"] });
+    assert.deepEqual(storyArgs(["a", "--here"]), { ...here, action: "claim" });
+    assert.deepEqual(storyArgs(["a", "--here", "--force", "the user says b is idle"]), { ...here, action: "claim", force: "the user says b is idle" });
+    assert.deepEqual(storyArgs(["a", "--here", "--again"]), { ...here, action: "again" });
+    assert.deepEqual(storyArgs(["a", "--here", "--stop"]), { ...here, action: "stop" });
+    assert.deepEqual(storyArgs(["a", "--here", "--release"]), { ...here, action: "release" });
+    assert.deepEqual(storyArgs(["a", "--here", "--footprint", "scripts/x.ts", "docs/meta/y.md"]), { ...here, action: "footprint", paths: ["scripts/x.ts", "docs/meta/y.md"] });
     for (const bad of [
       ["a", "--here", "--force"],
       ["a", "--here", "--force", " "],
@@ -57,7 +57,7 @@ describe("run-story launch", () => {
       ["A", "--cloud"],
       ["a", "--cloud", "--force"],
     ]) {
-      assert.throws(() => parseStoryArgs(bad), /Usage: npm run run-story/, bad.join(" "));
+      assert.throws(() => storyArgs(bad), CliRefusal, bad.join(" "));
     }
   });
 });
@@ -134,10 +134,18 @@ describe("run-story --cloud", () => {
 });
 
 describe("run-story --help", () => {
-  it("prints the header's run block, which names every mode and flag", () => {
-    const help = headerHelp(readFileSync(new URL("./run-story.ts", import.meta.url), "utf8"));
-    assert.match(help, /^Run: npm run run-story/);
-    for (const flag of ["--cloud", "--ceiling N", "--cancel", "--in-cloud", "--watch", "--land", "--again", "--here", "--force", "--footprint", "--stop", "--release", "--status", "--help"]) assert.ok(help.includes(flag), flag);
+  it("names every mode and flag, and keeps --ceiling's default", () => {
+    const help = cli.help("npm run run-story --");
+    for (const flag of Object.keys(cli.spec.flags)) assert.ok(help.includes(`--${flag}`), flag);
+    assert.match(help, /--ceiling N/);
     assert.match(help, /without it, the\s+runner's default ceiling/);
+  });
+
+  it("refuses with the reason in one line", () => {
+    assert.throws(() => storyArgs(["a", "--cloud", "--ceiling", "100"]), { message: '--ceiling wants an integer from 1 to 99, not "100"' });
+    assert.throws(() => storyArgs(["A", "--cloud"]), { message: '<id> wants a story id (lowercase letters, digits and hyphens), not "A"' });
+    assert.throws(() => storyArgs(["a", "--here", "--stop", "--release"]), { message: "one of --footprint, --stop and --release, not --release as well" });
+    assert.throws(() => storyArgs(["a", "--cloud", "--cloud"]), { message: "--cloud given twice" });
+    assert.throws(() => storyArgs(["--cloud"]), { message: "a story id is needed" });
   });
 });

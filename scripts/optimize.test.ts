@@ -7,7 +7,8 @@ import { dirname, join } from "node:path";
 
 import type { AgentLaunch, AgentRun } from "./lib/run-queue-procs.ts";
 import type { GitResult } from "./lib/git-run.ts";
-import { HELP, TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
+import { CliRefusal } from "../src/define-cli.mjs";
+import { TIPS_DIR, cli, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
 
 const SESSION = "0123abcd-0000-4000-8000-000000000000";
 const RESULT: ApplierResult = {
@@ -96,9 +97,18 @@ describe("optimize", () => {
     for (const name of names) writeFileSync(join(root, TIPS_DIR, name), "tips\n");
   }
 
-  it("`--help` prints the header comment, naming every flag", () => {
-    assert.doesNotMatch(HELP, /^\/\/|^import /m);
-    for (const flag of ["--in-place", "--model MODEL", "--help, -h", "<name>", "<tips path>"]) assert.ok(HELP.includes(flag), flag);
+  it("reads its flags in any order around the tips argument, and refuses a missing or extra one", () => {
+    assert.deepEqual(cli.read(["alpha"]).flags, { "in-place": false, model: "opus" });
+    for (const line of [["--model", "fable", "--in-place", "alpha"], ["--in-place", "--model", "fable", "alpha"], ["alpha", "--in-place", "--model=fable"]]) {
+      const { flags, args } = cli.read(line);
+      assert.deepEqual({ ...flags, ...args }, { "in-place": true, model: "fable", tips: "alpha" }, line.join(" "));
+    }
+    for (const line of [[], ["alpha", "beta"], ["--model"], ["--bogus", "alpha"]]) assert.throws(() => cli.read(line), CliRefusal, line.join(" "));
+  });
+
+  it("`--help` lists every exit-1 case, among them the ones before the applier runs", () => {
+    const help = cli.help();
+    for (const text of ["outside the main checkout", "`git worktree add`", "not on main (commit it first)", "the main checkout is not on main"]) assert.ok(help.includes(text), text);
   });
 
   it("prints nothing to apply, naming the file it looked for, and exits 0 when a name has no tips file", async () => {

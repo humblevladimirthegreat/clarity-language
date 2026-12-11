@@ -1,11 +1,6 @@
 /**
  * Records which docs each test file reads, for `npm run verify -- --changed`.
  *
- * Run: npm run test-doc-reads                    list the tests with no current entry (none, or one made before the file last changed)
- *      npm run test-doc-reads -- --write         record every test file (about 4 minutes)
- *      npm run test-doc-reads -- --write FILE…   record these test files only
- *      npm run test-doc-reads -- --help          print this comment and exit (also -h)
- *
  * Each test file runs alone under scripts/lib/doc-reads-preload.cjs, which logs the files it reads
  * under docs/ (and AGENTS.md, TODO.md), in the test's own process and in the scripts it spawns. The
  * result goes to scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). A read made through
@@ -15,6 +10,7 @@ import { spawn } from "node:child_process";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import { normalizeReads, sourceHash, type DocReads } from "./lib/doc-reads.ts";
@@ -40,14 +36,29 @@ function recordOne(test: string, dir: string): Promise<{ test: string; reads: st
   });
 }
 
+const cli = defineCli({
+  summary:
+    "Record which docs each test file reads, for `npm run verify -- --changed`, in scripts/lib/test-doc-reads.json.\n" +
+    "Alone it lists the test files with no current entry (none, or one made before the file last changed).",
+  flags: {
+    write: { type: "boolean", help: "record the test files named, or every test file when none is named (about 4 minutes)" },
+  },
+  args: [
+    {
+      name: "FILE",
+      optional: true,
+      variadic: true,
+      check: (value) => existsSync(join(REPO_ROOT, value)) || "a test file, as a path from the repo root",
+      help: "with --write: record only these test files (paths from the repo root)",
+    },
+  ],
+  exits: { 0: "the list printed, or the files recorded (a test that fails is still recorded, and named)" },
+});
+
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
-    return;
-  }
-  const write = args.includes("--write");
-  const named = args.filter((a) => !a.startsWith("-"));
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  const write = flags.write;
+  const named = args.FILE;
   const all = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const map: DocReads = existsSync(DOC_READS_FILE) ? (JSON.parse(readFileSync(DOC_READS_FILE, "utf8")) as DocReads) : {};
   const hashOf = (test: string) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8"));
@@ -61,7 +72,6 @@ async function main(): Promise<void> {
   }
 
   const todo = named.length ? named : all;
-  for (const t of todo) if (!existsSync(join(REPO_ROOT, t))) throw new Error(`no such test file: ${t}`);
   const dir = tmpPath("scratch", "doc-reads");
   mkdirSync(dir, { recursive: true });
   const failed: string[] = [];

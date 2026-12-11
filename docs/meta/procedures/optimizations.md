@@ -247,7 +247,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 
 With `--in-place`, steps 1, 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch).
 
-A failure leaves the branch and the worktree for the user. Besides the exit-1 cases `--help` lists, it exits 1 when the main checkout is off `main` or the tips file is not on `main`.
+A failure leaves the branch and the worktree for the user; `npm run optimize -- --help` lists each exit code with its cases.
 
 ## The applier
 <a id="applier"></a>

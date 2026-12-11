@@ -1,9 +1,6 @@
 /**
- * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts).
- *
- * Run: npm run test-times              what the last full `npm test` would change, and how the shards would pack
- *      npm run test-times -- --write   write scripts/lib/test-times.tsv
- *      npm run test-times -- --tests [N]   the N slowest single tests of the last full run (default 30)
+ * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts), or lists
+ * the slowest single tests of the last full run.
  *
  * Reads the per-file seconds the last full `npm test` (or full build) left in tmp/logs/test-times-*.json.
  * A row changes only when its file's time moved by more than about a third, so a run on a busy
@@ -12,6 +9,7 @@
 import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
@@ -20,8 +18,34 @@ import { formatTimes, packShards, parseTimes, readRunTimes, readShardGroups, upd
 const TIMES_FILE = join(REPO_ROOT, "scripts", "lib", "test-times.tsv");
 const SHARDS = 4;
 
+const isCount = (value: string) => /^[1-9]\d*$/.test(value) || "a positive whole number";
+
+const cli = defineCli({
+  summary:
+    "Refresh the recorded test-file times (scripts/lib/test-times.tsv) that `npm test` packs its shards by, from the\n" +
+    "seconds the last full `npm test` left in tmp/logs/test-times-*.json. Alone it prints what would change and how\n" +
+    "the shards would pack.",
+  flags: {
+    write: { type: "boolean", help: "write the changed rows to scripts/lib/test-times.tsv" },
+    tests: {
+      type: "string",
+      value: "N",
+      bare: "30",
+      check: isCount,
+      help: "instead list the N slowest single tests of the last full run (default 30); N may also follow as <count>",
+    },
+  },
+  args: [{ name: "count", optional: true, check: isCount, help: "with --tests: how many tests to list" }],
+  exits: {
+    0: "the changes printed (or written), or the slowest tests listed",
+    1: "no times in tmp/logs: no full `npm test` has run",
+  },
+});
+
 function main(): void {
-  const write = process.argv.includes("--write");
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
+  const write = flags.write;
   const run = readRunTimes(tmpPath("logs"));
   if (run.logs === 0) {
     console.error(`no times in ${tmpRel("logs")}: run a full npm test first`);
@@ -29,9 +53,8 @@ function main(): void {
   }
   for (const log of run.skipped) console.error(`skipped ${tmpRel("logs", log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
   const { files: measured, tests } = run;
-  const listAt = process.argv.indexOf("--tests");
-  if (listAt !== -1) {
-    const count = Number(process.argv[listAt + 1]) || 30;
+  if (flags.tests !== undefined) {
+    const count = Number(args.count ?? flags.tests);
     const slowest = [...tests].sort((a, b) => b[1] - a[1]).slice(0, count);
     for (const [key, seconds] of slowest) console.log(`${seconds.toFixed(1).padStart(6)} s  ${key}`);
     console.log(`${slowest.length} of ${tests.size} tests, slowest first (seconds on the last full run, so contended)`);
