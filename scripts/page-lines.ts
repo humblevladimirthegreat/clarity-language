@@ -1,12 +1,13 @@
 /**
- * Count lines per grammar page. Flags and examples: USAGE below (`npm run page-lines -- --help`).
+ * Count lines per grammar page, and the taught H3s that decide whether a sitting splits.
  */
 import { readFileSync } from "node:fs";
-import { relative } from "node:path";
+import { relative, sep } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { countPageLines, type PageLineCount } from "../src/lint/page-lines.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { GRAMMAR_DIR, grammarFile } from "../src/repo-paths.js";
+import { GRAMMAR_DIR, REPO_ROOT, grammarFile } from "../src/repo-paths.js";
 
 const SITTING_SPLIT = 10;
 
@@ -23,47 +24,19 @@ type Options = {
 
 type Row = PageLineCount & { page: string; kind: Kind };
 
-function parseArgs(argv: string[]): Options {
-  const options: Options = { sittings: false, headings: false, json: false, sort: "lines", pages: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--sittings") options.sittings = true;
-    else if (arg === "--headings") options.headings = true;
-    else if (arg === "--json") options.json = true;
-    else if (arg === "--sort") {
-      const value = argv[++i];
-      if (value !== "lines" && value !== "teach" && value !== "practice" && value !== "S") {
-        throw new Error('Missing or invalid value for --sort (use "lines", "teach", "practice", or "S")');
-      }
-      options.sort = value;
-    } else if (arg.startsWith("-")) {
-      throw new Error(`Unknown argument: ${arg}`);
-    } else {
-      options.pages.push(arg);
-    }
-  }
-  return options;
-}
-
-const USAGE = `Usage: npm run page-lines -- [--sittings] [--headings] [--json] [--sort lines|teach|practice|S] [page.md…]
-
-Counts lines per docs/grammar page: total, teaching body (everything except
-Practice and See also), Practice, See also, and taught H3s (S). A sitting past
-10 taught sections splits onto a sibling page and is marked "split (S>10)".
-
-  page.md…     only these pages (name, path, or .html); default every page
-  --sittings   only sitting and review pages (pages with a band, and the review pages)
-  --headings   under each page, its taught H3s (not Practice), longest first:
-               lines spanned, #id and title
-  --json       print the rows as JSON instead of a table (headings only with --headings)
-  --sort KEY   order rows by lines, teach, practice or S, largest first; default lines
-  --help, -h   print this text
-
-Examples:
-  npm run page-lines
-  npm run page-lines -- --sittings
-  npm run page-lines -- --headings clause.md
-  npm run page-lines -- --json --sort teach`;
+const cli = defineCli({
+  summary:
+    "Counts lines per docs/grammar page: total, teaching body (everything except Practice and See also), Practice,\n" +
+    'See also, and taught H3s (S). A sitting past 10 taught sections splits onto a sibling page and is marked "split (S>10)".',
+  flags: {
+    sittings: { type: "boolean", help: "only sitting and review pages (pages with a band, and the review pages)" },
+    headings: { type: "boolean", help: "under each page, its taught H3s (not Practice), longest first: lines spanned, #id and title" },
+    json: { type: "boolean", help: "print the rows as JSON instead of a table (headings only with --headings)" },
+    sort: { type: "string", value: "KEY", default: "lines", choices: ["lines", "teach", "practice", "S"], help: "order rows by this count, largest first" },
+  },
+  args: [{ name: "page.md", optional: true, variadic: true, path: true, help: "only these pages (name, path, or .html); default every page" }],
+  exits: { 0: "the counts printed", 1: "no grammar page matched the pages named" },
+});
 
 function pageKind(rel: string, count: PageLineCount): Kind {
   if (rel.startsWith("claritish/")) return "claritish";
@@ -211,11 +184,15 @@ function median(xs: number[]): number {
 }
 
 function main(): void {
-  if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    console.log(USAGE);
-    return;
-  }
-  const options = parseArgs(process.argv.slice(2));
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  const options: Options = {
+    sittings: flags.sittings,
+    headings: flags.headings,
+    json: flags.json,
+    sort: flags.sort as SortKey,
+    // Each page as a path from the repo root, which the page matching reads like the name given there.
+    pages: args["page.md"].map((page) => relative(REPO_ROOT, page).split(sep).join("/")),
+  };
   const rows = loadRows(options);
   if (options.pages.length && rows.length === 0) {
     throw new Error(`No grammar page matched: ${options.pages.join(", ")}`);

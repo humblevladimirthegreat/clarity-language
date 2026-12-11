@@ -1,45 +1,45 @@
 /**
  * List the H2 / H3 sections on grammar pages that changed since a revision, plus the
- * section right after each one. Arguments, flags and reasons: USAGE below, which `--help` prints.
+ * section right after each one, whose lead may lean on what came before.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
 import { changedPages, checkRev, idsAt, pagePath, showAt } from "./lib/grammar-git.ts";
 import { changedSections, formatChange, type SectionChange } from "../src/lint/sections.ts";
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 
-const USAGE = `List the H2 / H3 sections on grammar pages that changed since a revision, plus the
-section right after each one (its lead may lean on what came before).
+const cli = defineCli({
+  summary:
+    "List the H2 / H3 sections on grammar pages that changed since a revision, plus the section right after each one\n" +
+    "(its lead may lean on what came before). Sections are matched by id. Reasons: `changed` (text differs), `new` (id\n" +
+    "not on the page at <rev>), `moved from <page>` (id was on another page at <rev>), `context` (own text unchanged, but\n" +
+    "the section before it is changed, new, moved, or a different section than at <rev>). `(lead)` is the text before\n" +
+    "the first H2 / H3; it is listed when changed and counts as the first section's predecessor.",
+  flags: {
+    json: { type: "boolean", help: "print the rows as JSON (default: one line per section and a count)" },
+  },
+  args: [
+    { name: "rev", help: "the revision to compare against" },
+    {
+      name: "paths",
+      optional: true,
+      variadic: true,
+      path: true,
+      help: "pages to check (default: every grammar page changed since <rev>, working tree and untracked files included; deleted pages are skipped)",
+    },
+  ],
+  exits: { 0: "the sections listed", 1: "<rev> is not a revision" },
+});
 
-Usage: npm run changed-sections -- <rev> [paths…] [--json]
-  <rev>       the revision to compare against (required; exits 2 without it)
-  paths       pages to check (default: every grammar page changed since <rev>,
-              working tree and untracked files included; deleted pages are skipped)
-  --json      print the rows as JSON (default: one line per section and a count)
-  --help, -h  print this help and exit
-
-Sections are matched by id. Reasons: \`changed\` (text differs), \`new\` (id not on the page at
-<rev>), \`moved from <page>\` (id was on another page at <rev>), \`context\` (own text unchanged,
-but the section before it is changed, new, moved, or a different section than at <rev>).
-\`(lead)\` is the text before the first H2 / H3; it is listed when changed and counts as the
-first section's predecessor.`;
-
-const args = process.argv.slice(2);
-if (args.some((a) => a === "--help" || a === "-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-const json = args.includes("--json");
-const positional = args.filter((a) => !a.startsWith("--"));
-const rev = positional[0];
-if (!rev) {
-  console.error("usage: npm run changed-sections -- <rev> [paths…] [--json]");
-  process.exit(2);
-}
+const { flags, args } = cli.parse(process.argv.slice(2));
+const { json } = flags;
+const { rev } = args;
 checkRev(rev);
 
-const pages = positional.length > 1 ? positional.slice(1).map(pagePath) : changedPages(rev);
+// Each page as a path from the repo root, which pagePath also reads as a name under docs/grammar/.
+const pages = args.paths.length > 0 ? args.paths.map((path) => pagePath(relative(REPO_ROOT, path))) : changedPages(rev);
 let ids: Map<string, string[]> | null = null;
 
 const rows: (SectionChange & { page: string })[] = [];

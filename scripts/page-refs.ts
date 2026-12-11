@@ -1,8 +1,6 @@
 /**
  * List every reference to a grammar page or a meta page, or to one id on it.
  *
- * Run: npm run page-refs -- PAGE [--id ID]
- *
  * A grammar PAGE is its path under docs/grammar/: a stage page by its filename (`feelings.md`; any band folder is
  * dropped), a Claritish lesson as `claritish/feelings.md`. The scan is link-rewrite.ts's, with links resolved by
  * folder: a bare `feelings.md` link inside `claritish/` is the lesson, elsewhere the stage page.
@@ -16,9 +14,10 @@
  * grouped by id (the page itself first), with a total. A long list goes to tmp/logs/page-refs.log, with a summary.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, posix, relative, resolve } from "node:path";
+import { dirname, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
@@ -29,7 +28,23 @@ import { loadEpics } from "./lib/meta-docs-retired.ts";
 import type { MetaPage } from "./lib/meta-docs-types.ts";
 import { findPageReferences } from "./lib/retarget-id.ts";
 
-const USAGE = "Usage: npm run page-refs -- PAGE [--id ID]   (PAGE: feelings.md, claritish/feelings.md, docs/meta/solver.md)";
+const cli = defineCli({
+  summary:
+    "Lists every reference to a grammar page or a meta page, or to one id on it: `file:line`, link text (`(bare)` for a\n" +
+    "cite in text, `(code)` for one in code) and the text around it, grouped by id (the page itself first), with a total.\n" +
+    "A long list goes to tmp/logs/page-refs.log, with a summary.",
+  flags: {
+    id: { type: "string", value: "ID", help: "only the references to this id on the page (a leading # is dropped)" },
+  },
+  args: [
+    {
+      name: "PAGE",
+      path: true,
+      help: "a grammar page by its file (feelings.md; any band folder is dropped) or a Claritish lesson (claritish/feelings.md), or a meta page (docs/meta/solver.md)",
+    },
+  ],
+  exits: { 0: "the references printed", 1: "PAGE does not exist" },
+});
 const MAX_PRINTED = 60;
 const NO_ID = "(page)";
 const META_PAGE = /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/;
@@ -42,22 +57,6 @@ export interface PageRef {
   /** `[text]` for a Markdown link, `(bare)` for a cite in text, `(code)` for one in code. */
   how: string;
   context: string;
-}
-
-function parseArgs(argv: string[]): { page: string; id: string | undefined } {
-  let page = "";
-  let id: string | undefined;
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--id") {
-      const next = argv[++i];
-      if (!next || next.startsWith("--")) throw new Error(`--id needs a value\n${USAGE}`);
-      id = next.replace(/^#/, "");
-    } else if (arg.startsWith("--") || page) throw new Error(`Unknown argument: ${arg}\n${USAGE}`);
-    else page = arg.replace(/^\.\//, "");
-  }
-  if (!page) throw new Error(USAGE);
-  return { page, id };
 }
 
 function contextAt(line: string, at: number, length: number): string {
@@ -139,7 +138,9 @@ function grammarRefs(page: string): PageRef[] {
 }
 
 function main(): void {
-  const args = parseArgs(process.argv.slice(2));
+  const { flags, args: given } = cli.parse(process.argv.slice(2));
+  // The page as a path from the repo root, which the meta-page test and the page key read.
+  const args = { page: relative(REPO_ROOT, given.PAGE).split(sep).join("/"), id: flags.id?.replace(/^#/, "") };
   const meta = META_PAGE.test(args.page);
   const page = meta ? args.page : pageKeyArg(args.page);
   let refs: PageRef[];

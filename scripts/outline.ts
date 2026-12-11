@@ -10,45 +10,8 @@
  * the comment's first sentence. A range starts at the declaration's doc comment, so ranges do
  * not overlap. Three or more short entries in a row (two lines or fewer, such
  * as one-line parser rules) print as one line naming the first and last.
- * A directory: its Markdown and code files, largest first.
- *
- * Options: --depth N     Markdown heading depth; on code, 1 hides class members
- *          --min-tokens N  hide declarations and runs smaller than N tokens
- *          --no-collapse   print every short entry on its own line
- *          --top N         directory listing length (default 25)
- *          --summaries     Markdown: each heading's agent summary, indented under it, then
- *                          the `form` and `family` lines of its row block
- *                          (docs/meta/grammar-docs.md#agent-summaries). The pages named and
- *                          the Markdown pages under each directory named print in reading
- *                          order, pages off the reading path after them by path. A dump
- *                          past about 20k tokens goes to tmp/logs/outline-summaries.txt,
- *                          and stdout names the file, its page count and its token count.
- *          --band B        with --summaries: the band's sittings (beginner, intermediate
- *                          or advanced) in path order
- *          --through PAGE  with --summaries: every page of the reading path up to and
- *                          including PAGE (`clause.md` or a path)
- *          --exports      code map: for a code file, or each code file under a directory
- *                          (tests only with --tests), the first sentence of its header
- *                          comment, then one line per export: kind, name, line range and
- *                          the first sentence of its doc comment (`—` if none)
- *          --undocumented  with --exports: only the gaps, each file with no header comment
- *                          and each export with no doc comment (re-exports never count),
- *                          under its file; a file with no gap prints nothing. Exits 0: a
- *                          reading aid, not a check
- *          --cluster       a phase owner's cluster size from files and PATH:START-END
- *                          ranges (`scripts/lib/cluster-size.ts`)
- *
- * Run: npm run outline -- docs/grammar/beginner/clause.md
- *      npm run outline -- --depth 2 AGENTS.md docs/meta/doc-style.md
- *      npm run outline -- docs/grammar/beginner/clause.md --summaries
- *      npm run outline -- --summaries docs/grammar/intermediate/
- *      npm run outline -- --summaries --band beginner
- *      npm run outline -- --summaries --through clause.md
- *      npm run outline -- src/interpret/read.ts
- *      npm run outline -- --min-tokens 200 src/interpret/translate.ts
- *      npm run outline -- src/parse
- *      npm run outline -- src/realize --exports
- *      npm run outline -- --exports --undocumented src/parse
+ * A directory: its Markdown and code files, largest first. It can also dump pages' agent summaries in
+ * reading order, print a code map of exports, or size a phase owner's cluster.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -59,6 +22,7 @@ import { BANNER } from "./lib/deps.ts";
 import { clusterMain, tokensOf } from "./lib/cluster-size.ts";
 import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { sectionRules, type SectionRule } from "../src/lint/section-rules.ts";
+import { defineCli } from "../src/define-cli.mjs";
 import { GRAMMAR_DIR } from "../src/repo-paths.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
@@ -68,35 +32,61 @@ type Options = {
   collapse: boolean;
   top: number;
   summaries?: boolean;
-  band?: string;
-  through?: string;
+  band?: string | undefined;
+  through?: string | undefined;
   exports?: boolean;
   tests?: boolean;
   undocumented?: boolean;
   cluster?: boolean;
 };
 
-const USAGE =
-  "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests] [--undocumented]] FILE|DIR …  |  npm run outline -- --cluster PATH[:START-END] …";
+export const BANDS = ["beginner", "intermediate", "advanced"] as const;
+export type Band = (typeof BANDS)[number];
 
-/** `--help`: the usage line, then one line per flag and one for directory mode. */
-export const HELP = [
-  USAGE,
-  "  FILE                Markdown: its headings with line ranges and tokens; code (.ts .tsx .mts .js .mjs): its top-level declarations, class members indented, each followed by ` — ` and its doc comment's first sentence when it has one",
-  "  DIR                 directory mode: its Markdown and code files, largest first",
-  "  --depth N           Markdown heading depth; on code, 1 hides class members",
-  "  --min-tokens N      hide declarations and runs smaller than N tokens",
-  "  --no-collapse       print every short entry on its own line (three or more short ones in a row print as one by default)",
-  "  --top N             directory mode: listing length (default 25)",
-  "  --summaries         Markdown: each heading's agent summary under it, then its row block's form and family lines, pages in reading order; a dump past about 20k tokens goes to tmp/logs/outline-summaries.txt",
-  "  --band B            with --summaries: the band's sittings (beginner, intermediate or advanced) in path order",
-  "  --through PAGE      with --summaries: the reading path up to and including PAGE (clause.md or a path)",
-  "  --exports           code map of a code file or a directory: each file's header sentence, then one line per export with its doc comment's first sentence",
-  "  --tests             with --exports on a directory: include test files",
-  "  --undocumented      with --exports: only the gaps, each file with no header comment and each export (never a re-export) with no doc comment, under its file; a file with no gap prints nothing; exits 0",
-  "  --cluster           a phase owner's cluster size: the tokens of each file or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split",
-  "  -h, --help          print this and exit",
-].join("\n");
+/** A count flag's check: a whole number, at least `min`. */
+const atLeast = (min: number) => (value: string) => (/^\d+$/.test(value) && Number(value) >= min) || `a whole number from ${min}`;
+
+export const cli = defineCli({
+  summary:
+    "Prints a file's outline in document order, each entry with its line range and a rough token count, so a reader can\n" +
+    "pick the ranges to read instead of opening the whole file. Markdown: its headings. Code (.ts .tsx .mts .js .mjs): its\n" +
+    "top-level declarations, class members indented, `// ── Title ──` banners as section lines, each declaration followed by\n" +
+    "` — ` and its doc comment's first sentence; three or more short entries in a row print as one line.\n" +
+    "A directory (directory mode): its Markdown and code files, largest first.",
+  flags: {
+    depth: { type: "string", value: "N", default: "6", check: atLeast(1), help: "Markdown heading depth; on code, 1 hides class members" },
+    "min-tokens": { type: "string", value: "N", default: "0", check: atLeast(0), help: "hide declarations and runs smaller than N tokens" },
+    "no-collapse": { type: "boolean", help: "print every short entry on its own line (three or more short ones in a row print as one by default)" },
+    top: { type: "string", value: "N", default: "25", check: atLeast(0), help: "directory mode: listing length" },
+    summaries: {
+      type: "boolean",
+      help:
+        "Markdown: each heading's agent summary under it, then its row block's form and family lines\n" +
+        "(docs/meta/grammar-docs.md#agent-summaries), pages in reading order and pages off the path after them by path;\n" +
+        "a dump past about 20k tokens goes to tmp/logs/outline-summaries.txt, and stdout names the file and its counts",
+    },
+    band: { type: "string", value: "B", choices: BANDS, help: "with --summaries: the band's sittings in path order" },
+    through: { type: "string", value: "PAGE", path: true, help: "with --summaries: the reading path up to and including PAGE, a file name such as clause.md or a path" },
+    exports: {
+      type: "boolean",
+      help: "code map of a code file or a directory: each file's header sentence, then one line per export with its kind, name, line range and doc comment's first sentence (`—` if none)",
+    },
+    tests: { type: "boolean", help: "with --exports on a directory: include test files" },
+    undocumented: {
+      type: "boolean",
+      help: "with --exports: only the gaps, each file with no header comment and each export (never a re-export) with no doc comment, under its file; a file with no gap prints nothing; exits 0, a reading aid and not a check",
+    },
+    cluster: {
+      type: "boolean",
+      help: "a phase owner's cluster size: the tokens of each FILE or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split",
+    },
+  },
+  args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "a Markdown or code file, or a directory (directory mode); with --cluster, PATH or PATH:START-END" }],
+  exits: {
+    0: "the outline printed",
+    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range"],
+  },
+});
 
 /** A Markdown heading's section: its level, its title without a `{#id}`, and its 1-based lines down to the line before the next heading of the same or a higher level. */
 export type Section = { level: number; title: string; start: number; end: number; tokens: number };
@@ -357,65 +347,37 @@ function outlineExports(path: string, opts: Options): void {
   for (const file of files) for (const line of exportLines(file, readFileSync(file, "utf8"), opts.undocumented)) console.log(line);
 }
 
-/**
- * A relative path argument as the caller meant it: npm runs scripts from the repo root, so a path given in another
- * folder resolves against `INIT_CWD`, the folder npm was run from, and comes back relative to the working directory.
- */
-export function fromCallerDir(arg: string, callerDir = process.env["INIT_CWD"], cwd = process.cwd()): string {
-  if (!callerDir || isAbsolute(arg) || resolve(callerDir) === resolve(cwd)) return arg;
-  return relative(cwd, resolve(callerDir, arg)) || ".";
+/** A path argument as the helper resolved it (absolute): relative to the working directory when it lies under it, else as is. */
+function argPath(path: string): string {
+  const rel = relative(process.cwd(), path);
+  return rel.startsWith("..") || isAbsolute(rel) ? path : rel || ".";
 }
 
 function main(): void {
-  const args = process.argv.slice(2);
-  const opts: Options = { depth: 6, minTokens: 0, collapse: true, top: 25 };
-  const files: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--depth") opts.depth = Number(args[++i]);
-    else if (args[i] === "--min-tokens") opts.minTokens = Number(args[++i]);
-    else if (args[i] === "--top") opts.top = Number(args[++i]);
-    else if (args[i] === "--no-collapse") opts.collapse = false;
-    else if (args[i] === "--summaries") opts.summaries = true;
-    else if (args[i] === "--band") opts.band = args[++i] ?? "";
-    else if (args[i] === "--through") opts.through = args[++i] ?? "";
-    else if (args[i] === "--exports") opts.exports = true;
-    else if (args[i] === "--tests") opts.tests = true;
-    else if (args[i] === "--undocumented") opts.undocumented = true;
-    else if (args[i] === "--cluster") opts.cluster = true;
-    else if (args[i] === "--help" || args[i] === "-h") {
-      console.log(HELP);
-      return;
-    } else if (args[i]!.startsWith("-")) {
-      console.error(`Unknown option ${args[i]}\n${USAGE}`);
-      process.exit(1);
-    } else files.push(fromCallerDir(args[i]!));
-  }
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  const opts: Options = {
+    depth: Number(flags.depth),
+    minTokens: Number(flags["min-tokens"]),
+    collapse: !flags["no-collapse"],
+    top: Number(flags.top),
+    summaries: flags.summaries,
+    band: flags.band,
+    through: flags.through,
+    exports: flags.exports,
+    tests: flags.tests,
+    undocumented: flags.undocumented,
+    cluster: flags.cluster,
+  };
+  const files = args.FILE.map(argPath);
   if (opts.cluster) {
-    if (files.length === 0) {
-      console.error(USAGE);
-      process.exit(1);
-    }
+    if (files.length === 0) cli.refuse("--cluster wants at least one FILE");
     clusterMain(files, tokensOf);
     return;
   }
-  const counts = [opts.depth, opts.minTokens, opts.top];
   const selects = opts.band !== undefined || opts.through !== undefined;
-  if ((files.length === 0 && !selects) || counts.some((n) => !Number.isInteger(n) || n < 0) || opts.depth < 1) {
-    console.error(USAGE);
-    process.exit(1);
-  }
-  if (opts.undocumented && !opts.exports) {
-    console.error(`--undocumented is an --exports option\n${USAGE}`);
-    process.exit(1);
-  }
-  if (selects && (!opts.summaries || opts.exports)) {
-    console.error(`--band and --through select pages for --summaries\n${USAGE}`);
-    process.exit(1);
-  }
-  if (opts.band !== undefined && !isBand(opts.band)) {
-    console.error(`--band takes ${BANDS.join(", ")}, not ${JSON.stringify(opts.band)}`);
-    process.exit(1);
-  }
+  if (files.length === 0 && !selects) cli.refuse("wants a FILE, or --summaries with --band or --through");
+  if (opts.undocumented && !opts.exports) cli.refuse("--undocumented is an --exports option");
+  if (selects && (!opts.summaries || opts.exports)) cli.refuse("--band and --through select pages for --summaries");
   const missing = files.filter((file) => !existsSync(file));
   if (missing.length > 0) {
     console.error(`No such file or directory: ${missing.join(", ")}`);
@@ -466,11 +428,7 @@ export function outlineMarkdown(file: string, text: string, opts: Pick<Options, 
 
 // ── Summaries dump (--summaries over pages, directories, --band, --through) ──
 
-export const BANDS = ["beginner", "intermediate", "advanced"] as const;
-export type Band = (typeof BANDS)[number];
 const BAND_LESSONS = { beginner: beginnerLessons, intermediate: intermediateLessons, advanced: advancedLessons };
-
-const isBand = (band: string): band is Band => (BANDS as readonly string[]).includes(band);
 
 /** A dump longer than about this many tokens goes to a file under tmp/logs/ instead of stdout. */
 export const DUMP_TOKEN_LIMIT = 20_000;
