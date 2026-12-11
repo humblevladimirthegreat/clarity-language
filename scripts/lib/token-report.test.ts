@@ -286,6 +286,25 @@ describe("token-report --gaps and Flags", () => {
     assert.match(run("--session", "gggg", "--gaps", "5"), /## Gaps over 5 min between calls \(0\)[^\n]*\n {2}none/);
   });
 
+  it("with --session, the Cluster growth section gives each cluster commit's span, the start and end, and the mean beside CLUSTER_FACTOR", () => {
+    writeFileSync(
+      join(dir, "cccc3333.jsonl"),
+      transcript([
+        bash("npm run -s outline -- --cluster scripts/lib/cluster-size.ts"),
+        { name: "Read", input: { file_path: "scripts/lib/cluster-size.ts" }, result: "body" },
+        bash(`git commit -m "demo C1: the first cluster"`),
+        bash("cat scripts/lib/cluster-size.ts"),
+        bash(`git commit -m "demo C2: the second cluster"`),
+        bash(`git commit -m "demo: handoff"`),
+      ]),
+    );
+    const out = run("--session", "cccc");
+    const section = out.slice(out.indexOf("## Cluster growth"));
+    assert.match(section, /\n {2}demo · cccc3333 · C1: read 1k · growth 2k · ratio \d+\.\d · 2 calls\n {2}demo · cccc3333 · C2: read 1k · growth 2k · ratio \d+\.\d · 2 calls\n/);
+    assert.match(section, /\n {2}demo · cccc3333: start 1 calls, context 1k → 1k · end 1 calls, context 5k → 6k\n {2}mean ratio \d+\.\d\d over 2 spans in 1 phase · CLUSTER_FACTOR \d/);
+    assert.match(run("--session", "ffff"), /## Cluster growth[^\n]*\n {2}no cluster commits\n/);
+  });
+
   it("the Flags section lists one row per candidate kind, and not a check rerun after an edit", () => {
     const out = run("--session", "ffff");
     const section = out.slice(out.indexOf("## Flags"), out.indexOf("## Subagents"));

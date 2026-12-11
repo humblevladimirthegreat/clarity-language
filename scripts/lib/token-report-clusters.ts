@@ -1,0 +1,246 @@
+// The *Cluster growth* section of `token-report --session` and `--story`, and of the retro pack: how much each cluster of
+// a phase owner's work grew its context, against the tokens `outline --cluster` gives the files it read or edited, so
+// `CLUSTER_FACTOR` (cluster-size.ts) is set from runs. A cluster's commits name it (`<id> C2: …`).
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+import { CLUSTER_FACTOR, tokensOf } from "./cluster-size.ts";
+import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
+import { repoPath } from "./ledger-probe.ts";
+import { PLANS_ROOT } from "./plan-paths.ts";
+import { callReads, shareable } from "./token-report-closure.ts";
+import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
+import { k } from "./token-report-sections.ts";
+import { COMMIT, mainCommits } from "./token-report-session-cost.ts";
+import type { StoryRun } from "./token-report-story.ts";
+
+// ── Spans ──
+
+/** One owner session as the measure reads it: its story (null: the one its cluster commits name), its phase label, its transcript. */
+export type GrowthSession = { story: string | null; phase: string; analysis: Analysis };
+
+/** One cluster's span: the clusters its last commit closes, its calls, the file tokens it read and the context it grew. */
+export type ClusterSpan = { story: string; phase: string; clusters: string[]; calls: number; read: number; growth: number };
+
+/** A session's calls before its first span (the start) and after its last cluster commit (the end), with the context at each side. */
+export type SessionEdges = { story: string; phase: string; start: { calls: number; from: number; to: number }; end: { calls: number; from: number; to: number } };
+
+/** The text of a repo file as it stood at the commit a cluster's last commit call made; null when it cannot be read. */
+export type TextAt = (file: string, commit: ToolCallRow) => string | null;
+
+/**
+ * `<story> C2: …`, `<story> C2, C3: …` or `<story> C2+C3: …` in a commit message, at a line start or after a quote; a
+ * few words may stand between the ids and the colon (`<story> C6a, C6b code: …`).
+ */
+const CLUSTER_SUBJECT = /(?:^|[\s"'(])([a-z0-9][\w.-]*) (C\d+[a-z]?(?:(?:, ?| ?\+ ?| and | & )C\d+[a-z]?)*)(?: [^:\n"'`]{1,30})?:/m;
+const EDITS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
+const OUTLINE_CLUSTER = /\boutline\b[^\n|;&]*--cluster\b/;
+const byId = (a: string, b: string): number => a.localeCompare(b, "en", { numeric: true });
+
+/** The story and clusters a `git commit` command's message names; null for any other command, or a message naming no cluster. */
+export function commitClusters(command: string): { story: string; clusters: string[] } | null {
+  if (!COMMIT.test(command)) return null;
+  const m = CLUSTER_SUBJECT.exec(command);
+  return m ? { story: m[1]!, clusters: [...new Set(m[2]!.match(/C\d+[a-z]?/g)!)] } : null;
+}
+
+const commandOf = (c: ToolCallRow): string | null => (!c.error && c.name === "Bash" && typeof c.input.command === "string" ? c.input.command : null);
+
+/**
+ * Whether a call ends the session's start: a `git commit` (the preflight's handoff) or an `outline --cluster` call
+ * (the map's sizing). The start runs through the last such call before the session's first edit.
+ */
+function endsStart(c: ToolCallRow): boolean {
+  const cmd = commandOf(c);
+  return cmd !== null && (COMMIT.test(cmd) || OUTLINE_CLUSTER.test(cmd));
+}
+
+/** The repo path a call edits (an Edit, Write or NotebookEdit that did not fail); null for any other call. */
+function editPath(c: ToolCallRow, mainRoot: string): string | null {
+  if (c.error || !EDITS.has(c.name)) return null;
+  const file = typeof c.input.file_path === "string" ? c.input.file_path : typeof c.input["notebook_path"] === "string" ? c.input["notebook_path"] : null;
+  return file === null ? null : repoPath(file, mainRoot);
+}
+
+/**
+ * The file tokens a span read: each repo file it read (`callReads`: a Read, or one a Bash call prints) or edited,
+ * once, as `tokensOf` of the whole file at the span's last commit; a file read only in ranges (a Read's offset or
+ * limit, `sed -n 'A,Bp'`, `head`) counts the lines they took. Paths outside the repo and under `tmp/` are left out, as
+ * `outline --cluster` never lists them.
+ */
+export function spanReadTokens(calls: readonly ToolCallRow[], commit: ToolCallRow, textAt: TextAt, mainRoot: string): number {
+  const whole = new Set<string>();
+  const ranges = new Map<string, [number, number][]>();
+  for (const c of calls) {
+    for (const r of callReads(c, mainRoot)) {
+      if (r.lines) ranges.set(r.path, [...(ranges.get(r.path) ?? []), ...r.lines]);
+      else whole.add(r.path);
+    }
+    const edited = editPath(c, mainRoot);
+    if (edited !== null) whole.add(edited);
+  }
+  let read = 0;
+  for (const p of new Set([...whole, ...ranges.keys()])) {
+    if (!shareable(p)) continue;
+    const text = textAt(p, commit);
+    if (text === null) continue;
+    if (whole.has(p)) {
+      read += tokensOf(text);
+      continue;
+    }
+    const lines = text.split("\n");
+    const taken = new Set<number>();
+    for (const [from, to] of ranges.get(p)!) for (let i = from; i <= Math.min(to, lines.length); i++) taken.add(i);
+    read += tokensOf([...taken].sort((a, b) => a - b).map((i) => lines[i - 1]).join("\n"));
+  }
+  return read;
+}
+
+/**
+ * A session's spans and edges. A cluster's span runs from the call after the previous span's last call through the
+ * cluster's own last commit; clusters whose last commit is the same call share one span. The first span starts after
+ * the start: the calls through the last `git commit` or `outline --cluster` call before the session's first edit
+ * outside `docs/plans/` (none: an empty start). Growth is the context at the span's last call less that at the call before its first.
+ */
+export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string): { spans: ClusterSpan[]; edges: SessionEdges | null } {
+  const calls = s.analysis.toolCalls;
+  const lastOf = new Map<string, number>();
+  let story = s.story;
+  calls.forEach((c, i) => {
+    const cmd = commandOf(c);
+    const named = cmd === null ? null : commitClusters(cmd);
+    if (!named) return;
+    story ??= named.story;
+    for (const id of named.clusters) lastOf.set(id, i);
+  });
+  if (!lastOf.size || story === null) return { spans: [], edges: null };
+  const closes = new Map<number, string[]>();
+  for (const [id, i] of lastOf) closes.set(i, [...(closes.get(i) ?? []), id]);
+  const ends = [...closes.keys()].sort((a, b) => a - b);
+  // The handoff is the start's own output: an edit to it does not end the start.
+  const firstEdit = calls.findIndex((c, i) => i < ends[0]! && !(editPath(c, mainRoot) ?? PLANS_ROOT).startsWith(PLANS_ROOT));
+  const limit = firstEdit < 0 ? ends[0]! : firstEdit;
+  let startEnd = -1;
+  for (let i = 0; i < limit; i++) if (endsStart(calls[i]!)) startEnd = i;
+  const ctxAt = (i: number): number => (i < 0 ? s.analysis.ctx0 : calls[i]!.ctx);
+  const spans: ClusterSpan[] = [];
+  let prev = startEnd;
+  for (const end of ends) {
+    const commit = calls[end]!;
+    spans.push({
+      story,
+      phase: s.phase,
+      clusters: closes.get(end)!.sort(byId),
+      calls: end - prev,
+      read: spanReadTokens(calls.slice(prev + 1, end + 1), commit, textAt, mainRoot),
+      growth: commit.ctx - ctxAt(prev),
+    });
+    prev = end;
+  }
+  const last = calls.length - 1;
+  return {
+    spans,
+    edges: { story, phase: s.phase, start: { calls: startEnd + 1, from: s.analysis.ctx0, to: ctxAt(startEnd) }, end: { calls: last - prev, from: ctxAt(prev), to: ctxAt(last) } },
+  };
+}
+
+// ── Sessions ──
+
+/** `--session`: each main transcript, in order of its start, its phase named by its session id's first 8 characters. */
+export function sessionGrowthSessions(analyses: readonly Analysis[]): GrowthSession[] {
+  return analyses
+    .filter((a) => !a.sub)
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((a) => ({ story: null, phase: a.session.slice(0, 8), analysis: a }));
+}
+
+/** `--story`: the main transcript of each phase owner session of the run, in order of its launch, with its phase label. */
+export function storyGrowthSessions(run: StoryRun, analyses: readonly Analysis[]): GrowthSession[] {
+  const owners = run.sessions.filter((s) => s.role === PHASE_OWNER && phaseLabel(s.phase)).sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""));
+  const seen = new Set<string>();
+  return owners.flatMap((s) => {
+    if (seen.has(s.id)) return [];
+    seen.add(s.id);
+    return analyses.filter((a) => a.session === s.id && !a.sub).map((a) => ({ story: run.id, phase: phaseLabel(s.phase)!, analysis: a }));
+  });
+}
+
+// ── Files at a commit ──
+
+const bare = (s: string): string => s.replace(/[\\"'`]/g, "");
+/** How many leading characters of a commit's subject its command must hold, backslashes and quotes left out of both. */
+const SUBJECT_CHARS = 40;
+
+/**
+ * Files as they stood at each cluster commit, read with `git show` in checkout `mainRoot`. A commit call is matched to
+ * the oldest commit on any ref since the sessions began whose subject's start its command holds, each commit to one
+ * call; a call with no match, or a file its commit does not hold, reads the file in `mainRoot` as it is now.
+ */
+export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[]): TextAt {
+  const starts = sessions.map((s) => s.analysis.start).filter(Boolean).sort();
+  const since = starts.length ? new Date(Date.parse(starts[0]!) - 86_400_000) : null;
+  const commits = [...(mainCommits(mainRoot, since, "--all") ?? [])].reverse();
+  const taken = new Set<string>();
+  const hashOf = new Map<ToolCallRow, string | null>();
+  const texts = new Map<string, string | null>();
+  const show = (hash: string, file: string): string | null => {
+    try {
+      return execFileSync("git", ["-C", mainRoot, "show", `${hash}:${file}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+    } catch {
+      return null;
+    }
+  };
+  const now = (file: string): string | null => {
+    try {
+      return fs.readFileSync(path.join(mainRoot, file), "utf8");
+    } catch {
+      return null;
+    }
+  };
+  return (file, commit) => {
+    if (!hashOf.has(commit)) {
+      const cmd = bare(commandOf(commit) ?? "");
+      const hit = commits.find((c) => !taken.has(c.hash) && cmd.includes(bare(c.subject).slice(0, SUBJECT_CHARS)));
+      if (hit) taken.add(hit.hash);
+      hashOf.set(commit, hit?.hash ?? null);
+    }
+    const hash = hashOf.get(commit) ?? null;
+    const key = `${hash ?? "now"}:${file}`;
+    if (!texts.has(key)) texts.set(key, (hash === null ? null : show(hash, file)) ?? now(file));
+    return texts.get(key)!;
+  };
+}
+
+// ── Section ──
+
+const ratioOf = (s: ClusterSpan): number | null => (s.read > 0 && s.growth >= 0 ? s.growth / s.read : null);
+
+/**
+ * The *Cluster growth* section: one line per span (story, phase, clusters, read, growth, ratio, calls), then each
+ * session's start and end, then the mean ratio over the spans beside `CLUSTER_FACTOR`; or *no cluster commits*. A span
+ * that read no file, or whose context fell (a compaction), has no ratio and stays out of the mean.
+ */
+export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: TextAt, mainRoot: string): string[] {
+  const out = ["\n## Cluster growth: each cluster's context growth against the tokens outline --cluster gives the files it read or edited (story · phase · clusters: read, growth, ratio, calls)"];
+  const got = sessions.map((s) => sessionGrowth(s, textAt, mainRoot));
+  const spans = got.flatMap((g) => g.spans);
+  if (!spans.length) return [...out, "  no cluster commits"];
+  for (const s of spans) {
+    const r = ratioOf(s);
+    const why = r !== null ? r.toFixed(1) : s.growth < 0 ? "none (context fell)" : "none (no file read)";
+    out.push(`  ${s.story} · ${s.phase} · ${s.clusters.join("+")}: read ${k(s.read)} · growth ${k(s.growth)} · ratio ${why} · ${s.calls} calls`);
+  }
+  for (const e of got.flatMap((g) => g.edges ?? [])) {
+    out.push(`  ${e.story} · ${e.phase}: start ${e.start.calls} calls, context ${k(e.start.from)} → ${k(e.start.to)} · end ${e.end.calls} calls, context ${k(e.end.from)} → ${k(e.end.to)}`);
+  }
+  const measured = spans.filter((s) => ratioOf(s) !== null);
+  const phases = new Set(measured.map((s) => `${s.story}|${s.phase}`)).size;
+  const mean = measured.reduce((n, s) => n + ratioOf(s)!, 0) / (measured.length || 1);
+  out.push(
+    measured.length
+      ? `  mean ratio ${mean.toFixed(2)} over ${measured.length} span${measured.length === 1 ? "" : "s"} in ${phases} phase${phases === 1 ? "" : "s"} · CLUSTER_FACTOR ${CLUSTER_FACTOR}`
+      : `  mean ratio: no span has one · CLUSTER_FACTOR ${CLUSTER_FACTOR}`,
+  );
+  return out;
+}

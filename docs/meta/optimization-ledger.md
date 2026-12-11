@@ -1653,3 +1653,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `agent worker`
 - **Status:** trial
 - **Runs:**
+
+### OPT-064 Set CLUSTER_FACTOR from measured cluster growth
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-11, `ed8b37ca2`, `cluster-growth.md`
+- **Cause:** `CLUSTER_FACTOR` (2.5, `scripts/lib/cluster-size.ts`) came from one phase of `phase-owners`; set too low, it lets an owner start a cluster that runs past the context threshold, and set too high, it hands off early
+- **Change:** `scripts/lib/token-report-clusters.ts`, `scripts/token-report.mjs`, `scripts/lib/token-report-retro.ts`, `.claude/agents/retro.md`, `.claude/agents/phase-owner.md`: the *Cluster growth* section measures each cluster's context growth against the file tokens `outline --cluster` gives what it read, and owners name the cluster in each commit message
+- **Expected:** no saving of its own; a factor within 20% of the measured mean keeps owners from starting a cluster that runs past the context threshold, and from handing off early
+- **Watch:** the *Cluster growth* section's mean ratio and phase count: record them under **Runs:**; once the runs recorded here hold at least 5 phases, when their mean ratio, weighted by span count, differs from `CLUSTER_FACTOR` by more than 20%, propose that mean as the new factor, an `unattended` fix to `scripts/lib/cluster-size.ts` (its test reads the constant)
+- **Harm:** ratios spread too widely for one factor to fit (a span under half or over twice the mean in most runs), or an owner whose context passes the threshold in a cluster its size said would fit
+- **Probe:** `phase-owner: bash /git (?:-C \S+ )?commit[\s\S]* C\d+[a-z]?\b/`
+- **Status:** trial
+- **Runs:**
+  - phase-owners 2026-12-10: no verdict, mean ratio 4.69 over 8 spans in 5 phases (`token-report --session` on its six owner sessions; the store holds no run for it), against 2.5
