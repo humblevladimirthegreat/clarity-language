@@ -170,6 +170,40 @@ export function pruneQuotedItems(root: string, source: string): ItemsPrune {
   return { quoted, text: lines.filter((_, i) => !drop.has(i)).join("\n") };
 }
 
+/** An item {@link staleItems} lists: its number in `## Items`, from 1, its date and where it was found, and why it is likely stale. */
+export type StaleItem = { n: number; date: string; where: string; why: string };
+
+/**
+ * The items of the `## Items` section of source file `source` (repo-relative, under `root`) that are likely stale
+ * (`backlog.md#follow-ups-refill`): one whose repo paths in backticks (a `/`, no space; a `:line` or `#anchor` cut off)
+ * are all gone from the tree, each with the commit `deletedIn` names for it, and one that names the same `file:line`,
+ * or the same file with the same `N lines` claim, as an earlier item. A path `deletedIn` gives no commit keeps its item.
+ */
+export function staleItems(root: string, source: string, deletedIn: (path: string) => string | null): StaleItem[] {
+  const file = join(root, source);
+  const lines = existsSync(file) ? readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n") : [];
+  const range = h2Range(lines, "Items");
+  if (!range) return [];
+  const out: StaleItem[] = [];
+  const first = new Map<string, number>();
+  bullets(lines, ...range).forEach((b, i) => {
+    const parts = itemParts(b.text);
+    if (!parts) return;
+    const n = i + 1;
+    const spans = [...parts.text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!.trim());
+    const paths = [...new Set(spans.map((s) => s.replace(/[:#].*$/, "")).filter((s) => /^[\w.@-]+(\/[\w.@-]+)+$/.test(s)))];
+    const gone = paths.map((p) => (existsSync(join(root, p)) ? null : deletedIn(p)));
+    const files = spans.filter((s) => /^[\w.@/-]+\.\w+$/.test(s));
+    const counts = [...parts.text.matchAll(/\b(\d[\d,]*)[- ]lines?\b/g)].map((m) => m[1]!.replace(/,/g, ""));
+    const keys = [...spans.filter((s) => /^[\w.@/-]+\.\w+:\d+$/.test(s)), ...files.flatMap((f) => counts.map((c) => `${f} ${c} lines`))];
+    const earlier = keys.map((k) => first.get(k)).find((m) => m !== undefined);
+    for (const k of keys) if (!first.has(k)) first.set(k, n);
+    if (paths.length && gone.every((c) => c !== null)) out.push({ n, date: parts.date, where: parts.where, why: `likely obsolete, ${paths.map((p, j) => `${p} deleted in ${gone[j]}`).join(", ")}` });
+    else if (earlier !== undefined) out.push({ n, date: parts.date, where: parts.where, why: `repeat of item ${earlier}` });
+  });
+  return out;
+}
+
 const cells = (row: string): string[] =>
   row
     .trim()

@@ -707,8 +707,10 @@ describe("backlog: follow-ups-prune", () => {
   const sourceText = () => readFileSync(join(root, SOURCE), "utf8");
 
   it("reads its flag", () => {
-    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true });
-    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true, stale: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--stale"]), { command: "follow-ups-prune", write: false, stale: true });
+    assert.throws(() => parseArgs(["follow-ups-prune", "--write", "--stale"]), /not both/);
     assert.throws(() => parseArgs(["follow-ups-prune", "x"]), /takes no argument/);
   });
 
@@ -730,6 +732,38 @@ describe("backlog: follow-ups-prune", () => {
     assert.match(sourceText(), /rename `z` in `w\.ts`/, "an item no story quotes stays");
     assert.match(sourceText(), /quoted only outside a list/, "an item quoted outside an Items list stays");
     assert.deepEqual(cli("follow-ups-prune", "--write").lines, [`0 item(s) of ${SOURCE} a story already quotes`, "removed 0"]);
+  });
+
+  it("with --stale, lists items naming only deleted paths with the deleting commit, and repeats, and writes nothing", () => {
+    pruneCheckout();
+    mkdirSync(join(root, "scripts"), { recursive: true });
+    writeFileSync(join(root, "scripts/brief.ts"), "// gone\n");
+    writeFileSync(join(root, "scripts/kept.ts"), "// here\n");
+    commitCheckout();
+    must("rm", "-q", "scripts/brief.ts");
+    must("commit", "-q", "-m", "delete brief");
+    const deleted = must("rev-parse", "--short", "HEAD");
+    const items = [
+      "## Items",
+      "",
+      "- 2026-12-01 (`a.md` P1): `scripts/brief.ts` misreads a plan",
+      "- 2026-12-01 (`a.md` P2): `docs/x.md` still cites `scripts/brief.ts`",
+      "- 2026-12-02 (`b.md` P1): `scripts/kept.ts` is 1,600 lines, past the ceiling",
+      "- 2026-12-03 (`c.md` P1): `view-spell.test.ts:113` fails",
+      "- 2026-12-04 (`d.md` P1): `scripts/kept.ts` is 1600 lines",
+      "- 2026-12-05 (`e.md` P1): again `view-spell.test.ts:113` fails",
+      "",
+    ];
+    writeFileSync(join(root, SOURCE), items.join("\n"));
+    const out = cli("follow-ups-prune", "--stale");
+    assert.equal(out.code, 0);
+    assert.deepEqual(out.lines, [
+      `item 1, 2026-12-01 (\`a.md\` P1): likely obsolete, scripts/brief.ts deleted in ${deleted}`,
+      "item 5, 2026-12-04 (`d.md` P1): repeat of item 3",
+      "item 6, 2026-12-05 (`e.md` P1): repeat of item 4",
+      `3 item(s) of ${SOURCE} likely stale`,
+    ]);
+    assert.equal(sourceText(), items.join("\n"));
   });
 
   it("says so and exits 0 when the epic is missing or names no Source file", () => {
