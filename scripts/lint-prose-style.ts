@@ -21,7 +21,7 @@ for a rule rises above src/lint/prose-style-baseline.json (the ratchet).
 
 Usage: npm run lint:prose -- [--report] [--update-baseline] [paths under docs/grammar/…]
   paths              grammar pages only (default: every page under docs/grammar/); a path outside
-                     docs/grammar/ exits 2 before any rule runs
+                     docs/grammar/, or one that does not exist, exits 2 before any rule runs
   --report           list every heuristic warning with file:line (default: one count per rule)
   --update-baseline  write the current warning counts to the baseline (only the given pages, if any)
                      instead of comparing against it
@@ -52,6 +52,10 @@ for (const arg of pathArgs) {
   const rel = relative(grammarDir, resolve(arg));
   if (!rel || rel.startsWith("..") || isAbsolute(rel)) {
     console.error(`lint:prose checks grammar pages only: ${arg}`);
+    process.exit(2);
+  }
+  if (!existsSync(arg)) {
+    console.error(`lint:prose: no such page: ${arg}`);
     process.exit(2);
   }
 }

@@ -1478,6 +1478,12 @@
       "docs/meta/"
     ]
   },
+  "scripts/lint-prose-style.test.ts": {
+    "hash": "cfc7e401179e",
+    "reads": [
+      "docs/grammar/no-such-page.md"
+    ]
+  },
   "scripts/lint-unused-results.test.ts": {
     "hash": "61006ce66d1f",
     "reads": []
@@ -1497,7 +1503,7 @@
     "reads": []
   },
   "scripts/outline.test.ts": {
-    "hash": "66fea5200db6",
+    "hash": "8e527056bbca",
     "reads": [
       "docs/grammar/terminology.md"
     ]
