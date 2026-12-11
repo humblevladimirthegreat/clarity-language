@@ -11,6 +11,8 @@ checkpoint:
     **`hewem`**, for an event model. Not **`hahebam`**
 movedFrom:
   - from: /relations.html#beginner
+  - from: /exactly-like.html#exactly-like
+    to: exactly-like
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
@@ -199,6 +201,57 @@ English *as … as* is about how far two things have a quality, and you already 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`hewem` / `gewem`** | resemblance to a model | *like* | `ewel` *mirror* | 🪞: the image is of the model |
+
+### Exactly like (`hewel` / `gewel`) {#exactly-like}
+<!-- Agent summary: exact match to a model = the likeness relation word ending in `-l`: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks exactly like a duck), `gewel` on a noun (`zohahal gewel blazozon` = a house just like Azozon's). Model = the `bl-` word right after it; the event or thing is still real. `-m` (`hewem`, `gewem`) = resembles the model; `-l` = matches it exactly. *As … as* takes the same `-l`: `wewel` + model as a plain `/b/` word (no `l`) + `/ɡ/` adjective, all right after the noun = *exactly as … as* (`zodozel wewel badozal gelazem vowurol.`), where `wewem` = *about as … as*. A degree word before `hewem` grades the match instead (`wamezem hewem bladozal` = a bit like a duck). Cue: `-l` ≈ locked. -->
+
+You already say *like* with [`hewem` / `gewem`](/relations#likeness): the relation word, then the model in a `bl-` word right after it, and the event or thing resembles that model. When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun. The model still sits in a `bl-` word right after it, and the event or thing is still real. With `-m` it resembles the model, and with `-l` it matches the model exactly. (cue: think of `-l` as *locked*: the reflection matches the model line for line)
+
+Here is one walk with each ending. Watch the last letter of the relation word:
+
+> `zazozon hewem bladozal vowurol.`
+>
+> z-Azozon | [h-like | bl-duck] | v-walk
+>
+> "Azozon walks like a duck."
+
+> `zazozon hewel bladozal vowurol.`
+>
+> z-Azozon | [h-exactly-like | bl-duck] | v-walk
+>
+> "Azozon walks exactly like a duck."
+
+`hewel` describes how something is done, as `hewem` does. To describe a person or thing, use `gewel`, the same way you use `gewem`:
+
+> `zohahal gewem blazozon`
+>
+> z-house | [g-like | bl-Azozon]
+>
+> "A house like Azozon's."
+
+> `zohahal gewel blazozon`
+>
+> z-house | [g-exactly-like | bl-Azozon]
+>
+> "A house just like Azozon's."
+
+The form for *as … as* takes the same `-l`. You know [`wewem`](/relations#likeness) for *about as … as*: it grades an adjective against a model, with `wewem`, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun. **`wewel`** in the same place says *exactly as … as*.
+
+> `zodozel wewem badozal gelazem vowurol.`
+>
+> [z-dog | [[w-like | b-duck] | g-big]] | v-walk
+>
+> "A dog about as big as a duck walks."
+
+> `zodozel wewel badozal gelazem vowurol.`
+>
+> [z-dog | [[w-exactly-like | b-duck] | g-big]] | v-walk
+>
+> "A dog exactly as big as a duck walks."
+
+The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`. After `hewel` and `gewel` it's a `bl-` word.
+
+**Related form:** a degree word before `hewem` grades the match instead (`wamezem hewem bladozal` *a bit like a duck*). It says how close the resemblance is, where `-l` says the match is exact.
 
 ### Exchange (*for*) {#exchange}
 <a id="in-exchange-for"></a>

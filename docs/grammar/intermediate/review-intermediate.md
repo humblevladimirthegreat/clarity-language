@@ -616,7 +616,7 @@ z-Alazun | [h-exactly-like | bl-duck] | v-walk
 
 **`-l`** locks an exact match; **`-m`** is resemblance.
 
-**Rule:** [Exactly like](exactly-like.md#exactly-like)
+**Rule:** [Exactly like](relations.md#exactly-like)
 :::
 
 **24.** *Alazun sits around a sandwich.* `zalazun vehohel hevam bledal.` or `zalazun gevam bledal vehohel.`

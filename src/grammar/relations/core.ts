@@ -106,7 +106,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "This `/b/` word has no `l`." },
         { anchor: "relations.md#likeness", quote: "It's the model all the same, because `wewem` comes right before it, so don't read it as a recipient." },
-        { anchor: "exactly-like.md#exactly-like", quote: "The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`." },
+        { anchor: "relations.md#exactly-like", quote: "The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`." },
       ],
       accept: ["zodozel wewem bohahal gelazem vowurol.", "zodozel wewel badozal gelazem vowurol."],
       reject: [
@@ -217,7 +217,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
-        { anchor: "exactly-like.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
+        { anchor: "relations.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
       ],
       accept: ["zazozon hewel bladozal vowurol."],
       reject: [],
@@ -232,7 +232,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
-        { anchor: "exactly-like.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
+        { anchor: "relations.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
       ],
       accept: ["zohahal gewel blazozon", "zazozon gewel bladozal."],
       reject: [],
@@ -245,7 +245,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
-        { anchor: "exactly-like.md#exactly-like", quote: "**`wewel`** in the same place says *exactly as … as*." },
+        { anchor: "relations.md#exactly-like", quote: "**`wewel`** in the same place says *exactly as … as*." },
       ],
       accept: ["zodozel wewel badozal gelazem vowurol."],
       reject: [],

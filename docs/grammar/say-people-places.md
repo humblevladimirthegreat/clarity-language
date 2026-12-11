@@ -796,7 +796,7 @@ Some English words have a second or third sense that a published root already ha
 ### Other, another, different {#other-different}
 <!-- Agent summary: *another* / *the other one* → `zur` (something else) after the kind, same role letter (`zazozon dodozel dur vayebel.` = sees another dog). *Similar to* = `gewem` + `/b/`; *similarly* = `hewem` + `/b/`; plain *like* stays `gewem` / `hewem`; `gewel` / `hewel` = the match is exact (*exactly like*, *just like*). Denied: `gewem blalazun gul` different, `hewem blalazun hul` differently, `zazozon zalazun zal gewem gul` differ. How much they differ → measured differential. -->
 
-**Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Exactly like](/exactly-like#exactly-like) · [Different from](#different)
+**Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Exactly like](/relations#exactly-like) · [Different from](#different)
 
 English *another dog* and *the other one* name something other than the ones you were already talking about. Put **`zur`** (*something else*) after the kind: `zodozel zur` is *another dog*. Both words carry the same role letter, so in `/d/` they are `dodozel dur`:
 

@@ -664,7 +664,7 @@ What a consonant does in a position: first letter is a [role letter](#role-lette
 
 Hosted `hewem` / `gewem` plus model `/b/` (*like* a duck / *like* Azozon’s); with `-l`, `hewel` / `gewel` is *exactly like*. It isn't IDENTITY, equative *as … as*, NOTIONAL *as if*, or join-relation *on a par with*.
 
-[Relations](/relations#likeness), [Exactly like](/exactly-like#exactly-like)
+[Relations](/relations#likeness), [Exactly like](/relations#exactly-like)
 
 ### List verb / join-relation
 

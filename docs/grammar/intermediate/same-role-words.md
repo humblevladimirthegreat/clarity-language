@@ -280,7 +280,7 @@ With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the s
 >
 > "Azozon, like Ahelan, walks." (Ahelan alone, no others)
 
-`ewel` isn't *exactly like*. An exact match is [`hewel`](/exactly-like#exactly-like) with a `bl-` model, which describes how Azozon walks:
+`ewel` isn't *exactly like*. An exact match is [`hewel`](/relations#exactly-like) with a `bl-` model, which describes how Azozon walks:
 
 > `zazozon hewel blahelan vowurol.`
 >
