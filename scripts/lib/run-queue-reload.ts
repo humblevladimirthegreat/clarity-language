@@ -10,6 +10,7 @@ import type { Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { importsOf } from "./deps.ts";
 import { changedFiles } from "./run-queue-procs.ts";
+import type { GitRun } from "./git-run.ts";
 
 /**
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
@@ -65,6 +66,19 @@ export const OWN_STORE_VERSION: number | null = (() => {
   }
 })();
 
+/**
+ * Whether a store reload is owed: `main` in `root` (its `HEAD`) holds a store version above the one this process
+ * loaded, as after a merge that raised it. That reload waits for the stories under way to finish and merge
+ * (`QueueRun.reloadSlots`), since the reloaded runner upgrades the store only with no story under way
+ * (`prepareStore`). False when either version cannot be read.
+ */
+export function storeRaised(root: string, git: GitRun): boolean {
+  if (OWN_STORE_VERSION === null) return false;
+  const shown = git(root, "show", `HEAD:${STORE_VERSION_FILE}`);
+  const version = shown.ok ? storeVersionOf(shown.out) : null;
+  return version !== null && version > OWN_STORE_VERSION;
+}
+
 /** The store versions a merge is judged by: the one this runner loaded (`own`) and the one in the merged `main` (`merged`). */
 export type StoreVersions = { own: number; merged: number };
 
@@ -104,8 +118,9 @@ export function staleLine(by: string, files: string[]): string {
  * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
  *
  * A merge that leaves `main` with a backlog store version above the one this process loaded reloads the runner too,
- * whatever the story's flag says, so no new story starts on code older than the store. The version is read from the
- * merge commit; one that cannot be read is logged and reloads nothing.
+ * whatever the story's flag says, so no new story starts on code older than the store; the stories under way finish
+ * and merge first (`storeRaised`). The version is read from the merge commit; one that cannot be read is logged and
+ * reloads nothing.
  */
 export function reloadCheck(tr: QueueRun, id: string): void {
   const { root } = tr.deps;

@@ -368,11 +368,12 @@ export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, st
 
 /**
  * Why a free slot starts no story while others are under way, from the settings file's `reload` and `stories` and a
- * merge's reload (`reloadAfter`), in the order the runner acts on them.
+ * merge's reload (`reloadAfter`), in the order the runner acts on them. `drain` says the merge's reload waits for the
+ * stories under way to merge (a raised store version) rather than ending them at their next phase.
  */
-export function heldReason(reload: boolean, reloadAfter: { id: string; reason: string } | null, stories: number | null): string {
+export function heldReason(reload: boolean, reloadAfter: { id: string; reason: string } | null, stories: number | null, drain = false): string {
   if (reload) return "reload in the settings file; the runner reloads at their next phase";
-  if (reloadAfter) return `reload after ${reloadAfter.id} (${reloadAfter.reason}); the runner reloads at their next phase`;
+  if (reloadAfter) return `reload after ${reloadAfter.id} (${reloadAfter.reason}); the runner reloads ${drain ? "once they merge" : "at their next phase"}`;
   return `the stories limit (${stories}) leaves no room for another`;
 }
 

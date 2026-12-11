@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { fetchSnapshot, hasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
-import { openStore, type Store, StoreMissingError, type StoreOptions, storePath, StoreVersionError } from "./backlog-store.ts";
+import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreVersionError, type UpgradeSteps } from "./backlog-store.ts";
 import { pause } from "./run-queue-procs.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
@@ -49,8 +49,10 @@ export type BusyOptions = { tries?: number; pauseMs?: number; pause?: (ms: numbe
 /**
  * What a caller may set when it opens the clone's store: the clock (and, in tests, the version this code speaks), the
  * git calls, the tries and the wait of a locked write, and whether a runner is alive in the main checkout at `root`.
+ * `readOnly` is for a caller that only reads: a store older than the code is then read from an upgraded copy
+ * (`openUpgradedCopy`, with `steps` in tests), whose `apply` refuses.
  */
-export type CloneStoreOptions = StoreOptions & BusyOptions & { git?: SnapshotGit; running?: (root: string) => boolean };
+export type CloneStoreOptions = StoreOptions & BusyOptions & { git?: SnapshotGit; running?: (root: string) => boolean; readOnly?: boolean; steps?: UpgradeSteps };
 
 const REAL_GIT: SnapshotGit = { run: gitRaw, input: gitInput };
 
@@ -144,7 +146,9 @@ function otherVersion(main: string, e: StoreVersionError, running: (root: string
  * Opens the store of the clone that the checkout at `root` belongs to. Its `apply` is tried again while the database
  * is locked ({@link retryLocked}). Throws a {@link CloneStoreError} when the clone has no database or one at another
  * version, and makes, upgrades and writes no database either way; looking for a snapshot may fetch `origin`'s into the
- * clone's snapshot ref. Throws as git does when `root` is not in a git checkout.
+ * clone's snapshot ref. Throws as git does when `root` is not in a git checkout. With `readOnly`, a store older than
+ * the code opens as an upgraded copy whose `apply` refuses, as after a merge that raised the store's version and
+ * before the runner's reload; one that no upgrade step reaches is refused as without it.
  */
 export function openClone(root: string, opts: CloneStoreOptions = {}): Store<StoryRecord, EpicRecord, Command> {
   const file = storePath(root);
@@ -155,6 +159,13 @@ export function openClone(root: string, opts: CloneStoreOptions = {}): Store<Sto
   } catch (e) {
     if (e instanceof StoreMissingError) throw missing(root, file, git, e);
     // The runner's lock is in the main checkout, the folder that holds the shared git folder, whichever worktree asks.
+    if (e instanceof StoreVersionError && opts.readOnly && e.stored < e.expected) {
+      try {
+        return openUpgradedCopy(file, backlogRules, opts);
+      } catch {
+        // No step upgrades it: refused as a writer's open is.
+      }
+    }
     if (e instanceof StoreVersionError) throw otherVersion(dirname(dirname(dirname(file))), e, running);
     throw e;
   }

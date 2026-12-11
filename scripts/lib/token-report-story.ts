@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { StoryState } from "./backlog.ts";
-import { stateOf } from "./backlog-store-for.ts";
+import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
 import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
@@ -108,6 +108,8 @@ function runLines(file: string, id: string): RunLine[] {
  */
 function storyState(mainRoot: Checkout, id: string): StoryState {
   try {
+    // Only reads, so a store one merge has left older than this code (before the runner's reload) reads too.
+    storeFor(mainRoot, { readOnly: true });
     return stateOf(mainRoot, storyId(id));
   } catch (e) {
     const stateFile = storyStateFile(mainRoot, id);

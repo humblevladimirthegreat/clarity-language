@@ -132,7 +132,7 @@ import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib
 import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
-import { clearOwedReloads, owedReload, owedReloads } from "./lib/run-queue-reload.ts";
+import { clearOwedReloads, owedReload, owedReloads, storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
   clearedStops,
@@ -285,8 +285,14 @@ export class QueueRun {
   get reloadAfter(): { id: string; reason: string } | null {
     return owedReload(this.deps.root);
   }
-  /** The stories under way but those whose records owe a reload: while one is owed, each ends at its next phase, as a reload asked in the file ends it. */
+  /**
+   * The stories under way but those whose records owe a reload: while a story's reload flag owes one, each ends at its
+   * next phase, as a reload asked in the file ends it. None while a raised store version owes one (`storeRaised`):
+   * the stories under way then finish and merge first, so the reloaded runner finds none under way and upgrades the
+   * store.
+   */
   get reloadSlots(): ReadonlySet<string> {
+    if (storeRaised(this.deps.root, this.deps.git)) return new Set();
     const owing = new Set(owedReloads(this.deps.root).map((o) => o.id));
     return new Set(this.busy.map((s) => s.id).filter((id) => !owing.has(id)));
   }
@@ -592,7 +598,7 @@ export class QueueRun {
         const { stories, reload } = this.refreshLimits();
         const full = busy >= this.settings.parallel;
         if (full || (stories !== null && stories <= busy) || reload || this.reloadAfter) {
-          if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories));
+          if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories, this.reloadAfter !== null && this.reloadSlots.size === 0));
           return null;
         }
       }

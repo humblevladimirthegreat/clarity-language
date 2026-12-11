@@ -149,7 +149,7 @@ describe("a merge that raises the store's version", () => {
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.merges.includes("one"));
     const reason = `store version ${raised} above the runner's ${own}`;
-    const hold = `run-queue: a slot is free, but no story starts beside two: reload after one (${reason}); the runner reloads at their next phase`;
+    const hold = `run-queue: a slot is free, but no story starts beside two: reload after one (${reason}); the runner reloads once they merge`;
     await until(() => w.lines.includes(hold));
     assert.equal(shows[0], `abc123:${STORE_VERSION_FILE}`, "the version is read from the merge commit");
     assert.equal(owedOf(w.root, "one")?.why, reason, "the merge leaves the reload owed on one's record");
@@ -213,6 +213,34 @@ describe("a merge that raises the store's version", () => {
       forgetStore(root);
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("a raised store version beside a story with phases left", () => {
+  it("lets the story under way run its next phase and merge, and reloads only then", async () => {
+    assert.ok(OWN_STORE_VERSION !== null, "this process loaded a store version");
+    const raised = OWN_STORE_VERSION + 1;
+    // Two slots: one merges a raised store version while two, a story of two phases, runs its first; three waits.
+    const w = world([], { phases: 1, settings: { parallel: 2 } });
+    ["one", "two", "three"].forEach((id, i) => addLone(w, id, i + 1));
+    w.outcomesBy["two"] = ["HANDOFF", "DONE"];
+    w.usage = [10];
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "rev-parse" && args[1] === "HEAD") return { ok: true, out: "abc123\n" };
+      if (args[0] === "diff" && args[1] === "--name-only") return { ok: true, out: "docs/x.md\0" };
+      return args[0] === "show" ? { ok: true, out: `{ "version": ${raised} }\n` } : null;
+    };
+    const releaseTwo = w.gate("two", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.merges.includes("one"));
+    assert.ok(owedOf(w.root, "one"), "the merge leaves the reload owed on one's record");
+    releaseTwo();
+    assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
+    assert.deepEqual(w.started, ["one:1", "two:1", "two:2"], "two is not ended at its next phase");
+    assert.deepEqual(w.merges, ["one", "two"], "two merged before the run ended");
+    assert.equal(w.story("two").status, "done", "no story is under way at the reload, so the store can be upgraded");
+    assert.equal(w.story("three").status, "todo", "three never started");
+    assert.ok(!w.lines.some((line) => line.includes("starting again before two")), w.lines.join("\n"));
   });
 });
 

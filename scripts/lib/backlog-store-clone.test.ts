@@ -212,6 +212,26 @@ describe("opening a clone's store", () => {
       assert.deepEqual(bytes(file), before);
       assert.equal(storeVersion(file), STORE_VERSION);
     });
+
+    it("opens a store one version older for reading, from an upgraded copy whose apply refuses, and leaves the file as it was", () => {
+      const root = repo("a");
+      const file = makeStore(root);
+      const before = bytes(file);
+      let stepped = 0;
+      const opts: CloneStoreOptions = { version: STORE_VERSION + 1, readOnly: true, running: () => true, steps: { [STORE_VERSION]: () => void stepped++ } };
+      const store = openClone(root, opts);
+      open.push(store);
+      assert.equal(stepped, 1, "the copy was upgraded");
+      assert.deepEqual(store.all(), { stories: {}, epics: {} });
+      const applied = store.apply({ kind: "reloaded", id: storyId("a") }, "runner");
+      assert.ok(!applied.ok && /opened for reading only/.test(applied.refusal), JSON.stringify(applied));
+      assert.deepEqual(bytes(file), before, "the store itself is only read");
+      assert.equal(storeVersion(file), STORE_VERSION);
+      // A store no step upgrades, or a store newer than the code, is refused as without the option.
+      refused(root, "older-runner", { version: STORE_VERSION + 1, readOnly: true, running: () => true });
+      makeStore(repo("b"), STORE_VERSION + 1);
+      refused(join(dir, "b"), "newer", { readOnly: true });
+    });
   });
 
   it("opens the one database of a clone from its main checkout and from a worktree, with the caller's clock", () => {

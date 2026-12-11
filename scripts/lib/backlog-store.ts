@@ -4,7 +4,8 @@
  * to the caller's rules, which parse what is read and decide what a command changes. Every command is one
  * transaction and one event, so the records and the event log never disagree.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
@@ -600,6 +601,43 @@ export function upgradeStore(file: string, opts: UpgradeOptions = {}): { from: n
     });
   } finally {
     db.close();
+  }
+}
+
+/**
+ * A read of the store at `file` for a reader whose code is newer than the store: a copy of it in a temp folder
+ * (`VACUUM INTO`, which only reads `file`), upgraded to the code's version (`upgradeStore`) and opened, its `apply`
+ * refused. Closing the store removes the copy. Throws, and leaves no copy, where `upgradeStore` throws: a store newer
+ * than the code, or one no upgrade step reaches the code's version from.
+ */
+export function openUpgradedCopy<S, E, C>(file: string, rules: StoreRules<S, E, C>, opts: StoreOptions & UpgradeOptions = {}): Store<S, E, C> {
+  const dir = mkdtempSync(join(tmpdir(), "backlog-store-read-"));
+  const remove = () => rmSync(dir, { recursive: true, force: true });
+  try {
+    const copy = join(dir, "store.db");
+    const db = openExisting(file);
+    try {
+      db.exec(`VACUUM INTO '${copy.replaceAll("'", "''")}'`);
+    } finally {
+      db.close();
+    }
+    upgradeStore(copy, opts);
+    const store = openStore(copy, rules, opts);
+    return {
+      story: (id) => store.story(id),
+      epic: (epic) => store.epic(epic),
+      all: () => store.all(),
+      apply: () => ({ ok: false, refusal: `the store at ${file} was opened for reading only, from an upgraded copy, since it is older than this code` }),
+      events: (of) => store.events(of),
+      dump: () => store.dump(),
+      close: () => {
+        store.close();
+        remove();
+      },
+    };
+  } catch (e) {
+    remove();
+    throw e;
   }
 }
 
