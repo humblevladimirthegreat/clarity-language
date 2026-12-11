@@ -12,8 +12,9 @@ import type { GitResult } from "./run-queue-procs.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
 import type { RunStep } from "./story-stage.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
-const ROOT = "/checkout";
+const ROOT = tempCheckout("backlog-doctor-");
 
 /** A story's record with `life`, and no priority. */
 const rec = (life: Life, more: Partial<StoryRecord> = {}): StoryRecord => ({ life, priority: null, skipRetro: false, created: null, staged: {}, ...more });

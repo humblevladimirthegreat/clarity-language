@@ -18,12 +18,13 @@ import { DONE_STORIES_DIR, EPICS_DIR, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } f
 const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git } from "./run-queue-procs.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** The folder, from the checkout's root, where a cloud story's record was once a file: `<id>.json`. */
 export const LEGACY_CLOUD_DIR = tmpRel("state", "queues", "cloud");
 
 /** The ids with a cloud record in a file of the old format under `root`, sorted; the files are listed and not read. */
-export function legacyCloudIds(root: string): string[] {
+export function legacyCloudIds(root: Checkout): string[] {
   const dir = join(root, LEGACY_CLOUD_DIR);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -106,7 +107,7 @@ type PriorityCommit = { by: LegacyBy; at: string };
  * `moves` true a commit that only moved a file between the paths given is not one that changed the line, and the
  * result is keyed by file name, which a move keeps. A file with no such commit is left out. Throws when git fails.
  */
-function priorityCommits(root: string, pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> {
+function priorityCommits(root: Checkout, pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> {
   const out = new Map<string, PriorityCommit>();
   if (!rels.length) return out;
   const format = "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
@@ -125,7 +126,7 @@ function priorityCommits(root: string, pattern: string, rels: readonly string[],
 }
 
 /** The `origin/run/*` branches `git branch -r` lists, sorted. Throws when git fails. */
-function remoteRunBranches(root: string): string[] {
+function remoteRunBranches(root: Checkout): string[] {
   const branches = git(root, "branch", "-r");
   if (!branches.ok) throw new Error(`git branch -r failed in ${root} (${branches.reason}): ${branches.out}`);
   return branches.out
@@ -141,7 +142,7 @@ type Listed = { first: Map<string, string>; twins: { name: string; kept: string;
  * The `.md` files of the folders `dirs` (repo-relative), read in that order: each name with the first folder that has
  * it, and each later file of a name already met, with the folder that was first (`kept`) and its own (`dir`).
  */
-function listed(root: string, dirs: readonly string[]): Listed {
+function listed(root: Checkout, dirs: readonly string[]): Listed {
   const out: Listed = { first: new Map(), twins: [] };
   for (const dir of dirs) {
     const folder = join(root, dir);
@@ -161,7 +162,7 @@ const NO_REPOSITORY = /not a git repository/i;
  * What git holds for the folder `root`: `none` when it is in no repository, `empty` when its repository has no commit
  * yet, else `commits`. Throws when git answers neither question (git did not start, a repository it cannot read).
  */
-function history(root: string): "none" | "empty" | "commits" {
+function history(root: Checkout): "none" | "empty" | "commits" {
   const inside = git(root, "rev-parse", "--is-inside-work-tree");
   if (!inside.ok) {
     if (inside.reason === "other" && NO_REPOSITORY.test(inside.out)) return "none";
@@ -189,7 +190,7 @@ function oldValues(front: Record<string, unknown>): OldValues | string {
 }
 
 /** The run of the story whose file is `path`: its state file beside it (none reads as `{}`) and `status`, parsed together. */
-function runOf(root: string, id: string, path: string, spec: StorySpec, status: StoryStatus): RunResult {
+function runOf(root: Checkout, id: string, path: string, spec: StorySpec, status: StoryStatus): RunResult {
   const file = join(dirname(path), `${id}.state.json`);
   let state: unknown = {};
   if (existsSync(file)) {
@@ -212,8 +213,8 @@ function runOf(root: string, id: string, path: string, spec: StorySpec, status: 
  * there is the user's and undated, and no file has a first commit. Throws when a git command fails for any other
  * reason.
  */
-export function readLegacy(root: string): Legacy {
-  const files = loadFiles(root);
+export function readLegacy(root: Checkout): Legacy {
+  const files = loadFiles(root, new Date());
   // The files' reader takes the first file of a story id and reports each later one in these words: here it is a twin.
   const storyTwins = listed(root, STORY_DIRS).twins;
   const twinLines = new Set(storyTwins.map((t) => `story \`${t.name.slice(0, -3)}\`: a file in both \`${t.kept}/\` and \`${t.dir}/\``));

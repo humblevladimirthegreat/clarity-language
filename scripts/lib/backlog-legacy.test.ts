@@ -9,6 +9,8 @@ import { firstCommit, storyText } from "./backlog.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 describe("readLegacy", () => {
   let fixture: LegacyFixture;
@@ -111,11 +113,11 @@ describe("readLegacy", () => {
 });
 
 describe("readLegacy where git has no history", () => {
-  let root: string;
+  let root: MainCheckout;
   const git = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" });
 
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-legacy-bare-"));
+    root = tempCheckout("backlog-legacy-bare-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "todo", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: "lone", body: "A story.\n" }));
@@ -156,11 +158,11 @@ describe("readLegacy where git has no history", () => {
 });
 
 describe("readLegacy on a file found in two folders", () => {
-  let root: string;
+  let root: MainCheckout;
   let legacy: Legacy;
 
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-legacy-twin-"));
+    root = tempCheckout("backlog-legacy-twin-");
     for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
     const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: "both", body: "A story.\n" });
     writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));

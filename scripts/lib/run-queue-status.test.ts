@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState, STORY_STATUSES } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
@@ -13,8 +13,9 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
-let root = mainCheckout("");
+let root: MainCheckout;
 
 /** What the store of `root` is seeded with: every story put so far, each one's state, and each epic's priority. */
 let world: { stories: Story[]; states: Record<string, StoryState>; epics: Record<string, number | null> } = { stories: [], states: {}, epics: {} };
@@ -63,14 +64,14 @@ function putEpic(name: string, priority: number | null, header = ""): void {
 
 /** The backlog of `root` as it loads, on the day the fixtures' dates are written for. */
 function load(): Backlog {
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   backlog.today = "2026-12-05";
   return backlog;
 }
 
 /** An epic at p2 with a story that spent some points and a story after it, and a lone story at p1. */
 function checkout(): Backlog {
-  root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+  root = tempCheckout("run-queue-status-");
   putEpic("e.md", 2);
   put(story("a"), {
     spent: [
@@ -128,7 +129,6 @@ describe("run-queue status", () => {
   afterEach(() => {
     forgetStore(root);
     if (root) rmSync(root, { recursive: true, force: true });
-    root = mainCheckout("");
     world = { stories: [], states: {}, epics: {} };
   });
 
@@ -147,7 +147,7 @@ describe("run-queue status", () => {
   });
 
   it("gives a standing epic's open refill, refusal and last outcome, in the view and on its `--status` head", () => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+    root = tempCheckout("run-queue-status-");
     const standing = "**Standing:** stories 5\n";
     putEpic("s.md", 3, standing);
     putEpic("t.md", 4, standing);
@@ -156,7 +156,7 @@ describe("run-queue status", () => {
     writeFileSync(join(root, "docs/items.md"), "# Items\n\n## Items\n\n");
     put(story("s-refill", { epic: null, standing: "s.md", kind: "refill", priority: null }));
     put(story("t-refill", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }), { refill: { at: "2026-12-03", written: 4, auto: 1 } });
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     const view = backlogView(backlog, noLedger());
     const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, [i.standing, i.stories.length, i.refill]]));
     assert.deepEqual(refills, {
@@ -171,7 +171,7 @@ describe("run-queue status", () => {
   });
 
   it("orders items of one priority by the older `created`, then the name, one with none last", () => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+    root = tempCheckout("run-queue-status-");
     for (const id of ["m", "n", "o", "q"]) put(lone(id));
     const seeded = seedRoot(root, world.stories).dump();
     const at = (id: string, created: string | null) => ({ ...(seeded.stories[id] as object), created });
@@ -354,7 +354,7 @@ describe("run-queue status", () => {
   });
 
   it("gives an epic with no stories no spend", () => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+    root = tempCheckout("run-queue-status-");
     putEpic("s.md", 3, "**Standing:** stories 5\n");
     const [s] = backlogView(load(), noLedger()).items;
     assert.deepEqual([s!.name, s!.stories, s!.spent], ["s.md", [], { usd: 0, unpriced: 0 }]);

@@ -12,15 +12,17 @@ import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 
 const NOW = new Date("2026-03-04T05:06:07.000Z");
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
 
-let root = "";
+let root: MainCheckout;
 let setting: string | undefined;
 /** A temp folder, with the default store allowed whatever the environment says; `restore` puts the setting back. */
 const setUp = (): void => {
-  root = mkdtempSync(join(tmpdir(), "backlog-store-for-"));
+  root = tempCheckout("backlog-store-for-");
   setting = process.env[DEFAULT_ENV];
   delete process.env[DEFAULT_ENV];
 };
@@ -50,7 +52,7 @@ function gitInit(at: string): void {
 }
 
 /** Makes the temp folder `at` a git checkout whose clone has a store, with a record for each of `stories`. */
-function makeClone(at: string, stories: Story[] = [], states: Record<string, StoryState> = {}): void {
+function makeClone(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}): void {
   gitInit(at);
   const seeded = seedRoot(at, stories, states);
   const dump = seeded.dump();
@@ -130,7 +132,7 @@ describe("storeFor", () => {
   });
 
   it("keeps one store per root", () => {
-    const other = mkdtempSync(join(tmpdir(), "backlog-store-for-other-"));
+    const other = tempCheckout("backlog-store-for-other-");
     try {
       makeClone(root, [story("alpha")]);
       makeClone(other);
@@ -154,7 +156,7 @@ describe("storeFor", () => {
   });
 
   it("forgets one root's store, or every root's", () => {
-    const other = mkdtempSync(join(tmpdir(), "backlog-store-for-other-"));
+    const other = tempCheckout("backlog-store-for-other-");
     try {
       makeClone(root);
       makeClone(other);

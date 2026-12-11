@@ -43,7 +43,7 @@ import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
+import { checkoutAt, mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
 import { headerHelp, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
@@ -132,7 +132,7 @@ const IN_CLOUD_CHILD_ENV = "RUN_STORY_CHILD";
 async function inCloud(args: Extract<StoryArgs, { mode: "in-cloud" }>): Promise<number> {
   if (process.env[IN_CLOUD_CHILD_ENV] === "1") {
     catchSigterm();
-    return runInCloud(REPO_ROOT, args, {
+    return runInCloud(mainCheckout(REPO_ROOT), args, {
       git,
       install: (root) => spawnSync("npm", ["ci"], { cwd: root, stdio: ["ignore", "inherit", "inherit"] }).status === 0,
       usage: readUsage,
@@ -188,9 +188,9 @@ async function main(): Promise<number> {
   }
   switch (args.mode) {
     case "launch":
-      return launch(REPO_ROOT, args, launchDeps(REPO_ROOT));
+      return launch(mainCheckout(REPO_ROOT), args, launchDeps(REPO_ROOT));
     case "status": {
-      const views = cloudViews(REPO_ROOT);
+      const views = cloudViews(checkoutAt(REPO_ROOT));
       if (args.id === null) for (const line of cloudLines(views)) console.log(line);
       else {
         const own = views.filter((v) => v.id === args.id);
@@ -199,11 +199,11 @@ async function main(): Promise<number> {
       return 0;
     }
     case "watch":
-      return watchStory(REPO_ROOT, args.id, watchDeps(mainCheckout(REPO_ROOT)));
+      return watchStory(mainCheckout(REPO_ROOT), args.id, watchDeps(mainCheckout(REPO_ROOT)));
     case "land":
-      return landByHand(REPO_ROOT, args.id, watchDeps(mainCheckout(REPO_ROOT)));
+      return landByHand(mainCheckout(REPO_ROOT), args.id, watchDeps(mainCheckout(REPO_ROOT)));
     case "cancel":
-      return cancel(REPO_ROOT, args.id, { kill: (pid, signal) => process.kill(pid, signal), log: (line) => console.log(line) });
+      return cancel(mainCheckout(REPO_ROOT), args.id, { kill: (pid, signal) => process.kill(pid, signal), log: (line) => console.log(line) });
     case "in-cloud":
       return inCloud(args);
   }

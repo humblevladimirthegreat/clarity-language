@@ -12,7 +12,7 @@ import { branchFileText } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
-import { runCheckout } from "./checkouts.ts";
+import { type Checkout, runCheckout } from "./checkouts.ts";
 import { DONE_STORIES_DIR, epicFile, epicPath, STORIES_DIR } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
@@ -30,7 +30,7 @@ export function lone(id: string, spec: StorySpec = {}): Story {
 export const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec });
 
 /** The ready epic `e.md`'s file, with no priority in it: the store holds that. */
-export function putEpic(root: string): void {
+export function putEpic(root: Checkout): void {
   const epic = epicPath(root, epicFile("e.md"));
   mkdirSync(join(epic, ".."), { recursive: true });
   writeFileSync(epic, "# e.md\n\n**Status:** READY\n\n## Problem\n");
@@ -49,7 +49,7 @@ const seededFor = new WeakSet<Known>();
  * A story that was in the cloud in the store seeded before stays there, with the same `cloud` part; the store's events
  * start over.
  */
-export function put(root: string, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
+export function put(root: Checkout, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
   for (const story of list) {
     const state = states[story.id] ?? (story.status === "planned" || story.status === "running" ? { phases: ["1"], phase: "1" } : {});
     known.set(story.id, { story, state });

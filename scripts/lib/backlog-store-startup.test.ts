@@ -14,6 +14,8 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 // Every database here is in the git folder of a temp repository of its own.
 
@@ -30,7 +32,7 @@ const STOPPED = { ...TODO, life: { status: "running", phases: ["1"], phase: "1",
 const storyText = (front: Record<string, unknown>): string => `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nA story.\n`;
 
 describe("prepareStore", () => {
-  let root: string;
+  let root: MainCheckout;
   let logged: string[];
   let migrated: number;
   let madeStore: boolean;
@@ -61,7 +63,7 @@ describe("prepareStore", () => {
   const upgrade = (): Partial<PrepareDeps> => ({ version: NEXT, steps: { [STORE_VERSION]: (store: StoreUpgrade) => store.put({ kind: "epic", id: "marked.md" }, { by: "the step" }) } });
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-startup-"));
+    root = tempCheckout("backlog-startup-");
     logged = [];
     migrated = 0;
     madeStore = false;

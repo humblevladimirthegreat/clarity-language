@@ -25,6 +25,8 @@ import {
   type StoryRun,
 } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 const ID = "demo";
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
@@ -55,12 +57,12 @@ function storyFileIn(at: string, folder: "stories" | "done", id: string, epic: s
   return dir;
 }
 
-let root: string;
+let root: MainCheckout;
 let projects: string;
 let run: StoryRun;
 
 before(() => {
-  root = mkdtempSync(join(tmpdir(), "story-root-"));
+  root = tempCheckout("story-root-");
   projects = mkdtempSync(join(tmpdir(), "story-projects-"));
   const slug = root.replace(/[^A-Za-z0-9]/g, "-");
   const mainDir = join(projects, slug);
@@ -148,7 +150,7 @@ describe("resolveStory", () => {
   });
 
   it("reads a run worktree's own records and phase reports, which the fold has not yet carried to main, and puts its P1 owner in step phase 1", () => {
-    const root4 = mkdtempSync(join(tmpdir(), "story-root-"));
+    const root4 = tempCheckout("story-root-");
     const wt = mkdtempSync(join(tmpdir(), "story-worktree-"));
     try {
       storyFileIn(root4, "stories", "four", null);
@@ -175,7 +177,7 @@ describe("resolveStory", () => {
   });
 
   it("shows a schema 2 phase line as the phase owner, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
-    const root2 = mkdtempSync(join(tmpdir(), "story-root-"));
+    const root2 = tempCheckout("story-root-");
     try {
       storyFileIn(root2, "stories", "two", null);
       seedRoot(root2, [story("two", { priority: 1 })]);
@@ -212,11 +214,11 @@ describe("resolveStory", () => {
 describe("resolveStory's state", () => {
   /** What a state file left in the folder says, which no store here agrees with. */
   const FILED = { phases: ["1", "2"], spent: [{ step: "phase 1", points: 3 }], sessions: ["f0000000-3"] };
-  let root3: string;
+  let root3: MainCheckout;
 
   /** A folder with the story `three`, in `stories/`, and no store. */
   const makeRoot = (): string => {
-    root3 = mkdtempSync(join(tmpdir(), "story-root-"));
+    root3 = tempCheckout("story-root-");
     return storyFileIn(root3, "stories", "three", null);
   };
   const removeRoot = (): void => {

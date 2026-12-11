@@ -33,6 +33,7 @@ import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
 import { withRefillDone } from "./handoff-progress.ts";
+import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -185,7 +186,7 @@ function handsOff(outcome: Outcome | null): boolean {
 }
 
 /** The handoff check (`handoffIssues`) of story `id`'s handoff in its run worktree, against its story file there. */
-function handoffCheck(cwd: string, id: string): string[] {
+function handoffCheck(cwd: RunCheckout, id: string): string[] {
   const handoff = planText(cwd, id);
   const story = join(cwd, STORIES_DIR, `${id}.md`);
   if (handoff === null) return [`there is no handoff at \`${PLANS_ACTIVE_DIR}/${id}.md\``];
@@ -199,7 +200,7 @@ function handoffCheck(cwd: string, id: string): string[] {
  * the phase. Its issues: a failing test, and each new verify error in a closed file or naming no file
  * (`closedFileErrors`); empty when it passes.
  */
-async function phaseGate(tr: QueueRun, id: string, cwd: string): Promise<string[]> {
+async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<string[]> {
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
   const issues = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
   if (await tr.deps.npm(cwd, "verify", "--since", "main")) return issues;
@@ -483,11 +484,11 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
  * (`closeEpic`). A merge resumed before its merge commit finds them made and commits nothing. A commit git refuses
  * leaves the worktree as it was and stops the story.
  */
-async function closeOnBranch(tr: QueueRun, id: string, cwd: string): Promise<void> {
+async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
   const story = storyOf(tr.get(id));
   const ledger = closeOpportunity(cwd, story);
   if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
-  const epic = closeEpic(cwd, tr.deps.root, story);
+  const epic = closeEpic(cwd, tr.deps.root, story, tr.deps.now());
   if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
   const moved: BranchChange = { kind: "move", from: `${STORIES_DIR}/${id}.md`, to: `${DONE_STORIES_DIR}/${id}.md` };
   const message = `${id}: done, its story file moved to ${DONE_STORIES_DIR}/${ledger.changes.length ? `, opportunity ${story.opportunity} done` : ""}`;
@@ -503,12 +504,12 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: string): Promise<voi
  * main checkout `main` too, which holds the stories merged since the worktree last took `main` in; `story` counts
  * as done in both. The worktree's files are left as they were.
  */
-function closeEpic(cwd: string, main: string, story: Story): { changes: BranchChange[]; line: string | null } {
+function closeEpic(cwd: RunCheckout, main: MainCheckout, story: Story, now: Date): { changes: BranchChange[]; line: string | null } {
   const name = story.epic;
   if (name === null) return { changes: [], line: null };
-  const backlog = loadBacklog(cwd);
+  const backlog = loadBacklog(cwd, now);
   const file = findEpic(cwd, epicFile(name));
-  if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main), name, story.id)) return { changes: [], line: null };
+  if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main, now), name, story.id)) return { changes: [], line: null };
   let moved = false;
   const changes = changesBy(cwd, [relative(cwd, file), AGENT_DECISIONS_FILE], () => {
     moved = closeFinishedEpic(cwd, name, backlog.today).moved;
@@ -718,7 +719,7 @@ function spentLine(tr: QueueRun, id: string): string {
  * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
  * An auditor that fails is logged, and the runner goes on. A resumed story whose journal is past the step skips it.
  */
-async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
+async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
   const story = narrow(tr.get(id), "running", "finishing");
   if (past(tr, id, "audit") || story.life.refill) return;
   beginEnd(tr, id, "audit");

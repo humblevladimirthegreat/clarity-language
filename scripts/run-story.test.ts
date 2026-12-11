@@ -14,6 +14,8 @@ import type { FireResult, Routine } from "./lib/run-story-fire.ts";
 import { launch, parseStoryArgs } from "./lib/run-story-launch.ts";
 import { type Known, lone, put, putEpic, ROUTINE } from "./lib/run-story-watch-fakes.ts";
 import { launchDeps } from "./run-story.ts";
+import { tempCheckout } from "./lib/temp-checkout.ts";
+import type { MainCheckout } from "./lib/checkouts.ts";
 
 describe("run-story launch", () => {
   it("parses each mode, and refuses --ceiling 100 and anything else", () => {
@@ -53,12 +55,12 @@ function mustGit(cwd: string, ...args: string[]): string {
 }
 
 describe("run-story --cloud", () => {
-  let root = "";
+  let root: MainCheckout;
   let origin = "";
 
   // A temp repo with stories `a`, cloud-safe, and `b`, not, committed on `main` and pushed to a bare `origin`.
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "run-story-cloud-"));
+    root = tempCheckout("run-story-cloud-");
     origin = mkdtempSync(join(tmpdir(), "run-story-origin-"));
     mustGit(origin, "init", "--bare", "-b", "main");
     mustGit(root, "init", "-b", "main");

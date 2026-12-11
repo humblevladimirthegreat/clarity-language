@@ -33,6 +33,7 @@ import type { FireResult, Routine } from "./run-story-fire.ts";
 import { cloudLogPath, landingLive, liveWatchers, removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
+import type { Checkout } from "./checkouts.ts";
 
 export const STORY_USAGE =
   "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | <id> --cancel | --status [<id>] | --help" +
@@ -95,13 +96,13 @@ export function parseStoryArgs(argv: readonly string[]): StoryArgs {
 const writer = (): Who => (process.env.CLAUDECODE ? "agent" : "user");
 
 /** Sends `command` to the backlog's store of the checkout at `root` as the command line's writer. A refusal changes nothing and throws its line. */
-function send(root: string, command: Command): void {
+function send(root: Checkout, command: Command): void {
   const result = storeFor(root).apply(command, writer());
   if (!result.ok) throw new Error(result.refusal);
 }
 
 /** The pid of story `id`'s watcher when its pid file names a process that is alive, else null. */
-function liveWatcher(root: string, id: string): number | null {
+function liveWatcher(root: Checkout, id: string): number | null {
   return liveWatchers(root).find((w) => w.id === id)?.pid ?? null;
 }
 
@@ -113,7 +114,7 @@ function liveWatcher(root: string, id: string): number | null {
  * `candidate` itself. So a launch's hold lifts exactly when the runner would let the story start
  * (docs/meta/procedures/cloud-runs.md#a-held-launch).
  */
-function underWay(root: string, backlog: Backlog, candidate: Story): Story[] {
+function underWay(root: Checkout, backlog: Backlog, candidate: Story): Story[] {
   const lock = isRunning(root).running ? (readLock(root)?.stories ?? []) : [];
   // A done story still marked as in the cloud (a landing that never ended it) holds nothing back: `underWayNow` counts
   // open stories only, as `pick` does.
@@ -139,7 +140,7 @@ export type LaunchBlock = { refuse: string } | { hold: { why: string; by: string
  * back beside a story under way. With `ownHeld` (the watcher's check), the story's own held launch does not count as
  * already in the cloud. `backlog` is the backlog of `root`, whose store says which stories are in the cloud.
  */
-export function launchBlock(root: string, backlog: Backlog, id: string, opts: { again?: boolean; ownHeld?: boolean } = {}): LaunchBlock {
+export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: { again?: boolean; ownHeld?: boolean } = {}): LaunchBlock {
   const again = opts.again ?? false;
   const story = backlog.stories.find((s) => s.id === id);
   if (!story) return { refuse: `no story ${id}` };
@@ -167,7 +168,7 @@ export function launchBlock(root: string, backlog: Backlog, id: string, opts: { 
  * process that watches nothing, is removed. While the story's landing lock is live (`landingLive`) it starts none,
  * leaves the pid file as it is and returns null, since a watcher started now would land it a second time.
  */
-export function startWatcher(root: string, id: string, spawnFn: typeof spawn = spawn): number | null {
+export function startWatcher(root: Checkout, id: string, spawnFn: typeof spawn = spawn): number | null {
   if (landingLive(root, id)) return null;
   const log = cloudLogPath(root, id);
   mkdirSync(dirname(log), { recursive: true });
@@ -206,7 +207,7 @@ export type LaunchDeps = {
  * Why story `id`'s file keeps the launch back: it has uncommitted changes (a hand edit, or a new story never
  * committed), which the cloud, seeing only pushed commits, would not see; or `git status` failed. Null when it is clean.
  */
-export function uncommittedStory(root: string, id: string, git: GitRun): string | null {
+export function uncommittedStory(root: Checkout, id: string, git: GitRun): string | null {
   const file = relative(root, storyFile(root, id));
   const status = git(root, "status", "--porcelain", "--", file);
   if (!status.ok) return `git status -- ${file} failed: ${status.out}`;
@@ -226,7 +227,7 @@ export type FireOutcome = { ok: true; url: string } | { ok: false; why: string; 
  * since a push onto a stale tip is refused. So the session that is fired next opens the store's own record, with any
  * answer given since the branch was last copied. Null, or why nothing was pushed.
  */
-function seedBranch(root: string, id: string, git: FireDeps["git"]): string | null {
+function seedBranch(root: Checkout, id: string, git: FireDeps["git"]): string | null {
   const record = storeFor(root).story(id);
   if (record === null) return `story ${id} has no record to push to ${runBranch(id)}`;
   const file = runRecordFile(root, id);
@@ -245,7 +246,7 @@ function seedBranch(root: string, id: string, git: FireDeps["git"]): string | nu
  * What `fireStory` sends out once the story is marked: `main`, the branch with its record file, and the fire. A refused
  * push is code 2, a failed fire code 1.
  */
-async function pushAndFire(root: string, id: string, payload: string, routine: Routine, deps: FireDeps): Promise<{ ok: true; fired: Extract<FireResult, { ok: true }> } | Extract<FireOutcome, { ok: false }>> {
+async function pushAndFire(root: Checkout, id: string, payload: string, routine: Routine, deps: FireDeps): Promise<{ ok: true; fired: Extract<FireResult, { ok: true }> } | Extract<FireOutcome, { ok: false }>> {
   const pushed = pushMain(root, deps.git);
   if (pushed !== null) return { ok: false, why: pushed, code: 2 };
   const seeded = seedBranch(root, id, deps.git);
@@ -265,7 +266,7 @@ async function pushAndFire(root: string, id: string, payload: string, routine: R
  * (`cloud-ended`), one already there keeps its hold, its stop and its old session, and a `watcher` written here is
  * removed. A missing `.env` key (before anything is marked) or a refused push is code 2, a failed fire code 1.
  */
-export async function fireStory(root: string, id: string, ceiling: number | null, deps: FireDeps, watcher?: number): Promise<FireOutcome> {
+export async function fireStory(root: Checkout, id: string, ceiling: number | null, deps: FireDeps, watcher?: number): Promise<FireOutcome> {
   const routine = deps.routine();
   if (typeof routine === "string") return { ok: false, why: routine, code: 2 };
   const had = cloudOf(root, id) !== null;
@@ -289,7 +290,7 @@ export async function fireStory(root: string, id: string, ceiling: number | null
 }
 
 /** Starts story `id`'s watcher unless `live`, the watcher its pid file names, is alive, and logs which, with the watcher's log. */
-function ensureWatcher(root: string, id: string, live: number | null, deps: LaunchDeps): void {
+function ensureWatcher(root: Checkout, id: string, live: number | null, deps: LaunchDeps): void {
   if (live !== null) deps.log(`run-story: watcher ${live} still watches ${id}`);
   else {
     const pid = startWatcher(root, id, deps.spawn);
@@ -307,9 +308,9 @@ function ensureWatcher(root: string, id: string, live: number | null, deps: Laun
  * alive, else the launch's own pid until `startWatcher` writes its watcher's, so a status poll of the runner UI in
  * between starts no second watcher. Returns the exit code.
  */
-export async function launch(root: string, args: Extract<StoryArgs, { mode: "launch" }>, deps: LaunchDeps): Promise<number> {
+export async function launch(root: Checkout, args: Extract<StoryArgs, { mode: "launch" }>, deps: LaunchDeps): Promise<number> {
   const { id, again, ceiling } = args;
-  const block = launchBlock(root, loadBacklog(root), id, { again });
+  const block = launchBlock(root, loadBacklog(root, new Date()), id, { again });
   if (block !== null && "refuse" in block) {
     deps.log(`run-story: ${id} not launched: ${block.refuse}`);
     return 2;
@@ -356,7 +357,7 @@ export type CancelDeps = {
  * file. It refuses (exit 2) a story that is not in the cloud, and one that fired, since a session is running. Returns
  * the exit code.
  */
-export function cancel(root: string, id: string, deps: CancelDeps): number {
+export function cancel(root: Checkout, id: string, deps: CancelDeps): number {
   const cloud = cloudOf(root, id);
   if (!cloud) {
     deps.log(`run-story: ${id} not cancelled: no cloud record for ${id}`);

@@ -14,9 +14,10 @@ import { epicFile, findEpic, planFile, runBranch } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
 import { finishedOf, heldOf, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
+import type { RunCheckout } from "./checkouts.ts";
 
 /** The story's handoff in a worktree (`docs/plans/active/<id>.md`, ready or active); null before preflight writes it, or once it was deleted. */
-export function planText(cwd: string, id: string): string | null {
+export function planText(cwd: RunCheckout, id: string): string | null {
   const file = planFile(cwd, id);
   return file === null ? null : readFileSync(file, "utf8");
 }
@@ -58,7 +59,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
  * the next pick. A cloud run's story needs no priority, as its launch does not (`cloudReadiness`).
  */
 function checkReady(tr: QueueRun, id: string): void {
-  const backlog = loadBacklog(tr.deps.root);
+  const backlog = loadBacklog(tr.deps.root, tr.deps.now());
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
   const r = tr.mode.readiness(backlog, spec);
   if (!r.ready) tr.skip(id, `the story is not ready: ${r.blocks.join("; ")}`);
@@ -69,7 +70,7 @@ function checkReady(tr: QueueRun, id: string): void {
  * already quotes (`backlog.md#follow-ups`: a `union` merge can bring a removed item back), committed alone on the run
  * branch. The refill's work, the epic's `## Refill` section, is its phase owner's.
  */
-async function pruneRefill(tr: QueueRun, id: string, cwd: string): Promise<void> {
+async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
   const story = storyOf(tr.get(id));
   // A refill story written before the `standing` field names its epic in `epic`.
   const standing = story.standing ?? story.epic;
@@ -90,7 +91,7 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: string): Promise<void>
  * Removes from the **Source:** file of refill epic `epic` in the run worktree `cwd` each item a story already quotes,
  * writing the file when it removed any; null when the epic has no **Source:** line.
  */
-function pruneRefillSource(cwd: string, epic: string | null): { source: string; removed: number } | null {
+function pruneRefillSource(cwd: RunCheckout, epic: string | null): { source: string; removed: number } | null {
   const file = epic === null ? null : findEpic(cwd, epicFile(epic));
   const source = file === null ? undefined : epicStanding(readFileSync(file, "utf8"))?.source;
   if (source === undefined) return null;

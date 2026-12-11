@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
+import type { Checkout } from "./checkouts.ts";
 
 import { type Backlog, epicDependencies, type EpicInfo, parseStoryText, type Story, type StoryAudit } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
@@ -155,7 +156,7 @@ export function storyFileText(file: StoryFile): string {
  * file holds; returns the file's path. Throws an Error naming the story for a value the schema refuses and for a done
  * story, whose file is in `done/`.
  */
-export function writeStoryFile(root: string, file: StoryFile): string {
+export function writeStoryFile(root: Checkout, file: StoryFile): string {
   if (file.done) throw new Error(`story \`${file.id}\`: a done story's file is in \`${DONE_STORIES_DIR}/\` and is not rewritten`);
   let text: string;
   try {
@@ -177,7 +178,7 @@ export type EpicDoc = Omit<EpicInfo, "priority" | "created">;
 
 /** The backlog's files in the checkout at `root`. */
 export type BacklogFiles = {
-  root: string;
+  root: Checkout;
   stories: StoryFile[];
   /** Each epic a story names, and each standing epic, by file name with `.md`. */
   epics: Map<string, EpicDoc>;
@@ -192,7 +193,7 @@ export type BacklogFiles = {
 };
 
 /** Epic `epic`'s file in the checkout at `root`, read as `loadFiles` reads it: its **Status:** keyword, not its folder, says whether it is ready. */
-export function readEpicFile(root: string, epic: string): EpicDoc {
+export function readEpicFile(root: Checkout, epic: string): EpicDoc {
   const name = epicFile(epic);
   const file = findEpic(root, name);
   const text = file === null ? null : readFileSync(file, "utf8");
@@ -207,8 +208,8 @@ const mdFiles = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).f
  * The backlog's files in the checkout at `root`: every story file of both story folders, each epic a story names, and
  * each standing epic. Never throws on content: a file that does not parse is a problem. Reads no store and runs no git.
  */
-export function loadFiles(root: string): BacklogFiles {
-  const files: BacklogFiles = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: new Date().toISOString().slice(0, 10), legacy: [] };
+export function loadFiles(root: Checkout, now: Date): BacklogFiles {
+  const files: BacklogFiles = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: now.toISOString().slice(0, 10), legacy: [] };
   const seen = new Map<string, string>();
   for (const folder of STORY_DIRS) {
     for (const name of mdFiles(join(root, folder))) {
@@ -339,7 +340,7 @@ function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicDoc): s
 }
 
 /** The `id` key of a story file's frontmatter, which no file needs; undefined when it has none. */
-function readFrontId(root: string, file: StoryFile): unknown {
+function readFrontId(root: Checkout, file: StoryFile): unknown {
   try {
     return parseStoryText(readFileSync(join(root, file.done ? DONE_STORIES_DIR : STORIES_DIR, `${file.id}.md`), "utf8")).front.id;
   } catch {

@@ -14,7 +14,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf } from "./backlog-store-for.ts";
-import { AGENT_DECISIONS_FILE, epicFile, epicFiles as listEpics, epicPath, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, epicFile, epicFiles as listEpics, epicPath, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
@@ -186,7 +186,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const storyEdits = lastEdits(root, [STORIES_DIR]);
   // An epic's last edit in any epic folder, by its name: one that moved between folders keeps the edits made before.
   const epicEdits = new Map<string, number>();
-  for (const [file, time] of lastEdits(root, epicFiles.map((e) => epicPath("", e.name)))) {
+  for (const [file, time] of lastEdits(root, epicFiles.map((e) => epicRel(e.name)))) {
     const name = file.split("/").pop()!;
     if ((epicEdits.get(name) ?? -1) < time) epicEdits.set(name, time);
   }

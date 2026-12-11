@@ -82,6 +82,7 @@ import { cloudViews } from "./lib/run-story-cloud.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-restart.ts";
 import { landingLive } from "./lib/run-story-record.ts";
+import { type Checkout, checkoutAt } from "./lib/checkouts.ts";
 
 const DEFAULT_PORT = 4780;
 const HOST = "127.0.0.1";
@@ -129,7 +130,7 @@ const runStory = (root: string, args: string[]): Promise<{ code: number; out: st
   });
 
 /** The doctor's lines for the checkout at `root`, from `tsx scripts/lib/backlog-doctor.ts <root>` of this checkout in a child process. */
-const runDoctor = (root: string): Promise<DoctorLine[]> =>
+const runDoctor = (root: Checkout): Promise<DoctorLine[]> =>
   new Promise((resolve, reject) => {
     const args = [join(REPO_ROOT, "scripts", "lib", "backlog-doctor.ts"), root];
     execFile(join(REPO_ROOT, "node_modules", ".bin", "tsx"), args, { cwd: root, maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
@@ -177,7 +178,7 @@ function runKey(body: Record<string, unknown>, key: string): number | null | und
 }
 
 /** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
-function control(root: string, action: string, body: Record<string, unknown>, deps: Deps): Answer | null {
+function control(root: Checkout, action: string, body: Record<string, unknown>, deps: Deps): Answer | null {
   switch (action) {
     case "settings":
       return settings(root, body);
@@ -230,7 +231,7 @@ function control(root: string, action: string, body: Record<string, unknown>, de
  * the one field the user changed. A body with only standing keys leaves the run keys as they are. The run keys go first,
  * since the parser refuses a new file with no limit; a refused `parallel` or a non-boolean `fableOverride` or `haltOnPark` leaves the file as they left it.
  */
-function settings(root: string, body: Record<string, unknown>): Answer {
+function settings(root: Checkout, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
   const standingKeys = (["parallel", "fableOverride", "haltOnPark"] as const).filter((k) => k in body);
   let limits = "";
@@ -261,7 +262,7 @@ function settings(root: string, body: Record<string, unknown>): Answer {
  * priority for none) in the backlog's store, as the writer `ui`; no file changes and nothing is committed. A value the
  * record already holds sends no command, and a command the store refuses answers with its refusal.
  */
-function priority(root: string, body: Record<string, unknown>): Answer {
+function priority(root: Checkout, body: Record<string, unknown>): Answer {
   const { kind, name } = body;
   const value = body.priority ?? null;
   if (kind !== "story" && kind !== "epic") return refused(400, "kind must be story or epic");
@@ -291,7 +292,7 @@ function priority(root: string, body: Record<string, unknown>): Answer {
  * since the field no longer changes anything; a value the record already holds sends no command, and a command the
  * store refuses answers with its refusal.
  */
-function skipRetro(root: string, body: Record<string, unknown>): Answer {
+function skipRetro(root: Checkout, body: Record<string, unknown>): Answer {
   const { name, on } = body;
   if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
   if (typeof on !== "boolean") return refused(400, "on must be true or false");
@@ -316,11 +317,11 @@ function skipRetro(root: string, body: Record<string, unknown>): Answer {
  * writes `null` only while the mark names `name`, so a press on a story another press already unmarked changes nothing.
  * Refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it.
  */
-function stopAfter(root: string, body: Record<string, unknown>): Answer {
+function stopAfter(root: Checkout, body: Record<string, unknown>): Answer {
   const { name, on } = body;
   if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
   if (typeof on !== "boolean") return refused(400, "on must be true or false");
-  if (storyStanding(loadBacklog(root), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
+  if (storyStanding(loadBacklog(root, new Date()), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
   const file = relative(root, settingsPath(root));
   if (on) {
     const set = markStopAfter(root, name, true);
@@ -339,7 +340,7 @@ function stopAfter(root: string, body: Record<string, unknown>): Answer {
  * (every recommendation), `target` a story's id or an epic's file name. 400 for a body of none of those shapes; a
  * refusal of `decide`'s (no park, a number out of range, a missing recommendation, a refused commit) answers 409.
  */
-function answerDecisions(root: string, body: Record<string, unknown>, deps: Deps): Answer {
+function answerDecisions(root: Checkout, body: Record<string, unknown>, deps: Deps): Answer {
   const { target, n } = body;
   if (typeof target !== "string" || !STORY_ID.test(target)) return refused(400, "target must be a story's id or an epic's file name");
   let req: { n: number | "all"; answer: DecideAnswer };
@@ -368,7 +369,7 @@ function decidedMessage(target: string, r: Extract<DecideResult, { ok: true }>):
  * Runs the cloud launch for the body's `{ id, again? }` and waits for it: 200 with its output on exit 0 (the page reads
  * the session URL from it), 409 with its output otherwise.
  */
-async function cloud(root: string, body: Record<string, unknown>, cloudLaunch: CloudLaunch): Promise<Answer> {
+async function cloud(root: Checkout, body: Record<string, unknown>, cloudLaunch: CloudLaunch): Promise<Answer> {
   const { id, again } = body;
   if (typeof id !== "string" || !STORY_ID.test(id)) return refused(400, "id must be a story's id");
   if (again !== undefined && typeof again !== "boolean") return refused(400, "again must be true or false");
@@ -380,7 +381,7 @@ async function cloud(root: string, body: Record<string, unknown>, cloudLaunch: C
  * Runs the cancel for the body's `{ id }` and waits for it: 200 with its output on exit 0 (the record that never fired
  * is gone), 409 with its output otherwise (no record, or one that fired).
  */
-async function cancelCloud(root: string, body: Record<string, unknown>, cloudCancel: CloudCancel): Promise<Answer> {
+async function cancelCloud(root: Checkout, body: Record<string, unknown>, cloudCancel: CloudCancel): Promise<Answer> {
   const { id } = body;
   if (typeof id !== "string" || !STORY_ID.test(id)) return refused(400, "id must be a story's id");
   const run = await cloudCancel(root, id);
@@ -427,7 +428,7 @@ function cachedDoctor(run: () => Promise<DoctorLine[]>, now: () => Date, log: (l
  * over, since a watcher started now would land the story a second time. Its `doctor` is the doctor's lines, each a
  * mismatch between the backlog's store and the files and git with the command that settles it; empty with none.
  */
-async function status(root: string, deps: Deps): Promise<ReturnType<typeof runnerStatus> & { doctor: DoctorLine[] }> {
+async function status(root: Checkout, deps: Deps): Promise<ReturnType<typeof runnerStatus> & { doctor: DoctorLine[] }> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
   const runner = runnerStatus(root);
@@ -435,19 +436,19 @@ async function status(root: string, deps: Deps): Promise<ReturnType<typeof runne
 }
 
 /** The stories in the running runner's slots, from its lock; none while it is not running. */
-function slotIds(root: string): string[] {
+function slotIds(root: Checkout): string[] {
   if (!isRunning(root).running) return [];
   const checked = readLockChecked(root);
   return checked.ok && checked.lock ? [...checked.lock.stories] : [];
 }
 
 /** The answer to a GET of an API path, or null for a path the API does not have. */
-async function read(root: string, url: URL, deps: Deps): Promise<Answer | null> {
+async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null> {
   switch (url.pathname) {
     case "/api/status":
       return { status: 200, body: await status(root, deps) };
     case "/api/backlog":
-      return { status: 200, body: backlogView(loadBacklog(root), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
+      return { status: 200, body: backlogView(loadBacklog(root, new Date()), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
     case "/api/live":
       return { status: 200, body: liveSessions(root, slotIds(root)) };
     case "/api/logs":
@@ -473,7 +474,7 @@ async function read(root: string, url: URL, deps: Deps): Promise<Answer | null> 
  * `priority` and `skipRetro` from its record in the backlog's store (`todo`, none and unset for a story with no
  * record).
  */
-function storyParts(root: string, id: string, file: string): { front: Record<string, unknown>; body: string } {
+function storyParts(root: Checkout, id: string, file: string): { front: Record<string, unknown>; body: string } {
   let parsed: ReturnType<typeof parseStoryFile>["file"];
   try {
     parsed = parseStoryFile(id, readFileSync(file, "utf8"), relative(root, dirname(file)) === DONE_STORIES_DIR).file;
@@ -532,7 +533,7 @@ function sendJson(res: ServerResponse, answer: Answer): void {
 }
 
 /** Every request is answered here: the Host guard, then the page, the reads, or a guarded write. */
-async function handle(req: IncomingMessage, res: ServerResponse, root: string, port: number, assets: Map<string, Asset>, deps: Deps): Promise<void> {
+async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout, port: number, assets: Map<string, Asset>, deps: Deps): Promise<void> {
   const own = [`${HOST}:${port}`, `localhost:${port}`];
   if (!own.includes(req.headers.host ?? "")) return sendJson(res, refused(403, "the Host is not this server's"));
   const url = new URL(req.url ?? "/", `http://${HOST}:${port}`);
@@ -585,12 +586,13 @@ export async function createRunnerUi(o: {
   startWatcher?: StartWatcher;
   git?: GitRun;
   now?: () => Date;
-  doctor?: (root: string) => Promise<DoctorLine[]>;
+  doctor?: (root: Checkout) => Promise<DoctorLine[]>;
   log?: (line: string) => void;
   verbose?: boolean;
   restart?: (mark: string) => void;
   restartedFor?: string | null;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
+  const root = checkoutAt(o.root);
   const log = o.log ?? (() => {});
   const watch = requestWatch(log, o.verbose ?? false);
   const assets = await loadAssets();
@@ -600,17 +602,17 @@ export async function createRunnerUi(o: {
     launch: o.launch ?? launchRunner,
     cloudLaunch: o.cloudLaunch ?? runCloudLaunch,
     cloudCancel: o.cloudCancel ?? runCloudCancel,
-    startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)),
+    startWatcher: o.startWatcher ?? ((at, id) => startWatcher(checkoutAt(at), id)),
     git: gitRun,
     now,
-    doctor: cachedDoctor(() => (o.doctor ?? runDoctor)(o.root), now, log),
+    doctor: cachedDoctor(() => (o.doctor ?? runDoctor)(root), now, log),
   };
   let port = o.port;
   // Whether a version error was decided on already: one restart, or one line saying there is none, per process.
   let decided = false;
   const server = createServer((req, res) => {
     watch(req, res);
-    handle(req, res, o.root, port, assets, deps).catch((e: unknown) => {
+    handle(req, res, root, port, assets, deps).catch((e: unknown) => {
       log(`${req.method} ${req.url} threw: ${(e as Error).stack ?? String(e)}`);
       if (res.headersSent) res.end();
       else sendJson(res, refused(500, (e as Error).message ?? String(e)));

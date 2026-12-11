@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
@@ -12,8 +12,9 @@ import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
-let root = mainCheckout("");
+let root: MainCheckout;
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -52,7 +53,7 @@ const seed = (): void => void seedRoot(root, [...stories.values()], states, epic
 
 /** An empty git repository with an empty store. */
 function repo(): void {
-  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-refine-")));
+  root = tempCheckout("backlog-refine-");
   git("init", "-q");
   stories = new Map();
   states = {};
@@ -80,7 +81,7 @@ function priorities(of: Record<string, number | null>): void {
 }
 
 function load(): Backlog {
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   backlog.today = "2026-12-05";
   return backlog;
 }
@@ -99,7 +100,6 @@ const report = (): string[] => refineReport(load(), join(root, "no-ledger.md"));
 function cleanup(): void {
   if (root) forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
-  root = mainCheckout("");
 }
 
 describe("backlog-refine: git dates", () => {

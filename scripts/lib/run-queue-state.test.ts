@@ -9,6 +9,7 @@ import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR }
 import { world } from "./run-queue-world.ts";
 import { blockingDirtyPaths, reportIncidents, reportOutcome, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 describe("run-queue-state", () => {
   it("reads an owner's first-line outcome, bold or in backticks, and an older conductor's Outcome field", () => {
@@ -55,7 +56,7 @@ describe("run-queue-state", () => {
   });
 
   it("keeps going past the story's own record and log files on its branch, and past no other story's or any state file", () => {
-    const root = mkdtempSync(join(tmpdir(), "dirty-paths-"));
+    const root = tempCheckout("dirty-paths-");
     const own = [runRecordFile(root, "p"), runLogFile(root, "p")].map((file) => relative(root, file));
     const others = [relative(root, runRecordFile(root, "q")), `${relative(root, runStateDir(root, "p"))}/full-runs.jsonl`, `${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/p.state.json`];
     const status = [...own, ...others].map((path) => ({ code: " M", path }));
@@ -63,7 +64,7 @@ describe("run-queue-state", () => {
   });
 
   it("keeps going past the story's run-state folder, listed whole as git lists a folder it tracks nothing of, while it holds only those two files", () => {
-    const root = mkdtempSync(join(tmpdir(), "dirty-paths-"));
+    const root = tempCheckout("dirty-paths-");
     const dir = runStateDir(root, "p");
     const status = [{ code: "??", path: `${relative(root, dir)}/` }];
     assert.deepEqual(blockingDirtyPaths(status, "p", "", root), status.map((e) => e.path), "a folder that is not there is not passed over");

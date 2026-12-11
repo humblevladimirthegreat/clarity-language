@@ -11,6 +11,7 @@ import { runStateDir } from "./plan-paths.ts";
 import { phaseDecisions } from "./run-queue-blocked.ts";
 import { type Life, type StoryRun, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
+import type { RunCheckout } from "./checkouts.ts";
 
 /** Whether a parked story's decisions are settled: once each decision of its park is answered (`lifted`). */
 export function settled(r: StoryRun): boolean {
@@ -102,7 +103,7 @@ export function moveRunState(tr: QueueRun, id: string): string | null {
  * A phase's `PARKED` (an older `BLOCKED`): the story parks in the backlog's store on the open decisions of the phase's report
  * (`phaseDecisions`), and its run state moves on the run branch, where the report stays. Nothing is written on main.
  */
-export async function blocked(tr: QueueRun, id: string, cwd: string, phase: string): Promise<never> {
+export async function blocked(tr: QueueRun, id: string, cwd: RunCheckout, phase: string): Promise<never> {
   const name = `${id}-phase-${phase}.md`;
   const report = [join(cwd, "tmp", "state", "full-runs", name), join(runStateDir(cwd, id), name)].find((f) => existsSync(f));
   const decisions = phaseDecisions(report === undefined ? null : readFileSync(report, "utf8"));

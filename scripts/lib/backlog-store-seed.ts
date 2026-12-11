@@ -12,6 +12,7 @@ import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type Store
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
 import { epicFile } from "./plan-paths.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** The one time of a seeded store's clock: when every seeded record was created and every seeded priority set. */
 export const SEED_AT = "2026-01-02T03:04:05.000Z";
@@ -86,14 +87,14 @@ class SeededStore implements BacklogStore {
 }
 
 /** The store seeded for `root`; throws when `root` has none, since only a seeded store can be refilled. */
-function seeded(root: string, what: string): SeededStore {
+function seeded(root: Checkout, what: string): SeededStore {
   const found = storeFor(root);
   if (!(found instanceof SeededStore)) throw new Error(`${what}: ${root} has no seeded store; call seedRoot or seedDump for it first`);
   return found;
 }
 
 /** `life` checked as story `id`'s lifecycle; throws a `RunError` listing what is wrong with it. */
-function checkedLife(root: string, id: string, life: unknown): Life {
+function checkedLife(root: Checkout, id: string, life: unknown): Life {
   const parsed = parseRun(root, id, { id, spec: {}, life });
   if (!parsed.ok) throw new RunError(parsed.problem);
   return parsed.run.life;
@@ -110,7 +111,7 @@ function priorityOf(value: number | null | undefined, by: Who = "user", at: stri
  * state for a story not listed) throws. Returns the store, which stays the folder's through later seeds. A seeded
  * record's `created` and priority time are `SEED_AT` whatever `opts.now` is: that clock stamps only what commands write.
  */
-export function seedRoot(root: string, stories: Story[], states: Record<string, StoryState> = {}, epics: Record<string, number | null> = {}, opts: SeedOptions = {}): BacklogStore {
+export function seedRoot(root: Checkout, stories: Story[], states: Record<string, StoryState> = {}, epics: Record<string, number | null> = {}, opts: SeedOptions = {}): BacklogStore {
   const dump: Required<Pick<SeedDump, "stories" | "epics">> = { stories: {}, epics: {} };
   for (const story of stories) {
     if (Object.hasOwn(dump.stories, story.id)) throw new Error(`seedRoot: story ${story.id} is listed twice`);
@@ -130,7 +131,7 @@ export function seedRoot(root: string, stories: Story[], states: Record<string, 
  * Seeds the store of `root` with records and events as they stand, unchecked, and provides it: the way to a record
  * that does not parse, a priority's `by` and `at`, or an event log. Returns the store.
  */
-export function seedDump(root: string, dump: SeedDump, opts: SeedOptions = {}): BacklogStore {
+export function seedDump(root: Checkout, dump: SeedDump, opts: SeedOptions = {}): BacklogStore {
   const store = new SeededStore(dump, opts);
   provideStore(root, store);
   return store;
@@ -141,7 +142,7 @@ export function seedDump(root: string, dump: SeedDump, opts: SeedOptions = {}): 
  * `status`; the rest of its record stays, and a story with no record gets one. Throws for a lifecycle no story can
  * be in, and for a root with no seeded store.
  */
-export function seedState(root: string, id: string, state: StoryState, status?: StoryStatus): void {
+export function seedState(root: Checkout, id: string, state: StoryState, status?: StoryStatus): void {
   const store = seeded(root, "seedState");
   const dump = store.dump();
   const record = store.story(id) ?? newStoryRecord(SEED_AT);
@@ -157,7 +158,7 @@ export function seedState(root: string, id: string, state: StoryState, status?: 
  * set, as the copy of a branch would leave it. Throws for a `cloud` the record's schema refuses, and for a root with
  * no seeded store.
  */
-export function seedCloud(root: string, id: string, cloud: Partial<Cloud> | null = {}): void {
+export function seedCloud(root: Checkout, id: string, cloud: Partial<Cloud> | null = {}): void {
   const store = seeded(root, "seedCloud");
   const dump = store.dump();
   const { cloud: _had, ...record } = store.story(id) ?? newStoryRecord(SEED_AT);
@@ -170,7 +171,7 @@ export function seedCloud(root: string, id: string, cloud: Partial<Cloud> | null
  * Sets the priority of a story or an epic in the store seeded for `root` as `by` set it at `at`, or takes it away
  * (`null`), with no event; a subject with no record gets one.
  */
-export function seedPriority(root: string, subject: Subject, value: number | null, by: Who, at: string = SEED_AT): void {
+export function seedPriority(root: Checkout, subject: Subject, value: number | null, by: Who, at: string = SEED_AT): void {
   const store = seeded(root, "seedPriority");
   const dump = store.dump();
   const priority = priorityOf(value, by, at);

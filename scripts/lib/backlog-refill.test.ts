@@ -12,6 +12,8 @@ import { refillFront } from "./backlog-standing.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 
 const TODAY = "2026-12-08";
 const AUTHORITY = "**Design authority:** `docs/meta/procedures/backlog.md`";
@@ -32,8 +34,8 @@ describe("backlog-refill: writeRefill", () => {
   };
 
   /** A git repo with standing epic `opt.md` (no **Source:**), standing epic `fu.md` whose Source has no items, and plain epic `plain.md`, committed, and an empty store. */
-  function repo(): string {
-    const root = mkdtempSync(join(tmpdir(), "backlog-refill-"));
+  function repo(): MainCheckout {
+    const root = tempCheckout("backlog-refill-");
     roots.push(root);
     const epics = join(root, EPICS_DIR);
     mkdirSync(epics, { recursive: true });
@@ -53,8 +55,8 @@ describe("backlog-refill: writeRefill", () => {
   const subject = (root: string): string => git(root, "log", "-1", "--format=%s");
 
   /** Story `id` as the backlog of `root` reads it. */
-  const read = (root: string, id: string): Story => {
-    const story = loadBacklog(root).stories.find((s) => s.id === id);
+  const read = (root: Checkout, id: string): Story => {
+    const story = loadBacklog(root, new Date()).stories.find((s) => s.id === id);
     assert.ok(story, `no story ${id}`);
     return story;
   };
@@ -75,7 +77,7 @@ describe("backlog-refill: writeRefill", () => {
     assert.equal(git(root, "status", "--porcelain"), "");
     assert.doesNotMatch(readFileSync(join(root, r.ok ? r.file : ""), "utf8"), /"(status|priority)"/, "the file holds no status and no priority");
     assert.equal(storeFor(root).story(`opt-refill-${TODAY}`), null, "the writer sends the store nothing");
-    assert.deepEqual(validate(loadBacklog(root)), []);
+    assert.deepEqual(validate(loadBacklog(root, new Date())), []);
   });
 
   it("copies the epic's Design authority line into the body", () => {

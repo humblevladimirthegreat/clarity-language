@@ -13,6 +13,7 @@ import { parseStoryText, type Story, type StoryState } from "./backlog.ts";
 import { STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { BranchChange } from "./run-queue-branch-files.ts";
 import { changedFiles, type GitResult } from "./run-queue-procs.ts";
+import type { RunCheckout } from "./checkouts.ts";
 
 /** A refill's outcome, as its story's state file keeps it for the refinement report's last-refill line and the runner UI. */
 export type RefillOutcome = NonNullable<StoryState["refill"]>;
@@ -35,7 +36,7 @@ export function refillAdded(git: (...args: string[]) => GitResult, refillId: str
  * The refill's outcome, read before the audit: the date it ended (`at`, an ISO date), the stories it added, and how
  * many of those it labelled `auto`. A story whose file does not parse counts as written and not `auto`.
  */
-export function refillOutcome(cwd: string, added: string[], at: Date): RefillOutcome {
+export function refillOutcome(cwd: RunCheckout, added: string[], at: Date): RefillOutcome {
   const auto = added.filter((id) => {
     try {
       return parseStoryText(readFileSync(storyFile(cwd, id), "utf8")).front.audit === "auto";

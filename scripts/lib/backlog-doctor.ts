@@ -20,6 +20,7 @@ import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import type { RunStep } from "./story-stage.ts";
+import { type Checkout, checkoutAt } from "./checkouts.ts";
 
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
@@ -66,7 +67,7 @@ const short = (commit: string): string => commit.slice(0, 12);
 const UNDER_WAY = new Set(["planned", "running", "finishing"]);
 
 /** What one check reads: the root, its deps, and a cache of the git reads several checks share. */
-type Ctx = { root: string; deps: DoctorDeps; tips: Map<string, string | null> };
+type Ctx = { root: Checkout; deps: DoctorDeps; tips: Map<string, string | null> };
 
 /** The commit branch `run/<id>` is at, or null when there is no such branch. */
 function branchTip(ctx: Ctx, id: string): string | null {
@@ -298,7 +299,7 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
 }
 
 /** The deps of the checkout at `root`: its git, its files, its store, its watchers and landings, and its backup. */
-export function doctorDeps(root: string): DoctorDeps {
+export function doctorDeps(root: Checkout): DoctorDeps {
   const read = (path: string): string | null => {
     try {
       return readFileSync(path, "utf8");
@@ -324,7 +325,7 @@ export function doctorDeps(root: string): DoctorDeps {
  * each epic's park, each watcher of a story not in the cloud, and the backup; empty on a clean backlog. A deps field
  * not given is the checkout's own (`doctorDeps`).
  */
-export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
+export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
   // A caller's git reads the backup too, unless it gives the backup's files itself.
   const own = deps.git !== undefined && deps.snapshot === undefined ? { snapshot: () => readSnapshot(root, { run: deps.git!, input: gitInput }) } : {};
   const ctx: Ctx = { root, deps: { ...doctorDeps(root), ...own, ...deps }, tips: new Map() };
@@ -365,5 +366,5 @@ export function doctorText(line: DoctorLine): string[] {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const root = process.argv[2];
   if (!root) throw new Error("usage: tsx scripts/lib/backlog-doctor.ts <root>");
-  process.stdout.write(`${JSON.stringify(doctor(root))}\n`);
+  process.stdout.write(`${JSON.stringify(doctor(checkoutAt(root)))}\n`);
 }

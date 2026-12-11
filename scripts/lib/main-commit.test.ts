@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 /** git's output in `cwd`, or a throw when it fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -20,7 +21,7 @@ describe("commitFiles", () => {
   let root: MainCheckout;
 
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "main-commit-")));
+    root = tempCheckout("main-commit-");
     must(root, "init", "-q", "-b", "main");
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
     for (const name of ["a.md", "b.md", "c.md", "gone.md"]) writeFileSync(join(root, name), `${name} old\n`);

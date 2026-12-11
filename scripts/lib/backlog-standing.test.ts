@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, explainNext, loadBacklog, next, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
@@ -22,13 +22,13 @@ import {
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
-let root = mainCheckout("");
+let root: MainCheckout;
 
 function cleanup(): void {
   if (root) forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
-  root = mainCheckout("");
 }
 
 const STANDING = "**Standing:** stories 5";
@@ -124,7 +124,7 @@ function put(s: Story): void {
 /** A checkout with standing epic `opt.md` (priority `priority`, or none), `stories`, and each refill outcome of `refills`. */
 function checkout(stories: Story[], priority: number | null = 9, refills: Record<string, { at: string; written: number; auto: number }> = {}): Backlog {
   cleanup();
-  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-standing-")));
+  root = tempCheckout("backlog-standing-");
   mkdirSync(join(root, EPICS_DIR), { recursive: true });
   writeFileSync(join(root, EPICS_DIR, "opt.md"), epicText("opt.md", STANDING));
   seeded = new Map();
@@ -134,7 +134,7 @@ function checkout(stories: Story[], priority: number | null = 9, refills: Record
   for (const s of stories) seeded.set(s.id, s);
   seedRoot(root, stories, states, epics);
   for (const s of stories) put(s);
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   backlog.today = "2026-12-05";
   return backlog;
 }
@@ -179,7 +179,7 @@ describe("backlog-standing: next passes a standing epic over", () => {
     assert.equal(n.story, null);
     assert.equal(reason(b), "standing, nothing ready");
     assert.equal(explainNext(n), ["epic opt.md (p9, standing): passed over, standing, nothing ready", "no story is ready"].join("\n"));
-    assert.deepEqual(loadBacklog(root).stories, []);
+    assert.deepEqual(loadBacklog(root, new Date()).stories, []);
   });
 
   it("runs a ready story of a standing epic", () => {
@@ -225,7 +225,7 @@ describe("backlog-standing: next passes a standing epic over", () => {
     checkout([]);
     writeFileSync(join(root, EPICS_DIR, "plain.md"), epicText("plain.md", "**Depends on:** none"));
     writeFileSync(join(root, EPICS_DIR, "early.md"), epicText("early.md", STANDING, "REFINING"));
-    const load = (): Backlog => loadBacklog(root);
+    const load = (): Backlog => loadBacklog(root, new Date());
     for (const epic of ["missing.md", "plain.md", "early.md"]) assert.equal(refillRefusal(load(), epic), "not a standing epic", epic);
     assert.equal(refillRefusal(load(), "opt"), null);
     writeFileSync(join(root, EPICS_DIR, "opt.md"), epicText("opt.md", `${STANDING}\n**Source:** \`${source}\``));

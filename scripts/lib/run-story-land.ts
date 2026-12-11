@@ -11,7 +11,7 @@ import type { Command } from "./backlog-commands.ts";
 import type { LandingStep } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import type { RunCheckout } from "./checkouts.ts";
+import type { Checkout, RunCheckout } from "./checkouts.ts";
 import { runBranch, runRecordFile, runStateDir } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
@@ -63,19 +63,19 @@ type LandingCommand = Extract<Command, { kind: "cloud-stopped" | "cloud-landing"
  * Sends `command` to the backlog's store of `root` as `watcher`, while its story is in the cloud; a story taken out
  * meanwhile (a launch cancelled, a landing that ended) is left alone, with no event. Throws on a refusal.
  */
-function sendCloud(root: string, command: LandingCommand): void {
+function sendCloud(root: Checkout, command: LandingCommand): void {
   if (cloudOf(root, command.id) === null) return;
   const sent = storeFor(root).apply(command, "watcher");
   if (!sent.ok) throw new Error(sent.refusal);
 }
 
 /** Records `stop` as the stop story `id`'s watcher met (`cloud-stopped`), while the story is in the cloud. */
-export function recordStop(root: string, id: string, stop: string): void {
+export function recordStop(root: Checkout, id: string, stop: string): void {
   sendCloud(root, { kind: "cloud-stopped", id, reason: stop });
 }
 
 /** A failed landing: the stop recorded in the story's record (`recordStop`) and logged; exit 3. */
-function failed(root: string, id: string, deps: WatchDeps, reason: string): number {
+function failed(root: Checkout, id: string, deps: WatchDeps, reason: string): number {
   recordStop(root, id, reason);
   const url = cloudOf(root, id)?.url;
   deps.log(`watch: ${id} landing STOPPED: ${reason}${url ? `; session ${url}` : ""}`);
@@ -87,7 +87,7 @@ function failed(root: string, id: string, deps: WatchDeps, reason: string): numb
  * branch) from `run/<id>`, checked out in the run worktree `cwd`, in one commit of that folder alone, so the merge
  * brings none of it to `main`. A branch that tracks nothing there is left alone, so a landing run again commits nothing.
  */
-export function removeRunState(cwd: string, id: string, git: WatchDeps["git"]): GitResult {
+export function removeRunState(cwd: RunCheckout, id: string, git: WatchDeps["git"]): GitResult {
   const branch = runBranch(id);
   const dir = relative(cwd, runStateDir(cwd, id));
   const tracked = git(cwd, "ls-files", "--", dir);
@@ -119,12 +119,12 @@ export function removeRunState(cwd: string, id: string, git: WatchDeps["git"]): 
  * merge, so a second landing never merges again. With no step recorded but the record saying the story is `done`, it
  * goes on after the merge too.
  */
-export async function landStory(root: string, id: string, deps: WatchDeps): Promise<number> {
+export async function landStory(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
   return land(root, id, deps, false);
 }
 
 /** `landStory`; with `copy`, the branch's tip is copied into the record first (`copyTip`), inside the landing lock. */
-async function land(root: string, id: string, deps: WatchDeps, copy: boolean): Promise<number> {
+async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean): Promise<number> {
   const lock = takeLandingLock(root, id, deps.pid, deps.now().toISOString());
   if (!lock.ok) {
     deps.log(`watch: ${id} not landed: a landing of it is under way, pid ${lock.pid || "none yet"} since ${lock.since || "now"}`);
@@ -152,17 +152,17 @@ async function land(root: string, id: string, deps: WatchDeps, copy: boolean): P
 }
 
 /** Whether the backlog's store says story `id` is `done`: a landing merged it before. */
-function mainSaysDone(root: string, id: string): boolean {
+function mainSaysDone(root: Checkout, id: string): boolean {
   return storeFor(root).story(id)?.life.status === "done";
 }
 
 /** Records the landing's last step done in story `id`'s record (`cloud-landing`), while the story is in the cloud. */
-function recordLanding(root: string, id: string, landing: LandingStep): void {
+function recordLanding(root: Checkout, id: string, landing: LandingStep): void {
   sendCloud(root, { kind: "cloud-landing", id, step: landing });
 }
 
 /** The commit `ref` names, read with `git rev-parse --verify` in `root`, or null when it names none. */
-function commitOf(root: string, deps: WatchDeps, ref: string): string | null {
+function commitOf(root: Checkout, deps: WatchDeps, ref: string): string | null {
   const read = deps.git(root, "rev-parse", "--verify", "-q", `${ref}^{commit}`);
   return read.ok && read.out.trim() !== "" ? read.out.trim() : null;
 }
@@ -172,7 +172,7 @@ function commitOf(root: string, deps: WatchDeps, ref: string): string | null {
  * the branch's tip: the tip the record copied last, else `origin/run/<id>`, else the tip of the step begun before.
  * Null once recorded; else the reason neither id reads, which the caller records as a stop.
  */
-function beginStep(root: string, id: string, deps: WatchDeps, step: LandingStep): string | null {
+function beginStep(root: Checkout, id: string, deps: WatchDeps, step: LandingStep): string | null {
   const cloud = cloudOf(root, id);
   if (cloud === null) return null;
   const main = commitOf(root, deps, "main");
@@ -188,7 +188,7 @@ function beginStep(root: string, id: string, deps: WatchDeps, step: LandingStep)
  * the tip it began with is in `main`; `pushed` when `origin`'s `main` is `main`; `branch-deleted` when `origin` has no
  * `run/<id>`. False when another step, or none, was begun, or when git does not say.
  */
-function stepDone(root: string, id: string, deps: WatchDeps, step: LandingStep): boolean {
+function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep): boolean {
   const begun = cloudOf(root, id)?.landingBegun;
   if (begun?.step !== step) return false;
   if (step === "merged") return deps.git(root, "merge-base", "--is-ancestor", begun.tip, "main").ok;
@@ -207,7 +207,7 @@ function stepDone(root: string, id: string, deps: WatchDeps, step: LandingStep):
  * of the cloud (`cloud-ended`): exit 0. Each step is recorded as begun first (`beginStep`), and a step begun before
  * that git says is done (`stepDone`) is recorded done without running it again.
  */
-function finishLanding(root: string, id: string, deps: WatchDeps, done: LandingStep): number {
+function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: LandingStep): number {
   if (done === "merged") {
     if (stepDone(root, id, deps, "pushed")) deps.log(`watch: ${id} origin holds main already; not pushed again`);
     else {
@@ -240,7 +240,7 @@ function finishLanding(root: string, id: string, deps: WatchDeps, done: LandingS
  * story that is not in the cloud or a branch that does not read, which a later fetch may mend, and 3, with the stop
  * recorded, for a tip that holds no record file or one no runner can read.
  */
-function copyTip(root: string, id: string, deps: WatchDeps): number | null {
+function copyTip(root: Checkout, id: string, deps: WatchDeps): number | null {
   const cloud = cloudOf(root, id);
   if (cloud === null) {
     deps.log(`watch: ${id} not landed: the story is not in the cloud`);
@@ -268,7 +268,7 @@ function copyTip(root: string, id: string, deps: WatchDeps): number | null {
  * begun (`beginStep`), the run worktree from the branch, its run-state folder removed there and the runner's `merge`,
  * a stop of which is recorded (exit 3). Null once merged.
  */
-async function mergeBranch(root: string, id: string, deps: WatchDeps): Promise<number | null> {
+async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise<number | null> {
   const record = storeFor(root).story(id);
   if (!record?.cloud) {
     deps.log(`watch: ${id} not landed: the story is not in the cloud`);
@@ -310,7 +310,7 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps): Promise<n
  * itself, so two landings never race on the run worktree and the record; and refused (exit 2, not fired yet) for a
  * launch that never fired, a held one. It goes through the landing lock like the watcher.
  */
-export async function landByHand(root: string, id: string, deps: WatchDeps): Promise<number> {
+export async function landByHand(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
   const cloud = cloudOf(root, id);
   if (cloud !== null && cloud.fired === null) {
     deps.log(`watch: ${id} not landed: not fired yet${cloud.held ? `, held for ${cloud.held.by.join(", ")}` : ""}`);

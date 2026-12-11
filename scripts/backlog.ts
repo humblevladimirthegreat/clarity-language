@@ -125,7 +125,7 @@ import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
-import { mainCheckout } from "./lib/checkouts.ts";
+import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
@@ -521,8 +521,8 @@ function showLines(backlog: Backlog, id: string): string[] {
 }
 
 /** `show --json`: story `id`'s file fields (`file`), its record (`record`, null when it has none) and its events (`events`), as one JSON object. */
-function showJson(root: string, id: string): string[] {
-  const files = loadFiles(root);
+function showJson(root: Checkout, id: string): string[] {
+  const files = loadFiles(root, new Date());
   const file = files.stories.find((s) => s.id === id);
   if (!file) throw new Error(files.unparsed.includes(id) ? files.problems.find((m) => m.startsWith(`story \`${id}\``)) ?? `story \`${id}\` does not parse` : `no story \`${id}\``);
   const store = storeFor(root);
@@ -619,7 +619,7 @@ function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]
 const writerOf = (env: NodeJS.ProcessEnv): Who => (env.CLAUDECODE ? "agent" : "user");
 
 /** Sends `command` to the store of the checkout at `root` as `by`. A refusal changes nothing and throws its line. */
-function send(root: string, command: Command, by: Who): void {
+function send(root: Checkout, command: Command, by: Who): void {
   const result = storeFor(root).apply(command, by);
   if (!result.ok) throw new Error(result.refusal);
 }
@@ -631,7 +631,7 @@ const removed = (kind: "story" | "epic", id: string): Command => ({ kind: "remov
  * have yet, set from the run branch `run/<parent>` that wrote it, gets no record of its own: the priority is staged
  * on `<parent>`'s record and becomes the story's when `<parent>` is done. Every other story's is set on its record.
  */
-function storyPriority(root: string, id: string, value: number | null): Command {
+function storyPriority(root: Checkout, id: string, value: number | null): Command {
   const set: Command = { kind: "priority-set", subject: { kind: "story", id }, value };
   const path = relative(root, storyFile(root, id)).replace(/\\/g, "/");
   if (git(root, "cat-file", "-e", `main:${path}`).ok) return set;
@@ -641,7 +641,7 @@ function storyPriority(root: string, id: string, value: number | null): Command 
 }
 
 /** Writes story `args.id`'s file, then its priority and its skipped retro, when asked for, as commands by `by`. */
-function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>, by: Who): string[] {
+function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>, by: Who): string[] {
   if (!PLAN_ID.test(args.id)) throw new Error(`\`${args.id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
   if (existsSync(storyFile(root, args.id)) || backlog.stories.some((s) => s.id.toLowerCase() === args.id.toLowerCase())) throw new Error(`story \`${args.id}\` exists`);
   if (args.epic !== null) {
@@ -723,7 +723,7 @@ const setReviewTier = (kind: string, what: string) => (body: string[]): string[]
  * `## Turned down` line, since a refill is only the epic asking for more stories. Refuses one that has started, and one named
  * in another story's `after`.
  */
-function turnDownRefill(root: string, backlog: Backlog, s: Story, by: Who): string[] {
+function turnDownRefill(root: Checkout, backlog: Backlog, s: Story, by: Who): string[] {
   if (s.status !== "todo" || stateOf(root, s.id).takenUp !== undefined) throw new Error(`refill ${s.id} has started`);
   const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
   if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
@@ -738,7 +738,7 @@ function turnDownRefill(root: string, backlog: Backlog, s: Story, by: Who): stri
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
  * A refill story takes `turnDownRefill`. Checks everything before it writes; `ledger` is the ledger page.
  */
-function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who): string[] {
+function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who): string[] {
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
   if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s, by);
@@ -781,7 +781,7 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
  * in the checkout at `root`; then the store records it done. Checks everything before it writes: a story done
  * already, one in the cloud, and one a live runner holds are refused. A refused commit leaves the store unchanged.
  */
-function markStoryDone(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv): string[] {
+function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv): string[] {
   if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent marks a story done as \`agent\``);
   const by = args.by ?? writerOf(env);
   const s = backlog.stories.find((x) => x.id === args.id);
@@ -834,7 +834,7 @@ function rmEmptyDirs(dir: string): void {
  * `git branch -d`, neither forced, so git keeps a worktree with uncommitted or untracked work and a branch that holds
  * commits the checkout's branch lacks. Gives a line for each step, and for each one refused what to do by hand.
  */
-function cleanUpRun(root: string, id: string): string[] {
+function cleanUpRun(root: Checkout, id: string): string[] {
   const out: string[] = [];
   const dir = worktreePath(id, root);
   const at = relative(root, dir).replace(/\\/g, "/");
@@ -863,7 +863,7 @@ function cleanUpRun(root: string, id: string): string[] {
 }
 
 /** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`), its record with its file; refuses one that is not finished. */
-function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): string[] {
+function closeEpic(root: Checkout, backlog: Backlog, epic: string, by: Who): string[] {
   if (findEpic(root, epicFile(epic)) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
   if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not \`READY\`, is standing, has no story, or has a story not done`);
   send(root, removed("epic", epic), by);
@@ -872,7 +872,7 @@ function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): strin
 }
 
 /** The `follow-ups.md` epic's **Source:** items a story already quotes, one line each, and their count; `write` removes them. */
-function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[] {
+function followUpsPrune(root: Checkout, backlog: Backlog, write: boolean): string[] {
   const epic = backlog.epics.get(FOLLOW_UPS_EPIC);
   if (!epic?.standing) return [`no standing epic \`${FOLLOW_UPS_EPIC}\` that is \`READY\``];
   const source = epic.standing.source;
@@ -888,7 +888,7 @@ function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[
 }
 
 /** The `follow-ups.md` epic's **Source:** items likely stale (`staleItems`), one line each, and their count; writes nothing. */
-function followUpsStale(root: string, backlog: Backlog): string[] {
+function followUpsStale(root: Checkout, backlog: Backlog): string[] {
   const source = backlog.epics.get(FOLLOW_UPS_EPIC)?.standing?.source;
   if (source === undefined) return followUpsPrune(root, backlog, false).slice(0, 1);
   const deletedIn = (path: string): string | null => {
@@ -900,13 +900,13 @@ function followUpsStale(root: string, backlog: Backlog): string[] {
 }
 
 /** Whether story `id` has a file in the checkout at `root`, open or done. */
-const hasStory = (root: string, id: string): boolean => PLAN_ID.test(id) && existsSync(storyFile(root, id));
+const hasStory = (root: Checkout, id: string): boolean => PLAN_ID.test(id) && existsSync(storyFile(root, id));
 
 /**
  * Sets the priority of a story or an epic that has a file, as `--by` names or as `writerOf` says. In a Claude Code
  * session `--by user` and `--by ui` are refused, so an agent's priority is never recorded as a person's.
  */
-function setPriority(root: string, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv): string[] {
+function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv): string[] {
   if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``);
   const by = args.by ?? writerOf(env);
   const { kind, id } = args.subject;
@@ -927,7 +927,7 @@ function setPriority(root: string, args: Extract<BacklogArgs, { command: "priori
  * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
  * refused commit throws its reason, having changed nothing in the store.
  */
-function answerDecisions(root: string, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv): string[] {
+function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv): string[] {
   if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
   const by = args.by ?? writerOf(env);
   const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now: () => new Date() });
@@ -942,7 +942,7 @@ function answerDecisions(root: string, args: Extract<BacklogArgs, { command: "de
 }
 
 /** Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice is then made. */
-function setSkipRetro(root: string, id: string, on: boolean, by: Who): string[] {
+function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who): string[] {
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
   if ((stateOf(root, id).spent ?? []).some((e) => e.step === "retro")) throw new Error(`story \`${id}\`'s retro has run, so \`skip-retro\` no longer changes it`);
   send(root, { kind: "skip-retro-set", id, on }, by);
@@ -961,7 +961,7 @@ function eventLine(e: { seq: number; at: string; by: string; subject: Subject; c
 }
 
 /** The store's events, or those about `of`, oldest first and each line clipped. A long log is cut to its newest lines, with every line whole in a file under `root`'s `tmp/logs/`. */
-function stateLog(root: string, of: Subject | null): string[] {
+function stateLog(root: Checkout, of: Subject | null): string[] {
   const lines = storeFor(root).events(of ?? undefined).map(eventLine);
   const about = of ? ` about ${of.kind} ${of.id}` : "";
   if (!lines.length) return [`no events${about}`];
@@ -983,14 +983,14 @@ const PUSH_WORDS: Record<BackupOutcome["push"], string> = {
  * Backs the store of the checkout at `root` up and says what happened; exits 1 when `origin` does not hold the
  * snapshot afterwards.
  */
-function backup(root: string): { lines: string[]; code: number } {
+function backup(root: Checkout): { lines: string[]; code: number } {
   const r = backupStore(root, storeFor(root));
   const head = `snapshot ${r.snapshot}${r.commit ? ` (${r.commit.slice(0, 12)})` : ""}, ${PUSH_WORDS[r.push]}`;
   return { lines: [r.ok ? head : `backlog: ${head}`, ...(r.out ? [r.out] : [])], code: r.ok ? 0 : 1 };
 }
 
 /** Builds the clone's store from its snapshot and says what it holds; exits 1 with the reason when none was built. */
-function restore(root: string): { lines: string[]; code: number } {
+function restore(root: Checkout): { lines: string[]; code: number } {
   const r = restoreStore(root, storePath(root));
   if (!r.ok) return { lines: [`backlog: ${r.message}`], code: 1 };
   return { lines: [`restored the store from the snapshot${r.fetched ? ", fetched from origin" : ""}: stories ${r.stories}, epics ${r.epics}, events ${r.events}`], code: 0 };
@@ -1002,9 +1002,10 @@ function restore(root: string): { lines: string[]; code: number } {
  * backlog's lines and the runner's line without the machine load, which another process samples meanwhile. Throws
  * the store's error when a record does not parse.
  */
-export function migrationViews(root: string, at: Date, env: NodeJS.ProcessEnv = process.env): Record<string, string[]> {
+export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = process.env): Record<string, string[]> {
+  const root = checkoutAt(path);
   storeFor(root).all();
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   const status = runnerStatus(root, env, process.ppid, { backlog });
   return {
     "next --explain": nextLines(backlog, true),
@@ -1016,11 +1017,11 @@ export function migrationViews(root: string, at: Date, env: NodeJS.ProcessEnv = 
 
 /** `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}. */
 export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "views"> & { views?: MigrateWriteOptions["views"] } = {}): MigrateOutcome {
-  return migrateWrite(root, { views: migrationViews, ...opts });
+  return migrateWrite(checkoutAt(root), { views: migrationViews, ...opts });
 }
 
 /** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`. */
-function doctorRun(root: string): { lines: string[]; code: number } {
+function doctorRun(root: Checkout): { lines: string[]; code: number } {
   const found = doctor(root);
   return { lines: found.flatMap(doctorText), code: found.some((l) => l.severity === "stop") ? 1 : 0 };
 }
@@ -1032,7 +1033,7 @@ const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.repl
  * Stops a command whose answer every record bears on: throws the store's error, naming the record, when one does not
  * parse.
  */
-function checkRecords(root: string): void {
+function checkRecords(root: Checkout): void {
   storeFor(root).all();
 }
 
@@ -1040,13 +1041,19 @@ function checkRecords(root: string): void {
  * Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits
  * 2, and so does a store that cannot be opened or refuses a write. `env` says who is writing (`writerOf`).
  */
-export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): { lines: string[]; code: number } {
+export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): { lines: string[]; code: number } {
   if (argv.includes("--help") || argv.includes("-h")) return { lines: [HELP], code: 0 };
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);
   } catch (e) {
     return { lines: [`backlog: ${(e as Error).message}`, USAGE], code: 2 };
+  }
+  let root: Checkout;
+  try {
+    root = checkoutAt(path);
+  } catch (e) {
+    return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
   }
   const by = writerOf(env);
   try {
@@ -1069,7 +1076,7 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
     if (args.command === "decide") return { lines: answerDecisions(root, args, env), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root);
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     switch (args.command) {
       case "next":
         if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };

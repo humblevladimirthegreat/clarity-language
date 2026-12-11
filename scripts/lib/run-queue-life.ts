@@ -31,6 +31,7 @@ import {
 } from "./backlog-schemas.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
 import type { PhaseCost, StepCost } from "./run-queue-state.ts";
+import type { Checkout } from "./checkouts.ts";
 
 type Refill = z.infer<typeof refillSchema>;
 
@@ -180,7 +181,7 @@ export class RunError extends Error {
  * Parses `value` as story `id`'s run. An issue under `life.status` is the story file's, every other one the state
  * file's, named by its path in that file.
  */
-export function parseRun(root: string, id: string, value: unknown): RunResult {
+export function parseRun(root: Checkout, id: string, value: unknown): RunResult {
   const parsed = runSchema.safeParse(value);
   if (parsed.success) return { ok: true, run: parsed.data };
   const issues = parsed.error.issues;

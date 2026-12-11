@@ -21,6 +21,7 @@ import { endFields, startFields } from "./run-line.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
 import { runBranch } from "./plan-paths.ts";
+import { checkoutAt } from "./checkouts.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -126,7 +127,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
   const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd);
-  if (!launch.resume) recordStart(runs, { ...startFields(launch.cwd, launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
+  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
   const fd = openSync(log, "w");
   // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
   const json = resultJsonPath(log);

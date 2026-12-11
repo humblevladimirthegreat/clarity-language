@@ -12,6 +12,7 @@ import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** One line of `full-runs.jsonl`, the old name of `RunLine`. */
 export type FullRunLine = RunLine;
@@ -105,7 +106,7 @@ function runLines(file: string, id: string): RunLine[] {
  * store to read (it cannot be opened, or the record cannot be read), the story's state file while one exists. With
  * neither a store nor a state file it throws what the store threw, one line that says why there is none.
  */
-function storyState(mainRoot: string, id: string): StoryState {
+function storyState(mainRoot: Checkout, id: string): StoryState {
   try {
     return stateOf(mainRoot, id);
   } catch (e) {
@@ -123,7 +124,7 @@ function storyState(mainRoot: string, id: string): StoryState {
  * pack sees the phases the fold has not yet carried to main. A session with no transcript is listed in `missing`.
  * Throws when the story does not exist, and when its state can be read from nowhere.
  */
-export function resolveStory(mainRoot: string, id: string, projects?: string, checkout?: string): StoryRun {
+export function resolveStory(mainRoot: Checkout, id: string, projects?: string, checkout?: string): StoryRun {
   const file = storyFile(mainRoot, id);
   if (!fs.existsSync(file)) throw new Error(`token-report: no story ${id} in ${mainRoot}`);
   // Only the epic is wanted of the story file, so its frontmatter is read here.

@@ -30,6 +30,7 @@ import { landStory, recordStop, type WatchDeps } from "./run-story-land.ts";
 import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
 import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./run-story-restart.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
 export const WATCH_POLL_MS = 5 * 60 * 1000;
@@ -41,13 +42,13 @@ export const HELD_POLL_MS = 60 * 1000;
 const FIRST_PUSH_MS = 30 * 60 * 1000;
 
 /** Starts story `id`'s watcher again as `startWatcher` does, the fresh process told of `mark`; its pid, or null. */
-function restartWatcher(root: string, id: string, mark: string): number | null {
+function restartWatcher(root: Checkout, id: string, mark: string): number | null {
   return startWatcher(root, id, ((command: string, args: readonly string[], options: object) =>
     spawn(command, args, { ...options, env: { ...process.env, [STORE_RESTART_ENV]: mark } })) as typeof spawn);
 }
 
 /** Sends `command` to the store of `root` as the watcher: null once applied, else the refusal. Throws what the store throws. */
-function send(root: string, command: Command): string | null {
+function send(root: Checkout, command: Command): string | null {
   const result = storeFor(root).apply(command, "watcher");
   return result.ok ? null : result.refusal;
 }
@@ -98,7 +99,7 @@ function heldChanged(held: CloudHeld, now: { why: string; by: string[] }): boole
  * `held`); a failed fire is written into `cloud.stop`, never retried: exit 3. A story no longer in the cloud (a
  * `--cancel`) ends it with 0. Returns the exit code, or null once the story fired and the branch watch goes on.
  */
-async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise<number | null> {
+async function fireWhenClear(root: Checkout, id: string, deps: WatchDeps): Promise<number | null> {
   deps.log(`watch: ${id} held; checking every ${Math.round(deps.heldPollMs / 1000)}s whether it may fire`);
   for (;; await deps.pause(deps.heldPollMs)) {
     const cloud = cloudOf(root, id);
@@ -112,7 +113,7 @@ async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise
       deps.log(`watch: ${id} held record STOPPED: ${cloud.stop}; npm run run-story -- ${id} --cloud --again launches it afresh`);
       return 3;
     }
-    const block = launchBlock(root, loadBacklog(root), id, { ownHeld: true });
+    const block = launchBlock(root, loadBacklog(root, new Date()), id, { ownHeld: true });
     if (block !== null && "hold" in block) {
       if (heldChanged(held, block.hold)) {
         const refusal = send(root, { kind: "cloud-launched", id, held: { ...held, by: block.hold.by, why: block.hold.why } });
@@ -151,7 +152,7 @@ type TipCopy = { tip: string; record: StoryRecord; fresh: boolean } | { retry: s
  * file, a file that is no record of the story, and a copy the store refuses are each a `stop`: every tip a session
  * pushes holds a readable file, so such a tip is not one to wait on. A tip the store holds already changes nothing.
  */
-function copyTip(root: string, id: string, git: WatchDeps["git"]): TipCopy {
+function copyTip(root: Checkout, id: string, git: WatchDeps["git"]): TipCopy {
   const file = runRecordFile(root, id);
   const read = readBranchFile(git, root, id, file);
   if (!read.ok) return read.missing === "file" ? { stop: read.why } : { retry: read.why };
@@ -174,7 +175,7 @@ function copyTip(root: string, id: string, git: WatchDeps["git"]): TipCopy {
  * when there was no tip before, or when that tip's log cannot be read. No lines when `tip` holds no log. Nothing is
  * fetched: `tip` was, by the copy.
  */
-function newLogLines(root: string, id: string, deps: WatchDeps, tip: string, before: string | undefined): string[] {
+function newLogLines(root: Checkout, id: string, deps: WatchDeps, tip: string, before: string | undefined): string[] {
   const path = relative(root, runLogFile(root, id)).split(sep).join("/");
   const linesAt = (commit: string): string[] => {
     const shown = deps.gitRaw(root, "show", `${commit}:${path}`);
@@ -204,7 +205,7 @@ function newLogLines(root: string, id: string, deps: WatchDeps, tip: string, bef
  * itself again as a fresh process and exits 0, or, when it is itself the fresh process of that error, logs both
  * versions and exits 1. Any other error is thrown on.
  */
-export async function watchStory(root: string, id: string, deps: WatchDeps): Promise<number> {
+export async function watchStory(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
   const restartedFor = deps.restartedFor === undefined ? takeRestartMark() : deps.restartedFor;
   try {
     return await watch(root, id, deps);
@@ -220,7 +221,7 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
 }
 
 /** The watcher's own work, which {@link watchStory} describes; throws what a store call throws. */
-async function watch(root: string, id: string, deps: WatchDeps): Promise<number> {
+async function watch(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
   const start = cloudOf(root, id);
   if (!start) {
     deps.log(`watch: ${id} has no cloud record`);
@@ -239,7 +240,7 @@ async function watch(root: string, id: string, deps: WatchDeps): Promise<number>
 }
 
 /** The branch part of the watcher: the polls of `run/<id>`, each new tip's copy, and what the copied lifecycle asks for. */
-async function watchBranch(root: string, id: string, deps: WatchDeps): Promise<number> {
+async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
   const url = cloudOf(root, id)?.url ?? null;
   deps.log(`watch: ${id} watching ${runBranch(id)} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${url}`);
   // The tip this watcher last looked into: its lifecycle is weighed once, however often the polls see it.

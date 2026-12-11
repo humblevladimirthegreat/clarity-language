@@ -12,7 +12,7 @@ import { LEGACY_CLOUD_DIR, legacyCloudIds } from "./backlog-legacy.ts";
 import type { MigrateOutcome } from "./backlog-migrate.ts";
 import { openStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, upgradeStore } from "./backlog-store.ts";
 import { CloneStoreError, openClone } from "./backlog-store-clone.ts";
-import { mainCheckout } from "./checkouts.ts";
+import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { git } from "./run-queue-procs.ts";
 import { landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
 
@@ -89,7 +89,7 @@ function migrationLine(outcome: MigrateOutcome): string {
  *
  * Throws only as git does when `root` is in no checkout.
  */
-export function prepareStore(root: string, deps: PrepareDeps): string | null {
+export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
   const file = storePath(root);
   const expected = deps.version ?? STORE_VERSION;
   if (!existsSync(file)) {

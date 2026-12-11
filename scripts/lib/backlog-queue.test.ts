@@ -5,6 +5,8 @@ import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STAT
 import { allUnderWay, fillSlots, queueAhead, underWayNow } from "./backlog-queue.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
+import { checkoutAt } from "./checkouts.ts";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
 
 /** A lone story with `status`, ready but for its status. */
 function story(id: string, status: StoryStatus): Story {
@@ -13,7 +15,7 @@ function story(id: string, status: StoryStatus): Story {
 
 /** A backlog of one story per status, `s-<status>`, read from no checkout. */
 function backlog(): Backlog {
-  return { root: "", stories: STORY_STATUSES.map((s) => story(`s-${s}`, s)), epics: new Map(), problems: [], unparsed: [], today: "2026-12-07" };
+  return { root: checkoutAt(REPO_ROOT), stories: STORY_STATUSES.map((s) => story(`s-${s}`, s)), epics: new Map(), problems: [], unparsed: [], today: "2026-12-07" };
 }
 
 const ids = (stories: readonly Story[]): string[] => stories.map((s) => s.id).sort();

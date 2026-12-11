@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { clip } from "./lib/build-output.ts";
+import { mainCheckout } from "./lib/checkouts.ts";
 import { matchProbe, parseProbe, storyEvidence, type Probe, type ProbeEvidence } from "./lib/ledger-probe.ts";
 import { mainCheckoutRoot, resolveStory, storyAnalyses } from "./lib/token-report-story.ts";
 
@@ -657,7 +658,7 @@ export interface MainOptions {
  */
 function readStoryEvidence(id: string): ProbeEvidence {
   const mainRoot = mainCheckoutRoot();
-  const run = resolveStory(mainRoot, id);
+  const run = resolveStory(mainCheckout(mainRoot), id);
   return { ...storyEvidence(run, storyAnalyses(run), mainRoot), missing: run.missing };
 }
 

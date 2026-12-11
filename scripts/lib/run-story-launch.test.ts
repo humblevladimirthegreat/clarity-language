@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
@@ -17,6 +17,7 @@ import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
 import { cloudLogPath, landingLockPath, watcherPid, writeWatcherPid } from "./run-story-record.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -36,7 +37,7 @@ type Known = Map<string, { story: Story; state: StoryState }>;
  * the folder its status belongs in, and the store of `root` seeded with a record per story so far, in its state of
  * `states`, else a plan of one phase for a story planned or running, and with each ready epic's file at priority 1.
  */
-function put(root: string, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
+function put(root: Checkout, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
   for (const story of list) {
     const state = states[story.id] ?? (story.status === "planned" || story.status === "running" ? { phases: ["1"], phase: "1" } : {});
     known.set(story.id, { story, state });
@@ -93,11 +94,11 @@ function fakes(status: LaunchDeps["status"] = () => ({ ok: true, out: "" })): Wo
 const launchArgs = (id: string) => ({ mode: "launch", id, again: false, ceiling: null }) as const;
 
 describe("run-story launch checks", () => {
-  let root = mainCheckout("");
+  let root: MainCheckout;
   let known: Known = new Map();
 
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-launch-")));
+    root = tempCheckout("run-story-launch-");
     known = new Map();
     const epic = join(root, EPICS_DIR, "e.md");
     mkdirSync(join(epic, ".."), { recursive: true });
@@ -140,7 +141,7 @@ describe("run-story launch checks", () => {
   it("bug L: does not count a done story still marked as in the cloud as under way", async () => {
     stories(inEpic("a"), inEpic("b", { status: "done" }));
     seedCloud(root, "b");
-    assert.equal(launchBlock(root, loadBacklog(root), "a"), null);
+    assert.equal(launchBlock(root, loadBacklog(root, new Date()), "a"), null);
     const w = fakes();
     assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
     assert.deepEqual(w.fires, ["a"]);
@@ -148,14 +149,14 @@ describe("run-story launch checks", () => {
 
   it("refuses a refill, marked cloud-safe or not, naming the refill", () => {
     stories(lone("safe", { kind: "refill" }), lone("unsafe", { kind: "refill", cloud: false }));
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     for (const id of ["safe", "unsafe"]) assert.deepEqual(launchBlock(root, backlog, id), { refuse: `${id}: a refill never runs in the cloud` }, id);
   });
 
   it("lets --again launch a story the watcher's copy left past todo, and refuses it without --again", () => {
     stories(lone("r", { status: "running" }));
     seedCloud(root, "r", { stop: "the session was lost" });
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     assert.equal(launchBlock(root, backlog, "r", { again: true }), null);
     assert.deepEqual(launchBlock(root, backlog, "r"), { refuse: "r is already in the cloud" });
   });
@@ -168,7 +169,7 @@ describe("run-story launch checks", () => {
     const states: Record<string, StoryState> = { h1: held, h2: { ...plan, ...held }, s3: { stop: { reason: "window", at: "2026-12-05" } }, s4: { ...plan, stop: { reason: "a dirty worktree", at: "2026-12-05" } } };
     const under = [lone("x", { status: "running" }), inEpic("h1"), inEpic("h2", { epic: "f.md", status: "running" }), inEpic("s3", { epic: "g.md" }), inEpic("s4", { epic: "h.md", status: "running" })];
     put(root, known, [...under, inEpic("c1"), inEpic("c2", { epic: "f.md" }), inEpic("c3", { epic: "g.md" }), inEpic("c4", { epic: "h.md" })], states);
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     const holdOf = (id: string) => {
       const block = launchBlock(root, backlog, id);
       return block !== null && "hold" in block ? block.hold.by : block;

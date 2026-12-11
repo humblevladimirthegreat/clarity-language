@@ -11,7 +11,7 @@ import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedState } from "./backlog-store-seed.ts";
-import { mainCheckout, runCheckout } from "./checkouts.ts";
+import { type MainCheckout, runCheckout } from "./checkouts.ts";
 import { runLogFile, runRecordFile } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { git as realGit, gitRaw as realGitRaw } from "./run-queue-procs.ts";
@@ -22,14 +22,15 @@ import { landingLive, landingLockPath, writeWatcherPid } from "./run-story-recor
 import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "./run-story-watch-fakes.ts";
 import { watchStory } from "./run-story-watch.ts";
 import { LANDING_SETTINGS } from "../run-story.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 describe("run-story landing", () => {
-  let root = mainCheckout("");
+  let root: MainCheckout;
   let known: Known = new Map();
 
   // Story `w`, launched and fired: in the cloud, with no tip of its branch copied yet.
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-land-")));
+    root = tempCheckout("run-story-land-");
     known = new Map();
     put(root, known, [lone("w")]);
     seedCloud(root, "w");

@@ -5,11 +5,13 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, epicFiles, epicPath, findEpic, formatPhase, isEditorNote, isNoLinkPath, phaseName, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, runBranch, storyId, RUN_STATE_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import { type MainCheckout, runCheckout } from "./checkouts.ts";
 
-let root = "";
+let root: MainCheckout;
 
-function checkout(files: string[]): string {
-  root = mkdtempSync(join(tmpdir(), "plan-paths-"));
+function checkout(files: string[]): MainCheckout {
+  root = tempCheckout("plan-paths-");
   for (const rel of files) {
     mkdirSync(join(root, rel, ".."), { recursive: true });
     writeFileSync(join(root, rel), "x\n");
@@ -20,7 +22,6 @@ function checkout(files: string[]): string {
 describe("plan-paths", () => {
   afterEach(() => {
     if (root) rmSync(root, { recursive: true, force: true });
-    root = "";
   });
 
   it("finds a handoff in the active folder only, with or without .md", () => {
@@ -54,8 +55,8 @@ describe("plan-paths", () => {
   });
 
   it("names story and story state files", () => {
-    assert.equal(storyFile("/r", "s"), join("/r", STORIES_DIR, "s.md"));
-    assert.equal(storyStateFile("/r", "s"), join("/r", STORIES_DIR, "s.state.json"));
+    assert.equal(storyFile(runCheckout("/r"), "s"), join("/r", STORIES_DIR, "s.md"));
+    assert.equal(storyStateFile(runCheckout("/r"), "s"), join("/r", STORIES_DIR, "s.state.json"));
     assert.equal(STORIES_DIR, "docs/backlog/stories");
     assert.equal(DONE_STORIES_DIR, "docs/backlog/done");
     assert.deepEqual([storyDir(true), storyDir(false)], [DONE_STORIES_DIR, STORIES_DIR]);
@@ -71,13 +72,13 @@ describe("plan-paths", () => {
   });
 
   it("names run state", () => {
-    assert.equal(runStateDir("/r", "x.md"), join("/r", RUN_STATE_DIR, "x"));
+    assert.equal(runStateDir(runCheckout("/r"), "x.md"), join("/r", RUN_STATE_DIR, "x"));
   });
 
   it("names a story's record and log files in its run-state folder", () => {
     assert.equal(RUN_STATE_DIR, "docs/plans/run-state");
-    assert.equal(runRecordFile("/r", "s"), join("/r", RUN_STATE_DIR, "s", "record.json"));
-    assert.equal(runLogFile("/r", "s"), join("/r", RUN_STATE_DIR, "s", "cloud.log"));
+    assert.equal(runRecordFile(runCheckout("/r"), "s"), join("/r", RUN_STATE_DIR, "s", "record.json"));
+    assert.equal(runLogFile(runCheckout("/r"), "s"), join("/r", RUN_STATE_DIR, "s", "cloud.log"));
   });
 
   it("classifies editor notes and no-link paths", () => {

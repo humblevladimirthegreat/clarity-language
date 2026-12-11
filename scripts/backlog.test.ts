@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { mainCheckout } from "./lib/checkouts.ts";
+import type { MainCheckout } from "./lib/checkouts.ts";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseArgs, run } from "./backlog.ts";
@@ -14,8 +14,9 @@ import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/back
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/run-queue-procs.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
+import { tempCheckout } from "./lib/temp-checkout.ts";
 
-let root = mainCheckout("");
+let root: MainCheckout;
 
 const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH);
 
@@ -45,7 +46,7 @@ const STARTED: StoryState = { phases: ["P1"], phase: "P1" };
  * `states` (a planned or running story with none gets `STARTED`), and the epics' priorities.
  */
 function checkout(stories: Story[], states: Record<string, StoryState> = {}): string {
-  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
+  root = tempCheckout("backlog-cli-");
   mkdirSync(join(root, EPICS_DIR), { recursive: true });
   for (const [name, status] of [["e.md", "READY"], ["f.md", "READY"], ["r.md", "REFINING"]]) {
     writeFileSync(join(root, EPICS_DIR, name!), `# ${name}\n\n**Status:** ${status}\n\n## Problem\n`);
@@ -74,7 +75,6 @@ function cleanup(): void {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   }
-  root = mainCheckout("");
 }
 
 describe("backlog: parseArgs", () => {
@@ -792,7 +792,7 @@ describe("backlog: migrate", () => {
    * seeded for them.
    */
   function oldFiles(): void {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
+    root = tempCheckout("backlog-cli-");
     for (const [rel, priority, status] of [[`${EPICS_DIR}/e.md`, 1, "READY"], [`${EPICS_DIR}/f.md`, 2, "READY"], [`${EPICS_DIR}/r.md`, 3, "REFINING"]] as const) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
       writeFileSync(join(root, rel), `# ${rel}\n\n**Status:** ${status}\n**Priority:** ${priority}\n\n## Problem\n`);
@@ -807,12 +807,13 @@ describe("backlog: migrate", () => {
   }
 
   it("exits 2 on `--write` in a folder that is no git checkout, and writes nothing", () => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
-    const { lines, code } = cli("migrate", "--write");
+    const bare = mkdtempSync(join(tmpdir(), "backlog-cli-"));
+    const { lines, code } = run(["migrate", "--write"], bare, {});
     assert.equal(code, 2);
     assert.equal(lines.length, 1);
-    assert.match(lines[0]!, /^backlog: cannot find the git folder of /);
-    assert.deepEqual(readdirSync(root), []);
+    assert.match(lines[0]!, /^backlog: .* is not a checkout: it has no \.git$/);
+    assert.deepEqual(readdirSync(bare), []);
+    rmSync(bare, { recursive: true, force: true });
   });
 
   it("moves the files into a store with `--write`, in one commit, the four views reading the same", () => {
@@ -1198,7 +1199,7 @@ describe("backlog: backup and restore", () => {
   });
 
   it("backs nothing up from a checkout with no store of its own", () => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
+    root = tempCheckout("backlog-cli-");
     writeFileSync(join(root, "a.txt"), "a\n");
     commitCheckout();
     const { lines, code } = cli("backup");

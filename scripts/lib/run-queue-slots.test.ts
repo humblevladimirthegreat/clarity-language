@@ -11,6 +11,8 @@ import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR } from "./plan-paths.ts";
 import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 /** A phase's park of one decision, answered and lifted when `lifted`. */
 function phasePark(lifted: boolean): Park {
@@ -20,7 +22,7 @@ function phasePark(lifted: boolean): Park {
 }
 
 describe("run-queue-slots", () => {
-  let root = "";
+  let root: MainCheckout;
 
   type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -44,7 +46,7 @@ describe("run-queue-slots", () => {
    * store seeded with each story's status and priority and each epic's priority.
    */
   function checkout(stories: Story[]): Backlog {
-    root = mkdtempSync(join(tmpdir(), "run-queue-slots-"));
+    root = tempCheckout("run-queue-slots-");
     for (const [rel, text] of [epic("e.md"), epic("f.md")]) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
       writeFileSync(join(root, rel), text);
@@ -52,7 +54,7 @@ describe("run-queue-slots", () => {
     for (const s of stories) writeStoryFileOf(root, s);
     const states = Object.fromEntries(stories.filter((s) => s.status === "planned" || s.status === "running").map((s) => [s.id, UNDER_WAY]));
     seedRoot(root, stories, states, { "e.md": 1, "f.md": 1 });
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     backlog.today = "2026-12-07";
     return backlog;
   }
@@ -64,7 +66,6 @@ describe("run-queue-slots", () => {
 
   afterEach(() => {
     if (root) rmSync(root, { recursive: true, force: true });
-    root = "";
   });
 
   it("matches globs: ** across folders, * within one, a trailing / as a folder", () => {

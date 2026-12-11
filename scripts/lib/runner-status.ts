@@ -28,6 +28,7 @@ import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 import { epicFile } from "./plan-paths.ts";
+import { type Checkout, runCheckout } from "./checkouts.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
@@ -272,17 +273,17 @@ export function decisionLines(park: Park, indent: string): string[] {
  * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
  * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test.
  */
-export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null } = {}): RunnerStatus {
+export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
-  const backlog = opts.backlog ?? loadBacklog(root);
+  const backlog = opts.backlog ?? loadBacklog(root, new Date());
   const reads = storeReads(root);
   const stateOf = reads.stateOf;
   const parkFor = (id: string, epic: string | null): ParkView | null => parkViewOf(reads.blockersOf(id, epic));
   const sinceOf = stageSince(root);
   const phaseCap = phaseCapOf(readSettings(settingsPath(root)));
-  const progressOf = (id: string): DoneProgress | null => handoffProgress(worktreePath(id, root), id);
+  const progressOf = (id: string): DoneProgress | null => handoffProgress(runCheckout(worktreePath(id, root)), id);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = stateOf(id);

@@ -11,6 +11,8 @@ import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
 import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
 import { resolveStory } from "./token-report-story.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
 
@@ -109,9 +111,9 @@ describe("token-report --retro procedure misses", () => {
   ].join("\n");
   const tokens = Object.fromEntries(parsePage(FILE, THINGS).sections.map((s) => [s.id, s.tokens]));
   const procedure = (n: number, args: string): ToolCallRow => call(n, 0, { input: { command: `npm run -s procedure -- ${args}` } });
-  let root = "";
+  let root: MainCheckout;
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "retro-misses-"));
+    root = tempCheckout("retro-misses-");
     mkdirSync(dirname(join(root, FILE)), { recursive: true });
     writeFileSync(join(root, FILE), THINGS);
   });
@@ -139,10 +141,10 @@ describe("token-report --retro procedure misses", () => {
 });
 
 describe("token-report --retro reports and skipped stories", () => {
-  let root = "";
+  let root: MainCheckout;
   let projects = "";
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "retro-root-"));
+    root = tempCheckout("retro-root-");
     projects = mkdtempSync(join(tmpdir(), "retro-projects-"));
     const done = join(root, "docs", "backlog", "done");
     const open = join(root, "docs", "backlog", "stories");

@@ -10,7 +10,7 @@ import type { CloudHeld } from "./backlog-record.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedState } from "./backlog-store-seed.ts";
-import { mainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 import type { Life } from "./run-queue-life.ts";
 import { git as realGit } from "./run-queue-procs.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
@@ -18,9 +18,10 @@ import { landByHand } from "./run-story-land.ts";
 import { watcherPid } from "./run-story-record.ts";
 import { FAKE_COMMIT, inEpic, type Known, PHASES, put, putEpic, RETRO, type StorySpec, watchFakes } from "./run-story-watch-fakes.ts";
 import { watchStory } from "./run-story-watch.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 describe("run-story watcher", () => {
-  let root = mainCheckout("");
+  let root: MainCheckout;
   let known: Known = new Map();
 
   const SESSION = { session: "session_w", url: "https://claude.ai/code/session_w" };
@@ -28,7 +29,7 @@ describe("run-story watcher", () => {
   const RECORD_FILE = "docs/plans/run-state/w/record.json";
 
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-watch-")));
+    root = tempCheckout("run-story-watch-");
     known = new Map();
     put(root, known, []);
     seedCloud(root, "w", { fired: FIRED });

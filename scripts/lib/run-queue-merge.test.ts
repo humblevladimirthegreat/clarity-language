@@ -15,6 +15,7 @@ import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
 import { seedState } from "./backlog-store-seed.ts";
 import { sendCommand } from "./run-queue-store.ts";
+import type { RunCheckout } from "./checkouts.ts";
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -233,7 +234,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
    * the merge puts the branch in main and main past the branch, a rebase puts the branch past main, and git refuses to
    * run in a removed worktree. `fault` answers a git call first. `run` merges as a fresh runner process does.
    */
-  function finishing(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: string; run: () => Promise<void> } {
+  function finishing(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: RunCheckout; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     seedState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }], ...state }, "finishing");
@@ -422,7 +423,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
 
 describe("merge: a finished epic", () => {
   const EPIC = "docs/backlog/epics/alpha-epic.md";
-  type Finishing = { w: World; wt: string; run: (resume?: boolean) => Promise<void>; last: () => string[] };
+  type Finishing = { w: World; wt: RunCheckout; run: (resume?: boolean) => Promise<void>; last: () => string[] };
 
   /**
    * A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `finishing`, its retro

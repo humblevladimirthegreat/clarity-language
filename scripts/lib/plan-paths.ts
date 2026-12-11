@@ -11,11 +11,12 @@
  * `PhaseName`), each made by its one constructor below.
  *
  * Folder constants are repo-relative, with forward slashes and no trailing slash; the `*_ROOTS`
- * prefixes end in `/`. Helpers that return a file take the checkout's root (a run or unit
+ * prefixes end in `/`. Helpers that return a file take the checkout's root as a `Checkout` (checkouts.ts; a run or unit
  * worktree is a checkout of its own) and return an absolute path.
  */
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { Checkout } from "./checkouts.js";
 
 /** Ideas, including `ideas/optimization/`. */
 export const IDEAS_DIR = "docs/backlog/ideas";
@@ -105,18 +106,23 @@ export function formatPhase(phase: PhaseName): string {
 }
 
 /** The handoff `name` (with or without `.md`) in the checkout at `root`, in the active folder; null when it has none. */
-export function planFile(root: string, name: string): string | null {
+export function planFile(root: Checkout, name: string): string | null {
   const file = join(root, PLANS_ACTIVE_DIR, name.endsWith(".md") ? name : `${name}.md`);
   return existsSync(file) ? file : null;
 }
 
-/** Where epic `file` is, or is written, in the checkout at `root`: absolute, or from the root when `root` is `""`. */
-export function epicPath(root: string, file: EpicFile): string {
-  return join(root, EPICS_DIR, file);
+/** Where epic `file` is, or is written, in the checkout at `root`. */
+export function epicPath(root: Checkout, file: EpicFile): string {
+  return join(root, epicRel(file));
+}
+
+/** Epic `file`'s path from a checkout's root: `docs/backlog/epics/<file>`. */
+export function epicRel(file: EpicFile): string {
+  return `${EPICS_DIR}/${file}`;
 }
 
 /** Epic `file` in the checkout at `root`: its `epicPath` when it exists; null when it does not. */
-export function findEpic(root: string, file: EpicFile): string | null {
+export function findEpic(root: Checkout, file: EpicFile): string | null {
   const path = epicPath(root, file);
   return existsSync(path) ? path : null;
 }
@@ -128,18 +134,18 @@ export function oldEpicFolders(): readonly string[] {
 
 /** Where the epic at repo-relative `rel`, in an old folder, belongs: the one folder, from the root. */
 export function movedEpicPath(rel: string): string {
-  return epicPath("", epicFile(rel.slice(rel.lastIndexOf("/") + 1)));
+  return epicRel(epicFile(rel.slice(rel.lastIndexOf("/") + 1)));
 }
 
 /** Every epic file in the checkout at `root`, sorted by name, each with its path from `root`. */
-export function epicFiles(root: string): { name: EpicFile; rel: string }[] {
+export function epicFiles(root: Checkout): { name: EpicFile; rel: string }[] {
   const abs = join(root, EPICS_DIR);
   if (!existsSync(abs)) return [];
   return readdirSync(abs, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
     .map((entry) => epicFile(entry.name))
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-    .map((name) => ({ name, rel: `${EPICS_DIR}/${name}` }));
+    .map((name) => ({ name, rel: epicRel(name) }));
 }
 
 /** The folder a story's file is in: `done/` for a done story, else `stories/`. */
@@ -148,7 +154,7 @@ export function storyDir(done: boolean): string {
 }
 
 /** The story file of `id`: open first, then done; where a new story is written when neither has it. */
-export function storyFile(root: string, id: string): string {
+export function storyFile(root: Checkout, id: string): string {
   for (const dir of STORY_DIRS) {
     const file = join(root, dir, `${id}.md`);
     if (existsSync(file)) return file;
@@ -157,22 +163,22 @@ export function storyFile(root: string, id: string): string {
 }
 
 /** Where story `id`'s `<id>.state.json` is, beside its story file, in a checkout whose files still hold the stories' state: what the migration and its readers look for. */
-export function storyStateFile(root: string, id: string): string {
+export function storyStateFile(root: Checkout, id: string): string {
   return join(dirname(storyFile(root, id)), `${id}.state.json`);
 }
 
 /** The run-state folder of plan `name` (without `.md`). */
-export function runStateDir(root: string, name: string): string {
+export function runStateDir(root: Checkout, name: string): string {
   return join(root, RUN_STATE_DIR, name.replace(/\.md$/, ""));
 }
 
 /** Story `id`'s record file on its run branch: the store a cloud session reads and writes, as one JSON dump. */
-export function runRecordFile(root: string, id: string): string {
+export function runRecordFile(root: Checkout, id: string): string {
   return join(runStateDir(root, id), "record.json");
 }
 
 /** Story `id`'s log file on its run branch: the last lines of its cloud session's runner log. */
-export function runLogFile(root: string, id: string): string {
+export function runLogFile(root: Checkout, id: string): string {
   return join(runStateDir(root, id), "cloud.log");
 }
 

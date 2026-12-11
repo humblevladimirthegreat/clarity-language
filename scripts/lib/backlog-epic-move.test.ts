@@ -10,8 +10,9 @@ import { moveEpics, withStatus } from "./backlog-epic-move.ts";
 import { EPIC_MOVE_SUBJECT, type StoryFile, writeStoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { type MainCheckout, mainCheckout } from "./checkouts.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { git } from "./run-queue-procs.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 // The fixture builds the old layout on purpose: epics in `epics/ready/` and `epics/refining/`, in a temp repository.
 const READY = "docs/backlog/epics/ready";
@@ -42,7 +43,7 @@ describe("the epics' move", () => {
     writeFileSync(join(at, rel), text);
   };
   const commits = (): number => Number(sh("rev-list", "--count", "HEAD"));
-  const explain = (at: string = root): string => explainNext(next(loadBacklog(at)));
+  const explain = (at: Checkout = root): string => explainNext(next(loadBacklog(at, new Date())));
   const story = (id: string, epic: string, priority: number): Story => ({
     status: "todo",
     epic,
@@ -57,7 +58,7 @@ describe("the epics' move", () => {
 
   const stories = (): Story[] => [story("a1", "alpha.md", 2), story("b1", "beta.md", 1), story("g1", "gamma.md", 3)];
   /** The fixture's stories and epics in the checkout at `at`, each epic in the folder `folder` gives it, and its store seeded. */
-  const lay = (at: string, folder: (status: "READY" | "REFINING") => string): void => {
+  const lay = (at: Checkout, folder: (status: "READY" | "REFINING") => string): void => {
     write(`${folder("READY")}/alpha.md`, alpha, at);
     write(`${folder("READY")}/gamma.md`, gamma, at);
     write(`${folder("REFINING")}/beta.md`, beta, at);
@@ -68,14 +69,14 @@ describe("the epics' move", () => {
   let current: MainCheckout;
 
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-epic-move-")));
+    root = tempCheckout("backlog-epic-move-");
     sh("init", "-q", "-b", "main");
     for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
     writeFileSync(join(root, ".gitignore"), "tmp/\n");
     lay(root, (status) => (status === "READY" ? READY : REFINING));
     sh("add", "-A");
     sh("commit", "-q", "-m", "the old layout");
-    current = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-epic-move-current-")));
+    current = tempCheckout("backlog-epic-move-current-");
     lay(current, () => ONE);
   });
   afterEach(() => {

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
@@ -14,6 +14,7 @@ import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { launchRunner } from "./runner-launch.ts";
 import { runnerLogPath, writeLock } from "./runner-lock.ts";
 import { setRunKeys } from "./run-queue-settings.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 type Call = { command: string; args: string[]; options: Record<string, unknown> };
 
@@ -36,7 +37,7 @@ function story(id: string, status: StoryStatus): Story {
  * Makes `stories` the backlog of `root`: each one's file (in `done/` for a done story) and its record in the folder's
  * store, with its lifecycle from `states`. Returns the store.
  */
-function seedBacklog(root: string, stories: Story[], states: Record<string, StoryState> = {}): BacklogStore {
+function seedBacklog(root: Checkout, stories: Story[], states: Record<string, StoryState> = {}): BacklogStore {
   for (const s of stories) {
     const done = s.status === "done";
     const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
@@ -50,15 +51,14 @@ function seedBacklog(root: string, stories: Story[], states: Record<string, Stor
 const STOPPED: StoryState = { phases: ["one"], phase: "one", stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } };
 
 describe("launchRunner", () => {
-  let root = mainCheckout("");
+  let root: MainCheckout;
   const saved = { child: process.env.RUN_QUEUE_CHILD, reloaded: process.env.RUN_QUEUE_RELOADED };
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-launch-")));
+    root = tempCheckout("runner-launch-");
   });
   afterEach(() => {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
-    root = mainCheckout("");
     for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded]] as const) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

@@ -19,18 +19,20 @@ import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, STORIES_DIR, storyDir } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
 const MIGRATE = "`npm run backlog -- migrate --write`";
 const RESTORE = "`npm run backlog -- restore`";
 const SNAPSHOT_REF = "refs/backlog/state";
 
-let root = "";
+let root: MainCheckout;
 let setting: string | undefined;
 
 /** A temp folder, with the clone's own store allowed whatever the environment says; `tearDown` puts the setting back. */
 const setUp = (): void => {
-  root = mkdtempSync(join(tmpdir(), "backlog-store-cli-"));
+  root = tempCheckout("backlog-store-cli-");
   setting = process.env[DEFAULT_ENV];
   delete process.env[DEFAULT_ENV];
 };

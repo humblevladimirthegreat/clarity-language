@@ -6,6 +6,7 @@
 import type { Command } from "./backlog-commands.ts";
 import { doctor, type DoctorDeps, type DoctorLine, doctorText } from "./backlog-doctor.ts";
 import { storeFor } from "./backlog-store-for.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** What the step reads and writes: the log, the store's `apply` as `runner`, and the doctor's deps (the checkout's own by default). */
 export type DoctorStepDeps = {
@@ -23,7 +24,7 @@ const oneLine = (line: DoctorLine): string => `${line.check} ${line.subject}: ${
  * mismatch it cannot settle and how many more there are; each of them is logged first. A doctor that throws stops
  * with its message.
  */
-export function runDoctor(root: string, deps: DoctorStepDeps): string | null {
+export function runDoctor(root: Checkout, deps: DoctorStepDeps): string | null {
   const apply = deps.apply ?? ((command: Command) => storeFor(root).apply(command, "runner"));
   let lines: DoctorLine[];
   try {

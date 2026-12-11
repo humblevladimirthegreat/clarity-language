@@ -12,6 +12,7 @@ import { runRecordFile } from "./plan-paths.ts";
 import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
+import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
 
 /** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
 function addStory(root: string, id: string, cloud = true, kind?: string): void {
@@ -30,7 +31,7 @@ const PLANNED: StoryRecord = {
 };
 
 /** Writes story `id`'s record file in the checkout `root`, untracked, as the launch's first commit holds it; gives its path. */
-function addRecord(root: string, id: string, text: string = branchFileText(id, PLANNED)): string {
+function addRecord(root: Checkout, id: string, text: string = branchFileText(id, PLANNED)): string {
   const file = runRecordFile(root, id);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
@@ -81,20 +82,20 @@ describe("run-story cloud deps", () => {
   let dir: string;
   let origin: string;
   let seed: string;
-  let clone: string;
+  let clone: MainCheckout;
   let mainSha: string;
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "run-story-deps-"));
     origin = join(dir, "origin.git");
     seed = join(dir, "seed");
-    clone = join(dir, "clone");
     must(dir, "init", "-q", "--bare", "-b", "main", origin);
     must(dir, "clone", "-q", origin, seed);
     must(seed, "checkout", "-q", "-B", "main");
     mainSha = commit(seed, "a.txt", "a\n");
     must(seed, "push", "-q", "origin", "main");
-    must(dir, "clone", "-q", origin, clone);
+    must(dir, "clone", "-q", origin, join(dir, "clone"));
+    clone = mainCheckout(join(dir, "clone"));
   });
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -263,7 +264,7 @@ describe("run-story cloud deps", () => {
 
   it("checks out an existing origin/run/<id> on a re-run", async () => {
     must(seed, "checkout", "-q", "-b", "run/s");
-    addRecord(seed, "s");
+    addRecord(mainCheckout(seed), "s");
     const runSha = commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
     must(seed, "push", "-q", "origin", "run/s");
     addStory(clone, "s");
@@ -311,7 +312,7 @@ describe("run-story cloud deps", () => {
 
     it("opens the file the checkout brought from origin/run/<id>", async () => {
       must(seed, "checkout", "-q", "-b", "run/s");
-      addRecord(seed, "s");
+      addRecord(mainCheckout(seed), "s");
       commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
       must(seed, "push", "-q", "origin", "run/s");
       assert.equal(existsSync(runRecordFile(clone, "s")), false);

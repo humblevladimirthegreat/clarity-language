@@ -16,6 +16,7 @@ import { RunError } from "./run-queue-life.ts";
 import { clearOwedReloads, OWN_STORE_VERSION, owedReload, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { endOnVersionClash, runOf, sendCommand, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
 import { addLone, putStory, storyOf, world } from "./run-queue-world.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
 function versionError(stored: number, expected: number): Error {
@@ -179,7 +180,7 @@ describe("a merge that raises the store's version", () => {
     assert.equal(owedOf(w.root, "three"), undefined, "an equal version owes no reload");
 
     // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
-    const root = mkdtempSync(join(tmpdir(), "run-queue-version-"));
+    const root = tempCheckout("run-queue-version-");
     try {
       const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
       sh("init", "-q", "-b", "main");

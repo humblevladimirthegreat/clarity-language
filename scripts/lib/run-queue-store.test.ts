@@ -11,12 +11,13 @@ import { RunError } from "./run-queue-life.ts";
 import { forgetStore, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 const roots: string[] = [];
 
 /** A checkout holding story `id`: its file, and its record at `status` in a store seeded for the checkout. */
 function checkout(id: string, status: StoryStatus): MainCheckout {
-  const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-store-")));
+  const root = tempCheckout("run-store-");
   roots.push(root);
   const file: StoryFile = { id, after: [], related: [], epic: null, size: null, defer_until: null, body: "Body.\n", done: false };
   writeStoryFile(root, file);

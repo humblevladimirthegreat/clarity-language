@@ -10,10 +10,12 @@ import { memoryStore, StoreRecordError } from "./backlog-store.ts";
 import { forgetStore, provideStore, stateOf, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { RunError } from "./run-queue-life.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
-let root = "";
+let root: MainCheckout;
 const makeRoot = (): void => {
-  root = mkdtempSync(join(tmpdir(), "backlog-store-seed-"));
+  root = tempCheckout("backlog-store-seed-");
 };
 const removeRoot = (): void => {
   forgetStore(root);
@@ -55,7 +57,7 @@ describe("seedRoot", () => {
 
   it("writes no file", () => {
     seedRoot(root, [story("alpha", { status: "running" })], { alpha: RUNNING });
-    assert.deepEqual(readdirSync(root), []);
+    assert.deepEqual(readdirSync(root).filter((name) => name !== ".git"), []);
   });
 
   it("runs commands on a fixed clock", () => {

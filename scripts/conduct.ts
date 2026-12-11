@@ -59,6 +59,7 @@ import { DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
 import { reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { checkoutAt } from "./lib/checkouts.ts";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
@@ -387,13 +388,14 @@ async function main(): Promise<void> {
     console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);
   }
-  const story = storyFile(REPO_ROOT, args.name);
+  const root = checkoutAt(REPO_ROOT);
+  const story = storyFile(root, args.name);
   if (!existsSync(story)) {
     console.error(`conduct: no story ${args.name}.md in ${STORIES_DIR}/`);
     process.exit(2);
   }
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
-  const handoff = planFile(REPO_ROOT, args.name);
+  const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
   const issues = args.fixHandoff
     ? handoff === null
@@ -420,7 +422,7 @@ async function main(): Promise<void> {
   const runs = tmpPath("state", "full-runs.jsonl");
   const headStart = gitHead(REPO_ROOT);
   recordStart(runs, {
-    ...startFields(REPO_ROOT, args.name, "phase"),
+    ...startFields(root, args.name, "phase"),
     proposal: `${args.name}.md`,
     phase: phaseLabel(args.phase),
     ...phaseIndex(args.phase),

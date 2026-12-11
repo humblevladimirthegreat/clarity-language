@@ -18,7 +18,7 @@ import { createStore, type Store, type StoreDump, memoryStore, STORE_VERSION, st
 import { retryLocked } from "./backlog-store-clone.ts";
 import { forgetStore, provideStore } from "./backlog-store-for.ts";
 import { clip } from "./build-output.ts";
-import { mainCheckout } from "./checkouts.ts";
+import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
@@ -58,7 +58,7 @@ const paren = (text: string): string => (text ? ` (${text})` : "");
 type Survey = Migration & { legacy: Legacy; lost: string[]; report: string[] };
 
 /** The dry run of the migration on the checkout at `root` ({@link survey}). */
-export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migration {
+export function migrateDryRun(root: Checkout, opts: MigrateOptions = {}): Migration {
   const { store, lines, code } = survey(root, opts);
   return { store, lines, code };
 }
@@ -71,7 +71,7 @@ export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migratio
  * file found in a second folder is not read: each is a line `file: issue` of the report and makes the code 1. Throws
  * only when a git command fails (`readLegacy`).
  */
-function survey(root: string, opts: MigrateOptions): Survey {
+function survey(root: Checkout, opts: MigrateOptions): Survey {
   const now = (opts.now ?? (() => new Date()))().toISOString();
   const legacy = readLegacy(root);
   const dump: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
@@ -176,7 +176,7 @@ function survey(root: string, opts: MigrateOptions): Survey {
  * What the backlog's views print for the checkout at `root`, by the command that prints each, with `at` as the clock.
  * They read the backlog through the store provided for `root`.
  */
-export type MigrateViews = (root: string, at: Date) => Record<string, string[]>;
+export type MigrateViews = (root: Checkout, at: Date) => Record<string, string[]>;
 
 /** What `migrateWrite` takes besides the dry run's clock. */
 export type MigrateWriteOptions = MigrateOptions & {
@@ -234,8 +234,8 @@ function stripStory(text: string): string {
 }
 
 /** The files `migrateWrite` changes, repo-relative: each story file and epic file with an old-format value, and each state file. */
-function oldPaths(root: string): { stories: string[]; epics: string[]; states: string[] } {
-  const legacy = loadFiles(root).legacy;
+function oldPaths(root: Checkout): { stories: string[]; epics: string[]; states: string[] } {
+  const legacy = loadFiles(root, new Date()).legacy;
   const within = (dirs: readonly string[]): string[] => legacy.filter((path) => dirs.some((dir) => path.startsWith(`${dir}/`)));
   const states = new Set<string>();
   for (const dir of STORY_DIRS) {
@@ -319,7 +319,7 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
  *
  * A database it made is left open and provided for `root` (`storeFor`). Throws only as git does outside a checkout.
  */
-export function migrateWrite(root: string, opts: MigrateWriteOptions): MigrateOutcome {
+export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): MigrateOutcome {
   const file = storePath(root);
   // The runner's lock is in the main checkout, the folder that holds the shared git folder, whichever worktree asks.
   const main = dirname(dirname(dirname(file)));
@@ -350,7 +350,7 @@ export function migrateWrite(root: string, opts: MigrateWriteOptions): MigrateOu
 }
 
 /** The move of `migrateWrite`, once nothing refuses it: the database, the one commit, and the comparison, undone as one on any failure. */
-function move(root: string, file: string, dry: Survey, paths: { stories: string[]; epics: string[]; states: string[] }, opts: MigrateWriteOptions): MigrateOutcome {
+function move(root: Checkout, file: string, dry: Survey, paths: { stories: string[]; epics: string[]; states: string[] }, opts: MigrateWriteOptions): MigrateOutcome {
   const at = (opts.now ?? (() => new Date()))();
   const touched = [...paths.stories, ...paths.epics, ...paths.states];
   const saved = new Map(touched.map((path) => [path, existsSync(join(root, path)) ? readFileSync(join(root, path)) : null]));

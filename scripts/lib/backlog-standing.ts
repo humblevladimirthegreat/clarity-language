@@ -13,6 +13,7 @@ import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
 import { epicFile } from "./plan-paths.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -68,7 +69,7 @@ export function epicStanding(text: string): Standing | null {
 }
 
 /** How many items the `## Items` section of source file `source` (repo-relative, under `root`) holds: its `- ` bullets; 0 when the file or the section is missing. */
-export function sourceItems(root: string, source: string): number {
+export function sourceItems(root: Checkout, source: string): number {
   const file = join(root, source);
   if (!existsSync(file)) return 0;
   return (h2Section(readFileSync(file, "utf8"), "Items") ?? []).filter((line) => /^- \S/.test(line)).length;
@@ -150,14 +151,14 @@ function storyQuotes(body: string): string[] {
  * first such story, and the file's text with those bullets removed, every other line kept byte for byte. A missing
  * file or section quotes nothing, and its text is the file's (empty when missing).
  */
-export function pruneQuotedItems(root: string, source: string): ItemsPrune {
+export function pruneQuotedItems(root: Checkout, source: string): ItemsPrune {
   const file = join(root, source);
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
   const lines = text.split("\n");
   const range = h2Range(lines, "Items");
   if (!range) return { quoted: [], text };
   const quotedBy = new Map<string, string>();
-  for (const story of loadBacklog(root).stories) for (const key of storyQuotes(story.body)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
+  for (const story of loadBacklog(root, new Date()).stories) for (const key of storyQuotes(story.body)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
   const quoted: QuotedItem[] = [];
   const drop = new Set<number>();
   for (const b of bullets(lines, ...range)) {
@@ -179,7 +180,7 @@ export type StaleItem = { n: number; date: string; where: string; why: string };
  * are all gone from the tree, each with the commit `deletedIn` names for it, and one that names the same `file:line`,
  * or the same file with the same `N lines` claim, as an earlier item. A path `deletedIn` gives no commit keeps its item.
  */
-export function staleItems(root: string, source: string, deletedIn: (path: string) => string | null): StaleItem[] {
+export function staleItems(root: Checkout, source: string, deletedIn: (path: string) => string | null): StaleItem[] {
   const file = join(root, source);
   const lines = existsSync(file) ? readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n") : [];
   const range = h2Range(lines, "Items");

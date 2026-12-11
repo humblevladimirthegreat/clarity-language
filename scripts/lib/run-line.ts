@@ -11,12 +11,13 @@ import { storyFile } from "./plan-paths.ts";
 import { heavyWaitMs } from "./run-line-join.ts";
 import { agentsByType, sessionSubagents, unitCosts } from "./session-agents.ts";
 import { readHeavyRuns } from "./token-report-story.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /**
  * The epic of story `story` in `cwd`: the `epic` of its file's JSON frontmatter (`docs/backlog/stories/` first, then
  * `docs/backlog/done/`), null for a lone story; undefined when neither folder holds it or its frontmatter does not read.
  */
-function storyEpic(cwd: string, story: string): string | null | undefined {
+function storyEpic(cwd: Checkout, story: string): string | null | undefined {
   const file = storyFile(cwd, story);
   if (!existsSync(file)) return undefined;
   try {
@@ -31,7 +32,7 @@ function storyEpic(cwd: string, story: string): string | null | undefined {
  * The start fields of a session line: `schema` 2, `role`, `story` (`id` without an `opt-` prefix) and `epic` (the
  * story file's, null for a lone story; absent when `cwd` has no story file of that id).
  */
-export function startFields(cwd: string, id: string, role: string): Record<string, unknown> {
+export function startFields(cwd: Checkout, id: string, role: string): Record<string, unknown> {
   const story = id.replace(/^opt-/, "");
   const epic = storyEpic(cwd, story);
   return { schema: RUN_LINE_SCHEMA, role, story, ...(epic === undefined ? {} : { epic }) };

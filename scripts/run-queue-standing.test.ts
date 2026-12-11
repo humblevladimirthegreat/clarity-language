@@ -14,9 +14,10 @@ import { QueueRun, statusLines } from "./run-queue.ts";
 import { storeFor } from "./lib/backlog-store-for.ts";
 import { seedPriority } from "./lib/backlog-store-seed.ts";
 import { storyOf, world, limitsOf, type World, type WorldOptions, putStory, writeStoryFileOf, handoffWith } from "./lib/run-queue-world.ts";
+import type { Checkout } from "./lib/checkouts.ts";
 
 /** Story `id`'s file in the checkout at `root`, which holds none of its record. */
-function fileOf(root: string, id: string): StoryFile {
+function fileOf(root: Checkout, id: string): StoryFile {
   const path = storyFile(root, id);
   return parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
 }
@@ -120,7 +121,7 @@ describe("run-queue standing epics", () => {
   it("a refill story with a priority is picked at the top level by it, taken up at phase 1 with no plan, run by its phase owner, and audited", async () => {
     const w = standingWorld([written("opt-a", "auto"), written("opt-b", "review")], { settings: { checker: { model: "fable", effort: "medium" } } });
     const id = w.refill;
-    assert.equal(next(loadBacklog(w.root)).story?.id, id, "next names the refill story at the top level");
+    assert.equal(next(loadBacklog(w.root, new Date())).story?.id, id, "next names the refill story at the top level");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.mainGit.some((a) => a[0] === "commit" && a[2]?.startsWith(`refill ${id}: written`)), "the runner writes no refill story");
     assert.equal(fileOf(existsSync(storyFile(w.root, id)) ? w.root : w.deps.worktree(id), id).body, REFILL_STORY.body, "the story file is not rewritten");
@@ -151,7 +152,7 @@ describe("run-queue standing epics", () => {
     const quoting = storyOf("old", { status: "done", epic: null, body: `The part.\n\n**Items** (\`${source}\`):\n\n- 2026-12-01 (\`a.md\` P1): "fix the dead link"\n` });
     const w = standingWorld([written("opt-a", "auto")]);
     // A checkout's files: the done story's, the epic's and the source's, on main and in the run worktree.
-    const seed = (root: string): void => {
+    const seed = (root: Checkout): void => {
       writeStoryFileOf(root, quoting);
       writeFileSync(join(root, EPICS_DIR, "opt.md"), epic);
       writeFileSync(join(root, source), items(quoted, open));
@@ -233,7 +234,7 @@ describe("run-queue standing epics", () => {
 
   it("--status shows a standing epic with its refill state", () => {
     const w = standingWorld([]);
-    const epicLine = () => statusLines(loadBacklog(w.root), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
+    const epicLine = () => statusLines(loadBacklog(w.root, new Date()), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
     assert.equal(epicLine(), `epic opt.md (p1, standing): 0 open, open refill ${w.refill}`);
     for (const id of ["opt-a", "opt-b"]) putStory(w.root, written(id, "review"));
     assert.equal(epicLine(), `epic opt.md (p1, standing): 2 open, open refill ${w.refill}`);

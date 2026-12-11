@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
@@ -18,8 +18,9 @@ import { workersLine } from "./run-queue-slots.ts";
 import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { cloudLogPath, writeWatcherPid } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
-let root = mainCheckout("");
+let root: MainCheckout;
 
 /** What the store of `root` is seeded with: every story put so far, and each one's state. */
 let world: { stories: Story[]; states: Record<string, StoryState> } = { stories: [], states: {} };
@@ -72,7 +73,7 @@ function setState(id: string, state: StoryState): void {
 const RUN = { phases: ["P1", "P2", "P3"], phase: "P2", rest: true };
 
 function setUp(): void {
-  root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
+  root = tempCheckout("runner-status-");
   put(story("s-run", "running", "e.md"), RUN);
   put(story("s-stop", "planned", null), { ...PLAN, stop: { reason: "a failed check", at: "2026-12-01T00:00:00Z" } });
   put({ ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
@@ -81,6 +82,8 @@ function setUp(): void {
   write(settingsPath(root), formatSettings(SETTINGS));
   write(runnerLogPath(root), "runner line\n");
   write(optimizeLogPath("s-a", root), "optimize\n");
+  // A run worktree's `.git` is a file, as `runCheckout` checks.
+  write(join(worktreePath("s-run", root), ".git"), "gitdir: /nonexistent\n");
   const wt = join(worktreePath("s-run", root), "tmp", "logs");
   write(join(wt, "conduct-s-run-phase-P1.log"), "conductor\n");
   write(join(wt, "agent-x.log"), "agent\n");
@@ -126,7 +129,6 @@ const PLANNER: Park = { at: "2026-12-04T00:00:00Z", by: "planner", decisions: [{
 function tearDown(): void {
   forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
-  root = mainCheckout("");
   world = { stories: [], states: {} };
 }
 
@@ -235,7 +237,7 @@ describe("runner-status", () => {
 
     it("takes each status in turn: a stop shows on every open story, and only a running or finishing one is idle", () => {
       tearDown();
-      root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
+      root = tempCheckout("runner-status-");
       // What each status's record may hold: a plan on every one but `todo` (a done one keeps no phase), a stop on every one but `done`.
       const plans: Record<Story["status"], StoryState> = { todo: {}, planned: PLAN, running: PLAN, finishing: PLAN, done: { phases: PLAN.phases } };
       const stop = { reason: "a failed verify", at: "2026-12-01T00:00:00Z" };
@@ -446,7 +448,7 @@ describe("runner-status", () => {
     });
 
     it("reads the stories from a backlog it is given, not one it loads from the root", () => {
-      const loaded = loadBacklog(root);
+      const loaded = loadBacklog(root, new Date());
       const given = { ...loaded, stories: loaded.stories.map((x) => (x.id === "s-run" ? { ...x, epic: "given.md" } : x)) };
       assert.equal(runnerStatus(root, {}, 0, { backlog: given }).stories[0]!.epic, "given.md");
       assert.equal(runnerStatus(root, {}, 0).stories[0]!.epic, "e.md");

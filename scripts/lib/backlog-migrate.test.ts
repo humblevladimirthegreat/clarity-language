@@ -13,6 +13,8 @@ import { type MigrateOutcome, type MigrateViews, type MigrateWriteOptions, type 
 import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 /** The time the migration's clock gives, which is no commit's time in either checkout. */
 const NOW = "2026-02-01T00:00:00.000Z";
@@ -129,11 +131,11 @@ describe("migrateDryRun on the fixture backlog", () => {
 });
 
 describe("migrateDryRun where git has no history", () => {
-  let root: string;
+  let root: MainCheckout;
   const spent = [{ step: "plan", points: 3 }];
 
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-migrate-bare-"));
+    root = tempCheckout("backlog-migrate-bare-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "planned", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: "lone", body: "A story.\n" }));
@@ -178,10 +180,10 @@ describe("migrateDryRun where git has no history", () => {
 });
 
 describe("migrateDryRun on a file found in two folders", () => {
-  let root: string;
+  let root: MainCheckout;
 
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-migrate-twin-"));
+    root = tempCheckout("backlog-migrate-twin-");
     for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
     const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: "both", body: "A story.\n" });
     writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));
@@ -234,7 +236,7 @@ function backlogTexts(root: string, rel = "docs/backlog"): Record<string, string
 
 /** A view that reads the backlog through the root's store: each story's status, priority and `skipRetro`, and each epic's priority. */
 const storyView: MigrateViews = (root) => {
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   return {
     stories: backlog.stories.map((s) => `${s.id} ${s.status} ${s.priority} ${s.skipRetro === true}`),
     epics: [...backlog.epics].map(([name, epic]) => `${name} ${epic.priority}`),
@@ -319,7 +321,7 @@ describe("migrateWrite on the fixture backlog", () => {
     assert.equal(cut, 6);
     // One file whole: the keys' lines are gone and every other line is as it was.
     assert.equal(textsAfter[`${STORIES_DIR}/alpha.md`], textsBefore[`${STORIES_DIR}/alpha.md`]!.replace('  "status": "todo",\n', "").replace('  "priority": 2,\n', ""));
-    assert.deepEqual(loadFiles(fixture.root).legacy, []);
+    assert.deepEqual(loadFiles(fixture.root, new Date()).legacy, []);
   });
 
   it("cuts the Priority line from every epic and deletes every state file", () => {
@@ -454,11 +456,11 @@ describe("migrateWrite undoes a move that went wrong", () => {
 });
 
 describe("migrateWrite on a clone with nothing to move, or with a database", () => {
-  let root: string;
+  let root: MainCheckout;
   let made = false;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-migrate-write-"));
+    root = tempCheckout("backlog-migrate-write-");
     sh(root, "init", "-q", "-b", "main");
     for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) sh(root, "config", key!, value!);
     mkdirSync(join(root, STORIES_DIR), { recursive: true });

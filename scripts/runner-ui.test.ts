@@ -35,10 +35,12 @@ import {
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
 import { globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
+import { tempCheckout } from "./lib/temp-checkout.ts";
+import type { MainCheckout } from "./lib/checkouts.ts";
 
 type Got = { status: number; type: string; text: string };
 
-let root = "";
+let root: MainCheckout;
 let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
 let launches: { resume: boolean }[] = [];
 let cloudLaunches: { id: string; again: boolean }[] = [];
@@ -68,7 +70,7 @@ function put(stories: Story[], states: Record<string, StoryState> = {}, epics: R
 }
 
 async function setUp(): Promise<void> {
-  root = mkdtempSync(join(tmpdir(), "runner-ui-"));
+  root = tempCheckout("runner-ui-");
   seedRoot(root, []);
   launches = [];
   cloudLaunches = [];
@@ -115,7 +117,6 @@ async function tearDown(): Promise<void> {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   }
-  root = "";
 }
 
 /** git's trimmed output in the test's root, or a throw when it fails. */
@@ -909,12 +910,12 @@ describe("what a long-lived process does about a store at another version", () =
   });
 
   describe("a watcher", () => {
-    let folder = "";
+    let folder: MainCheckout;
     let lines: string[] = [];
     let restarts: string[] = [];
 
     beforeEach(() => {
-      folder = mkdtempSync(join(tmpdir(), "runner-ui-watch-"));
+      folder = tempCheckout("runner-ui-watch-");
       lines = [];
       restarts = [];
       // A held launch with no watcher: the watcher's first step reads the store, before any git or network. Each test

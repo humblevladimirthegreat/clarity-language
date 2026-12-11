@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { loadBacklog } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "./backlog-standing.ts";
-import { mainCheckout } from "./checkouts.ts";
+import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { epicFile, findEpic, STORIES_DIR } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
@@ -35,9 +35,9 @@ function refillBody(epic: string, epicText: string): string {
  * when `via` is given). Refuses as `refillRefusal` does. The write and the commit are one `commitFiles` call, so a
  * refused commit leaves no file and no staged path.
  */
-export function writeRefill(root: string, epic: string, opts: RefillOptions = {}): RefillResult {
+export function writeRefill(root: Checkout, epic: string, opts: RefillOptions = {}): RefillResult {
   const name = epicFile(epic);
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   const refusal = refillRefusal(backlog, name);
   if (refusal !== null) return { ok: false, reason: refusal };
   const id = refillId(name.slice(0, -3), opts.today ?? backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]);

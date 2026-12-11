@@ -15,13 +15,14 @@ import { DONE_STORIES_DIR, runLogFile, runRecordFile, storyFile } from "./plan-p
 import { RunError, type StoryRun } from "./run-queue-life.ts";
 import type { GitRun } from "./run-queue-procs.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
+import type { Checkout, RunCheckout } from "./checkouts.ts";
 
 /**
  * Sends `command` to the backlog's store of the checkout at `root` as `by`. Returns the record, after it, of the story
  * the command names by `id`; null for a command about a `subject` (a priority set, a record removed). A refusal
  * changes nothing and throws a `RunError` naming the story's file, or the epic's, and the refusal.
  */
-export function sendCommand(root: string, command: Command, by: Who): StoryRecord | null {
+export function sendCommand(root: Checkout, command: Command, by: Who): StoryRecord | null {
   const store = storeFor(root);
   const result = store.apply(command, by);
   if (result.ok) return "id" in command ? store.story(command.id) : null;
@@ -30,7 +31,7 @@ export function sendCommand(root: string, command: Command, by: Who): StoryRecor
 }
 
 /** `sendCommand`, as a run sends its commands: a cloud run's log lines go to a file on its branch (`addLogLines`), never into the store. */
-export function sendWithLog(root: string, command: Command, by: Who): StoryRecord | null {
+export function sendWithLog(root: Checkout, command: Command, by: Who): StoryRecord | null {
   return sendCommand(root, command, by);
 }
 
@@ -46,7 +47,7 @@ export function addLogLines(file: string, lines: readonly string[], max: number)
  * committed, those paths alone, so nothing else in the tree rides along. Null when it committed or neither changed;
  * else the message of the git step that failed.
  */
-export function commitRunFiles(git: GitRun, cwd: string, id: string): string | null {
+export function commitRunFiles(git: GitRun, cwd: RunCheckout, id: string): string | null {
   const paths = [runRecordFile(cwd, id), runLogFile(cwd, id)].filter((file) => existsSync(file)).map((file) => relative(cwd, file));
   if (!paths.length) return null;
   const add = git(cwd, "add", "--", ...paths);
@@ -92,7 +93,7 @@ export function versionClash(e: unknown): VersionClash | null {
  * priority, `skipRetro` and the lifecycle (`todo` with no record). Throws a `RunError` when either does not read, and
  * the store's own error when the store is at another version than this code (`versionClash`).
  */
-export function runOf(root: string, id: string): StoryRun {
+export function runOf(root: Checkout, id: string): StoryRun {
   const path = storyFile(root, id);
   try {
     const { done: _done, ...front } = parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
