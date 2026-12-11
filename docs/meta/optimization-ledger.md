@@ -916,6 +916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, a queue run: no runner session among the story's 4 sessions
   - simplify-hooks-relations-merges 2026-12-11: not exercised, no runner session in this run (one interactive session and a run-merger)
   - simplify-joins-endings-arity 2026-12-11: not exercised, a queue run with no runner session
+  - cli-spec-lint 2026-12-11: not exercised, an interactive build with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1543,6 +1544,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: helped, 8 `diagnose-background` fires (owners 5, C6 1, C7 2) in the run worktree's hook log, each followed by a wait (`verify --wait` or a poll) or other work, with no rerun of the moved call; 0 `deny-stdin-read` fires over 28 heredoc calls
   - simplify-hooks-relations-merges 2026-12-11: helped, 1 `deny-stdin-read` fire (session call 61) caught `sed -n 1,20p $f` where `f=` was only an env prefix of the heredoc's `python3`, so `$f` was empty and the `sed` would have read stdin; the retry (call 62, 17k) ran; 1 `diagnose-background` fire on the background baseline (call 8), then one `verify -- --wait` (call 39) and no poll
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: helped, 9 `diagnose-background` fires (session 5, C2 worker 4) and 0 `deny-stdin-read`; after each, the session waited (`verify --wait`) or did other work (C3 edits during call 50's wait), and the worker started another poll; no moved verify was started again
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1610,6 +1612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, no edit of `scripts/lib/backlog-schemas.ts`
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1668,7 +1671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose scoped verify fails a `lint meta docs` key: whether they re-check the fix with the printed `lint:meta-docs` rerun line, or run the whole scoped verify again
 - **Harm:** a meta-docs rerun that passes on the named files while the scoped verify still fails the key (a finding the file scope misses), costing a verify round anyway
 - **Probe:** `phase-owner: bash /lint:meta-docs/` or `phase-owner: report /section-size|size cap/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no meta-docs key failed
@@ -1679,6 +1682,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session's one new `lint meta docs` key (drill-generation.md `--band`) was expected until C2 landed, and the session checked it again with `lint:meta-docs -- --rule flags` (call 69), not with the scoped verify
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1700,6 +1704,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1720,6 +1725,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, no handoff in an interactive build
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1739,6 +1745,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1775,6 +1782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's *Cluster growth* (mean ratio 7.51 over 3 spans in 1 session, against CLUSTER_FACTOR 2.5) includes the user conversation and is left out of the factor
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1792,6 +1800,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: no effect. The pack's *Hook fires* said none, but the run worktree's `tmp/state/hook-fires.jsonl` logged `lookup-chain` for both owners (P1 18:36:09 near call 7, P2 19:07:10 near call 8). This is the triage gap already listed in `follow-ups.md`. P1 still made chains of 3 turns at calls 24 to 26 and 33 to 35 (60k); P2 made none after its fire.
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the one `lookup-chain` fire was in the interactive session (judged under OPT-067)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1808,6 +1817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, the full verify (call 76, about 3 min) showed no token-report shard on the critical path
 
 ### OPT-067 Let lookup-chain reach an interactive session
 
@@ -1824,6 +1834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, no interactive session in this queue run
   - simplify-hooks-relations-merges 2026-12-11: promote, the interactive session made a 5-turn lookup chain (calls 33 to 37, 53k at a context of 101k to 104k) and a 4-turn one (calls 17 to 20, 47k), with no nudge
   - simplify-joins-endings-arity 2026-12-11: not exercised, no interactive session; the chains were in a queue phase owner and a subagent
+  - cli-spec-lint 2026-12-11: no effect, `lookup-chain` fired at 20:14:40 after the session's 3 one-lookup turns (calls 1 to 3); calls 10 to 25 then grouped several lookups per call, but a 4-turn chain (calls 56 to 59, 74k at 185k to 190k context, partly dependent) came later
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -1839,6 +1850,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
+  - cli-spec-lint 2026-12-11: not exercised, the C2 worker ran the `until grep -qE "verify[^:]*: (PASS|FAIL)"` loop (calls 39, 40, 42, 43), but its verify was queued on the checkout lock for the whole time, so no verify line was written while a loop ran; each loop ended at the 180 s Bash cap
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -1852,6 +1864,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /move-heading .*--emptying/`
 - **Status:** trial
 - **Runs:**
+  - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -1865,6 +1878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /verify -- --since/`
 - **Status:** trial
 - **Runs:**
+  - cli-spec-lint 2026-12-11: not exercised, no `verify --changed` on a clean tree
 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
@@ -1878,3 +1892,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook lookup-chain`
 - **Status:** deferred: a later retro finds a phase owner's one-lookup chains of 50k weighted tokens or more after its lookup-chain fire
 - **Runs:**
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
