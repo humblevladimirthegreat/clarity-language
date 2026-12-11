@@ -1226,9 +1226,9 @@ describe("runner-ui page", () => {
     assert.equal(running, "P2 of ~2");
     assert.equal(storyCardView({ ...slot, status: "running", rest: true, size: 3 }, false, true).stage.word, "P2 of ~3 (rest)");
     assert.equal(storyCardView({ ...slot, status: "running", size: null }, false, true).stage.word, "P2");
-    assert.deepEqual(storyFactRows({ ...slot, done: { hold: 3, total: 7 } })[1], ["done items", [{ text: "3 / 7 hold" }]]);
+    assert.deepEqual(storyFactRows({ ...slot, done: { hold: 3, total: 7 } })[1], ["done items", { text: "3 / 7 hold" }]);
     assert.deepEqual(storyCardView({ ...slot, status: "running", size: 1 }, false, true).stage.tone, "warn");
-    assert.ok(storyFactRows(slot).every(([, parts]) => parts.every((p) => !p.text.includes("finishing"))), "no row holds the file's status");
+    assert.ok(storyFactRows(slot).every(([, part]) => !part.text.includes("finishing")), "no row holds the file's status");
     const idle = storyCardView(slot, true, false).stage;
     assert.deepEqual([idle.word, idle.tone], ["goes on at retro on the next launch", "warn"]);
     const backlog = { id: "s", status: "running", size: 2, spent: { usd: 1, unpriced: 0 } };
@@ -1269,13 +1269,13 @@ describe("runner-ui page", () => {
     const answer = { text: "yes", accepted: true, at: "2026-12-10T10:00:00Z" };
     const parked = storyCardView({ ...slot, park: { decisions: [{}, { answer }] } }, false, true);
     assert.equal(parked.stage.word, "parked at P2");
-    assert.deepEqual(parked.rows, [["park", [{ text: "2 decisions, 1 answered", tone: "warn" }]]]);
+    assert.deepEqual(parked.rows, [["park", { text: "2 decisions, 1 answered", tone: "warn" }]]);
     const stop = { reason: "verify failed" };
     const both = storyCardView({ ...slot, park: { decisions: [{}] }, stop }, false, true);
     assert.equal(both.stage.word, "parked and stopped at P2");
     assert.deepEqual(both.rows, [
-      ["park", [{ text: "1 decision", tone: "warn" }]],
-      ["stop", [{ text: "verify failed", tone: "bad" }]],
+      ["park", { text: "1 decision", tone: "warn" }],
+      ["stop", { text: "verify failed", tone: "bad" }],
     ]);
     assert.equal(stopText({ reason: "ask" }), "ask");
   });
@@ -1342,6 +1342,8 @@ describe("runner-ui page", () => {
     assert.equal(text(stale, "branch"), "branch missing");
     assert.equal(text(stale, "forced"), "beside sib (asked)");
     assert.equal(text(stale, "stop"), "its worktree is missing");
+    const tone = (name: string): string | undefined => stale.find(([n]) => n === name)?.[1].tone;
+    assert.deepEqual([tone("stopped"), tone("stop")], ["bad", "bad"], "red, as a slot's and a cloud card's stop");
     assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3 h ago");
   });
 

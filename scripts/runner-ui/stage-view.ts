@@ -69,11 +69,17 @@ export function doneText(done: { hold: number; total: number }): string {
   return `${done.hold} / ${done.total} hold`;
 }
 
-/** One piece of a card row's value: its text and the class it shows in, if any. */
-export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "rest" };
+/**
+ * A card row's value, on every card: its text, the class it shows in (`running` green, `warn` orange, `bad` red, `muted`
+ * grey), if any, and whether it is a link (a cloud session's).
+ */
+export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "running"; link?: true };
+
+/** A card row: its name and its value. */
+export type CardRow = [string, CardText];
 
 /** A story card: the stage its badge shows (word, tone and hover title), then its own rows. */
-export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
+export type StoryCardView = { stage: Stage; rows: CardRow[] };
 
 /**
  * A slot's stage: an `idle` story is under way with no slot (a `no slot` card), and `running` says whether a local
@@ -90,10 +96,10 @@ export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stag
  * and its word the phase, so no row repeats either.
  */
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
-  const rows: [string, CardText[]][] = [];
-  if (slot.park) rows.push(["park", [{ text: parkText(slot.park), tone: "warn" }]]);
-  if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "bad" }]]);
-  if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);
+  const rows: CardRow[] = [];
+  if (slot.park) rows.push(["park", { text: parkText(slot.park), tone: "warn" }]);
+  if (slot.stop) rows.push(["stop", { text: stopText(slot.stop), tone: "bad" }]);
+  if (slot.held) rows.push(["held", { text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]);
   return { stage: slotStage(slot, idle, running), rows };
 }
 
@@ -101,9 +107,9 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
  * The rows every story card takes from its story's file and handoff, a cloud or a claimed story's included: its epic
  * (`lone story` with none), then its Done items by its handoff (`3 / 7 hold`) when it has one.
  */
-export function storyFactRows(story: Pick<CardSlot, "epic" | "done">): [string, CardText[]][] {
-  const rows: [string, CardText[]][] = [["epic", [story.epic === null ? { text: "lone story", tone: "muted" } : { text: story.epic }]]];
-  if (story.done) rows.push(["done items", [{ text: doneText(story.done) }]]);
+export function storyFactRows(story: Pick<CardSlot, "epic" | "done">): CardRow[] {
+  const rows: CardRow[] = [["epic", story.epic === null ? { text: "lone story", tone: "muted" } : { text: story.epic }]];
+  if (story.done) rows.push(["done items", { text: doneText(story.done) }]);
   return rows;
 }
 

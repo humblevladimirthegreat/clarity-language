@@ -7,6 +7,7 @@
 
 import type { CloudState, CloudView } from "../lib/runner-api.ts";
 import { type Stage, storyStage } from "../lib/story-stage.ts";
+import type { CardRow } from "./stage-view.ts";
 
 // ---- The API's shapes ----
 
@@ -68,17 +69,14 @@ export function cloudStep(record: CloudView): Stage {
   });
 }
 
-/** One value on a cloud card: its text, the class it shows in, and whether it is a session link. */
-export type CloudValue = { text: string; tone?: "muted" | "warn" | "bad" | "running"; link?: true };
-
 /**
  * The rows of a cloud card after its `status` row (the badge, which the page draws first): any stop, what a held record
  * waits for and since when, its session (none before it fires), when it was fired, and its watcher. The branch's
  * status is the badge's title and its phase the badge's word (`cloudStep`), so no row repeats either.
  */
-export function cloudRows(record: CloudView): [string, CloudValue][] {
+export function cloudRows(record: CloudView): CardRow[] {
   const stop = effectiveStop(record);
-  const rows: [string, CloudValue][] = [];
+  const rows: CardRow[] = [];
   if (stop !== null) rows.push(["stop", { text: stop, tone: "bad" }]);
   if (record.held) {
     rows.push(["held for", { text: `${record.held.by.join(", ")} (${record.held.why})`, tone: "warn" }]);

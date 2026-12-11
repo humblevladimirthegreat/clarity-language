@@ -8,6 +8,7 @@
 import type { HereView } from "../lib/runner-api.ts";
 import { phaseWord, type Stage } from "../lib/story-stage.ts";
 import { when } from "./cloud-view.ts";
+import type { CardRow } from "./stage-view.ts";
 
 /** A claimed story (`/api/status`'s `here`): the API's (scripts/lib/runner-api.ts). */
 export type { HereView };
@@ -49,25 +50,22 @@ export function hereStage(view: Pick<HereView, "stale" | "stopped" | "stop" | "l
   return { word: "building", tone: "ok", title };
 }
 
-/** One value on a Here card: its text, and the class it shows in. */
-export type HereValue = { text: string; tone?: "muted" | "warn" | "running" };
-
 /**
  * The rows of a Here card: its sessions, when it was claimed, its activity (amber once stale), its branch's tip
  * (`branch missing` in amber with none), then `forced` (the stories it was forced beside, and why), `stopped` and
- * `landing` when set, and the doctor's `stop` last.
+ * `landing` when set, and the doctor's `stop` last; `stopped` and `stop` in red, as a slot's and a cloud card's stop.
  */
-export function hereRows(view: HereView, now: Date): [string, HereValue][] {
-  const rows: [string, HereValue][] = [
+export function hereRows(view: HereView, now: Date): CardRow[] {
+  const rows: CardRow[] = [
     ["sessions", { text: view.sessions.join(", ") }],
     ["claimed", { text: when(view.claimed) }],
     ["activity", view.stale ? { text: hereActivity(view, now), tone: "warn" } : view.active === null ? { text: hereActivity(view, now), tone: "muted" } : { text: hereActivity(view, now), tone: "running" }],
     ["branch", view.tip === null ? { text: "branch missing", tone: "warn" } : { text: view.tip }],
   ];
   if (view.forced) rows.push(["forced", { text: `beside ${view.forced.by.join(", ")} (${view.forced.why})`, tone: "warn" }]);
-  if (view.stopped !== undefined) rows.push(["stopped", { text: when(view.stopped), tone: "warn" }]);
+  if (view.stopped !== undefined) rows.push(["stopped", { text: when(view.stopped), tone: "bad" }]);
   if (view.landing !== undefined) rows.push(["landing", { text: view.landing }]);
-  if (view.stop !== undefined) rows.push(["stop", { text: view.stop, tone: "warn" }]);
+  if (view.stop !== undefined) rows.push(["stop", { text: view.stop, tone: "bad" }]);
   return rows;
 }
 

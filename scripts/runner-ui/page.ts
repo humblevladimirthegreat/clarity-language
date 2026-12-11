@@ -11,12 +11,12 @@
  * `message`, in the runner's own words, and a done write shows nothing but its effect.
  */
 import { Marked } from "marked";
-import { cancelAction, type CloudAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudValue, type CloudView, when } from "./cloud-view.ts";
-import { buildHerePrompt, buildHereShown, hereRows, hereStage, type HereValue, type HereView, releaseAction, type ReleaseAction } from "./here-view.ts";
+import { cancelAction, type CloudAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudView, when } from "./cloud-view.ts";
+import { buildHerePrompt, buildHereShown, hereRows, hereStage, type HereView, releaseAction, type ReleaseAction } from "./here-view.ts";
 import { liveStories, type LiveWhere } from "./live-stories.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
-import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, stopText, storyCardView, storyFactRows, unitsText } from "./stage-view.ts";
+import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardRow, type CardText, statusCell, stopText, storyCardView, storyFactRows, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { Stage } from "../lib/story-stage.ts";
 import { type LiveSession, liveHead, turnLine } from "./live-log-view.ts";
@@ -87,8 +87,9 @@ function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
   return dl;
 }
 
-/** One piece of a card row's value as the page draws it: text in its tone's class, or plain text. */
+/** A card row's value as the page draws it: a session link, text in its tone's class, or plain text. */
 function cardText(part: CardText): Child {
+  if (part.link) return sessionLink(part.text);
   return part.tone ? el("span", part.tone, part.text) : part.text;
 }
 
@@ -99,9 +100,7 @@ function toneClass(tone: Stage["tone"]): string {
 
 /** A stage's badge: its word in its tone, the file's status as its title. */
 function stageBadge(stage: Stage): HTMLSpanElement {
-  const span = badge(stage.word, stage.tone ?? undefined);
-  span.title = stage.title;
-  return span;
+  return badge(stage.word, stage.tone, stage.title);
 }
 
 // ---- The server ----
@@ -344,7 +343,7 @@ function sessionLink(url: string): HTMLAnchorElement | HTMLSpanElement {
  * cloud** button.
  */
 function cloudCard(record: CloudCard): HTMLElement {
-  const rows = cloudRows(record).map(([name, value]): [string, Child] => [name, cloudValue(value)]);
+  const rows = cloudRows(record);
   // A stopped run offers the backlog row's Run again in cloud button, once the backlog has loaded.
   const action = cloudCardAction(record);
   const story = action === "again" ? backlogStory(record.id) : null;
@@ -359,13 +358,13 @@ function cloudCard(record: CloudCard): HTMLElement {
  * stale or stopped claim carries **Release**.
  */
 function hereCard(view: HereCard): HTMLElement {
-  const rows = hereRows(view, new Date()).map(([name, value]): [string, Child] => [name, hereValue(value)]);
+  const rows = hereRows(view, new Date());
   const action = releaseAction(view);
   return storyCardOf({ head: whereBadge("here"), id: view.id, stage: hereStage(view, view.story), story: view.story, buttons: [action && releaseButton(action)], rows });
 }
 
 /** What `storyCardOf` draws: the card's head before the id, its stage, its story's facts, its buttons and its own rows. */
-type CardParts = { head: HTMLElement; id: string; stage: Stage; story: RunnerSlot | null; buttons: Child[]; rows: [string, Child | Child[]][] };
+type CardParts = { head: HTMLElement; id: string; stage: Stage; story: RunnerSlot | null; buttons: Child[]; rows: CardRow[] };
 
 /**
  * Every story card, in a slot, off one, with none, in the cloud or claimed here: `head` (a slot's label, or the
@@ -376,26 +375,21 @@ type CardParts = { head: HTMLElement; id: string; stage: Stage; story: RunnerSlo
  */
 function storyCardOf(parts: CardParts): HTMLElement {
   const { story, stage } = parts;
-  const [epic, ...facts] = story ? storyFactRows(story).map(([name, texts]): [string, Child[]] => [name, texts.map(cardText)]) : [];
+  const drawn = (rows: CardRow[]): [string, Child][] => rows.map(([name, text]) => [name, cardText(text)]);
+  const [epic, ...facts] = story ? drawn(storyFactRows(story)) : [];
   const card = el("div", `slot${toneClass(stage.tone)}`);
   card.append(
     el("div", "slot-head", parts.head, storyOpen(parts.id)),
     ...cardActions(...parts.buttons, ...(story ? [...storyMarks(story), areaBadge(story)] : [])),
-    fields([...(epic ? [epic] : []), ["status", [stageBadge(stage), stageAgeText(story?.since ?? null)]], ...facts, ...parts.rows]),
+    fields([...(epic ? [epic] : []), ["status", [stageBadge(stage), stageAgeText(story?.since ?? null)]], ...facts, ...drawn(parts.rows)]),
   );
   return card;
 }
 
 /** The badge a card or a backlog row carries for a story that runs off the local runner: `cloud`, `here`, `cloud, held`. */
 function whereBadge(where: Exclude<LiveWhere, "slot"> | string): HTMLSpanElement {
-  const span = badge(where, "where");
-  span.title = where === "here" ? "Claimed by an interactive session" : where === "cloud" ? "Runs in a cloud session" : "Held until the stories it waits for merge, then fired in a cloud session";
-  return span;
-}
-
-/** One Here card value as the page draws it: text in its tone's class, or plain text. */
-function hereValue(value: HereValue): Child {
-  return value.tone ? el("span", value.tone, value.text) : value.text;
+  const title = where === "here" ? "Claimed by an interactive session" : where === "cloud" ? "Runs in a cloud session" : "Held until the stories it waits for merge, then fired in a cloud session";
+  return badge(where, "where", title);
 }
 
 /** **Release** on a Here card: it confirms first, as Start does, and shows a refusal; the card goes with the next poll. */
@@ -434,12 +428,6 @@ function buildHereButton(story: BacklogStoryView, live: boolean): HTMLButtonElem
     );
   });
   return button;
-}
-
-/** One cloud card value as the page draws it: a session link, text in its tone's class, or plain text. */
-function cloudValue(value: CloudValue): Child {
-  if (value.link) return sessionLink(value.text);
-  return value.tone ? el("span", value.tone, value.text) : value.text;
 }
 
 /**
@@ -487,7 +475,7 @@ function nextCard(status: RunnerStatus): HTMLElement | null {
   const epic = item.kind === "epic" ? item.name : el("span", "muted", "lone story");
   const priority = story.priority ?? item.priority;
   const card = el("div", "slot next-up");
-  card.title = nextBadge().title;
+  card.title = NEXT_TITLE;
   card.append(
     el("div", "slot-head", el("span", "slot-label", "next"), storyOpen(id)),
     ...cardActions(skipRetroButton(id, story.skipRetro, story.status), stopAfterButton(id, story.status), ...storyMarks(story), areaBadge(story)),
@@ -508,8 +496,7 @@ function nextCard(status: RunnerStatus): HTMLElement | null {
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
-  const own = rows.map(([name, parts]): [string, Child[]] => [name, parts.map(cardText)]);
-  const card = storyCardOf({ head: label, id: slot.id, stage, story: slot, buttons: [skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status)], rows: own });
+  const card = storyCardOf({ head: label, id: slot.id, stage, story: slot, buttons: [skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status)], rows });
   if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));
   return card;
 }
@@ -825,32 +812,32 @@ function noPriorityDivider(count: number): HTMLElement {
   return el("div", "no-priority-divider", toggle);
 }
 
-function badge(text: string, tone?: string): HTMLSpanElement {
-  return el("span", tone ? `badge ${tone}` : "badge", text);
+/** A badge: its text, in its tone's class when it has one, with `title` shown on hover when given. */
+function badge(text: string, tone?: string | null, title?: string | null): HTMLSpanElement {
+  const span = el("span", tone ? `badge ${tone}` : "badge", text);
+  if (title) span.title = title;
+  return span;
 }
 
 /** An item's readiness badge (`itemReadiness`): `no priority` plain, `not ready` orange; none for null. */
 function readinessBadge(readiness: ReturnType<typeof itemReadiness>): HTMLSpanElement | null {
   if (readiness === null) return null;
-  const span = badge(readiness, readiness === "not ready" ? "warn" : undefined);
-  span.title =
-    readiness === "not ready" ? "Has a priority, but every waiting story is blocked; the last line under each story says why" : "Has no priority, so the runner never picks it; set one to queue it";
-  return span;
+  const title = readiness === "not ready" ? "Has a priority, but every waiting story is blocked; the last line under each story says why" : "Has no priority, so the runner never picks it; set one to queue it";
+  return badge(readiness, readiness === "not ready" ? "warn" : null, title);
 }
 
 /** A story mark's badge, its title shown on hover. */
 function markBadge(mark: StoryMark): HTMLSpanElement {
-  const span = badge(mark.text);
-  span.title = mark.title;
-  return span;
+  return badge(mark.text, null, mark.title);
 }
+
+/** What the `next` badge and card say on hover. */
+const NEXT_TITLE =
+  "The story the runner takes up once the stories under way finish, counting the stories they unblock, as npm run backlog -- next names it; with a slot free now, the runner may start another sooner (npm run backlog -- next --slots)";
 
 /** The `next` badge of the story the runner takes up once the stories under way finish (`BacklogView.nextUp`). */
 function nextBadge(): HTMLSpanElement {
-  const span = badge("next", "next-up");
-  span.title =
-    "The story the runner takes up once the stories under way finish, counting the stories they unblock, as npm run backlog -- next names it; with a slot free now, the runner may start another sooner (npm run backlog -- next --slots)";
-  return span;
+  return badge("next", "next-up", NEXT_TITLE);
 }
 
 /** A story's `reload` and `global` marks as badges; none for a story without either. Its areas go in `areaBadge`. */
@@ -1005,8 +992,7 @@ function renderBacklog(view: BacklogView): void {
       // A waiting story, `todo` and nowhere else, shows no status word: the backlog is made of them.
       const cell = statusCell(story, live, story.cloud);
       const quiet = !live && cell.word === "todo" && cell.where === null;
-      const word = !quiet && badge(cell.word, cell.tone ?? undefined);
-      if (word && cell.title !== null) word.title = cell.title;
+      const word = !quiet && badge(cell.word, cell.tone, cell.title);
       const where = cell.where !== null && whereBadge(cell.where);
       // The story the runner takes up next once the stories under way finish (`nextUp`) has a `next` badge and a
       // yellow edge on each of its lines.
