@@ -2,9 +2,9 @@
 /**
  * The paid model eval of the English helper's quality loop ([english-helper-eval.md](../docs/meta/procedures/english-helper-eval.md#model-eval-paid)):
  * the model eval. For each sampled English → Ageben checkpoint item, build the helper's
- * `--llm-prompt` with the item's own answers held out of the examples, have a small model write
+ * LLM prompt with the item's own answers held out of the examples, have a small model write
  * the Ageben, check the draft for free (exact match with an accepted answer, parse, unknown
- * words, `--verify` checks), back-translate it with the Ageben → English prompt, and have a
+ * words, the verify checks), back-translate it with the Ageben → English prompt, and have a
  * stronger model judge the draft against the item's English. Each miss is read against the free
  * metrics: was the sentence self-contained, and was each reference word the draft did not use
  * in the prompt (word), shown as a pattern, or missing (coverage.ts)?
@@ -16,22 +16,6 @@
  * Output goes to `tmp/state/english-helper-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per item; a
  * rerun with the same settings reuses rows whose prompt is unchanged), `report.md`, `report.json`.
  *
- * Run: npm run english-helper-eval -- [flags]
- *   --n N              how many items to sample (default 100)
- *   --seed S           the sampling seed (default 1)
- *   --concurrency C    items in flight at once (default 2)
- *   --translator M     the model that writes the Ageben (default claude-haiku-5-5)
- *   --back M           the model that back-translates a draft (default claude-haiku-5-5)
- *   --judge M          the model that judges a draft against the English (default claude-opus-5-5)
- *   --fresh            ignore the stored results and pay for every item again
- *   --only page.md:line[,page.md:line …]   run those items, no sampling
- *   --dry              list the sample and prompt sizes; with --only, print the prompts; no model calls
- *   --variant V        helper (default), summaries, oracle-words or oracle-gloss: an ablation, below
- *   --compare          print the stored variants side by side on the items they share, paired on
- *                      the English; no model calls
- *   --variants a,b     with --compare, pair only the variants named (default every stored one)
- *   --help, -h         print this comment and exit
- *
  * The plain run (`helper`) leaves the section rules (the linked sections' summaries and form
  * lines) out of the prompt; `summaries` puts them in and changes nothing else, so the pair shows
  * what the summaries add.
@@ -42,8 +26,8 @@
  *                 choosing the words is done, so what still misses is putting them in order
  *   oracle-gloss  that answer's gloss line, in sentence order: the plan is done, so what still
  *                 misses is spelling each word from the analysis
- * Run each with the same `--n` and `--seed` as a plain run, then `--compare`. A variant keeps its
- * own `results-<variant>.jsonl` and report, so one run never clears another's stored replies.
+ * Run a variant on the items of a stored plain run, then compare them. A variant keeps its own
+ * `results-<variant>.jsonl` and report, so one run never clears another's stored replies.
  *
  * The sample is spread evenly over the three levels (beginner, intermediate, advanced), not in
  * proportion to the pool, so every level shows its misses in a small batch.
@@ -52,6 +36,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { analyzeEnglish } from "../src/english-helper/analyze.js";
 import { coverWord, promptShows, treeWords, type Coverage } from "../src/english-helper/coverage.js";
 import { buildHelperPrompt } from "../src/english-helper/llm-prompt.js";
@@ -72,40 +57,76 @@ import { tmpPath } from "../src/tmp-paths.js";
 // ---------------------------------------------------------------------------------------------
 // Options
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^#!.*\n|^\/\*\*|^ \* ?/gm, ""));
-  process.exit(0);
-}
-
-function flag(name: string, fallback: string): string {
-  const at = process.argv.indexOf(`--${name}`);
-  return at >= 0 && process.argv[at + 1] ? process.argv[at + 1]! : fallback;
-}
-const N = Number(flag("n", "100"));
-const SEED = Number(flag("seed", "1"));
-const CONCURRENCY = Number(flag("concurrency", "2"));
-// Full model IDs: the CLI's `haiku` alias can resolve to an older model.
-const TRANSLATOR = flag("translator", "claude-haiku-5-5");
-const BACK = flag("back", "claude-haiku-5-5");
-const JUDGE = flag("judge", "claude-opus-5-5");
-const FRESH = process.argv.includes("--fresh");
-const ONLY = flag("only", "").split(",").filter(Boolean);
-const DRY = process.argv.includes("--dry");
-const COMPARE = process.argv.includes("--compare");
 const VARIANTS = ["helper", "summaries", "oracle-words", "oracle-gloss"] as const;
 type Variant = (typeof VARIANTS)[number];
-const VARIANT = flag("variant", "helper") as Variant;
-if (!VARIANTS.includes(VARIANT)) {
-  console.error(`--variant needs one of ${VARIANTS.join(", ")}`);
-  process.exit(2);
-}
+const wholeNumber = (value: string) => /^\d+$/.test(value) || "a whole number";
+
+const cli = defineCli({
+  summary:
+    "The paid model eval of the English helper (docs/meta/procedures/english-helper-eval.md#model-eval-paid). For each\n" +
+    "sampled English → Ageben checkpoint item: the helper's LLM prompt with the item's own answers held out, a small\n" +
+    "model's Ageben draft, the free checks (exact match, parse, unknown words, the verify checks), a back-translation, and\n" +
+    "a stronger model's verdict against the item's English; each miss is read against the free metrics. A draft equal to\n" +
+    "an accepted answer is right, and one that does not parse is wrong, with no further call. Calls `claude -p`, so it\n" +
+    "costs money. Writes tmp/state/english-helper-eval/: results.jsonl (one row per item; a rerun with the same settings\n" +
+    "reuses rows whose prompt is unchanged), report.md and report.json. The sample is spread evenly over the three levels.",
+  flags: {
+    n: { type: "string", value: "N", default: "100", check: wholeNumber, help: "how many items to sample" },
+    seed: { type: "string", value: "S", default: "1", check: wholeNumber, help: "the sampling seed" },
+    concurrency: { type: "string", value: "C", default: "2", check: wholeNumber, help: "items in flight at once" },
+    // Full model IDs: the CLI's `haiku` alias can resolve to an older model.
+    translator: { type: "string", value: "M", default: "claude-haiku-5-5", help: "the model that writes the Ageben" },
+    back: { type: "string", value: "M", default: "claude-haiku-5-5", help: "the model that back-translates a draft" },
+    judge: { type: "string", value: "M", default: "claude-opus-5-5", help: "the model that judges a draft against the English" },
+    fresh: { type: "boolean", help: "ignore the stored results and pay for every item again" },
+    only: { type: "string", value: "PAGE:LINE,…", help: "run those items (page.md:line, comma-separated), no sampling" },
+    dry: { type: "boolean", help: "list the sample and prompt sizes; with --only, print the prompts; no model calls" },
+    variant: {
+      type: "string",
+      value: "V",
+      default: "helper",
+      choices: VARIANTS,
+      help:
+        "an ablation. The plain run (`helper`) leaves the section rules (the linked sections' summaries and form lines) out\n" +
+        "of the prompt; `summaries` puts them in and changes nothing else. Each oracle adds one section to the prompt with\n" +
+        "the section rules in, built from the item's first accepted answer: `oracle-words` that answer's words with their\n" +
+        "glosses, in alphabetical order (what still misses is putting them in order); `oracle-gloss` its gloss line, in\n" +
+        "sentence order (what still misses is spelling each word). Run a variant on the items of a stored plain run, naming\n" +
+        "them with --only (each row's `source` in tmp/state/english-helper-eval/results.jsonl), then --compare; the same\n" +
+        "--n and --seed give the same sample only while no checkpoint item has changed. A variant keeps its own\n" +
+        "results-<variant>.jsonl and report",
+    },
+    compare: {
+      type: "boolean",
+      help: "print the stored variants side by side on the items they share, paired on the English; no model calls",
+    },
+    variants: {
+      type: "string",
+      value: "A,B",
+      check: (value) =>
+        value.split(",").filter(Boolean).every((name) => (VARIANTS as readonly string[]).includes(name)) || `variant names from ${VARIANTS.join(", ")}`,
+      help: "with --compare, pair only the variants named (default every stored one)",
+    },
+  },
+  exits: {
+    0: ["the run scored every item and wrote its report", "--dry or --compare printed"],
+    1: "an item failed (listed in the report)",
+  },
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const N = Number(flags.n);
+const SEED = Number(flags.seed);
+const CONCURRENCY = Number(flags.concurrency);
+const TRANSLATOR = flags.translator;
+const BACK = flags.back;
+const JUDGE = flags.judge;
+const FRESH = flags.fresh;
+const ONLY = (flags.only ?? "").split(",").filter(Boolean);
+const DRY = flags.dry;
+const COMPARE = flags.compare;
+const VARIANT = flags.variant as Variant;
 const isOracle = (variant: Variant) => variant === "oracle-words" || variant === "oracle-gloss";
-const COMPARED = flag("variants", "").split(",").filter(Boolean) as Variant[];
-const unknownVariants = COMPARED.filter((variant) => !VARIANTS.includes(variant));
-if (unknownVariants.length) {
-  console.error(`--variants: no variant ${unknownVariants.join(", ")} (one of ${VARIANTS.join(", ")})`);
-  process.exit(2);
-}
+const COMPARED = (flags.variants ?? "").split(",").filter(Boolean) as Variant[];
 
 const OUT = tmpPath("state", "english-helper-eval");
 const EMPTY = join(OUT, "empty");
@@ -150,7 +171,7 @@ function sampleItems(): Item[] {
     const picked = pool.filter((item) => ONLY.includes(item.source));
     const found = new Set(picked.map((item) => item.source));
     const absent = ONLY.filter((source) => !found.has(source));
-    if (absent.length) throw new Error(`--only: no item at ${absent.join(", ")}`);
+    if (absent.length) cli.refuse(`--only: no item at ${absent.join(", ")}`);
     return picked;
   }
   const random = rng(SEED);
@@ -472,10 +493,7 @@ function compareVariants(): void {
     const rows = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Row).filter((row) => row.outcome);
     return rows.length ? [{ variant, rows: new Map(rows.map((row) => [row.english, row])) }] : [];
   });
-  if (stored.length < 2) {
-    console.error("--compare needs stored results of at least two variants (run each with the same --n and --seed)");
-    process.exit(2);
-  }
+  if (stored.length < 2) cli.refuse("--compare needs stored results of at least two variants (run each on the same items)");
   const common = [...stored[0]!.rows.keys()].filter((source) => stored.every((s) => s.rows.has(source)));
   const base = stored[0]!;
   const missOf = (s: (typeof stored)[number], sources: string[]) => (sources.length ? pct(mean(sources.map((source) => MISS[s.rows.get(source)!.outcome!]))) : "-");

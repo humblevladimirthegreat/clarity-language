@@ -1,5 +1,5 @@
 /**
- * Realizer tables: `npm run realizer-tables -- --write | --check`.
+ * Realizer tables: writes or checks the generated lists of realizer entries.
  *
  * Finds each realizer entry by its helper call, a line `export const NAME = <table>Entry(` in `src/realize/*.ts` or
  * `src/parse/gloss-leaf*.ts` (test and generated files skipped), and writes the lists the consumers build their
@@ -9,16 +9,29 @@
  * the output depends only on the files. Each item reads its entry through a getter, so loading the list touches no
  * family's constant (a family file reaches its consumer, and so this list, before its own constant is set); a consumer
  * builds its table on first use. `src/realize/tables.test.ts` catches an entry written any other way.
- *
- * - `--write`: writes each file that would change.
- * - `--check`: writes nothing; exits 1 with one line per stale file.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const USAGE = "usage: npm run realizer-tables -- --write | --check";
+
+const cli = defineCli({
+  summary:
+    "Writes or checks the lists of realizer entries: src/realize/tables.generated.ts (frame, detail, term, piece and link\n" +
+    "entries) and src/parse/gloss-leaf-tables.generated.ts (gloss-leaf entries), from each `export const NAME = <table>Entry(`\n" +
+    "line in src/realize/*.ts and src/parse/gloss-leaf*.ts. Give exactly one of the two flags.",
+  flags: {
+    write: { type: "boolean", help: "write each file that would change" },
+    check: { type: "boolean", help: "write nothing; exit 1 with one line per stale file" },
+  },
+  exits: {
+    0: ["--write: the stale files written, one line each", "--check: every file current"],
+    1: "--check: a file is stale (one line each on stderr)",
+  },
+});
 
 /** The tables an entry helper feeds, by the helper's prefix, with the list each one lands in. */
 const LISTS = {
@@ -118,13 +131,10 @@ export function syncTables(root: string, write: boolean): string[] {
 }
 
 function main(argv: string[]): number {
-  const mode = argv[0];
-  if (argv.length !== 1 || (mode !== "--write" && mode !== "--check")) {
-    console.error(USAGE);
-    return 2;
-  }
-  const stale = syncTables(ROOT, mode === "--write");
-  if (mode === "--write") {
+  const { flags } = cli.parse(argv);
+  if (flags.write === flags.check) cli.refuse("give exactly one of --write and --check");
+  const stale = syncTables(ROOT, flags.write);
+  if (flags.write) {
     for (const line of stale) console.log(`wrote ${line}`);
     return 0;
   }

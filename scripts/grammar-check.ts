@@ -13,16 +13,13 @@
  * 4. Lists the ALL(*) ambiguity reports the parser collected over the doc corpus: decisions whose
  *    alternatives the token types alone do not separate, so a gate or payload check decides.
  *
- * 5. With `--variants`, does step 3 over each doc span with one word deleted or two neighboring words swapped, and
- *    also lists inputs the parser rejects that the gate-free grammar accepts: a gate (or a check after parsing)
- *    rejected them.
- *
- * Run: npm run grammar-check -- [--json tmp/out/grammar-check.json] [--examples N] [--no-lr1] [--variants]
- * (`--no-lr1` skips the LR(1) build for a quicker doc-corpus pass; it then proves nothing.)
+ * 5. Optionally does step 3 over each doc span with one word deleted or two neighboring words swapped, and also lists
+ *    inputs the parser rejects that the gate-free grammar accepts: a gate (or a check after parsing) rejected them.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { gastToBnf, showProduction } from "../src/grammar-check/bnf.js";
 import { docSpans, spanVariants } from "../src/grammar-check/corpus.js";
 import { countDerivations } from "../src/grammar-check/derivations.js";
@@ -38,11 +35,35 @@ import { allTokens } from "../src/parse/tokens.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tokenizeUtterance } from "../src/parse/tokenize.js";
 
-const args = process.argv.slice(2);
-const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : undefined;
-const examples = args.includes("--examples") ? Number(args[args.indexOf("--examples") + 1]) : 2;
-const skipLr1 = args.includes("--no-lr1");
-const withVariants = args.includes("--variants");
+const cli = defineCli({
+  summary:
+    "Checks that the sentence grammar gives every input at most one tree. Reports each finding and fails on any of: a\n" +
+    "`GATE` or `IGNORE_AMBIGUITIES` in sentence-grammar.ts, a nullable symbol with two empty derivations, an LR(1)\n" +
+    "conflict, a doc sentence with two gate-free trees or none, or an ALL(*) ambiguity report.",
+  flags: {
+    json: { type: "string", value: "FILE", path: true, help: "also write the findings as JSON to FILE (e.g. tmp/out/grammar-check.json)" },
+    examples: {
+      type: "string",
+      value: "N",
+      default: "2",
+      check: (value) => /^\d+$/.test(value) || "a whole number",
+      help: "example inputs listed per finding",
+    },
+    "no-lr1": { type: "boolean", help: "skip the LR(1) build for a quicker doc-corpus pass; it then proves nothing" },
+    variants: {
+      type: "boolean",
+      help:
+        "also count the gate-free trees of each doc span with one word deleted or two neighboring words swapped, and list\n" +
+        "inputs the parser rejects that the gate-free grammar accepts: a gate (or a check after parsing) rejected them",
+    },
+  },
+  exits: { 0: "one tree per input (not proved with --no-lr1)", 1: "a finding failed the check" },
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const jsonOut = flags.json;
+const examples = Number(flags.examples);
+const skipLr1 = flags["no-lr1"];
+const withVariants = flags.variants;
 
 // Gates: the grammar must decide by structure and token types, so no gate may choose a tree.
 const parserSource = readFileSync(join(REPO_ROOT, "src", "parse", "sentence-grammar.ts"), "utf8");

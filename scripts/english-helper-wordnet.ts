@@ -2,8 +2,7 @@
  * Writes src/generated/english-wordnet.json, the English helper's WordNet reverse index
  * (src/english-helper/wordnet-index.ts): English words with no lexicon sense → the lexicon
  * senses WordNet relates them to, and the classes the lexicon leaves out on purpose.
- *
- * Run: npm run english-helper-wordnet   (after a lexicon CSV change; the staleness test says when)
+ * Run it after a lexicon CSV change; the staleness test says when.
  *
  * Fetches Open English WordNet 2025 into tmp/cache/oewn-2025/ once. The output holds English words only, never root
  * spellings, so it is committed and neither the site build nor CI needs WordNet.
@@ -19,6 +18,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { buildLexiconIndex } from "../src/english-helper/lexicon.js";
 import { WORDNET_INDEX_VERSION, wordnetInputs, type RouteClass, type WordnetEntry, type WordnetIndex, type WordnetRoute } from "../src/english-helper/wordnet-index.js";
 import { parseCompoundCsv, parseOverlayCsv, parsePublishedCsv } from "../src/lexicon-search.js";
@@ -32,6 +32,14 @@ const BROADER_RANK = 4;
 const MEMBER_RANK = 3;
 /** Entries kept per word and part of speech. */
 const MAX_ENTRIES = 4;
+
+defineCli({
+  summary:
+    "Writes src/generated/english-wordnet.json, the English helper's WordNet reverse index: English words with no lexicon\n" +
+    "sense → the lexicon senses WordNet relates them to, and the classes the lexicon leaves out on purpose. Run it after a\n" +
+    "lexicon CSV change; the staleness test says when. Fetches Open English WordNet 2025 into tmp/cache/oewn-2025/ once.",
+  exits: { 0: "the index written" },
+}).parse(process.argv.slice(2));
 
 const published = parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8"));
 const compounds = parseCompoundCsv(readFileSync(dataPath("lexicon-compounds.csv"), "utf8"));

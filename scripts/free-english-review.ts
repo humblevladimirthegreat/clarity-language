@@ -4,13 +4,11 @@
  * phase 1 step 3): one JSON per top-level grammar page listing every free English line with its
  * section, Ageben, parser morph, and lint findings, so a page review cannot skip an example.
  * Output goes to `tmp/out/free-english-review/` (gitignored), plus an `index.json` of counts per page.
- *
- * Run: npm run free-english-review
- *      npm run free-english-review -- [docs/grammar/<page>.md ...]
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { extractFreeEnglish, lintFreeEnglish, type FreeEnglishFinding } from "../src/lint/free-english.js";
 import { pageSections, sectionAt } from "../src/lint/learning-order.js";
 import { fillSelf } from "../src/learner-name.js";
@@ -24,7 +22,23 @@ import { tmpPath } from "../src/tmp-paths.js";
 const grammarDir = join(REPO_ROOT, "docs", "grammar");
 const outDir = tmpPath("out", "free-english-review");
 
-const args = process.argv.slice(2);
+const cli = defineCli({
+  summary:
+    "Review lists for the free English pass (llm-gloss-prompt.md, phase 1 step 3): one JSON per top-level grammar page\n" +
+    "listing every free English line with its section, Ageben, parser morph, and lint findings, written to\n" +
+    "tmp/out/free-english-review/ with an index.json of counts per page.",
+  args: [
+    {
+      name: "page",
+      optional: true,
+      variadic: true,
+      path: true,
+      help: "only these grammar pages or folders (docs/grammar/<page>.md); default every sitting page",
+    },
+  ],
+  exits: { 0: "the review lists written" },
+});
+const args = cli.parse(process.argv.slice(2)).args.page;
 const sittingDir = (file: string) => {
   const dir = dirname(relative(grammarDir, file)).replaceAll("\\", "/");
   return dir === "." || dir === "beginner" || dir === "intermediate" || dir === "advanced";

@@ -1,67 +1,14 @@
 /**
  * The round trip (docs/meta/realizer.md#round-trip): every doc example read, realized and read again
  * (src/round-trip/round-trip.ts), printed as counts by verdict and by the key each trip is filed under: the key of its
- * first gap or difference, the one triage starts from.
- *
- * Options: --save  write the counts to tmp/state/round-trip.json
- *          --diff  print only the counts that changed since the save (with --save, then save the new counts)
- *          --ratchet  instead of counts, the ratchet's counts as JSON (`ratchetOf`: the ok list's size, and the failed
- *                  trips under the key of every part of every reading)
- *          --lower  lower the stored ratchet (src/round-trip/round-trip-ratchet.json, -ratchet-ok.txt and
- *                  -ratchet-notes.tsv, `ratchet-files.ts`) to the current run: the ok list gains each new ok trip and
- *                  drops each one no longer in the corpus, each stored key only falls, no key is added; prints each
- *                  change, and any listed trip no longer ok or key that rose or is new (the ratchet test fails on them)
- *          --check  --lower's comparison with nothing written (`checkRatchet`): the ok list's size stored → current,
- *                  each listed trip no longer ok, each key that rose or is new (with its accepted note) and each that
- *                  fell; exits 1 on a listed trip no longer ok or a key that rose or is new, the rises --lower names.
- *                  Takes no other flag. Saves its output, with the failed trips behind each key that rose or is new
- *                  (`risenTexts`), to tmp/logs/round-trip-check.log, named on the last line, so a rise needs no --texts run
- *          --lower --accept KEY … --reason TEXT  also raise each KEY to its current count and record why in the notes
- *                  file, so later --lower runs stop naming the rise: only for a key that already had failures, whose
- *                  trips now get further and stop at a later item (refused for a key at 0 or new)
- *          (no flag, or --diff)  after the counts, every trip of each verdict with 10 trips or fewer (`different`,
- *                  `unsettled`, rare gaps), with its file:line and key, so they need no --texts run; the whole output
- *                  is also saved to tmp/logs/round-trip-last.log, named on the last line
- *          --texts KEY …  instead of counts, the examples behind each key: a verdict (`gap:noRule`, `skipped:unread`),
- *                  a key (`claim`, `edge:force`), or a type that heads keys (`edge`); each text with its count and file;
- *                  also saved to tmp/logs/round-trip-texts.log, named on the last line
- *          --detail KEY …  as --texts, but each trip in full: verdict, key, file, text, realized gloss and spelling,
- *                  path, detail, and for a gap `at:`, the src/realize/ frames that raised it (`gapSite`). Prints the first 20 (`--limit N` for more; `--per-key N` for at most N from each key)
- *                  and saves all to tmp/logs/round-trip-detail.txt
- *          --tally KEY …  per key, its trip count, then each reason in the trips' detail lines (`tripReason`: the text
- *                  after the key or gloss, the gloss as `…`) with its count and one sample text with its file:line, the
- *                  commonest first; where triage of a key starts. Prints the top reasons, saves all to tmp/logs/round-trip-tally.txt
- *          --all-gaps  every gap of every trip, not just the first (`allTripGaps`): prints counts by gap kind, by each
- *                  gap's own key (not nested, nested, trips, distinct details) and the commonest noSpell words; saves one
- *                  line per gap to tmp/logs/round-trip-gaps.txt (with --json, the key table to tmp/state/round-trip-gaps.json)
- *          --prefer [FILE …]  instead of counts, the generated witnesses of the rows' preferences
- *                  (src/round-trip/prefer-witnesses.ts), for every grammar file or the FILEs named (`joins/relations.ts`):
- *                  one line per row with a `prefer` (its id, its fields, ok or what each failing witness wrote), all saved
- *                  to tmp/logs/round-trip-prefer.txt; exits 1 when a row fails. Takes no other flag
- *          --variants  with any of the above, run on the variant corpus (src/round-trip/variants.ts) instead of the doc
- *                  examples: its ratchet is src/round-trip/variant-ratchet.json, its save and logs are named
- *                  round-trip-variants*; the default run also counts the variants that read the same as their original
- *                  (a lost distinction or an unstated equivalence) and lists them in tmp/logs/round-trip-variants-same.txt
- *          --help, -h  print this comment and exit 0, before any other flag is read
- *
- * Run: npm run round-trip
- *      npm run round-trip -- --save
- *      npm run round-trip -- --diff
- *      npm run round-trip -- --check
- *      npm run round-trip -- --variants --check
- *      npm run round-trip -- --variants --all-gaps
- *      npm run round-trip -- --lower
- *      npm run round-trip -- --lower --accept unit:linker --reason "trips get past the stance frame (U12b)"
- *      npm run round-trip -- --texts claim edge
- *      npm run round-trip -- --detail gap:noSpell edge:force --limit 40
- *      npm run round-trip -- --detail edge:force unit:linker --per-key 1
- *      npm run round-trip -- --tally edge:force lexReading:restrictor
- *      npm run round-trip -- --all-gaps [--json]
- *      npm run round-trip -- --prefer joins/relations.ts
- * One text or one gloss: npm run realize -- view TEXT … | view --key KEY [--has TEXT] | spell GLOSS …
+ * first gap or difference, the one triage starts from. Its other modes keep and check the ratchet, list the trips
+ * behind a key, tally their reasons, count every gap, judge the rows' preference witnesses, and run on the variant
+ * corpus. One text or one gloss: `npm run realize`.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+
+import { defineCli } from "../src/define-cli.mjs";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { gapSite } from "../src/realize/gaps.js";
@@ -88,78 +35,177 @@ import { clip } from "./lib/build-output.ts";
 import { collectTexts, countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
 import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/trip-triage.ts";
 
-const USAGE = "Usage: npm run round-trip -- [--variants] [--save] [--diff] | --ratchet | --check | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json] | --prefer [FILE …]";
+const keyWord = (word: string): boolean => !word.startsWith("--");
+const positive = (value: string) => /^[1-9]\d*$/.test(value) || "a positive whole number";
 
-const fail = (message: string): never => {
-  console.error(`${message} ${USAGE}`);
-  process.exit(1);
-};
+const cli = defineCli({
+  summary:
+    "The round trip (docs/meta/realizer.md#round-trip): every doc example read, realized and read again, printed as counts\n" +
+    "by verdict and by the key each trip is filed under: the key of its first gap or difference, the one triage starts from.\n" +
+    "With no flag (or --diff), after the counts, every trip of each verdict with 10 trips or fewer (`different`,\n" +
+    "`unsettled`, rare gaps), with its file:line and key, so they need no --texts run; the whole output is also saved to\n" +
+    "tmp/logs/round-trip-last.log, named on the last line. One text or one gloss: `npm run realize -- view TEXT …`.",
+  flags: {
+    save: { type: "boolean", help: "write the counts to tmp/state/round-trip.json" },
+    diff: { type: "boolean", help: "print only the counts that changed since the save (with --save, then save the new counts)" },
+    ratchet: {
+      type: "boolean",
+      help:
+        "instead of counts, the ratchet's counts as JSON (`ratchetOf`: the ok list's size, and the failed trips under the\n" +
+        "key of every part of every reading). Takes no other flag",
+    },
+    check: {
+      type: "boolean",
+      help:
+        "--lower's comparison with nothing written (`checkRatchet`): the ok list's size stored → current, each listed trip\n" +
+        "no longer ok, each key that rose or is new (with its accepted note) and each that fell; exits 1 on a listed trip no\n" +
+        "longer ok or a key that rose or is new, the rises --lower names. Takes no other flag. Saves its output, with the\n" +
+        "failed trips behind each key that rose or is new (`risenTexts`), to tmp/logs/round-trip-check.log, named on the\n" +
+        "last line, so a rise needs no --texts run",
+    },
+    lower: {
+      type: "boolean",
+      help:
+        "lower the stored ratchet (src/round-trip/round-trip-ratchet.json, -ratchet-ok.txt and -ratchet-notes.tsv,\n" +
+        "`ratchet-files.ts`) to the current run: the ok list gains each new ok trip and drops each one no longer in the\n" +
+        "corpus, each stored key only falls, no key is added; prints each change, and any listed trip no longer ok or key\n" +
+        "that rose or is new (the ratchet test fails on them). Takes no other flag but --accept and --reason",
+    },
+    accept: {
+      type: "string",
+      value: "KEY",
+      more: keyWord,
+      help:
+        "with --lower and --reason: also raise each KEY to its current count and record why in the notes file, so later\n" +
+        "--lower runs stop naming the rise: only for a key that already had failures, whose trips now get further and stop\n" +
+        "at a later item (refused for a key at 0 or new)",
+    },
+    reason: { type: "string", value: "TEXT", more: keyWord, help: "with --accept: why the rise is expected (its words are joined with spaces)" },
+    texts: {
+      type: "string",
+      value: "KEY",
+      more: keyWord,
+      help:
+        "instead of counts, the examples behind each key: a verdict (`gap:noRule`, `skipped:unread`), a key (`claim`,\n" +
+        "`edge:force`), or a type that heads keys (`edge`); each text with its count and file; also saved to\n" +
+        "tmp/logs/round-trip-texts.log, named on the last line. Takes no other flag",
+    },
+    detail: {
+      type: "string",
+      value: "KEY",
+      more: keyWord,
+      help:
+        "as --texts, but each trip in full: verdict, key, file, text, realized gloss and spelling, path, detail, and for a\n" +
+        "gap `at:`, the src/realize/ frames that raised it (`gapSite`). Prints the first 20 and saves all to\n" +
+        "tmp/logs/round-trip-detail.txt. Takes no other flag but --limit and --per-key",
+    },
+    limit: { type: "string", value: "N", check: positive, help: "with --detail: print the first N trips (default 20)" },
+    "per-key": { type: "string", value: "N", check: positive, help: "with --detail: print at most N trips from each key (then no limit unless --limit)" },
+    tally: {
+      type: "string",
+      value: "KEY",
+      more: keyWord,
+      help:
+        "per key, its trip count, then each reason in the trips' detail lines (`tripReason`: the text after the key or\n" +
+        "gloss, the gloss as `…`) with its count and one sample text with its file:line, the commonest first; where triage\n" +
+        "of a key starts. Prints the top reasons, saves all to tmp/logs/round-trip-tally.txt. Takes no other flag",
+    },
+    "all-gaps": {
+      type: "boolean",
+      help:
+        "every gap of every trip, not just the first (`allTripGaps`): prints counts by gap kind, by each gap's own key (not\n" +
+        "nested, nested, trips, distinct details) and the commonest noSpell words; saves one line per gap to\n" +
+        "tmp/logs/round-trip-gaps.txt. Takes no other flag but --json",
+    },
+    json: { type: "boolean", help: "with --all-gaps: also save the key table to tmp/state/round-trip-gaps.json" },
+    prefer: {
+      type: "boolean",
+      help:
+        "instead of counts, the generated witnesses of the rows' preferences (src/round-trip/prefer-witnesses.ts), for\n" +
+        "every grammar file or the FILEs named: one line per row with a `prefer` (its id, its fields, ok or what each\n" +
+        "failing witness wrote), all saved to tmp/logs/round-trip-prefer.txt; exits 1 when a row fails. Takes no other flag",
+    },
+    variants: {
+      type: "boolean",
+      help:
+        "with any of the above but --prefer, run on the variant corpus (src/round-trip/variants.ts) instead of the doc\n" +
+        "examples: its ratchet is src/round-trip/variant-ratchet.json, its save and logs are named round-trip-variants*;\n" +
+        "the default run also counts the variants that read the same as their original (a lost distinction or an unstated\n" +
+        "equivalence) and lists them in tmp/logs/round-trip-variants-same.txt",
+    },
+  },
+  args: [
+    {
+      name: "FILE",
+      optional: true,
+      variadic: true,
+      check: (name: string) => GRAMMAR_FILES.some((f) => f.file === grammarFilePath(name)) || "a file in src/grammar/index.ts",
+      help: "with --prefer: a grammar file (`joins/relations.ts`)",
+    },
+  ],
+  exits: {
+    0: "the run printed (and its log saved)",
+    1: [
+      "--check: a listed trip no longer ok, or a key that rose or is new",
+      "--prefer: a row fails",
+      "--diff: no saved counts to compare with",
+    ],
+  },
+});
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  // The help is this file's header comment, without its comment marks.
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
-  process.exit(0);
+const { flags, args: files } = cli.parse(process.argv.slice(2));
+/** The flags given, but --variants. */
+const given = Object.entries(flags)
+  .filter(([name, value]) => name !== "variants" && value !== undefined && value !== false)
+  .map(([name]) => `--${name}`);
+const others = (...allowed: string[]): string[] => given.filter((name) => !allowed.includes(name));
+if (files.FILE.length && !flags.prefer) cli.refuse("a grammar FILE goes with --prefer");
+if (flags.prefer) {
+  if (given.length > 1 || flags.variants) cli.refuse("--prefer takes grammar files and no other flag");
+  printPrefer(files.FILE);
 }
-if (process.argv[2] === "--prefer") printPrefer(process.argv.slice(3));
 
-/** `--variants` (anywhere before a key list): the variant corpus, with its own ratchet, save and log names. */
-const variants = process.argv.slice(2).includes("--variants");
-const argv = process.argv.slice(2).filter((a) => a !== "--variants");
+/** `--variants`: the variant corpus, with its own ratchet, save and log names. */
+const variants = flags.variants;
 /** A save or log name, `round-trip` → `round-trip-variants` under `--variants`. */
 const named = (name: string): string => (variants ? name.replace("round-trip", "round-trip-variants") : name);
 const SAVE = named("round-trip.json");
 const RATCHET: RatchetName = variants ? "variant" : "round-trip";
 const RARE = 10;
 
-const listFlag = argv.find((a) => a === "--texts" || a === "--detail" || a === "--tally");
-const at = listFlag ? argv.indexOf(listFlag) : -1;
-let listKeys = at >= 0 ? argv.slice(at + 1) : [];
-/** Take `--NAME N` (detail only) out of the key list: its positive whole number, or undefined when absent. */
-const countFlag = (name: string): number | undefined => {
-  const i = listKeys.indexOf(name);
-  if (i < 0) return undefined;
-  if (listFlag !== "--detail") fail(`${name} goes with --detail.`);
-  const n = Number(listKeys[i + 1]);
-  if (!Number.isInteger(n) || n < 1) fail(`${name} takes a positive whole number.`);
-  listKeys = [...listKeys.slice(0, i), ...listKeys.slice(i + 2)];
-  return n;
-};
-const limit = countFlag("--limit");
-const perKey = countFlag("--per-key");
-let args = at >= 0 ? argv.slice(0, at) : argv;
+const lists = (["texts", "detail", "tally"] as const).filter((name) => flags[name]);
+const listName = lists[0];
+const listFlag = listName && `--${listName}`;
+const listKeys = listName ? flags[listName]! : [];
+if (lists.length > 1) cli.refuse(`${listFlag} takes one or more keys and no other flag`);
+for (const name of ["--limit", "--per-key"]) if (given.includes(name) && listFlag !== "--detail") cli.refuse(`${name} goes with --detail`);
+if (listFlag && others(listFlag, "--limit", "--per-key").length) cli.refuse(`${listFlag} takes one or more keys and no other flag`);
+const limit = flags.limit === undefined ? undefined : Number(flags.limit);
+const perKey = flags["per-key"] === undefined ? undefined : Number(flags["per-key"]);
 /** `--accept KEY … --reason TEXT` (with --lower): the keys whose rise is recorded, and why. */
-let accept: string[] = [];
-let reason = "";
-const acceptAt = args.indexOf("--accept");
-const reasonAt = args.indexOf("--reason");
-if (acceptAt >= 0 || reasonAt >= 0) {
-  if (acceptAt < 0 || reasonAt < acceptAt) fail("--accept KEY … --reason TEXT: --reason comes after the keys.");
-  accept = args.slice(acceptAt + 1, reasonAt);
-  reason = args.slice(reasonAt + 1).join(" ").trim();
-  if (!accept.length || accept.some((a) => a.startsWith("--"))) fail("--accept takes one or more keys.");
-  if (!reason) fail("--accept needs --reason TEXT: why the rise is expected.");
-  args = args.slice(0, acceptAt);
-  if (!args.includes("--lower")) fail("--accept goes with --lower.");
+const accept = flags.accept ?? [];
+const reason = (flags.reason ?? []).join(" ").trim();
+if (flags.accept || flags.reason) {
+  if (!flags.accept) cli.refuse("--reason goes with --accept KEY …");
+  if (!reason) cli.refuse("--accept needs --reason TEXT: why the rise is expected");
+  if (!flags.lower) cli.refuse("--accept goes with --lower");
 }
-const bad = args.filter((a) => !["--save", "--diff", "--ratchet", "--check", "--lower", "--all-gaps", "--json"].includes(a));
-if (bad.length) fail(`Unknown argument ${bad[0]}.`);
-if (listFlag && (!listKeys.length || args.length)) fail(`${listFlag} takes one or more keys and no other flag.`);
-const ratchet = args.includes("--ratchet");
-const check = args.includes("--check");
-const lower = args.includes("--lower");
+const ratchet = flags.ratchet;
+const check = flags.check;
+const lower = flags.lower;
 const alone = ratchet ? "--ratchet" : check ? "--check" : lower ? "--lower" : "";
-if (alone && args.length > 1) fail(`${alone} takes no other flag.`);
+if (alone && others(alone, ...(lower ? ["--accept", "--reason"] : [])).length) cli.refuse(`${alone} takes no other flag`);
 
-const gapsMode = args.includes("--all-gaps");
-if (gapsMode && args.some((a) => a !== "--all-gaps" && a !== "--json")) fail("--all-gaps takes only --json.");
-if (args.includes("--json") && !gapsMode) fail("--json goes with --all-gaps.");
+const gapsMode = flags["all-gaps"];
+if (gapsMode && others("--all-gaps", "--json").length) cli.refuse("--all-gaps takes only --json");
+if (flags.json && !gapsMode) cli.refuse("--json goes with --all-gaps");
 
 // A deep `term()` recursion can fill V8's default 10 frames before the frame that threw; only --detail prints sites.
 if (listFlag === "--detail") Error.stackTraceLimit = 50;
 const started = Date.now();
 if (gapsMode) {
   const tables = loadDefaultTables();
-  printGaps(allTripGaps(tables, variants ? variantCorpus(tables) : undefined), args.includes("--json"));
+  printGaps(allTripGaps(tables, variants ? variantCorpus(tables) : undefined), flags.json);
   console.log(`\n${((Date.now() - started) / 1000).toFixed(1)} s`);
   process.exit(0);
 }
@@ -199,8 +245,8 @@ if (lower) {
   process.exit(0);
 }
 
-const save = args.includes("--save");
-const diff = args.includes("--diff");
+const save = flags.save;
+const diff = flags.diff;
 const before = diff ? readSnapshot<TripCounts>(SAVE) : undefined;
 if (diff && !before) {
   console.error(`No saved counts at ${tmpRel("state", SAVE)}; run npm run round-trip -- --save first.`);
@@ -238,7 +284,7 @@ function printDetail(all: readonly Trip[], keys: readonly string[], max: number,
 /** Lower the stored ratchet to `now` (`lowerRatchet`), raising the `accept` keys with `reason`, and write the file. */
 function writeLowered(now: Ratchet, accept: readonly string[], reason: string): void {
   const out = lowerRatchet(readRatchet(RATCHET), now, accept, reason, new Date().toISOString().slice(0, 10));
-  if ("error" in out) fail(out.error);
+  if ("error" in out) cli.refuse(out.error);
   const { next, changes, rose } = out as Exclude<Lowered, { error: string }>;
   writeRatchet(RATCHET, next);
   console.log(changes.length ? `Lowered ${changes.length}: ${changes.join(", ")}` : "Nothing to lower.");
@@ -318,8 +364,6 @@ function printGaps(all: readonly TripGaps[], json: boolean): void {
 
 /** `--prefer [FILE …]`: each row's preference witnesses judged (`preferLines`), on stdout and in a log; exits 1 on a failing row. */
 function printPrefer(names: readonly string[]): never {
-  const bad = names.filter((n) => n.startsWith("--") || !GRAMMAR_FILES.some((f) => f.file === grammarFilePath(n)));
-  if (bad.length) fail(bad[0]!.startsWith("--") ? "--prefer takes grammar files and no other flag." : `No file in src/grammar/index.ts is ${bad[0]}.`);
   const files = names.length ? GRAMMAR_FILES.filter((f) => names.some((n) => f.file === grammarFilePath(n))) : GRAMMAR_FILES;
   const tables = loadDefaultTables();
   const written = writer(tables);

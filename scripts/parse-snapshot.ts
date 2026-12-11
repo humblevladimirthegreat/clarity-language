@@ -1,18 +1,13 @@
 /**
  * Compare this checkout's parser with the parser at a git ref, over every Ageben sentence and
- * phrase span in this checkout's docs/grammar/. Both parsers read the same spans, so a difference
- * is a parser change, never a doc change. Exits 1 when any span parses differently.
+ * phrase span in this checkout's docs/grammar/, or over variants of each span. Both parsers read the same spans, so a
+ * difference is a parser change, never a doc change.
  *
  * The ref's src/, data/, package.json and the sidebar order file are extracted to tmp/cache/parse-ref/<sha>/ and bundled once.
  *
- * With `--drop-one` (one word deleted) and / or `--swap` (two neighboring words swapped), it compares variants of each
- * span instead: inputs beyond the docs, where a parser change can alter a tree or a rejection that no doc sentence shows.
- *
  * Each difference is classed: a tree changed, an input now parses or now fails, a named rejection changed, or only a
- * raw parser message changed (listed with `--raw`; those name token types, so they change with any token split).
- * Raw message changes are counted but never fail the run.
- *
- * Run: npm run parse-snapshot -- [--ref main] [--limit 40] [--drop-one] [--swap] [--raw]
+ * raw parser message changed (those name token types, so they change with any token split). Raw message changes are
+ * counted but never fail the run.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
@@ -21,6 +16,7 @@ import { pathToFileURL } from "node:url";
 
 import { buildSync } from "esbuild";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { docSpans, spanVariants } from "../src/grammar-check/corpus.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
@@ -28,12 +24,38 @@ import { tmpPath } from "../src/tmp-paths.js";
 
 type Parse = (text: string) => unknown;
 
-const args = process.argv.slice(2);
-const ref = args.includes("--ref") ? args[args.indexOf("--ref") + 1]! : "main";
-const limit = args.includes("--limit") ? Number(args[args.indexOf("--limit") + 1]) : 40;
-const dropOne = args.includes("--drop-one");
-const swap = args.includes("--swap");
-const rawToo = args.includes("--raw");
+const cli = defineCli({
+  summary:
+    "Compares this checkout's parser with the parser at a git ref, over every Ageben sentence and phrase span in this\n" +
+    "checkout's grammar pages (or variants of each span). Each difference is classed: a tree changed, an input now parses\n" +
+    "or now fails, a named rejection changed, or only a raw parser message changed (counted, never failing the run).\n" +
+    "The ref's sources are extracted to tmp/cache/parse-ref/<sha>/ and bundled once.",
+  flags: {
+    ref: { type: "string", value: "REF", default: "main", help: "the git ref to compare with" },
+    limit: {
+      type: "string",
+      value: "N",
+      default: "40",
+      check: (value) => /^\d+$/.test(value) || "a whole number",
+      help: "list at most N differences (all are counted)",
+    },
+    "drop-one": {
+      type: "boolean",
+      help:
+        "compare variants of each span with one word deleted instead of the spans: inputs beyond the docs, where a parser\n" +
+        "change can alter a tree or a rejection that no doc sentence shows",
+    },
+    swap: { type: "boolean", help: "compare variants of each span with two neighboring words swapped (with --drop-one, both kinds)" },
+    raw: { type: "boolean", help: "also list the raw parser message changes (they name token types, so they change with any token split)" },
+  },
+  exits: { 0: "no span parses differently, or only raw messages changed", 1: "a span parses differently (not only a raw message)" },
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const ref = flags.ref;
+const limit = Number(flags.limit);
+const dropOne = flags["drop-one"];
+const swap = flags.swap;
+const rawToo = flags.raw;
 
 async function refParser(ref: string): Promise<{ sha: string; parse: Parse }> {
   const sha = execFileSync("git", ["rev-parse", "--short", ref], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
