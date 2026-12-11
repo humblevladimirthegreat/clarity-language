@@ -9,11 +9,12 @@ export type GateReport = { phase: string; outcome: string | null; incidents: str
 /**
  * What the gate reads of a story: how many phases it ran (its life record's `phases`), its `spent` entries (every
  * step before the retro), the stops recorded during the run (`stops`, 0 when none), whether an older story's planner
- * handed back a carryover, and the phase reports found.
+ * handed back a carryover, and the phase reports found. An entry with `interactive` is an interactive build's
+ * (`run-story --here`): it has no phase report, and the build counts as one phase however many entries it has.
  */
 export type GateInput = {
   phases: number;
-  spent: readonly { step: string; usd?: number | undefined }[];
+  spent: readonly { step: string; usd?: number | undefined; interactive?: true | undefined }[];
   stops: number;
   carryover: boolean;
   reports: readonly GateReport[];
@@ -30,7 +31,7 @@ export type GateVerdict = { kind: "run"; why: string } | { kind: "skip"; reason:
 
 /**
  * Whether a story's retro runs, by the first that holds: `skipRetro` skips it; a story that ran more than one phase
- * runs it; a recorded stop, a step name twice in `spent`, a `phase <name>` step with no report, a report whose
+ * runs it; a recorded stop, an interactive build stopped and resumed (more than one `interactive` entry), a step name twice in `spent`, a `phase <name>` step with no report, a report whose
  * outcome is not `DONE` or whose `Incidents:` is missing or other than `none`, or an older planner's carryover runs it. Else the
  * story was done in one phase without incident and the retro is skipped.
  */
@@ -45,13 +46,14 @@ export function retroGate(input: GateInput, settings: GateSettings): GateVerdict
 /** The first unusual thing in a story's run, said as why the retro runs, or null when nothing unusual happened. */
 function unusualSignal(input: GateInput): string | null {
   if (input.stops > 0) return input.stops === 1 ? "a stop was recorded" : `${input.stops} stops were recorded`;
+  if (input.spent.filter((e) => e.interactive === true).length > 1) return "the interactive build was stopped and resumed";
   const seen = new Set<string>();
   for (const { step } of input.spent) {
     if (seen.has(step)) return `${step} ran more than once`;
     seen.add(step);
   }
-  for (const { step } of input.spent) {
-    if (!step.startsWith("phase ")) continue;
+  for (const { step, interactive } of input.spent) {
+    if (!step.startsWith("phase ") || interactive === true) continue;
     const phase = step.slice("phase ".length);
     if (!input.reports.some((r) => r.phase === phase)) return `phase ${phase} has no report`;
   }

@@ -1,0 +1,58 @@
+// The retro pack (docs/meta/procedures/queues.md#the-retro-pack): a story's measurement, ledger triage and undeclared
+// areas in one file, which the runner's retro and `run-story --land` of an interactive build write for the retro.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { tmpRel } from "../../src/tmp-paths.ts";
+import type { QueueRun } from "../run-queue.ts";
+import { undeclaredAreaLines, ownPaths } from "./backlog-areas.ts";
+import { loadBacklog } from "./backlog.ts";
+import { storyOf } from "./run-queue-life.ts";
+
+/**
+ * The retro pack's `## Areas` section: each area story `id`'s own commits on its branch in `cwd` (`main..HEAD`) touched
+ * that it did not declare, as the merge will note them, so the retro can name the tags to correct; a line saying so
+ * when there is none, and one saying why when the read fails.
+ */
+function areaPackSection(tr: QueueRun, id: string, cwd: string): string {
+  let lines: string[];
+  try {
+    const backlog = loadBacklog(tr.deps.worktree(id), tr.deps.now());
+    const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
+    lines = undeclaredAreaLines(backlog, story, ownPaths(cwd, "main..HEAD", tr.deps.gitRaw));
+    if (!lines.length) lines = [`${id} touched no area it did not declare`];
+  } catch (e) {
+    lines = [`${id}'s areas were not checked: ${(e as Error).message}`];
+  }
+  return `\n## Areas\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`;
+}
+
+/** The commands whose output, one after the other, makes the retro pack. */
+const PACK_COMMANDS = (id: string): string[][] => [
+  ["npm", "run", "-s", "token-report", "--", "--story", id, "--retro"],
+  ["npm", "run", "-s", "optimization-ledger", "--", "--triage", id],
+];
+
+/**
+ * The retro pack (`queues.md#the-retro-pack`): runs `token-report --story <id> --retro` and `optimization-ledger
+ * --triage <id>` in the run worktree `cwd` and writes their stdout, one after the other, to
+ * `tmp/state/full-runs/<id>-retro-pack.md` there. Returns that path, relative to `cwd`, for the retro's prompt; on a
+ * command that fails, logs it and returns null, and the retro measures on its own from the session list.
+ */
+export async function retroPack(tr: QueueRun, id: string, cwd: string): Promise<string | null> {
+  const outputs: string[] = [];
+  for (const [command, ...args] of PACK_COMMANDS(id)) {
+    const r = await tr.deps.capture(cwd, command!, args);
+    if (r.code === 0) {
+      outputs.push(r.stdout);
+      continue;
+    }
+    const why = r.stderr.split("\n").find((l) => l.trim() !== "")?.trim() ?? (r.code === null ? "it did not start" : `exit ${r.code}`);
+    tr.deps.log(`run-queue: retro pack for ${id} failed (${[command, ...args].join(" ")}: ${why}); the retro measures on its own`);
+    return null;
+  }
+  outputs.push(areaPackSection(tr, id, cwd));
+  const rel = tmpRel("state", "full-runs", `${id}-retro-pack.md`);
+  mkdirSync(dirname(join(cwd, rel)), { recursive: true });
+  writeFileSync(join(cwd, rel), outputs.join(""));
+  return rel;
+}
