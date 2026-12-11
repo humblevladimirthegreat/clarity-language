@@ -11,6 +11,7 @@
     "grammar-check": "tsx scripts/grammar-check.ts",
     "parse-snapshot": "tsx scripts/parse-snapshot.ts",
     "format-json": "tsx scripts/format-json.ts",
+    "allowlist": "tsx scripts/allowlist.ts",
     "release": "tsx scripts/release.ts",
     "lint:json-format": "tsx scripts/format-json.ts --check",
     "lint:ageben": "tsx scripts/lint-ageben-docs.ts",
@@ -146,7 +147,8 @@
     "typescript": "^5.9.3",
     "vitepress": "^1.6.4",
     "vue-eslint-parser": "^10.4.1",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.1",
+    "yaml": "^2.9.1"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
