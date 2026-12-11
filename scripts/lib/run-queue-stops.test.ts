@@ -335,6 +335,49 @@ describe("run-queue stories 0 at each step boundary", () => {
     assert.equal(verified, 2, "the owed verify runs once before the merge");
     assert.deepEqual(w.merges, ["alpha"]);
   });
+
+  /** A world whose verify after the merge's rebase fails until the run merger's fix, which answers `fix` and leaves the verify passing when `heals`. */
+  function failingVerify(fix: unknown, heals: boolean): { w: World; verified: () => number } {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    mainMoves(w, "alpha");
+    let verified = 0;
+    let fixed = false;
+    w.npmHook = (_cwd, script, args) => {
+      if (script !== "verify" || args.length) return null;
+      verified++;
+      return fixed && heals;
+    };
+    const agent = w.deps.agent;
+    w.deps.agent = async (launch) => {
+      const run = await agent(launch);
+      if (launch.role !== "run-merger" || launch.tag !== "verify") return run;
+      fixed = true;
+      return { ...run, result: fix };
+    };
+    return { w, verified: () => verified };
+  }
+
+  it("a verify that fails after the rebase gets one run-merger fix, and merges when the verify then passes", async () => {
+    const { w, verified } = failingVerify({ outcome: "fixed" }, true);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.equal(verified(), 2);
+    assert.deepEqual(w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag), ["verify"]);
+    assert.deepEqual(w.merges, ["alpha"]);
+    assert.equal(w.story("alpha").stop, undefined);
+  });
+
+  it("a verify still failing after the run merger's fix stops the story, and so does a fix that stops", async () => {
+    const still = failingVerify({ outcome: "fixed" }, false);
+    assert.equal(await new QueueRun(still.w.deps, { resume: false }).run(), 3);
+    assert.equal(still.verified(), 2);
+    assert.match(still.w.story("alpha").stop!.reason, /^the full verify failed after the rebase onto main, and failed again after the run merger's fix/);
+    assert.deepEqual(still.w.merges, []);
+    const choice = failingVerify({ outcome: "stopped", note: "a.ts: both rules hold" }, true);
+    assert.equal(await new QueueRun(choice.w.deps, { resume: false }).run(), 3);
+    assert.equal(choice.verified(), 1, "no second verify after a fix that stopped");
+    assert.equal(choice.w.story("alpha").stop!.reason, "the full verify failed after the rebase onto main, and the run merger's fix needs the user: a.ts: both rules hold");
+  });
 });
 
 describe("run-queue stories 1, one slot", () => {

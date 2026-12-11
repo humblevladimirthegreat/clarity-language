@@ -28,12 +28,12 @@ describe("the run state a stop moves", () => {
     const story = running(w, "alpha");
     const first = { proposal: "alpha.md", session: "s-1", start: 1 };
     phaseLeft(w, "alpha", "P1", [first, { proposal: "beta.md", session: "s-9", start: 2 }]);
-    await assert.rejects(run.stop(story, "stopped on request, before P2"));
+    await assert.rejects(run.stop(story, "stopped on request, before P2", "story"));
     // The launch log keeps every line: the next phase finishes its own and adds the next session's.
     const ended = { ...first, end: 5 };
     phaseLeft(w, "alpha", "P2", [ended, { proposal: "beta.md", session: "s-9", start: 2 }, { proposal: "alpha.md", session: "s-2", start: 6 }]);
     run.apply({ kind: "stop-cleared", id: story });
-    await assert.rejects(run.stop(story, "stopped on request, before P3"));
+    await assert.rejects(run.stop(story, "stopped on request, before P3", "story"));
     const copy = readFileSync(join(runStateDir(w.deps.worktree("alpha"), "alpha"), "full-runs.jsonl"), "utf8");
     assert.deepEqual(
       copy.split("\n").filter((l) => l),
@@ -49,7 +49,7 @@ describe("the run state a stop moves", () => {
     const run = new QueueRun(w.deps, { resume: false });
     const story = running(w, "alpha");
     phaseLeft(w, "alpha", "P1", [{ proposal: "alpha.md", session: "s-1", start: 1 }]);
-    await assert.rejects(run.stop(story, "phase P1 BLOCKED"));
+    await assert.rejects(run.stop(story, "phase P1 BLOCKED", "story"));
     assert.equal(w.story("alpha").stop!.reason, "phase P1 BLOCKED; committing its run state on the run branch failed: fatal: cannot lock ref 'HEAD'");
   });
 
@@ -65,7 +65,7 @@ describe("the run state a stop moves", () => {
     const run = new QueueRun(w.deps, { resume: false });
     const story = running(w, "alpha");
     phaseLeft(w, "alpha", "P1", [{ proposal: "alpha.md", session: "s-1", start: 1 }]);
-    await assert.rejects(run.stop(story, "stopped on request, before P2"));
+    await assert.rejects(run.stop(story, "stopped on request, before P2", "story"));
     assert.equal(w.story("alpha").stop!.reason, "stopped on request, before P2; committing its run state on the run branch failed: fatal: Unable to create index.lock: File exists");
     assert.ok(!calls.includes("commit"), "no commit follows a refused add");
   });

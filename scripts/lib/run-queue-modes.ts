@@ -11,7 +11,9 @@ import { type PhaseName, runBranch } from "./plan-paths.ts";
 
 /**
  * How a slot ends other than by merging, thrown as a `SlotEnd`:
- * - `stop`: a stop is recorded and the run ends once no slot is busy;
+ * - `stop`: a runner stop is recorded and the run ends once no slot is busy;
+ * - `story-stop`: a story stop is recorded on this story only; the runner goes on with the other slots and the next
+ *   story, as after a park (`StopScope`);
  * - `parked`: the story waits on a user decision, and the runner goes on with the next one;
  * - `reload`: at a phase boundary the settings file asks for a reload; nothing is half done and no stop is recorded;
  * - `no-stories-left`: at a step boundary the runner's own count of merges has brought `stories` to 0; the run ends
@@ -23,7 +25,13 @@ import { type PhaseName, runBranch } from "./plan-paths.ts";
  * - `skipped`: the story turned out not ready to plan; no stop or park is recorded, and `next` checks its readiness
  *   again at the next pick.
  */
-type SlotEndKind = "stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "held" | "skipped";
+type SlotEndKind = "stop" | "story-stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "held" | "skipped";
+
+/**
+ * How far a recorded stop reaches (docs/meta/procedures/queues.md#stops): `story` ends only its own slot, and the
+ * runner goes on; `runner` ends every slot at its next boundary and the run. Each `QueueRun.stop` call names one.
+ */
+export type StopScope = "story" | "runner";
 
 /** The control-flow error that ends a slot's `advance` early, with how it ended (`SlotEndKind`). */
 export class SlotEnd extends Error {
@@ -63,6 +71,8 @@ export interface RunMode {
   logStory(): string | null;
   /** Whether a resumed story's run branch is rebased onto main (`startRun`, `carryDecision`). */
   readonly rebasesOnResume: boolean;
+  /** Whether a story stop ends only its own slot (`StopScope`); false where the run is its one story, so every stop is the runner's. */
+  readonly storyStops: boolean;
   /** The rebase onto main before phase `phase` starts. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
@@ -76,6 +86,7 @@ export interface RunMode {
 /** The local runner: the backlog's stories, each rebased onto main as it goes and merged at `finishing`; nothing is pushed. */
 export class LocalMode implements RunMode {
   readonly rebasesOnResume = true;
+  readonly storyStops = true;
   pick(tr: QueueRun, backlog: Backlog): string | null {
     return tr.pickNext(backlog);
   }
@@ -114,6 +125,7 @@ export class LocalMode implements RunMode {
  */
 export class CloudMode implements RunMode {
   readonly rebasesOnResume = false;
+  readonly storyStops = false;
   /** The story's id once `pick` took it up: each log line is copied into its log file on the branch. */
   private taken: string | null = null;
   /** True once the push at the end or a stop's push failed after its retries: the run then exits 1. */
@@ -151,6 +163,7 @@ export class CloudMode implements RunMode {
     else {
       switch (error.kind) {
         case "stop":
+        case "story-stop":
         case "parked":
         case "requested":
         case "halted":

@@ -39,7 +39,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   // A park whose decisions are all answered goes once the story is taken up again.
   if (parkOf(tr.get(id).life)?.lifted !== undefined) tr.apply({ kind: "park-cleared", id });
   const made = await tr.onMain(() => tr.deps.makeWorktree(id));
-  if (!made.ok) return tr.stop(id, `could not make the run worktree: ${made.out}`);
+  if (!made.ok) return tr.stop(id, `could not make the run worktree: ${made.out}`, "story");
   const cwd = tr.deps.worktree(id);
   // A worktree kept from a park carries no commits, so it catches up with main, where `decide` committed the user's
   // answers. One whose branch has commits of its own refuses the fast-forward and stays as it was, so the result is
@@ -78,12 +78,12 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<
   try {
     pruned = pruneRefillSource(cwd, standing);
   } catch (e) {
-    return tr.stop(id, `could not prune the refill's source: ${(e as Error).message}`);
+    return tr.stop(id, `could not prune the refill's source: ${(e as Error).message}`, "story");
   }
   if (!pruned?.removed || !existsSync(join(cwd, pruned.source))) return;
   const add = tr.deps.git(cwd, "add", "--", pruned.source);
   const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", `${id}: refill source pruned of ${pruned.removed} quoted item(s)`, "--", pruned.source) : add;
-  if (!commit.ok) return tr.stop(id, `committing the pruned refill source in the run worktree failed: ${commit.out.trim()}`);
+  if (!commit.ok) return tr.stop(id, `committing the pruned refill source in the run worktree failed: ${commit.out.trim()}`, "story");
   tr.deps.log(`run-queue: ${id} refill: removed ${pruned.removed} follow-up item(s) a story already quotes`);
 }
 
@@ -216,7 +216,7 @@ export async function startRun(tr: QueueRun, id: string, resumed: boolean): Prom
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");
-      return tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly");
+      return tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly", "story");
     }
   }
   // A held story waits for the story it overlaps to merge, then takes main's changes in.

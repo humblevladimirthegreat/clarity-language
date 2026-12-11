@@ -9,7 +9,7 @@ import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseArgs, run } from "./backlog.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "./lib/backlog-files.ts";
-import { forgetStore, provideStore, storeFor } from "./lib/backlog-store-for.ts";
+import { forgetStore, provideStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/run-queue-procs.ts";
@@ -148,10 +148,10 @@ describe("backlog: parseArgs", () => {
       assert.equal(code, 0);
       const help = lines.join("\n");
       assert.doesNotMatch(help, /^\/\*\*|^ \*/m);
-      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write", "--json", "--by WHO", "priority <id|epic file> <n|none>", "skip-retro <id> on|off", "state-log [<id>]", "decide <id|epic file> <n>", "--accept", "--accept-all"]) {
+      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write", "--json", "--by WHO", "priority <id|epic file> <n|none>", "skip-retro <id> on|off", "resume <id>", "state-log [<id>]", "decide <id|epic file> <n>", "--accept", "--accept-all"]) {
         assert.ok(help.includes(flag), flag);
       }
-      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "decide", "state-log", "backup", "restore", "doctor"]) {
+      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "resume", "decide", "state-log", "backup", "restore", "doctor"]) {
         assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
       }
     }
@@ -979,6 +979,28 @@ describe("backlog: priority", () => {
     must("checkout", "-q", "main");
     assert.deepEqual(cli("priority", "c", "5"), { lines: ["set story c to p5, by user"], code: 0 });
     assert.deepEqual(storeFor(root).story(storyId("c"))?.priority, { value: 5, by: "user", at: SEED_AT });
+  });
+});
+
+describe("backlog: resume", () => {
+  afterEach(cleanup);
+
+  it("reads one story id", () => {
+    assert.deepEqual(parseArgs(["resume", "a"]), { command: "resume", id: "a" });
+    for (const argv of [["resume"], ["resume", "a", "b"]]) assert.throws(() => parseArgs(argv), /`resume` takes one story id/);
+  });
+
+  it("clears a stopped story's stop in the store, and refuses a story with no stop or no file, writing nothing", () => {
+    checkout([story("a", { status: "running" }), story("b", { status: "running" })], {
+      a: { ...STARTED, stop: { reason: "the verify failed", at: "2026-12-11T10:00:00.000Z" } },
+      b: { ...STARTED },
+    });
+    assert.deepEqual(cli("resume", "b"), { lines: ["backlog: story `b` is not stopped"], code: 2 });
+    assert.deepEqual(cli("resume", "zz"), { lines: ["backlog: no story `zz`"], code: 2 });
+    assert.deepEqual(written(), []);
+    assert.deepEqual(cli("resume", "a"), { lines: ["story a's stop is cleared, by user (was: the verify failed); the runner takes it up at its next pick, or at its next launch"], code: 0 });
+    assert.equal(stateOf(root, storyId("a")).stop, undefined);
+    assert.deepEqual(written(), [["user", { kind: "stop-cleared", id: "a" }]]);
   });
 });
 

@@ -12,6 +12,18 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
+/** The run merger's one fix of the full verify that failed after the merge's rebase onto main (`queues.md#the-merge`). */
+export function verifyFixPrompt(id: string, cwd: string, result: string): string {
+  return [
+    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and the full \`npm run verify\` then failed: fix, once, what \`main\`'s changes met in this branch's work (a type check \`main\` turned on, a function it renamed, a section it moved). This replaces the rebase your definition describes.`,
+    "- Read the new errors in `tmp/logs/verify-last.log` (`npm run verify -- --last`), and fix each on the run branch with the smallest change that keeps both sides' intent.",
+    "- Check each with the `rerun:` line the verify printed, or `npm run verify -- --changed`; do not run the full verify, which the queue runs after you.",
+    `- Commit your fixes with a message that starts \`${id}:\` and names the verify after the rebase, then the attribution line.`,
+    "- When a fix would mean choosing between two rules, readings or teachings, or changing what the story built, change nothing and report `stopped`.",
+    `Your last act writes \`${result}\`: \`{ "outcome": "fixed" }\`, or \`{ "outcome": "stopped", "note": "the error, and the choice it needs" }\`.`,
+  ].join("\n\n");
+}
+
 /**
  * `spent`: the story's cost line (`storySpentLine`), each step's dollars. `pack`: the retro pack's
  * path (`retroPack` of run-queue-phases.ts), named in place of the session list; null, when the pack failed, for the

@@ -93,7 +93,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
     const file = resultPath(wt, { id: "alpha", role: "run-merger" });
     await assert.rejects(rebase(), (e: Error) => e.message.includes(file) && /outcome/.test(e.message) && /note/.test(e.message));
   });
-  it("records a refused rebase as a plain stop, with git's message", async () => {
+  it("records a refused rebase as a story stop, with git's message", async () => {
     const { w, tr, rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null));
     const calls: unknown[][] = [];
     const stop = tr.stop.bind(tr);
@@ -102,7 +102,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
       return stop(...args);
     };
     await assert.rejects(rebase(), /cannot rebase: You have unstaged changes/);
-    assert.deepEqual(calls.map((c) => c.length), [2], "the stop is given an id and a reason, nothing more");
+    assert.deepEqual(calls.map((c) => c[2]), ["story"], "a refused rebase stops its own story only");
     assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
   });
 });

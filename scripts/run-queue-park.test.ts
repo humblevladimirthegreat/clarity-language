@@ -137,7 +137,8 @@ describe("run-queue parked stories", () => {
     const wt = w.deps.worktree("alpha");
     w.gitHook = (cwd, args) => (cwd === wt && args[0] === "commit" && args[2] === "run state of alpha.md, stopped by the runner" ? { ok: false, out: "fatal: disk full", reason: "other" } : null);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:1"], "the stop ends the run");
+    assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2"], "the stop ends alpha's slot only, and beta runs");
+    assert.deepEqual(w.merges, ["beta"]);
     assert.match(stopOf(w.run("alpha").life)!.reason, /^parked by phase 1; committing its run state on the run branch failed: fatal: disk full/);
     assert.equal(parkIn(w, "alpha")!.phase, "1", "the park stays");
   });

@@ -69,6 +69,9 @@
  *   skip-retro <id> on|off
  *                         has a story skip its retro and optimize (`on`) or run them (`off`), set in the store;
  *                         refused once the story's retro has run
+ *   resume <id>           clears a stopped story's stop in the store once you have settled it; a running runner takes
+ *                         the story up at its next pick, a stopped one at its next launch, with no `--resume`
+ *                         (`queues.md#stops`); refused for a story with no stop
  *   decide <id|epic file> <n> "<answer>"
  *                         answers decision <n> of a parked story's or epic's park: writes it and a User decision line
  *                         into the story file, or the epic with a clause on its Status line, commits that file alone on
@@ -157,6 +160,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- migrate [--write]
        npm run backlog -- priority <id|epic file> <n|none> [--by WHO]
        npm run backlog -- skip-retro <id> on|off
+       npm run backlog -- resume <id>
        npm run backlog -- decide <id|epic file> <n> "<answer>" | <n> --accept | --accept-all [--by WHO]
        npm run backlog -- state-log [<id>]
        npm run backlog -- backup
@@ -197,6 +201,7 @@ export type BacklogArgs =
   | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
+  | { command: "resume"; id: string }
   | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
   | { command: "state-log"; of: Key | null }
   | { command: "backup" }
@@ -345,6 +350,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow();
       if (positional.length !== 2 || !["on", "off"].includes(positional[1]!)) throw new Error("`skip-retro` takes a story id and `on` or `off`: skip-retro <id> on|off");
       return { command, id: positional[0]!, on: positional[1] === "on" };
+    case "resume":
+      allow();
+      if (positional.length !== 1) throw new Error("`resume` takes one story id: resume <id>");
+      return { command, id: positional[0]! };
     case "decide": {
       allow("--by", "--accept", "--accept-all");
       const all = flags.has("--accept-all");
@@ -955,6 +964,15 @@ function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who): string[
   return [`story ${id} ${on ? "skips" : "runs"} its retro and optimize, by ${by}`];
 }
 
+/** Clears story `id`'s stop in the store (`queues.md#stops`), as `by`. Refused for a story with no file and one with no stop. */
+function resumeStory(root: Checkout, id: string, by: Who): string[] {
+  if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
+  const { stop } = stateOf(root, storyId(id));
+  if (stop === undefined) throw new Error(`story \`${id}\` is not stopped`);
+  send(root, { kind: "stop-cleared", id }, by);
+  return [`story ${id}'s stop is cleared, by ${by} (was: ${stop.reason}); the runner takes it up at its next pick, or at its next launch`];
+}
+
 /** How many events `state-log` prints; past that it prints the newest and writes them all to `STATE_LOG_FILE`. */
 const STATE_LOG_LIMIT = 40;
 const STATE_LOG_FILE = "backlog-state-log.txt";
@@ -1079,6 +1097,7 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
     if (args.command === "doctor") return doctorRun(root);
     if (args.command === "priority") return { lines: setPriority(root, args, env), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
+    if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root);

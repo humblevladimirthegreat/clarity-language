@@ -232,14 +232,32 @@ const AGENT_DECISIONS_HEADER = [
 
 /**
  * Appends `entries` (*Decided by agent* text) to the audit log (`AGENT_DECISIONS_FILE`) under a heading naming `from`
- * and `date`, creating the log when it is missing; returns the log's path from `root`.
+ * and `date`, creating the log when it is missing; returns the log's path from `root`. `source` is the repo path of the
+ * file the entries came from, so each link in them still resolves in the log (`movedLinks`).
  */
-export function logAgentDecisions(root: Checkout, from: string, date: string, entries: string): string {
+export function logAgentDecisions(root: Checkout, from: string, date: string, entries: string, source: string): string {
   const path = join(root, AGENT_DECISIONS_FILE);
   mkdirSync(dirname(path), { recursive: true });
   const text = existsSync(path) ? readFileSync(path, "utf8") : AGENT_DECISIONS_HEADER;
-  writeFileSync(path, `${text.trimEnd()}\n\n## ${from}, ${date}\n\n${entries.trim()}\n`);
+  writeFileSync(path, `${text.trimEnd()}\n\n## ${from}, ${date}\n\n${movedLinks(entries.trim(), source, AGENT_DECISIONS_FILE)}\n`);
   return AGENT_DECISIONS_FILE;
+}
+
+/**
+ * Markdown `text` moved from repo file `from` to repo file `to`, with each link that the move would break kept working:
+ * an in-page link `[label](#id)` becomes the label and a cite of `from`'s section, `` label (`from.md#id`) ``, since a
+ * backlog or plan file is cited by name, never linked (AGENTS.md); a relative link is rebased from `from`'s folder to
+ * `to`'s. A link with a scheme or a site path (`/clause`) stays as it is.
+ */
+export function movedLinks(text: string, from: string, to: string): string {
+  return text.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (whole, label: string, target: string) => {
+    if (target.startsWith("#")) return `${label} (\`${basename(from)}${target}\`)`;
+    if (target.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(target)) return whole;
+    const at = target.indexOf("#");
+    const [path, hash] = at < 0 ? [target, ""] : [target.slice(0, at), target.slice(at)];
+    const rebased = relative(dirname(to), join(dirname(from), path)).replace(/\\/g, "/");
+    return `[${label}](${rebased}${hash})`;
+  });
 }
 
 /** The headings of the audit log's sections, each one source still to review; empty when there is no log. */
@@ -258,7 +276,8 @@ export function closeFinishedEpic(root: Checkout, epic: string, date: string): {
   const file = findEpic(root, epicFile(epic));
   if (file === null) return { files: [], moved: false };
   const entries = decidedByAgentText(readFileSync(file, "utf8"));
-  const files = entries === null ? [] : [logAgentDecisions(root, `epic \`${basename(file)}\``, date, entries)];
+  const source = relative(root, file).replace(/\\/g, "/");
+  const files = entries === null ? [] : [logAgentDecisions(root, `epic \`${basename(file)}\``, date, entries, source)];
   rmSync(file);
   return { files: [...files, relative(root, file).replace(/\\/g, "/")], moved: entries !== null };
 }
