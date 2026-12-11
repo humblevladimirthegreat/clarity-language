@@ -155,6 +155,22 @@ describe("move-decl", () => {
     assert.match(kept["src/f.ts"]!, /^\/\*\* Header of f\. \*\/\nimport Foo from "foo";\nimport \{ x \} from "\.\/x\.js";\n/);
   });
 
+  it("moves a declaration with a multi-line doc comment first into a new file, the comment with it", () => {
+    const M = lines("export const k = 1;", "", "/**", " * Doc of f,", " * on two lines.", " */", "export function f(): number {", "  return 2;", "}");
+    const out = move(project({ "src/m.ts": M }), "src/m.ts", "f", "src/n.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.equal(out["src/n.ts"], lines("/**", " * Doc of f,", " * on two lines.", " */", "export function f(): number {", "  return 2;", "}"));
+    assert.equal(out["src/m.ts"], lines("export const k = 1;"));
+  });
+
+  it("adds no import to TO of a name TO declares", () => {
+    const R = lines('import type { NextResult } from "./b.js";', "", "export function passed(n: NextResult): number {", "  return n.a;", "}", "", "export const k = 1;");
+    const out = move(project({ "src/r.ts": R, "src/b.ts": lines("export type NextResult = { a: number };") }), "src/r.ts", "passed", "src/b.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.equal(out["src/b.ts"], lines("export type NextResult = { a: number };", "", "export function passed(n: NextResult): number {", "  return n.a;", "}"));
+    assert.equal(out["src/r.ts"], lines("export const k = 1;"));
+  });
+
   it("refuses a name not found or declared twice", () => {
     const root = project({ "src/a.ts": lines(A, "function helper(n: string): string {", "  return n;", "}"), "src/x.ts": X });
     const out = move(root, "src/a.ts", "nothing,helper", "src/b.ts");
@@ -250,9 +266,26 @@ describe("move-decl --method", () => {
     assert.deepEqual(out.notes, ["renamed Tr.twice to trTwice: twice is taken where it moves"]);
   });
 
-  it("refuses private members and a use other than a this-call", () => {
-    const priv = project({ "src/t.ts": T.replace("  count = 0;", "  private count = 0;"), "src/x.ts": X });
-    assert.deepEqual(moveMethods(priv, "src/u.ts", "Tr.bump"), ["Tr: has private or protected members (count), which a function cannot reach"]);
+  it("exports each moved function the code that stays calls, and imports it there, in a new or an existing TO", () => {
+    for (const to of ["src/u.ts", "src/x.ts"]) {
+      const out = moveMethods(project({ "src/t.ts": T, "src/x.ts": X }), to, "Tr.bump");
+      assert.ok(!Array.isArray(out), String(out));
+      assert.match(out.files[to]!, /^export function bump\(tr: Tr, by: number\): number \{$/m);
+      assert.match(out.files["src/t.ts"]!, new RegExp(`^import \\{[^}]*\\bbump\\b[^}]*\\} from "\\./${to.slice(4, -3)}\\.js";$`, "m"));
+      assert.ok(out.files["src/t.ts"]!.includes("    return bump(this, twice) + this.twice(2);\n"), out.files["src/t.ts"]);
+    }
+  });
+
+  it("moves methods that read no private member of a class that has one", () => {
+    const priv = project({ "src/t.ts": T.replace("  run(): number {", "  private seen = 0;\n\n  run(): number {"), "src/x.ts": X });
+    const out = moveMethods(priv, "src/u.ts", "Tr.bump,Tr.twice");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.match(out.files["src/t.ts"]!, /private seen = 0;/);
+  });
+
+  it("refuses a method that reads a private member, naming it, and a use other than a this-call", () => {
+    const priv = project({ "src/t.ts": T.replace("  count = 0;", "  private count = 0;\n  protected spare = 0;"), "src/x.ts": X });
+    assert.deepEqual(moveMethods(priv, "src/u.ts", "Tr.bump"), ["Tr.bump: reads the private member count (this.count), which a function cannot reach"]);
     const C2 = lines('import { Tr } from "./t.js";', "", "export const n = new Tr().bump(1);");
     const used = project({ "src/t.ts": T, "src/x.ts": X, "src/c.ts": C2 });
     assert.deepEqual(moveMethods(used, "src/u.ts", "Tr.bump"), ["Tr.bump: used at src/c.ts:3 other than as a this.bump(…) call in src/t.ts"]);

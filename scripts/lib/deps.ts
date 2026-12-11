@@ -5,7 +5,7 @@
  * CLI: scripts/deps.ts (`npm run deps`).
  */
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
@@ -458,12 +458,13 @@ function movableLines(fileName: string, text: string, dropHeader: boolean): { li
  * Compare an old file with the union of the files its code moved to. Each line found on only one side
  * (counted as a multiset, so order does not matter) comes back; a pure move gives none. Import lines,
  * export lists, blank lines, indentation and a leading `export ` are ignored, and so is the header
- * comment of each new file other than the old path (and of the old file when its path is gone).
+ * comment of each new file other than the old path (and of the old file when its path is gone), unless
+ * the file sets `keepHeader`: a file whose top lines are all moved code, as move-decl starts a new file.
  */
-export function checkMove(oldFile: string, oldText: string, newFiles: { file: string; text: string }[]): MoveLine[] {
+export function checkMove(oldFile: string, oldText: string, newFiles: { file: string; text: string; keepHeader?: boolean }[]): MoveLine[] {
   const keepsPath = newFiles.some((f) => resolve(f.file) === resolve(oldFile));
   const old = movableLines(oldFile, oldText, !keepsPath).map((l) => ({ ...l, file: oldFile }));
-  const added = newFiles.flatMap((f) => movableLines(f.file, f.text, resolve(f.file) !== resolve(oldFile)).map((l) => ({ ...l, file: f.file })));
+  const added = newFiles.flatMap((f) => movableLines(f.file, f.text, !f.keepHeader && resolve(f.file) !== resolve(oldFile)).map((l) => ({ ...l, file: f.file })));
   const count = new Map<string, number>();
   for (const l of old) count.set(l.key, (count.get(l.key) ?? 0) + 1);
   for (const l of added) count.set(l.key, (count.get(l.key) ?? 0) - 1);
@@ -660,6 +661,18 @@ export function exportsOf(fileName: string, text: string): string[] {
   return out;
 }
 
+/**
+ * The file a relative import specifier names, as TypeScript resolves it (`.js` to `.ts`, as `tsx` does), except
+ * that a specifier naming an existing `.mjs`, `.cjs` or `.js` file is that file when TypeScript finds no file or
+ * only its declaration file (`x.d.mts` for `x.mjs`).
+ */
+function resolveImport(spec: string, file: string, options: ts.CompilerOptions): string | undefined {
+  const resolved = ts.resolveModuleName(spec, file, options, ts.sys).resolvedModule?.resolvedFileName;
+  if (resolved && !/\.d\.[cm]?ts$/.test(resolved)) return resolved;
+  const literal = resolve(dirname(file), spec);
+  return /\.[cm]?js$/.test(spec) && existsSync(literal) ? literal : resolved;
+}
+
 /** Each file that imports `target`, with the names it imports. */
 export function importersOf(target: string, files: string[], options: ts.CompilerOptions): ImportUse[] {
   const want = resolve(target);
@@ -679,7 +692,7 @@ export function importersOf(target: string, files: string[], options: ts.Compile
     let hit = false;
     for (const imp of importsOf(file, text)) {
       if (!imp.spec.startsWith(".") && !imp.spec.startsWith("/")) continue;
-      const resolved = ts.resolveModuleName(imp.spec, resolve(file), options, ts.sys).resolvedModule?.resolvedFileName;
+      const resolved = resolveImport(imp.spec, resolve(file), options);
       if (!resolved || resolve(resolved) !== want) continue;
       hit = true;
       imp.names.forEach((n) => names.add(n));

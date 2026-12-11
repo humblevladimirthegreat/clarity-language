@@ -16,8 +16,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **Soft target: about 800 lines** for hand-written source. Past it, a file marks its sections with `// ── Title ──` banners, so `outline` and `deps` see the seams.
 - **Ceiling: 1500 lines** for hand-written `.ts` and `.mjs` under `src/` and `scripts/`, tests included. `src/generated/` is exempt. The ceiling is a warning, not a failure.
 - **The lint** (`scripts/lint-source-size.ts`, run by the build as `npm run lint:source-size`) prints one `warning: ` line for each file over the ceiling and exits 0. There is no allowlist. The build prints the line, and `npm run verify` prints it under its PASS / FAIL line, so a subagent sees it.
-- **Past the ceiling**, split the file at the next clean point ([splitting a file](#splitting-a-file)). Never squeeze code (joined lines, dropped blanks or banners) and never put code in an unrelated file to stay under: new code goes where it belongs, and the warning stays until the split.
-- **Realizer families.** A new realizer or gloss-leaf family goes in a file of its own that exports an entry, so the files that dispatch to it do not grow. `npm run realizer-tables -- --write` lists the entry in a `*.generated.ts` table, a file only that tool writes ([the realizer's code](realizer.md#code)).
+- **Past the ceiling**, split the file at the next clean point ([splitting a file](#splitting-a-file)). Never squeeze code (joined lines, dropped blanks or banners) and never put code in an unrelated file to stay under: new code goes where it belongs (a new realizer or gloss-leaf family in a file of its own, [the realizer's code](realizer.md#code)), and the warning stays until the split.
 
 ## Unread results
 <!-- when: task=write-script; runs=lint:unused-results -->

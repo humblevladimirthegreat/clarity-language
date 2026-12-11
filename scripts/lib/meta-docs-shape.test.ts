@@ -92,6 +92,10 @@ describe("section-size", () => {
     const half = "word ".repeat(700);
     assert.deepEqual(sectionSize([page(`## Big\n\n${half}\n\n### Part\n\n${half}`)]), []);
   });
+  it("sees a heading after a paragraph with an unpaired backtick", () => {
+    const half = "word ".repeat(700);
+    assert.deepEqual(sectionSize([page(`## Big\n\nA stray \` tick.\n\n${half}\n\n### Part\n\n${half} and \`code\`.`)]), []);
+  });
   it("does not read a # line inside a fence as a heading", () => {
     const half = "word ".repeat(700);
     const found = sectionSize([page(`## Big\n\n${half}\n\n\`\`\`sh\n# a comment\n\`\`\`\n\n${half}`)]);

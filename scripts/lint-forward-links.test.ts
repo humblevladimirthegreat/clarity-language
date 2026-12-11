@@ -1,8 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { dirname, resolve } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -45,6 +48,27 @@ describe("lint-forward-links", () => {
       const run = lint("--from", "nope.md", flag);
       assert.equal(run.status, 0, run.err);
       for (const name of ["--from PAGE[#ID]", "--to PAGE[#ID]", "--help"]) assert.ok(run.out.includes(name), name);
+    }
+  });
+
+  it("names a link to a later section of its own page in a --root fixture tree", () => {
+    const dir = mkdtempSync(join(tmpdir(), "lint-forward-links-"));
+    try {
+      const pages: Record<string, string> = {
+        "clause.md": "# Clause\n\nSee [later](#later-part).\n\n## Later part\n\nText.\n",
+        "numeric-derivation.md": "# Numbers\n\nBack to [the clause](clause.md).\n",
+      };
+      for (const [name, text] of Object.entries(pages)) {
+        const path = join(dir, pageRelPath(name));
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, text);
+      }
+      const run = lint("--root", dir);
+      assert.equal(run.status, 1, run.out);
+      assert.match(run.err, /clause\.md:3: link to a later section of this page \(clause\.md#later-part\)/);
+      assert.doesNotMatch(run.err, /numeric-derivation\.md:/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

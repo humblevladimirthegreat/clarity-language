@@ -45,7 +45,11 @@ export type BandPathLink = { file: string; line: number; href: string; sitePath:
 
 const BAND_DIRS = ["beginner", "intermediate", "advanced"];
 
-/** Markdown with fenced code and inline code spans blanked out, offsets and newlines kept. */
+/**
+ * Markdown with fenced code and inline code spans blanked out, offsets and newlines kept. A code span
+ * ends with its paragraph, as in CommonMark: it never crosses a blank line, so an unpaired backtick
+ * hides nothing past its paragraph.
+ */
 export function blankCode(markdown: string): string {
   const blank = (m: string) => m.replace(/[^\n]/g, " ");
   const lines = markdown.split("\n");
@@ -62,7 +66,7 @@ export function blankCode(markdown: string): string {
     }
     return text;
   });
-  return out.join("\n").replace(/(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, blank);
+  return out.join("\n").replace(/(`+)(?!`)(?:[^\n]|\n(?![ \t]*(?:\n|$)))*?(?<!`)\1(?!`)/g, blank);
 }
 
 /** Links with a `#` fragment, outside code. `href` is the part before `#` (empty for `#id`). */

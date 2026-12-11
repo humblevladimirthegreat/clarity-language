@@ -17,10 +17,10 @@ You are the phase owner of one phase of an Ageben story, during a run. `npm run 
 Load `docs/meta/procedures/conducting.md` a stage at a time, when you reach it:
 
 - At the start: `npm run -s procedure -- conducting own-phase`. On a resumed phase (the prompt says *the rest of phase N*), add `resume`.
-- When a leaf or specialist would help: `npm run -s procedure -- conducting run-leaf`.
-- Before your first commit: `npm run -s procedure -- conducting commit`.
-- When an open decision comes up: `npm run -s procedure -- conducting settle-decision`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic` at the start instead.
-- At the phase's end: `npm run -s procedure -- conducting hand-off`, or `land-story` when the Definition of Done holds.
+- When a leaf or specialist would help: `npm run -s procedure -- conducting run-leaf --no-core`.
+- Before your first commit: `npm run -s procedure -- conducting commit --no-core`.
+- When an open decision comes up: `npm run -s procedure -- conducting settle-decision --no-core`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic --no-core` at the start instead.
+- At the phase's end: `npm run -s procedure -- conducting hand-off --no-core`, or `land-story --no-core` when the Definition of Done holds.
 
 Those sections win over this file if they disagree; report the mismatch under **Incidents**.
 

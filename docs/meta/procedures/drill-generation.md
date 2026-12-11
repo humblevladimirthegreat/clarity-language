@@ -94,7 +94,7 @@ If you cannot certify a token, drop the item. Do not guess from English. Do not 
 
 Place **`### Practice {#<band>-practice}`** at the **end of the sitting**, immediately before `## See also` / end of file. Do not insert after every H3. Do not add a second checkpoint in the same sitting unless the allowlist row says **split**.
 
-Follow the [template](../translation-exercises.md#template). Lead: *Short drills for Beginner/Intermediate/Advanced. Try each item before opening **Show answer**.* Next line: **Setting:** one place or occasion. Then the **New words** and **Review** tables ([vocab table](../translation-exercises.md#vocab-table)): house names and `SELF` sit in New words on their first checkpoint and in Review after. House-person **English** is *Azozon* / *Alazun* / *Ahelan*, not `*grace* (name **Azozon**)`. Pick a setting **not already named** in a **Setting** cell ([settings](#settings), [unique globally](../translation-exercises.md#checkpoint-setting)); write the same phrase into this page's allowlist row when you add or replace, and mark the row **exists**. The setting must show in the items ([principle 12](../translation-exercises.md#principles)). Teaching examples stay on the [example root bank](#root-bank); do not rewrite them to match the drill.
+Follow the [template](../translation-exercises.md#template). Lead: *Short drills for Beginner/Intermediate/Advanced. Try each item before opening **Show answer**.* Next line: **Setting:** one place or occasion. Then the **New words** and **Review** tables ([vocab table](../translation-exercises.md#vocab-table)): house names and `SELF` sit in New words on their first checkpoint and in Review after. House-person **English** is *Azozon* / *Alazun* / *Ahelan*, not `*grace* (name **Azozon**)`. Pick a setting **not already named** in a **Setting** cell ([settings](#settings), [unique globally](../translation-exercises.md#checkpoint-setting)); write the same phrase into this page's allowlist row when you add or replace, and mark the row **exists**. The setting must show in the items ([principle 12](../translation-exercises.md#principles)). Teaching examples stay on the [example root bank](#root-bank); do not rewrite them to match the drill. When a bank row's English is not its citation kind (*see*, *sit*, *tell*), the root bank gives the cell's form and cue: pull it with `npm run -s procedure -- drill-generation#root-bank`.
 
 *S* is the number of `###` headings in the band above the checkpoint, not counting Practice. Count every such heading, including a short recap, a Compare-with, and a section that only adds overlay or vocabulary rows. Do not count only sections that home a construction. Sitting length is headings: a new `###` is a new bite, whether it is a large table or a recap. The cap is **room**, not a target ([principle 6](../translation-exercises.md#principles)): write only as many items as the band needs. Coverage already requires each family once; extra headings do not require extra items. A sitting past 10 taught sections splits first ([sitting length](#sitting-length)).
 
@@ -171,13 +171,13 @@ Every stage checkpoint's **Setting:** phrase is the `setting` of its page's [all
 
 When you **replace** a checkpoint, pick a phrase no other checkpoint uses, put it on the grammar page, and update the page's `checkpoint.setting`. House names are not a setting.
 
-[Level reviews](../translation-exercises.md#level-reviews) have no setting and no allowlist entry.
+[Level reviews](../translation-exercises.md#level-reviews) have no setting and no allowlist entry. Practice blocks on the recipe track hold settings too: before you pick a new phrase, check it against their table (`npm run -s procedure -- drill-generation#recipe-track-settings`).
 
 The build checks this (`checkpoint-inventory` in `npm run lint:ageben`): every sidebar sitting has an allowlist entry, and every page with one is a sitting or an orientation page; an **exists** entry's `setting` matches the page; **skip** has no `### Practice` and gives a reason in `notes`; **generate** fails until the checkpoint is written; and no two checkpoints share a setting (a leading *a* / *an* / *the* and case do not count; synonyms are yours to catch).
 
 ### Recipe track
 <a id="recipe-track-settings"></a>
-<!-- when: task=write-checkpoint, review-drills -->
+<!-- when: task=review-drills -->
 
 Practice blocks on `say-*.md` pages are recipe-track blocks, not stage checkpoints. **Practice** is the block's H3 id. A block that holds items moved out of a stage checkpoint keeps that checkpoint's setting and names the stage file in **From**; any other block needs a setting no checkpoint or block uses. New track practice follows the same drill principles; its allowlist is the recipe's **Needs:** sections.
 
@@ -198,7 +198,7 @@ Practice blocks on `say-*.md` pages are recipe-track blocks, not stage checkpoin
 
 ## Example root bank
 <a id="root-bank"></a>
-<!-- when: task=write-checkpoint, review-drills -->
+<!-- when: task=review-drills -->
 
 Default people: [house cast](../grammar-docs.md#house-cast) — `zazozon` / `zalazun` / `zahelan` (`azozo` / `alazu` / `ahela` + **-n**). Morph: `z-Azozon` / `z-Alazun` / `z-Ahelan`.
 

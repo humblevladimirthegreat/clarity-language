@@ -57,8 +57,9 @@ describe("guard-long-output: long Markdown", () => {
     assert.equal(check("sed -n '1,40p' docs/meta/design-decisions.md", root, root).markdown.length, 0);
   });
 
-  it("lets style-editor print a long page whole, but not other agents", () => {
+  it("lets style-editor and phase-owner print a long page whole, but not other agents", () => {
     assert.equal(check("cat docs/meta/design-decisions.md", root, root, "style-editor").markdown.length, 0);
+    assert.equal(check("cat docs/meta/design-decisions.md", root, root, "phase-owner").markdown.length, 0);
     assert.ok(check("cat docs/meta/design-decisions.md", root, root, "worker").markdown.length > 0);
   });
 });

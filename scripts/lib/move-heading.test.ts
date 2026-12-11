@@ -212,6 +212,30 @@ describe("move-heading --write (planHashMoves, writeMovedPages)", () => {
     ]);
   });
 
+  it("--emptying moves a page's last taught H3s, rewrites its links and writes their hash rows", () => {
+    const own = fixtureRepo({ "intermediate/rank-joins.md": FROM, "intermediate/list-structure.md": INTO });
+    try {
+      const ids = ["rank", "respectively", "fence-nesting"];
+      assert.throws(() => moveHeadings({ ...base, ids, placement: { end: true } }), /no taught H3 left/);
+      const result = moveHeadings({ ...base, ids, placement: { end: true }, emptying: true });
+      assert.doesNotMatch(result.from, /^### (?!Practice)/m);
+      assert.match(result.into, /### Rank joins \{#rank\}[^]*### Fence nesting \{#fence-nesting\}[^]*### Practice/);
+      assert.equal(result.linkMap.get("rank-joins.md#fence-nesting"), "list-structure.md#fence-nesting");
+      const hash = planHashMoves(result.movedIds.map((id) => ({ from: "rank-joins.md", id, into: "list-structure.md", toId: id })), own.dir);
+      const pages = [
+        { file: "intermediate/rank-joins.md", markdown: result.from },
+        { file: "intermediate/list-structure.md", markdown: result.into },
+      ];
+      writeMovedPages(pages, hash.rows, own.dir);
+      assert.deepEqual(
+        movedFromOf(readFileSync(join(own.dir, "intermediate/list-structure.md"), "utf8")).map((r) => r.to),
+        ["rank", "respectively", "resp-nested", "respectively-table", "fence-nesting"],
+      );
+    } finally {
+      rmSync(own.root, { recursive: true, force: true });
+    }
+  });
+
   it("--record-only moves an older row that landed on the moved id onto the page it now lands on", () => {
     const moves = [{ from: "list-structure.md", id: "respectively", into: "other.md", toId: "moved-again" }];
     const hash = planHashMoves(moves, fixture.dir);

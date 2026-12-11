@@ -36,7 +36,7 @@ The new sidebar row of either peel (`peel-band` or `peel-headings`) goes directl
 ## Move an H3 between sittings {#move-heading}
 <!-- when: task=move-h3; runs=move-heading -->
 
-`npm run move-heading` moves H3 clusters into another existing sitting, rewrites links to them, and adds `movedFrom` entries on the target page; `--record-only` writes only those entries for a move already made by hand. Practice, the `checkpoint` front matter, the sidebar and reviews stay hand work.
+`npm run move-heading` moves H3 clusters into another existing sitting, rewrites links to them, and adds `movedFrom` entries on the target page; `--record-only` writes only those entries for a move already made by hand, and `--emptying` lets a merge whose next step removes the source page move its last taught section. Practice, the `checkpoint` front matter, the sidebar and reviews stay hand work.
 
 ## Split an H3 on its page {#split-heading}
 <!-- when: task=split-h3; runs=retarget-id -->

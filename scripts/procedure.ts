@@ -25,12 +25,14 @@ export const cli = defineCli({
   summary:
     "Prints the sections of a meta page that a task needs, instead of the whole page. Four calls:\n" +
     "  PAGE                the page's tasks, each with what it costs to load in tokens\n" +
-    "  PAGE TASK…          the page's core and the sections tagged for those tasks, in page order\n" +
+    "  PAGE TASK…          the page's core and the sections tagged for those tasks, in page order; with --no-core,\n" +
+    "                      the tagged sections alone (for a later call of a page whose core an earlier call printed)\n" +
     "  PAGE#ID…            those sections with their subsections; the ids may be on more than one page\n" +
     "  --edits FILE… and/or --runs SCRIPT…  across every tagged page, the sections whose `edits` glob matches a file or\n" +
     "                      whose `runs` names a script\n" +
     "Every call that prints sections ends, per page, with the sections it left out: heading, #id and size.",
   flags: {
+    "no-core": { type: "boolean", help: "with PAGE TASK…, print the sections tagged for the tasks without the page's core, which then shows as left out" },
     edits: { type: "string", value: "FILE", multiple: true, more: () => true, help: "the files a unit may edit, as paths from the repo root; names no PAGE" },
     runs: { type: "string", value: "SCRIPT", multiple: true, more: () => true, help: "the `npm run` scripts a unit's items or checks name; names no PAGE" },
   },
@@ -110,7 +112,7 @@ function taskTable(root: string, page: ProcedurePage): string[] {
 }
 
 /** The call's arguments as the spec reads them: the words (PAGE and the rest), and the values of `--edits` and `--runs`. */
-type Call = { words: string[]; edits: string[]; runs: string[]; scan: boolean };
+type Call = { words: string[]; edits: string[]; runs: string[]; scan: boolean; core: boolean };
 
 /** The call's arguments; a bad one throws a `CliRefusal`. `--help` is the caller's to handle first (`cli.parse`). */
 function readArgs(args: readonly string[]): Call {
@@ -120,9 +122,11 @@ function readArgs(args: readonly string[]): Call {
     edits: flags.edits.flat(),
     runs: flags.runs.flat(),
     scan: flags.edits.length + flags.runs.length > 0,
+    core: !flags["no-core"],
   };
   if (call.scan && call.words.length > 0) throw new CliRefusal(`--edits and --runs search every tagged page: name no page with them (${call.words.join(" ")})`);
   if (!call.scan && call.words.length === 0) throw new CliRefusal("name a page");
+  if (!call.core && (call.scan || call.words.length < 2 || call.words[0]!.includes("#"))) throw new CliRefusal("--no-core goes only with PAGE TASK…");
   return call;
 }
 
@@ -175,9 +179,9 @@ export function runProcedure(args: readonly string[], root: string): ProcedureRe
     const page = load(first);
     if (!page) return noPage(first);
     if (rest.length === 0) return { lines: taskTable(root, page), errors, code: 0 };
-    const selection = selectTasks(page, rest);
+    const selection = selectTasks(page, rest, { core: call.core });
     if (isSelectionError(selection)) return fail(selection.error);
-    return { lines: printed(root, page, selection, `the core and ${rest.join(", ")}`), errors, code: 0 };
+    return { lines: printed(root, page, selection, `${call.core ? "the core and " : ""}${rest.join(", ")}`), errors, code: 0 };
   }
 
   const idsOf = new Map<string, string[]>();

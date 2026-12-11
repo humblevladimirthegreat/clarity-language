@@ -315,7 +315,8 @@ export function pageKeyOf(file: string): string {
  * The page key a link target means, read from `from` (the file it sits in, as a path or page key).
  * `target` is an href with or without `#id` (`feelings.md`, `../claritish/feelings.html#x`,
  * `/feelings`). A path whose last folder is `claritish` is the lesson, `cheat-sheets` the cheat sheet; a bare name is the lesson
- * inside `claritish/` and the stage page elsewhere; any other path is the stage page. An empty
+ * inside `claritish/`, the cheat sheet beside it inside `cheat-sheets/`, and the stage page elsewhere; any other path is the
+ * stage page. An empty
  * href is `from`'s own page; an external URL is `undefined`.
  */
 export function resolveLinkPage(from: string, target: string): string | undefined {
@@ -328,6 +329,7 @@ export function resolveLinkPage(from: string, target: string): string | undefine
   if (!stem) return here || undefined;
   const dirs = parts.filter((part) => part !== "" && part !== ".");
   if (dirs.at(-1) === SHEET_DIR) return `${SHEET_DIR}/${stem}.md`;
+  if (!dirs.length && !path.startsWith("/") && here.startsWith(`${SHEET_DIR}/`)) return `${SHEET_DIR}/${stem}.md`;
   const lesson = dirs.length ? dirs.at(-1) === LESSON_DIR : !path.startsWith("/") && isLesson(here);
   return lesson ? `${LESSON_DIR}/${stem}.md` : `${stem}.md`;
 }

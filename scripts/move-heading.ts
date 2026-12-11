@@ -9,6 +9,9 @@
  * Recording a move already made by hand writes only the hash rows: no cut and no link rewrite.
  * Every new id must exist on the page moved into, and no old id may still exist on the page left.
  *
+ * A move that would leave the source page with no taught H3 is refused, unless `--emptying` is passed:
+ * for a merge whose next step removes the source page. It still cuts, rewrites links and writes the hash rows.
+ *
  * Never touches Practice, the allowlist, the sidebar or level reviews; those stay hand work.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -38,6 +41,10 @@ const cli = defineCli({
       type: "boolean",
       help: "write only the hash rows (`movedFrom`), for a move already made by hand; no cut, no link rewrite.\nEvery new id must exist on --into, and no old id may still exist on --from",
     },
+    emptying: {
+      type: "boolean",
+      help: "allow the move to leave --from with no taught H3, for a merge whose next step removes the source page;\nit still rewrites the links and writes the hash rows",
+    },
     write: { type: "boolean", help: "apply: write the pages, the links repo-wide and the movedFrom rows; default a dry run that only prints them" },
   },
   exits: {
@@ -52,6 +59,7 @@ type Options = {
   ids: { id: string; toId: string }[];
   placement?: Placement | undefined;
   recordOnly: boolean;
+  emptying: boolean;
   write: boolean;
 };
 
@@ -73,7 +81,8 @@ function readOptions(argv: string[]): Options {
   if (!recordOnly && ids.some((p) => p.id !== p.toId)) return cli.refuse("old:new id renames need --record-only");
   if (!recordOnly && placements.length !== 1) return cli.refuse("pass exactly one of --after, --before, --end");
   if (recordOnly && placements.length) return cli.refuse("--record-only takes no placement");
-  return { from: normalizePage(flags.from), into: normalizePage(flags.into), ids, placement: placements[0], recordOnly, write: flags.write };
+  if (recordOnly && flags.emptying) return cli.refuse("--emptying is for a move, not --record-only");
+  return { from: normalizePage(flags.from), into: normalizePage(flags.into), ids, placement: placements[0], recordOnly, emptying: flags.emptying, write: flags.write };
 }
 
 function normalizePage(value: string): string {
@@ -123,6 +132,7 @@ function move(options: Options): void {
     intoMarkdown,
     ids: options.ids.map((p) => p.id),
     placement: options.placement!,
+    emptying: options.emptying,
   });
 
   console.log(`Cut from ${options.from}:`);

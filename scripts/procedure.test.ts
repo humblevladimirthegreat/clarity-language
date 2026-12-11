@@ -125,6 +125,23 @@ describe("procedure PAGE TASK…", () => {
     assert.equal(both.lines.includes("How to sort."), true);
     assert.equal(both.lines.some((line) => line.includes("when:") || line.startsWith("|")), false);
   });
+
+  it("with --no-core prints the tasks' sections alone and lists the core's sections as left out", () => {
+    const sort = ["## Sorting", "", "How to sort."];
+    assert.deepEqual(run("things", "sort", "--no-core"), {
+      lines: [
+        `${THINGS_FILE}: sort, ~${tokensOf(sort.join("\n"))}t of ~${tokensOf(THINGS)}t`,
+        "",
+        ...sort,
+        "",
+        `${THINGS_FILE}: 2 sections left out, ~${STEPS + WRITING}t; ${pull("things")}`,
+        `  Steps  #steps  ~${STEPS}t`,
+        `  Writing  #write-it  ~${WRITING}t`,
+      ],
+      errors: [],
+      code: 0,
+    });
+  });
 });
 
 describe("procedure PAGE#ID…", () => {
@@ -217,6 +234,9 @@ describe("procedure: calls it refuses", () => {
       [["things", "--runs", "sorter"], /name no page/],
       [["--edits"], /--edits needs a value/],
       [["things#steps", "sort"], /write PAGE#ID/],
+      [["things", "--no-core"], /--no-core goes only with PAGE TASK/],
+      [["things#steps", "--no-core"], /--no-core goes only with PAGE TASK/],
+      [["--no-core", "--runs", "sorter"], /--no-core goes only with PAGE TASK/],
     ];
     for (const [args, message] of calls) {
       const { lines, errors, code } = run(...args);

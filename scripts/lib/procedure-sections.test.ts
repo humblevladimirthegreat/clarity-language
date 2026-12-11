@@ -86,6 +86,21 @@ describe("parsePage", () => {
     );
   });
 
+  it("takes a heading's pinned `{#id}` as its id, and the left-out list names it", () => {
+    const pinned = parsePage("p.md", ["# P", "", "## Translating to English {#translating}", "", "Text.", "", "## Other", "", "More.", ""].join("\n"));
+    assert.deepEqual(
+      pinned.sections.map((s) => [s.heading, s.id]),
+      [
+        ["Translating to English", "translating"],
+        ["Other", "other"],
+      ],
+    );
+    assert.deepEqual(
+      leftOut(pinned, sound(selectIds(pinned, ["other"]))).map((entry) => entry.id),
+      ["translating"],
+    );
+  });
+
   it("reads a tag under an `<a id>` line and one directly under a heading", () => {
     assert.deepEqual(section("Writing").tag, { line: 21, task: ["write"], edits: ["docs/things/**"], runs: ["things"] });
     assert.deepEqual(section("Tools").tag, { line: 40, task: [], edits: [], runs: ["sorter"] });
@@ -205,6 +220,17 @@ describe("selectTasks", () => {
   it("prints the core alone for no task, and the union for two", () => {
     assert.deepEqual(sound(selectTasks(page, [])).printed.map((k) => page.sections[k]!.heading), ["Steps"]);
     assert.deepEqual(sound(selectTasks(page, ["sort", "write"])).printed.map((k) => page.sections[k]!.heading), ["Steps", "Extra", "Writing", "Fields", "Order"]);
+  });
+
+  it("with `core: false` leaves out the lead and the untagged sections, which the left-out list then names", () => {
+    const sort = sound(selectTasks(page, ["sort"], { core: false }));
+    assert.deepEqual(sort.lines.filter((line) => line.startsWith("#")), ["### Extra", "### Order"]);
+    assert.equal(sort.lines.includes("Lead words."), false);
+    assert.deepEqual(sort.printed.map((k) => page.sections[k]!.heading), ["Extra", "Order"]);
+    assert.deepEqual(
+      leftOut(page, sort).map((entry) => entry.id),
+      ["steps", "write-it", "fields", "tools"],
+    );
   });
 
   it("fails on an unknown task with the declared names", () => {

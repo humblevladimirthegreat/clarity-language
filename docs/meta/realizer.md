@@ -77,7 +77,7 @@ Before opening a realizer file, run `npm run -s outline -- src/realize --exports
 
 ## Code
 
-The realizer's rules live in family files, one file per family. A family joins its table by exporting an entry, a constant built by the table's helper.
+The realizer's rules live in family files, one file per family, so the files that dispatch to a family do not grow when one is added. A family joins its table by exporting an entry, a constant built by the table's helper.
 
 - An entry is one line, `export const NAME = <table>Entry(…`, in `src/realize/*.ts` or `src/parse/gloss-leaf*.ts`, not a test file. `npm run realizer-tables -- --write` lists each entry in a generated file, which holds exactly the entries (`src/realize/tables.test.ts`), and `--check`, which the build runs, writes nothing and fails when a generated file is out of date.
 - A key that no entry claims is a `noRule` gap, as is a part whose family returns false (`src/round-trip/round-trip.test.ts`).

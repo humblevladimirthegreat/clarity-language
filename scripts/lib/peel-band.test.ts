@@ -169,6 +169,10 @@ describe("resolveLinkPage", () => {
       ["docs/meta/x.md", "../grammar/claritish/feelings.md", "claritish/feelings.md"],
       ["claritish/labels.md", "feelings.html", "claritish/feelings.md"],
       ["joins.md", "https://example.com/feelings.md", undefined],
+      ["docs/grammar/cheat-sheets/to-english.md", "joins-hooks.md#x", "cheat-sheets/joins-hooks.md"],
+      ["cheat-sheets/to-english.md", "./joins-hooks", "cheat-sheets/joins-hooks.md"],
+      ["docs/grammar/cheat-sheets/to-english.md", "/joins#x", "joins.md"],
+      ["docs/grammar/cheat-sheets/to-english.md", "../beginner/joins.md", "joins.md"],
     ];
     for (const [from, target, key] of cases) assert.equal(resolveLinkPage(from, target), key, `${from} → ${target}`);
     assert.equal(pageKeyOf("/repo/docs/grammar/claritish/feelings.md"), "claritish/feelings.md");
