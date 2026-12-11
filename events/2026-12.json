@@ -5429,5 +5429,269 @@
       "id": "cluster-growth",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T13:53:18.923Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.38
+      }
+    },
+    "seq": 304,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:53:18.962Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T13:53:18.955Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "aa1d8e3a23df929f64c781dd4f656b82ea985b43",
+      "step": "optimize",
+      "tip": "d60df0b73bfd2ccc1f8b7bb72983698ba1bd4d71"
+    },
+    "seq": 305,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:53:23.758Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "simplify-clause-words.md",
+        "kind": "epic"
+      },
+      "value": 1
+    },
+    "seq": 306,
+    "subject": {
+      "id": "simplify-clause-words.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T13:55:34.635Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 307,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:55:34.661Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T13:55:34.655Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "aa1d8e3a23df929f64c781dd4f656b82ea985b43",
+      "step": "rebase",
+      "tip": "4343b936450b99b2e79580991ad2413462a76c7f"
+    },
+    "seq": 308,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:55:34.741Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T13:55:34.734Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "aa1d8e3a23df929f64c781dd4f656b82ea985b43",
+      "step": "rebase",
+      "tip": "5e6f9f3ef454f32826b040994c350cbc5451132f"
+    },
+    "seq": 309,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:56:48.877Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "session-added",
+      "session": "0769d286-b8b4-4a9e-b55a-cc38ecd362d6"
+    },
+    "seq": 310,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:56:48.899Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T13:56:48.895Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "aa1d8e3a23df929f64c781dd4f656b82ea985b43",
+      "step": "verify",
+      "tip": "3c4e52dc412214c256dfdbcb514ce1cee6f8de0f"
+    },
+    "seq": 311,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T14:00:55.817Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "step": "rebase",
+        "usd": 0.49
+      }
+    },
+    "seq": 312,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T14:01:00.179Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 313,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T14:01:00.222Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T14:01:00.217Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "d27677169043a733164634583756e012e2846e33",
+      "step": "merge",
+      "tip": "a4d27cc369e650e039ec6dea336513e47373e7ca"
+    },
+    "seq": 314,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T14:01:00.418Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T14:01:00.414Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "8dfceb74333e0d1c5532da58276a8283f4836332",
+      "step": "fold",
+      "tip": "a4d27cc369e650e039ec6dea336513e47373e7ca"
+    },
+    "seq": 315,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T14:01:00.678Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T14:01:00.673Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "8dfceb74333e0d1c5532da58276a8283f4836332",
+      "step": "cleanup",
+      "tip": "a4d27cc369e650e039ec6dea336513e47373e7ca"
+    },
+    "seq": 316,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T14:01:01.288Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "done"
+    },
+    "seq": 317,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
   }
 ]
