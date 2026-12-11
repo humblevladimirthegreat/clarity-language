@@ -51,7 +51,7 @@ It writes nothing, and says why, when the first of these holds:
 2. `open refill <id>`: the epic already has a refill story that is not `done`;
 3. `no follow-up items`: the epic has a **Source:** line and the source file's `## Items` holds no item.
 
-So a standing epic has at most one open refill, and `npm test` checks that too ([commands and checks](backlog.md#commands-and-checks)). The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI's **No priority** list, in refinement, or with `npm run backlog -- priority <id> <n>`. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no other story is under way, and no story starts beside it ([slots](queues.md#slots)).
+So a standing epic has at most one open refill, and `npm test` checks that too ([story checks](backlog.md#story-checks)). The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI's **No priority** list, in refinement, or with `npm run backlog -- priority <id> <n>`. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no other story is under way, and no story starts beside it ([slots](queues.md#slots)).
 
 ### The refill's work
 <a id="refill-work"></a>
