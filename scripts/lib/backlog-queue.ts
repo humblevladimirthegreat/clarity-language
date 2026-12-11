@@ -1,34 +1,40 @@
-// What the runner would take beyond the one story `next` names (`docs/meta/procedures/backlog.md#commands-and-checks`):
-// the runner's slots now (`fillSlots`, the stories under way and what each free slot would start, with the slot
-// checks against the stories in the other slots) and the queue after them (`queueAhead`, each story taken counted as
-// merged before the next is chosen). Pure functions over a loaded backlog; `next --slots` and `next --count` print
-// them. The stories under way (`underWayNow`) are counted here for them and for a cloud launch's slot check. The area
-// preference (`areaFirst`) is here too, and the runner's own pick (`pickNext` in `scripts/run-queue.ts`) calls it, so
-// the two never differ.
+// What the runner picks, and what it would take beyond that (`docs/meta/procedures/backlog.md#commands-and-checks`): the
+// runner's own pick (`pickStory`, which `QueueRun.pickNext` in `scripts/run-queue.ts` calls), the runner's slots now
+// (`fillSlots`, the stories under way and what each free slot would start) and the queue after the stories under way
+// (`queueAhead`, each story taken counted as merged before the next is chosen). Every view of the next story (`next`,
+// `next --count`, `next --slots`, the runner UI's `next` badge) goes through `pickStory`, so none can differ from the
+// runner's pick; the area preference (`areaFirst`) is part of it. Pure functions over a loaded backlog and its store.
+// The stories under way (`underWayNow`) are counted here for them and for a cloud launch's slot check.
 import { assertNever } from "./assert-never.ts";
-import { type Backlog, next, type NextResult, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import { type Backlog, type NextResult, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { blockedBy, exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./run-queue-slots.ts";
+import { DEFAULT_PARALLEL, readSettings, settingsPath } from "./run-queue-settings.ts";
+import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type SizedNext, sizedNext, slotBlock, waitingStories } from "./run-queue-slots.ts";
+import { cloudHeldBy, cloudIds, inCloud } from "./run-story-cloud.ts";
 
 /** The area a fallback pick shares with a story under way, and that story's id (`areaFirst`). */
 export type SharedArea = { area: Area; with: string };
 
 /**
- * One story the runner holds or would take: `underWay` for one a slot already holds, else `next`'s pick, with the
- * `next` result it came from (for `--explain`). A pick the area preference fell back to (`areaFirst`) also has the
- * first pass's result, which passed every ready story over, and the area it shares.
+ * One story the runner holds or would take: `underWay` for one a slot already holds, else the runner's pick
+ * (`pickStory`), with the `sizedNext` result it came from (for `--explain`), null for a story taken up again. A pick
+ * the area preference fell back to (`areaFirst`) also has the first pass's result, which passed every ready story
+ * over, and the area it shares.
  */
 export type QueuePick =
   | { kind: "under-way"; story: Story }
-  | { kind: "story"; story: Story; result: NextResult; fallback?: { firstPass: NextResult; shares: SharedArea } };
+  | { kind: "story"; story: Story; result: SizedNext | null; fallback?: AreaFallback };
+
+/** The first pass of an area preference that found nothing, and the area the pick it fell back to shares (`areaFirst`). */
+export type AreaFallback = { firstPass: SizedNext; shares: SharedArea };
 
 /** Whether `pick` is a refill story `next` picked (`standing-epics.md#refill`). */
 export const isRefillPick = (pick: SlotPick): boolean => pick.kind === "story" && pick.story.kind === REFILL_KIND;
 
 /** A free slot `next` found nothing for, with the result that says why. */
-export type EmptySlot = { kind: "none"; result: NextResult | null; reason: string };
+export type EmptySlot = { kind: "none"; result: SizedNext | null; reason: string };
 
 export type SlotPick = QueuePick | EmptySlot;
 
@@ -146,66 +152,142 @@ export function underWayNow(backlog: Backlog, lockStories: readonly string[], st
 /** Every story in `u`, in a slot, waiting off one, or in the cloud. */
 export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.waiting.map((w) => w.story), ...u.cloud];
 
+/** What the runner's pick reads besides the backlog (`pickStory`). */
+export type PickContext = {
+  /** The stories in the runner's own slots, in slot order; none for a pick with no slot busy. */
+  busy: readonly Story[];
+  /** Each open story's lifecycle as its record holds it, its stop, park and hold included. */
+  stateOf: (s: Story) => BlockedState;
+  /** The standing keys `parallel` and `minSize` (`queues.md#standing-keys`). */
+  parallel: number;
+  minSize: number | null;
+  /** Whether this pick may clear story `s`'s stop: the runner's `--resume`, for a stop recorded before this launch. None when left out. */
+  resumable?: (s: Story) => boolean;
+  /** The runner's `--resume`: a story parked before it was taken up comes back once its park is lifted, as one parked mid-run does. */
+  resume?: boolean;
+};
+
 /**
- * What each of the runner's `parallel` slots holds or would start now, as the runner fills them: the stories `busy`
- * first, one slot each (all of them, even past `parallel`), then for each free slot `next`'s pick with the slot
- * checks against every story in a slot (`slotBlock`), no refill story while one is busy (`a story is under way`), no
- * story beside a refill story picked, and no
- * global story while `parallel` is above 1 (`parallelBlock`); among those, a story whose areas are free first
- * (`areaFirst`), counting the stories in a slot, waiting off one, and in the cloud.
- * Each held story that waits off a slot (`heldOff`) takes no slot, but counts for the slot checks as one in a slot does.
- * A story `exclude` gives a reason for (one under way in the cloud) is passed over, as plain `next` passes it over.
- * Each story in the cloud (`cloud.stories`) counts for the slot checks too, but holds back no refill, and a held cloud
- * record never holds back a story named in its own `by` (`cloud.heldBy`, as `exceptCloudHolders` reads it).
+ * The runner's pick: `carry` a story under way outside the slots, carried on; `back` a parked story whose park is
+ * lifted, taken up again; `start` a new story, with the `sizedNext` result that chose it and, when the area preference
+ * fell back, its first pass and the area shared (`areaFirst`); `none` with the result that says why.
  */
-export function fillSlots(
-  backlog: Backlog,
-  parallel: number,
-  busy: readonly Story[],
-  heldOff: readonly Story[] = [],
-  exclude: HoldReason = () => null,
-  cloud: { stories: readonly Story[]; heldBy: ReadonlyMap<string, readonly string[]> } = { stories: [], heldBy: new Map() },
-): SlotPick[] {
-  const slots: SlotPick[] = busy.map((story) => ({ kind: "under-way", story }));
-  const held: Story[] = [...busy, ...heldOff];
-  while (slots.length < parallel) {
+export type StoryPick =
+  | { kind: "carry"; story: Story }
+  | { kind: "back"; story: Story }
+  | { kind: "start"; story: Story; result: SizedNext; fallback?: AreaFallback }
+  | { kind: "none"; result: SizedNext };
+
+/** A pick, with what the runner logs and records beside it: the held stories that wait off a slot, and the stopped stories passed over. */
+export type PickRead = { pick: StoryPick; waiting: Map<string, string>; stopped: Story[] };
+
+/**
+ * The story the runner takes up at its next pick (`queues.md`): first one under way (past `todo`, or stopped) and not
+ * in a slot, so a stop or a reload carries on where it was, one with no hold before a held one; then a story parked
+ * mid-run whose park is lifted (each decision answered), and with `resume` also one parked before it was taken up;
+ * else `sizedNext`'s pick under `minSize`. A stopped story waits unless `resumable` clears its stop: it is neither
+ * carried on nor started. A held story that
+ * waits (`waitingStories`) is never taken up, and counts as under way for the slot checks, as do the stories in the
+ * cloud and every story under way outside the slots but a parked one. A story in the cloud is never taken up. A new
+ * story is passed over with its reason when the slot checks hold it back beside a story under way (`slotBlock`: no story
+ * beside a refill story, no refill story beside any), or when it is global and `parallel` is above 1
+ * (`parallelBlock`); among the rest, a story whose areas are free beside the stories under way comes first
+ * (`areaFirst`). A held cloud launch never holds back a story named in its own `by` (`exceptCloudHolders`), so a
+ * parked blocker it waits for can still be resumed. Writes nothing.
+ */
+export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
+  const { busy, stateOf, parallel } = ctx;
+  const resumable = ctx.resumable ?? (() => false);
+  const inSlot = new Set(busy.map((s) => s.id));
+  const cloud = inCloud(backlog);
+  // Each cloud launch that waits on the slot checks (its record's `cloud.held`, not its lifecycle's `held`): its `by`.
+  const cloudHeld = cloudHeldBy(backlog);
+  const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id));
+  const waiting = waitingStories(backlog, inSlot, stateOf);
+  // The stories under way as the launch and `next --slots` count them, the busy slots' first; a parked story is not under way.
+  const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, new Set(cloudIds(backlog)))).filter((s) => !inSlot.has(s.id) && stateOf(s).park === undefined);
+  const underWay = [...busy, ...others];
+  const stopped = runs.filter((s) => cloud(s) === null && stateOf(s).stop !== undefined && !resumable(s));
+  const carry = runs.filter((s) => carried(s.status, stateOf(s).stop, stateOf(s).park) && cloud(s) === null && !waiting.has(s.id) && !stopped.includes(s));
+  const under = carry.find((s) => !stateOf(s).held) ?? carry[0];
+  if (under) return { pick: { kind: "carry", story: under }, waiting, stopped };
+  // A stopped story is never started either: one stopped at `todo` passes `readiness`, and `fill` refuses a stop this pick may not clear.
+  const held = (s: Story): string | null =>
+    cloud(s) ?? (stopped.includes(s) ? "stopped" : null) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
+  // A story parked mid-run comes back once each decision of its park is answered, `resume` or not (a stop beside the
+  // park still waits for it); one parked before it was taken up comes through `sizedNext`.
+  const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);
+  if (back) return { pick: { kind: "back", story: back }, waiting, stopped };
+  // A story whose areas are free beside the stories under way first, then any.
+  const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => sizedNext(backlog, ex, ctx.minSize));
+  return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, waiting, stopped };
+}
+
+/**
+ * The standing keys `pickStory` reads, from the settings file of `root`: `parallel` (its default with no file, or one
+ * that does not parse) and `minSize` (none then).
+ */
+export function pickSettings(root: string): { parallel: number; minSize: number | null } {
+  const read = readSettings(settingsPath(root));
+  const settings = read === null || typeof read === "string" ? null : read;
+  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, minSize: settings?.minSize ?? null };
+}
+
+/**
+ * What each of the runner's `parallel` slots holds or would start now: the stories `ctx.busy` first, one slot each
+ * (all of them, even past `parallel`), then for each free slot the runner's pick (`pickStory`) with the stories in the
+ * slots before it busy, so the slot checks and the area preference count them. No story is picked beside a refill
+ * story picked.
+ */
+export function fillSlots(backlog: Backlog, ctx: PickContext): SlotPick[] {
+  const slots: SlotPick[] = ctx.busy.map((story) => ({ kind: "under-way", story }));
+  const taken: Story[] = [...ctx.busy];
+  while (slots.length < ctx.parallel) {
     if (slots.some(isRefillPick)) {
       slots.push({ kind: "none", result: null, reason: "no story starts beside a refill" });
       continue;
     }
-    const inSlot = new Set(held.map((s) => s.id));
-    const refillBlock = held.length ? "a story is under way" : null;
-    const slotExclude: HoldReason = (s) =>
-      exclude(s) ??
-      parallelBlock(s, parallel) ??
-      (inSlot.has(s.id) ? "under way in another slot" : s.kind === REFILL_KIND ? refillBlock : slotBlock(backlog, s, exceptCloudHolders([...held, ...cloud.stories], cloud.heldBy, s)));
-    const { result, fallback } = areaFirst(backlog, [...held, ...cloud.stories], slotExclude, (ex) => next(backlog, { exclude: ex }));
-    if (result.story) {
-      slots.push({ kind: "story", story: result.story, result, ...(fallback ? { fallback } : {}) });
-      held.push(result.story);
-    } else slots.push({ kind: "none", result, reason: held.length ? "no story passes the slot checks" : "no story is ready" });
+    const { pick } = pickStory(backlog, { ...ctx, busy: taken });
+    if (pick.kind === "none") slots.push({ kind: "none", result: pick.result, reason: taken.length ? "no story passes the slot checks" : "no story is ready" });
+    else {
+      slots.push({ kind: "story", story: pick.story, result: pick.kind === "start" ? pick.result : null, ...(pick.kind === "start" && pick.fallback ? { fallback: pick.fallback } : {}) });
+      taken.push(pick.story);
+    }
   }
   return slots;
 }
 
+/** `queueAhead`'s picks, and the result of the pick that found none ready, null when the list ended otherwise. */
+export type QueueAhead = { picks: QueuePick[]; none: SizedNext | null };
+
 /**
- * The next `count` stories after `taken`, in the order the runner would take them one at a time: `taken` and each
- * story picked count as merged (status `done`) before the next pick, so a story `after` one of them comes up once it
- * is. A refill story ends the list, since the stories it writes are not written yet; so does a pick with none ready. An epic is not
- * counted as landed when its stories are all taken, so a story whose epic waits on it stays blocked. A story `exclude`
- * gives a reason for (one under way in the cloud) is passed over.
+ * The next `count` stories after `taken`, in the order the runner would take them one at a time (`pickStory`, with no
+ * slot busy): each story of `taken` with no stop, and each story picked, counts as merged (status `done`) before the
+ * next pick, so a story `after` one of them comes up once it is. A stopped story never finishes by itself, so it is
+ * neither counted as merged nor taken. A refill story ends the list, since the stories it writes are not written yet; so
+ * does a pick with none ready. An epic is not counted as landed when its stories are all taken, so a story whose epic
+ * waits on it stays blocked.
  */
-export function queueAhead(backlog: Backlog, count: number, taken: readonly Story[] = [], exclude: HoldReason = () => null): QueuePick[] {
-  const done = new Set(taken.map((s) => s.id));
-  const out: QueuePick[] = [];
-  while (out.length < count) {
+export function queueAhead(backlog: Backlog, count: number, taken: readonly Story[], ctx: Omit<PickContext, "busy">): QueueAhead {
+  const done = new Set(taken.filter((s) => ctx.stateOf(s).stop === undefined).map((s) => s.id));
+  const picks: QueuePick[] = [];
+  while (picks.length < count) {
     const view: Backlog = { ...backlog, stories: backlog.stories.map((s) => (done.has(s.id) ? { ...s, status: "done" } : s)) };
-    const result = next(view, { exclude });
-    if (!result.story) break;
-    const story = backlog.stories.find((s) => s.id === result.story!.id)!;
-    out.push({ kind: "story", story, result });
+    const { pick } = pickStory(view, { ...ctx, busy: [] });
+    if (pick.kind === "none") return { picks, none: pick.result };
+    const story = backlog.stories.find((s) => s.id === pick.story.id)!;
+    picks.push({ kind: "story", story, result: pick.kind === "start" ? pick.result : null });
     if (story.kind === REFILL_KIND) break;
     done.add(story.id);
   }
-  return out;
+  return { picks, none: null };
+}
+
+/**
+ * The stories a forecast counts as finishing before its first pick: every story under way at `root` as `underWayNow`
+ * counts them with the runner's lock `lockStories` (in a slot, waiting off one, or in the cloud). `queueAhead` leaves
+ * out each stopped one.
+ */
+export function underWayStories(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState): Story[] {
+  return allUnderWay(underWayNow(backlog, lockStories, stateOf, new Set(cloudIds(backlog))));
 }

@@ -743,7 +743,7 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
 function nextBadge(): HTMLSpanElement {
   const span = badge("next", "next-up");
   span.title =
-    "The story the runner takes up next once the stories under way finish, counting the stories they unblock; a forecast: a story carried over, held or parked comes first, and a free slot may start another sooner";
+    "The story the runner takes up once the stories under way finish, counting the stories they unblock, as npm run backlog -- next names it; with a slot free now, the runner may start another sooner (npm run backlog -- next --slots)";
   return span;
 }
 

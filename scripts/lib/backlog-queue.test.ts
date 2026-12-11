@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, queueAhead, underWayNow } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, pickStory, queueAhead, underWayNow } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -40,6 +40,9 @@ function ready(id: string, priority: number, refill = false, running = false): S
 
 /** A backlog of `stories`, read from no checkout. */
 const of = (...stories: Story[]): Backlog => ({ ...backlog(), stories });
+
+/** The pick's reads with no story busy: no record but `states`, `parallel` slots, `minSize` as given. */
+const ctx = (parallel = 1, minSize: number | null = null, states: Record<string, BlockedState> = {}) => ({ busy: [] as Story[], stateOf: stateFrom(states), parallel, minSize });
 
 describe("underWayNow", () => {
   it("carries on with each status past todo, never a todo story with no stop and never a done one", () => {
@@ -85,18 +88,18 @@ describe("underWayNow", () => {
     const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow"] };
     const shares: Story = { ...ready("a", 2), areas: ["workflow", "tooling"] };
     const free: Story = { ...ready("b", 3), areas: ["language"] };
-    const slots = fillSlots(of(busy, shares, free), 2, [busy]);
+    const slots = fillSlots(of(busy, shares, free), { ...ctx(2), busy: [busy] });
     assert.deepEqual(slots.map((s) => (s.kind === "none" ? null : s.story.id)), ["w", "b"]);
     const pick = slots[1]!;
     assert.ok(pick.kind === "story" && !pick.fallback);
-    assert.match(explainNext(pick.kind === "story" ? pick.result : (null as never)), /a {31} blocked area workflow: w under way/);
+    assert.match(explainNext(pick.kind === "story" ? pick.result! : (null as never)), /a {31} blocked area workflow: w under way/);
   });
 
   it("fillSlots: falls back to the higher-priority story when every ready story shares an area, naming the area", () => {
     const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow", "language"] };
     const a: Story = { ...ready("a", 2), areas: ["language"] };
     const b: Story = { ...ready("b", 3), areas: ["workflow"] };
-    const slots = fillSlots(of(busy, a, b), 2, [busy]);
+    const slots = fillSlots(of(busy, a, b), { ...ctx(2), busy: [busy] });
     const pick = slots[1]!;
     assert.ok(pick.kind === "story");
     assert.equal(pick.story.id, "a");
@@ -120,7 +123,7 @@ describe("underWayNow", () => {
   });
 
   it("fillSlots: starts no story beside a refill story it picks", () => {
-    const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), 2, []);
+    const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), ctx(2));
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
       ["r", "no story starts beside a refill"],
@@ -129,21 +132,71 @@ describe("underWayNow", () => {
 
   it("fillSlots: passes a refill story over while a story is under way", () => {
     const busy = ready("b", 0.5, false, true);
-    const slots = fillSlots(of(busy, ready("r", 1, true), ready("a", 2)), 2, [busy]);
+    const slots = fillSlots(of(busy, ready("r", 1, true), ready("a", 2)), { ...ctx(2), busy: [busy] });
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
       ["b", "a"],
     );
     const pick = slots[1]!;
     assert.ok(pick.kind === "story");
-    assert.deepEqual(pick.result.passedOver.find((i) => i.name === "r")?.stories[0]?.blocks, ["a story is under way"]);
+    assert.deepEqual(pick.result!.passedOver.find((i) => i.name === "r")?.stories[0]?.blocks, ["a refill"]);
   });
 
   it("queueAhead: ends the list at a refill story", () => {
-    const ahead = queueAhead(of(ready("a", 0.5), ready("r", 1, true), ready("c", 2)), 3);
+    const ahead = queueAhead(of(ready("a", 0.5), ready("r", 1, true), ready("c", 2)), 3, [], ctx()).picks;
     assert.deepEqual(
       ahead.map((p) => (p.kind === "under-way" ? "" : p.story.id)),
       ["a", "r"],
     );
+  });
+});
+
+describe("pickStory", () => {
+  const sized = (id: string, priority: number, size: number, after: string[] = []): Story => ({ ...ready(id, priority), size, after: after.map(storyId) });
+  const picked = (b: Backlog, c: Parameters<typeof pickStory>[1]) => {
+    const { pick } = pickStory(b, c);
+    return pick.kind === "none" ? "none" : `${pick.kind} ${pick.story.id}`;
+  };
+
+  it("carries on a story under way outside the slots before it starts one, one with no hold first", () => {
+    const held: StoryState = { held: { by: "x", paths: ["a.ts"], why: "footprint", at: "2026-12-06T11:00:00Z" } };
+    const b = of(ready("a", 1), ready("h", 2, false, true), ready("r", 3, false, true));
+    assert.equal(picked(b, ctx(1, null, { h: held })), "carry r");
+    assert.equal(picked(b, ctx()), "carry h");
+  });
+
+  it("never carries on or starts a stopped story unless `resumable` clears its stop", () => {
+    const b = of(ready("s", 1), ready("a", 2));
+    const states = { s: stopped() };
+    const { pick, stopped: passed } = pickStory(b, ctx(1, null, states));
+    assert.equal(pick.kind === "start" && pick.story.id, "a");
+    assert.deepEqual(ids(passed), ["s"]);
+    assert.equal(picked(b, { ...ctx(1, null, states), resumable: () => true }), "carry s");
+  });
+
+  it("carries on a story parked mid-run once its park is lifted, and takes one parked at todo back only with `resume`", () => {
+    assert.equal(picked(of(ready("a", 1), ready("p", 2, false, true)), ctx(1, null, { p: parked(true) })), "carry p");
+    assert.equal(picked(of(ready("a", 2), ready("p", 3)), { ...ctx(1, null, { p: parked(true) }), resume: true }), "back p");
+  });
+
+  it("starts a story below `minSize` only when no ready story reaches it", () => {
+    const b = of(sized("small", 1, 1), sized("big", 2, 3));
+    assert.equal(picked(b, ctx()), "start small");
+    assert.equal(picked(b, ctx(1, 3)), "start big");
+  });
+});
+
+describe("queueAhead", () => {
+  it("counts each story under way as merged, so a story after one comes up, but never a stopped one", () => {
+    const a = ready("a", 1, false, true);
+    const b = { ...ready("b", 1), after: [storyId("a")] };
+    const queue = (states: Record<string, BlockedState>) => queueAhead(of(a, b, ready("c", 2)), 2, [a], ctx(1, null, states)).picks.map((p) => p.story.id);
+    assert.deepEqual(queue({}), ["b", "c"]);
+    assert.deepEqual(queue({ a: stopped() }), ["c"]);
+  });
+
+  it("gives the result that found none ready", () => {
+    const { picks, none } = queueAhead(of(ready("a", 1, false, true)), 1, [], ctx(1, null, { a: stopped() }));
+    assert.deepEqual([picks, none?.story], [[], null]);
   });
 });

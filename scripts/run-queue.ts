@@ -97,7 +97,7 @@ import { assertNever } from "./lib/assert-never.ts";
 import { migrateToStore } from "./backlog.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
-import { allUnderWay, areaFirst, underWayNow } from "./lib/backlog-queue.ts";
+import { pickStory } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
@@ -126,7 +126,7 @@ import {
   type NewStepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
-import { passedOverLines, sizedNext } from "./lib/run-queue-slots.ts";
+import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
 import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
@@ -156,7 +156,7 @@ import {
   type RunnerSettings,
 } from "./lib/run-queue-settings.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
-import { Mutex, carried, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
+import { Mutex, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy, cloudIds, inCloud } from "./lib/run-story-cloud.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
@@ -170,7 +170,7 @@ import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
-import { carryDecision, clearParkedStops, openPark, parkLine, settled, moveRunState } from "./lib/run-queue-park.ts";
+import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT, type StopScope } from "./lib/run-queue-modes.ts";
 import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "./lib/run-usage.ts";
 
@@ -689,58 +689,33 @@ export class QueueRun {
   }
 
   /**
-   * The story to run: one already under way (past `todo`, or stopped) and not in a slot first, so a stop or a reload
-   * carries on where it was, and `--resume` takes up each of several; then a story parked mid-run whose park is lifted
-   * (each decision answered), and with `--resume` also one parked before it was taken up; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
-   * `slotBlock` holds back is passed over with its reason: no story starts beside a refill story under way, and a refill
-   * story waits while any story is under way, a held one that waits included. A global story is passed over while
-   * `parallel` is above 1 (`parallelBlock`), whatever is busy. A story below the standing key `minSize` starts only when
- * no ready story reaches it or unblocks one that does (`sizedNext`). A parked story is never under way.
-   * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
-   * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
-   * A story held in the cloud (the `held` of its cloud entry in the store, not the story's own) counts as under way too, but never holds back a
-   * story named in its own `by` (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed.
-   * Null when no story is ready. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken
-   * up; any other, a refill story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
+   * The story to run, as `pickStory` picks it with the stories in this runner's slots busy, the settings' `parallel`
+   * and `minSize`, and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
+   * Besides the pick, it keeps each held story that waits ahead of any story taken up after it (`seqOf`), logs each
+   * stopped story passed over once, and logs the items `sizedNext` passed over and why a story below `minSize` was
+   * taken. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken up; any other, a refill
+   * story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
    */
   pickNext(backlog: Backlog): string | null {
     const busy = this.busy.map((s) => storyOf(this.get(s.id)));
-    const inSlot = new Set(busy.map((s) => s.id));
-    // A story in the cloud is never taken up here, and counts as under way for the slot checks, a slot busy or not.
-    const cloud = inCloud(backlog);
-    // Each cloud launch that waits on the slot checks (its record's `cloud.held`, not its lifecycle's `held`): its `by`.
-    const cloudHeld = cloudHeldBy(backlog);
-    const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id)).map((s) => this.get(s.id));
-    const stateOf = (s: Story) => saveParts(runs.find((r) => r.id === s.id) ?? this.get(s.id)).state;
-    const waiting = waitingStories(backlog, inSlot, stateOf);
+    const { pick, waiting, stopped } = pickStory(backlog, {
+      busy,
+      stateOf: (s) => this.stateOf(s.id),
+      parallel: this.settings.parallel,
+      minSize: this.settings.minSize,
+      resumable: (s) => this.resumable(s.id),
+      resume: this.resume,
+    });
     // Each held story that waits keeps its place ahead of any story taken up after it (`earlier`).
     for (const id of waiting.keys()) this.seqOf(id);
-    // The stories under way as the launch and `next --slots` count them (`underWayNow`), the busy slots' own runs first;
-    // a parked story is not under way.
-    const parkedRun = (s: Story) => parkOf((runs.find((r) => r.id === s.id) ?? this.get(s.id)).life) !== undefined;
-    const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, new Set(cloudIds(backlog)))).filter((s) => !inSlot.has(s.id) && !parkedRun(s));
-    const underWay = [...busy, ...others];
-    // A stopped story waits for `backlog resume`, or for `--resume` when its stop came before this launch.
-    const stopped = runs.filter((r) => cloud(storyOf(r)) === null && this.waitsOnStop(r.id, r.life));
-    this.logStopped(stopped);
-    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life), parkOf(r.life)) && cloud(storyOf(r)) === null && !waiting.has(r.id) && !stopped.includes(r));
-    const under = carry.find((r) => !heldOf(r.life)) ?? carry[0];
-    if (under) return under.id;
-    const parallel = this.settings.parallel;
-    const held = (s: Story): string | null =>
-      cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
-    // A story parked mid-run comes back once each decision of its park is answered, in this launch or a later one,
-    // `--resume` or not (a stop beside the park still waits for `--resume`, in `fill`); one parked before it was taken up
-    // comes through `next`.
-    const back = runs.find((r) => parkOf(r.life) !== undefined && (this.resume || r.life.status !== "todo") && !stopped.includes(r) && held(storyOf(r)) === null && settled(r));
-    if (back) return back.id;
-    // A story whose areas are free beside the stories under way first, then any (`areaFirst`, as `next --slots`).
-    const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => sizedNext(backlog, ex, this.settings.minSize));
+    this.logStopped(stopped.map((s) => this.get(s.id)));
+    if (pick.kind === "carry" || pick.kind === "back") return pick.story.id;
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
-    if (result.story || busy.length) for (const line of passedOverLines(fallback?.firstPass ?? result, inSlot)) this.deps.log(`run-queue: ${line}`);
-    if (fallback && result.story) this.deps.log(`run-queue: no ready story has its areas free; taking ${result.story.id}, which shares area ${fallback.shares.area} with ${fallback.shares.with} under way`);
-    if (result.why) this.deps.log(`run-queue: ${result.why}`);
-    return result.story?.id ?? null;
+    const fallback = pick.kind === "start" ? pick.fallback : undefined;
+    if (pick.kind === "start" || busy.length) for (const line of passedOverLines(fallback?.firstPass ?? pick.result, new Set(busy.map((s) => s.id)))) this.deps.log(`run-queue: ${line}`);
+    if (pick.kind === "start" && fallback) this.deps.log(`run-queue: no ready story has its areas free; taking ${pick.story.id}, which shares area ${fallback.shares.area} with ${fallback.shares.with} under way`);
+    if (pick.result.why) this.deps.log(`run-queue: ${pick.result.why}`);
+    return pick.kind === "start" ? pick.story.id : null;
   }
 
   /** Logs each stopped story in `runs` that `pickNext` passes over, once per stop, with the command that resumes it. */
@@ -1024,11 +999,6 @@ export class QueueRun {
   /** Whether `--resume` clears story `id`'s stop: it was given, and the stop was recorded before this launch. */
   resumable(id: string): boolean {
     return this.resume && !this.stoppedNow.has(id);
-  }
-
-  /** Whether story `id`, whose record holds `life`, waits on a stop this run may not clear (`resumable`). */
-  waitsOnStop(id: string, life: StoryRun["life"]): boolean {
-    return stopOf(life) !== undefined && !this.resumable(id);
   }
 
   /**
