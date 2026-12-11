@@ -22,7 +22,7 @@ import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
 import { cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
 import { claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
-import { nextEndStep, storyStage, type RunStep, type StageInput } from "./story-stage.ts";
+import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
 import { staleLine } from "./run-queue-reload.ts";
@@ -472,16 +472,18 @@ function clock(iso: string): string {
   return logStamp(new Date(iso)).split(" ")[1]!;
 }
 
-/** A slot's stage (`storyStage`), from its own facts: `idle` for an idle story, `running` whether the runner runs. */
-function slotStage(s: RunnerSlot, idle: boolean, running: boolean): string {
-  const input: StageInput = { status: s.status, step: s.step, phase: s.phase, size: s.size, cap: s.cap, rest: s.rest, stop: s.stop, held: s.held, idle, running, cloud: false };
-  return storyStage(input).word;
+/**
+ * A slot's stage word (`slotStage`): `idle` for an idle story, `running` whether the runner runs. Its park is left out,
+ * since the line gives it after the stage (`slotPark`).
+ */
+function slotWord(s: RunnerSlot, idle: boolean, running: boolean): string {
+  return slotStage({ ...s, park: null }, idle, running).word;
 }
 
 /** `, idle with no slot: <id> (<stage>), …` for the idle stories (`goes on at retro`), or empty with none. */
 function idleText(status: RunnerStatus): string {
   if (status.idle.length === 0) return "";
-  return `, idle with no slot: ${status.idle.map((s) => `${s.id} (${slotStage(s, true, status.running)})`).join(", ")}`;
+  return `, idle with no slot: ${status.idle.map((s) => `${s.id} (${slotWord(s, true, status.running)})`).join(", ")}`;
 }
 
 /** `, parked (<by>[, phase <p>])` for a slot's park, with ` on its epic` for its epic's; empty with none. */
@@ -502,7 +504,7 @@ function lockLine(status: RunnerStatus): string {
   const workers = status.parallel > 1 ? `; ${status.workers}` : "";
   if (!status.running) return `not running${idleText(status)}${parkedText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
-  const at = status.stories.map((s) => `, at ${s.id} (${slotStage(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
+  const at = status.stories.map((s) => `, at ${s.id} (${slotWord(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
   const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by}: ${s.held!.paths.join(", ")}${slotPark(s)}`).join("");
   return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }

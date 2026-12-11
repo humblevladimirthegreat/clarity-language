@@ -5,7 +5,7 @@
  * the tests import this module directly.
  */
 
-import { type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import { type RunStep, slotStage, type Stage } from "../lib/story-stage.ts";
 import { type CloudState, cloudStep, type CloudView, effectiveStop } from "./cloud-view.ts";
 import { hereStage, type HereFacts, type HereView } from "./here-view.ts";
 
@@ -52,22 +52,14 @@ export type LiveWhere = "slot" | "cloud" | "here";
 export type LiveStory = { id: string; where: LiveWhere; stage: Stage };
 
 /**
- * The stage of a slot story under way, as its card's (`slotStage` with no `idle`): its park, stop and hold, then its
- * phase against its size and the cap.
- */
-export function slotLiveStage(s: LiveSlot): Stage {
-  return storyStage({ status: s.status, step: s.step, phase: s.phase, size: s.size, cap: s.cap, rest: s.rest, stop: s.stop, park: s.park, held: s.held, idle: false, running: true, cloud: false });
-}
-
-/**
  * Every story under way: the local runner's slots, then each story in the cloud with no stop that counts
- * (`effectiveStop`) and no hold, then each claimed story, each with the stage its card shows (`slotLiveStage`,
+ * (`effectiveStop`) and no hold, then each claimed story, each with the stage its card shows (`slotStage`,
  * `cloudStep`, `hereStage`). A cloud story runs whether or not the local runner does, and so does a claimed one, so each
  * reads **under way** in the backlog either way; a held cloud launch has not fired, so it does not.
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
-  const local = slots.map((s): LiveStory => ({ id: s.id, where: "slot", stage: slotLiveStage(s) }));
+  const local = slots.map((s): LiveStory => ({ id: s.id, where: "slot", stage: slotStage(s, false, true) }));
   const cloud = (status?.cloud ?? []).filter((r) => effectiveStop(r) === null && !r.held).map((r): LiveStory => ({ id: r.id, where: "cloud", stage: cloudStep(r) }));
   const here = (status?.here ?? []).map((v): LiveStory => ({ id: v.id, where: "here", stage: hereStage(v, v.story) }));
   return [...local, ...cloud, ...here];

@@ -5,7 +5,7 @@
  */
 
 import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
-import { type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import { type RunStep, slotStage, type Stage } from "../lib/story-stage.ts";
 import type { CloudState } from "./cloud-view.ts";
 import { backlogWhere, type LiveStory } from "./live-stories.ts";
 
@@ -80,14 +80,6 @@ export type CardRow = [string, CardText];
 
 /** A story card: the stage its badge shows (word, tone and hover title), then its own rows. */
 export type StoryCardView = { stage: Stage; rows: CardRow[] };
-
-/**
- * A slot's stage: an `idle` story is under way with no slot (a `no slot` card), and `running` says whether a local
- * runner runs. A running phase reads against the story's size and the phase cap, `P2 of ~3` (`storyStage`).
- */
-export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stage {
-  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, size: slot.size, cap: slot.cap, rest: slot.rest, stop: slot.stop, park: slot.park, held: slot.held, idle, running, cloud: false });
-}
 
 /**
  * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then the rows of its
