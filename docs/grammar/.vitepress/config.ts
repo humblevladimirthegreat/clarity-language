@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { llmsDevPlugin } from '../../../scripts/lib/llms-txt.ts'
 import { ensureCmuDict } from '../../../src/echo-pronunciation.ts'
+import { EDITOR_KEYS } from '../../../src/lint/page-front-matter.ts'
 import { buildStampIso, formatBuildStampEt } from './lib/build-stamp.ts'
 import { injectInArticleToc } from './lib/inject-in-article-toc.ts'
 import { learnerNameSlots } from './lib/learner-name-md.ts'
@@ -47,6 +48,11 @@ export default defineConfig({
   // Amplify static hosting serves `.html` files as-is; avoid extensionless URLs
   cleanUrls: false,
   ignoreDeadLinks: false,
+  // Editor data in a page's front matter (its checkpoint row, its movedFrom redirects) stays out of the page data
+  // shipped to the browser; the theme gets the hash rows from hash-redirects.data.ts.
+  transformPageData(pageData) {
+    for (const key of EDITOR_KEYS) delete pageData.frontmatter[key]
+  },
   vite: {
     // Serves /llms.txt and the other agent files under `npm run dev`
     plugins: [llmsDevPlugin()],

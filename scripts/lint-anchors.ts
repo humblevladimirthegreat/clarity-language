@@ -5,7 +5,7 @@
  * Scans docs/ (docs/plans/ and the done stories in docs/backlog/done/ left out), AGENTS.md, TODO.md
  * and README.md, outside fenced code and inline code spans. Grammar links resolve the way the site
  * does (`resolveLinkPage`); other `.md` targets resolve by path. A page's ids are its headings plus
- * `<a id>` tags (grammar-anchors.ts); a retired grammar id with a `hash-redirect.ts` row passes.
+ * `<a id>` tags (grammar-anchors.ts); a retired grammar id with a hash row (a `movedFrom` entry on its landing page) passes.
  * Pages outside docs/grammar render on GitHub, so their headings' GitHub slugs count too.
  *
  * Also fails a relative link from a grammar page into a band folder (`beginner/`, `intermediate/`,
@@ -16,8 +16,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.ts";
+import type { HashRedirect } from "../docs/grammar/.vitepress/lib/hash-redirect.ts";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.ts";
+import { loadHashRows } from "../src/lint/moved-from.ts";
 import { blankEditorData } from "../src/lint/page-front-matter.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
@@ -136,11 +137,14 @@ function isGrammar(file: string): boolean {
   return file.startsWith(`${GRAMMAR_DIR}${sep}`);
 }
 
-/** Whether a `hash-redirect.ts` row covers `id` on the grammar page `file`. */
+let hashRows: readonly HashRedirect[] | undefined;
+
+/** Whether a hash row (a page's `movedFrom` entry) covers `id` on the grammar page `file`. */
 function redirected(file: string, id: string): boolean {
   if (!isGrammar(file)) return false;
   const key = pageKeyOf(file);
-  return hashRedirects.some((row) => row.page === key && row.hash === id);
+  hashRows ??= loadHashRows();
+  return hashRows.some((row) => row.page === key && row.hash === id);
 }
 
 /** Dead anchors in the given files; `read` loads a file once (cached). */
@@ -245,7 +249,7 @@ function main(): void {
   console.error(`Dead anchors (${dead.length}):`);
   for (const d of dead) console.error(`  ${relative(REPO_ROOT, d.file)}:${d.line} → ${relative(REPO_ROOT, d.target)}#${d.id}`);
   console.error(
-    "Fix: point each link at the id that now holds its content (`npm run page-refs -- PAGE` helps find it), or add a hash-redirect.ts row when a grammar id moved.",
+    "Fix: point each link at the id that now holds its content (`npm run page-refs -- PAGE` helps find it), or add a movedFrom entry on the landing page when a grammar id moved (npm run move-heading -- --record-only).",
   );
   process.exitCode = 1;
 }

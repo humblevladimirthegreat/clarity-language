@@ -5,6 +5,7 @@ import { watch } from 'vue'
 import RootsTableSort from '../components/RootsTableSort'
 import NameChip from '../components/NameChip.vue'
 import { applyHashRedirect } from '../lib/hash-redirect'
+import { data as hashRows } from '../lib/hash-redirects.data'
 
 const siteBuildIso = __SITE_BUILD_ISO__
 const siteBuildEt = __SITE_BUILD_ET__
@@ -26,7 +27,7 @@ watch(
   () => [route.path, route.hash] as const,
   ([path, hash]) => {
     if (typeof location === 'undefined') return
-    const next = applyHashRedirect(path, hash)
+    const next = applyHashRedirect(path, hash, hashRows)
     if (!next) return
     const dest = withBase(next.path) + location.search + (next.hash ? `#${next.hash}` : '')
     if (next.path === path) {

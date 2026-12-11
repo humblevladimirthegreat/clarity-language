@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { hashRowsOf, movedFromOf, pageKeyOfFile, pageMovesOf, withHashRows, type GrammarPage } from "./moved-from.js";
+import { hashRowsOf, movedFromOf, movedFromSpan, pageKeyOfFile, pageMovesOf, withHashRows, type GrammarPage } from "./moved-from.js";
 
 const page = (file: string, front: string, body = "# T\n"): GrammarPage => ({
   file,
@@ -40,6 +40,16 @@ describe("movedFrom entries", () => {
   });
   it("throws on an entry with no from route", () => {
     assert.throws(() => movedFromOf("---\nmovedFrom:\n  - to: x\n---\n"), /from route/);
+  });
+});
+
+describe("movedFromSpan", () => {
+  it("spans the movedFrom block only", () => {
+    const md = pages[0]!.markdown;
+    const span = movedFromSpan(md)!;
+    assert.ok(md.slice(span.start, span.end).startsWith("movedFrom:\n"));
+    assert.ok(md.slice(span.start, span.end).endsWith("    to: y\n"));
+    assert.equal(movedFromSpan(pages[2]!.markdown), undefined);
   });
 });
 

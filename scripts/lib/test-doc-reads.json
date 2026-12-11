@@ -1263,8 +1263,10 @@
     "reads": []
   },
   "scripts/lib/site-redirects.test.ts": {
-    "hash": "46baa9af32af",
-    "reads": []
+    "hash": "8f1b2943378e",
+    "reads": [
+      "docs/grammar/"
+    ]
   },
   "scripts/lib/step-readings.test.ts": {
     "hash": "d49b27c294f0",
@@ -2821,7 +2823,7 @@
     "reads": []
   },
   "src/lint/moved-from.test.ts": {
-    "hash": "50d9ba01a394",
+    "hash": "c3707ad225a4",
     "reads": []
   },
   "src/lint/number-speech-docs.test.ts": {

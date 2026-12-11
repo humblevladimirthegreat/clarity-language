@@ -19,7 +19,7 @@
  * name-stable (`purpose.md`, `claritish/learn.md`, `cheat-sheets/to-english.md`).
  * A grammar page whose path still carries the name is a block: rename it first.
  * If a published page were moved, it would get a `pageMoves` row; `from` URLs
- * and existing notes are never rewritten.
+ * and existing notes are never rewritten, in site-redirects.json or in a page's `movedFrom`.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,6 +27,7 @@ import { join } from "node:path";
 
 import { CLOSED } from "../src/closed-roots.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { movedFromSpan } from "../src/lint/moved-from.js";
 
 type PageMove = { from: string; to: string; note?: string };
 
@@ -111,7 +112,9 @@ let total = 0;
 for (const [file, text] of texts) {
   if (file === REDIRECTS) continue;
   let count = 0;
+  const frozen = isPublishedGrammarPage(file) ? movedFromSpan(text) : undefined;
   let next = text.replace(nameRe, (match, offset: number) => {
+    if (frozen && offset >= frozen.start && offset < frozen.end) return match;
     const replaced = recase(match, to);
     if (replaced === undefined) {
       const line = text.slice(0, offset).split("\n").length;

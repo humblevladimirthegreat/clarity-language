@@ -55,6 +55,23 @@ export function movedFromOf(markdown: string): MovedFrom[] {
   });
 }
 
+/**
+ * Where the page's `movedFrom` block sits (its key line through its last indented line), or undefined. A rename
+ * leaves it as written: its routes and notes record names the site once had.
+ */
+export function movedFromSpan(markdown: string): { start: number; end: number } | undefined {
+  if (!markdown.startsWith("---")) return undefined;
+  let offset = 0;
+  let start: number | undefined;
+  for (const [i, line] of markdown.split("\n").entries()) {
+    if (i > 0 && line.trimEnd() === "---") return start === undefined ? undefined : { start, end: offset };
+    if (start !== undefined && /^\S/.test(line)) return { start, end: offset };
+    if (start === undefined && line.startsWith(`${KEY}:`)) start = offset;
+    offset += line.length + 1;
+  }
+  return undefined;
+}
+
 /** Every page under `docs/grammar/` (outside `.vitepress/` and other dot folders), sorted by file. */
 export function loadGrammarPages(grammarDir: string = GRAMMAR_DIR): GrammarPage[] {
   const out: GrammarPage[] = [];

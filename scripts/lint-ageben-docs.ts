@@ -47,6 +47,7 @@ import {
 } from "../src/lint/morph-gloss-docs.js";
 import { lintFreeEnglish, lintTableEnglish } from "../src/lint/free-english.js";
 import { LINT_HINTS } from "../src/lint/hints.js";
+import { loadHashRows } from "../src/lint/moved-from.js";
 import { blankEditorData } from "../src/lint/page-front-matter.js";
 import { lintPracticeItems } from "../src/lint/practice-item-rules.js";
 import {
@@ -97,7 +98,6 @@ import {
   type ConstructionUse,
 } from "../src/lint/drill-coverage.js";
 import { CONSTRUCTIONS as STATIC_CONSTRUCTIONS } from "../src/grammar/registry.js";
-import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.js";
 import {
   isLevelReview,
   lessonPages,
@@ -208,7 +208,7 @@ function lintOverlayHosts(): number {
 /** Prints construction-coverage gaps; returns their number. */
 function extraPagesFromPeels(): Map<string, string[]> {
   const extraPages = new Map<string, string[]>();
-  for (const row of hashRedirects) {
+  for (const row of loadHashRows()) {
     if (row.to === row.page) continue;
     const list = extraPages.get(row.page) ?? [];
     if (!list.includes(row.to)) list.push(row.to);
