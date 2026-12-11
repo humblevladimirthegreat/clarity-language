@@ -134,7 +134,7 @@ You can read every word in the table below in three parts. The first letter says
 | `oe` | `voel` / `xoel` / `thoel` | `voem` / `xoem` / `thoem` | none |
 | `ue` | `vuel` / `xuel` / `thuel` | `vuem` / `xuem` / `thuem` | none |
 
-A two-vowel join takes no `-r` under `/v/` or `/x/`, which is why those cells say *none*. Only a stance join has a two-vowel `-r`, and only as a question word.
+Those cells say *none* because `-r` goes on a one-vowel join under `/v/` and `/x/` ([endings on a join](/joins#join-endings)). Only a stance join has a two-vowel `-r`, and only as a question word.
 
 Change the vowel, and the same two verbs are joined another way. A rank join on verb phrases puts the acts in order of priority, so the earlier act is the one preferred:
 
@@ -471,9 +471,9 @@ In the table, *reason* means any grounds a stance word can give: a cause, a sour
 | `oe` | `thoel` *equally balanced* | `thoem` *equally balanced, I think* | question only |
 | `ue` | `thuel` *anything goes* | `thuem` *anything goes, I think* | question only |
 
-The endings give you a way to learn the table by its columns. Each `-m` word is the open version of the `-l` word beside it, and most of them say so with *I think* or *that I know of*: `thuol` is *no reason to object*, and `thuom` is *no objection that I know of*. Each of the four `-r` words says there is a reason and leaves it unnamed, as `-r` on any join stands for a member you aren't naming. As a memory aid for the rows, start from what the vowel does on any join: `u` denies (*no judgment*), `o` ranks (*no decisive grounds*), `ao` puts in order (*in no particular order*), and `ua` is *everything* (*all things considered*).
+The endings give you a way to learn the table by its columns. Each `-m` word is the open version of the `-l` word beside it, and most of them say so with *I think* or *that I know of*: `thuol` is *no reason to object*, and `thuom` is *no objection that I know of*. Each of the four `-r` words says there is a reason and leaves it unnamed, the way `-r` on a join stands for a member you aren't naming ([endings on a join](/joins#join-endings)). As a memory aid for the rows, start from what the vowel does on any join: `u` denies (*no judgment*), `o` ranks (*no decisive grounds*), `ao` puts in order (*in no particular order*), and `ua` is *everything* (*all things considered*).
 
-A standalone stance join is optional. If you can't tell which one fits, leave it out, and the sentence says nothing about how to take the claim ([when you're not sure](/knowing#when-unsure)). If you know the vowel and can't tell the ending, use `-m`: `zazozon vowurol thum.` (*Azozon walks. Not weighing in.*)
+A standalone stance join is optional. If you can't tell which one fits, leave it out, and the sentence says nothing about how to take the claim ([when you're not sure](/knowing#when-unsure)). If you know the vowel and can't tell the ending, use the open `-m` ([endings on a join](/joins#join-endings)): `zazozon vowurol thum.` (*Azozon walks. Not weighing in.*)
 
 Outside a question, only the single-vowel `-r` cells are words. Under a question, a standalone `-r` stance join is a [fill-ask](/questions#fill-ask-r) for the grounds: it is the blank, and the reply names the grounds that fill it. Every vowel takes `-r` there.
 

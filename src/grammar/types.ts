@@ -1004,3 +1004,22 @@ export type UnruledMessage = { id: string; message: string; messageAt: string };
 
 /** One page sentence with an absolute that no row backs: its anchor, its quote (checked like a cite), and why. */
 export type ProseVerdict = { anchor: string; quote: string; why: string };
+
+/** One cell of the arity grid (`joins/arity.ts`): a phrase join word's reading with one item before it, or none. */
+export type ArityCell = {
+  /** The join vowel or vowel pair, a key of `JOIN_SERIES` (`a`, `ua`, …). */
+  series: string;
+  ending: "l" | "m" | "n" | "r";
+  /** How many items come before the join. */
+  items: 0 | 1;
+  /** What the cell does, in the words of the page that teaches it (*closed add of one*). */
+  use: string;
+  /** The English reading, as Markdown. */
+  english: string;
+  /** What a SHARED word right after the join makes of it, as Markdown (`scale → superlative`). */
+  shared?: string;
+  /** A fixed phrase: a reading the vowel and the ending don't give. */
+  idiom?: true;
+  /** Where the cell is first taught: B on joins.md, I on set-joins.md or rank-joins.md. */
+  stage: "B" | "I";
+};

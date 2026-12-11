@@ -178,7 +178,7 @@ Open `zuam` makes the same claim and leaves the list of exceptions open, the way
 >
 > "Cats are sleepy."
 
-Use closed `zual` plus kind when the claim allows no exceptions, and open `zuam` plus kind when you leave the exceptions open. If you can't tell which you mean, use `zuam`: it's the everyday claim, and `-m` is the ending to pick [when you're not sure](/knowing#when-unsure).
+Use closed `zual` plus kind when the claim allows no exceptions, and open `zuam` plus kind when you leave the exceptions open. If you can't tell which you mean, use `zuam`: it's the everyday claim, and the open ending is the one to pick when you're not sure ([endings on a join](/joins#join-endings)).
 
 A general claim is about cats as a rule. A [resumed noun](/pronouns#resume-r), the noun with `-r` that points back to one already mentioned, is one cat already in the conversation:
 

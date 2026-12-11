@@ -380,7 +380,7 @@ export const grammar = {
       cite: [
         { anchor: "rank-joins.md#invert-u-stacks", quote: "**`ue`** offers everything outside the list" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` and `ue` both set the listed items aside. `ua` then takes all the rest, and `ue` offers the rest as a free choice" },
-        { anchor: "rank-joins.md#invert-u-stacks", quote: "The ending `-r`, for a member you aren't naming, attaches only to a join with one vowel (`a`, `o`, `e` or `u`), so none of these three two-vowel stacks takes it." },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "As two-vowel joins, these three stacks don't take `-r` ([endings on a join](/joins#join-endings))." },
       ],
       accept: ["zedudal zogudal zuel", "zedudal zogudal zuem"],
       reject: [{ text: "zedudal zogudal zuer", rejection: "stackedJoinResume" }],

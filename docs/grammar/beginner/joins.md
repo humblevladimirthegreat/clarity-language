@@ -354,7 +354,7 @@ This `e` is the same `e` that ends a root, as its [tail](/root-tails#root-tails)
 
 ### How many items {#standalone-phrase}
 <a id="single-item-phrase"></a>
-<!-- Agent summary: a join can close a list of one item, or of none, and still comes last; the number of items before it = its arity. List (2+): ordinary *and* / *or*. Single-item (1): closed `-l` = that item is the whole list, *just X*, also *just* as *merely* (`zazozon zal`; `zazozon dogozel dal vayebel.` = sees just a cat); open `-m` leaves room for others, *X, for one* (`zazozon zam`). Standalone (0): the join fills its role with no items: `dal` = *nothing*, `bal` = *nobody* (`zazozon dal vayebel.`, `zazozon vezuyol bal.`); open `-m` adds *as far as I know* (`zazozon dam vayebel.`). Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too (`zazozon vowurol hewem blal.` = walks like nobody); with plain `b` it would be the one who receives. -->
+<!-- Agent summary: a join can close a list of one item, or of none, and still comes last; the number of items before it = its arity. 2+ = ordinary *and* / *or*. The rule: one item = the join sets it against the unlisted rest by its vowel's job; no items = the vowel's job on an empty list (`zazozon zal` = just Azozon, `zal` = nothing). Single-item: closed `-l` = that item is the whole list, *just X*, also *just* as *merely* (`zazozon zal`; `zazozon dogozel dal vayebel.` = sees just a cat); open `-m` leaves room for others, *X, for one* (`zazozon zam`). Standalone (0): the join fills its role with no items: `dal` = *nothing*, `bal` = *nobody* (`zazozon dal vayebel.`, `zazozon vezuyol bal.`); open `-m` adds *as far as I know* (`zazozon dam vayebel.`). Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too (`zazozon vowurol hewem blal.` = walks like nobody); with plain `b` it would be the one who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/joins/lists.ts)
 row sentence.dCoordPart.standaloneJoin | placement | allowed
@@ -372,13 +372,10 @@ row sentence.vpCoordPart.standaloneJoin | placement | allowed
   accept: zazozon val.
 -->
 
-A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**, and the table gives the reading for each.
+A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**. With two or more items, the join reads as an ordinary *and* or *or*. For one item or none, one rule gives the reading from the join's vowel:
 
-| Arity | Ageben | Use | English |
-|-------|--------|-----|---------|
-| **List** (2+) | `A B zam` | close a multi-item set | ordinary *and* / *or* |
-| **Single-item** (1) | `A zal` | that one item is the whole story | *just X* |
-| **Standalone** (0) | `zam` | the join alone | *nothing, as far as I know* |
+- **One item:** the vowel sets that item against the items you don't list. `zazozon zal` adds Azozon and nobody else: *just Azozon*.
+- **With none:** the vowel applies to an empty list. `zal` alone adds nothing: *nothing*.
 
 With one item, watch the ending. Closed `-l` says that item is the whole list, and open `-m` leaves room for others:
 
@@ -679,7 +676,7 @@ With one item, closed `zol` means *only X matters*, and open `zom` means *X firs
 This `o` is the same `o` that ends a root, as its [tail](/root-tails#root-tails), when the thing follows an order or a path.
 
 ### Unspecified member (`-r`) {#unspecified-member-r-phrase}
-<!-- Agent summary: *something* / *someone* / *one of these* without saying which = ending `-r` on a join: the join stands for one member of its list that you are not naming (`zar`; `zeyel zar` = some person; `zedudal zogudal zar` = one of tea and coffee; as the verb, `zazozon var.` = does something). The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else* (`zazozon dar vayebel.` vs `zazozon dur vayebel.`). `-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`. More than one (*some of them*, *some people*) = `-x` after the `-r` (`zarx`); on a `/z/` `/d/` `/b/` join, `-x` goes after `-r` only. Near misses: on a content word, `-r` resumes the last match (`zeyer` = that person, already mentioned); standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*. Tables: join vowels; join endings; readings with one item or none (standalone rows: `-m` adds *as far as I know* to the `-l` reading). The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items. Closed `gal` after an adjective row (`zodozel gonumul gelazem gal vowurol.` = the angry and big dog walks) = the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)*; the join adds only the fence that marks where the list ends. -->
+<!-- Agent summary: *something* / *someone* / *one of these* without saying which = ending `-r` on a join: the join stands for one member of its list that you are not naming (`zar`; `zeyel zar` = some person; `zedudal zogudal zar` = one of tea and coffee; as the verb, `zazozon var.` = does something). The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else* (`zazozon dar vayebel.` vs `zazozon dur vayebel.`). `-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`. More than one (*some of them*, *some people*) = `-x` after the `-r` (`zarx`); on a `/z/` `/d/` `/b/` join, `-x` goes after `-r` only. Near misses: on a content word, `-r` resumes the last match (`zeyer` = that person, already mentioned); standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*. Table of join vowels. *Endings on a join* box (#join-endings), the ending traits on a join: pinned `-l` = the claim exact and the list complete; open `-m` = exactness or completeness dropped, *(and possibly more)*, the one to say when unsure (`zom` mainly X; standalone `zam` nothing, as far as I know); displaced `-r` = one unnamed member, one-vowel joins only, `-rx` a group; designated `-n` = the join as one fixed unit; exception: plain `zem` *optional*. Readings with one item or none: a generated table of the Beginner cells (standalone rows: `-m` adds *as far as I know* to the `-l` reading). The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items. Closed `gal` after an adjective row (`zodozel gonumul gelazem gal vowurol.` = the angry and big dog walks) = the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)*; the join adds only the fence that marks where the list ends. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
@@ -782,7 +779,7 @@ On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only.
 
 **Compare with:** on a content word, `-r` [resumes](pronouns.md) the last match, so `zeyer` is *that person*, the one already mentioned. On a join, `-r` is a member you aren't naming: `zeyel zar` is *some person*, and you don't say who. Standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*.
 
-The next two tables collect the join vowels and the join endings taught on this page.
+The table below collects the join vowels taught on this page, and the box after it collects the join endings.
 
 <a id="join-type-vowel-series"></a>
 
@@ -795,12 +792,17 @@ The next two tables collect the join vowels and the join endings taught on this 
 | `ua` | universal; one listed item is the leftover | standalone *everything*; one item *everything but* | `u` ≈ undo, then `a` ≈ add |
 | `e` | exclusive choice | exclusive *or* | `e` ≈ choice |
 
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| `-l` | the listed items are the only ones in play | (no extra words) | `l` ≈ locked list |
-| `-m` | other items may exist | *(and possibly more)*; empty: *as far as I know* | `m` ≈ maybe more |
-| `-r` | unspecified member of the join | *someone* / *something* in the list | `r` ≈ member you have not named |
-| `-rx` | unspecified group of members | *some ones* / *some of them* | `r` ≈ member you have not named, `x` ≈ more than one |
+<a id="join-endings"></a>
+
+::: tip Endings on a join
+A join's ending is one of the [ending traits](knowing.md#ending-traits), applied to what the join says about its list:
+- **Pinned `-l`:** the claim is exact and the list is complete. `zazozon zalazun zal` is Azozon and Alazun, and nobody else.
+- **Open `-m`:** the same claim, with exactness or completeness dropped, so other items may exist: *(and possibly more)*. It's the ending to use [when you're not sure](knowing.md#when-unsure). `zazozon zom` *mainly Azozon* is *only Azozon matters* without the *only*, and standalone `zam` *nothing, as far as I know* is an empty list you don't claim is complete.
+- **Displaced `-r`:** one member of the list that you aren't naming (`zar` *something*, `zur` *something else*). It goes on a join with one vowel, `a`, `o`, `e` or `u`. `-rx` makes it a group (`zarx` *some of them*).
+- **Designated `-n`:** the join taken as one fixed unit, the way a name is.
+
+Plain `zem` is the exception to open `-m`: it's *optional*, so the listener may pick none ([choice](#choice-e)).
+:::
 
 The same vowels and endings work under `/d/` `/b/` (`dal`, `dam`, …), `/v/` (`val`, `vam`, …), `/ɡ/` (`gal`, `gul`, …), and `/x/` (`xal`, `xam`, …). Match the join's first letter to the items.
 
@@ -817,21 +819,29 @@ Without `gal`, `zodozel gonumul gelazem vowurol.` says the same, and `gam` in pl
 With two or more items, each join reads as taught above. This table collects the readings for a join with only one item before it, or none. In the standalone rows, `-m` adds *as far as I know* to the `-l` reading. In the single-item rows for `a`, `e` and `o`, `-l` makes that one item the whole list (*just X*, *the only option is X*, *only X matters*), and each `-m` form is the open version of the `-l` form.
 
 <!-- cheat-sheet: joins-hooks -->
-| Ageben | Use | English |
-|--------|-----|---------|
-| `zal` / `zam` | standalone | *nothing* / *nobody* · *nothing, as far as I know* |
-| `zel` / `zem` | standalone | *no options* · *no pick, as far as I know* |
-| `zul` / `zum` | standalone | *no* · *no, as far as I know* |
-| `zual` / `zuam` | standalone | *everything* / *everyone* · *everything, as far as I know* |
-| `zal` + NP | single-item | *just X* / *only X* |
-| `zam` + NP | single-item | *X, for one* / *X (and possibly more)* |
-| `zel` + NP | single-item | *the only option is X* |
-| `zem` + NP | single-item | *X (optional)* |
-| `zul` / `zum` + NP | single-item | *not X* · *not X (and possibly more)* |
-| `zual` + NP | single-item | *everything but X* |
-| `zol` / `zom` | standalone | *no favorite* · *no favorite, as far as I know* |
-| `zol` + NP | single-item | *only X matters* |
-| `zom` + NP | single-item | *X first* / *mainly X* |
+<!-- generated: join-arity stage=B -->
+| Ageben | Items | English |
+|--------|-------|---------|
+| `zal` | one | *just X* / *only X* |
+| `zam` | one | *X, for one* / *X (and possibly more)* |
+| `zel` | one | *the only option is X* |
+| `zem` | one | *X (optional)* |
+| `zual` | one | *everything but X* |
+| `zul` | one | *not X* |
+| `zum` | one | *not X (and possibly more)* |
+| `zal` | none | *nothing* / *nobody* |
+| `zam` | none | *nothing, as far as I know* |
+| `zel` | none | *no options* / *we're stuck* |
+| `zem` | none | *no pick, as far as I know* |
+| `zual` | none | *everything* / *everyone* |
+| `zuam` | none | *everything, as far as I know* |
+| `zul` | none | *no* |
+| `zum` | none | *no, as far as I know* |
+| `zol` | one | *only X matters* / *X, period* |
+| `zom` | one | *X first* / *mainly X* |
+| `zol` | none | *no favorite* / *nobody's first* |
+| `zom` | none | *no favorite, as far as I know* |
+<!-- /generated -->
 
 ### Clause joins (`/x/`) {#clause-joins}
 <a id="clause-join-position"></a>

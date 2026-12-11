@@ -90,7 +90,7 @@ When their own `val` or `vel` closes them first, `vul` denies what that inner li
 | `vowurol veruvol vel vul` | *not exactly one of walk and run* |
 
 ### Set joins with one item or none {#set-joins-with-one-item-or-none}
-<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings `-l` closed, `-m` open, `-r` unspecified, `-n` fixed phrase (named on `zan`); unsure between `-l` and `-m` → `-m`. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
+<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings: the four of joins#join-endings (link, not restated), `-n` here a fixed phrase (named on `zan`). Both tables are generated from the arity rows. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m` exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/structure.ts)
 form ae | set parser.JOIN_SERIES
@@ -103,28 +103,31 @@ row joinSeries.ae | word | allowed
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).
 
-Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are closed `-l`, open `-m`, `-r` for a member you aren't naming, and `-n` for a fixed phrase or, on `zan`, a name. Between closed `-l` and open `-m`, use `-m` when you can't tell which fits ([when you're not sure](/knowing#when-unsure)). To know which table a join word is in, count the items before it.
+Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are the four [endings on a join](/joins#join-endings). Here `-n` makes a fixed phrase, or a name on `zan`. To know which table a join word is in, count the items before it.
 
 **Set: single-item**
 
+<!-- generated: join-arity series=a|e|ua|ue|ae|u items=1 -->
 | Ageben | Use | English |
 |--------|-----|---------|
-| `…al` (`zal` / …) | closed add of one | *just X* / *only X* |
-| `…am` (`zam` / …) | open add of one | *X, for one* / *X (and possibly more)* |
-| `…el` (`zel` / …) | closed menu of one | *the only option is X* |
-| `…em` (`zem` / …) | open menu of one | *X (optional)* |
-| `…ual` (`zual` / …) | closed invert-add of one | *everything but X* |
-| `…uam` (`zuam` / …) | open invert-add of one | *everything but X (and possibly more)* |
-| `…uel` (`zuel` / …) | closed invert-menu of one | *anything but X* |
-| `…uem` (`zuem` / …) | open invert-menu of one | *anything but X (and possibly more)* |
-| `…ael` (`zael` / …) | closed inclusive of one | *X is enough* / *X'll do* |
-| `…aem` (`zaem` / …) | open inclusive of one | *at least X* / *X would work* |
-| `…ar` (`zar` / …) | unspecified add | *some (unknown) X* |
-| `…er` (`zer` / …) | unspecified menu | *any X* |
-| `…ul` (`zul` / …) | closed deny of one | *not X* |
-| `…um` (`zum` / …) | open deny of one | *not X (and possibly more)* |
-| `…un` (`zun` / …) | fixed denial of one | *not X* (fixed / conventional) |
-| `…ur` (`zur` / …) | unspecified leftover | *something other than X* |
+| `zal` | closed add of one | *just X* / *only X* |
+| `zam` | open add of one | *X, for one* / *X (and possibly more)* |
+| `zel` | closed menu of one | *the only option is X* |
+| `zem` | open menu of one | *X (optional)* |
+| `zual` | closed invert-add of one | *everything but X* |
+| `zuam` | open invert-add of one | *everything but X (and possibly more)* |
+| `zuel` | closed invert-menu of one | *anything but X* |
+| `zuem` | open invert-menu of one | *anything but X (and possibly more)* |
+| `zael` | closed inclusive of one | *X is enough* / *X'll do* |
+| `zaem` | open inclusive of one | *at least X* / *X would work* |
+| `zar` | unspecified add | *some (unknown) X* |
+| `zer` | unspecified menu | *any X* |
+| `zul` | closed deny of one | *not X* |
+| `zum` | open deny of one | *not X (and possibly more)* |
+| `zun` | fixed denial of one | *not X* (fixed / conventional) |
+| `zur` | unspecified leftover | *something other than X* |
+<!-- /generated -->
+
 
 The two inclusive forms are easy to mix up. Closed `zael` says the item is enough, and open `zaem` says *at least* that item:
 
@@ -160,26 +163,29 @@ With `-r`, the join stands for a member you aren't naming: `zar` is *some X*, `z
 
 **Set: standalone**
 
+<!-- generated: join-arity series=a|e|ua|ue|ae|u items=0 -->
 | Ageben | Use | English |
 |--------|-----|---------|
-| `…al` (`zal` / …) | closed empty add | *nothing* / *nobody* |
-| `…am` (`zam` / …) | open empty add | *nothing, as far as I know* |
-| `…an` (`zan` / …) | named empty add | *null* / *void* (with items, `-n` instead names the bundle) |
-| `…el` (`zel` / …) | closed empty menu | *no options* / *we're stuck* |
-| `…em` (`zem` / …) | open empty menu | *no pick, as far as I know* |
-| `…ual` (`zual` / …) | closed empty invert-add | *everything* / *everyone* |
-| `…uam` (`zuam` / …) | open empty invert-add | *everything, as far as I know* |
-| `…uan` (`zuan` / …) | fixed empty invert-add | *everyone* / *everything* (fixed phrase); + SHARED kind → the kind itself |
-| `…uel` (`zuel` / …) | closed empty invert-menu | *anything (goes)* |
-| `…uem` (`zuem` / …) | open empty invert-menu | *anything offered* |
-| `…ael` (`zael` / …) | closed empty inclusive | *all set* / *nothing more needed* |
-| `…aem` (`zaem` / …) | open empty inclusive | *nothing needed, as far as I know* |
-| `…ul` (`zul` / …) | closed empty deny | *no* |
-| `…um` (`zum` / …) | open empty deny | *no, as far as I know* |
-| `…un` (`zun` / …) | fixed empty deny | *No* (fixed phrase) |
-| `…ar` (`zar` / …) | unspecified empty add | *something* / *someone* |
-| `…er` (`zer` / …) | unspecified empty menu | *anything* / *anyone* |
-| `…ur` (`zur` / …) | unspecified empty leftover | *something else* / *someone else* |
+| `zal` | closed empty add | *nothing* / *nobody* |
+| `zam` | open empty add | *nothing, as far as I know* |
+| `zan` | named empty add | *null* / *void* (with items, `-n` instead names the bundle) |
+| `zel` | closed empty menu | *no options* / *we're stuck* |
+| `zem` | open empty menu | *no pick, as far as I know* |
+| `zual` | closed empty invert-add | *everything* / *everyone* |
+| `zuam` | open empty invert-add | *everything, as far as I know* |
+| `zuan` | fixed empty invert-add | *everyone* / *everything* (fixed phrase); + SHARED kind → the kind itself |
+| `zuel` | closed empty invert-menu | *anything (goes)* |
+| `zuem` | open empty invert-menu | *anything offered* |
+| `zael` | closed empty inclusive | *all set* / *nothing more needed* |
+| `zaem` | open empty inclusive | *nothing needed, as far as I know* |
+| `zul` | closed empty deny | *no* |
+| `zum` | open empty deny | *no, as far as I know* |
+| `zun` | fixed empty deny | *No* (fixed phrase) |
+| `zar` | unspecified empty add | *something* / *someone* |
+| `zer` | unspecified empty menu | *anything* / *anyone* |
+| `zur` | unspecified empty leftover | *something else* / *someone else* |
+<!-- /generated -->
+
 
 A memory aid for this table: in the add and menu groups, the join with a leading `u` is the opposite of the join without it. `zal` is *nothing* and `zual` is *everything*; `zel` is *no options* and `zuel` is *anything goes*.
 
@@ -195,7 +201,7 @@ A memory aid for this table: in the add and menu groups, the join with a leading
 >
 > "Azozon sees everything."
 
-Open `-m` adds *as far as I know* in every group but `ue`, where `zuem` is *anything offered*. `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
+Open `-m` adds *as far as I know* in every group but `ue`, where `zuem` is *anything offered*. That makes standalone `zuem` the second exception to the open ending, after plain `zem` ([endings on a join](/joins#join-endings)). `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
 
 Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick. The kind word takes no `-x`, because *any cat* offers the cats one pick at a time, so the kind stays singular.
 

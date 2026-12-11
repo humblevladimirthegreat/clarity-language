@@ -1,0 +1,69 @@
+/**
+ * The arity grid: each phrase join word's reading with one item before it, or none (joins.md#standalone-phrase).
+ * The one source for the tables `npm run cheat-sheet-blocks` renders on joins.md, set-joins.md, rank-joins.md and join-limits.md.
+ */
+import type { ArityCell } from "../types.js";
+
+/** Every cell, set joins then rank joins, one item then none, in teaching order. */
+export const JOIN_ARITY = [
+  // ---- set joins, one item (set-joins.md#set-joins-with-one-item-or-none) ----
+  { series: "a", ending: "l", items: 1, stage: "B", use: "closed add of one", english: "*just X* / *only X*" },
+  { series: "a", ending: "m", items: 1, stage: "B", use: "open add of one", english: "*X, for one* / *X (and possibly more)*" },
+  { series: "e", ending: "l", items: 1, stage: "B", use: "closed menu of one", english: "*the only option is X*" },
+  { series: "e", ending: "m", items: 1, stage: "B", use: "open menu of one", english: "*X (optional)*" },
+  { series: "ua", ending: "l", items: 1, stage: "B", use: "closed invert-add of one", english: "*everything but X*" },
+  { series: "ua", ending: "m", items: 1, stage: "I", use: "open invert-add of one", english: "*everything but X (and possibly more)*" },
+  { series: "ue", ending: "l", items: 1, stage: "I", use: "closed invert-menu of one", english: "*anything but X*" },
+  { series: "ue", ending: "m", items: 1, stage: "I", use: "open invert-menu of one", english: "*anything but X (and possibly more)*" },
+  { series: "ae", ending: "l", items: 1, stage: "I", use: "closed inclusive of one", english: "*X is enough* / *X'll do*" },
+  { series: "ae", ending: "m", items: 1, stage: "I", use: "open inclusive of one", english: "*at least X* / *X would work*" },
+  { series: "a", ending: "r", items: 1, stage: "I", use: "unspecified add", english: "*some (unknown) X*" },
+  { series: "e", ending: "r", items: 1, stage: "I", use: "unspecified menu", english: "*any X*" },
+  { series: "u", ending: "l", items: 1, stage: "B", use: "closed deny of one", english: "*not X*" },
+  { series: "u", ending: "m", items: 1, stage: "B", use: "open deny of one", english: "*not X (and possibly more)*" },
+  { series: "u", ending: "n", items: 1, stage: "I", use: "fixed denial of one", english: "*not X* (fixed / conventional)" },
+  { series: "u", ending: "r", items: 1, stage: "I", use: "unspecified leftover", english: "*something other than X*" },
+  // ---- set joins, no items ----
+  { series: "a", ending: "l", items: 0, stage: "B", use: "closed empty add", english: "*nothing* / *nobody*" },
+  { series: "a", ending: "m", items: 0, stage: "B", use: "open empty add", english: "*nothing, as far as I know*" },
+  { series: "a", ending: "n", items: 0, stage: "I", use: "named empty add", english: "*null* / *void* (with items, `-n` instead names the bundle)", idiom: true },
+  { series: "e", ending: "l", items: 0, stage: "B", use: "closed empty menu", english: "*no options* / *we're stuck*" },
+  { series: "e", ending: "m", items: 0, stage: "B", use: "open empty menu", english: "*no pick, as far as I know*" },
+  { series: "ua", ending: "l", items: 0, stage: "B", use: "closed empty invert-add", english: "*everything* / *everyone*" },
+  { series: "ua", ending: "m", items: 0, stage: "B", use: "open empty invert-add", english: "*everything, as far as I know*" },
+  { series: "ua", ending: "n", items: 0, stage: "I", use: "fixed empty invert-add", english: "*everyone* / *everything* (fixed phrase)", shared: "kind → the kind itself" },
+  { series: "ue", ending: "l", items: 0, stage: "I", use: "closed empty invert-menu", english: "*anything (goes)*" },
+  { series: "ue", ending: "m", items: 0, stage: "I", use: "open empty invert-menu", english: "*anything offered*" },
+  { series: "ae", ending: "l", items: 0, stage: "I", use: "closed empty inclusive", english: "*all set* / *nothing more needed*", idiom: true },
+  { series: "ae", ending: "m", items: 0, stage: "I", use: "open empty inclusive", english: "*nothing needed, as far as I know*" },
+  { series: "u", ending: "l", items: 0, stage: "B", use: "closed empty deny", english: "*no*" },
+  { series: "u", ending: "m", items: 0, stage: "B", use: "open empty deny", english: "*no, as far as I know*" },
+  { series: "u", ending: "n", items: 0, stage: "I", use: "fixed empty deny", english: "*No* (fixed phrase)", idiom: true },
+  { series: "a", ending: "r", items: 0, stage: "I", use: "unspecified empty add", english: "*something* / *someone*" },
+  { series: "e", ending: "r", items: 0, stage: "I", use: "unspecified empty menu", english: "*anything* / *anyone*" },
+  { series: "u", ending: "r", items: 0, stage: "I", use: "unspecified empty leftover", english: "*something else* / *someone else*" },
+  // ---- rank joins, one item (rank-joins.md#rank-single-standalone) ----
+  { series: "o", ending: "l", items: 1, stage: "B", use: "closed rank of one", english: "*only X matters* / *X, period*", shared: "scale → superlative ([comparatives](/comparatives))" },
+  { series: "o", ending: "m", items: 1, stage: "B", use: "open rank of one", english: "*X first* / *mainly X*", shared: "scale → open superlative" },
+  { series: "oe", ending: "l", items: 1, stage: "I", use: "closed tie of one", english: "*X tied for* / equal priority to X" },
+  { series: "oe", ending: "m", items: 1, stage: "I", use: "open tie of one", english: "*X about tied for* / soft equal priority" },
+  { series: "oe", ending: "n", items: 1, stage: "I", use: "fixed tie of one", english: "*X tied for* (a fixed, conventional draw label)" },
+  { series: "ao", ending: "m", items: 1, stage: "I", use: "open route start", english: "*maybe start with X*" },
+  { series: "ao", ending: "l", items: 1, stage: "I", use: "closed route start", english: "*start with X* / *from X on*" },
+  { series: "uo", ending: "l", items: 1, stage: "I", use: "closed last place", english: "*X last*", shared: "scale → least" },
+  { series: "uo", ending: "m", items: 1, stage: "I", use: "open last place", english: "*mainly leave X for last*" },
+  { series: "o", ending: "n", items: 1, stage: "I", use: "fixed first", english: "*X first* (fixed phrase) / *X, as usual*" },
+  { series: "o", ending: "r", items: 1, stage: "I", use: "unspecified ranked member", english: "*preferably some X* / *X as a priority*" },
+  // ---- rank joins, no items ----
+  { series: "o", ending: "l", items: 0, stage: "B", use: "closed empty rank", english: "*no favorite* / *nobody's first*", shared: "scale → *there is no biggest*" },
+  { series: "o", ending: "m", items: 0, stage: "B", use: "open empty rank", english: "*no favorite, as far as I know*", shared: "scale → *no biggest comes to mind*" },
+  { series: "oe", ending: "l", items: 0, stage: "I", use: "closed empty tie", english: "*it's a draw* / *tie*" },
+  { series: "oe", ending: "m", items: 0, stage: "I", use: "open empty tie", english: "*probably a tie* / *looks even*" },
+  { series: "oe", ending: "n", items: 0, stage: "I", use: "fixed empty tie", english: "*it's a draw* (fixed phrase)" },
+  { series: "ao", ending: "m", items: 0, stage: "I", use: "open empty route", english: "*not sure where to start*" },
+  { series: "ao", ending: "l", items: 0, stage: "I", use: "closed empty route", english: "*in no particular order* / *any order*", idiom: true },
+  { series: "uo", ending: "l", items: 0, stage: "I", use: "closed empty last", english: "*no least-favorite* / *nobody's last*", shared: "scale → *there is no smallest*" },
+  { series: "uo", ending: "m", items: 0, stage: "I", use: "open empty last", english: "*no objection* (not naming a veto)" },
+  { series: "o", ending: "n", items: 0, stage: "I", use: "fixed empty rank", english: "*no favorite* (fixed phrase)" },
+  { series: "o", ending: "r", items: 0, stage: "I", use: "unspecified empty rank", english: "*whatever's most important*" },
+] satisfies readonly ArityCell[];

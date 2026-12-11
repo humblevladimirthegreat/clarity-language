@@ -25,6 +25,11 @@
 //   (src/parse/boundaries.ts); each cell links to the section that states it.
 // - `discourse-slots` — what carries past a period and what ends it, from the
 //   discourse slot table (src/parse/discourse-slots.ts).
+// - `join-arity` — each join word's reading with one item or none, from the arity grid
+//   (src/grammar/joins/arity.ts). `series=` and `items=` pick a page's slice, `stage=B` the
+//   Beginner cells without their SHARED readings, and `layout=grid` puts both counts on one row.
+//
+// Blocks sit on the cheat sheets and on the stage pages (beginner/, intermediate/, advanced/).
 //
 // Every row links to the section that teaches it, with that section's stage.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -41,10 +46,11 @@ import { DISCOURSE_SLOTS, END_EVENTS, type EndCell, type EndEvent, type SlotId }
 import { HOLDER, PROFILES, TEXT_ORDER, type FamilyProfile, type MemberProfile } from "../src/parse/scope-profiles.js";
 import type { FrameFamily } from "../src/parse/scope.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
+import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
+import type { ArityCell } from "../src/grammar/types.js";
 import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 
 const grammarDir = join(REPO_ROOT, "docs", "grammar");
-const sheetsDir = join(grammarDir, "cheat-sheets");
 
 export const BLOCK_RE = /(<!--\s*generated:\s*([\w-]+)((?:\s+[\w-]+=\S+)*)\s*-->\n)([\s\S]*?)(<!--\s*\/generated\s*-->)/g;
 
@@ -361,6 +367,34 @@ function slotRows(): string {
   );
 }
 
+/** The arity grid's cells a block's `series=`, `items=` and `stage=` keep; `layout=grid` gives one row per join word. */
+function arityRows(params: Params): string {
+  const series = params["series"];
+  const items = params["items"]?.map(Number);
+  const stage = params["stage"]?.[0];
+  const cells = JOIN_ARITY.filter(
+    (c) => (!series || series.includes(c.series)) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
+  );
+  if (!cells.length) throw new Error("no arity cell matches the block's parameters");
+  const english = (c: ArityCell, grid = false) =>
+    cell(c.english + (c.shared && stage !== "B" ? `; + SHARED ${c.shared}` : "") + (grid && c.idiom ? " (idiom)" : ""));
+  if (params["layout"]?.[0] === "grid") {
+    const rows = new Map<string, [ArityCell | undefined, ArityCell | undefined]>();
+    for (const c of cells) {
+      const row = rows.get(c.series + c.ending) ?? [undefined, undefined];
+      row[c.items === 1 ? 0 : 1] = c;
+      rows.set(c.series + c.ending, row);
+    }
+    return table(
+      ["Ageben", "One item", "No items"],
+      [...rows].map(([key, [one, none]]) => [`\`z${key}\``, one ? english(one, true) : "—", none ? english(none, true) : "—"]),
+    );
+  }
+  const form = (c: ArityCell) => `\`z${c.series}${c.ending}\``;
+  if (items?.length === 1) return table(["Ageben", "Use", "English"], cells.map((c) => [form(c), cell(c.use), english(c)]));
+  return table(["Ageben", "Items", "English"], cells.map((c) => [form(c), c.items === 1 ? "one" : "none", english(c)]));
+}
+
 const SOURCES: Record<string, (params: Params) => string> = {
   overlays: overlayRows,
   sakes: sakeRows,
@@ -368,6 +402,7 @@ const SOURCES: Record<string, (params: Params) => string> = {
   "scope-profiles": profileRows,
   boundaries: boundaryRows,
   "discourse-slots": slotRows,
+  "join-arity": arityRows,
 };
 
 // ---------------------------------------------------------------- main
@@ -378,13 +413,18 @@ function parseParams(text: string): Params {
   return out;
 }
 
+/** Every page that may hold a block, relative to docs/grammar/: the cheat sheets and the stage pages. */
 function sheetFiles(): string[] {
-  return readdirSync(sheetsDir).filter((f) => f.endsWith(".md"));
+  return ["cheat-sheets", "beginner", "intermediate", "advanced"].flatMap((dir) =>
+    readdirSync(join(grammarDir, dir))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => `${dir}/${f}`),
+  );
 }
 
 const cli = defineCli({
   summary:
-    "Check or refresh the generated blocks on the cheat sheets, each rebuilt from the data its source names\n" +
+    "Check or refresh the generated blocks on the cheat sheets and stage pages, each rebuilt from the data its source names\n" +
     "(`<!-- generated: SOURCE [key=value …] -->` … `<!-- /generated -->`). A check by default (the build runs it): writes nothing.",
   flags: {
     write: { type: "boolean", help: "rewrite every stale block in place on each sheet that has one" },
@@ -411,7 +451,7 @@ function refreshSheets(write: boolean): void {
   let blocks = 0;
 
   for (const file of sheetFiles()) {
-    const path = join(sheetsDir, file);
+    const path = join(grammarDir, file);
     const markdown = readFileSync(path, "utf8");
     if (!markdown.includes("<!-- generated:")) continue;
     let stale = false;

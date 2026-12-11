@@ -2485,6 +2485,10 @@
     "hash": "f81d77ad72c6",
     "reads": []
   },
+  "src/grammar/joins/arity.test.ts": {
+    "hash": "64b61cba4331",
+    "reads": []
+  },
   "src/grammar/registry.test.ts": {
     "hash": "d845f4f7ced4",
     "reads": []
