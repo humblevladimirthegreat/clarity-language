@@ -38,10 +38,13 @@ export const HELD_POLL_MS = 60 * 1000;
 /** How long after the fire the watcher waits for the session's first push of `run/<id>`: 30 minutes. */
 const FIRST_PUSH_MS = 30 * 60 * 1000;
 
-/** Starts story `id`'s watcher again as `startWatcher` does, the fresh process told of `mark`; its pid, or null. */
-function restartWatcher(root: Checkout, id: string, mark: string): number | null {
+/**
+ * Starts story `id`'s watcher again as `startWatcher` does, the fresh process told of `mark`; its pid, or null. The
+ * watcher's default restart (`WatchDeps.restart`); `spawnFn` stands in for the real spawn in tests.
+ */
+export function restartWatcher(root: Checkout, id: string, mark: string, spawnFn: typeof spawn = spawn): number | null {
   return startWatcher(root, id, ((command: string, args: readonly string[], options: object) =>
-    spawn(command, args, { ...options, env: { ...process.env, [STORE_RESTART_ENV]: mark } })) as typeof spawn);
+    spawnFn(command, args, { ...options, env: { ...process.env, [STORE_RESTART_ENV]: mark } })) as typeof spawn);
 }
 
 /** Sends `command` to the store of `root` as the watcher: null once applied, else the refusal. Throws what the store throws. */

@@ -50,6 +50,7 @@ import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { loadBacklog } from "./lib/backlog.ts";
+import { resumeStory } from "./backlog.ts";
 import { decide, type DecideAnswer, type DecideResult } from "./lib/backlog-decide.ts";
 import type { DoctorLine } from "./lib/backlog-doctor.ts";
 import { parseStoryFile } from "./lib/backlog-files.ts";
@@ -225,6 +226,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return replied(deps.launch(root, { resume: false }));
     case "resume":
       return replied(deps.launch(root, { resume: true }));
+    case "resume-story":
+      return resumeStopped(root, request.body.id);
     case "cloud":
       return cloud(root, request.body, deps.cloudLaunch);
     case "cancel":
@@ -302,6 +305,19 @@ function priority(root: Checkout, body: ActionBody<"priority">): Answer {
  * since the field no longer changes anything; a value the record already holds sends no command, and a command the
  * store refuses answers with its refusal.
  */
+/**
+ * Clears stopped story `id`'s stop as `ui`, with the code `npm run backlog -- resume <id>` runs (`resumeStory`): 404 for
+ * no story of that name, 409 for one with no stop.
+ */
+function resumeStopped(root: Checkout, id: string): Answer {
+  if (!existsSync(storyFile(root, id))) return refused(404, `no story named ${JSON.stringify(id)}`);
+  try {
+    return replied({ ok: true, message: `runner-ui: ${resumeStory(root, id, "ui").join(" ")}` });
+  } catch (e) {
+    return refused(409, `runner-ui: ${(e as Error).message}`);
+  }
+}
+
 function skipRetro(root: Checkout, body: ActionBody<"skip-retro">): Answer {
   const { name, on } = body;
   if (!existsSync(storyFile(root, name))) return refused(404, `no story named ${JSON.stringify(name)}`);
@@ -715,6 +731,25 @@ function logLine(line: string): void {
   console.log(`${new Date().toLocaleTimeString("en-GB", { hour12: false })} runner-ui: ${line}`);
 }
 
+/**
+ * The restart `main` gives `createRunnerUi`: the same command as a fresh process, on the code the checkout holds now,
+ * told of `mark` (`STORE_RESTART_ENV`). This process first frees the port (`close`), then only waits for the fresh one
+ * and ends with its exit code, so the terminal and its Ctrl-C stay with the server. `spawnFn` and `exit` stand in for
+ * the real ones in tests.
+ */
+export function freshProcessRestart(close: () => Promise<void>, spawnFn: typeof spawn = spawn, exit: (code: number) => void = (code) => process.exit(code)): (mark: string) => void {
+  return (mark) => {
+    void close().catch(() => {}).then(() => {
+      const child = spawnFn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, [STORE_RESTART_ENV]: mark } });
+      child.on("error", (e) => {
+        console.error(`runner-ui: not started again: ${e.message}`);
+        exit(1);
+      });
+      child.on("exit", (code) => exit(code ?? 1));
+    });
+  };
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   if (typeof args === "string") {
@@ -727,18 +762,7 @@ async function main(): Promise<void> {
   }
   const { port, verbose } = args;
   const restartedFor = takeRestartMark();
-  // The same command as a fresh process, on the code the checkout holds now: this one frees the port, then only
-  // waits for the fresh one and ends with its exit code, so the terminal and its Ctrl-C stay with the server.
-  const restart = (mark: string): void => {
-    void ui.close().catch(() => {}).then(() => {
-      const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, [STORE_RESTART_ENV]: mark } });
-      child.on("error", (e) => {
-        console.error(`runner-ui: not started again: ${e.message}`);
-        process.exit(1);
-      });
-      child.on("exit", (code) => process.exit(code ?? 1));
-    });
-  };
+  const restart = freshProcessRestart(() => ui.close());
   const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose, restart, restartedFor }).catch((e: unknown) => {
     console.error(`runner-ui: cannot listen on ${HOST}:${port}: ${(e as Error).message}`);
     process.exit(1);

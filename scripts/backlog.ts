@@ -965,8 +965,11 @@ function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who): string[
   return [`story ${id} ${on ? "skips" : "runs"} its retro and optimize, by ${by}`];
 }
 
-/** Clears story `id`'s stop in the store (`queues.md#stops`), as `by`. Refused for a story with no file and one with no stop. */
-function resumeStory(root: Checkout, id: string, by: Who): string[] {
+/**
+ * Clears story `id`'s stop in the store (`queues.md#stops`), as `by`: `resume <id>`, and the runner UI's **Resume** on
+ * a stopped story. Refused (a throw) for a story with no file and one with no stop.
+ */
+export function resumeStory(root: Checkout, id: string, by: Who): string[] {
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
   const { stop } = stateOf(root, storyId(id));
   if (stop === undefined) throw new Error(`story \`${id}\` is not stopped`);

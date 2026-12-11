@@ -419,6 +419,26 @@ function stageAgeText(since: string | null): HTMLElement | null {
 }
 
 /**
+ * **Resume** on a stopped story's row, not in the cloud (whose **Run again in cloud** resumes it): asks first, then clears
+ * the stop as `npm run backlog -- resume <id>` does, so the runner takes the story up at its next pick.
+ */
+function resumeStoryButton(id: string, stopped: boolean, cloud: string | null): HTMLButtonElement | null {
+  if (!stopped || cloud !== null) return null;
+  const button = el("button", "small", "Resume");
+  button.type = "button";
+  button.title = `Clear ${id}'s stop, so the runner takes it up again at its next pick`;
+  button.addEventListener("click", () => {
+    if (!confirm(`Resume ${id}? Its stop is cleared, and the runner takes it up again at its next pick.`)) return;
+    button.disabled = true;
+    void post("resume-story", { id }).then(() => {
+      button.disabled = false;
+      void pollBacklog();
+    });
+  });
+  return button;
+}
+
+/**
  * Story `id`'s **Skip retro** button, on its card, in its backlog row and in the story viewer, pressed while its
  * `skipRetro` is set (none for a `done` story): a press writes the other value through `POST /api/control/skip-retro`,
  * which sends the store a command and commits nothing, and shows the answer, a refusal (its retro already recorded) included.
@@ -882,7 +902,7 @@ function renderBacklog(view: BacklogView): void {
         nameRow,
         line(
           "story-data-row",
-          el("td", undefined, el("span", "story-actions-cell", cloudButton(story), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
+          el("td", undefined, el("span", "story-actions-cell", cloudButton(story), resumeStoryButton(story.id, story.stop !== null, story.cloud), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
         ),

@@ -115,6 +115,27 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("keeps an in-page link of a moved Decided by agent entry pointing into the plan, not the epic", async () => {
+    const cwd = w.deps.worktree("alpha");
+    const epic = join(cwd, EPICS_DIR, "alpha-epic.md");
+    const linked = "*Decided by agent* (`alpha.md`): 2026-12-02, a choice, see [the map](#work-map) (high, not flagged, `abc123`).";
+    leaveBehind(w, 2, `**Status:** READY, 2026-12-01. ${linked}`);
+    const write = w.afterPhase!;
+    let committed = "";
+    w.gitHook = (at, args) => {
+      if (at === cwd && args[0] === "commit" && args[2] === REMOVED) committed = readFileSync(epic, "utf8");
+      return null;
+    };
+    w.afterPhase = (count) => {
+      write(count);
+      mkdirSync(join(cwd, EPICS_DIR), { recursive: true });
+      writeFileSync(epic, "# Epic\n\n**Status:** READY, 2026-12-01.\n\n## Problem\n");
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(committed.includes("a choice, see the map (`alpha.md#work-map`) (high"), committed);
+    assert.ok(!committed.includes("](#work-map)"), committed);
+  });
+
   it("moves a lone story's handoff's Decided by agent entries to the audit log, in the removal commit, with no stop", async () => {
     const lone = make(true);
     const cwd = lone.deps.worktree("alpha");

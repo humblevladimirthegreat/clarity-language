@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { type spawn, spawnSync } from "node:child_process";
+import { EventEmitter } from "node:events";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -19,7 +20,9 @@ import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
-import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
+import { createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
+import { until } from "./lib/run-queue-world.ts";
+import { stopOf } from "./lib/run-queue-life.ts";
 import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import {
@@ -517,6 +520,26 @@ describe("runner-ui server", () => {
     assert.deepEqual(commits, []);
   });
 
+  it("resumes a stopped story as a command from ui, as backlog resume does, and refuses one with no stop", async () => {
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const store = put([lone]);
+    seedState(root, "lone", { phases: ["P1", "P2"], phase: "P2", stop: { reason: "the verify failed", at: "2026-12-01T12:00:00Z" } }, "running");
+    const resume = (body: unknown): Promise<Got> => send("POST", "/api/control/resume-story", JSON.stringify(body));
+    const before = store.events().length;
+    const done = await resume({ id: "lone" });
+    assert.equal(done.status, 200, done.text);
+    assert.match(JSON.parse(done.text).message, /^runner-ui: story lone's stop is cleared, by ui \(was: the verify failed\)/);
+    assert.deepEqual(store.events().slice(before).map((e) => ({ by: e.by, command: e.command })), [{ by: "ui", command: { kind: "stop-cleared", id: "lone" } }]);
+    assert.equal(stopOf(store.story(storyId("lone"))!.life), undefined);
+    const again = await resume({ id: "lone" });
+    assert.equal(again.status, 409);
+    assert.deepEqual(JSON.parse(again.text), { ok: false, message: "runner-ui: story `lone` is not stopped" });
+    assert.equal((await resume({ id: "missing" })).status, 404);
+    assert.equal((await resume({ id: "../x" })).status, 400);
+    assert.equal(store.events().length, before + 1);
+    assert.deepEqual(commits, []);
+  });
+
   it("sets an epic's priority on its record, as a command from ui, leaving its file as it is", async () => {
     mkdirSync(join(root, EPICS_DIR), { recursive: true });
     const file = join(root, EPICS_DIR, "e.md");
@@ -836,10 +859,13 @@ describe("runner-ui server", () => {
     }
 
     /** A second server on the test's folder, with `restart` recorded, closed by the test. */
-    async function restartable(restartedFor: string | null): Promise<{ marks: string[]; lines: string[]; get(path: string): Promise<Got>; close(): Promise<void> }> {
+    async function restartable(restartedFor: string | null, restart?: (own: { close(): Promise<void> }) => (mark: string) => void): Promise<{ marks: string[]; lines: string[]; get(path: string): Promise<Got>; close(): Promise<void> }> {
       const marks: string[] = [];
       const lines: string[] = [];
-      const own = await createRunnerUi({ root, port: 0, log: (l) => lines.push(l), restart: (mark) => marks.push(mark), restartedFor });
+      let made: { close(): Promise<void> } | null = null;
+      const real = restart?.({ close: () => made!.close() });
+      const own = await createRunnerUi({ root, port: 0, log: (l) => lines.push(l), restart: (mark) => (marks.push(mark), real?.(mark)), restartedFor });
+      made = own;
       const first = ui;
       return {
         marks,
@@ -874,6 +900,28 @@ describe("runner-ui server", () => {
       } finally {
         await server.close();
       }
+    });
+
+    it("starts the real restart's fresh process once, with the mark in its environment, and ends with its exit code", async () => {
+      provideStore(root, otherVersion(3, 4));
+      const spawned: { command: string; args: readonly string[]; env: NodeJS.ProcessEnv | undefined }[] = [];
+      const exits: number[] = [];
+      const fake = ((command: string, args: readonly string[], options: { env?: NodeJS.ProcessEnv }) => {
+        spawned.push({ command, args, env: options.env });
+        const child = new EventEmitter();
+        setImmediate(() => child.emit("exit", 0));
+        return child;
+      }) as unknown as typeof spawn;
+      let closed = 0;
+      const server = await restartable(null, (own) => freshProcessRestart(() => (closed++, own.close()), fake, (code) => exits.push(code)));
+      // The restart frees the port, so no later call reaches this server: `restartable`'s test above counts one per process.
+      assert.equal((await server.get("/api/status")).status, 500);
+      await until(() => exits.length > 0);
+      assert.equal(spawned.length, 1);
+      assert.equal(spawned[0]!.command, process.execPath);
+      assert.equal(spawned[0]!.env?.[STORE_RESTART_ENV], "3:4");
+      assert.equal(closed, 1, "the port is freed first");
+      assert.deepEqual(exits, [0]);
     });
 
     it("starts nothing in the fresh process of that same error, and says so once", async () => {

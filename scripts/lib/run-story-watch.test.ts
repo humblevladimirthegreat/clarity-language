@@ -1,6 +1,7 @@
 // The watcher of a story run in the cloud (`watchStory`): a held launch, the polls of the branch, each new tip's copy
 // into the store, and its stops.
 import assert from "node:assert/strict";
+import type { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,7 +18,8 @@ import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand } from "./run-story-land.ts";
 import { watcherPid } from "./run-story-record.ts";
 import { FAKE_COMMIT, inEpic, type Known, PHASES, put, putEpic, RETRO, type StorySpec, watchFakes } from "./run-story-watch-fakes.ts";
-import { watchStory } from "./run-story-watch.ts";
+import { restartWatcher, watchStory } from "./run-story-watch.ts";
+import { STORE_RESTART_ENV } from "./run-story-restart.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseName, storyId } from "./plan-paths.ts";
 import { phaseStep } from "./backlog-schemas.ts";
@@ -328,5 +330,27 @@ describe("run-story watcher", () => {
     const seen = w.lines.filter((l) => /run\/w at aaa: status running, phase P1/.test(l));
     assert.deepEqual(seen, ["watch: w run/w at aaa: status running, phase P1"]);
     assert.ok(!w.lines.some((l) => /the session ended/.test(l)), w.lines.join("\n"));
+  });
+});
+
+describe("the watcher's default restart", () => {
+  it("starts a detached watcher of the story, with the restart mark in its environment, and records its pid", () => {
+    const dir = mkdtempSync(join(tmpdir(), "watch-restart-"));
+    try {
+      const root = dir as MainCheckout;
+      const spawned: { command: string; args: readonly string[]; options: { detached?: boolean; env?: NodeJS.ProcessEnv } }[] = [];
+      const fake = ((command: string, args: readonly string[], options: { detached?: boolean; env?: NodeJS.ProcessEnv }) => {
+        spawned.push({ command, args, options });
+        return { pid: 4242, unref: () => {} };
+      }) as unknown as typeof spawn;
+      assert.equal(restartWatcher(root, "w", "3:4", fake), 4242);
+      assert.equal(spawned.length, 1);
+      assert.deepEqual(spawned[0]!.args, ["scripts/run-story.ts", "--watch", "w"]);
+      assert.equal(spawned[0]!.options.detached, true);
+      assert.equal(spawned[0]!.options.env?.[STORE_RESTART_ENV], "3:4");
+      assert.equal(watcherPid(root, "w"), 4242);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
