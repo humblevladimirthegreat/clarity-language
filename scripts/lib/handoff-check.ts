@@ -12,8 +12,10 @@
  * Usage: npm run -s handoff-check -- HANDOFF STORY   (prints each issue, or `ok`; exits 1 on an issue)
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { RunCheckout } from "./checkouts.ts";
+import { withRefillDone } from "./handoff-progress.ts";
 
 /** The handoff's sections, each a `##` heading, in the order the handoff writes them. */
 export const HANDOFF_SECTIONS = ["Work map", "Done items that hold", "Closed files", "Clusters left", "Open files", "Facts", "Decisions settled"] as const;
@@ -103,13 +105,24 @@ export function handoffIssues(root: string, handoffText: string, storyText: stri
   return issues;
 }
 
+/**
+ * The CLI's issues: the handoff at `handoffPath` against the story at `storyPath`, read as the runner reads it, with a
+ * refill story's standing epic Done list added (`withRefillDone`); the story id is the file name without `.md`.
+ */
+export function cliIssues(cwd: string, handoffPath: string, storyPath: string): string[] {
+  const story = resolve(cwd, storyPath);
+  const id = basename(story, ".md");
+  const text = withRefillDone(cwd as RunCheckout, id, readFileSync(story, "utf8"));
+  return handoffIssues(cwd, readFileSync(resolve(cwd, handoffPath), "utf8"), text);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [handoff, story] = process.argv.slice(2);
   if (!handoff || !story) {
     console.error("usage: npm run -s handoff-check -- HANDOFF STORY");
     process.exit(2);
   }
-  const issues = handoffIssues(process.cwd(), readFileSync(resolve(handoff), "utf8"), readFileSync(resolve(story), "utf8"));
+  const issues = cliIssues(process.cwd(), handoff, story);
   for (const i of issues) console.log(`- ${i}`);
   if (!issues.length) console.log("ok");
   process.exitCode = issues.length ? 1 : 0;

@@ -164,7 +164,7 @@ Each entry is `### OPT-NNN <short title>`. Ids are three digits or more, never r
 | `superseded by OPT-NNN` | Replaced by that entry |
 | `dormant (was <earlier status>)` | A `trial` or `deferred` entry whose probe has matched no recent run ([lifecycle](#lifecycle)); `<earlier status>` is its status as it was written |
 
-A `deferred` entry's **Applied:** names the commit that added its tips file to `main`, until a `promote` applies it; then the fix's commit replaces it.
+A `deferred` entry's **Applied:** names the commit that added its tips file on the applier's branch, until a `promote` applies it; then the fix's commit replaces it.
 
 The user may add `user-applied` entries for fixes they make by hand, so retros watch those too.
 
@@ -247,7 +247,7 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
    - adds its ledger entry: the fix commit's short hash in **Applied:**, **Tier:** `unattended`, **Status:** `trial`, and a **Probe:** after **Harm:**, the retro's suggested probe or one written from the **Watch:** wording ([probe](#probe)). It runs `npm run -s optimization-ledger -- --check` and commits the ledger alone, `optimization-ledger: OPT-NNN <title>`, so a revert of the fix keeps the record.
 
    When the fix fails its check and cannot be fixed within the envelope, it runs `git reset --hard <the commit it started from>`, deletes any new file the edit made, and labels the sketch `needs-user: <the failure>`.
-3. **Deferred sketches.** Each becomes a ledger entry with **Status:** `deferred: <trigger>` and a **Probe:** as in step 2. Its **Applied:** names the sketch as its source and the commit that added the tips file to `main` (`git log --diff-filter=A -1 --format=%h main -- <tips file>`). The sketch stays in the tips file.
+3. **Deferred sketches.** Each becomes a ledger entry with **Status:** `deferred: <trigger>` and a **Probe:** as in step 2. Its **Applied:** names the sketch as its source and the commit that added the tips file on the branch the applier works on (`git log --diff-filter=A -1 --format=%h HEAD -- <tips file>`). A launcher run's branch is made from `main` and holds the same commit; under `--in-place` it is the run branch, which holds the retro's commit while `main` does not yet. The sketch stays in the tips file.
 
 ### Watch lines
 <a id="applier-watch-lines"></a>

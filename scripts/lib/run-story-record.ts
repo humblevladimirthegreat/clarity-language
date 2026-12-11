@@ -141,8 +141,9 @@ export function removeWatcherPid(root: string, id: string, pid?: number): void {
 /**
  * The watchers alive under `root`, sorted by story id: each pid file whose pid is alive and not reused since the
  * file's last write (`alive`'s `since`). A file that names a dead pid, or none, is not listed and is left where it is.
+ * `isAlive` is `alive` but in tests, so no real pid is read.
  */
-export function liveWatchers(root: string): { id: string; pid: number }[] {
+export function liveWatchers(root: string, isAlive: (pid: number, since: number) => boolean = alive): { id: string; pid: number }[] {
   const dir = cloudDir(root);
   if (!existsSync(dir)) return [];
   const out: { id: string; pid: number }[] = [];
@@ -151,7 +152,7 @@ export function liveWatchers(root: string): { id: string; pid: number }[] {
     const id = name.slice(0, -WATCHER_EXT.length);
     const pid = watcherPid(root, id);
     const mtime = statSync(join(dir, name), { throwIfNoEntry: false })?.mtimeMs;
-    if (pid !== null && mtime !== undefined && alive(pid, mtime)) out.push({ id, pid });
+    if (pid !== null && mtime !== undefined && isAlive(pid, mtime)) out.push({ id, pid });
   }
   return out;
 }

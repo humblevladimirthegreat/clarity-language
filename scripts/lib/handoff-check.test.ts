@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { doneItems, HANDOFF_SECTIONS, handoffIssues, sectionPaths } from "./handoff-check.ts";
+import { cliIssues, doneItems, HANDOFF_SECTIONS, handoffIssues, sectionPaths } from "./handoff-check.ts";
 
 const STORY = ["Body.", "", "## Definition of Done", "", "- `npm test` passes, with tests for:", "  - a nested part, not an item", "- `planner.md` is gone.", "- The docs say so.", "", "**After it lands:** reload.", ""].join("\n");
 
@@ -87,5 +87,19 @@ describe("handoff check", () => {
 
   it("checks no path under Facts, and takes no identifier or glob for a path", () => {
     assert.deepEqual(sectionPaths(["`foo()` in `scripts/a.ts:3-9`, `scripts/*.ts`, `npm test`, `AGENTS.md`, `scripts/a.ts`"]), ["scripts/a.ts", "AGENTS.md"]);
+  });
+
+  it("reads a refill story with its standing epic's Done list, as the runner does", () => {
+    const root = checkout();
+    mkdirSync(join(root, "docs/backlog/epics"), { recursive: true });
+    mkdirSync(join(root, "docs/backlog/stories"), { recursive: true });
+    writeFileSync(join(root, "docs/backlog/epics/opt.md"), ["# Opt", "", "## Refill", "", "### Definition of Done", "", "- {story} is done.", "- The docs say so.", ""].join("\n"));
+    const story = join(root, "docs/backlog/stories/r1.md");
+    writeFileSync(story, `---\n${JSON.stringify({ status: "READY", epic: null, kind: "refill", standing: "opt.md" })}\n---\n\nBody with no Done section.\n`);
+    const path = join(root, "handoff.md");
+    writeFileSync(path, handoff({ "Done items that hold": "- D1", "Clusters left": "- **C1** (D2): `scripts/b.ts`" }));
+    assert.deepEqual(cliIssues(root, path, story), []);
+    writeFileSync(path, handoff({ "Done items that hold": "- D1", "Clusters left": "None." }));
+    assert.equal(cliIssues(root, path, story).length, 1);
   });
 });
