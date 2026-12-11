@@ -191,7 +191,8 @@ describe("the command", () => {
     assert.equal(RULES.length, 20);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
-    const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT) };
+    // No spec is read: running every script's --help=json belongs to the lint, not to this test.
+    const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT), specs: () => new Map() };
     for (const rule of RULES) {
       const other = rule.run(ctx).find((finding) => finding.rule !== rule.rule);
       assert.equal(other, undefined, `${rule.rule} gave a finding of ${other?.rule}`);

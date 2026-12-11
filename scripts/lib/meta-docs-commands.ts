@@ -1,10 +1,10 @@
-/** The `commands` and `flags` rules of the meta-docs lint: every `npm run NAME` names a script of `package.json`, and every `--flag` after a command occurs as text in that script's sources. */
+/** The `commands` and `flags` rules of the meta-docs lint: every `npm run NAME` names a script of `package.json`, and every `--flag` after a command is a flag of that command's spec. */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { codeSpans } from "../../src/lint/sections.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { type ReadSource, scriptEntries, withBundled, relativeImports } from "./script-specs.ts";
+import { type ReadSource, type SpecFlags, type SpecSource, targetKey } from "./script-specs.ts";
 
 /** A false positive no skip rule fits: `span` is the finding's span, `file` limits the entry to one page. */
 export interface CommandsAllow {
@@ -190,74 +190,46 @@ export function flagRefs(text: string): FlagRef[] {
   return out;
 }
 
+/** A word of a usage line that stands for any subcommand: `<command>`, `show|next`, `CMD`. */
+const ANY_WORD = /[<>[\]{}*…$|]|^[A-Z][A-Z0-9_]*$/;
+
 /**
- * The texts a command's flags are looked up in: for a script, its `package.json` value and every
- * `scripts/…` and `src/…` file that value names; for a file, the file. To those are added the entries
- * a `runBundled("X")` wrapper runs, and the files all of these import by a relative path, one level.
- * `undefined` when the script or the file does not exist, which the `commands` and `paths` rules report.
+ * The flags a command's arguments may name, by its spec: the flags of the subcommand its first word names, or the
+ * spec's own when that word names none; every command's and the spec's own when the word stands for any command.
+ * `--help` is every spec's. `label` is the command as the finding names it.
  */
-export function commandSources(
-  kind: "script" | "file",
-  target: string,
-  scripts: Readonly<Record<string, string>>,
-  read: ReadSource,
-): string[] | undefined {
-  const texts: string[] = [];
-  let base: string[];
-  if (kind === "script") {
-    if (!Object.hasOwn(scripts, target)) return undefined;
-    const value = scripts[target]!;
-    texts.push(value);
-    base = scriptEntries(value, read);
-  } else {
-    if (read(target) === undefined) return undefined;
-    base = withBundled([target], read);
-  }
-  const all = new Set(base);
-  for (const file of base) for (const dep of relativeImports(file, read(file) ?? "", read)) all.add(dep);
-  for (const file of all) {
-    const source = read(file);
-    if (source !== undefined) texts.push(source);
-  }
-  return texts;
+export function flagsFor(spec: SpecFlags, head: string, args: string): { flags: Set<string>; label: string } {
+  const word = args
+    .trim()
+    .split(/\s+/)
+    .find((w) => w !== "" && !w.startsWith("-"));
+  const command = word !== undefined && spec.commands && Object.hasOwn(spec.commands, word) ? spec.commands[word]! : undefined;
+  const any = !command && word !== undefined && spec.commands !== undefined && ANY_WORD.test(word);
+  const specs = command ? [command] : any ? [spec, ...Object.values(spec.commands ?? {})] : [spec];
+  return { flags: new Set(["help", ...specs.flatMap((s) => s.flags)]), label: command ? `${head} ${word}` : head };
 }
 
 /**
- * Whether `flag` occurs in `source` as a whole flag (`--check` is not found in `--check-lexicon`), or, in a
- * source that reads its arguments with `defineCli`, as a key of the spec (`since: {`, `"tsv-only": {`).
+ * The `flags` rule: a `--flag` after a command that the command's spec (its subcommand's, when the arguments name
+ * one) does not have. A command whose `--help=json` gives no spec is a finding too.
  */
-export function hasFlag(source: string, flag: string): boolean {
-  const escaped = flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`).test(source)) return true;
-  const key = escaped.replace(/^--/, "");
-  return source.includes("defineCli(") && new RegExp(`(?<![\\w-])(["']?)${key}\\1\\s*:\\s*\\{`).test(source);
-}
-
-/** The `flags` rule: a `--flag` after a command that occurs nowhere in the command's sources. */
-export function flagFindings(
-  pages: readonly MetaPage[],
-  scripts: Readonly<Record<string, string>>,
-  read: ReadSource,
-  allow: readonly CommandsAllow[] = COMMANDS_ALLOW,
-): MetaFinding[] {
-  const sources = new Map<string, string[] | undefined>();
+export function flagFindings(pages: readonly MetaPage[], specs: SpecSource, allow: readonly CommandsAllow[] = COMMANDS_ALLOW): MetaFinding[] {
+  const refs = pages.flatMap((page) => flagRefs(page.text).filter((ref) => !ref.skip).map((ref) => ({ page, ref })));
+  const lookups = specs(refs.map(({ ref }) => ({ kind: ref.command.kind, target: ref.command.target })));
   const out: MetaFinding[] = [];
-  for (const page of pages) {
-    for (const ref of flagRefs(page.text)) {
-      if (ref.skip) continue;
-      const key = `${ref.command.kind} ${ref.command.target}`;
-      if (!sources.has(key)) sources.set(key, commandSources(ref.command.kind, ref.command.target, scripts, read));
-      const texts = sources.get(key);
-      if (!texts || texts.some((source) => hasFlag(source, ref.flag))) continue;
-      if (allowed(allow, page.file, ref.flag)) continue;
-      out.push({
-        file: page.file,
-        line: ref.line,
-        rule: "flags",
-        span: ref.flag,
-        note: `not in the sources of \`${ref.command.head}\``,
-      });
+  for (const { page, ref } of refs) {
+    const lookup = lookups.get(targetKey({ kind: ref.command.kind, target: ref.command.target }));
+    // No such script or file: the commands and paths rules report it.
+    if (!lookup) continue;
+    let note: string;
+    if ("error" in lookup) note = `\`${ref.command.head}\` gave no spec: ${lookup.error}`;
+    else {
+      const { flags, label } = flagsFor(lookup.spec, ref.command.head, ref.command.args);
+      if (flags.has(ref.flag.slice(2))) continue;
+      note = `not a flag of \`${label}\``;
     }
+    if (allowed(allow, page.file, ref.flag)) continue;
+    out.push({ file: page.file, line: ref.line, rule: "flags", span: ref.flag, note });
   }
   return out;
 }

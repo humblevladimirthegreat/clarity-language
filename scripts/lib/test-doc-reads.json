@@ -939,7 +939,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-commands.test.ts": {
-    "hash": "3fa7ec6d33c4",
+    "hash": "5f6b12c775d2",
     "reads": []
   },
   "scripts/lib/meta-docs-content.test.ts": {
@@ -1273,6 +1273,10 @@
     "hash": "d8225d11a507",
     "reads": []
   },
+  "scripts/lib/script-specs.test.ts": {
+    "hash": "e19eb4123a2a",
+    "reads": []
+  },
   "scripts/lib/session-agents.test.ts": {
     "hash": "546f7dc681e2",
     "reads": []
@@ -1514,7 +1518,7 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "09df45187912",
+    "hash": "9787ffb5ef67",
     "reads": [
       "AGENTS.md",
       "TODO.md",
