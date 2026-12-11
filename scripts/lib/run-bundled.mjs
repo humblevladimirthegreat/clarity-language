@@ -1,7 +1,9 @@
 // Runs a CLI (src/<name>/cli.ts) from a precompiled esbuild bundle, skipping tsx startup.
 // The bundle is rebuilt only when a file under src/ or docs/grammar/.vitepress/lib/
 // (which src/ imports, such as reading-order.ts) is newer than it, after
-// regenerating the Peggy word parser if word.peggy is newer than its output.
+// regenerating the Peggy word parser if word.peggy is newer than its output. Help never builds: `--help` or
+// `-h` loads only the CLI's spec, src/<name>/cli-args.ts, straight from the sources (Node strips its types),
+// and prints from it (docs/meta/code-layout.md#script-arguments).
 import { execSync } from "node:child_process";
 import { readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,13 +29,30 @@ function newestMtime(dir) {
   return newest;
 }
 
+/** Whether a command line asks for help: `--help`, `--help=json` or `-h` before any `--`. */
+export function asksHelp(argv) {
+  for (const arg of argv) {
+    if (arg === "--") return false;
+    if (arg === "-h" || arg === "--help" || arg.startsWith("--help=")) return true;
+  }
+  return false;
+}
+
 /**
- * Runs dist/<name>/cli.bundle.mjs, rebuilding it first when its sources are newer.
+ * Runs dist/<name>/cli.bundle.mjs, rebuilding it first when its sources are newer. A command line that asks for
+ * help is read by src/<name>/cli-args.ts's `cli` first, which prints the help and exits without the bundle.
  * `extraEntries` (file names under src/<name>/, such as "worker.ts") are bundled
  * beside it as dist/<name>/<base>.bundle.mjs, so the CLI finds them with
  * `new URL("./<base>.bundle.mjs", import.meta.url)`.
  */
 export async function runBundled(name, extraEntries = []) {
+  const argv = process.argv.slice(2);
+  if (asksHelp(argv)) {
+    const { cli } = await import(pathToFileURL(join(root, "src", name, "cli-args.ts")).href);
+    // Prints the help and exits; returns only when `--help` was some flag's value, for the CLI to read as such.
+    cli.parse(argv);
+  }
+
   // Lives in dist/<name>/ so src/parse/index.ts's `../..` still finds data/.
   const outdir = join(root, "dist", name);
   const entries = ["cli.ts", ...extraEntries];

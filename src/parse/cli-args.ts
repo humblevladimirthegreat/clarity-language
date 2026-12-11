@@ -1,19 +1,36 @@
-/** Flags `parse.mjs` accepts. Unknown `--…` flags are rejected so they are not parsed as Ageben. */
+/**
+ * The `parse` CLI's arguments (docs/meta/code-layout.md#script-arguments). scripts/lib/run-bundled.mjs loads this
+ * file from the sources for `--help`, so it imports only the helper.
+ */
+import { CliRefusal, defineCli } from "../define-cli.mjs";
 
-/** Every `--…` flag `parse.mjs` knows; `--examples` and `--at` take a value. */
-export const PARSE_FLAGS = [
-  "--check-ambiguity",
-  "--check-lexicon",
-  "--constructions",
-  "--llm-prompt",
-  "--loose",
-  "--examples",
-  "--json",
-  "--rejections",
-  "--at",
-] as const;
+const wholeNumber = (value: string) => /^\d+$/.test(value) || "a whole number";
 
-/** The `parse.mjs` command line read into flags and the inputs. */
+export const cli = defineCli({
+  summary: `Parses each Ageben input and prints it, then its morph gloss or a one-line error, then the words the
+lexicon does not know; or the parse tree, the constructions, the reading-order check, or a translation prompt.`,
+  flags: {
+    json: { type: "boolean", help: "print the parse tree instead (one input: an object; several: an array)" },
+    rejections: { type: "boolean", help: 'print a failed parse\'s rejection id: ERROR [<id>] <message>;\nwith --json, "rejection" beside "error"' },
+    "check-ambiguity": { type: "boolean", help: "also report readings no grammar rule picks between" },
+    "check-lexicon": { type: "boolean", help: "also exit 1 when a word is not in the lexicon (a stem that only parses\nis not a lexicon word)" },
+    constructions: { type: "boolean", help: "also list the construction IDs each parse used" },
+    at: {
+      type: "string",
+      value: "PAGE[#ID]",
+      help: "also list, and exit 1 on, each construction whose home comes after that point in the\nreading order (learning-order  <id>  →  <home>); PAGE alone passes anything homed on it;\na recipe page or a cheat sheet is off the reading order and refused",
+    },
+    "llm-prompt": { type: "boolean", help: "print a translation prompt for an LLM with no Ageben context (several inputs\nmake one passage)" },
+    loose: { type: "boolean", help: "with --llm-prompt: ask for the sentence only, no note" },
+    examples: { type: "string", value: "N", check: wholeNumber, help: "with --llm-prompt: how many doc examples to show (default 4; 0 for none)" },
+  },
+  args: [{ name: "text", variadic: true, optional: true, help: "one Ageben input each; - (or none, with piped stdin) reads one input per line\nfrom stdin" }],
+  exits: {
+    1: ["an input does not parse", "with --check-lexicon, a word the lexicon does not know", "with --at, a construction taught later, or a page off the reading order"],
+  },
+});
+
+/** The `parse` command line read into flags and the inputs. */
 export type ParseCliOptions = {
   /** Also report readings no grammar rule picks between. */
   checkAmbiguity: boolean;
@@ -37,55 +54,42 @@ export type ParseCliOptions = {
   args: string[];
 };
 
-/** Split argv after the node/script names. Throws an Error whose message is the usage lead. */
+/** The command line after the node and script names, read through `cli`; a bad one throws a `CliRefusal`. */
 export function parseCliArgs(raw: string[]): ParseCliOptions {
-  const known = new Set<string>(PARSE_FLAGS);
+  const { flags, args } = cli.read(raw);
   const options: ParseCliOptions = {
-    checkAmbiguity: false,
-    constructions: false,
-    checkLexicon: false,
-    llmPrompt: false,
-    loose: false,
-    examples: undefined,
-    json: false,
-    rejections: false,
-    at: undefined,
-    args: [],
+    checkAmbiguity: flags["check-ambiguity"],
+    constructions: flags.constructions,
+    checkLexicon: flags["check-lexicon"],
+    llmPrompt: flags["llm-prompt"],
+    loose: flags.loose,
+    examples: flags.examples === undefined ? undefined : Number(flags.examples),
+    json: flags.json,
+    rejections: flags.rejections,
+    at: flags.at,
+    args: args.text,
   };
-  for (let i = 0; i < raw.length; i++) {
-    const arg = raw[i]!;
-    if (arg === "--examples") {
-      const value = Number(raw[++i]);
-      if (!Number.isInteger(value) || value < 0) throw new Error("--examples needs a whole number");
-      options.examples = value;
-    } else if (arg === "--at") {
-      const value = raw[++i];
-      if (!value || value.startsWith("--")) throw new Error("--at needs a page, as <page> or <page>#<id>");
-      options.at = value;
-    } else if (arg.startsWith("--")) {
-      if (!known.has(arg)) throw new Error(`unknown flag ${arg}`);
-      if (arg === "--check-ambiguity") options.checkAmbiguity = true;
-      else if (arg === "--constructions") options.constructions = true;
-      else if (arg === "--check-lexicon") options.checkLexicon = true;
-      else if (arg === "--llm-prompt") options.llmPrompt = true;
-      else if (arg === "--loose") options.loose = true;
-      else if (arg === "--json") options.json = true;
-      else if (arg === "--rejections") options.rejections = true;
-    } else {
-      options.args.push(arg);
-    }
-  }
   if (options.llmPrompt && (options.constructions || options.checkAmbiguity || options.json)) {
-    throw new Error("--llm-prompt prints text; it does not combine with --constructions, --check-ambiguity, or --json");
+    throw new CliRefusal("--llm-prompt prints text; it does not combine with --constructions, --check-ambiguity, or --json");
   }
   if (!options.llmPrompt && (options.loose || options.examples !== undefined)) {
-    throw new Error("--loose and --examples go with --llm-prompt");
+    throw new CliRefusal("--loose and --examples go with --llm-prompt");
   }
   if (options.at !== undefined && (options.llmPrompt || options.json)) {
-    throw new Error("--at adds lines to the gloss report; it does not combine with --llm-prompt or --json");
+    throw new CliRefusal("--at adds lines to the gloss report; it does not combine with --llm-prompt or --json");
   }
   if (options.rejections && options.llmPrompt) {
-    throw new Error("--rejections goes with the gloss report or --json, not --llm-prompt");
+    throw new CliRefusal("--rejections goes with the gloss report or --json, not --llm-prompt");
   }
   return options;
+}
+
+/** As `parseCliArgs`, but a bad command line ends the run with one line on stderr and exit 2. */
+export function parseArgsOrExit(raw: string[]): ParseCliOptions {
+  try {
+    return parseCliArgs(raw);
+  } catch (error) {
+    if (!(error instanceof CliRefusal)) throw error;
+    return cli.refuse(error.message);
+  }
 }

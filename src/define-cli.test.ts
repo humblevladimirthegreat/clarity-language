@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 import { buildSync } from "esbuild";
 
-import { defineCli, helpText, invocation, specJson, type CliIo, type CliSpec } from "./define-cli.mjs";
+import { CliRefusal, defineCli, helpText, invocation, specJson, type CliIo, type CliSpec } from "./define-cli.mjs";
 import { REPO_ROOT } from "./repo-paths.js";
 
 /** What `exit` was called with, thrown so `parse` stops as the real `process.exit` would. */
@@ -100,14 +100,23 @@ describe("defineCli help", () => {
 
 describe("defineCli parse", () => {
   it("returns the flags and arguments, with defaults", () => {
-    assert.deepEqual(run(DEMO, []).result, { flags: { history: false, pack: [] }, args: { file: undefined } });
+    assert.deepEqual(run(DEMO, []).result, { flags: { history: false, pack: [] }, args: { file: undefined }, given: [] });
     const { result } = run(DEMO, ["--since=2026-01-01", "--history", "--pack", "a", "--pack=b", "log.jsonl"], { cwd: "/work" });
-    assert.deepEqual(result, { flags: { since: "2026-01-01", history: true, pack: ["a", "b"] }, args: { file: "/work/log.jsonl" } });
+    assert.deepEqual(result, {
+      flags: { since: "2026-01-01", history: true, pack: ["a", "b"] },
+      args: { file: "/work/log.jsonl" },
+      given: [
+        { name: "since", value: "2026-01-01" },
+        { name: "history", value: true },
+        { name: "pack", value: "a" },
+        { name: "pack", value: "b" },
+      ],
+    });
   });
 
   it("collects a variadic argument and takes words after -- as arguments", () => {
     const spec = { summary: "x", flags: { all: { type: "boolean", help: "all" } }, args: [{ name: "files", variadic: true, help: "files" }] } as const;
-    assert.deepEqual(run(spec, ["a", "--all", "--", "--b"]).result, { flags: { all: true }, args: { files: ["a", "--b"] } });
+    assert.deepEqual(run(spec, ["a", "--all", "--", "--b"]).result, { flags: { all: true }, args: { files: ["a", "--b"] }, given: [{ name: "all", value: true }] });
     assert.deepEqual(run(spec, ["-h"]).code, 0);
     assert.match(run(spec, []).err, /missing <files>/);
   });
@@ -150,12 +159,12 @@ describe("defineCli paths", () => {
 
   it("resolves a relative path against INIT_CWD when npm set it", () => {
     const { result } = run(spec, ["--out", "o", "f.txt"], { env: { INIT_CWD: "/from/here" }, cwd: "/repo" });
-    assert.deepEqual(result, { flags: { out: "/from/here/o" }, args: { file: "/from/here/f.txt" } });
+    assert.deepEqual(result, { flags: { out: "/from/here/o" }, args: { file: "/from/here/f.txt" }, given: [{ name: "out", value: "/from/here/o" }] });
   });
 
   it("resolves a relative path against the working directory when INIT_CWD is not set", () => {
     const { result } = run(spec, ["--out=o", "/abs/f.txt"], { env: {}, cwd: "/repo" });
-    assert.deepEqual(result, { flags: { out: "/repo/o" }, args: { file: "/abs/f.txt" } });
+    assert.deepEqual(result, { flags: { out: "/repo/o" }, args: { file: "/abs/f.txt" }, given: [{ name: "out", value: "/repo/o" }] });
   });
 });
 
@@ -184,7 +193,7 @@ describe("defineCli commands", () => {
   });
 
   it("returns the command with its flags and arguments", () => {
-    assert.deepEqual(run(spec, ["done", "--force", "s1"]).result, { command: "done", flags: { force: true }, args: { id: "s1" } });
+    assert.deepEqual(run(spec, ["done", "--force", "s1"]).result, { command: "done", flags: { force: true }, args: { id: "s1" }, given: [{ name: "force", value: true }] });
   });
 
   it("refuses a missing or unknown command, or a subcommand's bad flag, with exit 2", () => {
@@ -199,6 +208,102 @@ describe("defineCli commands", () => {
     const json = JSON.parse(run(spec, ["--help=json"]).out) as { commands: Record<string, unknown> };
     assert.deepEqual(Object.keys(json.commands), ["show", "done"]);
     assert.equal(helpText(spec, "x").includes("Commands:"), true);
+  });
+});
+
+describe("defineCli default reading beside commands", () => {
+  const spec = {
+    summary: "Readings of Ageben text, or a command over a file.",
+    flags: { json: { type: "boolean", help: "print JSON" } },
+    args: [{ name: "text", variadic: true, optional: true, help: "Ageben text" }],
+    commands: { log: { summary: "Print a conversation's log.", args: [{ name: "file", help: "the conversation" }] } },
+  } as const satisfies CliSpec;
+
+  it("reads a line that names no command with the spec's own flags and arguments", () => {
+    assert.deepEqual(run(spec, ["--json", "zazozon.", "log"]).result, {
+      command: undefined,
+      flags: { json: true },
+      args: { text: ["zazozon.", "log"] },
+      given: [{ name: "json", value: true }],
+    });
+    assert.deepEqual(run(spec, ["lgo"]).result, { command: undefined, flags: { json: false }, args: { text: ["lgo"] }, given: [] });
+    assert.equal(run(spec, ["log", "f.txt"]).result?.command, "log");
+  });
+
+  it("shows the default usage, the commands, and the spec's own arguments and flags in --help", () => {
+    const { out, code } = run(spec, ["-h"]);
+    assert.equal(code, 0);
+    assert.match(out, /usage: demo \[flags\] \[<text>…\]\n +demo <command> \[flags\]\n +demo <command> --help\n/);
+    assert.match(out, /Commands:\n +log +Print a conversation's log\.\n/);
+    assert.match(out, /--json +print JSON/);
+  });
+});
+
+describe("defineCli bare values, multi-word flags and order", () => {
+  const isTerm = (word: string) => word === "..." || word.includes("=");
+  const spec = {
+    summary: "x",
+    flags: {
+      program: { type: "string", value: "VIEW", bare: "case", choices: ["case", "full"], help: "print the program" },
+      seq: { type: "string", value: "TERM", multiple: true, more: isTerm, check: isTerm, help: "terms in order" },
+      word: { type: "string", value: "TERM", multiple: true, help: "a word" },
+    },
+    args: [{ name: "paths", variadic: true, optional: true, help: "paths" }],
+  } as const satisfies CliSpec;
+
+  it("gives a bare flag its bare value alone, and its own after =, never the next word", () => {
+    assert.equal(run(spec, ["--program", "docs"]).result?.flags.program, "case");
+    assert.deepEqual(run(spec, ["--program", "docs"]).result?.args.paths, ["docs"]);
+    assert.equal(run(spec, ["--program=full"]).result?.flags.program, "full");
+    assert.match(run(spec, ["--program=half"]).err, /--program wants one of case, full, not "half"/);
+    assert.match(run(spec, ["-h"]).out, /--program\[=VIEW\] +print the program \(one of case, full; alone: case\)/);
+  });
+
+  it("lets a flag with more take each next word it accepts, and keeps every flag in command-line order", () => {
+    const { result } = run(spec, ["--seq", "a=1", "...", "b=2", "docs", "--word", "c=3", "--seq", "d=4"]);
+    assert.deepEqual(result?.flags.seq, [["a=1", "...", "b=2"], ["d=4"]]);
+    assert.deepEqual(result?.args.paths, ["docs"]);
+    assert.deepEqual(
+      result?.given.map((g) => g.name),
+      ["seq", "word", "seq"],
+    );
+    assert.match(run(spec, ["--seq", "docs"]).err, /--seq wants TERM, not "docs"/);
+    assert.match(run(spec, ["-h"]).out, /--seq TERM… +terms in order/);
+    assert.equal((JSON.parse(run(spec, ["--help=json"]).out) as { flags: { seq: { more?: boolean } } }).flags.seq.more, true);
+  });
+
+  it("refuses bare or more on a boolean flag, and both on one flag", () => {
+    assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "boolean", bare: "y", help: "a" } } }), /is boolean/);
+    assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "string", bare: "y", more: isTerm, help: "a" } } }), /both bare and more/);
+  });
+});
+
+describe("defineCli read and refuse", () => {
+  it("read throws a bad argument as a CliRefusal with its bare message, naming a subcommand", () => {
+    const cli = defineCli(DEMO);
+    assert.throws(() => cli.read(["--bogus"]), (error: unknown) => error instanceof CliRefusal && error.message === "unknown flag --bogus");
+    const commands = defineCli({ summary: "x", commands: { show: { summary: "s", args: [{ name: "id", help: "id" }] } } });
+    assert.throws(() => commands.read(["show"]), (error: unknown) => error instanceof CliRefusal && error.command === "show" && /missing <id>/.test(error.message));
+  });
+
+  it("refuse prints one line naming the script and exits 2", () => {
+    let err = "";
+    let code: number | undefined;
+    try {
+      defineCli(DEMO).refuse("--loose goes with --llm-prompt", {
+        env: {},
+        argv1: "/repo/scripts/demo.ts",
+        err: (text) => void (err += text),
+        exit: (n) => {
+          code = n;
+          throw new Exit(n);
+        },
+      });
+    } catch (error) {
+      if (!(error instanceof Exit)) throw error;
+    }
+    assert.equal(code, 2);
+    assert.equal(err, "demo: --loose goes with --llm-prompt (see --help)\n");
   });
 });
 

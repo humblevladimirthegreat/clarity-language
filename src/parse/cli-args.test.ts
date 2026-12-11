@@ -21,8 +21,8 @@ describe("parseCliArgs", () => {
     assert.equal(parsed.at, "clause#adverbs-h");
     assert.deepEqual(parsed.args, ["-"]);
     assert.equal(parseCliArgs(["zal."]).at, undefined);
-    assert.throws(() => parseCliArgs(["zal.", "--at"]), /--at needs a page/);
-    assert.throws(() => parseCliArgs(["--at", "--json", "zal."]), /--at needs a page/);
+    assert.throws(() => parseCliArgs(["zal.", "--at"]), /--at needs a value \(PAGE\[#ID\]\)/);
+    assert.throws(() => parseCliArgs(["--at", "--json", "zal."]), /--at needs a value \(PAGE\[#ID\]\)/);
     assert.throws(() => parseCliArgs(["--at", "clause", "--json", "zal."]), /does not combine/);
   });
 

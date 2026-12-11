@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { classifyAgebenSpan, wordSpanConstructions } from "../lint/ageben-docs.js";
 import { orderRegistry } from "../lint/construction-order.js";
 import { formatLater, laterConstructions, orderPoint, stageLearningOrder } from "../lint/draft-order.js";
-import { parseCliArgs } from "./cli-args.js";
+import { cli, parseArgsOrExit } from "./cli-args.js";
 import { describeError, describeUnknown, rejectionOf, reportInput } from "./cli-report.js";
 import { loadDefaultTables, parse, parseWithTables } from "./index.js";
 import { errorShape } from "./inspect.js";
@@ -18,43 +18,7 @@ import { loadPromptContext } from "./llm-examples.js";
 import { promptForPassage } from "./llm-passage.js";
 import { withShape } from "./word-shape-rows.js";
 
-const USAGE = [
-  "Usage: node scripts/parse.mjs [--check-ambiguity] [--check-lexicon] [--constructions] [--at <page>[#<id>]] [--json] [--rejections] '<Ageben text>' ['<Ageben text>' ...]",
-  "       node scripts/parse.mjs [same flags] - < inputs.txt   (one input per line)",
-  "       node scripts/parse.mjs --llm-prompt [--loose] [--examples N] '<Ageben text>' ['<Ageben text>' ...]",
-  "  Prints each input, then its morph gloss or a one-line error, then words the lexicon does not know.",
-  "  Exits 1 when any input does not parse.",
-  "  --json             print the parse tree instead (one input: an object; several: an array)",
-  "  --rejections       print a failed parse's rejection id: ERROR [<id>] <message>; with --json, \"rejection\" beside \"error\"",
-  "  --check-ambiguity  also report readings no grammar rule picks between",
-  "  --check-lexicon    also exit 1 when a word is not in the lexicon (a stem that only parses is not a lexicon word)",
-  "  --constructions    also list the construction IDs each parse used",
-  "  --at <page>[#<id>] also list, and exit 1 on, each construction whose home comes after that point in the",
-  "                     reading order (learning-order  <id>  →  <home>); <page> alone passes anything homed on it;",
-  "                     a recipe page or a cheat sheet is off the reading order and refused",
-  "  --llm-prompt       print a translation prompt for an LLM with no Ageben context (several inputs make one passage)",
-  "  --loose            with --llm-prompt: ask for the sentence only, no note",
-  "  --examples N       with --llm-prompt: how many doc examples to show (default 4; 0 for none)",
-  "  --help, -h         print this help",
-].join("\n");
-
-function usage(message: string): never {
-  console.error(`${message}\n${USAGE}`);
-  process.exit(1);
-}
-
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-
-let parsed: ReturnType<typeof parseCliArgs>;
-try {
-  parsed = parseCliArgs(process.argv.slice(2));
-} catch (error) {
-  usage(error instanceof Error ? error.message : String(error));
-}
-const { checkAmbiguity, constructions, checkLexicon, llmPrompt, loose, examples, json, rejections, at, args } = parsed;
+const { checkAmbiguity, constructions, checkLexicon, llmPrompt, loose, examples, json, rejections, at, args } = parseArgsOrExit(process.argv.slice(2));
 
 // Each argument is one input; `-` (or no arguments with piped stdin) reads one input per line.
 const readStdin = args.includes("-") || (args.length === 0 && !process.stdin.isTTY);
@@ -65,10 +29,7 @@ const inputs = [
   .map((text) => text.trim())
   .filter(Boolean);
 
-if (inputs.length === 0) {
-  console.error(USAGE);
-  process.exit(1);
-}
+if (inputs.length === 0) cli.refuse("give at least one Ageben input, or - to read them from stdin");
 
 if (llmPrompt) {
   try {
