@@ -66,7 +66,7 @@ row sentence.likenessWPair.W | placement | allowed
 row sentence.likenessWPair.B | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b !bl)
   reads: detail:likeness | key slot:likeness
-  also cites: relations.md#likeness, exactly-like.md#exactly-like
+  also cites: relations.md#likeness, relations.md#exactly-like
   accept: zodozel wewem bohahal gelazem vowurol.
   reject: zodozel wewem blohahal gelazem vowurol. (blNoHost)
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
@@ -84,12 +84,12 @@ row overlay.ewel.g | word | allowed
   slot: g root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
   prefer: slot afterHost | realizer relationWord
-  also cites: exactly-like.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zohahal gewel blazozon
 row overlay.ewel.w | word | allowed
   slot: w root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:w
-  also cites: exactly-like.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zodozel wewel badozal gelazem vowurol.
 -->
 
