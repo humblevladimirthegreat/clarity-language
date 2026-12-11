@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { git, gitRaw } from "./git-run.ts";
 import { type BranchGit, pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
@@ -33,14 +33,18 @@ function commit(cwd: string, file: string, text: string): string {
   return must(cwd, "rev-parse", "HEAD");
 }
 
-/** What a push or a read must leave alone in the checkout `cwd`: its `HEAD`, branch, index, status and worktrees. */
+/**
+ * What a push or a read must leave alone in the checkout `cwd`: its `HEAD`, branch, index, status and worktrees. The
+ * status's `# branch.oid` and `# branch.head` lines give the `HEAD` and the branch, so one git call reads all three.
+ * The worktrees are the records under `.git/worktrees`, one for each worktree `git worktree list` adds to the checkout.
+ */
 function checkoutState(cwd: string) {
+  const records = join(cwd, ".git", "worktrees");
   return {
-    head: must(cwd, "rev-parse", "HEAD"),
-    branch: must(cwd, "symbolic-ref", "HEAD"),
+    status: must(cwd, "status", "--porcelain=v2", "--branch"),
     index: must(cwd, "ls-files", "--stage"),
-    status: must(cwd, "status", "--porcelain"),
-    worktrees: must(cwd, "worktree", "list", "--porcelain"),
+    // fallback: a checkout that never had a linked worktree has no records folder.
+    worktrees: existsSync(records) ? readdirSync(records).sort() : [],
     files: readdirSync(cwd).sort(),
   };
 }
@@ -68,27 +72,80 @@ describe("a story's run branch", () => {
   let seed: string;
   let clone: string;
   let mainSha: string;
+  /** The folder of the two templates each test copies: `fresh` (origin has `main` only) and `pushed` (one push after it). */
+  let templates: string;
+  /** The push that made the `pushed` template: RECORD and a.txt as FIRST holds them, on run/s, from main, as "first". */
+  let firstPush: { ok: true; commit: string };
+  /** The files of the first push: a record with a line break inside it and at its end, and a.txt as the branch has it. */
+  const FIRST = { record: '{\n  "a": 1\n}\n', a: "a on the branch\n" };
 
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "run-story-branch-"));
+  /**
+   * Points the fixture's paths at `root`, a copy of the template folder `copiedFrom`, and the copy's checkouts at the
+   * copy's origin. It edits their config files rather than running `git remote set-url`: two git calls a test saved.
+   */
+  function useCopy(root: string, copiedFrom: string): void {
+    dir = root;
     origin = join(dir, "origin.git");
     seed = join(dir, "seed");
     clone = join(dir, "clone");
-    must(dir, "init", "-q", "--bare", "-b", "main", origin);
-    must(dir, "clone", "-q", origin, seed);
+    for (const checkout of [seed, clone]) {
+      const config = join(checkout, ".git", "config");
+      const text = readFileSync(config, "utf8");
+      const url = `url = ${join(copiedFrom, "origin.git")}\n`;
+      assert.equal(text.split(url).length, 2, `${config} names the template's origin once`);
+      writeFileSync(config, text.replace(url, `url = ${origin}\n`));
+    }
+  }
+
+  /** Copies the template `name` to a new folder and makes it the fixture. */
+  function copyTemplate(name: "fresh" | "pushed"): void {
+    const root = mkdtempSync(join(tmpdir(), "run-story-branch-"));
+    cpSync(join(templates, name), root, { recursive: true });
+    useCopy(root, join(templates, name));
+  }
+
+  /** Swaps the test's fresh fixture for a copy of the `pushed` one, and gives the push that made it. */
+  function fromFirstPush(): { ok: true; commit: string } {
+    rmSync(dir, { recursive: true, force: true });
+    copyTemplate("pushed");
+    return firstPush;
+  }
+
+  // Git work is the cost here, so the repos are built once and each test gets its own copy of them.
+  before(() => {
+    templates = mkdtempSync(join(tmpdir(), "run-story-branch-templates-"));
+    const fresh = join(templates, "fresh");
+    origin = join(fresh, "origin.git");
+    seed = join(fresh, "seed");
+    clone = join(fresh, "clone");
+    must(templates, "init", "-q", "--bare", "-b", "main", origin);
+    must(templates, "clone", "-q", origin, seed);
     configure(seed);
     must(seed, "checkout", "-q", "-B", "main");
     commit(seed, ".gitignore", "ignored/\n");
     mainSha = commit(seed, "a.txt", "a\n");
     must(seed, "push", "-q", "origin", "main");
-    must(dir, "clone", "-q", origin, clone);
+    must(templates, "clone", "-q", origin, clone);
     configure(clone);
     // A checkout with work in it: a changed file, a staged new file and an untracked one.
     writeFileSync(join(clone, "a.txt"), "a, changed\n");
     writeFileSync(join(clone, "staged.txt"), "staged\n");
     must(clone, "add", "staged.txt");
     writeFileSync(join(clone, "untracked.txt"), "untracked\n");
+    cpSync(fresh, join(templates, "pushed"), { recursive: true });
+    useCopy(join(templates, "pushed"), fresh);
+    const files = [
+      { path: RECORD, text: FIRST.record },
+      { path: "a.txt", text: FIRST.a },
+    ];
+    const pushed = pushBranchFiles(git, clone, { id: "s", base: "main", files, message: "first" });
+    assert.ok(pushed.ok, JSON.stringify(pushed));
+    firstPush = pushed;
   });
+
+  after(() => rmSync(templates, { recursive: true, force: true }));
+
+  beforeEach(() => copyTemplate("fresh"));
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -105,7 +162,8 @@ describe("a story's run branch", () => {
   describe("pushBranchFiles", () => {
     it("makes run/<id> on the remote from main, one commit above it, holding the file", () => {
       const before = checkoutState(clone);
-      const pushed = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: '{\n  "a": 1\n}\n' }], message: "s: the record" });
+      const { run, calls } = recording();
+      const pushed = pushBranchFiles(run, clone, { id: "s", base: "main", files: [{ path: RECORD, text: '{\n  "a": 1\n}\n' }], message: "s: the record" });
       assert.deepEqual(pushed, { ok: true, commit: remoteTip() });
       assert.equal(must(origin, "rev-parse", "run/s^"), mainSha);
       assert.equal(must(origin, "rev-list", "--count", "main..run/s"), "1");
@@ -115,24 +173,24 @@ describe("a story's run branch", () => {
       assert.equal(remoteText("a.txt"), "a\n");
       assert.equal(must(origin, "rev-parse", "main"), mainSha);
       assert.deepEqual(checkoutState(clone), before);
+      assert.deepEqual(throwaways(calls).map((tree) => existsSync(tree)), [false]);
     });
 
     it("adds one commit from origin/run/<id> and keeps the branch's other files", () => {
-      const first = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }, { path: "a.txt", text: "a on the branch\n" }], message: "first" });
-      assert.ok(first.ok);
+      const first = fromFirstPush();
       const before = checkoutState(clone);
       const second = pushBranchFiles(git, clone, { id: "s", base: "origin/run/s", files: [{ path: LOG, text: "a line\n" }], message: "second" });
       assert.deepEqual(second, { ok: true, commit: remoteTip() });
       assert.equal(must(origin, "rev-parse", "run/s^"), first.commit);
       assert.equal(must(origin, "rev-list", "--count", "main..run/s"), "2");
-      assert.equal(remoteText(RECORD), "one\n");
-      assert.equal(remoteText("a.txt"), "a on the branch\n");
+      assert.equal(remoteText(RECORD), FIRST.record);
+      assert.equal(remoteText("a.txt"), FIRST.a);
       assert.equal(remoteText(LOG), "a line\n");
       assert.deepEqual(checkoutState(clone), before);
     });
 
     it("replaces a file the branch has, takes an absolute path, and commits under an ignored folder", () => {
-      assert.ok(pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }], message: "first" }).ok);
+      fromFirstPush();
       const files = [
         { path: join(clone, RECORD), text: "two\n" },
         { path: "ignored/x.txt", text: "x\n" },
@@ -158,9 +216,9 @@ describe("a story's run branch", () => {
     });
 
     it("leaves no throwaway worktree, and tidies by hand when git cannot remove it", () => {
+      fromFirstPush();
       const { run, calls } = recording();
       const before = checkoutState(clone);
-      assert.ok(pushBranchFiles(run, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }], message: "first" }).ok);
       const failing =
         (...kinds: string[]): BranchGit =>
         (cwd, ...args) =>
@@ -172,20 +230,19 @@ describe("a story's run branch", () => {
       assert.equal(third.ok, true);
       assert.equal(remoteText(RECORD), "three\n");
       assert.match((third as { warning?: string }).warning ?? "", /^the worktree record of .* is left: no prune$/);
-      assert.deepEqual(throwaways(calls).map((tree) => existsSync(tree)), [false, false, false]);
+      assert.deepEqual(throwaways(calls).map((tree) => existsSync(tree)), [false, false]);
       must(clone, "worktree", "prune");
       assert.deepEqual(checkoutState(clone), before);
     });
 
     it("never forces: a branch that moved since the base refuses the push", () => {
-      const first = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }], message: "first" });
-      assert.ok(first.ok);
+      const first = fromFirstPush();
       const before = checkoutState(clone);
       const again = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "other\n" }], message: "beside" });
       assert.equal(again.ok, false);
       assert.match((again as { why: string }).why, /refused: [\s\S]*\[rejected\]/);
       assert.equal(remoteTip(), first.commit);
-      assert.equal(remoteText(RECORD), "one\n");
+      assert.equal(remoteText(RECORD), FIRST.record);
       assert.deepEqual(checkoutState(clone), before);
     });
 
@@ -230,16 +287,15 @@ describe("a story's run branch", () => {
 
   describe("readBranchFile", () => {
     it("gives the branch's tip and the file's text", () => {
-      const pushed = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: '{\n  "a": 1\n}\n' }], message: "first" });
-      assert.ok(pushed.ok);
+      const pushed = fromFirstPush();
       const before = checkoutState(clone);
-      assert.deepEqual(readBranchFile(gitRaw, clone, "s", RECORD), { ok: true, tip: pushed.commit, text: '{\n  "a": 1\n}\n' });
+      assert.deepEqual(readBranchFile(gitRaw, clone, "s", RECORD), { ok: true, tip: pushed.commit, text: FIRST.record });
       assert.deepEqual(readBranchFile(git, clone, "s", join(clone, RECORD)), { ok: true, tip: pushed.commit, text: '{\n  "a": 1\n}' });
       assert.deepEqual(checkoutState(clone), before);
     });
 
     it("fetches first, so it reads a commit another clone pushed", () => {
-      assert.ok(pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }], message: "first" }).ok);
+      fromFirstPush();
       must(seed, "fetch", "-q", "origin", "run/s");
       must(seed, "checkout", "-q", "-b", "run/s", "origin/run/s");
       const theirs = commit(seed, "b.txt", "b\n");
@@ -262,8 +318,7 @@ describe("a story's run branch", () => {
     });
 
     it("says the file is missing when the tip does not hold it, and still gives the tip", () => {
-      const pushed = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }], message: "first" });
-      assert.ok(pushed.ok);
+      const pushed = fromFirstPush();
       const read = readBranchFile(git, clone, "s", LOG);
       assert.deepEqual({ ...read, why: "" }, { ok: false, missing: "file", tip: pushed.commit, why: "" });
       assert.match((read as { why: string }).why, new RegExp(`^origin/run/s has no ${LOG}: `));
