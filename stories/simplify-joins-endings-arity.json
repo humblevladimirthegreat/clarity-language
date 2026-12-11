@@ -7,19 +7,26 @@
         "phase": "1",
         "units": 0,
         "usd": 4.02
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.06
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2"
     ],
-    "phase": "2",
     "phases": [
       "1",
       "2"
     ],
-    "rest": false,
     "sessions": [
-      "0051a916-e757-43c0-bfa0-77b3d7c03791"
+      "0051a916-e757-43c0-bfa0-77b3d7c03791",
+      "c606707f-572c-4d82-9942-a79de5cb1bc6",
+      "490b4b43-2f86-46e3-a588-af7c4672495c"
     ],
     "spent": [
       {
@@ -48,9 +55,63 @@
         "id": "runner-2",
         "step": "rebase before phase 2",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 58
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 58
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 4.06
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 58
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "step": "retro",
+        "usd": 1.34
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "id": "runner-5",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "id": "runner-6",
+        "step": "rebase",
+        "usd": 0.36
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-11T18:35:43.357Z"
   },
   "priority": {

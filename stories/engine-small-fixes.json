@@ -3,7 +3,11 @@
   "life": {
     "status": "todo"
   },
-  "priority": null,
+  "priority": {
+    "at": "2026-12-11T19:29:45.469Z",
+    "by": "ui",
+    "value": 10
+  },
   "skipRetro": false,
   "staged": {}
 }

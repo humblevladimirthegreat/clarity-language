@@ -1,7 +1,28 @@
 {
   "created": "2026-12-11T01:52:15.559Z",
+  "interactive": {
+    "claimed": "2026-12-11T19:30:36.671Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 58
+    },
+    "sessions": [
+      "a31c2cbd-e5e1-46b4-9029-f643e00600d8"
+    ],
+    "worktree": ".claude/worktrees/cli-spec-run-tools"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "a31c2cbd-e5e1-46b4-9029-f643e00600d8"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-11T19:30:36.671Z"
   },
   "priority": {
     "at": "2026-12-11T02:11:43.737Z",
