@@ -3,6 +3,8 @@
  *
  * Run: npm run verify -- --baseline          save the current errors to tmp/state/verify-baseline.json
  *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/, docs/plans/ and tmp/ changed since (rerunning the jobs that read the first two)
+ *      npm run verify -- --baseline --reuse --snapshot [--harness]
+ *                                            the same, but a full build runs in a throwaway worktree of HEAD, so you can edit meanwhile (see below)
  *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
@@ -29,11 +31,33 @@
  * reached: it names the ones it did not, and a later verify notes the new keys from those jobs, which
  * may predate the change (it still fails on them). `--baseline --reuse` copies that
  * record's keys into the baseline when its commit still exists and the commits since it and the
- * tracked changes now touch only docs/backlog/, docs/plans/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
- * it prints why and runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`,
+ * tracked changes now touch only docs/backlog/, docs/plans/ and tmp/ (scripts/lib/verify-reuse.ts). Every such
+ * record is also filed in the clone's shared store, `verify-full/` in the common git directory (the newest 20), under
+ * its commit's inputs key, a hash of the tree without those three folders. When this checkout's own record does not
+ * serve, --reuse takes the one filed under HEAD's key, from any checkout of the clone, and its line names the commit
+ * and the checkout the keys came from (`BASELINE reused from <sha> (<checkout folder>)`); otherwise it prints its
+ * own record's reason and runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`,
  * and the tests the doc-reads map records as reading a changed file there, untracked ones included), so a reuse
  * reruns those, in seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the
  * full baseline instead. --reuse needs --baseline.
+ *
+ * --snapshot (with --baseline, not --fast) reads HEAD once, at the start, and builds that commit, even if you commit
+ * meanwhile. Its reuse judges that commit, not the tree, so your edits neither block a reuse nor reach the build; when
+ * the tree has a change outside the three folders, the reuse's reruns run in a snapshot of the commit. When the build
+ * must run, it takes this checkout's heavy lock exclusive and a slot, makes a detached worktree of the commit at
+ * tmp/worktrees/<checkout folder>.baseline of the main checkout (seeded as a run worktree: node_modules and .venv
+ * linked, tmp/cache/ and tmp/state/ copied), runs `verify --baseline` there, writes its baseline into this checkout's
+ * tmp/state/verify-baseline.json with that commit as `head`, copies its log to tmp/logs/verify-last.log, and removes
+ * the worktree, whether the build passed, failed or was stopped by a signal (scripts/lib/verify-snapshot.ts). This
+ * checkout's scoped checks and --wait wait for it, as for a baseline built here; the heavy-run log names this
+ * checkout. When every run it was asked for is reused, it makes no worktree and takes no lock.
+ *
+ * --harness (with --snapshot) adds the `engine-diff` start save: with --reuse, a record that serves the snapshot's
+ * commit (this checkout's own, or the shared store's for its engine-inputs key) is written to tmp/state/engine-diff.json
+ * without running the engines; otherwise `engine-diff --save` runs in the same snapshot, first, under this checkout's
+ * `engine-diff` harness lock and the same hold of its heavy lock and slot. Its record goes into this checkout's
+ * tmp/state/engine-diff.json with the snapshot's commit as `head` and `clean` true, and its run line into
+ * tmp/state/engine-diff-run.json, so `npm run engine-diff -- --wait` here blocks until it ends and prints it.
  *
  * A build that exits nonzero with no failed job line never reached its jobs (it died spawning a tool, say):
  * verify prints FAIL whatever the baseline holds, --baseline saves nothing, and a full run removes its
@@ -73,7 +97,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import { hasCheckpointEntry, loadAllowlist } from "../src/lint/allowlist.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
@@ -91,11 +115,11 @@ import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
-import { outsideReusable, READER_JOBS, readerPaths, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./lib/verify-reuse.ts";
+import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, sharedCandidate, unkeyedFailure } from "./lib/verify-reuse.ts";
+import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { baselineLine, buildCrashed, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
-const LAST_FULL = tmpPath("state", "verify-last-full.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
 const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
 const BUILD_LOG = tmpPath("logs", "build-last.log");
@@ -112,13 +136,13 @@ const HUB_IMPORTERS = 10;
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };
 
 function parseArgs(argv: string[]) {
-  for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since", "last", "wait"]) {
+  for (const name of ["fast", "baseline", "reuse", "snapshot", "harness", "allow_generate", "changed", "since", "last", "wait"]) {
     if (process.env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
       throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
-  const usage = "Usage: npm run verify -- [--baseline [--reuse]] [--allow-generate] [--fast | --changed | --since REV] | --last | --wait";
+  const usage = "Usage: npm run verify -- [--baseline [--reuse] [--snapshot [--harness]]] [--allow-generate] [--fast | --changed | --since REV] | --last | --wait";
   let since: string | undefined;
   const at = argv.indexOf("--since");
   if (at >= 0) {
@@ -128,13 +152,16 @@ function parseArgs(argv: string[]) {
   }
   const flags = new Set(argv);
   for (const flag of flags) {
-    if (!["--baseline", "--reuse", "--allow-generate", "--fast", "--changed", "--last", "--wait"].includes(flag)) {
+    if (!["--baseline", "--reuse", "--snapshot", "--harness", "--allow-generate", "--fast", "--changed", "--last", "--wait"].includes(flag)) {
       throw new Error(`Unknown argument: ${flag}\n${usage}`);
     }
   }
   if (flags.has("--last") && (flags.size > 1 || since !== undefined)) throw new Error(`--last takes no other flag: it only reprints the last run\n${usage}`);
   if (flags.has("--wait") && (flags.size > 1 || since !== undefined)) throw new Error(`--wait takes no other flag: it only waits for a running baseline\n${usage}`);
   if (flags.has("--reuse") && !flags.has("--baseline")) throw new Error(`--reuse needs --baseline: it reuses the last full run as the baseline\n${usage}`);
+  if (flags.has("--snapshot") && !flags.has("--baseline")) throw new Error(`--snapshot needs --baseline: it builds the start baseline in a worktree of HEAD\n${usage}`);
+  if (flags.has("--snapshot") && flags.has("--fast")) throw new Error(`--snapshot cannot take --fast: the snapshot builds the full baseline\n${usage}`);
+  if (flags.has("--harness") && !flags.has("--snapshot")) throw new Error(`--harness needs --snapshot: it adds the engine-diff start save to the snapshot\n${usage}`);
   const changed = flags.has("--changed") || since !== undefined;
   const refused: [string, string][] = [
     ["--baseline", "a baseline comes from a full run"],
@@ -143,12 +170,12 @@ function parseArgs(argv: string[]) {
   for (const [flag, why] of refused) {
     if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
   }
-  return { last: flags.has("--last"), wait: flags.has("--wait"), baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
+  return { last: flags.has("--last"), wait: flags.has("--wait"), baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), snapshot: flags.has("--snapshot"), harness: flags.has("--harness"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
 }
 
-function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = []): { code: number; out: string } {
+function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = [], cwd = REPO_ROOT): { code: number; out: string } {
   const result = spawnSync("sh", ["-c", `${command} 2>&1`, ...args], {
-    cwd: REPO_ROOT,
+    cwd,
     env: { ...process.env, FORCE_COLOR: "0", ...env },
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
@@ -168,9 +195,9 @@ function shToFile(command: string, env: NodeJS.ProcessEnv, file: string): { code
   }
 }
 
-/** Run `cmd args` with stderr merged into stdout in order, as build.mjs logs a job. */
-function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}): { code: number; out: string } {
-  return sh('exec "$0" "$@"', env, [cmd, ...args]);
+/** Run `cmd args` in `cwd` with stderr merged into stdout in order, as build.mjs logs a job. */
+function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}, cwd = REPO_ROOT): { code: number; out: string } {
+  return sh('exec "$0" "$@"', env, [cmd, ...args], cwd);
 }
 
 function generatePages(): Set<string> {
@@ -299,12 +326,12 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave, hubs };
 }
 
-/** Run `jobs` one at a time; their output, each closed by a status line in build.mjs's format, so keys match the baseline's. */
-function runJobs(jobs: readonly ScopedJob[]): string {
+/** Run `jobs` one at a time in `cwd`; their output, each closed by a status line in build.mjs's format, so keys match the baseline's. */
+function runJobs(jobs: readonly ScopedJob[], cwd = REPO_ROOT): string {
   const log: string[] = [];
   for (const job of jobs) {
     const start = Date.now();
-    const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env });
+    const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env }, cwd);
     log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
   }
   return `${log.join("\n")}\n`;
@@ -325,45 +352,63 @@ function writeJson(file: string, value: unknown): void {
 }
 
 /**
- * --baseline --reuse: copy the last full run's keys when only the backlog, plan and tmp folders changed since, after
- * rerunning the jobs that read the first two (verify-reuse.ts) and taking their keys from the rerun; false (with a line
- * saying why) otherwise.
+ * --baseline --reuse: copy a full run's keys (this checkout's last, else the shared store's for the commit's inputs key)
+ * when only the backlog, plan and tmp folders changed since, after rerunning the jobs that read the first two
+ * (verify-reuse.ts) and taking their keys from the rerun; false (with a line saying why) otherwise. `snapshotHead`:
+ * with --snapshot, the commit read at the start, judged in place of the tree; the reruns then run in a snapshot of it
+ * when the checkout has a change outside REUSABLE_ROOTS, which they could otherwise read.
  */
-function reuseLastFull(): boolean {
-  const record = existsSync(LAST_FULL) ? (JSON.parse(readFileSync(LAST_FULL, "utf8")) as LastFull) : undefined;
-  const { head, dirty } = gitState();
-  let changed: string[] | null = null;
-  if (record && exec("git", ["cat-file", "-e", `${record.head}^{commit}`]).code === 0) {
-    const diff = exec("git", ["diff", "--name-only", "-z", record.head, head]);
-    if (diff.code !== 0) throw new Error(`git diff failed: ${diff.out}`);
-    changed = diff.out.split("\0").filter(Boolean);
-  }
-  const decision = reuseDecision(record, changed, dirty);
-  if (!decision.reuse) {
-    console.log(`verify: no reuse: ${decision.reason}; running the full baseline`);
+function reuseLastFull(snapshotHead?: string): boolean {
+  const { head: now, dirty } = gitState();
+  const head = snapshotHead ?? now;
+  const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), snapshotHead ? [] : dirty);
+  if ("reason" in pick) {
+    console.log(`verify: no reuse: ${pick.reason}; running the full baseline${snapshotHead ? " in a snapshot" : ""}`);
     return false;
   }
   const started = Date.now();
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
-  const tests = docTestsFor([])(readerPaths([...changed!, ...porcelainPaths(status.out)]));
-  const jobs = [...LINT_JOBS.filter((job) => READER_JOBS.includes(job.label)), ...(tests.length ? [testJob(tests)] : [])];
-  const text = runJobs(jobs);
+  const local = porcelainPaths(status.out);
+  const cwd = snapshotHead && local.some(outsideReusable) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;
+  let jobs: ScopedJob[];
+  let tests: string[];
+  let text: string;
+  try {
+    tests = docTestsFor([])(readerPaths([...pick.changed, ...(cwd === REPO_ROOT ? local : [])])).filter((test) => existsSync(join(cwd, test)));
+    jobs = [...LINT_JOBS.filter((job) => READER_JOBS.includes(job.label)), ...(tests.length ? [testJob(tests)] : [])];
+    text = runJobs(jobs, cwd);
+  } finally {
+    if (cwd !== REPO_ROOT) removeSnapshot(REPO_ROOT);
+  }
   mkdirSync(tmpPath("logs"), { recursive: true });
-  writeFileSync(LAST_LOG, `$ verify --baseline --reuse: reran ${jobs.map((j) => j.label).join(", ")}; ${tests.join(" ") || "no test files"}\n${text}`);
+  writeFileSync(LAST_LOG, `$ verify --baseline --reuse: reran ${jobs.map((j) => j.label).join(", ")}${cwd === REPO_ROOT ? "" : " in a snapshot"}; ${tests.join(" ") || "no test files"}\n${text}`);
   const rerun = splitJobs(text).flatMap(jobKeys);
   const unkeyed = rerun.find(unkeyedFailure);
   if (unkeyed) {
     console.log(`verify: no reuse: a rerun job failed with no error line (${unkeyed}); running the full baseline`);
     return false;
   }
-  const keys = reusedKeys(record!.keys, rerun);
-  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, keys, head, reusedFrom: record!.head };
+  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, ...reusedBaseline(pick.record, head, rerun) };
   writeJson(BASELINE, baseline);
   const reran = `reran ${jobs.map((j) => j.label).join(", ")}${tests.length ? ` on ${tests.length} test file(s)` : ""}`;
-  console.log(`verify: BASELINE reused from ${record!.head.slice(0, 12)} (${keys.length} error key(s); ${reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
-  console.log(`  ${tmpRel("state", "verify-baseline.json")}; keys from ${tmpRel("state", "verify-last-full.json")}`);
+  const folder = basename(pick.record.checkout ?? REPO_ROOT);
+  console.log(`verify: BASELINE reused from ${pick.record.head.slice(0, 12)} (${folder}) (${baseline.keys.length} error key(s); ${reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
+  const from = pick.from === "own" ? tmpRel("state", "verify-last-full.json") : "the clone's shared store (verify-full/ in the common git directory)";
+  console.log(`  ${tmpRel("state", "verify-baseline.json")}; keys from ${from}`);
   return true;
+}
+
+/**
+ * --snapshot's first pass, given the commit it read: makes every reuse it may (the baseline with --reuse, the
+ * `engine-diff` record with --reuse --harness) and says what the snapshot must still run.
+ */
+function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): SnapshotNeeds {
+  const build = !(options.reuse && reuseLastFull(head));
+  if (!options.harness) return { build, save: false };
+  const line = options.reuse ? reuseEngineRecord(REPO_ROOT, head) : null;
+  console.log(line ?? `engine-diff: ${options.reuse ? "no record to reuse; " : ""}the snapshot runs the save on ${head.slice(0, 12)}`);
+  return { build, save: line === null };
 }
 
 /** New keys grouped by job, each job in the order its first key came. */
@@ -403,11 +448,12 @@ function printLast(): void {
   process.stdout.write(log.slice(at + 1));
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   if (options.last) return printLast();
   // --wait: the shared heavy lock taken before main() let a running baseline end.
   if (options.wait) return void console.log(baselineLine(readUnitBaseline(REPO_ROOT).text));
+  if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options)));
   if (options.reuse && reuseLastFull()) return;
   const started = Date.now();
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
@@ -426,16 +472,14 @@ function main(): void {
 
   // A build that never reached its jobs is no key: a baseline that saved one would let a later run that crashed the same way pass.
   if (whole.crashed) {
-    if (full) rmSync(LAST_FULL, { force: true });
+    if (full) recordFullRun(REPO_ROOT, { ...startState!, keys: [], crashed: true });
     console.log(`verify${options.baseline ? " --baseline" : ""}: FAIL, ${whole.crashed}${options.baseline ? "; no baseline saved" : ""} (${secs})`);
     console.log(`  full log: ${LAST_LOG_REL}`);
     process.exit(1);
   }
 
-  if (full) {
-    if (startState!.dirty.some(outsideReusable)) rmSync(LAST_FULL, { force: true });
-    else writeJson(LAST_FULL, { saved: new Date().toISOString(), head: startState!.head, keys } satisfies LastFull);
-  }
+  // A snapshot's build files its record for the checkout it builds for.
+  if (full) recordFullRun(REPO_ROOT, { ...startState!, keys, crashed: false }, process.env[SNAPSHOT_OF_ENV] || REPO_ROOT);
 
   if (options.baseline) {
     const generate = generatePages();
@@ -512,7 +556,7 @@ try {
   const refusal = scoped || last || wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
   if (refusal) throw new Error(refusal);
   if (scoped || wait) await holdHeavyLock(REPO_ROOT, { shared: true });
-  main();
+  await main();
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);

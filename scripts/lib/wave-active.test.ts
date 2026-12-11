@@ -20,6 +20,12 @@ describe("unitWorktreePaths", () => {
   it("ignores a worktree somewhere else", () => {
     assert.deepEqual(unitWorktreePaths("worktree /repo\n\nworktree /elsewhere/review\nHEAD def\n"), []);
   });
+
+  it("ignores a checkout's snapshot worktree, which may run a full build", () => {
+    assert.deepEqual(unitWorktreePaths("worktree /repo\n\nworktree /repo/tmp/worktrees/run-a.baseline\nHEAD def\n"), []);
+    assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.baseline"), false);
+    assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.U1"), true);
+  });
 });
 
 // A throwaway repository in the OS temp directory, with two run checkouts.

@@ -1,9 +1,28 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { LINT_JOBS } from "./changed-scope.ts";
 import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "./plan-paths.ts";
-import { READER_JOBS, readerPaths, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
+import { readSharedRecord, sharedStoreDir, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
+import {
+  LAST_FULL_REL,
+  ownCandidate,
+  pickRecord,
+  READER_JOBS,
+  readerPaths,
+  recordFullRun,
+  REUSABLE_ROOTS,
+  reusedBaseline,
+  reusedKeys,
+  reuseDecision,
+  sharedCandidate,
+  unkeyedFailure,
+  type LastFull,
+} from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
@@ -86,5 +105,96 @@ describe("unkeyedFailure", () => {
   it("is true only of a job's catch-all key", () => {
     assert.equal(unkeyedFailure("lint anchors | (failed) | Error: boom"), true);
     assert.equal(unkeyedFailure("lint anchors | docs/x.md | broken link"), false);
+  });
+});
+
+// A throwaway repository: the shared store lives in its own common git directory, so nothing reaches the clone's.
+describe("the shared store of full runs", () => {
+  let repo = "";
+  const git = (...args: string[]) => {
+    const out = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
+    assert.equal(out.status, 0, out.stderr);
+    return out.stdout.trim();
+  };
+  const commit = (files: Record<string, string>) => {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(repo, path)), { recursive: true });
+      writeFileSync(join(repo, path), text);
+    }
+    git("add", "-A");
+    git("-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "c");
+    return git("rev-parse", "HEAD");
+  };
+  const store = () => sharedStoreDir(repo, VERIFY_STORE)!;
+  const filed = () => (existsSync(store()) ? readdirSync(store()).filter((name) => name.endsWith(".json")) : []);
+
+  beforeEach(() => {
+    repo = realpathSync(mkdtempSync(join(tmpdir(), "verify-reuse-")));
+    git("init", "--quiet", "-b", "main");
+    commit({ "src/a.ts": "a\n", [`${STORIES_DIR}/s.md`]: "s\n" });
+  });
+  afterEach(() => rmSync(repo, { recursive: true, force: true }));
+
+  it("files a full run under its inputs key beside verify-last-full.json, naming the checkout", () => {
+    const head = git("rev-parse", "HEAD");
+    recordFullRun(repo, { head, dirty: [], keys: ["tsc | x"], crashed: false }, "/work/other");
+    assert.ok(existsSync(join(repo, LAST_FULL_REL)));
+    const key = treeInputsKey(repo, head, REUSABLE_ROOTS)!;
+    assert.deepEqual(filed(), [`${key}.json`]);
+    const shared = readSharedRecord<LastFull>(repo, VERIFY_STORE, key)!;
+    assert.deepEqual({ head: shared.head, keys: shared.keys, checkout: shared.checkout }, { head, keys: ["tsc | x"], checkout: "/work/other" });
+  });
+
+  it("files nothing for a crash, or for a tracked change outside REUSABLE_ROOTS, and removes the checkout's record", () => {
+    const head = git("rev-parse", "HEAD");
+    recordFullRun(repo, { head, dirty: [], keys: [], crashed: false });
+    rmSync(store(), { recursive: true });
+    recordFullRun(repo, { head, dirty: [], keys: [], crashed: true });
+    assert.equal(existsSync(join(repo, LAST_FULL_REL)), false);
+    recordFullRun(repo, { head, dirty: [`${PLANS_ACTIVE_DIR}/p.md`, "src/a.ts"], keys: [], crashed: false });
+    assert.equal(existsSync(join(repo, LAST_FULL_REL)), false);
+    assert.deepEqual(filed(), []);
+  });
+
+  it("keeps the newest 20 records", () => {
+    mkdirSync(store(), { recursive: true });
+    for (let i = 0; i < 20; i++) {
+      writeFileSync(join(store(), `old${i}.json`), "{}\n");
+      utimesSync(join(store(), `old${i}.json`), 1000 + i, 1000 + i);
+    }
+    recordFullRun(repo, { head: git("rev-parse", "HEAD"), dirty: [], keys: [], crashed: false });
+    assert.equal(filed().length, 20);
+    assert.equal(filed().includes("old0.json"), false);
+    assert.equal(filed().includes("old1.json"), true);
+  });
+
+  it("with no own record, reuses the shared store's record for HEAD's inputs key, and the baseline's head is HEAD", () => {
+    const first = git("rev-parse", "HEAD");
+    recordFullRun(repo, { head: first, dirty: [], keys: ["tsc | x"], crashed: false });
+    rmSync(join(repo, LAST_FULL_REL));
+    const head = commit({ [`${STORIES_DIR}/s.md`]: "changed\n", [`${PLANS_ACTIVE_DIR}/p.md`]: "p\n" });
+    assert.equal(treeInputsKey(repo, head, REUSABLE_ROOTS), treeInputsKey(repo, first, REUSABLE_ROOTS), "a change under REUSABLE_ROOTS keeps the key");
+    const pick = pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []);
+    assert.ok(!("reason" in pick) && pick.from === "shared" && pick.record.head === first);
+    if ("reason" in pick) return;
+    assert.deepEqual(readerPaths(pick.changed), [`${PLANS_ACTIVE_DIR}/p.md`, `${STORIES_DIR}/s.md`].sort());
+    assert.deepEqual(reusedBaseline(pick.record, head, []), { keys: ["tsc | x"], head, reusedFrom: first });
+  });
+
+  it("finds no record for a commit that differs outside REUSABLE_ROOTS, and gives the own record's reason", () => {
+    recordFullRun(repo, { head: git("rev-parse", "HEAD"), dirty: [], keys: [], crashed: false });
+    rmSync(join(repo, LAST_FULL_REL));
+    const head = commit({ "src/a.ts": "b\n" });
+    assert.equal(sharedCandidate(repo, head), undefined);
+    assert.deepEqual(pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []), { reason: "no record of a full run" });
+  });
+
+  it("with --snapshot (no dirty paths judged), a tracked edit in the checkout does not block a reuse", () => {
+    const head = git("rev-parse", "HEAD");
+    recordFullRun(repo, { head, dirty: [], keys: [], crashed: false });
+    writeFileSync(join(repo, "src/a.ts"), "edited\n");
+    const dirty = ["src/a.ts"];
+    assert.ok("reason" in pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), dirty));
+    assert.equal((pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []) as { from: string }).from, "own");
   });
 });

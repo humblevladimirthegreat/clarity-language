@@ -7,12 +7,24 @@
  * backlog and plan folders (`BACKLOG_ROOT`, `PLANS_ROOT` in plan-paths.ts) and `tmp/`. The site build
  * and most jobs read none of these, but a few do (`READER_JOBS`, and the tests the doc-reads map records
  * as reading them), so a reuse reruns those and takes their keys from the rerun (`reusedKeys`).
+ *
+ * Each such record is also filed in the clone's shared store `verify-full/` (shared-store.ts) under its commit's
+ * inputs key, a hash of the tree without `REUSABLE_ROOTS`, with the checkout's path added. When the checkout's own
+ * record does not serve, a reuse takes the one filed under its commit's key, from any checkout of the clone
+ * (`pickRecord`). Error keys name no checkout (`ROOT_TOKEN` in verify.ts), so one checkout's keys match another's.
  */
+import { mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
+import { fileSharedRecord, gitIn, readSharedRecord, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
 import type { ErrorKey } from "./verify.ts";
 
-/** The record a full verify leaves: when it ran, the commit it checked, and its raw error keys. */
-export type LastFull = { saved: string; head: string; keys: ErrorKey[] };
+/** The record a full verify leaves: when it ran, the commit it checked, and its raw error keys; a shared copy adds the checkout it ran in. */
+export type LastFull = { saved: string; head: string; keys: ErrorKey[]; checkout?: string };
+
+/** Where a checkout keeps the record of its last full run. */
+export const LAST_FULL_REL = "tmp/state/verify-last-full.json";
 
 export type ReuseDecision = { reuse: true } | { reuse: false; reason: string };
 
@@ -68,4 +80,67 @@ export function reusedKeys(record: readonly ErrorKey[], rerun: readonly ErrorKey
 /** Whether a rerun key is a job's catch-all (`job | (failed) | …`): its output named no error, so a reuse cannot trust it. */
 export function unkeyedFailure(key: ErrorKey): boolean {
   return key.includes(" | (failed) | ");
+}
+
+/**
+ * Records a full run in the checkout at `root`: its `verify-last-full.json`, and a copy filed in the shared store
+ * under the inputs key of `run.head`, naming `checkout` (a snapshot names the checkout it builds for). A run that
+ * crashed, or started with a tracked change outside `REUSABLE_ROOTS`, removes the checkout's record and files nothing.
+ */
+export function recordFullRun(root: string, run: { head: string; dirty: readonly string[]; keys: ErrorKey[]; crashed: boolean }, checkout = root): void {
+  const file = join(root, LAST_FULL_REL);
+  if (run.crashed || run.dirty.some(outsideReusable)) {
+    rmSync(file, { force: true });
+    return;
+  }
+  const record: LastFull = { saved: new Date().toISOString(), head: run.head, keys: run.keys };
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
+  const key = treeInputsKey(root, run.head, REUSABLE_ROOTS);
+  if (key) fileSharedRecord(root, VERIFY_STORE, key, { ...record, checkout } satisfies LastFull);
+}
+
+/** A record a reuse may take, and the paths `git diff` names between its commit and the commit judged (null when its commit is gone). */
+export type ReuseCandidate = { record: LastFull | undefined; changed: readonly string[] | null };
+
+/** The paths that differ between commits `from` and `to` in the checkout at `root`, or null when `from` no longer exists. */
+export function changedBetween(root: string, from: string, to: string): string[] | null {
+  if (!gitIn(root, ["cat-file", "-e", `${from}^{commit}`]).ok) return null;
+  const diff = gitIn(root, ["diff", "--name-only", "-z", from, to]);
+  if (!diff.ok) throw new Error(`git diff ${from} ${to} failed in ${root}`);
+  return diff.out.split("\0").filter(Boolean);
+}
+
+/** The checkout's own record, judged against commit `head`. */
+export function ownCandidate(root: string, head: string): ReuseCandidate {
+  const file = join(root, LAST_FULL_REL);
+  const record = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as LastFull) : undefined;
+  return { record, changed: record ? changedBetween(root, record.head, head) : null };
+}
+
+/** The shared store's record for the inputs key of commit `head`, or undefined when none is filed. */
+export function sharedCandidate(root: string, head: string): ReuseCandidate | undefined {
+  const key = treeInputsKey(root, head, REUSABLE_ROOTS);
+  const record = key ? readSharedRecord<LastFull>(root, VERIFY_STORE, key) : undefined;
+  return record ? { record, changed: changedBetween(root, record.head, head) } : undefined;
+}
+
+export type PickedRecord = { record: LastFull; changed: readonly string[]; from: "own" | "shared" } | { reason: string };
+
+/**
+ * The record a `--reuse` takes: the checkout's own when `reuseDecision` passes it, else the shared store's (looked up
+ * only then), else none, with the own record's reason. `dirty` is the tracked paths changed now; a `--snapshot` passes
+ * none, since it judges the commit and not the tree the session may be editing.
+ */
+export function pickRecord(own: ReuseCandidate, shared: () => ReuseCandidate | undefined, dirty: readonly string[]): PickedRecord {
+  const ownDecision = reuseDecision(own.record, own.changed, dirty);
+  if (ownDecision.reuse) return { record: own.record!, changed: own.changed!, from: "own" };
+  const found = shared();
+  if (found && reuseDecision(found.record, found.changed, dirty).reuse) return { record: found.record!, changed: found.changed!, from: "shared" };
+  return { reason: ownDecision.reason };
+}
+
+/** A reused baseline's fields: the keys (`reusedKeys`), the commit judged as `head`, and the record's as `reusedFrom`. */
+export function reusedBaseline(record: LastFull, head: string, rerun: readonly ErrorKey[]): { keys: ErrorKey[]; head: string; reusedFrom: string } {
+  return { keys: reusedKeys(record.keys, rerun), head, reusedFrom: record.head };
 }

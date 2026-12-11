@@ -1,0 +1,200 @@
+/**
+ * `verify --baseline --snapshot [--harness]`: the start baseline, and with `--harness` the `engine-diff` start save,
+ * built in a throwaway worktree of the commit the command started on, so the session can edit its checkout meanwhile.
+ *
+ * The first pass reads HEAD once and decides what it can reuse (`decide`, given by the caller). When something must
+ * run, it takes the checkout's own locks, in the fixed order of heavy-lock.mjs: the checkout's `engine-diff` harness
+ * lock when the save runs, then the checkout's heavy lock exclusive, then a heavy-build slot. Each lock re-runs the
+ * script, so the commit and what must run pass to the re-runs in SNAPSHOT_HEAD_ENV and SNAPSHOT_NEEDS_ENV. The run
+ * under the slot (`runSnapshot`) makes the worktree at `tmp/worktrees/<checkout folder>.baseline` of the main checkout,
+ * seeded as a run worktree is (`seedWorktree`), runs the save and then the build in it with every lock marked held,
+ * writes their records into the checkout's tmp/state/ with `head` the snapshot's commit, and removes the worktree,
+ * whether they passed, failed or were stopped by a signal. The heavy-run log's one line names the checkout.
+ *
+ * SNAPSHOT_BUILD_ENV and SNAPSHOT_SAVE_ENV name other commands for the build and the save (tests stub them); each runs
+ * under `sh -c` in the worktree, and must leave tmp/state/verify-baseline.json or tmp/state/engine-diff.json there.
+ */
+import { spawn } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
+
+import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
+import { holdHarnessLock, holdHeavyLock, mainCheckoutRoot } from "./heavy-lock.mjs";
+import { ENGINE_DIFF_STORE, fileSharedRecord, gitIn, readSharedRecord, treeInputsKey } from "./shared-store.ts";
+import { SNAPSHOT_SUFFIX } from "./wave-active.ts";
+
+/** The command that builds the baseline in the snapshot; the default when unset. */
+export const SNAPSHOT_BUILD_ENV = "VERIFY_SNAPSHOT_BUILD";
+/** The command that runs the `engine-diff` save in the snapshot; the default when unset. */
+export const SNAPSHOT_SAVE_ENV = "VERIFY_SNAPSHOT_SAVE";
+/** The commit the first pass read, for the re-runs under the locks. */
+export const SNAPSHOT_HEAD_ENV = "VERIFY_SNAPSHOT_HEAD";
+/** What must run (`SnapshotNeeds` as JSON), for the re-runs under the locks. */
+export const SNAPSHOT_NEEDS_ENV = "VERIFY_SNAPSHOT_NEEDS";
+/** Set for the snapshot's build: the checkout it builds for, which its full run names in the shared store. */
+export const SNAPSHOT_OF_ENV = "VERIFY_SNAPSHOT_OF";
+
+const DEFAULT_BUILD = "node_modules/.bin/tsx scripts/verify.ts --baseline";
+const DEFAULT_SAVE = "node_modules/.bin/tsx scripts/engine-diff.ts --save";
+const BASELINE_REL = "tmp/state/verify-baseline.json";
+const ENGINE_RECORD_REL = "tmp/state/engine-diff.json";
+const ENGINE_RUN_REL = "tmp/state/engine-diff-run.json";
+const LOG_REL = "tmp/logs/verify-last.log";
+const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
+
+/** What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. */
+export type SnapshotNeeds = { build: boolean; save: boolean };
+
+/** Seeds a new worktree at `to` from the checkout at `from`, as a run worktree is: `node_modules` and `.venv` linked, `tmp/cache/` and `tmp/state/` copied. */
+export function seedWorktree(from: string, to: string): void {
+  for (const link of ["node_modules", ".venv"]) if (existsSync(join(from, link))) symlinkSync(join(from, link), join(to, link));
+  for (const dir of ["cache", "state"]) {
+    const source = join(from, "tmp", dir);
+    if (existsSync(source)) cpSync(source, join(to, "tmp", dir), { recursive: true });
+  }
+}
+
+/** The snapshot worktree of the checkout at `root`: `tmp/worktrees/<checkout folder>.baseline` of the main checkout. */
+export function snapshotPath(root: string): string {
+  return join(mainCheckoutRoot(root) ?? root, "tmp", "worktrees", `${basename(root)}${SNAPSHOT_SUFFIX}`);
+}
+
+/** Removes the checkout's snapshot worktree, and git's entry for it, if either is there. */
+export function removeSnapshot(root: string): void {
+  const path = snapshotPath(root);
+  gitIn(root, ["worktree", "remove", "--force", "--force", path]);
+  rmSync(path, { recursive: true, force: true });
+  gitIn(root, ["worktree", "prune"]);
+}
+
+/** Makes the checkout's snapshot worktree of commit `head`, seeded; first removes one a killed run left behind. */
+export function makeSnapshot(root: string, head: string): string {
+  removeSnapshot(root);
+  const path = snapshotPath(root);
+  mkdirSync(dirname(path), { recursive: true });
+  if (!gitIn(root, ["worktree", "add", "--quiet", "--detach", path, head]).ok) throw new Error(`git worktree add ${path} ${head} failed in ${root}`);
+  seedWorktree(root, path);
+  return path;
+}
+
+/** HEAD's sha in the checkout at `root`. */
+export function headOf(root: string): string {
+  const head = gitIn(root, ["rev-parse", "HEAD"]);
+  if (!head.ok) throw new Error(`git rev-parse HEAD failed in ${root}`);
+  return head.out.trim();
+}
+
+/**
+ * The `engine-diff` start record reused for commit `head` without running the engines: the checkout's own record,
+ * else the shared store's for the commit's engine-inputs key, judged as `--save --reuse` judges one on a clean tree.
+ * When one serves, it is written to the checkout's tmp/state/engine-diff.json named for `head`, filed in the store,
+ * and the line to print is returned; otherwise null.
+ */
+export function reuseEngineRecord(root: string, head: string): string | null {
+  const inputs = treeInputsKey(root, head, PLAN_ONLY_PATHS);
+  const tree: TreeState = { head, clean: true, ...(inputs ? { inputs } : {}) };
+  const file = join(root, ENGINE_RECORD_REL);
+  const own = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as SavedRecords) : undefined;
+  const local = reusable(own, tree, RECORD_KINDS) ? own : undefined;
+  const shared = local || !inputs ? undefined : readSharedRecord<SavedRecords>(root, ENGINE_DIFF_STORE, inputs);
+  const found = local ?? (reusable(shared, tree, RECORD_KINDS) ? shared : undefined);
+  if (!found) return null;
+  const record: SavedRecords = { ...found, head, clean: true, ...(inputs ? { inputs } : {}) };
+  writeJson(file, record);
+  if (inputs) fileSharedRecord(root, ENGINE_DIFF_STORE, inputs, record);
+  const where = local ? "" : " from the clone's shared store";
+  return `engine-diff: record reused${where} for ${head.slice(0, 12)} (ran on ${found.head!.slice(0, 12)})`;
+}
+
+function writeJson(file: string, value: unknown): void {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+function readJson<T>(file: string): T | undefined {
+  try {
+    return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The whole `--snapshot` command for the checkout at `root`; resolves to its exit code. `decide(head)` runs once, in
+ * the first pass: it makes every reuse it can and says what must still run. A re-run under a lock skips it.
+ */
+export async function snapshotBaseline(root: string, decide: (head: string) => SnapshotNeeds | Promise<SnapshotNeeds>): Promise<number> {
+  const head = process.env[SNAPSHOT_HEAD_ENV] || headOf(root);
+  const passed = process.env[SNAPSHOT_NEEDS_ENV];
+  const needs: SnapshotNeeds = passed ? (JSON.parse(passed) as SnapshotNeeds) : await decide(head);
+  if (!needs.build && !needs.save) return 0;
+  Object.assign(process.env, { [SNAPSHOT_HEAD_ENV]: head, [SNAPSHOT_NEEDS_ENV]: JSON.stringify(needs) });
+  if (needs.save) await holdHarnessLock(root, "engine-diff");
+  await holdHeavyLock(root);
+  return runSnapshot(root, head, needs);
+}
+
+/**
+ * Under the checkout's locks: makes the snapshot of `head`, runs the save and then the build in it, writes their
+ * records into the checkout, and removes the snapshot. Resolves to 0, the first failing exit code, or 128 + the
+ * signal's number when a signal stopped it.
+ */
+export async function runSnapshot(root: string, head: string, needs: SnapshotNeeds): Promise<number> {
+  let stopped: keyof typeof SIGNALS | undefined;
+  let child: ReturnType<typeof spawn> | undefined;
+  const onSignal = (signal: keyof typeof SIGNALS) => {
+    stopped ??= signal;
+    child?.kill(signal);
+  };
+  for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.on(signal, onSignal);
+  const env: NodeJS.ProcessEnv = { ...process.env, HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", [SNAPSHOT_OF_ENV]: root };
+  for (const name of [SNAPSHOT_HEAD_ENV, SNAPSHOT_NEEDS_ENV, "HEAVY_CHECKOUT_HELD"]) delete env[name];
+  const run = (command: string, cwd: string, extra: NodeJS.ProcessEnv = {}) =>
+    new Promise<number>((resolve) => {
+      child = spawn("sh", ["-c", command], { cwd, env: { ...env, ...extra }, stdio: "inherit" });
+      child.on("error", () => resolve(127));
+      child.on("close", (code, signal) => resolve(code ?? 128 + (SIGNALS[signal as keyof typeof SIGNALS] ?? 1)));
+    });
+  const shown = (path: string) => relative(root, path) || ".";
+  let code = 0;
+  try {
+    const path = makeSnapshot(root, head);
+    mkdirSync(join(root, "tmp", "state"), { recursive: true });
+    const what = [needs.save && "the engine-diff save", needs.build && "the baseline's build"].filter(Boolean).join(", then ");
+    console.log(`verify --snapshot: ${what} of ${head.slice(0, 12)} in ${path}`);
+    // The save first: the build's cheat-sheet step may rewrite a tracked file, and a save on that tree would not be clean.
+    if (needs.save && !stopped) {
+      rmSync(join(path, ENGINE_RECORD_REL), { force: true });
+      const exit = await run(process.env[SNAPSHOT_SAVE_ENV] || DEFAULT_SAVE, path, { ENGINE_DIFF_RUN_PATH: join(root, ENGINE_RUN_REL) });
+      const saved = readJson<SavedRecords>(join(path, ENGINE_RECORD_REL));
+      if (!stopped && exit === 0 && saved) {
+        writeJson(join(root, ENGINE_RECORD_REL), { ...saved, head, clean: true });
+        console.log(`verify --snapshot: engine-diff record of ${head.slice(0, 12)} written to ${shown(join(root, ENGINE_RECORD_REL))}`);
+      } else if (!stopped) {
+        code ||= exit || 1;
+        console.log(`verify --snapshot: the engine-diff save exited ${exit}${saved ? "" : " and wrote no record"}; ${ENGINE_RECORD_REL} left as it was`);
+      }
+    }
+    if (needs.build && !stopped) {
+      rmSync(join(path, BASELINE_REL), { force: true });
+      const exit = await run(process.env[SNAPSHOT_BUILD_ENV] || DEFAULT_BUILD, path);
+      const built = readJson<Record<string, unknown>>(join(path, BASELINE_REL));
+      const log = existsSync(join(path, LOG_REL));
+      if (log) {
+        mkdirSync(dirname(join(root, LOG_REL)), { recursive: true });
+        cpSync(join(path, LOG_REL), join(root, LOG_REL));
+      }
+      if (!stopped && built) {
+        writeJson(join(root, BASELINE_REL), { ...built, head });
+        console.log(`verify --snapshot: baseline of ${head.slice(0, 12)} written to ${shown(join(root, BASELINE_REL))}${log ? `; full log ${LOG_REL}` : ""}`);
+      } else if (!stopped) {
+        code ||= exit || 1;
+        console.log(`verify --snapshot: the build exited ${exit} and saved no baseline; ${BASELINE_REL} left as it was`);
+      }
+    }
+  } finally {
+    removeSnapshot(root);
+    for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.off(signal, onSignal);
+  }
+  return stopped ? 128 + SIGNALS[stopped] : code;
+}

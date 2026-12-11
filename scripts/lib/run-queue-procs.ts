@@ -6,7 +6,7 @@
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -23,6 +23,7 @@ import { mainCheckoutRoot } from "./token-report-story.ts";
 import { runBranch } from "./plan-paths.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { type GitRun, gitRaw, type GitResult, git } from "./git-run.ts";
+import { seedWorktree } from "./verify-snapshot.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -375,11 +376,7 @@ export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runB
   // refuses a branch not merged to its upstream even once it is merged into main.
   const added = git(root, "worktree", "add", "--no-track", "-b", branch, path, start);
   if (!added.ok) return added;
-  for (const link of ["node_modules", ".venv"]) if (existsSync(join(root, link))) symlinkSync(join(root, link), join(path, link));
-  for (const dir of ["cache", "state"]) {
-    const from = join(root, "tmp", dir);
-    if (existsSync(from)) cpSync(from, join(path, "tmp", dir), { recursive: true });
-  }
+  seedWorktree(root, path);
   return added;
 }
 
