@@ -25,9 +25,19 @@ export function globalMark(story: { global: boolean; status: string | null }): S
   return { text: "global", title: "Runs alone: starts only while parallel is 1, with nothing else under way" };
 }
 
-/** A story's marks in the order its badges show: `reload`, then `global`. */
-export function storyMarkList(story: { reload: boolean; global: boolean; status: string | null }): StoryMark[] {
-  return [reloadMark(story), globalMark(story)].filter((m): m is StoryMark => m !== null);
+/**
+ * The `areas` mark for a story that names the areas of the repo it changes, its own or its epic's, so the runner
+ * prefers to start it beside stories whose areas differ (`queues.md#slots`); null for a story with none, a global one
+ * (its `global` mark says it holds every area), or one already `done`.
+ */
+export function areasMark(story: { areas: readonly string[]; global: boolean; status: string | null }): StoryMark | null {
+  if (!story.areas.length || story.global || story.status === "done") return null;
+  return { text: story.areas.join(" · "), title: `Areas of the repo it changes: ${story.areas.join(", ")}; the runner prefers a story whose areas are free` };
+}
+
+/** A story's marks in the order its badges show: `reload`, then `global`, then its areas. */
+export function storyMarkList(story: { reload: boolean; global: boolean; areas: readonly string[]; status: string | null }): StoryMark[] {
+  return [reloadMark(story), globalMark(story), areasMark(story)].filter((m): m is StoryMark => m !== null);
 }
 
 /**

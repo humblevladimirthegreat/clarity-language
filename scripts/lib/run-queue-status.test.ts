@@ -234,6 +234,7 @@ describe("run-queue status", () => {
       cloudSafe: false,
       reload: false,
       global: false,
+      areas: [],
       skipRetro: false,
       cloudReady: true,
       cloud: null,
@@ -408,6 +409,12 @@ describe("run-queue status", () => {
       "  c: planned at phase P1 (rest); blocked status planned",
       "opportunities: none",
     ]);
+  });
+
+  it("ends an open story's line with its areas, its own or none", () => {
+    checkout();
+    put(story("c", { priority: 3, areas: ["workflow", "tooling"] }));
+    assert.ok(statusLines(load(), noLedger()).includes("  c: todo; ready (areas workflow, tooling)"));
   });
 
   it("prints a story under way by its stage: a finishing one at its next end step, a stopped running one with the reason", () => {

@@ -72,7 +72,7 @@ export type CloudView = z.infer<typeof cloudViewSchema>;
 /**
  * A story in one of the runner's slots (or held off one, or idle): `done` is how many of its Done items its handoff
  * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
- * null with none; `reload`, `global` and `skipRetro` its front matter's marks; `since` when it entered its current
+ * null with none; `reload`, `global` and `skipRetro` its front matter's marks, `areas` its own or its epic's; `since` when it entered its current
  * stage, an ISO time, null when nothing records it.
  */
 export const statusSlotSchema = z.object({
@@ -90,6 +90,7 @@ export const statusSlotSchema = z.object({
   park: z.object({ on: z.enum(["story", "epic"]), park: parkSchema }).nullable(),
   reload: z.boolean(),
   global: z.boolean(),
+  areas: z.array(z.string()),
   skipRetro: z.boolean(),
   since: z.string().nullable(),
 });
@@ -160,6 +161,7 @@ export const backlogStorySchema = z.object({
   cloudSafe: z.boolean(),
   reload: z.boolean(),
   global: z.boolean(),
+  areas: z.array(z.string()),
   skipRetro: z.boolean(),
   cloudReady: z.boolean(),
   cloud: cloudStateSchema,
