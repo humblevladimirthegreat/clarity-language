@@ -63,7 +63,7 @@ describe("frameLabel", () => {
       ["yruwul. zazozon hruwul vehohel.", "attitude", "interjection"],
       ["zalazun thebam blahelan zol guzemel.", "bar", "bar"],
       ["zahelan d[omobul#] varuyol.", "quote", "cite"],
-      ["zazozon henam bl_#22,7 vehohel al bohahal.", "binder", "new member"],
+      ["zazozon henam bl_#22,7 vehohel al blohahal.", "binder", "new member"],
       ["yalazun azozon.", "call", "vocative"],
     ];
     assert.deepEqual(

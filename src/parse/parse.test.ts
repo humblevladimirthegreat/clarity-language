@@ -482,7 +482,7 @@ describe("parse — hosted /w/ before /b/", () => {
   });
 
   it("parses extra-noun hook with restrictor /w/ left of the hook", () => {
-    const result = parseText("zodozel vezuvel wal al bohahal.");
+    const result = parseText("zodozel vezuvel wal al blohahal.");
     const units = result.utterances[0]!.bodies[0]!.clause.units;
     const hook = units.find((u) => u.kind === "hook");
     assert.ok(hook && hook.kind === "hook");
@@ -686,7 +686,7 @@ describe("parse — as-of hinges", () => {
   });
 
   it("parses extra-noun resume in as-of /b/", () => {
-    const result = parseText("zalazun vowurol el b_#22,7. xalazun haram henam bl=_#22,7 vudurum.");
+    const result = parseText("zalazun vowurol el bl_#22,7. xalazun haram henam bl=_#22,7 vudurum.");
     const second = result.utterances[0]!.bodies[1]!.clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "henam");
     assert.ok(second && second.kind === "h");
     assert.equal(second.unit.hosted?.bound.raw, "bl=_#22,7");
@@ -716,7 +716,7 @@ describe("parse — stage 4 resolve", () => {
   });
 
   it("marks a join -r under yol as a fill-ask blank, and a join -l as no blank", () => {
-    for (const text of ["yel ol bar zayan vozedal.", "yel var zayan.", "yel har zayan vozedal.", "yel zarx vowurol."]) {
+    for (const text of ["yel ol blar zayan vozedal.", "yel var zayan.", "yel har zayan vozedal.", "yel zarx vowurol."]) {
       const ask = parseText(text).resolve?.asks[0];
       assert.equal(ask?.kind, "fillAsk", text);
       assert.equal(ask?.gaps.length, 1, text);
@@ -837,7 +837,7 @@ describe("parse — comparatives.md bars", () => {
   });
 
   it("keeps the ranked item's hook + /b/ before its bar inside the fence", () => {
-    const part = fence("zanal om buwen thagom zol garolem.")!;
+    const part = fence("zanal om bluwen thagom zol garolem.")!;
     assert.deepEqual(part.items.map((i) => i.kind), ["package", "bar"]);
     assert.equal(part.items[0]!.kind === "package" && part.items[0]!.package.adjs[0]?.hosted?.bound.raw, "buwen");
   });
@@ -975,7 +975,7 @@ describe("parse — contrary to a stance (uom + /th/)", () => {
   });
 
   it("keeps uom + /b/ as an extra noun", () => {
-    const { hook } = zoneOf("zazozon vowurol uom berulal.");
+    const { hook } = zoneOf("zazozon vowurol uom blerulal.");
     assert.equal(hook.job, "extraNoun");
     assert.equal(hook.zone, undefined);
   });
@@ -1031,7 +1031,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
 
   it("reads a fronted hook as glue unless a /b/ word comes right after it", () => {
     assert.equal(parseText("al zazozon vowurol.").utterances[0]!.left.hook?.raw, "al");
-    const since = parseText("ul barl zalazun vezuvel").utterances[0]!;
+    const since = parseText("ul blarl zalazun vezuvel").utterances[0]!;
     assert.equal(since.left.hook, undefined);
     const [hook] = since.bodies[0]!.clause.units;
     assert.ok(hook?.kind === "hook" && hook.job === "extraNoun");
@@ -1080,7 +1080,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
   });
 
   it("ranks a closed ua fence as one item only right after its join", () => {
-    const [z] = units("zanal om buwen thagom zol garolem.");
+    const [z] = units("zanal om bluwen thagom zol garolem.");
     assert.ok(z?.kind === "np");
     assert.equal(z.coord.parts.length, 1);
     assert.equal(z.coord.parts[0]!.items.length, 2);
@@ -1095,7 +1095,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5b)", () 
   const units = (text: string) => parseText(text).utterances[0]!.bodies[0]!.clause.units;
 
   it("gives a hook and its /b/ right before a join word to the last item", () => {
-    const [z] = units("zodozel om bazozor zal vowurol.");
+    const [z] = units("zodozel om blazozor zal vowurol.");
     assert.ok(z?.kind === "np");
     assert.equal(z.coord.parts.length, 1);
     assert.deepEqual(z.coord.parts[0]!.items.map((i) => i.kind === "package" && i.package.adjs.map((a) => a.word.raw)), [["om"]]);

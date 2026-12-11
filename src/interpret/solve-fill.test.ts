@@ -104,7 +104,7 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.equal((await filled(["f4"], "yel gur zazozon.")).verdict, "beyond");
     assert.equal((await filled(["f9"], "yel thahum blar zar vowurol.")).verdict, "beyond");
     assert.equal((await filled(["f9"], "yel thovam blar zazozon vowurol.")).verdict, "beyond");
-    assert.equal((await filled(["f1"], "yel el bar zazozon vowurol.")).verdict, "beyond");
+    assert.equal((await filled(["f1"], "yel el blar zazozon vowurol.")).verdict, "beyond");
     assert.equal((await filled(["f1"], "yel hewem blar zazozon vowurol.")).verdict, "beyond");
   });
 });

@@ -154,9 +154,9 @@ Here are the four with Azozon's walking:
 >
 > "Azozon hasn't walked yet."
 
-> `zazozon huvum vowurol el bohahal.`
+> `zazozon huvum vowurol el blohahal.`
 >
-> z-Azozon | h-no-longer | v-walk | [at | b-house]
+> z-Azozon | h-no-longer | v-walk | [at | bl-house]
 >
 > "Azozon doesn't walk at the house anymore."
 
@@ -353,9 +353,9 @@ z-Azozon | h-already | v-sing | h-sometimes
 **3.** *Azozon doesn't walk at the school anymore.*
 
 ::: details Show answer
-`zazozon huvum vowurol el buzahal.`
+`zazozon huvum vowurol el bluzahal.`
 
-z-Azozon | h-no-longer | v-walk | [at | b-school]
+z-Azozon | h-no-longer | v-walk | [at | bl-school]
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}

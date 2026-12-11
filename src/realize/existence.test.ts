@@ -36,11 +36,11 @@ describe("realizer: existence and phrases", () => {
   });
 
   it("spells a phrase with no end mark only when asked, so other callers keep the period", () => {
-    for (const text of ["zragel oel zrazal", "zuwedaxubudal", "ael bonam", "zazozon vowurol"])
+    for (const text of ["zragel oel zrazal", "zuwedaxubudal", "ael blonam", "zazozon vowurol"])
       assert.deepEqual(realized(text, { phrase: true }), [text], text);
     assert.deepEqual(realized("zazozon vowurol"), ["zazozon vowurol."]);
     // Spelled with a period, a verbless phrase is a short reply with nothing before it, which does not parse.
-    for (const text of ["zragel oel zrazal", "zuwedaxubudal", "ael bonam"])
+    for (const text of ["zragel oel zrazal", "zuwedaxubudal", "ael blonam"])
       assert.match(realized(text)[0]!, /does not parse .*short reply/, text);
   });
 

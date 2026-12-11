@@ -200,15 +200,15 @@ In **`wemem al`**, the `al` adds B as usual, and `wemem`, the detail on it, says
 >
 > "Alazun walks, and even Azozon does."
 
-An extra-noun hook is the hook right before a `/b/` landmark, as in `al bohahal` *in a house*. There, `/w/` goes before the hook and `/b/` still comes right after it. A `/ɡ/` word after the landmark still describes the landmark.
+An extra-noun hook is the hook right before a `/b/` landmark, as in `al blohahal` *in a house*. There, `/w/` goes before the hook and `/b/` still comes right after it. A `/ɡ/` word after the landmark still describes the landmark.
 
-> `zodozel vezuvel wal al bohahal.`
+> `zodozel vezuvel wal al blohahal.`
 >
-> z-dog | v-sleep | [[w-never | in] | b-house]
+> z-dog | v-sleep | [[w-never | in] | bl-house]
 >
 > "A dog sleeps, never in a house."
 
-A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `/b/` word right after it, a hook at the front is still an extra-noun hook: `wal al bohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
+A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `/b/` word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
 
 ### Point back (`er` / `ar` / `ur` / `or`) {#hook-resume}
 <!-- Agent summary: extra-noun hook with `-r`, no `/b/` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el bohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r` rule (the home every later hook page links): `-r` = a member not spelled out in the hook, read like `-r` on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r` on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks the kind = a landmark named on an extra-noun hook, whichever hook named it (`zodozel vezuvel al bohahal. zodozer veruvol ur.`) and whoever said it. A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark named with its own vowels. Inside a quote: looks only within the quoted words. -->
@@ -264,9 +264,9 @@ English *there*, *from there*, and *for it* point back to a place or thing alrea
 
 Each vowel keeps the meaning it has before a `/b/` word: `al` *in*, `el` *at*, `ul` *from*, `ol` *for*.
 
-> `zazozon vehohel el bohahal. zalazun vehohel er.`
+> `zazozon vehohel el blohahal. zalazun vehohel er.`
 >
-> z-Azozon | v-sit | [at | b-house] . z-Alazun | v-sit | there
+> z-Azozon | v-sit | [at | bl-house] . z-Alazun | v-sit | there
 >
 > "Azozon sits at the house. Alazun sits there too."
 
@@ -274,31 +274,31 @@ In a sentence with no verb, the predicate stands for the verb: the hook comes af
 
 Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. For the hooks on this page, that kind is a landmark named on an extra-noun hook, whichever hook named it and whoever said it. So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
 
-> `zodozel vezuvel al bohahal. zodozer veruvol ur.`
+> `zodozel vezuvel al blohahal. zodozer veruvol ur.`
 >
-> z-dog | v-sleep | [in | b-house] . z-←dog | v-run | from.there
+> z-dog | v-sleep | [in | bl-house] . z-←dog | v-run | from.there
 >
 > "The dog sleeps in the house. It runs from there."
 
 `ar` and `or` point back the same way:
 
-> `zodozel vezuvel al bohahal. zogozel vezuvel ar.`
+> `zodozel vezuvel al blohahal. zogozel vezuvel ar.`
 >
-> z-dog | v-sleep | [in | b-house] . z-cat | v-sleep | in.there
+> z-dog | v-sleep | [in | bl-house] . z-cat | v-sleep | in.there
 >
 > "A dog sleeps in a house. A cat sleeps in there too."
 
-> `zazozon vuguyol ol buvayal. zalazun vuguyol or.`
+> `zazozon vuguyol ol bluvayal. zalazun vuguyol or.`
 >
-> z-Azozon | v-cook | [for | b-family] . z-Alazun | v-cook | for.that
+> z-Azozon | v-cook | [for | bl-family] . z-Alazun | v-cook | for.that
 >
 > "Azozon cooks for a family. Alazun cooks for it too."
 
 Naming a new landmark replaces the one in play. In the next example the table comes after the house, so `er` is the table:
 
-> `zazozon vehohel el bohahal. zalazun vehohel el bedohel. zahelan vehohel er.`
+> `zazozon vehohel el blohahal. zalazun vehohel el bledohel. zahelan vehohel er.`
 >
-> z-Azozon | v-sit | [at | b-house] . z-Alazun | v-sit | [at | b-table] . z-Ahelan | v-sit | there
+> z-Azozon | v-sit | [at | bl-house] . z-Alazun | v-sit | [at | bl-table] . z-Ahelan | v-sit | there
 >
 > "Azozon sits at the house. Alazun sits at a table. Ahelan sits there too."
 
@@ -313,21 +313,21 @@ A stacked extra-noun hook, one with two vowels, points back the same way: its vo
 | `aor` | the means already named | *with it* |
 | `uer` | the path already named | *through there* |
 
-> `zazozon vehohel ael behohel. zalazun vehohel aer.`
+> `zazozon vehohel ael blehohel. zalazun vehohel aer.`
 >
-> z-Azozon | v-sit | [on | b-chair] . z-Alazun | v-sit | on.it
+> z-Azozon | v-sit | [on | bl-chair] . z-Alazun | v-sit | on.it
 >
 > "Azozon sits on a chair. Alazun sits on it too."
 
-> `zazozon danal aol babewol varuyol. zalazun varuyol aor.`
+> `zazozon danal aol blabewol varuyol. zalazun varuyol aor.`
 >
-> z-Azozon | d-book | [using | b-pen] | v-write . z-Alazun | v-write | with.it
+> z-Azozon | d-book | [using | bl-pen] | v-write . z-Alazun | v-write | with.it
 >
 > "Azozon writes a book with a pen. Alazun writes with it too."
 
-> `zazozon vowurol uel bohahal. zalazun vowurol uer.`
+> `zazozon vowurol uel blohahal. zalazun vowurol uer.`
 >
-> z-Azozon | v-walk | [through | b-house] . z-Alazun | v-walk | through.there
+> z-Azozon | v-walk | [through | bl-house] . z-Alazun | v-walk | through.there
 >
 > "Azozon walks through the house. Alazun walks through there too."
 
@@ -395,9 +395,9 @@ z-family | including.open | z-Azozon | except | z-Alazun | v-sit
 **5.** *Azozon writes on the newspaper. Ahelan writes on it too.*
 
 ::: details Show answer
-`zazozon varuyol ael bunonal. zahelan varuyol aer.`
+`zazozon varuyol ael blunonal. zahelan varuyol aer.`
 
-z-Azozon | v-write | [on | b-newspaper] . z-Ahelan | v-write | on.it
+z-Azozon | v-write | [on | bl-newspaper] . z-Ahelan | v-write | on.it
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
@@ -440,12 +440,12 @@ Open **-m** leaves room for more exceptions; **`ul`** excepts Azozon alone.
 
 #### What changes {#intermediate-what-changes}
 
-**1.** `zuvayal varuyol al bunonal. zalazun varuyol ar.` / `zuvayal varuyol al bunonal. zalazun varuyol ur.`
+**1.** `zuvayal varuyol al blunonal. zalazun varuyol ar.` / `zuvayal varuyol al blunonal. zalazun varuyol ur.`
 
 ::: details Show answer
-z-family | v-write | [in | b-newspaper] . z-Alazun | v-write | in.there
+z-family | v-write | [in | bl-newspaper] . z-Alazun | v-write | in.there
 
-z-family | v-write | [in | b-newspaper] . z-Alazun | v-write | from.there
+z-family | v-write | [in | bl-newspaper] . z-Alazun | v-write | from.there
 
 **`ar`** points back into the newspaper: Alazun writes in it too. **`ur`** points back to it as a source: Alazun writes from it.
 :::

@@ -406,47 +406,47 @@ English prepositions such as *in*, *at*, *from*, and *for* add a place, a source
 
 With these, one clause can say where something happens, where it comes from, and who it is for.
 
-> `zodozel vezuvel al bohahal.`
+> `zodozel vezuvel al blohahal.`
 >
-> z-dog | v-sleep | [in | b-house]
+> z-dog | v-sleep | [in | bl-house]
 >
 > "A dog sleeps in a house."
 
-> `zalazun vehohel el bedohel.`
+> `zalazun vehohel el bledohel.`
 >
-> z-Alazun | v-sit | [at | b-table]
+> z-Alazun | v-sit | [at | bl-table]
 >
 > "Alazun sits at a table."
 
-> `zazozon dowudal vobuvul ul bedodal.`
+> `zazozon dowudal vobuvul ul bledodal.`
 >
-> z-Azozon | d-wine | v-pour | [from | b-teapot]
+> z-Azozon | d-wine | v-pour | [from | bl-teapot]
 >
 > "Azozon pours wine from a teapot."
 
-> `zazozon vuguyol ol buvayal.`
+> `zazozon vuguyol ol bluvayal.`
 >
-> z-Azozon | v-cook | [for | b-family]
+> z-Azozon | v-cook | [for | bl-family]
 >
 > "Azozon cooks for a family."
 
 A second memory aid comes from the [join series](joins.md#join-series), the four vowels' meanings in a join (`a` add, `o` rank, `e` pick one, `u` undo). With `a` the landmark includes the act, so `al` is *in*, and with `u` the act is taken out of the landmark, so `ul` is *from*. With `e` one point is picked for the act, so `el` is *at*, and with `o` the landmark is ranked first, as what the act is meant for, so `ol` is *for*. The series is there to help your memory, and the English preposition is still the cue to learn.
 
-These hooks take `-l`, the pinned ending of the [ending traits](knowing.md#ending-traits): the landmark is the exact place, point, source, or goal. To ask *where?*, put `bar`, the blank that asks the listener to fill it in, after the hook (`el bar` *where?*, `ul bar` *where from?*).
+These hooks take `-l`, the pinned ending of the [ending traits](knowing.md#ending-traits): the landmark is the exact place, point, source, or goal. To ask *where?*, put `bar`, the blank that asks the listener to fill it in, after the hook (`el blar` *where?*, `ul blar` *where from?*).
 
 When `/b/` is a person or group, `ol` names who the act is meant to benefit, as in *cooks for Alazun*: what the act brings is meant to reach them.
 
-> `zazozon vuguyol ol balazun.`
+> `zazozon vuguyol ol blalazun.`
 >
-> z-Azozon | v-cook | [for | b-Alazun]
+> z-Azozon | v-cook | [for | bl-Alazun]
 >
 > "Azozon cooks for Alazun."
 
 When `/b/` is a thing, `ol` names what the act is meant for, as in *walks for a book*: the walking is meant to get the book.
 
-> `zazozon vowurol ol banal.`
+> `zazozon vowurol ol blanal.`
 >
-> z-Azozon | v-walk | [for | b-book]
+> z-Azozon | v-walk | [for | bl-book]
 >
 > "Azozon walks for a book."
 
@@ -460,9 +460,9 @@ A recipient is different: it receives what the verb passes on, and it takes no h
 >
 > "Azozon pays Alazun money."
 
-> `zazozon daral varal ol balazun.`
+> `zazozon daral varal ol blalazun.`
 >
-> z-Azozon | d-money | v-pay | [for | b-Alazun]
+> z-Azozon | d-money | v-pay | [for | bl-Alazun]
 >
 > "Azozon pays money for Alazun."
 
@@ -481,13 +481,13 @@ The hook already marks its landmark, so the landmark is a plain `/b/` word, neve
 
 To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `/b/`. The hook and its `/b/` take the place of a `/ɡ/` word: they say where the thing is, as a [property](predication.md#classification-property) says what it is like. A new noun such as `zodozel` introduces a dog, and the hook and its `/b/` say where that dog is.
 
-> `zodozel al bohahal.`
+> `zodozel al blohahal.`
 >
-> z-dog | [in | b-house]
+> z-dog | [in | bl-house]
 >
 > "A dog is in a house."
 
-**Compare with:** at the front of a sentence, look at the word after the hook. `al bohahal zazozon vowurol.` is *In a house, Azozon walks*. *Additionally, Azozon walks* is a hook at the front whose next word is *not* `/b/` (`al zazozon vowurol`).
+**Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. *Additionally, Azozon walks* is a hook at the front whose next word is *not* `/b/` (`al zazozon vowurol`).
 
 ### Since (`ul` on a time) {#since}
 <!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in `/b/` (`zazozon vehohel ul bozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul barl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul barl zalazun vezuvel.`). As a short answer, `ul barl` and the starting event can stand alone. `ul` is the only hook that takes `barl`; every other hook takes a noun in `/b/`, or `bar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
@@ -505,9 +505,9 @@ row hookStandIn | partner | open | rejects hookStandIn
 
 English *since* names a starting point and says the event is still true now. Use `ul` *from* with a time where a place would go: *from the thunderstorm on*. (cue: think of `u` as *undo*: you leave the starting point behind)
 
-> `zazozon vehohel ul bozulul.`
+> `zazozon vehohel ul blozulul.`
 >
-> z-Azozon | v-sit | [from | b-storm]
+> z-Azozon | v-sit | [from | bl-storm]
 >
 > "Azozon has been sitting since the thunderstorm."
 
@@ -521,21 +521,21 @@ English *since* names a starting point and says the event is still true now. Use
 
 When the starting point is an event, English puts a sentence after *since*. Put `barl` after `ul`, and the starting event after it.
 
-> `zazozon vowurol ul barl zalazun vezuvel.`
+> `zazozon vowurol ul blarl zalazun vezuvel.`
 >
-> z-Azozon | v-walk | [from | b-that-clause] | z-Alazun | v-sleep
+> z-Azozon | v-walk | [from | bl-that-clause] | z-Alazun | v-sleep
 >
 > "Azozon has been walking since Alazun fell asleep."
 
-English often puts *since* first (*Since Alazun fell asleep, Azozon has been walking*). In Ageben, `ul barl` stays after the main clause, because the sentence after `barl` runs to the period. As a short answer to a question, the pair and the starting event can stand alone:
+English often puts *since* first (*Since Alazun fell asleep, Azozon has been walking*). In Ageben, `ul blarl` stays after the main clause, because the sentence after `barl` runs to the period. As a short answer to a question, the pair and the starting event can stand alone:
 
-> `yel zazozon vowurol ul bar. ul barl zalazun vezuvel.`
+> `yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.`
 >
-> y-question | z-Azozon | v-walk | [from | b-wh] . [from | b-that-clause] | z-Alazun | v-sleep
+> y-question | z-Azozon | v-walk | [from | bl-wh] . [from | bl-that-clause] | z-Alazun | v-sleep
 >
 > "Since when has Azozon been walking?" "Since Alazun fell asleep."
 
-`ul` is the only hook that takes `barl`. Every other hook takes a noun in `/b/`, or `bar` when you ask (`el bar` *where?*), and never a sentence.
+`ul` is the only hook that takes `barl`. Every other hook takes a noun in `/b/`, or `bar` when you ask (`el blar` *where?*), and never a sentence.
 
 **Compare with:** English *since* can also mean *because*. That meaning is `thahum blarl`, and `ul` gives only the time meaning.
 
@@ -591,9 +591,9 @@ z-Alazun | d-beer | instead | d-wine | v-pour
 **3.** *Azozon cooks a cookie for Ahelan.*
 
 ::: details Show answer
-`zazozon dugedel vuguyol ol bahelan.`
+`zazozon dugedel vuguyol ol blahelan.`
 
-z-Azozon | d-cookie | v-cook | [for | b-Ahelan]
+z-Azozon | d-cookie | v-cook | [for | bl-Ahelan]
 :::
 
 **4.** *Additionally, Ahelan sits.*
@@ -607,9 +607,9 @@ additionally | z-Ahelan | v-sit
 **5.** *There is a family at a table.*
 
 ::: details Show answer
-`zuvayal el bedohel.`
+`zuvayal el bledohel.`
 
-z-family | [at | b-table]
+z-family | [at | bl-table]
 :::
 
 **6.** *The family, except Alazun, sits.*
@@ -622,10 +622,10 @@ z-family | except | z-Alazun | v-sit
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zazozon dugedel vuguyol ol buvayal.`
+**1.** `zazozon dugedel vuguyol ol bluvayal.`
 
 ::: details Show answer
-z-Azozon | d-cookie | v-cook | [for | b-family]
+z-Azozon | d-cookie | v-cook | [for | bl-family]
 
 *Azozon cooks a cookie for a family.*
 :::
@@ -638,10 +638,10 @@ instead | z-Alazun | d-beer | v-pour
 *Instead, Alazun pours beer.*
 :::
 
-**3.** `zowudal al bedodal.`
+**3.** `zowudal al bledodal.`
 
 ::: details Show answer
-z-wine | [in | b-teapot]
+z-wine | [in | bl-teapot]
 
 *There is wine in a teapot.*
 :::
@@ -662,22 +662,22 @@ z-Ahelan | d-sandwich | rather | d-cookie | v-cook
 *Ahelan cooks a sandwich, or rather a cookie.*
 :::
 
-**6.** `zalazun vehohel ul barl zazozon vuguyol.`
+**6.** `zalazun vehohel ul blarl zazozon vuguyol.`
 
 ::: details Show answer
-z-Alazun | v-sit | [from | b-that-clause] | z-Azozon | v-cook
+z-Alazun | v-sit | [from | bl-that-clause] | z-Azozon | v-cook
 
 *Alazun has been sitting since Azozon cooked.*
 :::
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *Alazun pours wine from a teapot.* `zalazun dowudal vobuvul ul bedodal.` or `zalazun dowudal vobuvul al bedodal.`
+**1.** *Alazun pours wine from a teapot.* `zalazun dowudal vobuvul ul bledodal.` or `zalazun dowudal vobuvul al bledodal.`
 
 ::: details Show answer
-`zalazun dowudal vobuvul ul bedodal.`
+`zalazun dowudal vobuvul ul bledodal.`
 
-z-Alazun | d-wine | v-pour | [from | b-teapot]
+z-Alazun | d-wine | v-pour | [from | bl-teapot]
 
 **`ul`** before `/b/` is the source, *from*; **`al`** would be *in* the teapot.
 :::
@@ -697,9 +697,9 @@ Open **-m** leaves room for more exceptions; **`ul`** says Alazun is the only on
 **1.** *Alazun cooks for the family.* <!-- lint: error -->`zalazun vuguyol el duvayal.`
 
 ::: details Show answer
-`zalazun vuguyol ol buvayal.`
+`zalazun vuguyol ol bluvayal.`
 
-z-Alazun | v-cook | [for | b-family]
+z-Alazun | v-cook | [for | bl-family]
 
 The noun after a *for* hook is an extra noun, so it takes `/b/`, not `/d/`.
 :::

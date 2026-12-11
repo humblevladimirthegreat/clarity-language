@@ -137,9 +137,9 @@ describe("round trip", () => {
       ["zalazun wemem al zazozon vowurol.", ["zalazun wemem al zazozon vowurol."]],
       ["zazozon veruvol el vowurol.", ["zazozon veruvol el vowurol."]],
       ["zazozon abal zahelan vowurol.", ["zazozon abal zahelan vowurol."]],
-      ["zazozon vavobol al bohahal.", ["zazozon vavobol al bohahal."]],
-      ["zalazun ual bohahal veruvol al bedavol.", ["zalazun ual bohahal veruvol al bedavol."]],
-      ["zazozon vehohel el bohahal. zalazun vehohel er.", ["zazozon vehohel el bohahal.", "zalazun vehohel er."]],
+      ["zazozon vavobol al blohahal.", ["zazozon vavobol al blohahal."]],
+      ["zalazun ual blohahal veruvol al bledavol.", ["zalazun ual blohahal veruvol al bledavol."]],
+      ["zazozon vehohel el blohahal. zalazun vehohel er.", ["zazozon vehohel el blohahal.", "zalazun vehohel er."]],
       ["zazozon vowurol. al zalazun vowurol.", ["zazozon vowurol.", "al zalazun vowurol."]],
       ["zazozon hanem blalazun vezuyol.", ["zazozon hanem blalazun vezuyol."]],
       ["zazozon vowurol uom thagom.", ["zazozon vowurol uom thagom."]],
@@ -156,7 +156,7 @@ describe("round trip", () => {
   it("realizes a term's own ending, plural and citation: later list members, landmarks, -m and -r verbs, -ln, -x", () => {
     const cases: [string, string][] = [
       ["zazozon bozerom gradol vowurol.", "zazozon vowurol bozerom gradol."],
-      ["zaxual bluzahal vezuvel el bohahal.", "zaxual bluzahal vezuvel el bohahal."],
+      ["zaxual bluzahal vezuvel el blohahal.", "zaxual bluzahal vezuvel el blohahal."],
       ["zazozoln vowurol.", "zazozoln vowurol."],
       ["zodozer vowurol.", "zodozer vowurol."],
       ["zazozonx vowurol.", "zazozonx vowurol."],
@@ -176,7 +176,7 @@ describe("round trip", () => {
       ["zual gogozel zul vezuvel.", "zual gogozel zul vezuvel."],
       ["zedudal zogudal zel zowulal zal vozedal.", "zedudal zogudal zel zowulal zal vozedal."],
       ["zul godozel vezuvel.", "zul godozel vezuvel."],
-      ["zazozon vowurol el bual.", "zazozon vowurol el bual."],
+      ["zazozon vowurol el blual.", "zazozon vowurol el blual."],
       ["zexual blual vezuvel.", "zexual blual vezuvel."],
       ["zodozel zwal vowurol.", "zodozel zwal vowurol."],
       ["zodozel zwal zogozel zwol zam vowurol.", "zodozel zwal zogozel zwol zam vowurol."],
@@ -304,7 +304,7 @@ describe("round trip", () => {
       ["yel doxar bluwen vuzuvem.", ["yel doxar bluwen vuzuvem."]],
       ["yel zer godozel vowurol.", ["yel zer godozel vowurol."]],
       ["yel zarx vowurol.", ["yel zarx vowurol."]],
-      ["yel zahelan vowurol el bar.", ["yel el bar zahelan vowurol."]],
+      ["yel zahelan vowurol el blar.", ["yel el blar zahelan vowurol."]],
       ["yel abam zar zazozon vowurol.", ["yel abam zar zazozon vowurol."]],
       ["yel zar vowurol. yam azozon.", ["yel zar vowurol.", "yam azozon."]],
     ];
@@ -535,7 +535,7 @@ describe("round trip", () => {
   it("collects every gap of a reading in --all-gaps mode: each failed part, a knock-on as nested, a word that does not spell", () => {
     const gapsOf = (text: string) => project(readTurn(text, tables), tables).flatMap((view) => allGaps(view, tables));
     // A clause term and its stand-in link with no rule: two gaps, where the default stops at the first.
-    const several = gapsOf("zawan vebal huxal blarl zayan vavobol al bohahal.");
+    const several = gapsOf("zawan vebal huxal blarl zayan vavobol al blohahal.");
     assert.ok(new Set(several.map((g) => g.key)).size >= 2 && several.filter((g) => !g.nested).length >= 2, JSON.stringify(several));
     // A loan verb given a second frame with no rule (a view changed for the test: no doc example has a knock-on now): its
     // frames fail, which leaves the verb word as its spelling, which does not spell: that gap comes from the first, so it is nested.
@@ -549,7 +549,7 @@ describe("round trip", () => {
     const word = gapsOf("zuvayal al zazozon");
     assert.ok(word.some((g) => g.kind === "noSpell" && g.detail === "including"), JSON.stringify(word));
     // The default still stops at the first gap.
-    const [view] = project(readTurn("zawan vebal huxal blarl zayan vavobol al bohahal.", tables), tables);
+    const [view] = project(readTurn("zawan vebal huxal blarl zayan vavobol al blohahal.", tables), tables);
     assert.ok("gap" in realize(view!, tables));
   });
 

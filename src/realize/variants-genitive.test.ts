@@ -21,7 +21,7 @@ function realized(text: string): string[] {
 }
 
 describe("variants: a genitive on a term", () => {
-  for (const text of ["zuwen danal om bawan vanalayebel hwever blawan.", "yel zodozel om ber vowurol."]) {
+  for (const text of ["zuwen danal om blawan vanalayebel hwever blawan.", "yel zodozel om bler vowurol."]) {
     it(`writes the genitive after its noun: ${text}`, () => {
       assert.deepEqual(realized(text), [text]);
     });

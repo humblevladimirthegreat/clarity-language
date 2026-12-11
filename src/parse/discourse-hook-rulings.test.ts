@@ -40,14 +40,14 @@ describe("discourse-hook rulings", () => {
       assert.equal(rejectionOf(text), "hookBeforeJoin", text);
     }
     // A point-back `-r` and an extra-noun hook there still parse.
-    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."]) {
+    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al blazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."]) {
       assert.equal(rejectionOf(text), undefined, text);
     }
   });
 
   it("gives a hook right after a linker the discourse job, and a hook + /b/ there its front job", () => {
     assert.deepEqual(hookJobs("xahom al zalazun vezuvel."), ["discourse"]);
-    assert.deepEqual(hookJobs("xahom al bazozon zalazun vezuvel."), ["extraNoun"]);
+    assert.deepEqual(hookJobs("xahom al blazozon zalazun vezuvel."), ["extraNoun"]);
     assert.equal(rejectionOf("xodozel ur bazozon zalazun vezuvel."), "hookResumeNoun");
   });
 

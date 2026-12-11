@@ -411,7 +411,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, written in separate places" },
         { anchor: "hooked-joins.md#hooked-joins-clause", quote: "You can tell the two apart by what follows `x`, which is a root in a prefix and only vowels and an ending in a hooked join." },
       ],
-      accept: ["zexual blohahal vezuvel.", "zemxual blohahal vezuvel.", "zuoxual bluwen vezuvel.", "zaxual bluzahal vezuvel el bohahal."],
+      accept: ["zexual blohahal vezuvel.", "zemxual blohahal vezuvel.", "zuoxual bluwen vezuvel.", "zaxual bluzahal vezuvel el blohahal."],
       reject: [],
       differ: [["zexual blohahal vezuvel.", "zemxual blohahal vezuvel."]],
     },
@@ -480,7 +480,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hooks that point back on their own are the ones that take `r` here." },
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "Inside a word there's no set, so those three take no `r` before the seam." },
       ],
-      accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
+      accept: ["zazozon vehohel el blohahal. zerxual vezuvel."],
       reject: ["zoerxual vezuvel.", "zuarxual vezuvel.", "zuorxual vezuvel."],
     },
     {
@@ -492,7 +492,7 @@ export const grammar = {
       status: "allowed",
       message: "a hooked join on hook -r points back to the landmark in play, so no bl- word follows it",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "To do the same, write `r` before the seam and leave out the `bl-` word." },
-      accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
+      accept: ["zazozon vehohel el blohahal. zerxual vezuvel."],
       reject: ["zerxual blohahal vezuvel."],
     },
     {
@@ -506,7 +506,7 @@ export const grammar = {
       status: "allowed",
       message: "a hooked join on hook -r needs a landmark in play (on /h/, a time landmark)",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." },
-      accept: ["zazozon vehohel el bohahal. zerxual vezuvel.", "zazozon vowurol halam blozulul. zawan vebal hurxal."],
+      accept: ["zazozon vehohel el blohahal. zerxual vezuvel.", "zazozon vowurol halam blozulul. zawan vebal hurxal."],
       reject: ["zerxual vezuvel."],
     },
     {
@@ -521,7 +521,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m`, a looser relation, or its `-r` point back" },
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
       ],
-      accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
+      accept: ["zazozon vehohel el blohahal. zerxual vezuvel."],
       reject: [],
     },
     // ---- a time (hooked-joins.md#hooked-joins-time) ----
@@ -540,7 +540,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "Its spelling is what follows the `h` of `hal` *never*, `ham`, `hual` *always*, `huam`, `har` *sometimes*, `her`, `hur`, or `hor`." },
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "Here `huxam` is the open *never*, `ham`, with the hook `u` and the seam `x` written after its `h`." },
       ],
-      accept: ["zawan vebal huxam blozulul.", "zawan vebal huxal blarl zayan vavobol al bohahal."],
+      accept: ["zawan vebal huxam blozulul.", "zawan vebal huxal blarl zayan vavobol al blohahal."],
       reject: ["zawan vebal huxoel blozulul.", "zawan vebal huxel blozulul."],
     },
     {
@@ -570,7 +570,7 @@ export const grammar = {
       note: "No reading for a set bounded by a clause yet.",
       message: "only an /h/ hooked join takes blarl: the time the next sentence names",
       cite: { anchor: "hooked-joins.md#hooked-joins-clause", quote: "put the stand-in `blarl` after an `/h/` hooked join" },
-      accept: ["zawan vebal huxal blarl zayan vavobol al bohahal."],
+      accept: ["zawan vebal huxal blarl zayan vavobol al blohahal."],
       reject: ["zexual blarl zazozon vowurol.", "zoxual blarl zazozon vowurol."],
     },
   ],

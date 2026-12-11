@@ -138,7 +138,7 @@ export const grammar = {
         ["er al zalazun vowurol.", "al er zalazun vowurol."],
         ["yal zazozon al zalazun vowurol.", "yazozon al zalazun vowurol."],
         ["al xahom zalazun vezuvel.", "xahom al zalazun vezuvel."],
-        ["aol zalazun vezuvel.", "aol bazozon zalazun vezuvel."],
+        ["aol zalazun vezuvel.", "aol blazozon zalazun vezuvel."],
       ],
     },
     // The later-clause slot: `hookJob` gives a hook right after a clause join, or right after a linker (also an `/x/` word),
@@ -250,7 +250,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse-placements", quote: "not before it" },
         { anchor: "hooks.md#including", quote: "a hook that ends its clause, with no B on its right, is not a sentence" },
       ],
-      accept: ["zazozon vowurol xam al zalazun vezuvel.", "zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."],
+      accept: ["zazozon vowurol xam al zalazun vezuvel.", "zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al blazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."],
       reject: ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol xam zalazun vezuvel am xam zazozon vowurol.", "zazozon vowurol bazozon al.", "zazozon vowurol al."],
     },
     // The vowels with no reading in either discourse slot: `oe`, `ua`, `uo`, `ue` on any ending, and a two-vowel hook on `-r`.

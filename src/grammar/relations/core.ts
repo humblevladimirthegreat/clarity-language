@@ -268,7 +268,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `/b/` word (call that person B)." },
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
       ],
-      accept: ["zodozel om bazozon veruvol.", "zodozel gelazem om buwen vezuvel.", "zodozel gelazem om buwen.", "zodozel om bazozor zal vowurol."],
+      accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol."],
       reject: [],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
@@ -286,7 +286,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all." },
         { anchor: "social-ties.md#genitive", quote: "In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence." },
       ],
-      accept: ["zodozel om bazozon veruvol."],
+      accept: ["zodozel om blazozon veruvol."],
       reject: [
         { text: "zodozel veruvol om bazozon.", rejection: "genitiveHost" },
         { text: "om bazozon zodozel veruvol.", rejection: "genitiveHost" },

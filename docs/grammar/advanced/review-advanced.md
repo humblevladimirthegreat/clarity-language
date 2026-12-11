@@ -76,9 +76,9 @@ Each list takes its own join with its items' role letter: **`zal`** for the cook
 **3.** *As of 3 May, Azozon is sitting in a school.*
 
 ::: details Show answer
-`zazozon henam bl_#3,5 vehohel al buzahal.`
+`zazozon henam bl_#3,5 vehohel al bluzahal.`
 
-z-Azozon | [h-as-of.ledger | bl-_#3,5] | v-sit | [in | b-school]
+z-Azozon | [h-as-of.ledger | bl-_#3,5] | v-sit | [in | bl-school]
 
 **Rule:** [As-of (whose now)](as-of.md#as-of)
 :::

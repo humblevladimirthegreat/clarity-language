@@ -88,9 +88,9 @@ English says where someone is or moves with small words such as *in*, *from*, *t
 
 Start with the hooks. To say where someone moves from and to, use one hook for each landmark (*from* one, *toward* another), and write the source before the goal:
 
-> `zazozon ul bezahol vowurol oel bedavol.`
+> `zazozon ul blezahol vowurol oel bledavol.`
 >
-> z-Azozon | [from | b-station] | v-walk | [toward | b-train]
+> z-Azozon | [from | bl-station] | v-walk | [toward | bl-train]
 >
 > "Azozon walks from a station toward a train."
 
@@ -98,23 +98,23 @@ A hook keeps its place meaning, and the verb says whether anything moves. After 
 
 In the next two sentences the goal hook is `el` *at* and then `al` *in*, where English says *to a station* and *into a train*:
 
-> `zazozon ul bohahal vowurol el bezahol.`
+> `zazozon ul blohahal vowurol el blezahol.`
 >
-> z-Azozon | [from | b-house] | v-walk | [at | b-station]
+> z-Azozon | [from | bl-house] | v-walk | [at | bl-station]
 >
 > "Azozon walks from a house to a station."
 
-> `zalazun ual bohahal veruvol al bedavol.`
+> `zalazun ual blohahal veruvol al bledavol.`
 >
-> z-Alazun | [out-of | b-house] | v-run | [in | b-train]
+> z-Alazun | [out-of | bl-house] | v-run | [in | bl-train]
 >
 > "Alazun runs out of a house into a train."
 
 *The guard in a bank* is the same hook on a noun. You don't need a [*who*-clause](/dependents#which-noun) for it, the two-sentence form you use for *the guard who sits*:
 
-> `zagayul al babahal vehohel.`
+> `zagayul al blabahal vehohel.`
 >
-> z-guard | [in | b-bank] | v-sit
+> z-guard | [in | bl-bank] | v-sit
 >
 > "A guard in a bank sits."
 
@@ -146,9 +146,9 @@ As a plain noun, `zedal` is *a sandwich*.
 
 Here is the same walk both ways. After the hook the landmark is a plain `/b/` word, and after `hohom` it's a `bl-` word:
 
-> `zazozon vowurol uel bezahol.`
+> `zazozon vowurol uel blezahol.`
 >
-> z-Azozon | v-walk | [through | b-station]
+> z-Azozon | v-walk | [through | bl-station]
 >
 > "Azozon walks through the station."
 
@@ -170,9 +170,9 @@ On a noun it is **`gohom`**: `zazozon gohom blezahol vehohel` *Azozon, across th
 
 The hook `em` *near* says only that the person or thing is close. It doesn't say they surround the landmark:
 
-> `zogozelx vehohel em bedavol.`
+> `zogozelx vehohel em bledavol.`
 >
-> z-cat-x | v-sit | [near | b-train]
+> z-cat-x | v-sit | [near | bl-train]
 >
 > "Cats sit near a train."
 
@@ -204,9 +204,9 @@ English has four more words that say where a path or a place is in relation to o
 
 The hook `em` *near* says only that the person is close:
 
-> `zazozon vowurol em bohahal.`
+> `zazozon vowurol em blohahal.`
 >
-> z-Azozon | v-walk | [near | b-house]
+> z-Azozon | v-walk | [near | bl-house]
 >
 > "Azozon walks near a house."
 
@@ -293,9 +293,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **1.** *Ahelan walks from a house to a bridge.*
 
 ::: details Show answer
-`zahelan ul bohahal vowurol el bohol.`
+`zahelan ul blohahal vowurol el blohol.`
 
-z-Ahelan | [from | b-house] | v-walk | [at | b-bridge]
+z-Ahelan | [from | bl-house] | v-walk | [at | bl-bridge]
 :::
 
 **2.** *Azozon sits between the train and a bridge.*
@@ -332,10 +332,10 @@ z-Ahelan | v-sit | [h-opposite | bl-Alazun] | [h-across | bl-water]
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zahelan ual bedavol vowurol el bohol.`
+**1.** `zahelan ual bledavol vowurol el blohol.`
 
 ::: details Show answer
-z-Ahelan | [out-of | b-train] | v-walk | [at | b-bridge]
+z-Ahelan | [out-of | bl-train] | v-walk | [at | bl-bridge]
 
 *Ahelan walks out of a train to the bridge.*
 :::

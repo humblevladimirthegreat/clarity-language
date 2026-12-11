@@ -8,7 +8,7 @@ const fix = (wrong: string, right: string) => ruleFromFix(wrong, right, "why", "
 
 describe("ruleFromFix", () => {
   it("reads a role-letter slip", () => {
-    assert.deepEqual(fix("zababal vowowol el dababal.", "zababal vowowol el bababal."), {
+    assert.deepEqual(fix("zababal vowowol el dababal.", "zababal vowowol el blababal."), {
       kind: "prefix",
       from: "d",
       to: "b",

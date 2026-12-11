@@ -145,15 +145,15 @@ Write the role letter, then the symbol stack, then the digits: `gruebal` labels 
 
 A plain label and a label below zero differ in the marker, `re` or `rue`. Here a room is labeled 1, and then −1:
 
-> `zazozon al burahal grebal vehohel.`
+> `zazozon al blurahal grebal vehohel.`
 >
-> z-Azozon | [in | [b-room | g-_1.spelled]] | v-sit
+> z-Azozon | [in | [bl-room | g-_1.spelled]] | v-sit
 >
 > "Azozon sits in room 1."
 
-> `zazozon al burahal gruebal vehohel.`
+> `zazozon al blurahal gruebal vehohel.`
 >
-> z-Azozon | [in | [b-room | g-negative-label-1]] | v-sit
+> z-Azozon | [in | [bl-room | g-negative-label-1]] | v-sit
 >
 > "Azozon sits in room −1."
 

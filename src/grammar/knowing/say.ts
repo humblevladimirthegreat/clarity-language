@@ -41,7 +41,7 @@ export const grammar = {
       reject: [],
       differ: [
         ["zalazun vezuvel hwuzam.", "zalazun vezuvel hwuvam."],
-        ["zuwen dodozel om balazun vowurol hwudam.", "zuwen dodozel om balazun vowurol hwuvam blalazun."],
+        ["zuwen dodozel om blalazun vowurol hwudam.", "zuwen dodozel om blalazun vowurol hwuvam blalazun."],
       ],
     },
     // ---- reservations: the say-word spellings with no reading ----
@@ -116,8 +116,8 @@ export const grammar = {
         "zazozon vowurol hwuvam blalazun.",
         "zahelan dalazun vayebel hwedam blazozon.",
         "zazozon dalazun vayebel hwudam.",
-        "zuwen danal om bawan vanalayebel hwevar blawan.",
-        "zuwen dodozel om balazun vowurol hwudar hwevam blalazun.",
+        "zuwen danal om blawan vanalayebel hwevar blawan.",
+        "zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.",
       ],
       reject: ["zazozon vowurol hwudam blalazun."],
     },

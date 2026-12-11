@@ -271,7 +271,7 @@ describe("translate: a short reply's own parts, through the rebuilt reading (fil
   const leftOf = (...texts: string[]) => program(...texts).left.map((l) => `${l.reading} ${l.reason} ${(l.unused ?? [l.key]).join(",")}`);
   it("a reply's content is used as a full clause's is", () => {
     for (const reply of ["herom blarl zodozel gelazem.", "huxal blarl zodozel gelazem."]) assert.deepEqual(leftOf("zazozon vowurol.", reply), [], reply);
-    assert.deepEqual(leftOf("zazozon vehohel al bohahal.", "zalazun vowurol.", "zarx ar."), []);
+    assert.deepEqual(leftOf("zazozon vehohel al blohahal.", "zalazun vowurol.", "zarx ar."), []);
     assert.deepEqual(leftOf("zazozon vowurol.", "vul."), []);
     assert.deepEqual(leftOf("zazozon vowurol vul.", "vul."), []);
   });

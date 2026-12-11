@@ -306,7 +306,7 @@ describe("reading CLI: solve, clashes and stands", () => {
 describe("reading CLI: party views", () => {
   const dir = mkdtempSync(join(tmpdir(), "reading-view-"));
   const actions = join(rootDir, "src", "interpret", "fixtures", "actions-wizard.txt");
-  const question = "yel zanal el bar.";
+  const question = "yel zanal el blar.";
   const turns = ["azozon: yalazun. zanal el bubogal.", "+ ahelan heard, ekozon saw", "azozon: yahelan. zanal el bedohel."];
   const logFile = join(dir, "log.txt");
   writeFileSync(logFile, `${turns.join("\n")}\n`);

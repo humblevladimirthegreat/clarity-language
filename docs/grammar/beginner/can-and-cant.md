@@ -301,9 +301,9 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **1.** *Azozon can write on the clipboard.*
 
 ::: details Show answer
-`zazozon varuyoxal ael bugowal.`
+`zazozon varuyoxal ael blugowal.`
 
-z-Azozon | v-write-able | [on | b-clipboard]
+z-Azozon | v-write-able | [on | bl-clipboard]
 :::
 
 **2.** *Alazun can't write yet.*

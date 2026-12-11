@@ -90,7 +90,7 @@ The next run introduces Azozon, clears the topic with `xavedam`, and returns wit
 
 The middle sentence has no topic. Every return is explicit: only one topic is held at a time, so ending a side topic or a new frame doesn't bring the old one back. You name it again with `xazozor`.
 
-The noun in an introduce keeps its ordinary ending, so the topic need not be a person or a name: `xodozel` is *now, about a dog*, and on `-ln` the topic is one thing a name applies to (`xazozoln` *now, about an Azozon*, [one of a name](/proper-names#name-instance--ln)). Any [compound](/compounds) works the same way: a hyphenated name (`xazozoxalazun`), a noun pair (`xuwedaxubudal` *now, about peanut butter*), or a [role compound](/roles#role-compounds) (`xwuzeduyol` *now, about people who teach*; `xwuzeduyor` returns to it). A topic word takes the same adjectives and hooks as any noun (`xodozel om bazozon` *now, about Azozon's dog*).
+The noun in an introduce keeps its ordinary ending, so the topic need not be a person or a name: `xodozel` is *now, about a dog*, and on `-ln` the topic is one thing a name applies to (`xazozoln` *now, about an Azozon*, [one of a name](/proper-names#name-instance--ln)). Any [compound](/compounds) works the same way: a hyphenated name (`xazozoxalazun`), a noun pair (`xuwedaxubudal` *now, about peanut butter*), or a [role compound](/roles#role-compounds) (`xwuzeduyol` *now, about people who teach*; `xwuzeduyor` returns to it). A topic word takes the same adjectives and hooks as any noun (`xodozel om blazozon` *now, about Azozon's dog*).
 
 A return can go back to a word that is not a noun. After a verb, an adjective, a `/w/` word, or an adverb, the return makes that doing, quality, degree, or manner the topic, as a thing you can go on to talk about:
 
@@ -156,7 +156,7 @@ A thing works as a topic the same way, here with `dalen`:
 >
 > "Now, about a dog: Azozon sees it. It runs. Azozon sits."
 
-With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om balen vowurol.` For *the topic's*, the word after `om` is always `balen`, whatever role the owned thing has. A topic that is a person, such as the listener or the speaker, takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
+With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om blalen vowurol.` For *the topic's*, the word after `om` is always `balen`, whatever role the owned thing has. A topic that is a person, such as the listener or the speaker, takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
 
 A sentence with a [dropped subject](/no-subject#no-subject) has no `/z/` word, and it says nothing about who acted. The missing subject is never read as the topic. Here's a sentence about Alazun being seen, without `zalen` and with it:
 

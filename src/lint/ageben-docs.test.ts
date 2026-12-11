@@ -292,7 +292,7 @@ describe("unhostedJoins", () => {
 
   it("leaves hosted blanks, hooks, plain nouns, and joins that close items", () => {
     assert.deepEqual(found("yel hewem blar zazozon vowurol."), []);
-    assert.deepEqual(found("yel ol bar zazozon vowurol."), []);
+    assert.deepEqual(found("yel ol blar zazozon vowurol."), []);
     assert.deepEqual(found("zazozon hadurom balazun varal."), []);
     assert.deepEqual(found("zazozon vezuyol balazun thagom bol hral."), []);
     assert.deepEqual(found("yel bar zazozon hadurom varal."), []);

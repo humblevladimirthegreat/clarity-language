@@ -48,17 +48,17 @@ describe("realizer residue", () => {
     assert.deepEqual(realized("azozon."), ["azozon."]);
   });
   it("writes a join on -r with no items as its own new-member frame (joins.md#unspecified-member-r-phrase)", () => {
-    assert.deepEqual(realized("zalazun vowurol el bar."), ["zalazun vowurol el bar."]);
+    assert.deepEqual(realized("zalazun vowurol el blar."), ["zalazun vowurol el blar."]);
   });
   it("writes a range on a noun's count after the noun's phrase (ranges.md#ranges)", () => {
     assert.deepEqual(realized("zodozel gragel oel grazal vowurol."), ["zodozel gragel oel grazal vowurol."]);
-    assert.deepEqual(realized("zazozon al burahal g_3 oel g_5 vowurol."), ["zazozon vowurol al burahal g_3 oel g_5."]);
+    assert.deepEqual(realized("zazozon al blurahal g_3 oel g_5 vowurol."), ["zazozon vowurol al blurahal g_3 oel g_5."]);
   });
   it("writes a list landmark's members on bl- and its join on b- (locative-relations.md)", () => {
     assert.deepEqual(realized("zalazun vehohel hedam bledavol blezahol bal."), ["zalazun hedam bledavol blezahol bal vehohel."]);
   });
   it("writes an extra-noun hook on -n as one name with the verb (proper-names.md#titled-phrases)", () => {
-    assert.deepEqual(realized("zazozon vozuyel aon bedudal."), ["zazozon vozuyel aon bedudal."]);
+    assert.deepEqual(realized("zazozon vozuyel aon bledudal."), ["zazozon vozuyel aon bledudal."]);
   });
   it("writes a /gl/ word before its noun and joined adjectives as one list", () => {
     assert.deepEqual(realized("glonumul zodozel vowurol."), ["glonumul zodozel vowurol."]);
@@ -73,7 +73,7 @@ describe("realizer residue", () => {
     assert.deepEqual(realized("zodozel zogozel zexar blohahal vuzuvem."), ["zodozel zogozel zexar blohahal vuzuvem."]);
   });
   it("writes an and-list with no items as a hook's landmark, its new member with it (joins.md#everything-ua)", () => {
-    assert.deepEqual(realized("zodozel vezuvel el bal."), ["zodozel vezuvel el bal."]);
+    assert.deepEqual(realized("zodozel vezuvel el blal."), ["zodozel vezuvel el blal."]);
   });
   it("writes the speaker word's bare citation as a greeting (word-endings.md#greeting)", () => {
     assert.deepEqual(realized("uwen."), ["uwen."]);

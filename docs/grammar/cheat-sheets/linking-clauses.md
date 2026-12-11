@@ -221,8 +221,8 @@ Plain *in*, *on*, *at*, *from*, *toward* are [hooks](/extra-noun-hooks#extra-nou
 | [Across from](/locative-relations#path-and-far-side) | `zahelan vehohel havunam blazozon hohom blezahol.` | *Ahelan sits across the station from Azozon.* | I |
 | [Beyond](/locative-relations#path-and-far-side) | `zalazun vehohel huzurum blezahol.` | *Alazun sits beyond the station.* | I |
 | [Up the hill](/viewpoint#viewpoint-vs-landmark) | `zazozon vowurol herahom blamahul habuhol.` | *Azozon walks up the mountain.* | I |
-| [From, toward](/locative-relations#locative-relations) | `zazozon ul bezahol vowurol oel bedavol.` | *Azozon walks from a station toward a train.* | I |
-| [Out of, in](/locative-relations#locative-relations) | `zalazun ual bohahal veruvol al bedavol.` | *Alazun runs out of a house into a train.* | I |
+| [From, toward](/locative-relations#locative-relations) | `zazozon ul blezahol vowurol oel bledavol.` | *Azozon walks from a station toward a train.* | I |
+| [Out of, in](/locative-relations#locative-relations) | `zalazun ual blohahal veruvol al bledavol.` | *Alazun runs out of a house into a train.* | I |
 
 ### Of {#of}
 

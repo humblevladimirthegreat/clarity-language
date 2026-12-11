@@ -157,7 +157,7 @@ describe("mind-map audit: depth 2 outlines", () => {
 // Builder and placement failures the audit found (mind-map-view F1), each pinned as fixed.
 describe("mind-map audit: builder fixes", () => {
   it("a shared genitive sits on the bracket, with its distribute badge", () => {
-    assert.deepEqual(outline("zodozel zogozel zal om bahelan vowurol."), [
+    assert.deepEqual(outline("zodozel zogozel zal om blahelan vowurol."), [
       "root passage",
       "  clause vowurol (walk) [new member]",
       "    bracket zal [set] [distribute]: zodozel, zogozel",

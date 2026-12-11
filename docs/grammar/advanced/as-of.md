@@ -179,15 +179,15 @@ With no extra marking, whose-now is **speech-now**, the moment you are speaking.
 
 There are two *as-of* words, and you choose between them by whether you claim the snapshot. Use **`henam`** when you claim that moment as real, a dated entry in the record. (cue: same root as `enal` *ledger*: a ledger holds the dated line) Use **`hunom`** when the moment is only a placeholder you are not claiming. (cue: same root as `unol` *bookmark*: a bookmark holds the place without stamping) Here is one sentence with each word. English often needs *would* for the `hunom` one:
 
-> `zazozon henam bl_#22,7 vehohel al bohahal.`
+> `zazozon henam bl_#22,7 vehohel al blohahal.`
 >
-> z-Azozon | [h-as-of.ledger | bl-_#22,7] | v-sit | [in | b-house]
+> z-Azozon | [h-as-of.ledger | bl-_#22,7] | v-sit | [in | bl-house]
 >
 > "As of 22 July, Azozon is sitting in a house."
 
-> `zazozon hunom bl_#22,7 vehohel al bohahal.`
+> `zazozon hunom bl_#22,7 vehohel al blohahal.`
 >
-> z-Azozon | [h-as-of.bookmark | bl-_#22,7] | v-sit | [in | b-house]
+> z-Azozon | [h-as-of.bookmark | bl-_#22,7] | v-sit | [in | bl-house]
 >
 > "Taking 22 July as now, Azozon would be sitting in a house."
 
@@ -320,21 +320,21 @@ The speaking only sets the now. RESIDUE still applies to the departure.
 
 When the date was said a moment ago, `=` points back to it:
 
-> `zalazun vowurol el b_#22,7. xalazun haram henam bl=_#22,7 vudurul.`
+> `zalazun vowurol el bl_#22,7. xalazun haram henam bl=_#22,7 vudurul.`
 >
-> z-Alazun | v-walk | [at | b-_#22,7] . x-Alazun | h-RESIDUE | [h-as-of.ledger | bl-←_#22,7] | v-departure
+> z-Alazun | v-walk | [at | bl-_#22,7] . x-Alazun | h-RESIDUE | [h-as-of.ledger | bl-←_#22,7] | v-departure
 >
 > "Alazun walked on 22 July. As of that day, Alazun had left and was still gone."
 
 The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date. It is never a bare person either, to mean “from Alazun’s now.” A person after `hanem` is [proxy](/relations#proxy), the person someone acts on behalf of. To mean *as of when Alazun told it*, use `blarl` and a sentence, as in the example above: `henam blarl zalazun vezuyol`.
 
-The *as-of* word already carries the date, so don't also write a separate `h_#22,7` for the same snapshot. A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now: `zazozon h_#22,7 vehohel al bohahal.` is *On 22 July Azozon sits in a house*.
+The *as-of* word already carries the date, so don't also write a separate `h_#22,7` for the same snapshot. A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now: `zazozon h_#22,7 vehohel al blohahal.` is *On 22 July Azozon sits in a house*.
 
 Because whose-now and the time of the event are two separate times, a clock time, *before*, or *after* may sit beside an *as-of* pair:
 
-> `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal.`
+> `zazozon henam bl_#22,7 habam bludurul vehohel al blohahal.`
 >
-> z-Azozon | [h-as-of.ledger | bl-_#22,7] | [h-before | bl-departure] | v-sit | [in | b-house]
+> z-Azozon | [h-as-of.ledger | bl-_#22,7] | [h-before | bl-departure] | v-sit | [in | bl-house]
 >
 > "As of 22 July, Azozon is sitting in a house before the departure."
 

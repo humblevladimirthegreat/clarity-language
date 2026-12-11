@@ -47,7 +47,7 @@ Ten `= English` lines checked against one batched `node scripts/parse.mjs --llm-
 
 | Id | English | What the Ageben says | Fix (parses) |
 |----|---------|----------------------|--------------|
-| L9 | No member may see another member's loans. | *No member is forbidden to see a member's loans*: `zul` opens before `hwovul` and covers it, so the ban is denied, and *another* is missing | `zual gegayaxeyel dageram om begayaxeyel dur vayebel hwovul.` (every member is forbidden; `dur` *another*) |
+| L9 | No member may see another member's loans. | *No member is forbidden to see a member's loans*: `zul` opens before `hwovul` and covers it, so the ban is denied, and *another* is missing | `zual gegayaxeyel dageram om blegayaxeyel dur vayebel hwovul.` (every member is forbidden; `dur` *another*) |
 | D7 | A member pays a late fee if and only if they do not return the book by the due date. | `harum` is the hinge *until* with no time after it, and `hul` a restrictor; the due date is not in the sentence | `… thewum blarl zegayaxeyer danal habam blarum vewuhom vul.` (*before the deadline*, then *not*) |
 | R6 | Unoxemunan reminds a member only on the due date. | `harum hal` glosses *until, only when*: again no due date | `zunoxemunan degayaxeyel vunom herom blarum hal.` (*only at the deadline*) |
 | F10 | Late fees paid before the change still count. | `haram` is RESIDUE: *the late fee has been paid, and that still stands*; *before the change* is missing | none tried: the change needs naming first |
@@ -127,7 +127,7 @@ Realizer gaps first (`npm run -s realize -- view '<sentence>'` reproduces each),
 - **F. A holder stance word between two framed nouns** (`frames-stance.ts` 332): D3. Reproduce: `npm run -s realize -- view 'zegayaxeyelx thebamalazun thalom dageramx vuravam.'`
 - **G. `harum` as an until hinge with no time** (`timeHingeDetail`, `details-hinge.ts` 58): D7. Reproduce: `npm run -s realize -- view 'zegayaxeyel daruxuderem varal thewum blarl zegayaxeyer danal harum vewuhom hul.'`
 - **H. A restrictor over a time word that is not a plain content word** (*unit:h that is not a plain content word*, `adverb`, `terms.ts` 369): R6. Reproduce: `npm run -s realize -- view 'zunoxemunan degayaxeyel vunom harum hal.'`
-- **I. Trip different:** P11 realizes as `zegayaxeyelx thomal hadurom varal aol bageral.` and its reparse differs at `0.order.0.over.hosted.stem.0.0.sense`. Reproduce: `npm run -s realize -- view 'zegayaxeyelx aol bageral hadurom varal thomal.'`
+- **I. Trip different:** P11 realizes as `zegayaxeyelx thomal hadurom varal aol blageral.` and its reparse differs at `0.order.0.over.hosted.stem.0.0.sense`. Reproduce: `npm run -s realize -- view 'zegayaxeyelx aol bageral hadurom varal thomal.'`
 - **J. Solver rows missing (noRow, no clash):** `writingSpan` (G3, G4), `overlay.ebem.th` (L7), `join.u` (L9), `overlay.ubom.th` (D1), `overlay.anam.th` (D5), `overlay.ewum.th` (D7), `slot:bar` (F3, F4), `overlay.aram.h` (F10), `overlay.elam.h` (F11), `clauseJoin` (R5, R10, P1, P13), `overlay.ohem.th` (R7), `token.force` (R8, R9, R12, P10, P14), `word.reading.sake` (R11), `overlay.elom.th` (R13), `overlay.uvum.h` (R14), `word.reading.restrictor` (P2, P3), `overlay.owar.h` (P7), `word.xFamily.ability` (P8, P9), `join.ua` (P12), `overlay.ubol.th` (P15). Ids are mapped from the solver's turn indexes. Reproduce: `node scripts/reading.mjs clashes src/spec/fixtures/lending.spec.ab`
 - **K. `clashes` does not read the spec line format.** It parses the file line by line, so each `@ id` and `= English` line is a parse error (*skipped*, 132 lines), and it reports by turn index, not by id. Reproduce: as J.
 
@@ -142,7 +142,7 @@ From the gap audit (A1). Each option is weighed against the feature criteria (go
 
    **Recommendation:** **(medium)** (a), with (b) as the convention until it lands: one rule the learner already expects, and the meaning a glossary needs. Class: review later (new learning), since a parser and grammar-page change follow. Fix the parser's message in the same change ([Classes](#classes), G3).
 
-2. **A failed act as a trigger** (R7, *when a member's payment fails*). No page teaches *X fails to V*: `zegayaxeyer varal voguvom` is two verbs, and `zaram om begayaxeyer voguvom` reads *the member's debt fails*.
+2. **A failed act as a trigger** (R7, *when a member's payment fails*). No page teaches *X fails to V*: `zegayaxeyer varal voguvom` is two verbs, and `zaram om blegayaxeyer voguvom` reads *the member's debt fails*.
    - (a) The ability gap: `… thohem blarl zegayaxeyer varaxol.` (*the member can't pay right now*). Easy and taught, but it says inability, not a failed try.
    - (b) The try with its fallback: `zegayaxeyel howam varal xen zunoxemunan begayaxeyer demunal voboham.` (*a member tries to pay; failing that, Unoxemunan emails them*). Taught (`try.md`, failing that), keeps the attempt apart from its outcome, which the rationality goal favors.
    - (c) The tool fails: `… thohem blarl zegayaxeyer aol bageral voguvom.` (*the member fails with the card*), as P13 does. Right when the instrument is what fails.

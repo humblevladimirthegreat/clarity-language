@@ -123,7 +123,7 @@ A verb can take several `/h/` or `/th/` units. Each plain word counts as one uni
 >
 > "Azozon hastily walks like a dog."
 
-**Compare with:** a [hook](/hooks#extra-noun) is a short word such as `al` right before a plain `/b/` word, as in `al bohahal` (*in a house*). With a hook, the `/b/` noun is a landmark (*in* / *at* / *for* it), not the person who receives. A landmark is never a `bl-` word.
+**Compare with:** a [hook](/hooks#extra-noun) is a short word such as `al` right before a plain `/b/` word, as in `al blohahal` (*in a house*). With a hook, the `/b/` noun is a landmark (*in* / *at* / *for* it), not the person who receives. A landmark is never a `bl-` word.
 
 ### Practice {#intermediate-practice}
 

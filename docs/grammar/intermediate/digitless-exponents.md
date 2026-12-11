@@ -145,8 +145,8 @@ To ask for a number, write a [number word](/numbers) with no digits and the `-r`
 
 The question above used the count marker. With `ro` you ask for a place in an order instead. Here the blank is on `/b/`, after `el` *at*:
 
-> `yel el bror zalazun vehohel.`
-> y-question | [at | b-which-place] | z-Alazun | v-sit
+> `yel el blror zalazun vehohel.`
+> y-question | [at | bl-which-place] | z-Alazun | v-sit
 >
 > "Which place does Alazun sit in?" (first, second, and so on)
 

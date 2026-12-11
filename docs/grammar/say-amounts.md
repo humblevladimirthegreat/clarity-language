@@ -84,7 +84,7 @@ English *as of 22 July, more challenging than* scores a comparison against a dat
 >
 > "As of 22 July, Azozon is more challenging than Alazun."
 
-That snapshot applies to the adjective only, not to the verb. If the event is also scored against that now, the clause still needs *as-of* on `/h/`: `zazozon henam bl_#22,7 vehohel al bohahal` is *As of 22 July, Azozon is sitting in a house*.
+That snapshot applies to the adjective only, not to the verb. If the event is also scored against that now, the clause still needs *as-of* on `/h/`: `zazozon henam bl_#22,7 vehohel al blohahal` is *As of 22 July, Azozon is sitting in a house*.
 
 ## Amounts and percents {#amounts}
 
@@ -611,7 +611,7 @@ The hinge's clause must already be a command, a request, a prohibition or a plan
 
 An English date can do two jobs. It can say when the event happened, or it can set the “now” that the sentence is measured from: what is still left over at that date, what pattern holds then, and what is planned or forecast from it. To say when the event happened, write a bare `h_#…` / `h_…`. That “now” is [*as-of*](/as-of#as-of) (`henam` / `hunom` plus `/b/`): put the date on that hinge (`henam bl_#22,7`), and do not also write a spare `h_#22,7` for the same snapshot.
 
-A clock time, *before* or *after* may sit beside *as-of*, since the two say different things: `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal` is *As of 22 July, Azozon is sitting in a house before the departure*.
+A clock time, *before* or *after* may sit beside *as-of*, since the two say different things: `zazozon henam bl_#22,7 habam bludurul vehohel al blohahal` is *As of 22 July, Azozon is sitting in a house before the departure*.
 
 ## Brainstorming {#brainstorming}
 

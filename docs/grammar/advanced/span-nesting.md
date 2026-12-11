@@ -154,9 +154,9 @@ z-Ahelan | d-CITE[flaw]#| | v-tell
 **4.** *Azozon sees “flaw…” on the page.*
 
 ::: details Show answer
-`zazozon d[abezum#] vayebel ael bobonol.`
+`zazozon d[abezum#] vayebel ael blobonol.`
 
-z-Azozon | d-CITE[flaw]# | v-see | [on | b-page]
+z-Azozon | d-CITE[flaw]# | v-see | [on | bl-page]
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}

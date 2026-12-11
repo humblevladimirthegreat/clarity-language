@@ -141,11 +141,11 @@ A tie on the object fence puts the amount at the bar:
 
 The open `-m` forms of the rank joins take a bar too. With `doem` in place of `doel`, Azozon eats *about as many strawberries as planned*.
 
-A [hook](/hooks) and its `/b/` on the ranked item go right before the bar, the way they go right before a join word. Below, `em buwen` sits between the book and the bar:
+A [hook](/hooks) and its `/b/` on the ranked item go right before the bar, the way they go right before a join word. Below, `em bluwen` sits between the book and the bar:
 
-> `zanal em buwen thagom zol garolem.`
+> `zanal em bluwen thagom zol garolem.`
 >
-> [[z-book | [near | b-speaker]] | th-plan-itinerary | z-rank/more | g-heavy]
+> [[z-book | [near | bl-speaker]] | th-plan-itinerary | z-rank/more | g-heavy]
 >
 > "This book is heavier than planned."
 

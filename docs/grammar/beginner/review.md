@@ -254,10 +254,10 @@ The same two clauses as item 6, but now the walking needs Alazun to sit, and the
 **Rule:** [Only if, and if and only if](causation.md#only-if)
 :::
 
-**8.** `yel el bar zahelan vehohel.`
+**8.** `yel el blar zahelan vehohel.`
 
 ::: details Show answer
-y-question | [at | b-wh] | z-Ahelan | v-sit
+y-question | [at | bl-wh] | z-Ahelan | v-sit
 
 *Where does Ahelan sit?*
 
@@ -274,10 +274,10 @@ z-Azozon | d-candy | v-eat . d-cookie
 **Rule:** [Short replies](fill-ask-jobs.md#short-replies)
 :::
 
-**10.** `zedal em buwen.`
+**10.** `zedal em bluwen.`
 
 ::: details Show answer
-z-sandwich | [near | b-speaker]
+z-sandwich | [near | bl-speaker]
 
 *The sandwich is here.* (near me)
 
@@ -428,12 +428,12 @@ y-Ahelan | y-soft-prohibition | v-run
 **Rule:** [Standing behind or offering softly](firm-soft.md#firm-or-soft-act)
 :::
 
-**12.** *Alazun fights against a guard.* `zalazun vuvuvul uol bagayul.` or `zalazun vuvuvul ual bagayul.`
+**12.** *Alazun fights against a guard.* `zalazun vuvuvul uol blagayul.` or `zalazun vuvuvul ual blagayul.`
 
 ::: details Show answer
-`zalazun vuvuvul uol bagayul.`
+`zalazun vuvuvul uol blagayul.`
 
-z-Alazun | v-fight | [against | b-guard]
+z-Alazun | v-fight | [against | bl-guard]
 
 **`uol`** is *against*; **`ual`** is *out of* the guard.
 

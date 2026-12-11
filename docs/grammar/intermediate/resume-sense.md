@@ -196,7 +196,7 @@ A noun that names a time is recast on `/h/` as the occasion, English *then* or *
 >
 > "A night is quiet. Azozon walks that night."
 
-A place doesn't go on `/h/`. To say *there* of a place already named, write the hook that says where and resume the place in `/b/`: after `dohahal`, `al bohahar` is *in that house*.
+A place doesn't go on `/h/`. To say *there* of a place already named, write the hook that says where and resume the place in `/b/`: after `dohahal`, `al blohahar` is *in that house*.
 
 A noun resume of a verb is the event that just happened, with its participants:
 

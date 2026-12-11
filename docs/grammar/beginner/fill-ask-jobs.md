@@ -89,31 +89,31 @@ In the last row `har` is the question and also its answer. Under `yel` it's the 
 
 To ask *where?*, write an [extra-noun hook](hooks.md#extra-noun) (a short word like *at*, *in*, or *from* that brings in a `/b/` noun), then the blank `bar` on `/b/` after it. The hook says which *where* you mean, so don't leave it out: a bare `bar` isn't *where?* The first question below uses `el` *at*, and the second uses `al` *in*.
 
-> `yel el bar zahelan vowurol.`
+> `yel el blar zahelan vowurol.`
 >
-> y-question | [at | b-wh] | z-Ahelan | v-walk
+> y-question | [at | bl-wh] | z-Ahelan | v-walk
 >
 > "Where does Ahelan walk?"
 
-> `yel al bar zodozel vezuvel.`
+> `yel al blar zodozel vezuvel.`
 >
-> y-question | [in | b-wh] | z-dog | v-sleep
+> y-question | [in | bl-wh] | z-dog | v-sleep
 >
 > "What does the dog sleep in?"
 
 <!-- cheat-sheet: talking -->
 | Ageben | English |
 |--------|---------|
-| **`el bar`** | *Where at?* |
-| **`al bar`** | *In what?* |
-| **`ul bar`** | *Where from?* |
-| **`ol bar`** | *For whom?* |
-| **`el ber`** | *Anywhere?* |
-| **`el bur`** | *Where else?* |
+| **`el blar`** | *Where at?* |
+| **`al blar`** | *In what?* |
+| **`ul blar`** | *Where from?* |
+| **`ol blar`** | *For whom?* |
+| **`el bler`** | *Anywhere?* |
+| **`el blur`** | *Where else?* |
 
-The table has two patterns. In the first four rows the hook changes and the blank stays `bar`: `yel ul bar zahelan vowurol.` is *Where does Ahelan walk from?*, and with the hook `ol` *for* the same question asks *for whom?* In the last two rows the hook is `el` and the blank's vowel changes, as it does on `gar`. `el bur` asks *where else?*, and `el ber` asks *anywhere?*
+The table has two patterns. In the first four rows the hook changes and the blank stays `bar`: `yel ul blar zahelan vowurol.` is *Where does Ahelan walk from?*, and with the hook `ol` *for* the same question asks *for whom?* In the last two rows the hook is `el` and the blank's vowel changes, as it does on `gar`. `el blur` asks *where else?*, and `el bler` asks *anywhere?*
 
-Answer with the hook and the landmark, keeping the `/b/` letter: `yel el bar zahelan vowurol. el bohahal.` ("Where does Ahelan walk?" "At the house.").
+Answer with the hook and the landmark, keeping the `/b/` letter: `yel el blar zahelan vowurol. el blohahal.` ("Where does Ahelan walk?" "At the house.").
 
 **Compare with:** *when?* is `har` on `/h/`. Occasions are times or cases, so a place never goes there.
 
@@ -122,13 +122,13 @@ Answer with the hook and the landmark, keeping the `/b/` letter: `yel el bar zah
 
 To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank `bar`. That's the shape of *where?* again: a hook, then the blank. Because `om` says the `/b/` noun uses the thing, the question asks *who uses it?*
 
-> `yel zodozel om bar vowurol.`
+> `yel zodozel om blar vowurol.`
 >
-> y-question | [z-dog | [used-by | b-wh]] | v-walk
+> y-question | [z-dog | [used-by | bl-wh]] | v-walk
 >
 > "Whose dog walks?"
 
-Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om bar vowurol. om bazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `/b/` is not a sentence; as a reply to *whose?* it is a short reply.
+Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om blar vowurol. om blazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `/b/` is not a sentence; as a reply to *whose?* it is a short reply.
 
 ### How? {#how}
 <!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook takes a plain `/b/` noun, so its blank is `bar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol bar` (`yel aol bar zazozon varuyol.`). -->
@@ -143,7 +143,7 @@ To ask *how?*, use the same shape as *where?*: a word that says how the answer r
 
 `hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`. A hook takes a plain `/b/` noun, so its blank is `bar`. With `bar` after `hewem`, the blank is the recipient.
 
-To ask about means (*with what?*), use the *using* hook with the blank: `aol bar`. So `yel aol bar zazozon varuyol.` asks *What does Azozon write with?*
+To ask about means (*with what?*), use the *using* hook with the blank: `aol blar`. So `yel aol blar zazozon varuyol.` asks *What does Azozon write with?*
 
 ### Why? {#why}
 <!-- Agent summary: *why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case. *What for?* asks about an aim. In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's. People can report only their own aims, so make the listener the subject (`yel thovam blar zawan vowurol.`). With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for. -->
@@ -363,17 +363,17 @@ y-question | h-when | z-Ahelan | v-walk
 **3.** *Whose map does Alazun find?*
 
 ::: details Show answer
-`yel dagol om bar zalazun vumewel.`
+`yel dagol om blar zalazun vumewel.`
 
-y-question | [d-map | [used-by | b-wh]] | z-Alazun | v-find
+y-question | [d-map | [used-by | bl-wh]] | z-Alazun | v-find
 :::
 
 **4.** *Where does Ahelan walk?*
 
 ::: details Show answer
-`yel el bar zahelan vowurol.`
+`yel el blar zahelan vowurol.`
 
-y-question | [at | b-wh] | z-Ahelan | v-walk
+y-question | [at | bl-wh] | z-Ahelan | v-walk
 :::
 
 **5.** *What does Alazun find?* *The map.*
@@ -416,10 +416,10 @@ y-question | [h-like | bl-wh] | z-Ahelan | v-tell
 *How does Ahelan tell it?* (like what?)
 :::
 
-**3.** `yel el bur zodozel vezuvel.`
+**3.** `yel el blur zodozel vezuvel.`
 
 ::: details Show answer
-y-question | [at | b-wh-else] | z-dog | v-sleep
+y-question | [at | bl-wh-else] | z-dog | v-sleep
 
 *Where else does the dog sleep?*
 :::
@@ -450,14 +450,14 @@ z-Azozon | d-map | v-find . h-haste
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *When does Azozon walk?* `yel har zazozon vowurol.` or `yel el bar zazozon vowurol.`
+**1.** *When does Azozon walk?* `yel har zazozon vowurol.` or `yel el blar zazozon vowurol.`
 
 ::: details Show answer
 `yel har zazozon vowurol.`
 
 y-question | h-when | z-Azozon | v-walk
 
-**`har`** asks *when?*; **`el bar`** asks *where?*
+**`har`** asks *when?*; **`el blar`** asks *where?*
 :::
 
 #### Fix it {#beginner-fix-it}
@@ -465,9 +465,9 @@ y-question | h-when | z-Azozon | v-walk
 **1.** *Where does Alazun sleep?* <!-- lint: error -->`yol bar zalazun vezuvel.`
 
 ::: details Show answer
-`yel el bar zalazun vezuvel.`
+`yel el blar zalazun vezuvel.`
 
-y-question | [at | b-wh] | z-Alazun | v-sleep
+y-question | [at | bl-wh] | z-Alazun | v-sleep
 
 *Where?* needs the place hook before the blank; a bare **`bar`** is not *where?*
 :::

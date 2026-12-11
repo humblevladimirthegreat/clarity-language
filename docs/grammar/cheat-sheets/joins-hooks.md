@@ -142,7 +142,7 @@ A hook has no role letter: only a vowel (or two) and an ending. Tell the kinds a
 |-----------------|------|---------|---------|-------|
 | two words in the same role | [same-role](/hooks#including) | `zuvayal al zazozon` | *the family, including Azozon* | B |
 | front of the sentence | [glue to prior talk](/hooks#discourse-hooks) | `al zazozon vowurol` | *Additionally, Azozon walks* | B |
-| `/b/` right after, no recipient `/b/` right before | [extra noun](/hooks#extra-noun) | `zodozel vezuvel al bohahal` | *a dog sleeps in a house* | B |
+| `/b/` right after, no recipient `/b/` right before | [extra noun](/hooks#extra-noun) | `zodozel vezuvel al blohahal` | *a dog sleeps in a house* | B |
 | `-r`, nothing on the right | [point back](/in-clause-hooks#hook-resume) | `zalazun vehohel er` | *Alazun sits there* | I |
 | stacked vowel between two same-role words | [range](/ranges#ranges) | `zazozon oel zahelan` | *Azozon through Ahelan* | I |
 | fused onto a citation | [hook compound](/hook-compounds#hook-compounds) | `vowurolul` | *leave* | A |
@@ -174,7 +174,7 @@ More: [parallel chains](/in-clause-hooks#parallel-chains) `zuvayal am zazozon ul
 
 Hook, then the landmark in `/b/`. `-m` makes the landmark the general setting. `-r` drops the landmark and [points back](/in-clause-hooks#hook-resume).
 
-Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (shown from *walk*). Its vowels before `x` (or `mx` for the `-m` setting) and a stem make a [hook prefix](/hook-compounds#hook-prefixes). With an [abstract landmark](/extra-noun-hooks#abstract-landmarks) the hook keeps its place meaning: `al babowum` *in a crisis*, `ual baram` *out of debt*.
+Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (shown from *walk*). Its vowels before `x` (or `mx` for the `-m` setting) and a stem make a [hook prefix](/hook-compounds#hook-prefixes). With an [abstract landmark](/extra-noun-hooks#abstract-landmarks) the hook keeps its place meaning: `al blabowum` *in a crisis*, `ual blaram` *out of debt*.
 
 | `-l` | `-m` | `-r` | Fused `-l` | Prefix `-l` | Prefix `-m` |
 |--------|--------|--------|--------------|---------------|---------------|
@@ -222,22 +222,22 @@ Role letter, the hook's vowels (`m` for its setting, `r` to point back), `x`, th
 
 | Ageben | English | Stage |
 |--------|---------|-------|
-| `ul barl` + clause | [*since*](/hooks#since) (that happened) | B |
-| `el bar` | [*somewhere*](/here-there#place-indefinites); in a question, *where?* | B |
-| `el bur` / `el bal` / `el bual` | [*somewhere else*](/here-there#place-indefinites) / *nowhere* / *everywhere* | B |
-| `aol bar` (in a question) | [*with what?*](/fill-ask-jobs#how) | B |
-| `em buwen` / `em bawan` | [*here*, *this*](/here-there#deixis) / *there by you*, *that* | B |
-| `em bayan` / `um bayan` | [*here with us*](/here-there#deixis) / *over there* | B |
-| `vavobol oel buwen` | [*comes to me*](/here-there#deixis) | B |
-| `dubogal velobal oel buwen` | [*brings me the package*](/here-there#deixis) | B |
-| `zodozel om buwen` | [*my dog*](/social-ties#genitive) (in my use) | B |
+| `ul blarl` + clause | [*since*](/hooks#since) (that happened) | B |
+| `el blar` | [*somewhere*](/here-there#place-indefinites); in a question, *where?* | B |
+| `el blur` / `el blal` / `el blual` | [*somewhere else*](/here-there#place-indefinites) / *nowhere* / *everywhere* | B |
+| `aol blar` (in a question) | [*with what?*](/fill-ask-jobs#how) | B |
+| `em bluwen` / `em blawan` | [*here*, *this*](/here-there#deixis) / *there by you*, *that* | B |
+| `em blayan` / `um blayan` | [*here with us*](/here-there#deixis) / *over there* | B |
+| `vavobol oel bluwen` | [*comes to me*](/here-there#deixis) | B |
+| `dubogal velobal oel bluwen` | [*brings me the package*](/here-there#deixis) | B |
+| `zodozel om bluwen` | [*my dog*](/social-ties#genitive) (in my use) | B |
 
 ## Don't mix up {#dont-mix-up}
 
 | This | vs | That |
 |------|----|------|
 | `zodozel zul` *no dog* ([join denies](/universals-domains#universals-domains-generics)) | | `zuvayal ul zazozon` *the family except Azozon* ([hook takes B out of A](/hooks#except)) |
-| `zexual blohahal vezuvel` *everyone at the house sleeps* ([who counts](/hooked-joins#hooked-joins)) | | `zual vezuvel el bohahal` *everyone sleeps at the house* (where it happens) |
+| `zexual blohahal vezuvel` *everyone at the house sleeps* ([who counts](/hooked-joins#hooked-joins)) | | `zual vezuvel el blohahal` *everyone sleeps at the house* (where it happens) |
 | `zuhunam gan blazozon` *a team including Azozon* ([join-relation](/join-relations#join-relations)) | | `zuhunam al zazozon` *the team, including Azozon* (afterthought) |
 | `zazozon zahelan zal` *the two of them* ([vs a range](/ranges#ranges)) | | `zazozon oel zahelan` *Azozon through Ahelan*; `zazozon zahelan zaol` *Azozon, then Ahelan* |
 | hook `oel` *toward X* ([where a path ends](/extra-noun-hooks#extra-noun-intermediate)) | | `zaol` + X *start with X* ([where it starts](/rank-joins#route-ao)) |

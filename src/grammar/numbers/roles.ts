@@ -133,9 +133,9 @@ export const grammar = {
         anchor: "stacked-markers.md#stacked-markers",
         quote: "So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`).",
       },
-      accept: ["zazozon al burahal gruebal vehohel."],
+      accept: ["zazozon al blurahal gruebal vehohel."],
       reject: [],
-      differ: [["zazozon al burahal grebal vehohel.", "zazozon al burahal gruebal vehohel."]],
+      differ: [["zazozon al blurahal grebal vehohel.", "zazozon al blurahal gruebal vehohel."]],
     },
     {
       id: "number.marker.errorBound",

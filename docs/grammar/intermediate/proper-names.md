@@ -274,9 +274,9 @@ Both nouns still end in `-l`, because tea and coffee are kinds here. Here is tha
 
 A two-vowel hook, the kind that brings in a landmark after the verb, names its phrase the same way. `aol` is *using*; with `aon`, the verb and its landmark together are the title of an act:
 
-> `zazozon vozuyel aon bedudal.`
+> `zazozon vozuyel aon bledudal.`
 >
-> z-Azozon | NAME[v-sing | using | b-tea]
+> z-Azozon | NAME[v-sing | using | bl-tea]
 >
 > "Azozon performs Singing-Using-Tea." (a titled act)
 
@@ -325,7 +325,7 @@ The family name describes the given name, so the person is still one noun in one
 
 Put the family name first, through [`gl-`](/left-bound-adjectives) (`glolowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
 
-The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om buvayal golowon` is *the Olowon family’s house*.
+The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om bluvayal golowon` is *the Olowon family’s house*.
 
 A full name can be a [greeting](/word-endings#greeting) too: `alon golowon.` is Alon Olowon saying hello. A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*).
 
@@ -475,14 +475,14 @@ z-Uhaha-x-Ebahen | v-write
 *Hospital-Bed writes.* (the ward, as an office)
 :::
 
-**6.** `zalazun varuyol aon bazabanam.`
+**6.** `zalazun varuyol aon blazabanam.`
 
 ::: details Show answer
-z-Alazun | NAME[v-write | using | b-japanese]
+z-Alazun | NAME[v-write | using | bl-japanese]
 
 *Alazun performs Writing-Using-Japanese.* (the ward's titled language hour)
 
-With **`aon`**, the verb and its landmark together are the title; with **`aol`**, `zalazun varuyol aol bazabanam.` is *Alazun writes using Japanese.*
+With **`aon`**, the verb and its landmark together are the title; with **`aol`**, `zalazun varuyol aol blazabanam.` is *Alazun writes using Japanese.*
 :::
 
 #### Pick one {#intermediate-pick-one}

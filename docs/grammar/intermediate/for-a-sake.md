@@ -262,7 +262,7 @@ A sake word on the clause, with or without a `bl-` word, is your own remark on w
 
 To ask whether the act serves a need, say the act first and ask about it: `zazozon vowurol. yel zarth gobatham blawan.` is *Azozon walks. Is that good for your health?*
 
-**Compare with:** the *for* hook (`ol balazun`) names who the act is for without naming which sake.
+**Compare with:** the *for* hook (`ol blalazun`) names who the act is for without naming which sake.
 
 ### Practice {#intermediate-practice}
 

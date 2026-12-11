@@ -149,7 +149,7 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 
 The hand in the first example took `gobom`, because `gobom` is a part that belongs to the thing's structure, as a bone belongs to the body. `gozowum` is a piece taken off the thing, such as a slice of bread.
 
-With `gadam`, the noun before it is the vessel and the `bl-` word is the filling. Turned around, `dedudal gadam bledodal` says the tea is the vessel and the teapot is its filling. *Tea of the teapot*, tea that is in that pot, says where the tea is, so it takes the *in* hook `al` (`al bedodal`).
+With `gadam`, the noun before it is the vessel and the `bl-` word is the filling. Turned around, `dedudal gadam bledodal` says the tea is the vessel and the teapot is its filling. *Tea of the teapot*, tea that is in that pot, says where the tea is, so it takes the *in* hook `al` (`al bledodal`).
 
 `guvam` is for a work that reproduces how a thing looks, sounds or is shaped: a photo, a recording, a model, a map, a statue, an imitation. Everything else a work conveys is `gehugom`, however the work conveys it: *a description of the house* and a character based on Alazun are both *about*. So footage of a storm is `guvam`, and a documentary about the storm is `gehugom`. A transcript is neither of the two. It is made from the speech, so it is origin, as *the sound of the drums* is: `zazozon dobonol gaham blezuyol vayebel.` is *Azozon sees the transcript of the speech*.
 
@@ -161,7 +161,7 @@ One work can have both ties. In the next example the photo reproduces how a dog 
 >
 > "Azozon sees a photo of a dog, about liberty."
 
-English *her photo* can mean two things. The photo Alazun keeps is plain `om` (`zugewel om balazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). The person a photo shows, or a work is about, is a `bl-` word inside the work's phrase. That person isn't a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
+English *her photo* can mean two things. The photo Alazun keeps is plain `om` (`zugewel om blalazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). The person a photo shows, or a work is about, is a `bl-` word inside the work's phrase. That person isn't a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
 
 > `zuwen dugewel guvam blayan vobohal hwevam blalazun.`
 >
@@ -187,9 +187,9 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 
 With the hook instead, the sentence names the source of the walk:
 
-> `zual ul banaham vowurol.`
+> `zual ul blanaham vowurol.`
 >
-> z-everything | [from | b-town] | v-walk
+> z-everything | [from | bl-town] | v-walk
 >
 > "Everyone walks from the town."
 
@@ -210,7 +210,7 @@ As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *
 
 **Compare with:**
 
-- When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om bazozon`). Ownership is `gegunum` + a `bl-` word (`zodozel gegunum blazozon`, [joins](list-structure.md#scope-fence-p-join)). A need from [sakes](/sakes) on `/ɡ/` also says the thing is the speaker's.
+- When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om blazozon`). Ownership is `gegunum` + a `bl-` word (`zodozel gegunum blazozon`, [joins](list-structure.md#scope-fence-p-join)). A need from [sakes](/sakes) on `/ɡ/` also says the thing is the speaker's.
 - Place *in* is the hook `al`, and path *from* is the hook `ul` ([extra nouns](/extra-noun-hooks#extra-noun-intermediate)).
 - *A house like Azozon’s* is [likeness](/relations#likeness) (`gewem`), not *made of*. *A book for a hammer* as a swap is [exchange](/relations#exchange) (`geham`).
 - `guvam` is what a picture shows. A photo that looks like another photo is likeness (`gewem`).

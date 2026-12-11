@@ -45,7 +45,7 @@ describe("morphGlossLine — hooked joins (hooked-joins.md#hooked-joins)", () =>
     expectLine("zexual blohahal gogozel vezuvel.", "[z-at-x-everything | bl-house | g-cat] | v-sleep");
   });
   it("glosses a point-back hook, and on /h/ a time", () => {
-    expectLine("zazozon vehohel el bohahal. zerxual vezuvel.", "z-Azozon | v-sit | [at | b-house] . z-there-x-everything | v-sleep");
+    expectLine("zazozon vehohel el blohahal. zerxual vezuvel.", "z-Azozon | v-sit | [at | b-house] . z-there-x-everything | v-sleep");
     expectLine("zazozon vowurol halam blozulul. zawan vebal hurxal.", "z-Azozon | v-walk | [h-after | bl-storm] . z-listener | v-hear | h-since.then-x-never");
     expectLine("zawan vebal huxam blozulul.", "z-listener | v-hear | [h-from-x-never.open | bl-storm]");
   });
@@ -158,12 +158,12 @@ describe("morphGlossLine — SHARED only where it can describe the join", () => 
     expectLine("zazozon vowurol bohahal oel bobewol.", "z-Azozon | v-walk | b-house | through | b-pencil");
   });
   it("reads a hook right after a landmark as an extra noun on it, never a range", () => {
-    expectLine("zazozon vowurol al bohahal el bobewol.", "z-Azozon | v-walk | [in | [b-house | [at | b-pencil]]]");
-    expectLine("zazozon vowurol al bohahal aol bobewol.", "z-Azozon | v-walk | [in | [b-house | [using | b-pencil]]]");
-    expectLine("zazozon vowurol al bohahal uel bobewol.", "z-Azozon | v-walk | [in | [b-house | [through | b-pencil]]]");
-    expectLine("zazozon vowurol al bohahal oel bobewol.", "z-Azozon | v-walk | [in | [b-house | [toward | b-pencil]]]");
-    expectLine("zazozon vowurol al bohahal ual bobewol.", "z-Azozon | v-walk | [in | [b-house | [out-of | b-pencil]]]");
-    expectLine("zalazun dobonol aol bobewol varuyol.", "z-Alazun | d-page | [using | b-pencil] | v-write");
+    expectLine("zazozon vowurol al blohahal el blobewol.", "z-Azozon | v-walk | [in | [b-house | [at | b-pencil]]]");
+    expectLine("zazozon vowurol al blohahal aol blobewol.", "z-Azozon | v-walk | [in | [b-house | [using | b-pencil]]]");
+    expectLine("zazozon vowurol al blohahal uel blobewol.", "z-Azozon | v-walk | [in | [b-house | [through | b-pencil]]]");
+    expectLine("zazozon vowurol al blohahal oel blobewol.", "z-Azozon | v-walk | [in | [b-house | [toward | b-pencil]]]");
+    expectLine("zazozon vowurol al blohahal ual blobewol.", "z-Azozon | v-walk | [in | [b-house | [out-of | b-pencil]]]");
+    expectLine("zalazun dobonol aol blobewol varuyol.", "z-Alazun | d-page | [using | b-pencil] | v-write");
   });
 });
 
@@ -237,7 +237,7 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zoel", "z-equal-rank");
     expectLine("zogozelx g=+ vehohel.", "[z-cat-x | g-some-amount] | v-sit");
     expectLine("yel zogozelx g=+ vehohel.", "y-question | [z-cat-x | g-how-many] | v-sit");
-    expectLine("yel zazozon vehohel el b=#.", "y-question | z-Azozon | v-sit | [at | b-which-place]");
+    expectLine("yel zazozon vehohel el bl=#.", "y-question | z-Azozon | v-sit | [at | b-which-place]");
     expectLine("zoem", "z-equal-rank.open");
     expectLine("zar", "z-something");
     expectLine("zul", "z-not");
@@ -250,10 +250,10 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("ol", "in.other.words");
     expectLine("aol", "in.fact");
     expectLine("ul", "except");
-    expectLine("zazozon vezuvel al bohahal.", "z-Azozon | v-sleep | [in | b-house]");
+    expectLine("zazozon vezuvel al blohahal.", "z-Azozon | v-sleep | [in | b-house]");
     expectLine("zodozelx al zogozel.", "z-dog-x | including | z-cat");
-    expectLine("zazozon ul bezahol vowurol oel bedavol.", "z-Azozon | [from | b-station] | v-walk | [toward | b-train]");
-    expectLine("zazozon vezuvel welazem al bohahal.", "z-Azozon | v-sleep | [[w-very | in] | b-house]");
+    expectLine("zazozon ul blezahol vowurol oel bledavol.", "z-Azozon | [from | b-station] | v-walk | [toward | b-train]");
+    expectLine("zazozon vezuvel welazem al blohahal.", "z-Azozon | v-sleep | [[w-very | in] | b-house]");
     expectLine("zebodalx wal ul zazudal.", "z-plate-x | [w-never | except] | z-salad");
     expectLine("zazozon welazem hewem bladozal vowurol.", "z-Azozon | [[w-very | h-like] | bl-duck] | v-walk");
     expectLine("hal", "h-never");
@@ -384,8 +384,8 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("vudurul", "v-departure");
     expectLine("welazem", "w-very");
     expectLine("gelazem", "g-big");
-    expectLine("al bohahal", "[in | b-house]");
-    expectLine("aol bohowel", "[using | b-hammer]");
+    expectLine("al blohahal", "[in | b-house]");
+    expectLine("aol blohowel", "[using | b-hammer]");
     expectLine("hewem", "h-like");
     expectLine("gewem", "g-like");
     expectLine("gobom", "g-part-of");
@@ -668,8 +668,8 @@ describe("compareMorphGloss", () => {
   });
 
   it("a hook + /b/ after a landmark describes that landmark; after a recipient it is same-role", () => {
-    expectLine("zawan al bahaham em buwen vavel", "z-listener | [in | [b-locality | [near | b-speaker]]] | v-hatch");
-    expectLine("zazozon vudurol hevam blavulul em buwen", "z-Azozon | v-dance | [h-around | [bl-fire | [near | b-speaker]]]");
+    expectLine("zawan al blahaham em bluwen vavel", "z-listener | [in | [b-locality | [near | b-speaker]]] | v-hatch");
+    expectLine("zazozon vudurol hevam blavulul em bluwen", "z-Azozon | v-dance | [h-around | [bl-fire | [near | b-speaker]]]");
     expectLine("zazozon balazun al bahelan vezuyol", "z-Azozon | b-Alazun | including | b-Ahelan | v-tell");
   });
 
@@ -680,9 +680,9 @@ describe("compareMorphGloss", () => {
   });
 
   it("em + /b/ goes inside the bracket of the noun on its left", () => {
-    expectLine("zodozel gelazem om buwen", "[z-dog | g-big | [used-by | b-speaker]]");
-    expectLine("zodozel om buwen gelazem", "[z-dog | [used-by | [b-speaker | g-big]]]");
-    expectLine("zodozel gelazem al bahaham om buwen", "[z-dog | g-big] | [in | [b-locality | [used-by | b-speaker]]]");
+    expectLine("zodozel gelazem om bluwen", "[z-dog | g-big | [used-by | b-speaker]]");
+    expectLine("zodozel om bluwen gelazem", "[z-dog | [used-by | [b-speaker | g-big]]]");
+    expectLine("zodozel gelazem al blahaham om bluwen", "[z-dog | g-big] | [in | [b-locality | [used-by | b-speaker]]]");
     expectLine("zazozon balazun om buwen vezuyol", "z-Azozon | b-Alazun | rather.open | b-speaker | v-tell");
   });
 
@@ -822,7 +822,7 @@ describe("morphGlossLine — standalone joins", () => {
     expectLine("zal vowurol.", "z-none | v-walk");
     expectLine("zam vowurol.", "z-none.open | v-walk");
     expectLine("zual vowurol.", "z-everything | v-walk");
-    expectLine("zazozon vowurol el bual.", "z-Azozon | v-walk | [at | b-everything]");
+    expectLine("zazozon vowurol el blual.", "z-Azozon | v-walk | [at | b-everything]");
     expectLine("zazozon vayebel dal.", "z-Azozon | v-see | d-none");
     expectLine("zazozon zual vowurol.", "[z-Azozon | z-everything-but] | v-walk");
     expectLine("zazozon zalazun zal vowurol.", "[z-Azozon | z-Alazun | z-and] | v-walk");
@@ -871,7 +871,7 @@ describe("morphGlossLine — topic and generic pronouns", () => {
     expectLine("zeyel vowurol.", "z-person | v-walk");
   });
   it("glosses a topic word with its own hooks, and the clearing linkers", () => {
-    expectLine("xodozel om bazozon zalazun vayebel.", "x-dog | [used-by | b-Azozon] | z-Alazun | v-see");
+    expectLine("xodozel om blazozon zalazun vayebel.", "x-dog | [used-by | b-Azozon] | z-Alazun | v-see");
     expectLine("xevewom zazozon vowurol.", "x-next | z-Azozon | v-walk");
     expectLine("hehugom blazozon zalazun vowurol.", "[h-about | bl-Azozon] | z-Alazun | v-walk");
   });
@@ -926,19 +926,19 @@ describe("morphGlossLine — verb-phrase join items", () => {
   });
 
   it("takes an extra-noun hook into the item of the verb after it", () => {
-    expectLine("zazozon vowurol ul b_9 veruvol val.", "z-Azozon | [v-walk | [[from | b-_9] | v-run] | v-and]");
-    expectLine("zazozon vowurol ul barl zalazun vezuvel.", "z-Azozon | v-walk | [from | b-that-clause] | z-Alazun | v-sleep");
+    expectLine("zazozon vowurol ul bl_9 veruvol val.", "z-Azozon | [v-walk | [[from | b-_9] | v-run] | v-and]");
+    expectLine("zazozon vowurol ul blarl zalazun vezuvel.", "z-Azozon | v-walk | [from | b-that-clause] | z-Alazun | v-sleep");
   });
 });
 
 describe("morphGlossLine — from … to", () => {
   it("reads ul X oel Y as one unit, wherever it sits", () => {
-    expectLine("zazozon ul b_9 oel b_17 vowurol.", "z-Azozon | [from | b-_9 | toward | b-_17] | v-walk");
-    expectLine("zazozon vowurol veruvol val ul b_9 oel b_17.", "z-Azozon | [v-walk | v-run | v-and] | [from | b-_9 | toward | b-_17]");
-    expectLine("zazozon vowurol ul b_9 oel b_17 veruvol val.", "z-Azozon | [v-walk | [[from | b-_9 | toward | b-_17] | v-run] | v-and]");
+    expectLine("zazozon ul bl_9 oel bl_17 vowurol.", "z-Azozon | [from | b-_9 | toward | b-_17] | v-walk");
+    expectLine("zazozon vowurol veruvol val ul bl_9 oel bl_17.", "z-Azozon | [v-walk | v-run | v-and] | [from | b-_9 | toward | b-_17]");
+    expectLine("zazozon vowurol ul bl_9 oel bl_17 veruvol val.", "z-Azozon | [v-walk | [[from | b-_9 | toward | b-_17] | v-run] | v-and]");
   });
 
   it("keeps the straddling form as two extra nouns", () => {
-    expectLine("zazozon ul b_9 vowurol oel b_17.", "z-Azozon | [from | b-_9] | v-walk | [toward | b-_17]");
+    expectLine("zazozon ul bl_9 vowurol oel bl_17.", "z-Azozon | [from | b-_9] | v-walk | [toward | b-_17]");
   });
 });

@@ -139,7 +139,7 @@ describe("buildMap", () => {
   });
 
   it("glosses a node with the morph line's label for its word in its sentence", () => {
-    const text = "zodozel zogozel zal om bahelan vowurol.";
+    const text = "zodozel zogozel zal om blahelan vowurol.";
     const stretches = [stretch(readText(text, tables))];
     const shared = (contexts?: MorphGlossContext[]) => buildMap(stretches, [], tables, contexts).root.children[0]!.brackets[0]!.shared[0]!;
     assert.equal(shared(morphGlossContexts(text, tables)).gloss, "used-by");

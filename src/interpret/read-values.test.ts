@@ -53,13 +53,13 @@ describe("reader (C15): values the realizer reads", () => {
   });
 
   it("extra-noun-hooks.md: a hook on the left of its landmark is a detail of the term it follows", () => {
-    const [reading] = read("zazozon danal om balazun vayebel.");
+    const [reading] = read("zazozon danal om blalazun vayebel.");
     const term = reading!.claim.roles.d;
     assert.ok(term && "details" in term && term.details?.some((d) => d.values["onLeft"]));
   });
 
   it("social-ties.md#genitive: a hook after a noun's adjective is a detail of that noun, after the adjective", () => {
-    const [reading] = read("zodozel gelazem om buwen vezuvel.");
+    const [reading] = read("zodozel gelazem om bluwen vezuvel.");
     const term = reading!.claim.roles.z;
     const details = term && "details" in term ? term.details : undefined;
     assert.deepEqual(details?.map((d) => d.key), ["slot:adj", "hookJob:genitive"]);
@@ -69,9 +69,9 @@ describe("reader (C15): values the realizer reads", () => {
 
   it("proper-names.md#titled-phrases: a hook on -n names the unit it titles with its landmark", () => {
     const titled = (text: string) => keyed(read(text), "hookJob:extraNoun").map((d) => d.values["titleLeft"]);
-    assert.deepEqual(titled("zazozon danal aon babewol varuyol."), ["d"]);
-    assert.deepEqual(titled("zazozon vozuyel aon bedudal."), ["v"]);
-    assert.deepEqual(titled("zazozon vozuyel aol bedudal."), [undefined]);
+    assert.deepEqual(titled("zazozon danal aon blabewol varuyol."), ["d"]);
+    assert.deepEqual(titled("zazozon vozuyel aon bledudal."), ["v"]);
+    assert.deepEqual(titled("zazozon vozuyel aol bledudal."), [undefined]);
   });
 
   it("conversation-length.md: a talk-length greeting hosts the name it greets with", () => {

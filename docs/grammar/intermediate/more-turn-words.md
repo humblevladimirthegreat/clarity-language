@@ -473,7 +473,7 @@ A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) r
 
 A call takes none: the person you call is not more or less called. The degree word is about the reaction itself, and a tone mark is about how you sound saying it, so the two can go together.
 
-To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol bazozon.` `ol` is the hook for *for*, so `ol bazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
+To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol blazozon.` `ol` is the hook for *for*, so `ol blazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
 
 ### Practice {#intermediate-practice}
 

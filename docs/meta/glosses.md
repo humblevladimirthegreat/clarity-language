@@ -230,7 +230,7 @@ Morph uses the published **concrete** or **abstract** for that ending, unless `e
 | `vayebel` | `v-see` | *sees* |
 | `vehohel` | `v-sit` | *sits* |
 | `vezuyol` | `v-tell` | *tells* |
-| `al bohahal` | `in | b-house` | *in a house* |
+| `al blohahal` | `in | b-house` | *in a house* |
 | `welazem` | `w-very` | *very* |
 | `zayebel` | `z-eye` | *the eye* (no packing on `/z/`) |
 

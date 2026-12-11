@@ -276,9 +276,9 @@ Some stems name a relation (who is bound to whom), not an action. The other pers
 
 **Compare with:** *for someone* (who the act is meant to benefit) is the extra-noun hook `ol` plus `/b/`, not the recipient. In the next sentence the paying is meant to benefit Alazun, and nobody is named as the one paid, so `b` as a part consonant doesn't name Alazun there.
 
-> `zazozon daral varal ol balazun.`
+> `zazozon daral varal ol blalazun.`
 >
-> z-Azozon | d-money | v-pay | [for | b-Alazun]
+> z-Azozon | d-money | v-pay | [for | bl-Alazun]
 >
 > "Azozon pays money for Alazun."
 

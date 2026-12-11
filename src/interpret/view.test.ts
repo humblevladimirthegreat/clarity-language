@@ -118,8 +118,8 @@ describe("partyEvidence: evidentiality.md#hand-depth", () => {
 
 describe("askView", () => {
   // Azozon, calling Alazun: *The book is at the box.* Azozon, calling Ahelan: *The book is at the table.*
-  const log = buildLog(turns(["azozon", "yalazun. zanal el bubogal."], ["azozon", "yahelan. zanal el bedohel."]), tables);
-  const where = readQuestion(log, "yel zanal el bar.", tables)[0]!;
+  const log = buildLog(turns(["azozon", "yalazun. zanal el blubogal."], ["azozon", "yahelan. zanal el bledohel."]), tables);
+  const where = readQuestion(log, "yel zanal el blar.", tables)[0]!;
 
   it("the whole log answers with both places; each addressee's view with the one they were told", () => {
     assert.deepEqual(
@@ -146,7 +146,7 @@ describe("askView", () => {
   });
 
   it("the view is evidence for a belief, not a reading of one: no holder claim answers what Alazun thinks", () => {
-    const thinks = readQuestion(log, "yel zanal theyomalazun el bar.", tables)[0]!;
+    const thinks = readQuestion(log, "yel zanal theyomalazun el blar.", tables)[0]!;
     assert.deepEqual(askView(thinks, view(log, "alazun"), log), []);
   });
 });
@@ -252,8 +252,8 @@ describe("view: the access the text states (interpreter.md#knowledge-views)", ()
 
 describe("askView: a pronoun bound into a turn the party missed", () => {
   // Azozon, calling Ahelan: *Alazun's cat is here.* Azozon, calling Alazun: *It is black.*
-  const log = buildLog(turns(["azozon", "yahelan. zogozel om balazun vuzuvem."], ["azozon", "yalazun. zogozer vubulel."]), tables);
-  const black = readQuestion(log, "yel zogozel om balazun vubulel.", tables)[0]!;
+  const log = buildLog(turns(["azozon", "yahelan. zogozel om blalazun vuzuvem."], ["azozon", "yalazun. zogozer vubulel."]), tables);
+  const black = readQuestion(log, "yel zogozel om blalazun vubulel.", tables)[0]!;
 
   it("the match stands on the log's binding, marked unseen with the antecedent's turn", () => {
     assert.deepEqual(
@@ -266,8 +266,8 @@ describe("askView: a pronoun bound into a turn the party missed", () => {
     const [match] = askView(black, view(log, "azozon"), log);
     assert.equal(match?.turn, 1);
     assert.ok(!("unseen" in match!));
-    const witnessed = buildLog(turns(["azozon", "yahelan. zogozel om balazun vuzuvem.", [{ party: "alazun", how: "heard" }]], ["azozon", "yalazun. zogozer vubulel."]), tables);
-    const heard = askView(readQuestion(witnessed, "yel zogozel om balazun vubulel.", tables)[0]!, view(witnessed, "alazun"), witnessed);
+    const witnessed = buildLog(turns(["azozon", "yahelan. zogozel om blalazun vuzuvem.", [{ party: "alazun", how: "heard" }]], ["azozon", "yalazun. zogozer vubulel."]), tables);
+    const heard = askView(readQuestion(witnessed, "yel zogozel om blalazun vubulel.", tables)[0]!, view(witnessed, "alazun"), witnessed);
     assert.deepEqual(
       heard.map((m) => [m.turn, m.unseen]),
       [[1, undefined]],

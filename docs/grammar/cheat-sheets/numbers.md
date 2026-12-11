@@ -127,7 +127,7 @@ Drop every digit and the word says what kind of number, not its value. With `-r`
 | [Some amount](/digitless-exponents#a-number-with-no-digits) | `zazozon drar vayebel.` | *Azozon sees some number of them.* | I |
 | [How many?](/digitless-exponents#a-number-with-no-digits) | `yel drar zazozon vayebel.` | *How many does Azozon see?* | I |
 | [How many cats?](/digitless-exponents#how-many) | `yel dogozelx grar zazozon vayebel.` | *How many cats does Azozon see?* | I |
-| [Which place?](/digitless-exponents#how-many) | `yel el bror zalazun vehohel.` | *Which place does Alazun sit in?* (first, second, and so on) | I |
+| [Which place?](/digitless-exponents#how-many) | `yel el blror zalazun vehohel.` | *Which place does Alazun sit in?* (first, second, and so on) | I |
 | [How big?](/digitless-exponents#how-big): blank on `/w/` | `yel wrar gelazem zodozel.` | *How big is the dog?* | I |
 | [How fast?](/digitless-exponents#how-big) | `yel wrar hadurom zodozel veruvol.` | *How fast does the dog run?* | I |
 
@@ -244,7 +244,7 @@ A digit string under `/h/` with no relation word before it. Clock is `h_…`; a 
 | [At a time](/digit-strings#time) | `h_15,30 zazozon vowurol.` | *At 15:30 Azozon walks.* | B |
 | [March](/digit-strings#time) | `zamalom grogel` | *March* | B |
 | [A year](/digit-strings#time) | `zovuvam g_1962` | *1962* | B |
-| [From … to](/digit-strings#time) | `zazozon ul b_9 oel b_17 vowurol.` | *Azozon walks from 9:00 to 17:00.* | B |
+| [From … to](/digit-strings#time) | `zazozon ul bl_9 oel bl_17 vowurol.` | *Azozon walks from 9:00 to 17:00.* | B |
 
 Digitless `hrel` is *some clock or date*; `hrer` asks *when?* *Three times* (`hragel`) is not a clock time.
 

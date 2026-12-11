@@ -109,7 +109,7 @@ describe("spellView: declines", () => {
   });
 
   it("a realizer gap, with its key: a stance word before an `el` member", () => {
-    const { out } = spelled("abodun", "azozon", "zanal thebam blalazun throdol thalom el bubogal.", [{ party: "abodun", how: "heard" }], "yel zanal el bar.");
+    const { out } = spelled("abodun", "azozon", "zanal thebam blalazun throdol thalom el blubogal.", [{ party: "abodun", how: "heard" }], "yel zanal el blar.");
     assert.ok("decline" in out && out.decline.reason === "gap", JSON.stringify(out));
     assert.deepEqual([out.decline.kind, out.decline.key], ["noRule", "slot:newMember"]);
   });

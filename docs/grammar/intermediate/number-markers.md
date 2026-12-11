@@ -96,11 +96,11 @@ As the object it takes `d`:
 
 As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *from* and `oel` *toward* were already number words on `/b/`:
 
-> `zazozon ul b_9 oel b_17 vowurol.`
+> `zazozon ul bl_9 oel bl_17 vowurol.`
 >
-> 🔊 `zazozon ul brenal oel brebarel vowurol.`
+> 🔊 `zazozon ul blrenal oel blrebarel vowurol.`
 >
-> z-Azozon | [from | b-_9 | toward | b-_17] | v-walk
+> z-Azozon | [from | bl-_9 | toward | bl-_17] | v-walk
 >
 > "Azozon walks from 9:00 to 17:00."
 

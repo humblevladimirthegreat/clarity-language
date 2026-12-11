@@ -31,7 +31,7 @@ describe("solve: a noun's details under a say word", () => {
   it("two descriptions of a book are two acts: no clash", async () => {
     for (const [a, b] of [
       ["danal gelazem", "danal gubulel"],
-      ["danal om balazun", "danal om bahelan"],
+      ["danal om blalazun", "danal om blahelan"],
       ["danal g_3", "danal g_5"],
     ]) {
       assert.deepEqual(await clashing([allow(a!), forbid(b!)]), [], `${a} / ${b}`);
@@ -46,8 +46,8 @@ describe("solve: a noun's details under a say word", () => {
   });
 
   it("a ban on a book meets a permission for Alazun's book, never the other way", async () => {
-    assert.deepEqual(await clashing([forbid("danal"), allow("danal om balazun")]), [["t:0.0", "t:0.1"]]);
-    assert.deepEqual(await clashing([forbid("danal om balazun"), allow("danal")]), []);
+    assert.deepEqual(await clashing([forbid("danal"), allow("danal om blalazun")]), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual(await clashing([forbid("danal om blalazun"), allow("danal")]), []);
     assert.equal(await verdict([forbid("danal")], allow("danal gubulel")), "no");
     assert.equal(await verdict([forbid("danal gubulel")], allow("danal gubulel")), "no");
     assert.equal(await verdict([forbid("danal gubulel")], allow("danal")), "unknown");
@@ -59,15 +59,15 @@ describe("solve: a noun's details under a say word", () => {
   });
 
   it("your book is the called person's book (permission-consent.md#consent)", async () => {
-    const doc = translate(said(["yazozon. zuwen danal om bawan vanalayebel hwevar blawan."]), base);
+    const doc = translate(said(["yazozon. zuwen danal om blawan vanalayebel hwevar blawan."]), base);
     assert.deepEqual(doc.left, []);
     assert.match(doc.program, /d\(kd\(ana,w\(dt\("hookJob:genitive","om",azozo,w\)\)\)\)/);
-    const log = ["yazozon. zalazun danal om bawan vanalayebel hwuval.", forbid("danal om bazozon", "zalazun")];
+    const log = ["yazozon. zalazun danal om blawan vanalayebel hwuval.", forbid("danal om blazozon", "zalazun")];
     assert.equal((await clashing(log)).length, 1);
   });
 
   it("a pronoun resumes the same book after another call", async () => {
-    const first = "yazozon. zalazun danal om bawan vanalayebel hwuval.";
+    const first = "yazozon. zalazun danal om blawan vanalayebel hwuval.";
     for (const next of ["zalazun danar vanalayebel hwuvul.", "yahelan. zalazun danar vanalayebel hwuvul."]) {
       const log = said([first, next]);
       const found = (await clashes(log, base)).clashes;

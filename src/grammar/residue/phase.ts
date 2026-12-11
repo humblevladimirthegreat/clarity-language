@@ -156,7 +156,7 @@ export const grammar = {
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       status: "allowed",
       cite: { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-      accept: ["zazozon huvum vowurol.", "zazozon huvum vowurol el bohahal."],
+      accept: ["zazozon huvum vowurol.", "zazozon huvum vowurol el blohahal."],
       reject: [],
       differ: [["zazozon huvum vowurol.", "zazozon huvur vowurol."]],
     },

@@ -66,7 +66,7 @@ row resolve.landmark.bound | reach | allowed
   accept: zazozon vehohel el bohahal. zerxual vezuvel.
 -->
 
-English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el bohahal.` says where the sleeping happens, not who counts.
+English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el blohahal.` says where the sleeping happens, not who counts.
 
 To say who counts, put the hook inside the join's own word. Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word. The join keeps its meaning and its ending. The hook says which members count: the ones that stand in that relation to the landmark. (cue: the hook comes first, as in a [hook prefix](hook-compounds.md#hook-prefixes))
 
@@ -78,17 +78,17 @@ Watch where *at the house* is written. Inside the `/z/` word it says which peopl
 >
 > "Everyone at the house sleeps."
 
-> `zual vezuvel el bohahal.`
+> `zual vezuvel el blohahal.`
 >
-> z-everything | v-sleep | [at | b-house]
+> z-everything | v-sleep | [at | bl-house]
 >
 > "Everyone sleeps at the house."
 
 Because the two are spelled differently, one clause can say both:
 
-> `zaxual bluzahal vezuvel el bohahal.`
+> `zaxual bluzahal vezuvel el blohahal.`
 >
-> [z-in-x-everything | bl-school] | v-sleep | [at | b-house]
+> [z-in-x-everything | bl-school] | v-sleep | [at | bl-house]
 >
 > "Everyone in the school sleeps at the house."
 
@@ -240,9 +240,9 @@ row hookedJoinUnbound | reach | allowed | rejects hookedJoinUnbound
 
 Once a place has been named, English says *everyone there* and doesn't name it again. To do the same, write `r` before the seam and leave out the `bl-` word. The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*.
 
-> `zazozon vehohel el bohahal. zerxual vezuvel.`
+> `zazozon vehohel el blohahal. zerxual vezuvel.`
 >
-> z-Azozon | v-sit | [at | b-house] . z-there-x-everything | v-sleep
+> z-Azozon | v-sit | [at | bl-house] . z-there-x-everything | v-sleep
 >
 > "Azozon sits at the house. Everyone there sleeps."
 
@@ -254,9 +254,9 @@ With `-r`, the hooks `oe`, `ua`, and `uo` stand for one member of a set, and a s
 
 Which landmark is in play follows the [one rule](/in-clause-hooks#hook-resume) for hooks with `-r`: the latest landmark of the hook's kind. A hooked join's kind is wider than a free hook's. Its landmark may be a free hook's `/b/`, any hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark. When more than one has been named, the latest one counts:
 
-> `zazozon vehohel el bohahal. zalazun vehohel el buzahal. zerxual vezuvel.`
+> `zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.`
 >
-> z-Azozon | v-sit | [at | b-house] . z-Alazun | v-sit | [at | b-school] . z-there-x-everything | v-sleep
+> z-Azozon | v-sit | [at | bl-house] . z-Alazun | v-sit | [at | bl-school] . z-there-x-everything | v-sleep
 >
 > "Azozon sits at the house. Alazun sits at the school. Everyone there sleeps."
 
@@ -264,9 +264,9 @@ Here *there* is the school. A hooked join with `r` needs a landmark that has alr
 
 A [goodbye](/word-endings#greeting) takes a landmark out of play for a free hook with `-r`, but a hooked join with `r` still points back past it. Here Azozon says hello and goodbye around the first sentence, and *there* is still the house:
 
-> `azozon. zazozon vehohel el bohahal. azozon. zerxual vezuvel.`
+> `azozon. zazozon vehohel el blohahal. azozon. zerxual vezuvel.`
 >
-> Azozon . z-Azozon | v-sit | [at | b-house] . Azozon . z-there-x-everything | v-sleep
+> Azozon . z-Azozon | v-sit | [at | bl-house] . Azozon . z-there-x-everything | v-sleep
 >
 > "Hello. Azozon sits at the house. Goodbye. Everyone there sleeps."
 
@@ -380,11 +380,11 @@ row hookedJoinClause | partner | open | rejects hookedJoinClause
   reject: zexual blarl zazozon vowurol.
 -->
 
-A noun landmark names the stretch with a thing: `huxal blozulul` is *never since the thunderstorm*. To name it with a sentence (*never, in all the time since we moved in*), put the stand-in `blarl` after an `/h/` hooked join, as [`ul barl`](/hooks#since) takes one for *since*. `blarl` fills the landmark's slot, and the sentence after it is the time that bounds the restrictor. That sentence runs to the period, so the hooked join comes last in the main clause.
+A noun landmark names the stretch with a thing: `huxal blozulul` is *never since the thunderstorm*. To name it with a sentence (*never, in all the time since we moved in*), put the stand-in `blarl` after an `/h/` hooked join, as [`ul blarl`](/hooks#since) takes one for *since*. `blarl` fills the landmark's slot, and the sentence after it is the time that bounds the restrictor. That sentence runs to the period, so the hooked join comes last in the main clause.
 
-> `zawan vebal huxal blarl zayan vavobol al bohahal.`
+> `zawan vebal huxal blarl zayan vavobol al blohahal.`
 >
-> z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | b-house]
+> z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | bl-house]
 >
 > "You haven't listened since we moved into the house."
 
@@ -477,7 +477,7 @@ z-guard | v-walk | [h-amid-x-always | bl-storm]
 
 #### Pick one {#advanced-pick-one}
 
-**1.** *Everyone at the ship walks.* `zexual blahaval vowurol.` or `zual vowurol el bahaval.`
+**1.** *Everyone at the ship walks.* `zexual blahaval vowurol.` or `zual vowurol el blahaval.`
 
 ::: details Show answer
 `zexual blahaval vowurol.`

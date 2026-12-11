@@ -191,7 +191,7 @@ export const grammar = {
       advice: "A landmark goes on the `/h/` relation (`habam blahelan`).",
       message: "a same-role word takes no /b/ after it: B keeps A's /z/, /d/ or /v/; a landmark goes on the /h/ relation with bl- (`habam blohahal`)",
       site: "same-role-words.md#before-and-after",
-      accept: ["zazozon vowurol habam blahelan.", "zazozon vowurol al bahelan."],
+      accept: ["zazozon vowurol habam blahelan.", "zazozon vowurol al blahelan."],
       reject: ["zazozon vowurol abam bahelan.", "bazozon abam bahelan.", "zazozon vowurol ewem bahelan."],
     },
     {

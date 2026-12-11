@@ -202,21 +202,21 @@ A timezone, an era, or a calendar system is an ordinary `/h/` word beside the nu
 
 For *from … to* with clock times, put each time in `/b/` after the hooks `ul` *from* and `oel` *toward* ([extra nouns](extra-noun-hooks.md#extra-noun-intermediate)). Right after an `ul` extra noun, `oel` and its `/b/` close the pair: `ul X oel Y` is one unit, *from X to Y*. It works for any two endpoints, not only times.
 
-> `zazozon ul b_9 oel b_17 vowurol.`
+> `zazozon ul bl_9 oel bl_17 vowurol.`
 >
-> 🔊 `zazozon ul brenal oel brebarel vowurol.`
+> 🔊 `zazozon ul blrenal oel blrebarel vowurol.`
 >
-> z-Azozon | [from | b-_9 | toward | b-_17] | v-walk
+> z-Azozon | [from | bl-_9 | toward | bl-_17] | v-walk
 >
 > "Azozon walks from 9:00 to 17:00."
 
 With one verb, the two halves may also sit on either side of it, as two extra nouns:
 
-> `zazozon ul b_9 vowurol oel b_17.`
+> `zazozon ul bl_9 vowurol oel bl_17.`
 >
-> 🔊 `zazozon ul brenal vowurol oel brebarel.`
+> 🔊 `zazozon ul blrenal vowurol oel blrebarel.`
 >
-> z-Azozon | [from | b-_9] | v-walk | [toward | b-_17]
+> z-Azozon | [from | bl-_9] | v-walk | [toward | bl-_17]
 >
 > "Azozon walks from 9:00 to 17:00."
 
@@ -278,11 +278,11 @@ z-Azozon | [d-pill | g-_12] | v-see
 **2.** *From 9:00 to 17:00 Azozon sees Ahelan.*
 
 ::: details Show answer
-`zazozon ul b_9 oel b_17 dahelan vayebel.`
+`zazozon ul bl_9 oel bl_17 dahelan vayebel.`
 
-🔊 `zazozon ul brenal oel brebarel dahelan vayebel.`
+🔊 `zazozon ul blrenal oel blrebarel dahelan vayebel.`
 
-z-Azozon | [from | b-_9 | toward | b-_17] | d-Ahelan | v-see
+z-Azozon | [from | bl-_9 | toward | bl-_17] | d-Ahelan | v-see
 :::
 
 **3.** *At 15:30 Azozon walks.*
@@ -319,13 +319,13 @@ h-_#1,4 | z-Alazun | v-walk
 *On 1 April, Alazun walks.*
 :::
 
-**3.** `zazozon ul b_9 vowurol oel b_17.`
+**3.** `zazozon ul bl_9 vowurol oel bl_17.`
 
 ::: details Show answer
 
-🔊 `zazozon ul brenal vowurol oel brebarel.`
+🔊 `zazozon ul blrenal vowurol oel blrebarel.`
 
-z-Azozon | [from | b-_9] | v-walk | [toward | b-_17]
+z-Azozon | [from | bl-_9] | v-walk | [toward | bl-_17]
 
 *Azozon walks from 9:00 to 17:00.*
 :::

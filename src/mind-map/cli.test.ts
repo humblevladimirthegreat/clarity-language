@@ -55,7 +55,7 @@ describe("printMap", () => {
   });
 
   it("keeps a shared node's `shared` prefix off its children's indent", () => {
-    const lines = printMap(mapPassage("zodozel zogozel zal om bahelan vowurol.", tables), { all: true });
+    const lines = printMap(mapPassage("zodozel zogozel zal om blahelan vowurol.", tables), { all: true });
     assert.ok(!lines.some((l) => /^ *shared {3}/.test(l)), lines.join("\n"));
     const shared = lines.findIndex((l) => l.startsWith("      shared detail om "));
     assert.ok(shared >= 0, lines.join("\n"));

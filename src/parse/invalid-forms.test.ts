@@ -29,10 +29,10 @@ const ROWS: Row[] = [
   { invalid: "yan vowurol.", rejection: "turnSeriesCall", valid: "yal vowurol." },
   { invalid: "yaen.", rejection: "turnSeriesCall", valid: "yaol." },
   { invalid: "zazozon vowurol om buwen.", rejection: "genitiveHost", valid: "zazozon vowurol bazozor om buwen." },
-  { invalid: "zazozon vowurol thohem om buwen.", rejection: "genitiveHost", valid: "zodozel om buwen vowurol." },
+  { invalid: "zazozon vowurol thohem om buwen.", rejection: "genitiveHost", valid: "zodozel om bluwen vowurol." },
   { invalid: "om buwen vowurol.", rejection: "genitiveHost", valid: "zazozon vowurol." },
   // A hook on a list item follows the last item only (list-structure.md#a-word-for-the-whole-list).
-  { invalid: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast", valid: "zogozel zodozel om bahelan zal vowurol." },
+  { invalid: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast", valid: "zogozel zodozel om blahelan zal vowurol." },
   { invalid: "zazozon vowurol?", rejection: "sentenceEndMark", valid: "zazozon vowurol." },
   { invalid: "yel vuyahal!", rejection: "sentenceEndMark", valid: "yol vuyahal." },
   { invalid: "zazozon !!!vowurol.", rejection: "toneStack", valid: "zazozon !!vowurol." },
@@ -401,7 +401,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol al heguyom.", rejection: "hookSameRole", valid: "zazozon vowurol uom theguyom." },
   // Only `ul` takes `barl` (hooks.md#since); *contrary to* an event is `thezem blarl`.
   { invalid: "zazozon vowurol uom barl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol thezem blarl zalazun vezuvel." },
-  { invalid: "zazozon vowurol el barl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol ul barl zalazun vezuvel." },
+  { invalid: "zazozon vowurol el barl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol ul blarl zalazun vezuvel." },
   // Two verbs in one clause take a join, even with other words between them (joins.md#right-close).
   { invalid: "zazozon vowurol hadurom veruvol.", rejection: "joinlessRun", valid: "zazozon vowurol hadurom veruvol val." },
   // Each role is filled once in a clause, and it has one verb: a second one with other words between the two is a list
@@ -413,7 +413,7 @@ const ROWS: Row[] = [
   // The sentence after a speech verb or a stand-in is a clause of its own, and so is a hook's noun the hook's.
   { invalid: "zazozon vowurol zalazun vehohel zahelan veruvol.", rejection: "joinlessRun", valid: "zazozon vaorn zalazun vehohel." },
   { invalid: "zazozon vayebel dodozel zahelan vehohel.", rejection: "joinlessRun", valid: "zazozon vayebel darn zahelan vehohel." },
-  { invalid: "zazozon vezuyol balazun dodozel bahelan.", rejection: "joinlessRun", valid: "zazozon ol balazun vezuyol ol bahelan." },
+  { invalid: "zazozon vezuyol balazun dodozel bahelan.", rejection: "joinlessRun", valid: "zazozon ol blalazun vezuyol ol blahelan." },
   // Inside a dependent clause and a clause-join member too.
   { invalid: "zazozon vozuyel thahum blarl zalazun vowurol zahelan vehohel.", rejection: "joinlessRun", valid: "zazozon vozuyel thahum blarl zalazun vowurol." },
   { invalid: "zazozon vowurol zalazun vehohel xal zahelan veruvol.", rejection: "joinlessRun", valid: "zazozon vowurol. zalazun vehohel." },
@@ -427,7 +427,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon d[ azozon d[hugowul |] alazun ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon d[hugowul] alazun ] vezuyol." },
   { invalid: "zazozon d[ azozon th(hugowul |)] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul |) vezuyol." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
-  { invalid: "al barl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul barl zalazun vezuvel" },
+  { invalid: "al barl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul blarl zalazun vezuvel" },
   // The sentence after `barl` needs more than a stance word (dependents.md#hinges).
   { invalid: "zazozon vowurol thezem blarl hwavul.", rejection: "dependentStanceOnly", valid: "zazozon vowurol uom hwuvul." },
   { invalid: "zazozon vowurol thezem blarl hwavul thebam.", rejection: "dependentStanceOnly", valid: "zazozon vowurol thezem blarl thuwathuruer." },
@@ -435,8 +435,8 @@ const ROWS: Row[] = [
   { invalid: "zalx vowurol.", rejection: "joinPlural", valid: "zarx vowurol." },
   // Hooked joins (hooked-joins.md#hooked-joins): a landmark after hook -l / -m, none after point-back -r.
   { invalid: "zoxual vezuvel.", rejection: "hookedJoinLandmark", valid: "zexual blohahal vezuvel." },
-  { invalid: "zazozon vehohel ol bohahal. zorxual blohahal vezuvel.", rejection: "hookedJoinPointBackLandmark", valid: "zazozon vehohel el bohahal. zerxual vezuvel." },
-  { invalid: "zorxual vezuvel.", rejection: "hookedJoinUnbound", valid: "zazozon vehohel el bohahal. zerxual vezuvel." },
+  { invalid: "zazozon vehohel ol bohahal. zorxual blohahal vezuvel.", rejection: "hookedJoinPointBackLandmark", valid: "zazozon vehohel el blohahal. zerxual vezuvel." },
+  { invalid: "zorxual vezuvel.", rejection: "hookedJoinUnbound", valid: "zazozon vehohel el blohahal. zerxual vezuvel." },
   { invalid: "zazozon vehohel ol bohahal. zawan vebal hurxal.", rejection: "hookedJoinUnbound", valid: "zazozon vowurol halam blozulul. zawan vebal hurxal." },
   { invalid: "zoerxual vezuvel.", rejection: "hookedJoinPointBack", valid: "zoexual bluzahal vezuvel." },
   { invalid: "zazozon goxual blohahal.", rejection: "hookedJoinSlot", valid: "zazozon gexohahal." },

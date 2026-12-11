@@ -59,9 +59,9 @@ The left word is the citation, with no role letter, because the same stem can ta
 
 In a clause, add a role letter to that citation (`vowurolul`). The two-word version still says *walks from a station*, with the station as a `/b/` landmark after the hook. Once you fuse, the station is the verb's ordinary object, so it takes `/d/`:
 
-> `zazozon vowurol ul bezahol.`
+> `zazozon vowurol ul blezahol.`
 >
-> z-Azozon | v-walk | [from | b-station]
+> z-Azozon | v-walk | [from | bl-station]
 >
 > "Azozon walks from a station."
 
@@ -85,7 +85,7 @@ Fuse the hook with its own ending. `ul` is *from* and `um` is *away from*, so *w
 >
 > "Azozon recedes from a station."
 
-The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound. `anal` *book* has a three-letter root, so *from a book* is always the two words, `ul banal`.
+The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound. `anal` *book* has a three-letter root, so *from a book* is always the two words, `ul blanal`.
 
 The left word keeps its own ending inside the fused verb, so you can always find the two pieces: the five letters of the root, its `-l` or `-m`, and then the hook (`owuro` + `l` + `ul`). When you say the word, that ending begins the hook's syllable, so no consonant closes a syllable mid-word: `owurolul` is *o-wu-ro-lul*.
 
@@ -258,7 +258,7 @@ And `-r` resumes the whole word, so the second sentence here points back to the 
 
 A common hook prefix can enter the dictionary as a citation, with no role letter (`uoxuvuvul`). When you say the word, `x` begins the stem's first syllable (`guoxuvuvul`, *guo-xu-vu-vul*). With `mx`, the `m` closes the hook's syllable (`guemxohol`, *guem-xo-hol*).
 
-**Compare with:** the free hook keeps the landmark as its own word: `zeyel zar uol boduvul vowurol.` is *someone against the duel walks*, and a later `boduvur` points back to that duel. The prefix makes one word for a kind: `zuoxoduvul vowurol.` is *an opponent of dueling walks*, with no landmark to point back to. So use the free hook when the landmark needs anything of its own: a describing word, a number, or a later word that points back to it. Use the prefix when the bare stem says enough and you want the relation as one word, to describe a noun, to fill a noun role, or to name a kind of person or thing.
+**Compare with:** the free hook keeps the landmark as its own word: `zeyel zar uol bloduvul vowurol.` is *someone against the duel walks*, and a later `boduvur` points back to that duel. The prefix makes one word for a kind: `zuoxoduvul vowurol.` is *an opponent of dueling walks*, with no landmark to point back to. So use the free hook when the landmark needs anything of its own: a describing word, a number, or a later word that points back to it. Use the prefix when the bare stem says enough and you want the relation as one word, to describe a noun, to fill a noun role, or to name a kind of person or thing.
 
 ### Practice {#advanced-practice}
 
@@ -350,7 +350,7 @@ z-Azozon | d-ship | v-enter
 A fused verb takes its extra participant as an ordinary object, `/d/`; after a verb, `/b/` is a recipient.
 :::
 
-**2.** *Ahelan is anti-guard.* `zahelan guoxagayul.` or `zahelan uol bagayul.`
+**2.** *Ahelan is anti-guard.* `zahelan guoxagayul.` or `zahelan uol blagayul.`
 
 ::: details Show answer
 `zahelan guoxagayul.`

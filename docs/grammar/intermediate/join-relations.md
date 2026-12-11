@@ -102,13 +102,13 @@ On a join, `-n` makes [one fixed unit](/joins#join-endings), and under `g` and `
 >
 > "Azozon repairs with Alazun."
 
-> `zazozon vuruyel aol bohowel.`
+> `zazozon vuruyel aol blohowel.`
 >
-> z-Azozon | v-repair | [using | b-hammer]
+> z-Azozon | v-repair | [using | bl-hammer]
 >
 > "Azozon repairs with a hammer."
 
-*Tells on behalf of Alazun* is [proxy](/relations#proxy) (`hanem`), not `hen` *exclusively for*. With `hanem` Azozon acts as Alazun's agent: `zazozon hanem blalazun vuguyol` is *Azozon cooks on behalf of Alazun*, and `zazozon hen blalazun vuguyol` is *Azozon cooks exclusively for Alazun*. *Against* a party is `uol`, not `hun` *refusing*: `uol balazun` names Alazun as the opponent, and `hun blumudel` names meat as what is refused.
+*Tells on behalf of Alazun* is [proxy](/relations#proxy) (`hanem`), not `hen` *exclusively for*. With `hanem` Azozon acts as Alazun's agent: `zazozon hanem blalazun vuguyol` is *Azozon cooks on behalf of Alazun*, and `zazozon hen blalazun vuguyol` is *Azozon cooks exclusively for Alazun*. *Against* a party is `uol`, not `hun` *refusing*: `uol blalazun` names Alazun as the opponent, and `hun blumudel` names meat as what is refused.
 
 **Not the same job as:** adjective [joins](/joins) (`gal` / `gam` / `gar`). An adjective join closes a row of adjectives as one list, as in `zodozel gonumul gelazem gal vowurol` (*the angry and big dog walks*). A join-relation takes `-n` and is followed by one `/b/` word.
 

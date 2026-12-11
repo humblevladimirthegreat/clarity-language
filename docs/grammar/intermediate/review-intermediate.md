@@ -217,9 +217,9 @@ z-Ahelan | [w-very | g-angry] | [h-so-result | bl-that-clause] | z-Alazun | v-cr
 **14.** *Alazun sleeps in a tent. Ahelan cooks in there.*
 
 ::: details Show answer
-`zalazun vezuvel al bodahal. zahelan vuguyol ar.`
+`zalazun vezuvel al blodahal. zahelan vuguyol ar.`
 
-z-Alazun | v-sleep | [in | b-tent] . z-Ahelan | v-cook | in.there
+z-Alazun | v-sleep | [in | bl-tent] . z-Ahelan | v-cook | in.there
 
 **Rule:** [Point back](in-clause-hooks.md#hook-resume)
 :::
@@ -266,10 +266,10 @@ z-Ahelan | d-tent | v-see . z-Ahelan | d-bucket | v-←see
 **Rule:** [Tag pronouns](tag-pronouns.md#naming-with-a-tag)
 :::
 
-**3.** `zalazun zadozal om balazur zal vazuvol.`
+**3.** `zalazun zadozal om blalazur zal vazuvol.`
 
 ::: details Show answer
-[z-Alazun | [z-duck | [used-by | b-←Alazun]] | z-and] | v-swim
+[z-Alazun | [z-duck | [used-by | bl-←Alazun]] | z-and] | v-swim
 
 *Alazun and their duck swim.*
 

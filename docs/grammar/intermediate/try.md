@@ -218,9 +218,9 @@ z-Ahelan | h-ATTEMPT-committed | v-pay
 **3.** *Alazun tries out writing with a pencil.*
 
 ::: details Show answer
-`zalazun howar varuyol aol bobewol.`
+`zalazun howar varuyol aol blobewol.`
 
-z-Alazun | h-ATTEMPT-trial | v-write | [using | b-pencil]
+z-Alazun | h-ATTEMPT-trial | v-write | [using | bl-pencil]
 :::
 
 **4.** *Alazun tries to wait; failing that, Alazun stands.*

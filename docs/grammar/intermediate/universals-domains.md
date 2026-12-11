@@ -110,9 +110,9 @@ With a plain verb, the cats act one by one: `zual gogozel vehohel.` is *each cat
 
 *Every cat* covers the cats the situation is about. English *every cat at the house* can mean only the cats that are there, and the Ageben sentence below doesn't. An extra-noun [hook](/hooks#extra-noun) after the kind is a clause extra, as it is after any noun, so it says where the sitting happens and the cats that count stay the same.
 
-> `zual gogozel el bohahal vehohel.`
+> `zual gogozel el blohahal vehohel.`
 >
-> [z-everything | g-cat] | [at | b-house] | v-sit
+> [z-everything | g-cat] | [at | bl-house] | v-sit
 >
 > "Every cat sits at the house."
 

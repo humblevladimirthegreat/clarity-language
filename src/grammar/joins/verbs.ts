@@ -35,7 +35,7 @@ export const grammar = {
         // A stance word or intention adverb among the items leaves them for the clause (verb-items.ts `liftClaimWords`).
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Two kinds of word are never item words, wherever they sit" },
       ],
-      accept: ["zazozon vowurol dahelan vayebel val.", "zazozon vowurol bahelan vezuyol val.", "zazozon vowurol hadurom veruvol val.", "zazozon vowurol al bahaham vezuvel val."],
+      accept: ["zazozon vowurol dahelan vayebel val.", "zazozon vowurol bahelan vezuyol val.", "zazozon vowurol hadurom veruvol val.", "zazozon vowurol al blahaham vezuvel val."],
       reject: [],
       same: [
         ["zazozon vowurol thevemem veruvol val.", "zazozon thevemem vowurol veruvol val."],
@@ -92,7 +92,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A hook with its `/b/`, the pair Ageben uses where English has a preposition and its noun, is an item word too:" },
-      accept: ["zazozon vowurol al bahaham vezuvel val."],
+      accept: ["zazozon vowurol al blahaham vezuvel val."],
       reject: [],
     },
     // Shared words after the join (`vJoinClose.sharedAfterJoin`, vp-rules.ts): an `/h/` adverb is a unit of the join's

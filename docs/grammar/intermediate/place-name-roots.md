@@ -78,9 +78,9 @@ z-Alazun | d-Azabanan | v-see
 **2.** *Azozon walks in France.*
 
 ::: details Show answer
-`zazozon al bavranzan vowurol.`
+`zazozon al blavranzan vowurol.`
 
-z-Azozon | [in | b-Avranzan] | v-walk
+z-Azozon | [in | bl-Avranzan] | v-walk
 :::
 
 **3.** *Ahelan sees France.*
@@ -109,10 +109,10 @@ z-Azozon | d-Azabanan | v-see
 *Azozon sees Japan.*
 :::
 
-**3.** `zahelan al bazabanan vowurol.`
+**3.** `zahelan al blazabanan vowurol.`
 
 ::: details Show answer
-z-Ahelan | [in | b-Azabanan] | v-walk
+z-Ahelan | [in | bl-Azabanan] | v-walk
 
 *Ahelan walks in Japan.*
 :::

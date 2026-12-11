@@ -632,13 +632,13 @@ describe("resolve — hooked-join point-back (hooked-joins.md#hooked-joins-point
   const landmarkOf = (text: string) => resolveOf(text).anaphors.find((bind) => bind.kind === "landmark")?.antecedent?.raw;
 
   it("takes the latest landmark: a hook's /b/, a hosted bl- word, or a hooked join's", () => {
-    assert.equal(landmarkOf("zazozon vehohel el bohahal. zerxual vezuvel."), "bohahal");
-    assert.equal(landmarkOf("zazozon vehohel el bohahal. zexual bluzahal vezuvel. zarxar vowurol."), "bluzahal");
+    assert.equal(landmarkOf("zazozon vehohel el blohahal. zerxual vezuvel."), "bohahal");
+    assert.equal(landmarkOf("zazozon vehohel el blohahal. zexual bluzahal vezuvel. zarxar vowurol."), "bluzahal");
     assert.equal(landmarkOf("zazozon vowurol halam blozulul. zerxual vezuvel."), "blozulul");
   });
 
   it("on /h/, takes only a time landmark", () => {
-    assert.equal(landmarkOf("zazozon vowurol halam blozulul. zalazun vehohel el bohahal. zawan vebal hurxal."), "blozulul");
+    assert.equal(landmarkOf("zazozon vowurol halam blozulul. zalazun vehohel el blohahal. zawan vebal hurxal."), "blozulul");
     assert.equal(landmarkOf("zazozon vowurol huxal blovulul. zawan vebal hurxal."), "blovulul");
   });
 });
@@ -721,8 +721,8 @@ describe("resolve — asides (spans.md#asides-th)", () => {
   });
 
   it("points a hooked join's point-back in an aside to a landmark outside it (hooked-joins.md#hooked-joins-point-back)", () => {
-    assert.deepEqual(asideOf("zazozon vehohel el bohahal th(zerxual vezuvel).").inner, ["zerxual→bohahal"]);
-    assert.deepEqual(asideOf("zazozon vehohel el bohahal. zalazun vowurol th(zerxual vezuvel).").inner, ["zerxual→bohahal"]);
+    assert.deepEqual(asideOf("zazozon vehohel el blohahal th(zerxual vezuvel).").inner, ["zerxual→bohahal"]);
+    assert.deepEqual(asideOf("zazozon vehohel el blohahal. zalazun vowurol th(zerxual vezuvel).").inner, ["zerxual→bohahal"]);
   });
 
   it("lets nothing out of an aside", () => {

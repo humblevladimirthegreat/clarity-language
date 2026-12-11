@@ -454,9 +454,9 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     for (const p of ["z1", "z2"]) assert.match(t.program, new RegExp(`^detail\\(nm\\("t:0\\.0",${p}\\),dt\\("hookJob:genitive","om",ahela,w\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"));
     assert.equal(await said(r(["l9"]), "yel zogozel vowurol."), "yes");
     // solver-followups decision 1 (a): the question's clause-level genitive is a detail of its /z/ noun.
-    assert.equal(await said(r(["l9"]), "yel zogozel om bahelan vowurol."), "yes");
-    assert.equal(await said(r(["l9"]), "yel zogozel om bazozon vowurol."), "unknown");
-    assert.equal(await said(r([], ["zogozel om bahelan vowurol."]), "yel zogozel om bahelan vowurol."), "yes");
+    assert.equal(await said(r(["l9"]), "yel zogozel om blahelan vowurol."), "yes");
+    assert.equal(await said(r(["l9"]), "yel zogozel om blazozon vowurol."), "unknown");
+    assert.equal(await said(r([], ["zogozel om blahelan vowurol."]), "yel zogozel om blahelan vowurol."), "yes");
     assert.equal(await said(r([], ["zazozon vowurol veruvol val hahunom."]), "yel zazozon veruvol hahunom."), "yes");
     assert.equal(await said(r([], ["zazozon vozedal vayebel val dobodel."]), "yel zazozon dobodel vayebel."), "yes");
   });
@@ -575,8 +575,8 @@ describe("solve: links that add no term (R4d-1 to R4d-5, R4d decisions O-1, O-4,
     // T stays open: no world denies it (couldBe answers yes only where a choice could make T hold).
     assert.equal((await couldBe(q15, q("yel zalazun vezuvel."), base)).verdict, "unknown");
     assert.deepEqual(translate(q15, { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"]);
-    const q17 = lk(ask("yel zazozon vowurol ul bohahal."), "lk18");
-    assert.equal(await said(q17, "yel zazozon vowurol ul bohahal."), "unknown");
+    const q17 = lk(ask("yel zazozon vowurol ul blohahal."), "lk18");
+    assert.equal(await said(q17, "yel zazozon vowurol ul blohahal."), "unknown");
     assert.deepEqual(translate(q17, { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"]);
     const command = lk(ask("yol zalazun vowurol."), "Alazun: yaol.");
     assert.equal(await said(command, "yel zalazun vowurol."), "unknown");
@@ -620,10 +620,10 @@ describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)"
   });
 
   it("R4d-7: lk29 to lk31, a point-back hook takes the landmark of the hook it resumes; under a denial it stays inside", async () => {
-    assert.equal(await said(lk("lk29"), "yel zalazun vehohel el bohahal."), "yes");
+    assert.equal(await said(lk("lk29"), "yel zalazun vehohel el blohahal."), "yes");
     assert.equal(await said(lk("lk29"), "yel zalazun vehohel."), "yes");
     assert.equal(await said(lk("lk30"), "yel zalazun vehohel."), "unknown");
-    assert.equal(await said(lk("lk31"), "yel zalazun varuyol aol babewol."), "yes");
+    assert.equal(await said(lk("lk31"), "yel zalazun varuyol aol blabewol."), "yes");
   });
 
   it("R4d-8: lk32, lk33, a stand-in pointing back holds the latest content of its kind, not claimed again", async () => {

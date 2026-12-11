@@ -207,9 +207,9 @@ To describe the range itself, put `/w/` right before the hook:
 
 **Compare with:** `zazozon zahelan zal` is *Azozon and Ahelan*, the two ends only. `zazozon zahelan zaol` is *Azozon, then Ahelan*, an order that names every member. `aol` gives the order from the two ends alone.
 
-**Compare with:** English *through* has two translations here. In a range, *A through B* is `oel`, because `uel` leaves B out. As an extra noun, *through* a place is `uel` with a `/b/` word after it: `zazozon vowurol uel bohahal.` is *Azozon walks through the house.*
+**Compare with:** English *through* has two translations here. In a range, *A through B* is `oel`, because `uel` leaves B out. As an extra noun, *through* a place is `uel` with a `/b/` word after it: `zazozon vowurol uel blohahal.` is *Azozon walks through the house.*
 
-**Compare with:** a [landmark](/extra-noun-hooks#extra-noun-intermediate) is the `/b/` noun that an extra-noun hook brings in. A hook and a `/b/` right after a landmark describe that landmark, never a range: `al bohahal oel bobewol` is *in the house toward the pencil*. *From X to Y* follows from that rule. After an `ul` extra on the clause, `oel` and a `/b/` right after its landmark X describe X, so `ul` X `oel` Y reads as one extra, *from X, on to Y*: `zazozon ul b_9 oel b_17 vowurol` is *Azozon walks from 9:00 to 17:00*. The role letter after the hook tells the two apart: a `/ɡ/` number there is the other end of a range on the landmark's own number, as the next section shows.
+**Compare with:** a [landmark](/extra-noun-hooks#extra-noun-intermediate) is the `/b/` noun that an extra-noun hook brings in. A hook and a `/b/` right after a landmark describe that landmark, never a range: `al blohahal oel blobewol` is *in the house toward the pencil*. *From X to Y* follows from that rule. After an `ul` extra on the clause, `oel` and a `/b/` right after its landmark X describe X, so `ul` X `oel` Y reads as one extra, *from X, on to Y*: `zazozon ul bl_9 oel bl_17 vowurol` is *Azozon walks from 9:00 to 17:00*. The role letter after the hook tells the two apart: a `/ɡ/` number there is the other end of a range on the landmark's own number, as the next section shows.
 
 ### Ranges of numbers {#number-ranges}
 <!-- Agent summary: range of numbers = two numbers with a range hook between them, `A oel B` (`zragel oel zrazal` = from 3 to 5, both ends in); no join word closes it and no extra word names the scale. Range of a count: both ends on the counted noun (`zodozel gragel oel grazal vowurol.` = three to five dogs walk); the noun names the line; a word on the counted noun describes the whole range, a word after B describes B alone. A landmark's number: range hook + second `/ɡ/` label after the noun's label (`zazozon al burahal g_3 oel g_5 vowurol.` = walks in rooms 3 through 5); counts and ordinals the same way. With a `/b/` on the right the second end is a second landmark, a path (`zazozon ul burahal g_3 oel burahal g_5 vowurol.` = from room 3 to room 5). Other hooks and endings as on any range: `uel` leaves out the end said second (`zrazal uel zragel` = more than 3, up to 5); `oem` = roughly 3 to 5; `uem` = soft exclusion; `-m` on one number = that end alone fuzzy (`zragel oel zrazam` = 3 to about 5). Both ends the same kind of number, on one line: amounts, ordinals, or labels and times; a number with no digits is an end too; an amount through an ordinal has no reading; a name pairs with any number (`zazozon oel zrogel`). `zragel al zrazal` = 3, including 5, a plain hook; `zragel zrazal zaol` = 3, then 5; `zragel zrazal zal` = 3 and 5; a place path = two extra-noun hooks, each with its `/b/`. -->
@@ -244,15 +244,15 @@ A word on the counted noun describes the whole range: `zodozel gadamul gragel oe
 
 A landmark's number takes a range the same way. *Room 3* is `burahal g_3`, the noun and then its `/ɡ/` [label](number-markers.md#marker-vowel-referential-identity), the number marked `_`. Put the range hook and the second label after it to name every room from 3 through 5:
 
-> `zazozon al burahal g_3 oel g_5 vowurol.`
+> `zazozon al blurahal g_3 oel g_5 vowurol.`
 >
-> z-Azozon | [in | [b-room | g-_3]] | through | g-_5 | v-walk
+> z-Azozon | [in | [bl-room | g-_3]] | through | g-_5 | v-walk
 >
 > "Azozon walks in rooms 3 through 5."
 
-A count works the same on a landmark (`al burahal gragel oel grazal`, *in three to five rooms*), and so do ordinals (`al burahal g#3 oel g#5`, *in the 3rd through 5th rooms*).
+A count works the same on a landmark (`al blurahal gragel oel grazal`, *in three to five rooms*), and so do ordinals (`al blurahal g#3 oel g#5`, *in the 3rd through 5th rooms*).
 
-**Compare with:** `zazozon ul burahal g_3 oel g_5 vowurol.` is *Azozon walks from rooms 3 through 5*, one range of rooms. For the path *from room 3 to room 5*, keep a `/b/` on the right: `zazozon ul burahal g_3 oel burahal g_5 vowurol.` The second end is then a second landmark with a label of its own.
+**Compare with:** `zazozon ul blurahal g_3 oel g_5 vowurol.` is *Azozon walks from rooms 3 through 5*, one range of rooms. For the path *from room 3 to room 5*, keep a `/b/` on the right: `zazozon ul blurahal g_3 oel blurahal g_5 vowurol.` The second end is then a second landmark with a label of its own.
 
 The other range hooks and endings work the same way on numbers. `uel` still leaves out the end you say second, so the two orders give two different ranges:
 
@@ -325,9 +325,9 @@ z-Azozon | outside | z-Ahelan | d-newspaper | v-write
 **4.** *Ahelan writes newspapers in rooms 3 through 5.*
 
 ::: details Show answer
-`zahelan al burahal g_3 oel g_5 dunonal varuyol.`
+`zahelan al blurahal g_3 oel g_5 dunonal varuyol.`
 
-z-Ahelan | [in | [b-room | g-_3]] | through | g-_5 | d-newspaper | v-write
+z-Ahelan | [in | [bl-room | g-_3]] | through | g-_5 | d-newspaper | v-write
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}

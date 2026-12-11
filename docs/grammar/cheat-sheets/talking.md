@@ -135,8 +135,8 @@ The reply to a fill-ask is the fill as a [citation](/word-endings#citation-forms
 |----------|-------|---------|-------|
 | [What kind?](/fill-ask-jobs#what-kind) | `yel gar zodozel.` | *What is the dog like?* | B |
 | [When?](/fill-ask-jobs#when) | `yel har zahelan vowurol.` | *When does Ahelan walk?* | B |
-| [Where?](/fill-ask-jobs#where) | `yel el bar zahelan vowurol.` | *Where does Ahelan walk?* | B |
-| [Whose?](/fill-ask-jobs#whose) | `yel zodozel om bar vowurol.` | *Whose dog walks?* | B |
+| [Where?](/fill-ask-jobs#where) | `yel el blar zahelan vowurol.` | *Where does Ahelan walk?* | B |
+| [Whose?](/fill-ask-jobs#whose) | `yel zodozel om blar vowurol.` | *Whose dog walks?* | B |
 | [How?](/fill-ask-jobs#how) | `yel hewem blar zazozon vowurol.` | *How does Azozon walk?* | B |
 | [Why?](/fill-ask-jobs#why) | `yel thahum blar zazozon vowurol.` | *Why does Azozon walk?* | B |
 | [What for?](/fill-ask-jobs#why) | `yel thovam blar zawan vowurol.` | *What do you walk for?* | B |
@@ -145,8 +145,8 @@ The reply to a fill-ask is the fill as a [citation](/word-endings#citation-forms
 | Blank | Means | Stage |
 |-------|-------|-------|
 | [`gar`](/fill-ask-jobs#what-kind) / `ger` / `gur` | *what is it like?* / *like anything?* / *what else is it like?* | B |
-| [`el bar`](/fill-ask-jobs#where) / `al bar` / `ul bar` / `ol bar` | *where (at)?* / *in what?* / *where from?* / *for what?* | B |
-| [`el ber`](/fill-ask-jobs#where) / `el bur` | *anywhere?* / *where else?* | B |
+| [`el blar`](/fill-ask-jobs#where) / `al blar` / `ul blar` / `ol blar` | *where (at)?* / *in what?* / *where from?* / *for what?* | B |
+| [`el bler`](/fill-ask-jobs#where) / `el blur` | *anywhere?* / *where else?* | B |
 | [`thahum blar`](/fill-ask-jobs#why) | *why?* | B |
 | [`thovam blar`](/fill-ask-jobs#why) | *what for?* | B |
 | [`thohem blar`](/fill-ask-jobs#why) | *under what condition?* | B |
