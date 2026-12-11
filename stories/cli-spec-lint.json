@@ -1,7 +1,28 @@
 {
   "created": "2026-12-11T01:52:14.372Z",
+  "interactive": {
+    "claimed": "2026-12-11T20:14:07.442Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 60
+    },
+    "sessions": [
+      "c104682a-d557-42aa-9935-b839c7464f03"
+    ],
+    "worktree": ".claude/worktrees/cli-spec-lint"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "c104682a-d557-42aa-9935-b839c7464f03"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-11T20:14:07.442Z"
   },
   "priority": {
     "at": "2026-12-11T18:37:06.268Z",

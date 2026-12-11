@@ -9265,5 +9265,468 @@
       "id": "cli-spec-run-tools",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T20:10:21.412Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "test-cost-engine-tests",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 522,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:10:23.853Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "test-cost-tool-tests",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 523,
+    "subject": {
+      "id": "test-cost-tool-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:11:07.709Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "phase-started",
+      "session": "7a7b547c-5a57-474b-9f1f-92e73eb1a082"
+    },
+    "seq": 524,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:11:09.860Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.73
+      },
+      "finished": "1",
+      "id": "simplify-clause-words-glosses",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 2.73
+      }
+    },
+    "seq": 525,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:11:10.073Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "finishing"
+    },
+    "seq": 526,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:11:10.126Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:11:10.117Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "retro",
+      "tip": "3f56bb653c655adb90f105ae9ab96881535d3bf8"
+    },
+    "seq": 527,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:11:50.924Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "simplify-hooks-relations.md",
+        "kind": "epic"
+      },
+      "value": 0
+    },
+    "seq": 528,
+    "subject": {
+      "id": "simplify-hooks-relations.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T20:11:55.020Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "simplify-reference.md",
+        "kind": "epic"
+      },
+      "value": 1
+    },
+    "seq": 529,
+    "subject": {
+      "id": "simplify-reference.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:24.289Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "simplify-reference.md",
+        "kind": "epic"
+      },
+      "value": 1.5
+    },
+    "seq": 530,
+    "subject": {
+      "id": "simplify-reference.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:34.060Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.41
+      }
+    },
+    "seq": 531,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:34.086Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:12:34.081Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "optimize",
+      "tip": "3f56bb653c655adb90f105ae9ab96881535d3bf8"
+    },
+    "seq": 532,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:36.022Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "simplify-hooks-relations.md",
+        "kind": "epic"
+      },
+      "value": 1.25
+    },
+    "seq": 533,
+    "subject": {
+      "id": "simplify-hooks-relations.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:38.065Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 534,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:38.086Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:12:38.080Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "rebase",
+      "tip": "3f56bb653c655adb90f105ae9ab96881535d3bf8"
+    },
+    "seq": 535,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:38.162Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:12:38.157Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "rebase",
+      "tip": "a42a1f406c16d4122ed3754d23acffbf7a039736"
+    },
+    "seq": 536,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:12:39.935Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:12:39.931Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "verify",
+      "tip": "2b897401694a93715b1eaacc719b8499b6f26fb1"
+    },
+    "seq": 537,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:14:07.442Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-lint",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 60
+      },
+      "session": "c104682a-d557-42aa-9935-b839c7464f03",
+      "worktree": ".claude/worktrees/cli-spec-lint"
+    },
+    "seq": 538,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:15:42.043Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 539,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:15:43.941Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:15:43.937Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "e33daf0be6c5ac11a308f1c574b0f1c715618273",
+      "step": "verify",
+      "tip": "ee7611fac0bf967c8068cbbf82af274ea8203214"
+    },
+    "seq": 540,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:47:00.916Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "session-added",
+      "session": "52c83ba7-fefe-4373-9c82-cff4780bbcf8"
+    },
+    "seq": 541,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:52:05.464Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 60
+        },
+        "step": "rebase",
+        "usd": 0.19
+      }
+    },
+    "seq": 542,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:52:05.506Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:52:05.498Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "e33daf0be6c5ac11a308f1c574b0f1c715618273",
+      "step": "merge",
+      "tip": "ee7611fac0bf967c8068cbbf82af274ea8203214"
+    },
+    "seq": 543,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:52:05.670Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:52:05.666Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "30235cf24a6d0b4c66ed19c82a43ce7495155785",
+      "step": "fold",
+      "tip": "ee7611fac0bf967c8068cbbf82af274ea8203214"
+    },
+    "seq": 544,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:52:06.117Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T20:52:06.110Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "step-begun",
+      "main": "30235cf24a6d0b4c66ed19c82a43ce7495155785",
+      "step": "cleanup",
+      "tip": "ee7611fac0bf967c8068cbbf82af274ea8203214"
+    },
+    "seq": 545,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:52:06.689Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "done"
+    },
+    "seq": 546,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
   }
 ]
