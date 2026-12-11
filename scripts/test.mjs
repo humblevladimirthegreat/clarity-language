@@ -107,7 +107,13 @@ try {
 } catch {
   // No recorded times: every file weighs the same.
 }
-const packed = packShards(files, times, SHARDS, readShardGroups(files, root));
+// PROTOTYPE: a file marked `// test-process: own` spawns many short processes (git), and a child forked from a
+// shard process (1.5-2.5 GB once the parser is built) costs several times one forked from a small process. Those
+// files leave the shared shards and run last-shard-apart, each in its own small process.
+const OWN_PROCESS = /^\/\/ test-process: own$/m;
+const own = files.filter((file) => OWN_PROCESS.test(readFileSync(join(root, file), "utf8")));
+const packed = packShards(files.filter((file) => !own.includes(file)), times, SHARDS, readShardGroups(files, root));
+const ownShard = own.length ? packed.push(own) : 0;
 const shards = packed.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
@@ -126,7 +132,8 @@ function runShard(index) {
     : [];
   // --test-force-exit: the shard ends when its tests do, even when a test left a child or a handle open, so a
   // leaked process never keeps a build (and its heavy slot) waiting.
-  const shardArgs = ["--test", "--test-isolation=none", "--test-force-exit", ...reporters, ...flags, ...packed[index - 1]];
+  const isolation = index === ownShard ? ["--test-isolation=process", "--test-concurrency=2"] : ["--test-isolation=none"];
+  const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...packed[index - 1]];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {
       cwd: root,

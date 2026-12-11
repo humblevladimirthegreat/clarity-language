@@ -1,3 +1,4 @@
+// test-process: own
 // Runs unit-worktree against a throwaway repository in the OS temp directory, never against this
 // repo's own worktrees: each test that changes it gets a fresh copy of a saved state made with `git init` (useState),
 // and the tests that only read share one repository made once per describe.

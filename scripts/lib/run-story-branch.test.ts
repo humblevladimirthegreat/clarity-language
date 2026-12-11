@@ -1,3 +1,4 @@
+// test-process: own
 import assert from "node:assert/strict";
 import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
