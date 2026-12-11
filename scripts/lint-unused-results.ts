@@ -3,6 +3,12 @@
 // declarations in scripts/lib/run-queue-procs.ts, so an alias of either counts and a look-alike type elsewhere does not),
 // or the `Promise<boolean>` of a `Deps.npm` call, awaited or not. A deliberate discard is written `void deps.git(...)`
 // with a comment on the line above saying why; a `void` discard with no comment is a finding too.
+// Two run-queue rules sit beside it, each matched by the declaration the checker resolves, never by name alone:
+// an expression statement whose value is the unawaited promise of a `QueueRun` method (scripts/run-queue.ts) or of
+// `runPhases` or `merge` (scripts/lib/run-queue-phases.ts) is a finding; and a call of the `QueueRun` methods `stop`,
+// `halt` or `yieldSlot`, or of `blocked` (scripts/lib/run-queue-park.ts), must be returned (`return tr.stop(...)`,
+// `return await ...`, or an arrow's body), since each ends the step and the code after it must not seem to run.
+// The return rule passes over test files, which drive a stop on its own.
 //
 //   npx tsx scripts/lint-unused-results.ts [ROOT]    one `file:line: message` per finding and a count; exit 1 on a finding
 import { relative, resolve, sep } from "node:path";
@@ -67,6 +73,58 @@ function resultKind(e: ts.Expression, checker: ts.TypeChecker, gitTypes: Set<ts.
   return undefined;
 }
 
+/** The modules the run-queue rules match declarations in. */
+export const QUEUE_RUN_MODULE = "scripts/run-queue.ts";
+export const PHASES_MODULE = "scripts/lib/run-queue-phases.ts";
+export const PARK_MODULE = "scripts/lib/run-queue-park.ts";
+/** The `QueueRun` methods and the functions whose call ends the step, so it must be returned. */
+const ENDING_METHODS = new Set(["stop", "halt", "yieldSlot"]);
+const ENDING_FUNCTIONS = new Set(["blocked"]);
+/** The functions of the phases module whose promise must not be dropped. */
+const PROMISED_FUNCTIONS = new Set(["runPhases", "merge"]);
+
+/** The run-queue callee `call` resolves to: a `QueueRun` method, or a top-level function of the phases or park module. */
+type Callee = { kind: "method" | "phases" | "park"; name: string };
+
+function runQueueCallee(call: ts.CallExpression, checker: ts.TypeChecker, root: string): Callee | undefined {
+  const decl = checker.getResolvedSignature(call)?.getDeclaration();
+  if (!decl || !("name" in decl) || !decl.name || !ts.isIdentifier(decl.name as ts.Node)) return undefined;
+  const name = (decl.name as ts.Identifier).text;
+  const file = relative(root, decl.getSourceFile().fileName).split(sep).join("/");
+  if (ts.isMethodDeclaration(decl) && ts.isClassDeclaration(decl.parent) && decl.parent.name?.text === "QueueRun" && file === QUEUE_RUN_MODULE) return { kind: "method", name };
+  if (ts.isFunctionDeclaration(decl) && file === PHASES_MODULE) return { kind: "phases", name };
+  if (ts.isFunctionDeclaration(decl) && file === PARK_MODULE) return { kind: "park", name };
+  return undefined;
+}
+
+/** True when `callee` ends the step, so its call must be returned. */
+function ends(callee: Callee): boolean {
+  return (callee.kind === "method" && ENDING_METHODS.has(callee.name)) || (callee.kind === "park" && ENDING_FUNCTIONS.has(callee.name));
+}
+
+/** True when the value of `call` is what its function returns: under `await`, parentheses, `!` or a conditional's branch, the operand of a `return` or an arrow's body. */
+function returned(call: ts.CallExpression): boolean {
+  let node: ts.Node = call;
+  for (;;) {
+    const parent = node.parent;
+    if (ts.isParenthesizedExpression(parent) || ts.isAwaitExpression(parent) || ts.isNonNullExpression(parent)) node = parent;
+    else if (ts.isConditionalExpression(parent) && parent.condition !== node) node = parent;
+    else return ts.isReturnStatement(parent) || (ts.isArrowFunction(parent) && parent.body === node);
+  }
+}
+
+/** The run-queue finding for an expression statement's value `e`, when it drops a promise that must be read. */
+function droppedPromise(e: ts.Expression, checker: ts.TypeChecker, root: string): string | undefined {
+  let inner = e;
+  while (ts.isParenthesizedExpression(inner) || ts.isNonNullExpression(inner)) inner = inner.expression;
+  if (!ts.isCallExpression(inner)) return undefined;
+  const callee = runQueueCallee(inner, checker, root);
+  if (!callee || (callee.kind === "park") || (callee.kind === "phases" && !PROMISED_FUNCTIONS.has(callee.name))) return undefined;
+  if (checker.getTypeAtLocation(inner).getSymbol()?.name !== "Promise") return undefined;
+  const what = callee.kind === "method" ? `QueueRun.${callee.name}` : callee.name;
+  return `the promise of ${what} is dropped; await it or return it`;
+}
+
 /** True when a comment ends on the line above `node`, or sits among its leading comments. */
 function hasCommentAbove(node: ts.Node, sf: ts.SourceFile): boolean {
   const start = node.getStart(sf);
@@ -79,6 +137,7 @@ function hasCommentAbove(node: ts.Node, sf: ts.SourceFile): boolean {
 function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<ts.Type>, root: string): Finding[] {
   const out: Finding[] = [];
   const file = relative(root, sf.fileName).split(sep).join("/");
+  const test = file.endsWith(".test.ts");
   const visit = (node: ts.Node): void => {
     if (ts.isExpressionStatement(node)) {
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
@@ -89,6 +148,17 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
       } else {
         const kind = resultKind(e, checker, gitTypes);
         if (kind) out.push({ file, line, message: `a ${kind} is thrown away unread; check it, or write \`void ...\` with a comment on the line above saying why` });
+        const dropped = droppedPromise(e, checker, root);
+        if (dropped) out.push({ file, line, message: dropped });
+      }
+    }
+    // A test drives a stop on its own (`await assert.rejects(tr.stop(...))`): the return rule is for the runner's code.
+    if (ts.isCallExpression(node) && !test && !returned(node)) {
+      const callee = runQueueCallee(node, checker, root);
+      if (callee && ends(callee)) {
+        const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+        const what = callee.kind === "method" ? `QueueRun.${callee.name}` : callee.name;
+        out.push({ file, line, message: `a call of ${what} ends the step and is not returned; write \`return ${what === "blocked" ? "blocked" : `tr.${callee.name}`}(...)\`` });
       }
     }
     ts.forEachChild(node, visit);
@@ -117,9 +187,9 @@ function main(): void {
   const findings = unusedResults(process.argv[2] ?? process.cwd());
   for (const f of findings) console.log(`${f.file}:${f.line}: ${f.message}`);
   if (findings.length) {
-    console.log(`${findings.length} unread git or npm result${findings.length === 1 ? "" : "s"}`);
+    console.log(`${findings.length} finding${findings.length === 1 ? "" : "s"}: an unread git or npm result, a dropped run-queue promise or an unreturned stop`);
     process.exitCode = 1;
-  } else console.log("OK: no git or npm result is thrown away unread.");
+  } else console.log("OK: no git or npm result is thrown away unread, no run-queue promise is dropped, and every stop is returned.");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

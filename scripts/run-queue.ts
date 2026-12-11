@@ -1014,7 +1014,7 @@ export class QueueRun {
    * recorded (`halt`).
    */
   async checkStop(id: string, next: string, phase = false): Promise<void> {
-    if (this.stopping) await this.halt(id, next);
+    if (this.stopping) return this.halt(id, next);
     const { stories, reload } = this.refreshLimits();
     if (stories === 0) {
       if (this.open.has(id)) this.spend(id);

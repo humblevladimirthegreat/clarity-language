@@ -39,7 +39,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   // A park whose decisions are all answered goes once the story is taken up again.
   if (parkOf(tr.get(id).life)?.lifted !== undefined) tr.apply({ kind: "park-cleared", id });
   const made = await tr.onMain(() => tr.deps.makeWorktree(id));
-  if (!made.ok) await tr.stop(id, `could not make the run worktree: ${made.out}`);
+  if (!made.ok) return tr.stop(id, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(id);
   // A worktree kept from a park carries no commits, so it catches up with main, where `decide` committed the user's
   // answers. One whose branch has commits of its own refuses the fast-forward and stays as it was, so the result is
@@ -187,7 +187,7 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
     const by = held.by;
     // The store refuses a hold that closes a loop, so two stories held for each other come only from state files
     // written otherwise (by hand, or before that check); they would wait forever: the one that gets here goes on.
-    if (!passed.has(by) && tr.waitsFor(id, by)) await tr.yieldSlot(id, by, next);
+    if (!passed.has(by) && tr.waitsFor(id, by)) return tr.yieldSlot(id, by, next);
     passed.add(by);
     await tr.checkStop(id, next);
     tr.apply({ kind: "hold-lifted", id });
@@ -216,7 +216,7 @@ export async function startRun(tr: QueueRun, id: string, resumed: boolean): Prom
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");
-      await tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly");
+      return tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly");
     }
   }
   // A held story waits for the story it overlaps to merge, then takes main's changes in.
