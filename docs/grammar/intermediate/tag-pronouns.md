@@ -101,7 +101,7 @@ row reserved.tagSlot.yx | word | closed | rejects tagSlot
   reject: ywar vowurol.
 row reserved.tagSlot.other | word | open | rejects tagSlot
   slot: v|g|h|w|th
-  note: A tag names a participant, and these slots take none.
+  note: As for a role pointer: a tag points at a participant, and only `/z/`, `/d/`, `/b/` hold one.
   advice: Put the tag on `/z/`, `/d/` or `/b/`.
   accept: zwal vowurol. dwar vayebel.
   reject: zwal vowurol. vwar.
@@ -113,14 +113,14 @@ row reserved.tagEnding | word | open | rejects tagEnding
   reject: zwal vowurol. zwarl veruvol.
 row tagPlural | word | open | rejects tagPlural
   slot: -l|m plural
-  note: A share is a part, not a group; a group is tagged through its plural phrase.
+  note: A share is a part, not a set; a group is tagged through its plural phrase.
   advice: Tag the plural phrase (`zodozelx zwal`).
   also cites: tag-pronouns.md#naming-with-a-tag
   accept: zodozelx zwal vowurol.
   reject: zwalx vowurol.
 row reserved.tagPairPlural | word | open | rejects tagPlural
   slot: -m plural 2 tags
-  note: As on any share: a share is a part of an event, not a group.
+  note: As on any share: a share is a part, not a set.
   advice: Write the pair's share with no `-x` (`zwaom`).
   accept: zodozel zwal zogozel zwol zam vowurol. zazozon dwaom vayebel.
   reject: zodozel zwal zogozel zwol zam vowurol. zwaemx veruvol.

@@ -202,7 +202,7 @@ row pointerUnbound | predicate | allowed | rejects pointerUnbound
   reject: zwuzer vehohel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
-  note: A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**.
+  note: No participant in these slots; *does so* and *such* are whole-stem **-r**.
   advice: For *does so* or *such*, resume the whole stem with **-r**.
   reject: zazozon vowurol. vwuzer.
 row reserved.pointerSlot.turn | word | closed | rejects pointerSlot
@@ -513,7 +513,7 @@ row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.
 row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
   slot: -m plural
-  note: A share is a part of an event, so it names no group.
+  note: A share is a part, not a set.
   advice: For the group, use **-r** (`zwuzerx`).
   accept: zazozon dalazun vabuvul. zwuzerx vehohel.
   reject: zazozon dalazun vabuvul. zahelan dwuzemx vayebel.
