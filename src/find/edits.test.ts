@@ -106,6 +106,10 @@ describe("planEdits", () => {
     assertWritten(PLAIN, ["role=b"], spec({ replace: "d{root}{ending}" }), "zazozon vowurol dezahol.");
   });
 
+  it("replaces a word's PoS prefix with {stem}", () => {
+    assertWritten(GAP, ["role=b"], spec({ replace: "bl{stem}" }), "zazozon vowurol ul blezahol.");
+  });
+
   it("reviews an unknown template name and a part the word lacks, and writes nothing", () => {
     for (const { name, rewrite, written } of editEverywhere(PLAIN, ["role=b"], spec({ replace: "{nope}" }))) {
       assert.deepEqual(rewrite.reviews, [{ raw: "bezahol", message: "--replace: unknown name {nope}" }], name);
