@@ -37,6 +37,24 @@ export const AGENT_FILE: Record<AgentRole, string> = {
 /** The roles whose agent file omits AGENTS.md. */
 const NO_AGENTS_MD: ReadonlySet<AgentRole> = new Set(["retro", "optimization-applier", "auditor"]);
 
+/**
+ * How long before its launch a result file's mtime may be and still count as written by it: the file system's coarse
+ * clock can stamp a file written a few ms after the launch a few ms before it. One second is far above that, and far
+ * below any earlier run's file.
+ */
+export const RESULT_MTIME_SLACK_MS = 1000;
+
+/**
+ * The environment every child of the runner gets: this process's, without `npm_config_allow_scripts`, which npm exports
+ * to the children of any npm script from any config file, so an install an agent starts under `npm run run-queue`
+ * would fail with `EALLOWSCRIPTS` (as `scripts/npm-ci.mjs` line 17 drops it for `npm ci`).
+ */
+export function childEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env["npm_config_allow_scripts"];
+  return env;
+}
+
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
 
 /**
@@ -134,7 +152,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   const json = resultJsonPath(log);
   const jsonFd = openSync(json, "w");
   // The retro's and the applier's agent files omit AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
-  const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
+  const env = { ...childEnv(), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
   const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", jsonFd, fd], detached: true }));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
@@ -144,7 +162,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   closeSync(jsonFd);
   const end = new Date();
   let parsed: unknown | null = null;
-  if (existsSync(result) && statSync(result).mtimeMs >= start.getTime()) {
+  if (existsSync(result) && statSync(result).mtimeMs >= start.getTime() - RESULT_MTIME_SLACK_MS) {
     try {
       parsed = JSON.parse(readFileSync(result, "utf8"));
     } catch {
@@ -240,7 +258,7 @@ export async function runPhase(cwd: string, id: string, phase: string, launch: P
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
   const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...fixes];
   const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
-  const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
+  const child = track(spawn("npx", args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));
   const exit = await new Promise<number>((resolve) => {
@@ -283,7 +301,7 @@ const UsageJson = z.object({ rate_limits: z.object({ seven_day: UsageWindowJson.
 
 /** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when it fails. */
 export function readUsage(cwd: string, label: string): Reading | null {
-  const r = spawnSync("npx", ["--no-install", "tsx", "scripts/usage-window.ts", "--label", label, "--json"], { cwd, encoding: "utf8" });
+  const r = spawnSync("npx", ["--no-install", "tsx", "scripts/usage-window.ts", "--label", label, "--json"], { cwd, env: childEnv(), encoding: "utf8" });
   if (r.status !== 0) return null;
   try {
     const json = UsageJson.safeParse(JSON.parse(r.stdout));
@@ -373,7 +391,7 @@ export async function runLogged(cwd: string, log: string, command: string, args:
   mkdirSync(dirname(log), { recursive: true });
   const fd = openSync(log, "w");
   try {
-    const child = track(spawn(command, args, { cwd, stdio: ["ignore", fd, fd], detached: true }));
+    const child = track(spawn(command, args, { cwd, env: childEnv(), stdio: ["ignore", fd, fd], detached: true }));
     return await new Promise<number | null>((resolve) => {
       child.on("error", () => resolve(null));
       child.on("close", (code) => resolve(code ?? 1));
@@ -388,7 +406,7 @@ export async function runLogged(cwd: string, log: string, command: string, args:
  * not start) and its stdout and stderr, apart.
  */
 export async function capture(cwd: string, command: string, args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }> {
-  const child = track(spawn(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"], detached: true }));
+  const child = track(spawn(command, args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "pipe"], detached: true }));
   const out: Buffer[] = [];
   const err: Buffer[] = [];
   child.stdout?.on("data", (b: Buffer) => out.push(b));
@@ -408,7 +426,7 @@ export function pause(ms: number): void {
 
 /** Runs an npm script in `cwd` and waits for it, in a process group of its own; true when it exits 0. Its output goes to this process's. */
 export async function npmRun(cwd: string, script: string, ...args: string[]): Promise<boolean> {
-  const child = track(spawn("npm", ["run", "-s", script, ...(args.length ? ["--", ...args] : [])], { cwd, stdio: ["ignore", "inherit", "inherit"], detached: true }));
+  const child = track(spawn("npm", ["run", "-s", script, ...(args.length ? ["--", ...args] : [])], { cwd, env: childEnv(), stdio: ["ignore", "inherit", "inherit"], detached: true }));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
     child.on("close", (code) => resolve(code ?? 1));

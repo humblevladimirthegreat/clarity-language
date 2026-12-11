@@ -1286,7 +1286,13 @@ async function main(): Promise<void> {
   // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog;
   // then the doctor compares it with the files and git, settling what it may and stopping on what it may not.
   const log = (line: string) => console.log(`run-queue: ${line}`);
-  const unready = prepareStore(checkout, { log, migrate: migrateToStore }) ?? runDoctor(checkout, { log });
+  // A throw (git failing under the store's checks) ends the launch as a refusal does, so the lock is not left behind.
+  let unready: string | null;
+  try {
+    unready = prepareStore(checkout, { log, migrate: migrateToStore }) ?? runDoctor(checkout, { log });
+  } catch (e) {
+    unready = e instanceof Error ? e.message : String(e);
+  }
   if (unready) {
     console.error(`run-queue: ${unready}`);
     rmSync(lock, { force: true });

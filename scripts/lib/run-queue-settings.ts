@@ -2,7 +2,7 @@
 // checker, parallel, the Fable override, halt on park, the phase cap, the context threshold), which carry over from one launch to the next, and the
 // run's limits (the ceiling, the stories left, a reload, skipRetro, and the stops at a time and after a story). The running runner reads it again at each point that checks one, so the user
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { z } from "zod";
 
@@ -345,12 +345,20 @@ export function clearedStops<T extends RunLimits>(limits: T, opts: { now: Date; 
   return { limits: out, notes };
 }
 
-/** Writes `text` to `file` through a temp file beside it renamed over it, so a reader never sees half a file; makes the folder. */
+/**
+ * Writes `text` to `file` through a temp file beside it renamed over it, so a reader never sees half a file; makes the
+ * folder. A rename that fails removes the temp file and throws.
+ */
 export function writeAtomic(file: string, text: string): void {
   mkdirSync(dirname(file), { recursive: true });
   const temp = `${file}.${process.pid}.tmp`;
   writeFileSync(temp, text);
-  renameSync(temp, file);
+  try {
+    renameSync(temp, file);
+  } catch (e) {
+    rmSync(temp, { force: true });
+    throw e;
+  }
 }
 
 /** The phase cap a settings file read (`readSettings`) gives: its `phaseCap`, else the default for no file, a refused file or no key. */
