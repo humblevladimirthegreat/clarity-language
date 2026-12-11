@@ -1,7 +1,61 @@
 {
   "created": "2026-12-11T21:35:07.199Z",
+  "interactive": {
+    "claimed": "2026-12-11T22:36:30.513Z",
+    "landingBegun": {
+      "at": "2026-12-11T22:53:00.085Z",
+      "main": "5573508f44231a830c4d902d8acf20492a6ee165",
+      "step": "merged",
+      "tip": "a9a65d9d8b894f6299ea0c5539eea45e6b508409"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 63
+    },
+    "sessions": [
+      "90ca2f36-5851-4c14-8d4b-14a649bdafff"
+    ],
+    "worktree": ".claude/worktrees/fail-loudly-helpers"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "90ca2f36-5851-4c14-8d4b-14a649bdafff"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 2.6172368000000006
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-11T22:36:30.513Z"
   },
   "priority": {
     "at": "2026-12-11T21:35:07.199Z",
