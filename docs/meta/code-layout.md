@@ -26,7 +26,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **The run-queue rules** in the same lint: a statement that drops the unawaited promise of a `QueueRun` method, `runPhases` or `merge` is a finding, and outside tests a call of `stop`, `halt`, `yieldSlot` or `blocked` is returned (`return tr.stop(...)`), since each ends the step.
 
 ## Fail loudly
-<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/** -->
+<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/**; runs=lint:fallbacks -->
 
 Code that meets a state it was not written for throws, naming the state, and never carries on with a placeholder: a fallback that hides a bug comes out as wrong output (a gloss, a generated table, a passing check) far from its cause.
 
@@ -37,6 +37,7 @@ Code that meets a state it was not written for throws, naming the state, and nev
 - **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook under `scripts/hooks/` runs its body under `failClosed` (`scripts/hooks/fail-closed.mjs`).
 - **An error is an error.** A state that means bad data or a bug throws or exits non-zero. `console.warn` is for what the run can still finish correctly without.
 - **An intended fallback is marked** `// fallback: <reason>` on its line or the line above, and the reason says which case it is: optional data, user or model input that is reported, best-effort cleanup, a stale lock or a process already gone, or a page showing a user what it lacks.
+- **The lint** (`scripts/lint-fallbacks.ts`, run by the build as `npm run lint:fallbacks`; test files left out) fails on a `catch` that neither throws, calls a `never` function nor exits non-zero; a hook's `process.exit(0)` in a `catch`; a `default` over a closed union that returns or assigns a value; a literal default (`?? ""`, `?? []`, `?? 0`, `|| ""`, a placeholder) on a lookup into a module-level literal table, or by a closed key into a named-key table whose entry is not optional; and a `// fallback:` marker with no reason. Old hits sit in `scripts/lint-fallbacks-baseline.json`, a count per file and rule: a count that rises fails, and one that falls fails until `npm run lint:fallbacks -- --write-baseline` lowers it (it never raises one).
 
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/script-help.test.ts -->
