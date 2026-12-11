@@ -9,9 +9,9 @@
   "audit": "review"
 }
 ---
-Small fixes in the language engine and the grammar site: a realizer rule for the zero-exponent stance numbers, standing orders on `beyond` turns, the site's hash-redirect watcher, and stale comments and doc references under `src/`.
+Small fixes in the language engine and the grammar site: a realizer rule for the zero-exponent stance numbers, standing orders on `beyond` turns, the site's hash-redirect watcher, stale comments and doc references under `src/`, and the reader's keys and rows for ability, stock units and an asked `har`, with one realizer cover test.
 
-It runs in 5 parts, in this order (1. stance-number-zero-exponent; 2. standing-beyond-turns; 3. grammar-hash-redirect; 4. parse-comment-fixes; 5. spec-notes-fixes). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met.
+It runs in 6 parts, in this order (1. stance-number-zero-exponent; 2. standing-beyond-turns; 3. grammar-hash-redirect; 4. parse-comment-fixes; 5. spec-notes-fixes; 6. reader-keys-and-rows). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met.
 
 ## Part 1: stance-number-zero-exponent
 
@@ -122,6 +122,37 @@ Respell the lending library's name in the spec read-back fixtures, and make stal
 **Files:** `src/spec/fixtures/lending-summary.spec.ab`, `src/spec/fixtures/readback-*.spec.ab` (7 files), `src/grammar/joins/structure.ts`, `src/spec/check.ts`, `src/spec/cli.ts`, `src/claritish-editor/data.ts`.
 
 
+## Part 6: reader-keys-and-rows
+
+Key `oda` on `/w/` as its row says, check the ability frame's solver row, read the stock units from one source, draw an asked `har` as one blank node in the mind map, and count a `/w/` restrictor in the realizer's verb-first cover test.
+
+**Items** (`docs/backlog/follow-ups.md`, added 2026-12-11):
+
+- 2026-12-09 (`reader-fixes.md` P2): `oda` on `/w/` before an adjective (`zazozon dogozel wodaxam guzemel vayebel.`) reads `xFamily:ability`, while `src/grammar/intention/ability.ts` names `overlay:ability:w` for it (`overlay.odam.w`); key it `overlay:ability:w` as B3 did for `/h/`, or retarget the row.
+- 2026-12-09 (`reader-fixes.md` P2): the ability frame has no solver class row: `sweep` shows `noRow overlay:ability:h` (before, `noRow lexReading:ability`) on the `hodaxol` sentences; give it one.
+- 2026-12-09 (`reader-fixes.md` P1): `STOCK_UNIT_ROOTS` in `src/interpret/value.ts` (line 144) lists the twenty stock-unit roots by hand from `measures-and-percent.md#stock-units`; read them from the lexicon or the measure rows (`src/grammar/numbers/measures.ts`) instead, so a new unit root is not missed.
+- 2026-12-09 (`reader-fixes.md` P3): the mind map draws a blank asked `har` as `detail har (sometimes) +1` with a nested `har` node, so the answer reads `answer har (also in: vowurol > har)` (`yel har zahelan vowurol. hanurul.`); label it as a blank (*when?*) in one node, as `gar (something)` is.
+- 2026-12-08 (`realizer-tidy-order.md` P3): the verb-first cover test in `stancePlace` (`src/realize/frames-stance.ts`) counts only a `lexReading:restrictor` frame under the stance word; a `lexReading:restrictor:w` (replies only) goes to the same `restrictors` position and is not counted, so a phase word beside one in a verb-first reply may still land after it. Find such a reply, check its trip, and count the `:w` key too if it fails.
+
+**State at the refill (2026-12-11):**
+
+- `npm run -s reading -- 'zazozon dogozel wodaxam guzemel vayebel.'` still gives `(ability xFamily:ability "wodaxam")` on the adjective, while `src/grammar/intention/ability.ts` line 130 has a row reading `classKey: "overlay:ability:w"` and line 22 lists the key. `src/parse/scope.ts` line 328 picks `overlay:ability:h` only for `pos === "h"`.
+- `npm run -s class-row -- overlay:ability:h overlay:ability:w` finds both keys' class rows (`frame:ability`), and `src/interpret/standing.ts` line 180 has an `ability.fallback` row on `overlay:ability:h`. Whether the solver still leaves `noRow overlay:ability:h` is not checked: `npm run sweep` tells.
+- `STOCK_UNIT_ROOTS` is now `src/interpret/value.ts` line 155, used by `isUnitWord` (line 161).
+- `node scripts/mind-map.mjs 'yel har zahelan vowurol. hanurul.'` now labels the node `detail har (when) +1`, but still nests a second node under it, and the answer still reads `-> answer har (also in: vowurol > har)`.
+- `stancePlace`'s `restrictor` test is `src/realize/frames-stance.ts` line 227, `view.frames[i]?.key === "lexReading:restrictor"`.
+
+**The change.** Run `npm run sweep -- --save` and `npm run engine-diff -- --save --reuse` before the first edit.
+
+1. `oda` on `/w/`: in `src/parse/scope.ts` near line 328, give the `/w/` host overlay `overlay:ability:w` as the `/h/` branch gives `overlay:ability:h`, so the reading matches the row at `src/grammar/intention/ability.ts` line 130. Retarget the row instead only if the scope code has no `/w/` branch to key and the pages read `oda` on `/w/` as the `-x` family. Check the sentence's reading after.
+2. The ability frame's solver row: run `npm run sweep` and look for `noRow overlay:ability:h` (and `:w` after step 1). If it is gone, drop this step and say so in the handoff. If it stands, draft the row per `docs/meta/solver.md` (*Adding a row*), reading `can-and-cant.md#ability-fallback` for what the frame claims (`npm run solve-rows` lists the table), and raise it as an open decision for the user: that page has the user confirm each new row, so the phase does not write it unconfirmed.
+3. `STOCK_UNIT_ROOTS`: build the set from the source the measure rows or the lexicon already hold (look for the stock units in `src/grammar/numbers/measures.ts` and in `data/lexicon-published.csv`'s columns). If neither marks a root as a stock unit, keep the list, and add a test in `src/interpret/value.test.ts` that compares it with the stock-unit table of `docs/grammar/intermediate/measures-and-percent.md#stock-units`, so a new unit root on the page fails the test.
+4. The asked `har`: in `src/mind-map/`, draw a blank `unit:h` detail (the reader's blank, as `yel gar …` gives) as one node labelled as a blank (*when?*), with no node nested under it, and make the answer's cross-link name that one node. Test in the mind map's tests with the sentence above, beside the `gar (something)` case.
+5. `stancePlace`: find a verb-first reply with a phase word beside a `/w/` restrictor (`lexReading:restrictor:w`; `node scripts/find.mjs` over the reply examples of `restrictors.md` and `already-still-yet.md`) and check its trip with `npm run -s realize -- view`. If it fails, count `lexReading:restrictor:w` in the test at line 227 and add the reply as a case in `src/realize/frames-stance.test.ts` (or the file that tests `stancePlace`); if it trips, add the case alone, as the test of what holds.
+
+**Files:** `src/parse/scope.ts` (or `src/grammar/intention/ability.ts`), the solver row's file if step 2 adds one, `src/interpret/value.ts` and its test, `src/mind-map/` (the blank detail's node) and its test, `src/realize/frames-stance.ts` and its test. `trait-tables-carry-slots` and the other `trait-tables` stories edit `src/parse/scope*.ts`; whichever lands second rebases.
+
+
 ## Definition of Done
 
 - Part 1: `npm run -s realize -- view "zodozel thruamowal vowurol." "zodozel thruemowal vowurol."` shows no `gap:` line for either sentence, and each trip holds.
@@ -140,4 +171,9 @@ Respell the lending library's name in the spec read-back fixtures, and make stal
 - Part 5: `npm run -s spec -- readback src/spec/fixtures/lending.spec.ab src/spec/fixtures/lending-summary.spec.ab` pairs no two sentences that differ by the name alone.
 - Part 5: `npm test -- src/spec/readback.test.ts src/spec/check.test.ts src/spec/cli.test.ts src/claritish-editor/data.test.ts` passes.
 - Part 5: `grep -c 'interpreter.md#matching' src/grammar/joins/structure.ts` prints `0`.
+- Part 6: `npm run -s reading -- 'zazozon dogozel wodaxam guzemel vayebel.'` shows `overlay:ability:w` on the adjective, or the row is retargeted to what it shows.
+- Part 6: `npm run sweep -- --diff` shows no move but those the part names, and lists no `noRow overlay:ability:h` or `:w` unless the row waits on the user's decision (step 2).
+- Part 6: `node scripts/mind-map.mjs 'yel har zahelan vowurol. hanurul.'` draws the asked `har` as one node with no `+1`.
+- Part 6: `npm test -- src/interpret/value.test.ts src/mind-map/build.test.ts src/mind-map/map.test.ts src/realize/frames-stance.test.ts` passes, with the new cases above.
+- Part 6: `npm run -s engine-diff -- --diff` shows only the moves this part names.
 - `npm run verify -- --changed` passes.

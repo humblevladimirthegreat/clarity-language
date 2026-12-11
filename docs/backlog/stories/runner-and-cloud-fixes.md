@@ -17,9 +17,9 @@
   "audit": "review"
 }
 ---
-Small fixes and tidying in the runner and the cloud landing: robustness faults in its process and file helpers, a store-version reload that lets the stories under way finish, dead cloud state, one shared tip copy for landing, the optimize step's comment and the applier's commit lookup, and leftover tests and names.
+Small fixes and tidying in the runner and the cloud landing: robustness faults in its process and file helpers, a store-version reload that lets the stories under way finish, dead cloud state and its leftover words, one shared tip copy for landing, the optimize step's comment and the applier's commit lookup, leftover tests and names, and the runner UI's story resume and landed plans' links.
 
-It runs in 6 parts, in this order (1. runner-robustness-fixes; 2. runner-store-reload-drain; 3. cloud-dead-state; 4. cloud-landing-fixes; 5. optimize-and-runner-help; 6. runner-tidy-comments-tests). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met.
+It runs in 7 parts, in this order (1. runner-robustness-fixes; 2. runner-store-reload-drain; 3. cloud-dead-state; 4. cloud-landing-fixes; 5. optimize-and-runner-help; 6. runner-tidy-comments-tests; 7. runner-ui-and-landed-plans). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met.
 
 ## Part 1: runner-robustness-fixes
 
@@ -31,6 +31,9 @@ Fix four small faults in the runner's process and file helpers: a result file th
 - 2026-12-09 (`backlog-store-core.md` P1): `gitRaw` and `gitInput` (`scripts/lib/run-queue-procs.ts` lines 356 and 366) call `spawnSync` with its default 1 MB output buffer, so `readSnapshot` (`scripts/lib/backlog-snapshot.ts`) would throw with reason `spawn` on a snapshot file over 1 MB, such as a busy month's `events/<YYYY-MM>.json`; give the two calls a larger `maxBuffer`.
 - 2026-12-10 (`backlog-store-switch.md` P3): `main` in `scripts/run-queue.ts` does not catch a throw from `prepareStore` (git failing), so the runner's lock is left with a dead pid, as after any other crash in `main`.
 - 2026-12-10 (`backlog-store-cloud.md` P1): `writeAtomic` (`scripts/lib/run-queue-settings.ts`, about line 311) leaves its `<file>.<pid>.tmp` behind when the rename fails; remove the temp file in that case, with a test.
+- 2026-12-09 (`browser-checks.md` P1): an install started inside an npm script (an agent under `npm run run-queue`) still inherits `npm_config_allow_scripts`, which npm exports to its children from any config file, so it can still fail with `EALLOWSCRIPTS` after `.devcontainer/post-create.sh` moves the line to the global npmrc; drop the variable from the runner's spawn environment, as `scripts/npm-ci.mjs` line 17 does for `npm ci`.
+
+**State (added 2026-12-11):** the last item holds: `scripts/npm-ci.mjs` line 17 deletes `env.npm_config_allow_scripts`; `runAgent` (`scripts/lib/run-queue-procs.ts` line 137) spawns `claude` with an `env` built above it, which keeps the variable, and the other spawns of that file (lines 242, 450, 465, 485) pass no `env`, so they inherit `process.env` whole.
 
 **The change.**
 
@@ -38,8 +41,11 @@ Fix four small faults in the runner's process and file helpers: a result file th
 2. `gitRaw` and `gitInput` (`scripts/lib/run-queue-procs.ts` lines 348 and 358): pass `maxBuffer: 256 * 1024 * 1024` to both `spawnSync` calls, as one named constant, so `readSnapshot` (`scripts/lib/backlog-snapshot.ts`) reads a large `events/<YYYY-MM>.json`. Test: `gitRaw` reads a blob over 1 MB (`git hash-object -w` in a temp repo, then `cat-file -p`) and returns it whole.
 3. `main` in `scripts/run-queue.ts` (line 1115): wrap the `prepareStore(…) ?? runDoctor(…)` call (line 1228) in `try`/`catch`; on a throw, print `run-queue: <message>`, remove the lock (`rmSync(lock, { force: true })`) and exit 2, as the `unready` branch below it does. A test that stubs `prepareStore` to throw is not needed if `main` cannot be driven in tests; then say so in the handoff.
 4. `writeAtomic` (`scripts/lib/run-queue-settings.ts` line 321): when `renameSync` throws, remove the temp file (`rmSync(temp, { force: true })`) and rethrow. Test in `scripts/lib/run-queue-settings.test.ts`: a rename onto a path that is a directory throws, and no `<file>.<pid>.tmp` is left.
+5. `npm_config_allow_scripts`: in `scripts/lib/run-queue-procs.ts`, build one child environment (a small exported `childEnv()` that copies `process.env` and deletes `npm_config_allow_scripts`, with a comment naming `scripts/npm-ci.mjs` line 17 for why) and pass it to every `spawn` of the file, `runAgent`'s `env` built from it. Test in `scripts/lib/run-queue-procs.test.ts`: with the variable set in `process.env`, `childEnv()` lacks it and keeps the rest.
 
 **Files:** `scripts/lib/run-queue-procs.ts`, `scripts/run-queue.ts` (`main`), `scripts/lib/run-queue-settings.ts`, and their tests.
+
+**Overlap:** `backlog-cli-and-store-fixes` (part 1, step 6) moves `git` and its types out of `scripts/lib/run-queue-procs.ts` into `scripts/lib/git-run.ts`; this story runs after it, so find `gitRaw` and `gitInput` by name in whichever file holds them then.
 
 
 ## Part 2: runner-store-reload-drain
@@ -60,7 +66,15 @@ Make a merge that raises the backlog store's version let the other stories under
 4. Check that `next` starts no new story while `reloadAfter` is set (the loop in `scripts/run-queue.ts`); once the last busy slot merges, the loop exits `RELOAD_EXIT` as it does today, and `prepareStore` upgrades with no story under way.
 5. Bring `reloadCheck`'s and `reloadSlots`'s doc comments and the reload sentence of `docs/meta/procedures/queues.md` (*Starting, stopping, resuming*) in line, if that page says other.
 
-**Files:** `scripts/run-queue.ts` (`reloadSlots`, `checkStop`), `scripts/lib/run-queue-reload.ts`, `scripts/lib/run-queue-version.test.ts`, and `docs/meta/procedures/queues.md` if its reload sentence differs.
+**Item** (added 2026-12-11, the retro pack under the same version raise):
+
+- 2026-12-10 (retro of `backlog-store-cloud.md`): in a run worktree whose story raises the store version, `npm run -s token-report -- --story <id> --retro` and `npm run -s optimization-ledger -- --triage <id>` refuse with "the backlog store is at version 1 and this code is at version 2: the runner upgrades the store at its next reload" (`scripts/lib/backlog-store-clone.ts`, about line 138), so the queue's retro pack failed (`tmp/logs/queue/runner.log`, 09:57 ET). These commands only read, so give them a read of the older store, or have the queue build the pack with the main checkout's code.
+
+**State (added 2026-12-11):** it holds. `openClone` (`scripts/lib/backlog-store-clone.ts` line 148) turns every `StoreVersionError` into a `CloneStoreError` through `otherVersion` (line 135); the `older-runner` case is line 138. The retro pack runs after the merge and before the reload, so the main checkout's code is then at the new version too and refuses the same way: building the pack with the main checkout's code would not help.
+
+6. Give `openClone` a read-only option (`{ readOnly: true }`) that, for a store older than the code, opens it for reading instead of throwing, when the store's reader can read that version (if it cannot, keep the refusal, and say so in the handoff); a store newer than the code still refuses. A read-only store refuses `apply`. Use the option in the store reads of `token-report --story` and `optimization-ledger --triage` (find them with `npm run -s deps -- --importers scripts/lib/backlog-store-clone.ts`), and in nothing that writes. Test in `scripts/lib/backlog-store-clone.test.ts`: a store one version older opens read-only and refuses `apply`; without the option it refuses as now.
+
+**Files:** `scripts/run-queue.ts` (`reloadSlots`, `checkStop`), `scripts/lib/run-queue-reload.ts`, `scripts/lib/run-queue-version.test.ts`, `docs/meta/procedures/queues.md` if its reload sentence differs, `scripts/lib/backlog-store-clone.ts` and its test, and the store reads of `token-report` and `optimization-ledger`.
 
 
 ## Part 3: cloud-dead-state
@@ -81,7 +95,17 @@ Remove what the cloud end no longer needs: the flush `cloudFinish` repeats befor
 3. In `scripts/runner-ui/cloud-view.ts`, remove `"unusable"` from `CloudState` and the branches that read it (the `cloud record unusable` text and the `unusable` test in the launch-button check); in `scripts/runner-ui/page.ts`, remove `cloudError` from the page's story type and the `error` class and title it sets. Update the `stage-view.ts` doc comment that names `cloud record unusable` (line 132).
 4. Remove the tests of the dead state in `scripts/runner-ui.test.ts` and the `cloudError` reads in `scripts/lib/run-queue-status.test.ts`.
 
-**Files:** `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-status.ts`, `scripts/lib/run-queue-status.test.ts`, `scripts/runner-ui/cloud-view.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui/stage-view.ts`, `scripts/runner-ui.test.ts`.
+**Items** (added 2026-12-11, the words the cloud record file left):
+
+- 2026-12-10 (`backlog-store-cloud.md` P2): in a cloud session's clone, a child process's `npm run backlog` fails with a `CloneStoreError` whose hint says to run the migrate command (`scripts/lib/backlog-store-clone.ts` lines 118-132), which would make a second, real store in the clone; the hint should say that a cloud session's store is the record file on its branch and that only the runner writes it.
+- 2026-12-10 (`backlog-store-cloud.md` P3): words left from the cloud record file and the state file, beside those the `backlog-store-switch.md` P4 item on state-file comments lists: the comment on `exceptCloudHolders` (`scripts/lib/run-queue-slots.ts` lines 233-235), the doc comments of `pickNext` and `noneReady` (`scripts/run-queue.ts`, about lines 880 and 956), `watchStory`'s restart doc and log lines in `scripts/lib/run-story-watch.ts`, the log lines `no cloud record for …` and `its cloud record is removed` in `scripts/lib/run-story-launch.ts`, the `cancel` stub's message in `scripts/runner-ui.test.ts` (line 73), and the comment naming `cloudLog` at `scripts/lib/run-queue-phases.ts` line 373.
+
+**State (added 2026-12-11):** both hold. `missing` (`scripts/lib/backlog-store-clone.ts` line 119) gives the `unmigrated` and `empty` hints with `MIGRATE` in them (lines 122 and 131) whatever the clone is. The words: `scripts/lib/run-queue-slots.ts` line 250 (*held cloud record*); `scripts/run-queue.ts` lines 696 and 751 (*A held cloud record (the record's `held`, not the state file's)*); `scripts/lib/run-story-watch.ts` log lines 108, 228 and 254 (*has no cloud record*); `scripts/lib/run-story-launch.ts` lines 153, 363 and 381; `scripts/runner-ui.test.ts` line 80. The state-file comments are `drift-guards.md`'s (its *retired terms* part, which also edits the `run-queue-slots.ts` comment for its plan cite); whichever lands second rebases.
+
+5. The cloud hint: `missing` (`scripts/lib/backlog-store-clone.ts`) first asks whether it runs in a cloud session (the same test the cloud mode uses to know it is one; find it in `scripts/lib/run-queue-modes.ts` or `scripts/lib/run-story-*.ts`), and there says that a cloud session's store is the record on its branch, which only the runner writes, with no migrate command. Test it in `scripts/lib/backlog-store-clone.test.ts`. (`backlog-cli-and-store-fixes` changes `missing`'s snapshot check; this story runs after it.)
+6. The words: say what each place means now that the cloud state is the story's record in the store (*the story's cloud entry in the store*, or *its cloud record in the store* where *record* is the store's word). Where a log or refusal line changes, change the test that matches it. The `cloudLog` comment is step 1's.
+
+**Files:** `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-status.ts`, `scripts/lib/run-queue-status.test.ts`, `scripts/runner-ui/cloud-view.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui/stage-view.ts`, `scripts/runner-ui.test.ts`, `scripts/lib/backlog-store-clone.ts` and its test, `scripts/lib/run-queue-slots.ts`, `scripts/run-queue.ts` (comments), `scripts/lib/run-story-watch.ts`, `scripts/lib/run-story-launch.ts` and their tests.
 
 
 ## Part 4: cloud-landing-fixes
@@ -101,7 +125,16 @@ Share one tip copy between the cloud landing by hand and the watcher, merge only
 3. In `mergeBranch` (`scripts/lib/run-story-land.ts` line 271), make the run worktree from `cloud.tip`, the commit the record copied, not from `origin/run/<id>` (line 291): the landing merges what the record says was checked, and a later push is the next landing's. When `cloud.tip` is undefined, refuse with exit 2 and a line naming the copy, since `landStory` copies first (line 144).
 4. Tests: a hand landing logs the new log lines; a push after the last copy does not change what `mergeBranch` merges.
 
-**Files:** `scripts/lib/run-story-land.ts`, `scripts/lib/run-story-watch.ts`, `scripts/lib/run-story-watch-fakes.ts`, `scripts/lib/run-story-land.test.ts`, `scripts/lib/run-story-watch.test.ts`.
+**Item** (added 2026-12-11, two more test fakes that answer too much):
+
+- 2026-12-10 (`backlog-store-cloud.md` P3): the dead-watcher test in `scripts/lib/backlog-store-startup.test.ts` uses the pid of a child that has exited, so a pid reused during the test would fail it; and the fake `fetch origin main` of `watchFakes` (`scripts/lib/run-story-watch-fakes.ts`) also sets the fetched run tip, which a test of a stale branch would not expect.
+
+**State (added 2026-12-11):** both hold. The test *upgrades an older store past the pid file of a watcher that is dead* (`scripts/lib/backlog-store-startup.test.ts` line 123) writes the pid of an exited `spawnSync` child (line 125). The fake's `fetched` (`scripts/lib/run-story-watch-fakes.ts` line 149) is set by any `fetch`.
+
+5. The dead watcher: have the test pass an `alive` dep (or whatever `prepareStore` uses to ask after a pid; inject one if it has none) that answers false for the pid it writes, so no real pid is read; keep one test on a real exited child only if it is the one test of the real check, and then retry it once on a reused pid.
+6. The fake fetch: in step 1's work on the fake, make a `fetch origin main` set only the fetched `main`, and a `fetch` of `run/<id>` set the run tip, so a test of a stale run branch sees the tip it set.
+
+**Files:** `scripts/lib/run-story-land.ts`, `scripts/lib/run-story-watch.ts`, `scripts/lib/run-story-watch-fakes.ts`, `scripts/lib/run-story-land.test.ts`, `scripts/lib/run-story-watch.test.ts`, `scripts/lib/backlog-store-startup.test.ts` (and `scripts/lib/backlog-store-startup.ts` if it needs the `alive` dep).
 
 
 ## Part 5: optimize-and-runner-help
@@ -118,7 +151,17 @@ Make the optimize step's doc comment name the command it runs, and have the appl
 1. `scripts/lib/run-queue-phases.ts`, the doc comment above the optimize step (line 851): name the command as the call at line 872 runs it, `npm run optimize -- --model <model> --in-place <id>`.
 2. The deferred entry's commit under `--in-place`: in `docs/meta/procedures/optimizations.md`, step 3 of *The applier* (line 250) and the sentence at line 167, look the tips file's commit up on the branch the applier works on, `git log --diff-filter=A -1 --format=%h HEAD -- <tips file>`, not on `main`: from `main` it is the launcher's worktree branch made from `main`, which holds the same commit, and under `--in-place` it is the run branch, which holds the retro's commit while `main` does not yet. If the applier's agent file or its prompt in `scripts/optimize.ts` quotes the `main` form, change it the same way.
 
-**Files:** `scripts/lib/run-queue-phases.ts`, `docs/meta/procedures/optimizations.md`, and `scripts/optimize.ts` only if its applier prompt quotes the `main` form.
+**Items** (added 2026-12-11, the applier's footer line and the handoff check's CLI):
+
+- 2026-12-11 (`follow-ups-refill-2026-12-11.md` P1): `.claude/agents/optimization-applier.md` line 33 still says the `npm test` / `npm run build` failure footer always carries the rule's anchor; it does not.
+- 2026-12-11 (`follow-ups-refill-2026-12-11.md` P1): `npm run -s handoff-check -- HANDOFF STORY` on a refill story prints *the story has no `## Definition of Done` bullets*, because the CLI in `scripts/lib/handoff-check.ts` (about line 112) passes the story text as it stands, while the runner (`scripts/lib/run-queue-phases.ts` line 193) first adds the epic's `### Definition of Done` with `withRefillDone`; the CLI should do the same.
+
+**State (added 2026-12-11):** both hold. `.claude/agents/optimization-applier.md` line 33 reads *end with a failure footer (`file:line`, the fix, the rule's anchor)*. The CLI is `scripts/lib/handoff-check.ts` line 112; the runner's call is `scripts/lib/run-queue-phases.ts` line 196, with `withRefillDone` from `scripts/lib/handoff-progress.ts`.
+
+3. `.claude/agents/optimization-applier.md` line 33: say the footer gives `file:line` and the fix, and the rule's anchor where the failing check has one. Check the footer's code (`npm run build`'s and `npm test`'s footer writers) for the exact case, and say only what it does.
+4. `scripts/lib/handoff-check.ts` line 112: pass the story text through `withRefillDone(process.cwd(), <story id>, text)` as the runner does, the id from the story path's file name. Test in the file's test: a refill story whose own text has no `## Definition of Done` passes the CLI's check when its epic has one. `cli-spec-run-tools` moves this script's arguments to `defineCli`; whichever lands second keeps the other's change.
+
+**Files:** `scripts/lib/run-queue-phases.ts`, `docs/meta/procedures/optimizations.md`, `scripts/optimize.ts` only if its applier prompt quotes the `main` form, `.claude/agents/optimization-applier.md`, `scripts/lib/handoff-check.ts` and its test.
 
 
 ## Part 6: runner-tidy-comments-tests
@@ -139,23 +182,61 @@ Tidy the runner's code with no change to what it does: an unused `park` paramete
 3. Move `until` and `pending` from `scripts/run-queue-parallel.test.ts` (lines 19 and 25) to `scripts/lib/run-queue-world.ts` with `npm run move-decl`, and import them in `scripts/lib/run-queue-version.test.ts` in place of its copies (lines 116 and 122).
 4. `addStory` in `scripts/lib/run-story-deps.test.ts` (line 19): drop `status` and `priority` from the story file it writes, setting the priority in the store if a test needs one; drop the unused `putStory` import in `scripts/lib/run-queue-npm-ci.test.ts` (line 12).
 
-**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-slots.ts`, `scripts/lib/run-story-watch.ts`, `scripts/lib/run-queue-world.ts`, `scripts/run-queue-parallel.test.ts`, `scripts/lib/run-queue-version.test.ts`, `scripts/lib/run-story-deps.test.ts`, `scripts/lib/run-queue-npm-ci.test.ts`.
+**Items** (added 2026-12-11):
+
+- 2026-12-11 (`backlog-store-types.md` P5): `stopEnded` in `scripts/lib/run-queue-phases.ts` (lines ~102-114) wraps `tr.stop`, so `lint:unused-results`'s return rule does not see it, and its callers still `await stopEnded(...)` without `return`; return them, or let the rule follow a local wrapper whose body returns a stop.
+- 2026-12-11 (`backlog-store-folders.md` P1): `scripts/runner-ui.test.ts` line ~570 writes an epic with `**Status:** ready.` in lowercase, which `epicStatus` (`scripts/lib/epic-status.ts`) reads as no keyword; the test does not depend on it, but it should say `READY`.
+
+**State (added 2026-12-11):** both hold. `stopEnded` is at `scripts/lib/run-queue-phases.ts` line 104, its callers `await` it at lines 113, 116, 119 and 146. The lowercase status is `scripts/runner-ui.test.ts` line 577.
+
+5. `scripts/lib/run-queue-phases.ts`: write `return stopEnded(…)` at each of the four calls (it returns `Promise<never>`, so the control flow is the same and the return shows it); leave `lint:unused-results` as it is, since a rule that follows local wrappers is more than this item needs.
+6. `scripts/runner-ui.test.ts` line 577: `**Status:** READY.` in the epic it writes.
+
+**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-slots.ts`, `scripts/lib/run-story-watch.ts`, `scripts/lib/run-queue-world.ts`, `scripts/run-queue-parallel.test.ts`, `scripts/lib/run-queue-version.test.ts`, `scripts/lib/run-story-deps.test.ts`, `scripts/lib/run-queue-npm-ci.test.ts`, `scripts/lib/run-queue-phases.ts`, `scripts/runner-ui.test.ts`.
+
+
+## Part 7: runner-ui-and-landed-plans
+
+Give the runner UI a button that resumes a stopped story, test the runner UI's restart on a store version error, and keep the links of a landed plan's *Decided by agent* entries.
+
+**Items** (`docs/backlog/follow-ups.md`, added 2026-12-11):
+
+- 2026-12-11 (`story-local-stops.md`): the runner UI shows a stopped story but has no button for `npm run backlog -- resume <id>`, so with the runner running a stop is cleared only from a terminal; add one beside the story, writing as `ui` as its other buttons do.
+- 2026-12-10 (`backlog-store-switch.md` P3): no test runs the real restart on a store version error (the spawn in `main` of `scripts/runner-ui.ts`, and the default `restartWatcher`).
+- 2026-12-11 (`story-local-stops.md`): `withLandedPlan` (called from `landLeftoverPlan` in `scripts/lib/run-queue-phases.ts`) moves a plan's *Decided by agent* entries onto its epic's **Status:** line as they stand, so an in-page link (`](#id)`) in them points into the epic instead of the plan; pass them through `movedLinks` (`scripts/lib/backlog.ts`) as `logAgentDecisions` now does.
+
+**State at the refill (2026-12-11):** all hold. The runner UI's `resume` request (`scripts/runner-ui.ts` line 226) resumes the runner (`deps.launch(root, { resume: true })`), not a story; the page has one runner-wide **Resume** button (`scripts/runner-ui/page.ts` lines 1091 and 1213). The UI's restart is the `spawn` at `scripts/runner-ui.ts` line 731 (with `STORE_RESTART_ENV`), decided once per process (line 617); `restartWatcher` is now in `scripts/lib/run-story-watch.ts` (line 45, the default at line 218). `withLandedPlan` is `scripts/lib/run-queue-phases.ts` line 353, called at line 329; `movedLinks` is `scripts/lib/backlog.ts` line 252.
+
+**The change.**
+
+1. Story resume: add a request `resume-story` with `{ id }` to `scripts/runner-ui.ts` that runs the same code as `npm run backlog -- resume <id>` (call the function the CLI calls, writing as `ui`), and a **Resume** button on each stopped story's row in `scripts/runner-ui/page.ts`, beside its other buttons, with a `confirm` naming the story. Keep the runner-wide button as it is. Test the request in `scripts/runner-ui.test.ts`: a stopped story's stop is cleared, with `by: "ui"`; a story with no stop is refused 409.
+2. The restart test: in `scripts/runner-ui.test.ts`, drive the version-error path with the spawn injected (make the `spawn` at line 731 a dep if it is not) and assert it is called once with `STORE_RESTART_ENV` set, and that a second version error in the same process gives the one line saying there is none. For `restartWatcher`, test in `scripts/lib/run-story-watch.test.ts` that the default spawns a detached watcher with the mark (inject `spawn`). Real process spawns stay out of the tests.
+3. `withLandedPlan`: pass `entries` through `movedLinks(entries, <plan path>, <epic path>)` before it writes them onto the **Status:** line, as `logAgentDecisions` (`scripts/lib/backlog.ts` line 242) does. Test in the file that tests `landLeftoverPlan`: an entry with `](#id)` lands in the epic as a link into the plan.
+
+**Files:** `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui.test.ts`, `scripts/lib/run-story-watch.ts` and its test (only if `spawn` needs injecting), `scripts/lib/run-queue-phases.ts`, and the test of `landLeftoverPlan`.
 
 
 ## Definition of Done
 
 - Part 1: `npm test -- scripts/lib/run-queue-settings.test.ts`
 - Part 1: `npm test -- scripts/lib/run-queue-procs.test.ts`
+- Part 1: `grep -c 'npm_config_allow_scripts' scripts/lib/run-queue-procs.ts` prints at least 1 (the child environment drops it).
 - Part 2: `npm test -- scripts/lib/run-queue-version.test.ts`
 - Part 2: `npm test -- scripts/run-queue-parallel.test.ts`
+- Part 2: `npm test -- scripts/lib/backlog-store-clone.test.ts`
 - Part 3: `grep -rn 'cloudError\|cloud record unusable' scripts` prints nothing.
 - Part 3: `npm test -- scripts/runner-ui.test.ts`
 - Part 3: `npm test -- scripts/lib/run-queue-status.test.ts`
+- Part 3: `npm test -- scripts/lib/backlog-store-clone.test.ts scripts/lib/run-story-launch.test.ts`
 - Part 4: `npm test -- scripts/lib/run-story-land.test.ts`
 - Part 4: `npm test -- scripts/lib/run-story-watch.test.ts`
+- Part 4: `npm test -- scripts/lib/backlog-store-startup.test.ts`
 - Part 5: `grep -n 'main -- <tips file>' docs/meta/procedures/optimizations.md` prints nothing.
+- Part 5: `npm test -- scripts/lib/handoff-check.test.ts`
 - Part 6: `npm test -- scripts/run-queue-parallel.test.ts`
 - Part 6: `npm test -- scripts/lib/run-queue-version.test.ts`
 - Part 6: `npm test -- scripts/lib/run-story-deps.test.ts`
 - Part 6: `npm test -- scripts/lib/run-queue-npm-ci.test.ts`
+- Part 6: `grep -nE '^\s*(if \(.*\) )?await stopEnded' scripts/lib/run-queue-phases.ts` prints nothing.
+- Part 7: `npm test -- scripts/runner-ui.test.ts scripts/lib/run-story-watch.test.ts` passes, with the new cases above.
 - `npm run verify -- --changed` passes.

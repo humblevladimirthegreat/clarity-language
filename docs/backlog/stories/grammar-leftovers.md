@@ -51,7 +51,15 @@ Fix three wording points the numbers simplification left: the *ones place* sente
 2. Write `10ᴷ` (superscript, as `digitless-exponents.md` lines 274 and 284 do) for every `10^K`: `docs/grammar/advanced/special-values.md` lines 386 (summary), 421, 432, 433; `docs/grammar/advanced/numeric-derivation.md` lines 517 (summary), 552, 569; `docs/grammar/cheat-sheets/numbers.md` lines 408, 409; and any row note under `src/grammar/numbers/` (`grep -rnF '10^K' docs/grammar src/grammar` lists them all). The superscript one is picked because the older page already uses it in prose and summaries. Change any `src/grammar/` quote of a changed sentence with it.
 3. `docs/grammar/intermediate/number-markers.md` `### Writing (preferred shorthand) {#writing-preferred-shorthand}` (line 242) and `### Letter codes {#letter-codes}` (line 375): a wording pass on the `_-` writing added by `simplify-numbers-magnitude-and-spelling`, per the style procedure, changing any `src/grammar/` quote of a reworded sentence with it (`#letter-codes` has 9 row cites).
 
-**Files:** `docs/grammar/intermediate/digitless-exponents.md`, `docs/grammar/advanced/special-values.md`, `docs/grammar/advanced/numeric-derivation.md`, `docs/grammar/intermediate/number-markers.md`, `docs/grammar/cheat-sheets/numbers.md`, `src/grammar/numbers/exponents.ts` and the `src/grammar/numbers/` row files that quote a changed sentence.
+**Item** (added 2026-12-11, from the same story's notes):
+
+- 2026-12-10 (`simplify-numbers-magnitude-and-spelling.md` P3): in `docs/meta/unassigned-reserved.md`, the *Overlay `/y/` — zero-exp* entry gives `y_0e` as an example, but that reads as the letter code `_0e` (D-61), not as zero × exponent; it needs a zero × exponent spelling.
+
+**State (added 2026-12-11):** it holds: `docs/meta/unassigned-reserved.md` line 77 reads *Beyond the defined zero×exp table (**`y-0e-`**, **`y_0e`**, …): no cheer job.* The table it means is `special-values.md#zero-exponent` (line 383), whose `/y/` forms are `y+0e`, `y-0e` and `y+0e-` (lines 476-477).
+
+4. `docs/meta/unassigned-reserved.md` line 77: replace `y_0e` with a zero × exponent spelling outside that table, such as `y+0e-1` (zero × an exponent with digits) or `y-0e-` if the table leaves it out; check with one `node scripts/parse.mjs` call that each example reads as zero × exponent under `/y/` and that none is one of the table's forms, and keep `y-0e-` only if it is outside the table.
+
+**Files:** `docs/grammar/intermediate/digitless-exponents.md`, `docs/grammar/advanced/special-values.md`, `docs/grammar/advanced/numeric-derivation.md`, `docs/grammar/intermediate/number-markers.md`, `docs/grammar/cheat-sheets/numbers.md`, `src/grammar/numbers/exponents.ts` and the `src/grammar/numbers/` row files that quote a changed sentence, `docs/meta/unassigned-reserved.md`.
 
 
 ## Definition of Done
@@ -59,4 +67,5 @@ Fix three wording points the numbers simplification left: the *ones place* sente
 - Part 1: `npm run -s lint:ageben`
 - Part 2: `grep -rnF '10^K' docs/grammar src/grammar` prints nothing
 - Part 2: `npm test -- src/grammar/registry.test.ts`
+- Part 2: `grep -c 'y_0e' docs/meta/unassigned-reserved.md` prints `0`.
 - `npm run verify -- --changed` passes.
