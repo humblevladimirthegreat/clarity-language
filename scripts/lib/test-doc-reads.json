@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "76fe43b570d6",
+    "hash": "84c3cb4e4939",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -199,7 +199,7 @@
     "reads": []
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "eec43c10969b",
+    "hash": "6987e64b6f6e",
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
@@ -331,16 +331,22 @@
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "6cbe28a12a3c",
+    "hash": "3da5295d3834",
     "reads": [
       "docs/backlog/done/a.md",
       "docs/backlog/done/b.md",
       "docs/backlog/done/c.md",
+      "docs/backlog/done/g.md",
+      "docs/backlog/done/o.md",
       "docs/backlog/done/r.md",
+      "docs/backlog/done/w.md",
       "docs/backlog/stories/a.md",
       "docs/backlog/stories/b.md",
       "docs/backlog/stories/c.md",
-      "docs/backlog/stories/r.md"
+      "docs/backlog/stories/g.md",
+      "docs/backlog/stories/o.md",
+      "docs/backlog/stories/r.md",
+      "docs/backlog/stories/w.md"
     ]
   },
   "scripts/lib/backlog-record.test.ts": {
@@ -1175,7 +1181,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "dba14eb11c97",
+    "hash": "5a6ae5abfeac",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1255,7 +1261,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "8e0aaa501bd7",
+    "hash": "3539b1a5440c",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1610,7 +1616,7 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "f42054e2e3f8",
+    "hash": "8c639852da06",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
@@ -1638,7 +1644,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "bed698530ec9",
+    "hash": "88bf3ed6e360",
     "reads": []
   },
   "scripts/script-help.test.ts": {
