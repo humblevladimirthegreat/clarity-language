@@ -106,7 +106,7 @@ Share one tip copy between the cloud landing by hand and the watcher, merge only
 
 ## Part 5: optimize-and-runner-help
 
-Make the optimize step's doc comment name the command it runs, and have the applier look up a deferred entry's commit on the branch it runs on. (The part's `--help` items wait for the idea `cli-spec.md`, and its numbered-step cite moved to `drift-guards.md`.)
+Make the optimize step's doc comment name the command it runs, and have the applier look up a deferred entry's commit on the branch it runs on. (The part's `--help` items wait for the epic `cli-spec.md`, and its numbered-step cite moved to `drift-guards.md`.)
 
 **Items** (`docs/backlog/follow-ups.md`):
 

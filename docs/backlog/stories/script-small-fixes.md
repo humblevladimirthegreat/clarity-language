@@ -12,7 +12,7 @@
 ---
 Fix two script CLI faults that cost agents a call each (`outline` reading paths from the wrong folder, `lint:prose` crashing on a missing page) and make five comments and messages under `scripts/` agree with the code and pages.
 
-It runs in 2 parts, in this order (1. script-cli-faults; 2. script-stale-comments). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met. The `--help` items these parts once held wait for the idea `cli-spec.md`; the comment items a lint can find moved to `drift-guards.md`.
+It runs in 2 parts, in this order (1. script-cli-faults; 2. script-stale-comments). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met. The `--help` items these parts once held wait for the epic `cli-spec.md`; the comment items a lint can find moved to `drift-guards.md`.
 
 ## Part 1: script-cli-faults
 
