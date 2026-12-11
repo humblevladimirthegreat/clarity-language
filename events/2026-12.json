@@ -5202,5 +5202,19 @@
       "id": "meta-doc-pages-agree",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T13:03:53.876Z",
+    "by": "agent",
+    "command": {
+      "id": "story-local-stops",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 292,
+    "subject": {
+      "id": "story-local-stops",
+      "kind": "story"
+    }
   }
 ]
