@@ -1,4 +1,3 @@
-// test-process: own
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,6 +15,8 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId, epicFile } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
+
+// test-process: own
 
 /** The time the migration's clock gives, which is no commit's time in either checkout. */
 const NOW = "2026-02-01T00:00:00.000Z";

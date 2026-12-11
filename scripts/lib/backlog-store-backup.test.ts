@@ -12,6 +12,8 @@ import { backupBehind, backupStore, restoreStore, SNAPSHOT_ORIGIN_REF } from "./
 import { createStore, openStore, type Store, type StoreDump, storePath, STORE_VERSION } from "./backlog-store.ts";
 import { phaseName } from "./plan-paths.ts";
 
+// test-process: own
+
 // Backup and restore on real files: clones of one bare origin under a temp folder, each with its database in its own
 // git folder.
 

@@ -1,4 +1,3 @@
-// test-process: own
 import assert from "node:assert/strict";
 import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,6 +6,8 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { git, gitRaw } from "./git-run.ts";
 import { type BranchGit, pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
+
+// test-process: own
 
 const RECORD = "docs/plans/run-state/s/record.json";
 const LOG = "docs/plans/run-state/s/cloud.log";

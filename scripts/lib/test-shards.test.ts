@@ -9,8 +9,10 @@ import {
   addCompareRun,
   compareLines,
   formatTimes,
+  ownsProcess,
   packShards,
   parseTimes,
+  planShards,
   readRunTimes,
   shardGroupOf,
   slowestTestLines,
@@ -37,6 +39,23 @@ describe("test shards", () => {
     assert.deepEqual(packShards(["b", "d"], times, 4, groups), [["b", "d"]]);
     assert.equal(shardGroupOf('import x from "y";\n// test-shard-group: helper-data\n'), "helper-data");
     assert.equal(shardGroupOf("// test-shard-group:\n// not test-shard-group: x\n"), undefined);
+  });
+
+  it("puts the files that own a process in one last shard of their own, in their order, and makes no empty shard", () => {
+    const times = new Map([["a", 30], ["c", 10]]);
+    const own = new Set(["b", "e"]);
+    assert.deepEqual(planShards(["a", "b", "c", "d", "e"], times, 2, new Map(), own), [
+      { files: ["a"], own: false },
+      { files: ["c", "d"], own: false },
+      { files: ["b", "e"], own: true },
+    ]);
+    assert.deepEqual(planShards(["b", "e"], times, 4, new Map(), own), [{ files: ["b", "e"], own: true }]);
+    assert.deepEqual(planShards(["a", "c"], times, 4, new Map(), own), [{ files: ["a"], own: false }, { files: ["c"], own: false }]);
+    // A grouped file that owns a process leaves its group: the rest of the group still shares one shard.
+    const groups = new Map([["a", "cache"], ["b", "cache"], ["c", "cache"]]);
+    assert.deepEqual(planShards(["a", "b", "c"], times, 4, groups, new Set(["b"])), [{ files: ["a", "c"], own: false }, { files: ["b"], own: true }]);
+    assert.equal(ownsProcess('import x from "y";\n// test-process: own\n'), true);
+    assert.equal(ownsProcess("// test-process: shared\n// not test-process: own\n"), false);
   });
 
   it("with no times it deals the files round; never more shards than files", () => {

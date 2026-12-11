@@ -183,3 +183,36 @@ export function readShardGroups(files: readonly string[], root: string): Map<str
   }
   return groups;
 }
+
+/**
+ * Whether a test file asks, on a `// test-process: own` line, to run in a process of its own: a file that starts
+ * many short processes (git, a script), since each child forked from a shared shard, gigabytes once the parser is
+ * built, costs several times one forked from a small process (docs/meta/code-layout.md#test-hooks).
+ */
+export function ownsProcess(text: string): boolean {
+  return /^\/\/ test-process: own$/m.test(text);
+}
+
+/** Those of `files` (paths under `root`) that ask for a process of their own. */
+export function readOwnProcessFiles(files: readonly string[], root: string): Set<string> {
+  return new Set(files.filter((file) => ownsProcess(readFileSync(join(root, file), "utf8"))));
+}
+
+/** One shard of a run: its files, and whether each runs in a process of its own (else all share one). */
+export interface ShardPlan {
+  files: string[];
+  own: boolean;
+}
+
+/**
+ * The shards of a run: packShards' shared shards of the files not in `own`, then, when any file is in `own`, one
+ * more shard whose files each run in a process of their own. Never an empty shard, since `node --test` given no
+ * file runs every test file it finds.
+ */
+export function planShards(files: readonly string[], times: ReadonlyMap<string, number>, count: number, groups: ReadonlyMap<string, string>, own: ReadonlySet<string>): ShardPlan[] {
+  const shared = files.filter((file) => !own.has(file));
+  const plan = shared.length ? packShards(shared, times, count, groups).map((list) => ({ files: list, own: false })) : [];
+  const owned = files.filter((file) => own.has(file));
+  if (owned.length) plan.push({ files: owned, own: true });
+  return plan;
+}

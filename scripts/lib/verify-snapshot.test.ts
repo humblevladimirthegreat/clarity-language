@@ -14,6 +14,8 @@ import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "./engine-diff-
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "./shared-store.ts";
 import { reuseEngineRecord, snapshotPath } from "./verify-snapshot.ts";
 
+// test-process: own
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
 const TSX = join(REPO, "node_modules", ".bin", "tsx");

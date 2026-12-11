@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "57de580b0ed3",
+    "hash": "c3696ea717af",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -328,7 +328,7 @@
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "1851ca0cbe6a",
+    "hash": "a0ed67cea40c",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
@@ -369,7 +369,7 @@
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
-    "hash": "f772d8641d76",
+    "hash": "613173fd25c3",
     "reads": []
   },
   "scripts/lib/backlog-standing.test.ts": {
@@ -377,7 +377,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-backup.test.ts": {
-    "hash": "5becfc5af5cc",
+    "hash": "8c80360f2af1",
     "reads": []
   },
   "scripts/lib/backlog-store-branch.test.ts": {
@@ -493,7 +493,7 @@
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "f69396bd5faa",
+    "hash": "b245eeee0e7d",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -1214,7 +1214,7 @@
     "reads": []
   },
   "scripts/lib/run-story-branch.test.ts": {
-    "hash": "3540e7aaf36c",
+    "hash": "c8000bbcaf35",
     "reads": []
   },
   "scripts/lib/run-story-claim.test.ts": {
@@ -1320,7 +1320,7 @@
     "reads": []
   },
   "scripts/lib/test-shards.test.ts": {
-    "hash": "5bd3d12dca9b",
+    "hash": "89254af372d0",
     "reads": []
   },
   "scripts/lib/token-report-closure.test.ts": {
@@ -1384,7 +1384,7 @@
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "5620dbef020c",
+    "hash": "f0211fb98bd3",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1624,7 +1624,7 @@
     "reads": []
   },
   "scripts/script-help.test.ts": {
-    "hash": "418d9d171fe3",
+    "hash": "10e1a25f74b1",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
@@ -1632,7 +1632,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "8bd92fbe9ddb",
+    "hash": "70bdb92e0fd5",
     "reads": []
   },
   "scripts/verify.test.ts": {

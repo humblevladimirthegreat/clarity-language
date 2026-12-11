@@ -8,6 +8,8 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, hasSnapshot, pushSnapshot, readSnapshot, readSnapshotEvents, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 
+// test-process: own
+
 /** A dump with its keys out of order, text outside ASCII, and events in two months. */
 const DUMP: SnapshotDump = {
   version: 3,

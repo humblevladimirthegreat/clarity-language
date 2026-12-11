@@ -7,6 +7,9 @@
 // `npm run test-times` (scripts/lib/test-shards.ts).
 // One process per shard also means a top-level beforeEach / afterEach in a test file runs
 // around every test of every file in its shard: register hooks inside a describe.
+// A file with a `// test-process: own` line (one that starts many short processes, such as git) runs instead in
+// one more shard, each file in a small process of its own: a child forked from a shared shard, gigabytes once the
+// parser is built, costs several times one forked from a small process (docs/meta/code-layout.md#test-hooks).
 // Each shard's output is buffered and saved to tmp/logs/test-last.log. stdout carries the shard lines
 // and, on failure, each failing test's file:line, name, assertion, and the command to rerun it.
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
@@ -22,7 +25,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
-import { packShards, parseTimes, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
+import { parseTimes, planShards, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -30,7 +33,8 @@ import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const cli = defineCli({
   summary:
-    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4). With no FILE, every test\n" +
+    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4), and one more for the files\n" +
+    "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
     "Each flag below passes through to node's test runner. Any other node flag goes after a second separator:\n" +
@@ -107,14 +111,8 @@ try {
 } catch {
   // No recorded times: every file weighs the same.
 }
-// PROTOTYPE: a file marked `// test-process: own` spawns many short processes (git), and a child forked from a
-// shard process (1.5-2.5 GB once the parser is built) costs several times one forked from a small process. Those
-// files leave the shared shards and run last-shard-apart, each in its own small process.
-const OWN_PROCESS = /^\/\/ test-process: own$/m;
-const own = files.filter((file) => OWN_PROCESS.test(readFileSync(join(root, file), "utf8")));
-const packed = packShards(files.filter((file) => !own.includes(file)), times, SHARDS, readShardGroups(files, root));
-const ownShard = own.length ? packed.push(own) : 0;
-const shards = packed.length;
+const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root));
+const shards = plan.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
 const TIMES_REPORTER = join(root, "scripts", "lib", "test-times-reporter.mjs");
@@ -132,8 +130,10 @@ function runShard(index) {
     : [];
   // --test-force-exit: the shard ends when its tests do, even when a test left a child or a handle open, so a
   // leaked process never keeps a build (and its heavy slot) waiting.
-  const isolation = index === ownShard ? ["--test-isolation=process", "--test-concurrency=2"] : ["--test-isolation=none"];
-  const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...packed[index - 1]];
+  // A shard of files that own a process runs each in its own, two at a time; a --test-concurrency flag still wins.
+  const { files: shardFiles, own } = plan[index - 1];
+  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2"] : ["--test-isolation=none"];
+  const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...shardFiles];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {
       cwd: root,

@@ -1,4 +1,3 @@
-// test-process: own
 // Runs a short script under scripts/lib/heavy-lock.mjs, never a build. Each test points
 // HEAVY_LOCK_PATH and RECALL_LOCK_PATH at temp files, and its slots and run log into a temp folder
 // (beside the lock, or HEAVY_SLOTS_DIR), so it never contends with a real build's locks or slots.
@@ -25,6 +24,8 @@ import {
   TIMED_OUT,
   unitOwner,
 } from "./heavy-lock.mjs";
+
+// test-process: own
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;

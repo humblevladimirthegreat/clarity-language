@@ -21,6 +21,8 @@ import { backlogView } from "./lib/run-queue-status.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 
+// test-process: own
+
 let root: MainCheckout;
 
 const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH);
