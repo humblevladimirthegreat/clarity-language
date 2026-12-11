@@ -1,0 +1,79 @@
+import { after, before, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+
+/** A child's output so far and its exit, waited on by event, never by a set time. */
+function watch(child: ChildProcess) {
+  let out = "";
+  let exited = false;
+  const listeners = new Set<() => void>();
+  const seen = (d: Buffer) => {
+    out += d;
+    for (const listener of listeners) listener();
+  };
+  child.stdout?.on("data", seen);
+  child.stderr?.on("data", seen);
+  child.stdin?.on("error", () => {});
+  const done = new Promise<{ code: number | null; out: string }>((resolve) =>
+    child.on("close", (code) => {
+      exited = true;
+      for (const listener of listeners) listener();
+      resolve({ code, out });
+    }),
+  );
+  const printed = (pattern: RegExp) =>
+    new Promise<void>((resolve, reject) => {
+      const check = () => {
+        if (pattern.test(out)) resolve();
+        else if (exited) reject(new Error(`exited before printing ${pattern}: ${out}`));
+        else return;
+        listeners.delete(check);
+      };
+      listeners.add(check);
+      check();
+    });
+  return { child, exited: () => exited, printed, done };
+}
+
+describe("verify --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+  let dir = "";
+  const lock = () => join(dir, "heavy.lock");
+  const env = () => ({ ...process.env, HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "", HEAVY_LOCK_PATH: lock() });
+  const waitRun = () => watch(spawn("npx", ["--no-install", "tsx", join(HERE, "verify.ts"), "--wait"], { cwd: dirname(HERE), env: env(), stdio: ["ignore", "pipe", "pipe"] }));
+
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), "verify-wait-"));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("refuses another flag beside it", () => {
+    const run = spawnSync("npx", ["--no-install", "tsx", join(HERE, "verify.ts"), "--wait", "--changed"], { cwd: dirname(HERE), env: env(), encoding: "utf8" });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /--wait takes no other flag/);
+  });
+
+  // The timeout only fails a run that never prints the line it waits for; no step waits on a set time.
+  it("blocks while a baseline holds the lock, and prints the baseline's line once it ends", { timeout: 120_000 }, async () => {
+    const holder = watch(spawn("flock", [lock(), "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
+    try {
+      await holder.printed(/^held$/m);
+      const waiting = waitRun();
+      await waiting.printed(/^waiting for a build on this lock to finish \(.*heavy\.lock\)$/m);
+      assert.equal(waiting.exited(), false, "--wait returned while a baseline held the lock");
+      holder.child.stdin?.end();
+      const { code, out } = await waiting.done;
+      assert.equal(code, 0);
+      assert.match(out, /^verify --wait: (BASELINE saved|no baseline saved|the saved baseline cannot be read)/m);
+    } finally {
+      holder.child.stdin?.end();
+      await holder.done;
+    }
+  });
+});

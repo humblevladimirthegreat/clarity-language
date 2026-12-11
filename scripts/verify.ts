@@ -9,6 +9,7 @@
  *      npm run verify -- --changed           check only this checkout's uncommitted change (see below)
  *      npm run verify -- --since REV         --changed, plus what the branch has committed since REV
  *      npm run verify -- --last              print the last run's new errors again, all of them, without building
+ *      npm run verify -- --wait              block until no baseline or build of this checkout runs, then print the saved baseline's line
  *      npm run verify -- --help              print this comment and exit, before any other work (also -h)
  *
  * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
@@ -56,6 +57,11 @@
  * Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count as not checked.
  * It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank
  * padding of the changed pages, as the build's own step would.
+ *
+ * --wait takes the same shared heavy lock as --changed, so it returns at once when no baseline or full
+ * build of this checkout (or, in a unit worktree, of its orchestrator) holds the lock, and otherwise
+ * blocks until it ends. It then prints one line: the saved baseline's time, key count and head, or that
+ * there is none. It takes no other flag and builds nothing.
  */
 import { spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -77,7 +83,7 @@ import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
-import { buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { baselineLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_FULL = tmpPath("state", "verify-last-full.json");
@@ -98,13 +104,13 @@ const HUB_IMPORTERS = 10;
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };
 
 function parseArgs(argv: string[]) {
-  for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since", "last"]) {
+  for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since", "last", "wait"]) {
     if (process.env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
       throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
-  const usage = "Usage: npm run verify -- [--baseline [--reuse]] [--allow-generate] [--fast | --changed | --since REV] | --last";
+  const usage = "Usage: npm run verify -- [--baseline [--reuse]] [--allow-generate] [--fast | --changed | --since REV] | --last | --wait";
   let since: string | undefined;
   const at = argv.indexOf("--since");
   if (at >= 0) {
@@ -114,11 +120,12 @@ function parseArgs(argv: string[]) {
   }
   const flags = new Set(argv);
   for (const flag of flags) {
-    if (!["--baseline", "--reuse", "--allow-generate", "--fast", "--changed", "--last"].includes(flag)) {
+    if (!["--baseline", "--reuse", "--allow-generate", "--fast", "--changed", "--last", "--wait"].includes(flag)) {
       throw new Error(`Unknown argument: ${flag}\n${usage}`);
     }
   }
   if (flags.has("--last") && (flags.size > 1 || since !== undefined)) throw new Error(`--last takes no other flag: it only reprints the last run\n${usage}`);
+  if (flags.has("--wait") && (flags.size > 1 || since !== undefined)) throw new Error(`--wait takes no other flag: it only waits for a running baseline\n${usage}`);
   if (flags.has("--reuse") && !flags.has("--baseline")) throw new Error(`--reuse needs --baseline: it reuses the last full run as the baseline\n${usage}`);
   const changed = flags.has("--changed") || since !== undefined;
   const refused: [string, string][] = [
@@ -128,7 +135,7 @@ function parseArgs(argv: string[]) {
   for (const [flag, why] of refused) {
     if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
   }
-  return { last: flags.has("--last"), baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
+  return { last: flags.has("--last"), wait: flags.has("--wait"), baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
 }
 
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = []): { code: number; out: string } {
@@ -358,6 +365,8 @@ function printLast(): void {
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
   if (options.last) return printLast();
+  // --wait: the shared heavy lock taken before main() let a running baseline end.
+  if (options.wait) return void console.log(baselineLine(readUnitBaseline(REPO_ROOT).text));
   if (options.reuse && reuseLastFull()) return;
   const started = Date.now();
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
@@ -450,9 +459,10 @@ if (process.argv.includes("--help") || process.argv.includes("-h")) {
 try {
   const scoped = process.argv.includes("--changed") || process.argv.includes("--since");
   const last = process.argv.includes("--last");
-  const refusal = scoped || last ? null : fullRunRefusal(REPO_ROOT, "A full verify");
+  const wait = process.argv.includes("--wait");
+  const refusal = scoped || last || wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
   if (refusal) throw new Error(refusal);
-  if (scoped) await holdHeavyLock(REPO_ROOT, { shared: true });
+  if (scoped || wait) await holdHeavyLock(REPO_ROOT, { shared: true });
   main();
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);
