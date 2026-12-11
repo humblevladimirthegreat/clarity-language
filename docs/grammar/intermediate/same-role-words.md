@@ -17,7 +17,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #same-role-words: 2 grammar row cites (src/grammar/)
+- #same-role-words: 1 grammar row cite (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
 - #same-role-like: 2 overlay rows, 1 interpreter class, 3 grammar row cites (src/grammar/)
