@@ -4428,5 +4428,92 @@
       "id": "cli-spec-helper",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T03:55:23.871Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.71
+      },
+      "finished": "4",
+      "id": "backlog-store-types",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 48
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "opus",
+        "step": "phase 4",
+        "usd": 5.71
+      }
+    },
+    "seq": 250,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:57:31.218Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "session-added",
+      "session": "46d35ffb-ec58-43b5-a409-2e29270c70a9"
+    },
+    "seq": 251,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:57:33.402Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 48
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 48
+        },
+        "step": "rebase before phase 5",
+        "usd": 0.31
+      }
+    },
+    "seq": 252,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:06:29.384Z",
+    "by": "agent",
+    "command": {
+      "id": "backlog-and-procedure-notes",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 253,
+    "subject": {
+      "id": "backlog-and-procedure-notes",
+      "kind": "story"
+    }
   }
 ]
