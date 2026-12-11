@@ -20,10 +20,10 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #join-limits: 1 grammar row cite (src/grammar/)
-- #allowed-joins-by-pos: 1 rejection, 6 grammar row cites (src/grammar/)
+- #allowed-joins-by-pos: 1 rejection, 7 grammar row cites (src/grammar/)
 - #constraints: 12 grammar row cites (src/grammar/)
 - #advanced-fix-it: 1 grammar row cite (src/grammar/)
-- #rare-arities-and-edge-readings: 2 grammar row cites (src/grammar/)
+- #rare-arities-and-edge-readings: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- join-limits.md
 -->
 
@@ -33,7 +33,7 @@ Use this page to check a join word before you write it. A join's role letter dec
 
 ### Allowed joins by role letter {#allowed-joins-by-pos}
 <a id="phrase-reserved-forms"></a>
-<!-- Agent summary: a join has at most two vowels; its role letter sets its endings (table). `-r`: on a one-vowel join only (`a` / `o` / `e` / `u`; `zur`); exception: a `/th/` stance join in a question (`thuar`). `-x`: after `-r` on `/z/` `/d/` `/b/` = more than one unnamed member (`zar` something, `zarx` some of them); after any ending on `/v/` = one shared act (`zayan varx.`, `zayan valx.`). `-n` by letter: `/z/` `/d/` `/b/` names the list as one package (`dogudal dedudal dal` → `dogudal dedudal dan`); `/ɡ/` `/h/` = join-relation (`gan`, `han` + one `/b/` word), no name; `/v/` = list verb (`zazozon daledel van.`), no name; `/x/` `xan` = and then (`zazozon vowurol xan zalazun veruvol.`); a `/th/` join takes no `-n`. `/ɡ/` `/h/` joins: the restrictor vowels and endings (`zazozon vowurol herulal hanurul hal.`). `/w/` has no join; its words fill another letter's `/w/` slot right before the join word (list-structure#respectively). -->
+<!-- Agent summary: a join has at most two vowels; its role letter sets its endings (table). `-r`: on a one-vowel join only (joins#join-endings); exception: a `/th/` stance join in a question (`thuar`). `-x`: after `-r` on `/z/` `/d/` `/b/` = more than one unnamed member (`zar` something, `zarx` some of them); after any ending on `/v/` = one shared act (`zayan varx.`, `zayan valx.`). `-n` stated here once (other pages gloss and link): a fixed unit of its letter's kind: `/z/` `/d/` `/b/` a name for the package (`dogudal dedudal dal` → `dogudal dedudal dan`; standalone `zan` null); `/v/` a verb that performs the operation = list verb (`zazozon daledel van.`); `/ɡ/` `/h/` a relation word = join-relation (`gan`, `han` + one `/b/` word); the one override `/x/` + `-n` = sequence on five vowels (`xan`, `xen`, `xun`, `xaen`, `xuon`; `zazozon vowurol xan zalazun veruvol.`); a `/th/` join takes no `-n`; standalone `zon` / `zoen` = fixed twins of `zol` no favorite / `zoel` a draw. `/ɡ/` `/h/` joins: the restrictor vowels and endings (`zazozon vowurol herulal hanurul hal.`). `/w/` has no join; its words fill another letter's `/w/` slot right before the join word (list-structure#respectively). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/universals.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
@@ -49,20 +49,20 @@ A join has at most two vowels. Which endings it can take depends on its role let
 
 | Role | Join endings | Notes |
 |-------|----------------|-------|
-| `/z/` `/d/` `/b/` | `-l` / `-m` / `-n` / `-r` (`-r` only on `a` / `o` / `e` / `u`), `-rx` | phrase lists; `-n` is a named package; `-rx` is an [unnamed group](/joins#unspecified-member-r-phrase) |
+| `/z/` `/d/` `/b/` | `-l` / `-m` / `-n` / `-r`, `-rx` | phrase lists; `-n` is a named package; `-rx` is an [unnamed group](/joins#unspecified-member-r-phrase) |
 | `/w/` | none | not a phrase list: a `/w/` word goes in the [`/w/` slot](/list-structure#respectively) of another letter's join |
 | `/ɡ/` `/h/` | same series as restrictors allow | [restrictors](/more-occasions#defined-core-full); `-n` forms are [join-relations](/join-relations#join-relations) |
-| `/v/` | `-l` / `-m` / `-r` (`-r` only on `a` / `o` / `e` / `u`), each with `-x` | `-x` is one [shared act](/collectives#verbs-v); parallel `-n` forms are [list verbs](/list-verbs#list-verbs) |
-| `/th/` | `-l` / `-m` / `-r` (`-r` only on `a` / `o` / `e` / `u`, or on two vowels in a question) | [stance joins](/verb-and-stance-joins#stance-joins) on stance words (*not because…*) |
-| `/x/` | `-l` / `-m` / `-n` / `-r` (`-r` only on `a` / `o` / `e` / `u`) | between clauses, not after them ([clause joins](/joins#clause-joins)); forms: [Joins on verbs and stances](/verb-and-stance-joins#vp-clause-forms) |
+| `/v/` | `-l` / `-m` / `-r`, each with `-x` | `-x` is one [shared act](/collectives#verbs-v); parallel `-n` forms are [list verbs](/list-verbs#list-verbs) |
+| `/th/` | `-l` / `-m` / `-r` (`-r` on two vowels too, in a question) | [stance joins](/verb-and-stance-joins#stance-joins) on stance words (*not because…*) |
+| `/x/` | `-l` / `-m` / `-n` / `-r` | between clauses, not after them ([clause joins](/joins#clause-joins)); forms: [Joins on verbs and stances](/verb-and-stance-joins#vp-clause-forms) |
 
 `/w/` has no join of its own. A `/w/` word goes in the [`/w/` slot](/list-structure#respectively) of another letter's join, right before the join word.
 
 For the other rows, check three endings.
 
-- `-r` goes on a one-vowel join only: `zur` *something else* is a word, and a two-vowel join such as `ua` takes no `-r`. The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*
+- `-r` goes on a one-vowel join ([endings on a join](/joins#join-endings)). The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*
 - `-x` goes on a join in two places. After `-r` on `/z/`, `/d/` or `/b/`, it makes the unnamed member more than one: `zar` is *something* and `zarx` is *some of them*. On a `/v/` join it follows any ending and means one shared act: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
-- What `-n` means depends on the letter. On a `/z/`, `/d/` or `/b/` join it names the whole list as one package: `dogudal dedudal dal` is *coffee and tea*, and `dogudal dedudal dan` is the name *Coffee-and-Tea*. On `/ɡ/` and `/h/` it marks no name: `gan` and `han` are join-relations, each followed by one `/b/` word that names the extra thing. On `/v/` it marks no name either, and the word is a list verb, as in `zazozon daledel van.` *Azozon adds an apple.* On `/x/`, `xan` is *and then*: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.* A `/th/` join takes no `-n`.
+- `-n` turns the join into a fixed unit of its letter's kind. On a `/z/`, `/d/` or `/b/` join that's a name for the whole list as one package: `dogudal dedudal dal` is *coffee and tea*, and `dogudal dedudal dan` is the name *Coffee-and-Tea*. With nothing before it, `zan` is *null*. On `/v/` it's a verb that performs the operation, a [list verb](/list-verbs#list-verbs), as in `zazozon daledel van.` *Azozon adds an apple.* On `/ɡ/` and `/h/` it's a relation word: `gan` and `han` are [join-relations](/join-relations#join-relations), each followed by one `/b/` word that names the extra thing. `/x/` is the one override: there `-n` makes a [sequence](/clause-sequence#clause-sequence) on five vowels, `xan`, `xen`, `xun`, `xaen` and `xuon`, as in `zazozon vowurol xan zalazun veruvol.` *Azozon walks, and then Alazun runs.* A `/th/` join takes no `-n`. On a rank join with nothing before it, `zon` and `zoen` are the fixed twins of `zol` *no favorite* and `zoel` *it's a draw*.
 
 A `/ɡ/` or `/h/` join uses the vowels and endings you know from restrictors, as in `zazozon vowurol herulal hanurul hal.` *Azozon walks only when it rains and at night.*
 
@@ -89,7 +89,7 @@ These limits don't follow from any trait, so learn them as they are:
 1. The clause join goes between its clauses, not after them ([clause joins](/joins#clause-joins)).
 2. `-r` goes on a one-vowel join only. The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?* ([table above](#allowed-joins-by-pos)).
 3. `-n` on an `/x/` join is a sequence, as in `xan` *and then* ([sequence](/clause-sequence#clause-sequence)).
-4. Two `-m` words don't mean *(and possibly more)*: plain `zem` is *optional*, the pick you may decline ([choice](/joins#choice-e)), and standalone `zuem` is *anything offered* ([set joins with one item or none](/set-joins#set-joins-with-one-item-or-none)).
+4. Two `-m` words don't mean *(and possibly more)* ([endings on a join](/joins#join-endings)): plain `zem` is *optional*, the pick you may decline ([choice](/joins#choice-e)), and standalone `zuem` is *anything offered* ([set joins with one item or none](/set-joins#set-joins-with-one-item-or-none)).
 5. After nouns, an `/h/` is SHARED only as the scale of a rank join, the tie or `ao`; a `/ɡ/` with a `/b/` is SHARED only for legal ownership; and nothing is SHARED after a row of adjectives ([a word for the whole list](/list-structure#a-word-for-the-whole-list)).
 6. `wubam` goes only on an `a` join on `-l` or `-m`, and `wohevem` only on the tie `zoem` or a hooked join on `-m` ([the `/w/` slot](/list-structure#respectively)).
 7. A clause join never sits on one clause alone inside a sentence ([clause joins](/joins#clause-joins)).
@@ -213,22 +213,25 @@ Every item shares the join's role letter: the box is an object, so `dubogal`, no
 Lookup grids that restate forms taught above; nothing here is new.
 
 ### Any number of items, and mixing two joins {#rare-arities-and-edge-readings}
-<!-- Agent summary: any join can close a list of one item, or of none (owner: joins#standalone-phrase); these keep one defined sense with any number, or mix two joins by nesting (table). Same sense at any count: a join on `u` alone (`…ul` / `…um` / `…un`) denies (standalone *no*, one item *not X*, several *none of*); an `-r` join = an unnamed member. Standalone (no items): `…oen` it's a draw, `…on` no favorite, `…an` null / void, `…ual` everything, `…uel` anything. Near forms: `zeyel` a person / `zeyel zar` some person, unknown who; `zer` any is fine / `zor` pick by ranking; `zar` some one among / `zur` some one other than / `zual` everything but; `zol` A matters more than B / `zaol` A, then B. `zedudal zogudal zowulal zer` = any of tea, coffee, or water. *Except* = hook `ul` / `um`; `zur` with a role letter = unspecified *something else*. Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional)). -->
+<!-- Agent summary: any join can close a list of one item, or of none (owner: joins#standalone-phrase); the whole arity grid, generated from the arity rows: every join word with one item and with none, *(idiom)* on `zan`, `zael`, `zaol`, standalone `zun`. Same sense at any count: a join on `u` alone (`…ul` / `…um` / `…un`) denies (standalone *no*, one item *not X*, several *none of*); an `-r` join = an unnamed member. Standalone (no items): `…oen` it's a draw, `…on` no favorite, `…an` null / void, `…ual` everything, `…uel` anything. Near forms: `zeyel` a person / `zeyel zar` some person, unknown who; `zer` any is fine / `zor` pick by ranking; `zar` some one among / `zur` some one other than / `zual` everything but; `zol` A matters more than B / `zaol` A, then B. `zedudal zogudal zowulal zer` = any of tea, coffee, or water. *Except* = hook `ul` / `um`; `zur` with a role letter = unspecified *something else*. Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional)). -->
 
-Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). The readings in this table keep one defined sense with any number of items, or mix two joins by nesting.
+Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). The grid gives each join word's reading with one item and with none, as the set and rank pages give them; *(idiom)* marks the four standalone fixed phrases of [the limits above](#constraints).
+
+<!-- generated: join-arity layout=grid -->
+<!-- /generated -->
+
+Two kinds of join keep one sense with any number of items. A join on `u` alone denies: standalone it's *no*, with one item *not X*, and with several *none of*. An `-r` join stands for a member you aren't naming ([unspecified `-r`](/joins#unspecified-member-r-phrase)), however many items come before it.
+
+The table below puts near forms side by side, so you can check which one you mean, or mix two joins by nesting.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `…ul` / `…um` / `…un` | deny with any number of items | standalone *no*; one item *not X*; multi *none of* |
-| `…ar` / `…er` / `…or` / `…ur` | unspecified member with any number of items | [unspecified `-r`](/joins#unspecified-member-r-phrase) |
-| `…oen` / `…on` / `…an` standalone | fixed empty rank / named empty | *it's a draw*; *no favorite* (fixed); *null* / *void* |
-| `…ual` / `…uel` standalone | empty invert | *everything*; *anything (goes)* |
 | `zeyel` vs `zeyel zar` | content `-l` vs join `-r` | *a person* vs *some person, unknown who* |
 | `A B C zer` vs `… zor` | menu vs rank unspecified | any of them is fine vs pick by ranking |
 | `A B zar` / `zur` / `zual` | among / leftover / invert | some one among; some one other than; *everything but* |
 | `A B zol` vs `A B zaol` | rank vs [route](/rank-joins#route-ao) | A matters more than B vs A, then B |
 
-The first two rows are the joins with no minimum. A join on `u` alone denies, and an `-r` join stands for a member you aren't naming, however many items come before it. The next two rows are joins with no items at all. The last four rows put near forms side by side, so you can check which one you mean. Here is the menu join `zer` from the sixth row with three items:
+Here is the menu join `zer` from the second row with three items:
 
 > `zedudal zogudal zowulal zer`
 >
