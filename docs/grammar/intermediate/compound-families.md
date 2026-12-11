@@ -1,13 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 16
-  status: exists
-  setting: a front porch
-  introduces: >-
-    Which family: both sides of the first **`x`**; adding another piece (modifier first)
-  notes: >-
-    Conversation length is Intermediate on `conversation-length.md`. Not ability (`vozuyexol`)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

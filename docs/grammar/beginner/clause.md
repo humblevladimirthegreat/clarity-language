@@ -1,12 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 5
-  status: exists
-  setting: a bank
-  introduces: PoS letters; SVO; `/ɡ/` after noun; `/w/`; `/h/`; hosted `/ɡ
-  notes: >-
-    h/`+`/b/` (*like*); unhosted `/b/` recipient/addressee; house names; **-l** / **-m** / **-n** as used in examples
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

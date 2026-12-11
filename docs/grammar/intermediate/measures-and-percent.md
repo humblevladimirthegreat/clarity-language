@@ -1,15 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 15
-  status: exists
-  setting: a pharmacy
-  introduces: >-
-    Percent vs points; fractions; measure phrases — as taught in this stage
-  notes: >-
-    Top up the existing checkpoint: its letter-code and range items moved off, so it is short of Ageben → English and
-    decision items and of review roots. Digit-string labels and clock / calendar time are Beginner on
-    `digit-strings.md`. One topic per item
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

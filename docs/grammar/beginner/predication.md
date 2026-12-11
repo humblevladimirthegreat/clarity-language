@@ -1,14 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 9
-  status: exists
-  setting: a passport office
-  introduces: >-
-    Classification `z… g…` vs kind *noun* `zodozel`; identity **`gorel` + `/b/`**
-  notes: >-
-    No general *to-be* `/v/`. Prefer house names + **IDENTITY**; page-example roots (`azawdavraga` / `uzuda`) OK if
-    already taught in this stage
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

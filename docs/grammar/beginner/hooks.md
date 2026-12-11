@@ -1,14 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 12
-  status: exists
-  setting: a restaurant pass
-  introduces: >-
-    Prefix-less **hooks** (**`al`/`am`/`el`/`ul`/`ol`**); in-clause `A HOOK B`; discourse **`al`** *additionally*;
-    extra-noun **`al`/`el`/`ul`/`ol`** + `/b/` (**in** / **at** / **from** / **for**)
-  notes: >-
-    Not a join (`zam` vs `am`). Not stacked extra-noun (`ael` / `aol`). Not **`xrowul` / `xrowal`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

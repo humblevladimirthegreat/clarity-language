@@ -1,13 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 15
-  status: exists
-  setting: a weighing room
-  introduces: >-
-    Ranking on any scale: full comparative arity; place (`w#N`), manner `/h/`, amount `gral`, frequency `hral`, and
-    time `bral` scales; covarying clauses; factor (*twice as … as*)
-  notes: The PLAN bar is Intermediate on `bars.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

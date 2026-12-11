@@ -1,17 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 16
-  status: exists
-  setting: a candle shop
-  introduces: >-
-    PLAN bar right before the rank join (vs a stance after the fence); a channel as the bar (*than usual*, *than it
-    looks*), with a holder; met sake bar before a rank join: **`zoel`** *enough*, **`zol`** *too*, **`zuol`** *not
-    enough*; bar ending **-l** / **-m** / **-r**; `bl-` whose stake
-  notes: >-
-    Top up the existing checkpoint: the PLAN bar (from `comparative-arity.md`) and channel bars (from
-    `residue-and-former.md`) joined this sitting, and their items did not fit a candle shop, so add at least one item
-    for each. Recycle sakes Beginner, rank joins, comparative-arity scales, channels, holder, and FORMER
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -10,8 +10,7 @@
  * type-only), the test files that list the folder of a changed file other than a test or Markdown
  * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
  * (scripts/lib/doc-reads.ts). A change to checkpoint material
- * (a page with a Practice section or `checkpoint` front matter, a deleted grammar page, the recipe-track
- * settings table, or a `core` column)
+ * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
  * coverage, taught-at-home and level-review checks run only there (a scoped run checks learning order
  * on its own pages only). Changed pages get their spoiler blanks padded first, as the build's own
@@ -35,7 +34,7 @@ export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean; 
 /** The TypeScript projects build.mjs checks beside the root one, each with its own `tsc -p` job (`vue-tsc -p` for the site, to check its Vue components). */
 export const TSC_PROJECTS: readonly string[] = ["docs/grammar/.vitepress", "scripts/runner-ui"];
 
-/** Files outside the grammar pages that the corpus-only checkpoint checks read: the recipe-track settings table and the `core` columns. */
+/** Files outside the grammar pages that the corpus-only checkpoint checks read: the drill allowlist and the `core` columns. */
 export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
   "docs/meta/procedures/drill-generation.md",
   "data/lexicon-published.csv",
@@ -118,8 +117,8 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed docs, and
- * whether the change touches checkpoint material; `exists` sees the working tree, `hasCheckpoint` says
- * whether a page holds a Practice section or `checkpoint` front matter (its allowlist row), `docTestsFor` gives the tests that read any of the
+ * whether the change touches checkpoint material; `exists` sees the working tree, `hasPractice` says
+ * whether a page holds a Practice section, `docTestsFor` gives the tests that read any of the
  * changed docs (a deleted doc counts: its readers must still pass without it), and `importerTests`
  * gives the test files that import a changed source directly. Transitive importers are left to the
  * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`.
@@ -130,7 +129,7 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 export function changedScope(
   paths: readonly string[],
   exists: (rel: string) => boolean,
-  hasCheckpoint: (rel: string) => boolean = () => false,
+  hasPractice: (rel: string) => boolean = () => false,
   docTestsFor: (docs: readonly string[]) => readonly string[] = () => [],
   importerTests: (source: string) => readonly string[] = () => [],
   folderTests: (dir: string, recursive: boolean) => readonly string[] = () => [],
@@ -145,14 +144,14 @@ export function changedScope(
     if (!/\.(?:md|txt)$/.test(path)) code = true;
     const page = path.startsWith("docs/grammar/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
     if (!exists(path)) {
-      // A deleted page can leave a construction without its sitting, or a sitting without its allowlist row.
+      // A deleted page can leave an allowlist row or a construction without its sitting.
       if (page) corpus = true;
       continue;
     }
     if (CHECKPOINT_INPUTS.has(path)) corpus = true;
     if (page) {
       pages.add(path);
-      if (hasCheckpoint(path)) corpus = true;
+      if (hasPractice(path)) corpus = true;
     }
     if (!TEST_FILE.test(path) && !path.endsWith(".md")) {
       const dir = posix.dirname(path);

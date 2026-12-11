@@ -1,15 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a café patio
-  introduces: >-
-    **MAY** **`oma`** + 2a follow-up endings (**`thomam`** default; **-l** find out; **-r** who knows); LIVE
-    **`thugem`** / MEMORY **`thevum`** channel pick; the unpicked marker **`wohevem`** before **`thomam`**
-  notes: >-
-    Not strength, source, forecast, holder, or the other channels. Not other evidentiality / NOTIONAL (Intermediate).
-    Not **`yem`** (core Intermediate) unless you only recycle **`yel`** from core/questions Beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

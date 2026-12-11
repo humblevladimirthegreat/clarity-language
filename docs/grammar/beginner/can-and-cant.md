@@ -1,12 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a workshop
-  introduces: >-
-    Ability **`xa`/`xe`/`xo`/`xu`** on a verb or adjective; hostless **`oda`**; role + ability
-  notes: Recycle = all earlier Beginner. Not DECISION / try / want
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

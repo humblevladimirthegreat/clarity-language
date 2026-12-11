@@ -1,15 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 13
-  status: exists
-  setting: a parade
-  introduces: >-
-    Same-role words `A WORD B`: *before* / *after* **`abam`** / **`alam`**, *while* **`erom`**, *like* **`ewem`**,
-    each on **-m** and **-l**; the fronted word + blank in a fill-ask; the lone-role answer
-  notes: >-
-    Recycle the time hinges and likeness from Beginner. Ranges are Intermediate on `ranges.md`; landmark facing is
-    Intermediate on `viewpoint.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,14 +1,5 @@
 ---
 band: advanced
-checkpoint:
-  path: 15
-  status: exists
-  setting: a city hall
-  introduces: >-
-    Initials: first consonant of each root of a hyphenated title as a **`@_`** code; spoken letter names; resume
-    **`=_`**
-  notes: >-
-    Recycle letter codes from `number-markers.md` and hyphenated names from `proper-names.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

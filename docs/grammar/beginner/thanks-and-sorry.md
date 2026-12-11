@@ -1,13 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a gift table
-  introduces: Thanks (lone `/th/` met) and sorry (`thu` + `bl-` whose)
-  notes: >-
-    Recycle = all earlier Beginner. Not feeling words (sake word + urge), which are Beginner on `how-you-feel.md`,
-    after this sitting; not speaker attitude or say words
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

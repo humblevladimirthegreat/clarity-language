@@ -1,13 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 11
-  status: exists
-  setting: a catalog counter
-  introduces: >-
-    Universals/domains (every and none, by set); kind-reference; not-every; bound tags
-  notes: >-
-    Rank joins are Intermediate on `rank-joins.md`; SHARED after the join on `list-structure.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

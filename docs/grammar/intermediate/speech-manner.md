@@ -1,12 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 6
-  status: exists
-  setting: a podcast studio
-  introduces: >-
-    Speech manner: stance **`thagebem`** *to be clear* / **`thavewom`** *frankly* vs `/h/` on the same root
-  notes: Recycle doubled and stacked act words from `more-turn-words.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

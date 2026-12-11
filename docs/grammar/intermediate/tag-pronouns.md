@@ -1,16 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 9
-  status: exists
-  setting: a rooftop garden
-  introduces: >-
-    Tags: assign **-l**, recall **-r**, pseudonym **-n**, share **-m**; tag pairs
-  notes: >-
-    Top up the existing checkpoint: its resume, recast, *each other*, and *you all* items moved off with their H3s to
-    `resume-sense.md` and `collectives.md`, so it has no Ageben → English items and is short of English → Ageben
-    items, and **New words** *red* has no item. `review-intermediate.md` has no item for this page (its *How English
-    approximates -r* item now links `resume-sense.md`): add one for tags
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

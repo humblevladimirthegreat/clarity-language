@@ -1,15 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 7
-  status: exists
-  setting: a guard post
-  introduces: >-
-    Two-sentence *who / that / which*; **`darl` last**; adverbial subordinators (`thahum` / `thezem` / `hezem` /
-    `herom` / `harum` / `habam` / `halam` / `thovam` **`blarl`**; *despite* = **`thezem`** + `/b/` noun)
-  notes: >-
-    Do not use nested **`blarl`**, letter **-r** mechanism. Recycle speech-moves **`yel`/`yol`/`yul`** and `/x/`
-    linkers
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

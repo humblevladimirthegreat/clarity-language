@@ -1,13 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 15
-  status: exists
-  setting: an open mic
-  introduces: Vague *many* / *few* / *often* / *late* with a named PATTERN bar
-  notes: >-
-    Recycle = all Beginner + comparative-arity + evidentiality + sake-bars (PLAN, channel, and sake bars). Not ABIL /
-    FORMER as bars
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

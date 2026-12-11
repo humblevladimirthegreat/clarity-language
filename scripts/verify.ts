@@ -72,10 +72,9 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { loadAllowlist } from "../src/lint/allowlist.js";
-import { readFrontMatter } from "../src/lint/page-front-matter.js";
+import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
-import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
+import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
@@ -96,6 +95,7 @@ const LAST_FULL = tmpPath("state", "verify-last-full.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
 const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
 const BUILD_LOG = tmpPath("logs", "build-last.log");
+const ALLOWLIST = join(REPO_ROOT, "docs", "meta", "procedures", "drill-generation.md");
 const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
 /** How long a full run takes, for its start line. */
@@ -172,9 +172,9 @@ function exec(cmd: string, args: readonly string[], env: Record<string, string> 
 
 function generatePages(): Set<string> {
   return new Set(
-    loadAllowlist(GRAMMAR_DIR)
+    allowlistRows(readFileSync(ALLOWLIST, "utf8"))
       .filter((row) => row.status === "generate")
-      .map((row) => row.file),
+      .map((row) => row.file.replace(/^.*\//, "")),
   );
 }
 
@@ -273,16 +273,13 @@ function folderTestsOf(): (dir: string, recursive: boolean) => string[] {
 function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
-  const hasCheckpoint = (rel: string) => {
-    const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
-    return "checkpoint" in readFrontMatter(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
-  };
+  const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
   const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since) : [])])];
   const unrecorded: string[] = [];
   // While this run's unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
-  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
   const log: string[] = [];
   for (const job of scopedJobs(scope, wave ? "1" : "4")) {
     const start = Date.now();

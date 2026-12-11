@@ -41,7 +41,7 @@ export type AllowlistRow = {
   notes: string;
 };
 
-const text = (value: unknown): string => (value === undefined || value === null ? "" : String(value).replace(/\s*\n\s*/g, " ").trim());
+const text = (value: unknown): string => (value === undefined || value === null ? "" : String(value).trim());
 
 /** The page's allowlist row, or undefined when its front matter has no `checkpoint`. */
 export function allowlistRow(file: string, markdown: string): AllowlistRow | undefined {

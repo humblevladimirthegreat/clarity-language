@@ -1,12 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a costume shop
-  introduces: Label reach seams (`tha` / `the` / `tho` / `thu` and stacks)
-  notes: >-
-    Recycle = all earlier Beginner. Not packaging, commands to be ADJ, or IDENTITY endings
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

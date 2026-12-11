@@ -1,14 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 13
-  status: exists
-  setting: a river crossing
-  introduces: >-
-    *between* **`hedam`**; *across* **`hohom`**; *around* **`hevam`**; *past* **`hegalom`**; *along* **`herahom`**;
-    *opposite* **`havunam`**; *beyond* **`huzurum`**; recycle extra-noun hooks for *from* / *to*
-  notes: >-
-    *Between* recycles joins Beginner `/b/` join. Of-relations are Intermediate on `of-relations.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

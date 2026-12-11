@@ -1,13 +1,5 @@
 ---
 band: advanced
-checkpoint:
-  path: 15
-  status: exists
-  setting: a family reunion
-  introduces: >-
-    Ordinal generations: digitful exponent **`eK`** / **`e-K`** on **`#`** / **`#-`**; kin cohorts (parents, siblings,
-    children) with a `bl-` anchor; nested anchor for a side branch
-  notes: Recycle end-relative **`#-`** from `stacked-markers.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,14 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 5
-  status: exists
-  setting: a waiting room
-  introduces: Complex chaining
-  notes: >-
-    Top up the existing checkpoint: its degree-word, *again*, and no-subject items moved off with their H3s to
-    `very-and-slightly.md` and Beginner `no-subject.md`, so it is short of English → Ageben, Ageben → English, and
-    decision items. **`gl-`** is Beginner on `left-bound-adjectives.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

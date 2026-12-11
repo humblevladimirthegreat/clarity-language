@@ -1,18 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 16
-  status: exists
-  setting: a zoo
-  introduces: >-
-    **`uom`** + the stance the event goes against: a plan; a say word (a ban, a requirement, a refusal; never a yes or
-    *their call*); a channel; a holder for whose plan or view
-  notes: >-
-    New sitting: *Contrary to a stance* from `for-a-sake.md`, say words after **`uom`** from `permission-consent.md`,
-    the holder's plan from `holder.md`, and *Channels after `uom`* from `residue-and-former.md`. Their items were
-    dropped (no setting yet): pick a new setting. A noun after **`uom`** (*despite the rain*) is Beginner on
-    `extra-noun-hooks.md`. WANT and DECISION after **`uom`** are Intermediate on `want-and-decide.md`, after this
-    sitting. Recycle = all Beginner + earlier Intermediate (PLAN, say words, channels, holder)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

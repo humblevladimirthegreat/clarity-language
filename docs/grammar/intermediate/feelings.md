@@ -1,19 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 16
-  status: exists
-  setting: a support group
-  introduces: >-
-    Six two-vowel urges (**`oe`** TOWARD, **`uo`** RESISTING, **`ua`** RELEASING, **`ao`** PLACATING, **`ae`** HELD,
-    **`ue`** UNPLACED); duration **-l** SETTLED / **-r** FLEETING; whose stake in a `bl-` word after **`a`** /
-    **`ae`** / **`ue`**, and two sentences for someone else's stake with a landmark urge; strength by a `/w/` degree
-    word; reading what the form suggests; speaker attitude (**`theguyom`** and kin)
-  notes: >-
-    The four urges, **-m**, the `bl-` landmark, a feeling on a noun or clause or alone, and MAY beside a feeling are
-    Recycle from Beginner `how-you-feel.md`. Thanks and sorry are Beginner on `thanks-and-sorry.md`. Recycle = all
-    Beginner + `for-a-sake.md` (whose stake, prescription contrast). Say words are Intermediate on
-    `permission-consent.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

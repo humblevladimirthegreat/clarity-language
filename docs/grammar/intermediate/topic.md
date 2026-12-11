@@ -1,14 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 9
-  status: exists
-  setting: a book club
-  introduces: >-
-    `/x/` introduce / return / clear; topic pronoun **`alen`**; what a topic change resets; groups as topic; asking
-    about the topic
-  notes: >-
-    No Beginner slot. Recycle = all Beginner + `tag-pronouns.md` (tags) and pronouns Beginner (role pointers)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { constructionFamilies, drillCoverage, drillSkips, duplicateDrills } from "./drill-coverage.js";
-import { learningOrder, pageSections, resolveAnchor, sectionAt, type Band, type Section } from "./learning-order.js";
+import { learningOrder, pageSections, resolveAnchor, sectionAt, type Section } from "./learning-order.js";
 
 const A = `# Page A
 
@@ -27,10 +27,22 @@ const B = `# Page B
 `;
 
 describe("drillSkips", () => {
-  it("keys skip rows by page and band", () => {
-    const row = (file: string, band: Band, status: string) => ({ file, band, status, setting: "", introduces: "", path: "", notes: "" });
-    const rows = [row("intro.md", "beginner", "skip"), row("a.md", "beginner", "exists"), row("b.md", "advanced", "skip"), row("c.md", "intermediate", "generate")];
-    assert.deepEqual([...drillSkips(rows)].sort(), ["b.md|advanced", "intro.md|beginner"]);
+  it("reads skip rows from both allowlist tables", () => {
+    const md = `### Beginner path
+
+| Path | File | Status | Introduces |
+|------|------|--------|------------|
+| — | \`intro.md\` | skip | — |
+| 4 | \`a.md\` | **exists** | x |
+
+### Later
+
+| Path | File | Band | Status | Notes |
+|------|------|------|--------|-------|
+| 4 | \`a.md\` | Advanced | skip | — |
+| 4 | \`a.md\` | Intermediate | **generate** | — |
+`;
+    assert.deepEqual([...drillSkips(md)].sort(), ["a.md|advanced", "intro.md|beginner"]);
   });
 });
 

@@ -1,14 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 13
-  status: exists
-  setting: a station café
-  introduces: >-
-    of-relations (`gobom`, `gadam`, `gulom`, `gaham`, `guvam`, `gehugom` / `hehugom`, `gozowum`)
-  notes: >-
-    *Between* / across / around are Intermediate on `locative-relations.md`. Exactly like is Intermediate on
-    `exactly-like.md`. Recycle extra-noun hooks. Social ties are Beginner on `social-ties.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

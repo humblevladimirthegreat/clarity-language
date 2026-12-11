@@ -1,15 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a shelter tent
-  introduces: >-
-    Six needs; `/ɡ/` on a belonging vs `/th/` on the clause; **`tha`** met + contact **-l / -m / -r**; **`thu`** unmet
-    changeability; unowned **`goyom`** + `/w/` need
-  notes: >-
-    **Not** prescription **`the`** or motive **`tho`** (Intermediate). Not ability (non-sake + `x` vowel). Not MAY.
-    Not bare need-as-topic
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

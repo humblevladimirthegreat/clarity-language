@@ -1,17 +1,17 @@
 /**
- * Checkpoint inventory (docs/meta/procedures/drill-generation.md#allowlist and #settings): each sidebar sitting's
- * `checkpoint` front matter (its allowlist row, read by `./allowlist.ts`) says whether it has a checkpoint.
+ * Checkpoint inventory (docs/meta/procedures/drill-generation.md#allowlist and #settings): the allowlist
+ * names every sidebar sitting once, by file, and says whether it has a checkpoint.
  *
- * - Every sitting has an allowlist row, and every page with one is a sitting or an orientation page (always
- *   **skip**).
+ * - Every sitting has exactly one allowlist row, and every row names a sitting or an
+ *   orientation page (always **skip**). A later-band row's **Band** matches the page's `band:`; the Beginner
+ *   table (no Band column) holds Beginner sittings and orientation pages.
  * - **exists**: the page has exactly one `### Practice`, with a **Setting:** line equal to the
- *   row's `setting`. **skip**: no Practice, no `setting`, and a reason in `notes`.
+ *   row's Setting cell. **skip**: no Practice, Setting `—`, and a reason in the notes cell.
  *   **generate**: the checkpoint is still to write, so it fails.
  * - Settings are unique across stage checkpoints (a leading *a* / *an* / *the* and case do not
  *   count). Each recipe-track practice block (`say-*.md`) has a row in the recipe table; it may
  *   share a setting only with the stage page its **From** cell names.
  */
-import type { AllowlistRow } from "./allowlist.js";
 import type { Band } from "./learning-order.js";
 import { grammarHeadings } from "./grammar-anchors.js";
 import { practiceRanges } from "./practice-sections.js";
@@ -47,6 +47,42 @@ export function markdownTableRows(markdown: string): TableRow[] {
 
 const plain = (cell: string | undefined) => (cell ?? "").replace(/[`*]/g, "").trim();
 const isNone = (cell: string) => cell === "" || cell === "—" || cell === "-";
+
+/** One row of an allowlist table in `drill-generation.md`: a sitting and whether it has a checkpoint. */
+export type AllowlistRow = {
+  file: string;
+  /** From the Band column; Beginner when the table has none. */
+  band: Band;
+  /** Status cell, lowercased: `exists`, `skip`, or `generate`. */
+  status: string;
+  /** Setting cell, `""` when the cell is `—` or the table has no Setting column. */
+  setting: string;
+  /** The Notes cell (a **skip** row's reason), `""` when the table has none. */
+  notes: string;
+  /** 1-based line of the row in the markdown. */
+  line: number;
+};
+
+/** Rows of the allowlist tables: any table with File and Status columns. */
+export function allowlistRows(markdown: string): AllowlistRow[] {
+  const out: AllowlistRow[] = [];
+  for (const { cells, line } of markdownTableRows(markdown)) {
+    if (!cells.has("file") || !cells.has("status")) continue;
+    const file = plain(cells.get("file"));
+    if (!file) continue;
+    const setting = (cells.get("setting") ?? "").trim();
+    const notesKey = [...cells.keys()].find((k) => k.includes("notes"));
+    out.push({
+      file,
+      band: (plain(cells.get("band")).toLowerCase() || "beginner") as Band,
+      status: plain(cells.get("status")).toLowerCase(),
+      setting: isNone(setting) ? "" : setting,
+      notes: notesKey ? plain(cells.get(notesKey)) : "",
+      line,
+    });
+  }
+  return out;
+}
 
 export type RecipeRow = { file: string; practice: string; setting: string; from: string; line: number };
 
@@ -114,7 +150,7 @@ export type SittingCheckpoints = {
 };
 
 export type InventoryFinding = {
-  /** `drill-generation.md` (with `line`, a recipe row) or a grammar page. */
+  /** `drill-generation.md` (with `line`) or a grammar page. */
   file: string;
   line?: number;
   detail: string;
@@ -123,10 +159,7 @@ export type InventoryFinding = {
 const META = "drill-generation.md";
 
 export function lintCheckpointInventory(input: {
-  /** Every page's allowlist row (`loadAllowlist`). */
-  rows: readonly AllowlistRow[];
-  /** `drill-generation.md`, for its recipe-track settings table. */
-  recipeTable: string;
+  allowlist: string;
   /** Sidebar sittings, in reading order. */
   pages: readonly SittingCheckpoints[];
   /** Orientation pages: a row is allowed (as **skip**) but not required. */
@@ -136,46 +169,51 @@ export function lintCheckpointInventory(input: {
   const findings: InventoryFinding[] = [];
   const meta = (line: number, detail: string) => findings.push({ file: META, line, detail });
   const pages = new Map(input.pages.map((p) => [p.page, p]));
-  const rowsByFile = new Map(input.rows.map((row) => [row.file, row]));
+  const rows = allowlistRows(input.allowlist);
+  const rowsByFile = new Map<string, AllowlistRow[]>();
+  for (const row of rows) rowsByFile.set(row.file, [...(rowsByFile.get(row.file) ?? []), row]);
 
   for (const p of input.pages) {
-    if (!rowsByFile.has(p.page)) {
+    const own = rowsByFile.get(p.page) ?? [];
+    if (own.length === 0) {
       findings.push({
         file: p.page,
-        detail: `no allowlist row: add \`checkpoint\` front matter (status exists with its setting, or skip with a reason)`,
+        detail: `no allowlist row: add one (status **exists** with its setting, or **skip** with a reason)`,
       });
     }
   }
 
-  for (const [file, row] of rowsByFile) {
+  for (const [file, own] of rowsByFile) {
+    for (const extra of own.slice(1)) meta(extra.line, `\`${file}\` has more than one allowlist row (first on line ${own[0]!.line}); one sitting, one row`);
+    const row = own[0]!;
     const page = pages.get(file);
-    const at = (detail: string) => findings.push({ file, detail });
     if (!page && input.orientation?.includes(file)) {
-      if (row.status !== "skip") at(`\`${file}\` is an orientation page: mark it **skip**`);
+      if (row.status !== "skip") meta(row.line, `\`${file}\` is an orientation page: mark it **skip**`);
       continue;
     }
     if (!page) {
-      at(`\`${file}\` is not a sidebar sitting: drop its \`checkpoint\`, or move it to the page that now holds this checkpoint`);
+      meta(row.line, `\`${file}\` is not a sidebar sitting: drop the row, or rename it to the file that now holds this checkpoint`);
       continue;
     }
+    if (page.band && row.band !== page.band) meta(row.line, `\`${file}\` is ${page.band} (front matter) but the row says ${row.band}: move the row to its band's table`);
     const practices = page.settings.length;
     if (row.status === "exists") {
       if (practices !== 1) {
-        at(`\`${file}\` is **exists** but has ${practices} ### Practice section(s); expected one: merge them, or mark the row **generate**`);
+        meta(row.line, `\`${file}\` is **exists** but has ${practices} ### Practice section(s); expected one: merge them, or mark the row **generate**`);
         continue;
       }
       const actual = page.settings[0];
       if (actual === undefined) findings.push({ file, detail: "### Practice has no **Setting:** line; add one under the heading" });
-      else if (!row.setting) at(`\`${file}\` has no \`setting\`; the page says "${actual}": copy it into \`checkpoint.setting\``);
-      else if (row.setting !== actual) at(`\`${file}\` \`setting\` "${row.setting}" does not match the page's "${actual}": make it match the page`);
+      else if (!row.setting) meta(row.line, `\`${file}\` Setting cell is empty; the page says "${actual}": copy it into the cell`);
+      else if (row.setting !== actual) meta(row.line, `\`${file}\` Setting cell "${row.setting}" does not match the page's "${actual}": make the cell match the page`);
     } else if (row.status === "skip") {
-      if (practices > 0) at(`\`${file}\` is **skip** but has a ### Practice section; mark it **exists** with its setting`);
-      if (row.setting) at(`\`${file}\` is **skip**: it takes no \`setting\``);
-      if (isNone(row.notes)) at(`\`${file}\` is **skip** with no reason in \`notes\``);
+      if (practices > 0) meta(row.line, `\`${file}\` is **skip** but has a ### Practice section; mark it **exists** with its setting`);
+      if (row.setting) meta(row.line, `\`${file}\` is **skip**: its Setting cell must be —`);
+      if (isNone(row.notes)) meta(row.line, `\`${file}\` is **skip** with no reason in the notes cell`);
     } else if (row.status === "generate") {
-      at(`\`${file}\` is **generate**: write its ### Practice checkpoint (then mark it **exists**), or mark it **skip** with a reason`);
+      meta(row.line, `\`${file}\` is **generate**: write its ### Practice checkpoint (then mark it **exists**), or mark it **skip** with a reason`);
     } else {
-      at(`\`${file}\` status "${row.status}" is not exists / skip / generate`);
+      meta(row.line, `\`${file}\` status "${row.status}" is not exists / skip / generate`);
     }
   }
 
@@ -196,7 +234,7 @@ export function lintCheckpointInventory(input: {
     }
   }
 
-  const recipeTable = recipeRows(input.recipeTable);
+  const recipeTable = recipeRows(input.allowlist);
   const recipeKey = (file: string, id: string) => `${file}#${id}`;
   const recipeRowsByKey = new Map(recipeTable.map((r) => [recipeKey(r.file, r.practice), r]));
   const blockKeys = new Set(input.recipes.map((b) => recipeKey(b.page, b.id)));

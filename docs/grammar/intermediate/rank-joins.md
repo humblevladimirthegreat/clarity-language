@@ -1,19 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 11
-  status: exists
-  setting: a wedding
-  introduces: >-
-    Rank joins (tie **`oe`**); invert **`ua`/`uo`/`ue`**; route **`ao`**; rank with one item or none (`zol`, `zoel`,
-    `zaol`, `zuol`, `zor`, …)
-  notes: >-
-    Top up the existing checkpoint: its SHARED, fence-nesting, *respectively*, *and/or*, and whole-list denial items
-    moved off with their H3s to `list-structure.md` and `set-joins.md` and were dropped, so it is short of English →
-    Ageben, Ageben → English, and decision items. **New words** *ring* and *dress* have no item, and Review *wine*,
-    *beer*, *walk*, *punch*, *see* are unused. `review-intermediate.md` has no item for this page (its *SHARED after
-    the join* item now links `list-structure.md`): add one. Universals/domains are Intermediate on
-    `universals-domains.md`. Sample **decisions**, not every H3
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

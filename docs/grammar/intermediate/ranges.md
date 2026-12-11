@@ -1,13 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 12
-  status: exists
-  setting: a print shop
-  introduces: >-
-    Ranges **`oel`** / **`uel`** / **`ual`** / **`uol`** / **`aol`**; **-m** soft ends; range **-r** (`oer` / `uer` /
-    `uar` / `uor` / `aor`, *whose turn?*); ranges of numbers (counted noun, `uel` with numbers)
-  notes: Number ends of one kind (counts, ordinals, or labels)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

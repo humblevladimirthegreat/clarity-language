@@ -1,17 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 9
-  status: exists
-  setting: a tea ceremony
-  introduces: >-
-    English approximations of whole-stem **-r** by slot (*does too*, *so is*, *that way*); resume one sense **-rl** /
-    **-rm**; cross-role recast (`vazozor`, `dar` + `/ɡ/` resume for *one*)
-  notes: >-
-    Split off `tag-pronouns.md`: pick a new setting. Its rooftop-garden items (*does too*, *so is*, *that way*, *does
-    the same with*) were dropped with the split; none covered **-rl** / **-rm**, so cover it too.
-    `review-intermediate.md` already has an item for this page (*How English approximates -r*). Recycle Beginner
-    whole-stem **-r** and role pointers, and Intermediate stand-in vowels
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

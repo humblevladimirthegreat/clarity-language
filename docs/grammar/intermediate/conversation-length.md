@@ -1,15 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 16
-  status: exists
-  setting: a street corner
-  introduces: >-
-    Greeting bid name **`x`** **`a`/`o`/`e`/`u`** + **-n** on a citation or vocative (presence / minutes / one ask /
-    passing)
-  notes: >-
-    Recycle [greeting](/word-endings#greeting) and [vocative](/speech-moves#vocative). Not ability (`vozuyexol`). Not
-    values
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,16 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 7
-  status: exists
-  setting: a departure board
-  introduces: >-
-    `/x/` continue endings (linker, topic introduce / return, sequence); what carries past a period; `/x/` linkers
-    (`xahom`, `xezem`, …)
-  notes: >-
-    Top up the existing checkpoint: result and noun time-hinge items moved off with `more-hinges.md`, so it is short
-    of English → Ageben and decision items, and **New words** `vozuyul` has no item. Stand-in vowels and pointing back
-    are Intermediate on `stand-in-vowels.md`. Recycle Beginner **`darl`/`barl`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

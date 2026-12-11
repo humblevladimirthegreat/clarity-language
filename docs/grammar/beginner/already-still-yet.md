@@ -1,14 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a train platform
-  introduces: >-
-    already / still / not yet / no longer (`havem` / `hawum` / `thelom` / `huvum`); ever / never with **`har`** /
-    **`hal`**
-  notes: >-
-    Recycle = all earlier Beginner. Not MIRATIVE / RESIDUE / FORMER / NOTIONAL
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

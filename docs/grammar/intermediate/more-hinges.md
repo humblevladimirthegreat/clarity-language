@@ -1,15 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 7
-  status: exists
-  setting: a nightclub
-  introduces: >-
-    Result **`hahom blarl`** (vs **`thovam blarl`** *so that*); time hinges on a noun (`/ɡ/` **`gerom`** / **`gabam`**
-    / **`galam`** / **`garum`** / **`guvahum`** + `/b/`)
-  notes: >-
-    Split off `sentence-linkers.md`: pick a new setting. Recycle `/x/` linkers from `sentence-linkers.md` and Beginner
-    hinges from `dependents.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

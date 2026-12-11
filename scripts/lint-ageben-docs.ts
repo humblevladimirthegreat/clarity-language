@@ -106,7 +106,6 @@ import {
   pathPages,
 } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { lintLevelReview } from "../src/lint/level-review.js";
-import { loadAllowlist } from "../src/lint/allowlist.js";
 import { lintCheckpointInventory, practiceSettings, recipeBlocks } from "../src/lint/checkpoint-inventory.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { lineIndex, lineNumberAt } from "../src/retie/tokens.js";
@@ -304,7 +303,7 @@ function reportLearningOrder(
  */
 function reportDrillCoverage(order: LearningOrder, uses: readonly ConstructionUse[]): number {
   const homes = constructionHomes(order, CONSTRUCTIONS);
-  const skips = drillSkips(loadAllowlist(grammarDir));
+  const skips = drillSkips(readFileSync(join(REPO_ROOT, "docs", "meta", "procedures", "drill-generation.md"), "utf8"));
   const checked = uses.filter((u) => !u.section.ignored);
   const { missing, uncovered, covered } = drillCoverage(order, constructionFamilies(homes), checked, skips);
   console.log(
@@ -333,8 +332,8 @@ function reportDrillCoverage(order: LearningOrder, uses: readonly ConstructionUs
 }
 
 /**
- * Checkpoint inventory: each sitting's `checkpoint` front matter (its allowlist row) gives its status and
- * setting, and settings are unique. Returns the number of findings.
+ * Checkpoint inventory: the allowlist in docs/meta/procedures/drill-generation.md names every sitting by
+ * file with its status and setting, and settings are unique. Returns the number of findings.
  */
 function reportCheckpointInventory(orderPages: readonly string[]): number {
   const orientationPages = [...orientation.map((o) => sidebarPage(o.link)), "purpose.md"];
@@ -348,8 +347,7 @@ function reportCheckpointInventory(orderPages: readonly string[]): number {
     .filter((f) => /^say-.*\.md$/.test(f))
     .flatMap((f) => recipeBlocks(f, readFileSync(join(grammarDir, f), "utf8")));
   const findings = lintCheckpointInventory({
-    rows: loadAllowlist(grammarDir),
-    recipeTable: readFileSync(join(metaDir, "procedures", "drill-generation.md"), "utf8"),
+    allowlist: readFileSync(join(metaDir, "procedures", "drill-generation.md"), "utf8"),
     pages: sittings,
     orientation: orientationPages,
     recipes,

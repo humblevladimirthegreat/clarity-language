@@ -65,9 +65,9 @@ writeFileSync(
     "\n",
 );
 
-// Allowlist rows (each page's `checkpoint` front matter, printed by `npm run allowlist`) and settings in use.
-const allowlist = execFileSync("npx", ["--no-install", "tsx", "scripts/allowlist.ts"], { cwd: ROOT, encoding: "utf8" }).split("\n");
-const rowFor = (page) => allowlist.find((l) => l.includes(`| \`${page}\` |`));
+// Allowlist rows and settings in use.
+const allowlist = readFileSync(join(ROOT, "docs", "meta", "procedures", "drill-generation.md"), "utf8").split("\n");
+const rowFor = (page) => allowlist.find((l) => l.includes(`| \`${page}\` |`) && l.includes(`| ${band} |`)) ?? allowlist.find((l) => l.includes(`| \`${page}\` |`));
 const settings = new Set();
 function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -86,9 +86,7 @@ const baselinePath = tmpPath("state", "verify-baseline.json");
 const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, "utf8")).keys : [];
 
 // Sidebar order, for the nearest earlier checkpoint of a page that has none yet.
-// The sidebar data sits in reading-order.json once it leaves reading-order.ts; the pattern reads either.
-const orderFile = ["reading-order.json", "reading-order.ts"].map((f) => join(ROOT, "docs", "grammar", ".vitepress", "lib", f)).find(existsSync);
-const order = [...readFileSync(orderFile, "utf8").matchAll(/"?link"?: ['"]\/([a-z0-9-]+)['"]/g)].map((m) => `${m[1]}.md`);
+const order = [...readFileSync(join(ROOT, "docs", "grammar", ".vitepress", "lib", "reading-order.ts"), "utf8").matchAll(/link: '\/([a-z0-9-]+)'/g)].map((m) => `${m[1]}.md`);
 
 function spacing(page) {
   try {

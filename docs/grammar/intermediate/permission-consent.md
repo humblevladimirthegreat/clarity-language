@@ -1,13 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 16
-  status: exists
-  setting: a locker room
-  introduces: Say words (permission, consent, reach)
-  notes: >-
-    Emotion compose is Intermediate on `feelings.md`. Say words after **`uom`** are Intermediate on `contrary-to.md`,
-    after this sitting. Recycle = all Beginner + `for-a-sake.md` (whose stake, prescription contrast)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

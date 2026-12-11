@@ -1,16 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 15
-  status: exists
-  setting: a sports stadium
-  introduces: >-
-    PoS on numbers; markers; endings; letter codes (`_` with letters); **one of** measure / range / percent / time if
-    you can keep the item to that decision (ranges live on **`ranges.md`**, clock / calendar time on Beginner
-    **`digit-strings.md`**, measures and percent on **`measures-and-percent.md`**)
-  notes: >-
-    Do not dump the whole Intermediate. Digitless, exponents, bare OoM, and the spoken comma live on
-    **`digitless-exponents.md`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -3,10 +3,10 @@
  * practiced by that page's same-band translation drill
  * (`### Practice {#<band>-practice}`, or a legacy `### Translation practice`). Either drill
  * direction counts. Parser-built families and data families both count. Page +
- * band pairs marked **skip** in the page's allowlist entry (`checkpoint` front matter,
- * docs/meta/procedures/drill-generation.md#allowlist) are exempt.
+ * band pairs marked **skip** in the allowlist of docs/meta/procedures/drill-generation.md
+ * are exempt.
  */
-import type { AllowlistRow } from "./allowlist.js";
+import { allowlistRows } from "./checkpoint-inventory.js";
 import { PRACTICE_TITLE_RE } from "./practice-sections.js";
 import { BANDS, formatSection, withinSection, type Band, type LearningOrder, type Section } from "./learning-order.js";
 
@@ -34,10 +34,13 @@ export function constructionFamilies(homes: ReadonlyMap<string, Section | undefi
   return [...families.values()];
 }
 
-/** `page|band` keys of allowlist rows (`loadAllowlist`) with status **skip**. */
-export function drillSkips(rows: readonly AllowlistRow[]): Set<string> {
+/**
+ * `page|band` keys of allowlist rows with Status **skip**. A table with no Band
+ * column (the Beginner path) is Beginner.
+ */
+export function drillSkips(markdown: string): Set<string> {
   const skips = new Set<string>();
-  for (const row of rows) {
+  for (const row of allowlistRows(markdown)) {
     if (row.status === "skip" && BANDS.includes(row.band)) skips.add(`${row.file}|${row.band}`);
   }
   return skips;

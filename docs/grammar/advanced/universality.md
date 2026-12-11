@@ -1,13 +1,5 @@
 ---
 band: advanced
-checkpoint:
-  path: 16
-  status: exists
-  setting: a film archive
-  introduces: Mood on one adjective (`/w/` channel)
-  notes: >-
-    Recycle the dated channel from `dated-channel.md` (Intermediate). Channels on a generalization are Advanced on
-    `usually-vs-must.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

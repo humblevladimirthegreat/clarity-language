@@ -1,12 +1,5 @@
 ---
 band: advanced
-checkpoint:
-  path: 7
-  status: exists
-  setting: a complaint desk
-  introduces: >-
-    Lexicalized stand-ins in other roles (`varn` / `vaern` / `vuorn` / `darn` / …)
-  notes: Recycle Beginner **`darl`/`barl`** and Intermediate stand-ins
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,9 +1,5 @@
 ---
 band: advanced
-checkpoint:
-  path: 16
-  status: skip
-  notes: "Tail-suffix words are dictionary entries: nothing to build or choose"
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

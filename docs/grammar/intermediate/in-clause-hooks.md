@@ -1,18 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 12
-  status: exists
-  setting: a newsroom
-  introduces: >-
-    In-clause **-l** / **-m** grid; parallel chains; detail on the hook (`/w/`); point back (`er` / `ar` / `ur` /
-    `or`, stacked `aer` / `aor` / `uer`)
-  notes: >-
-    Top up the existing checkpoint: parallel chains and point back moved here from `discourse-hooks.md` (one item each
-    came with them), and the discourse items left with the *Discourse* H3, so it is one decision item short and has no
-    stacked **-r** item. `review-intermediate.md` has no item for this page (both hook items now link
-    `discourse-hooks.md`): add one. Abstract landmarks are Intermediate on `abstract-landmarks.md`; ranges on
-    `ranges.md`. Extra-noun stacks are Beginner on `extra-noun-hooks.md`, and whose (`om`) on `social-ties.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

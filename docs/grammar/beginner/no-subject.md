@@ -1,15 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 5
-  status: exists
-  setting: a staff room
-  introduces: >-
-    Leave out the `/z/` word: the sentence names no doer (English passive: *was seen*, *got found*)
-  notes: >-
-    Split off `longer-chains.md` (Intermediate) as a Beginner sitting: pick a new setting (a short *who did it?*
-    scene). Its waiting-room items were dropped with the split. Recycle `clause.md` only: no pronouns, specials, or
-    topic
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

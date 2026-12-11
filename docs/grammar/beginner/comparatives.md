@@ -1,13 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 15
-  status: exists
-  setting: a racetrack
-  introduces: >-
-    Rank **`o`** (**`zol`**) + SHARED scale `/ɡ/`; single-item superlative; equative **`oe`**
-  notes: >-
-    **Needs:** joins Beginner rank joins. No measure phrases (Intermediate). No numbers Intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

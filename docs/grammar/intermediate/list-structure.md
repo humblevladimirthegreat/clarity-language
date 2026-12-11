@@ -1,17 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 11
-  status: exists
-  setting: a sweet shop
-  introduces: >-
-    A word for the whole list (adjective, `/h/`, hook on the last item, `gegunum` + `/b/`); respectively **`wubam`**;
-    fence nesting
-  notes: >-
-    Split off `rank-joins.md`: pick a new setting. Its wedding items (*both in a dress*, *either wine or beer, and a
-    ring*, the *respectively* items) were dropped with the split. List **`wubam`** under **New words** (its overlay
-    anchor now names this page). `review-intermediate.md` already has an item for this page (*SHARED after the join*).
-    Recycle Beginner joins and comparatives (shared scale)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

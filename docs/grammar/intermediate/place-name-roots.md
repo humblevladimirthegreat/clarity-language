@@ -1,11 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 4
-  status: exists
-  setting: a stamp album
-  introduces: Place-name roots (cluster vs seven-letter `n`+vowel)
-  notes: Country **-n** / **-m** / **-l** are Intermediate on `proper-names.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

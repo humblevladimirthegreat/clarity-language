@@ -1,17 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 12
-  status: exists
-  setting: a hotel lobby
-  introduces: >-
-    Discourse **-l** / **-m** / **-r** at the front (`am` *Among other things*, `er` *Anyway*); stacked discourse
-    (`aol` / `ael` at the front); discourse placements
-  notes: >-
-    Top up the existing checkpoint: its point-back and parallel-chain items moved to `in-clause-hooks.md`, and two
-    discourse items came here from it, so it is short of English → Ageben items and **New words** *elevator* has no
-    item. Somewhere / here and there are Beginner on `here-there.md`. Recycle = all Beginner + hooks Intermediate
-    (`in-clause-hooks.md`, abstract landmarks)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

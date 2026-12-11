@@ -1,13 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a bike rack
-  introduces: >-
-    Fault endings on *because* (`thahul` / `thahum` / `thahur`); act in `bl-`, not the person
-  notes: >-
-    Recycle = all earlier Beginner. Not iff, only-because, following-sentence **`blarl`** inventory, or CAUSE
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

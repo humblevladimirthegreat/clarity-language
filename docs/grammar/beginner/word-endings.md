@@ -1,15 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 4
-  status: exists
-  setting: a classroom
-  introduces: >-
-    Choose **-l** vs **-m** vs **-n** on a **citation** (prefix-less); named person vs kind vs metaphor; **greeting**
-    named citation with period (`azozon.`)
-  notes: >-
-    No sentences with role letters. No **-r**. Pointers to **-x** / **`gl-`**: do **not** make those the item. No
-    vocative `/y/`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

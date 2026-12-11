@@ -1,17 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 17
-  status: exists
-  setting: a baton pass
-  introduces: >-
-    Verb-phrase and clause joins (`vam`, `xam`); stance joins (`thahum … thul`, before `blarl`, standalone `thul` /
-    `thar`)
-  notes: >-
-    Stance joins merged here from `join-across-roles.md` with their relay-race items, which fit a baton pass: trim the
-    decision items to 3 (Pick one, Fix it, and What changes now hold 4). Sequence `xan` is Beginner on
-    `clause-sequence.md`. List verbs are Intermediate on `list-verbs.md`. Join-relations are Intermediate on
-    `join-relations.md`. Recycle = all Beginner + earlier Intermediate (path before 17)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

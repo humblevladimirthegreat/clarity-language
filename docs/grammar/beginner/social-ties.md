@@ -1,13 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 16
-  status: exists
-  setting: a neighborhood stoop
-  introduces: Whose (`om`); social ties (`gamayam`, `gegobom`, `gabolem`)
-  notes: >-
-    Top up: place the `om` items moved from `extra-noun-hooks.md`. Recycle = all earlier Beginner. Not locative /
-    of-relations
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

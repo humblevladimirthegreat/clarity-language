@@ -1,15 +1,5 @@
 ---
 band: beginner
-checkpoint:
-  path: 14
-  status: exists
-  setting: a rehearsal
-  introduces: >-
-    Writing fences `[ ]` `( )` `< >`; **`~`/`@`**; PoS = outer slot; **aside** = `th(…)`; interior fragment or
-    same-speech-act clause; when a span is required vs nativized word
-  notes: >-
-    `<>` loans **allowed** (this stage teaches them). Prefer one-token cites. The mention marker (`glegol`) is
-    Intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

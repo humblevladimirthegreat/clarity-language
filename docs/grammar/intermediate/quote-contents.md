@@ -1,16 +1,5 @@
 ---
 band: intermediate
-checkpoint:
-  path: 14
-  status: exists
-  setting: a hair salon
-  introduces: >-
-    Act words in a quote (`d[yel …]`); topics in a quote (a cite starts with no topic; a span as an `/x/` topic word,
-    `x@[…]`, `glegol x[…]`)
-  notes: >-
-    Split off `spans-as-words.md`: pick a new setting. Its courtroom items (*Does Alazun lie?*, *about the word
-    “alede”*, `x@[onuren alazun]`, the act-word Fix it) were dropped with the split. Recycle `spans-as-words.md`
-    (mention marker, `@`) and `topic.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
