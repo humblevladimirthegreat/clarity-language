@@ -13,6 +13,10 @@
  *                                                      older lines can still give; --write keeps full-runs.jsonl.bak
  *   npm run run-stats -- --help (or -h)                print this header and exit 0
  *
+ * An interactive build's lines (role `interactive`, written by `run-story --here`) are shown apart, in their own
+ * block: their count, dollars and stories. Every other figure, dollars per point above all, leaves them out, since
+ * an interactive session's cost may hold conversation that is not the build.
+ *
  * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
  * only reads the logs, the story files and the plans in git, and formats.
  */
@@ -80,6 +84,14 @@ function format(s: RunStats): string[] {
       .map(([o, n]) => `${o} ${n}`);
     out.push(`outcomes, ${role}: ${parts.join(", ")}`);
   }
+  const i = s.interactive;
+  out.push(
+    "",
+    "interactive builds (in no figure above):",
+    `  lines: ${i.lines}`,
+    `  dollars: ${dollars(i.dollars)}${i.unpriced ? ` (${i.unpriced} unpriced line(s) as $0)` : ""}`,
+    `  stories: ${i.stories.length ? i.stories.join(", ") : "none"}`,
+  );
   return out;
 }
 
