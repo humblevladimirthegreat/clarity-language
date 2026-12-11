@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { format } from "node:util";
 
 import { unitOwner } from "./lib/heavy-lock.mjs";
+import { configureDrivers, TEST_ATTRIBUTES } from "./merge-drivers/test-repo.ts";
 import {
   POST_MERGE_GENERATORS,
   UnitWorktreeError,
@@ -259,6 +260,26 @@ describe("unit-worktree merge", () => {
     assert.deepEqual(result.picked, [{ id: "U1", commits: 1 }]);
     assert.deepEqual(result.files, [join(repo, "a.txt")]);
     assert.ok(existsSync(join(repo, ".git", "CHERRY_PICK_HEAD")));
+  });
+
+  it("merges clean two units that each add a sidebar item to one unit and a lexicon row, through the merge drivers", () => {
+    const header = "emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core";
+    const lexicon = (...roots: string[]) => [header, ...roots.map((r) => `😀,${r},${r},mind,holds,,g,,,,,`)].join("\n") + "\n";
+    const sidebar = (...links: string[]) =>
+      `${JSON.stringify({ orientation: [], beginnerUnits: [{ text: "First", items: links.map((l) => ({ text: l, link: `/${l}` })) }], intermediateUnits: [], advancedUnits: [], claritishLessons: [], recipePages: [] }, null, 2)}\n`;
+    const [csv, json] = ["data/lexicon-published.csv", "docs/grammar/.vitepress/lib/reading-order.json"];
+    configureDrivers(repo);
+    commit(repo, ".gitattributes", TEST_ATTRIBUTES);
+    commit(repo, csv, lexicon("agebe", "ugoma"));
+    commit(repo, json, sidebar("phonology", "words"));
+    const [u1, u2] = add(repo, "U1", "U2");
+    commit(u1, csv, lexicon("agebe", "ugoma", "dede"));
+    commit(u1, json, sidebar("phonology", "words", "u1page"));
+    commit(u2, csv, lexicon("agebe", "ugoma", "fafe"));
+    commit(u2, json, sidebar("phonology", "words", "u2page"));
+    assert.deepEqual(mergeUnits(repo, ["U1", "U2"]), { ok: true, picked: [{ id: "U1", commits: 2 }, { id: "U2", commits: 2 }] });
+    assert.equal(readFileSync(join(repo, csv), "utf8"), lexicon("agebe", "ugoma", "dede", "fafe"));
+    assert.equal(readFileSync(join(repo, json), "utf8"), sidebar("phonology", "words", "u1page", "u2page"));
   });
 
   it("refuses a missing branch", () => {

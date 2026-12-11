@@ -1,5 +1,5 @@
-# The queue runner reads the merge=union lines below: two runs that both change one of these files never hold each
-# other (docs/meta/procedures/queues.md#merge-safe-paths).
+# The queue runner reads the merge=union lines below, and those naming one of the repo's own merge drivers: two runs
+# that both change one of these files never hold each other (docs/meta/procedures/queues.md#merge-safe-paths).
 # Round-trip ratchets (docs/meta/realizer.md#round-trip): the ok lists and the accepted notes merge by keeping both
 # sides' lines; the next `npm run round-trip -- --lower` drops any line that no longer applies.
 src/round-trip/*-ratchet-ok.txt merge=union
@@ -14,3 +14,11 @@ src/grammar/agent-rulings.tsv merge=union
 # user on any branch, and removed by the refill, so a merge keeps both sides' lines; the next refill drops a duplicate,
 # and a line a story already quotes, which a union merge may have brought back.
 docs/backlog/follow-ups.md merge=union
+# Lexicon and sidebar merge drivers (docs/meta/procedures/queues.md#merge-safe-paths): the CSVs merge row by row by
+# their key, and the sidebar's reading order item by item within each unit, so two runs that add rows or items merge
+# clean. `npm ci` defines the drivers in the clone's config (scripts/merge-drivers/install.mjs); without them git falls
+# back to its text merge, and `npm run backlog -- doctor` stops.
+data/lexicon-published.csv merge=ageben-lexicon
+data/lexicon-compounds.csv merge=ageben-lexicon
+data/lexicon-overlays.csv merge=ageben-lexicon
+docs/grammar/.vitepress/lib/reading-order.json merge=ageben-sidebar
