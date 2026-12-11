@@ -228,7 +228,7 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 - **closed ([D-57](design-decisions.md)):** Plain `x` already spells the hook's `-l` reading (`zoxual`). Spellings: `zolxual blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.lx`.
 - **closed ([hooked joins](design-decisions.md#hooked-joins)):** A role compound after a join is a SHARED `/ɡ/` word (`zual gwuzeduyol`). Spellings: `zwazuduyexual zalazun vezuvel.`; parser: no word. Row `reserved.hookedJoin.roleCompoundStem`.
 - **open:** An adjective, act, stance, clause, or call has no set a landmark could bound. Spellings: `zazozon gexual vezuvel.`, `zazozon blexual vezuvel.`, `zazozon vexual.`; parser: `hookedJoinSlot`. Row `hookedJoinSlot`.
-- **open:** Those hooks' **-r** is a range. Spellings: `zoerxual vezuvel.`; parser: `hookedJoinPointBack`. Row `hookedJoinPointBack`.
+- **open:** Those hooks' **-r** is a range. Spellings: `zoerxual vezuvel.`, `zuarxual vezuvel.`, `zuorxual vezuvel.`; parser: `hookedJoinPointBack`. Row `hookedJoinPointBack`.
 - **open:** Another join bounded by a time has no reading yet. Spellings: `zawan vebal huxoel blozulul.`, `zawan vebal huxel blozulul.`; parser: `hookedJoinRestrictor`. Row `hookedJoinRestrictor`.
 - **open:** *Away from*, *by way of*, or *over* a time has no reading a reader could guess. Spellings: `zawan vebal hoxal blozulul.`, `zawan vebal humxal blozulul.`, `zawan vebal huemxal blozulul.`; parser: `hookedJoinTime`. Row `hookedJoinTime`.
 - **open:** No reading for a set bounded by a clause yet. Spellings: `zexual blarl zazozon vowurol.`, `zoxual blarl zazozon vowurol.`; parser: `hookedJoinClause`. Row `hookedJoinClause`.
