@@ -122,13 +122,13 @@ In the next two sentences the goal hook is `el` *at* and then `al` *in*, where E
 
 *Between* needs a root because the position depends on two landmarks at once. Use the relation word **`hedam`**, and put both landmarks after it in `bl-` words, as a [join](/joins) with `bal` *and*. You know this shape from *like* (`hewem` and its `bl-` word): a relation word, then a `bl-` word right after it that names the other person or thing. (cue: same root as `edal` *sandwich*: the filling sits between two sides)
 
-The hook you might guess for *between* is `uol`, but it means something else. Between two phrases in the same role it names a [range](/ranges#ranges) that leaves both ends out, and before a `bl-` word it is *against*. Neither one places a thing between two landmarks.
-
 > `zalazun vehohel hedam bledavol blezahol bal.`
 >
 > z-Alazun | v-sit | [h-between | [bl-train | bl-station | b-and]]
 >
 > "Alazun sits between a train and a station."
+
+The hook you might guess for *between* is `uol`, but it means something else. Between two phrases in the same role it names a [range](/ranges#ranges) that leaves both ends out, and before a `bl-` word it is *against*. Neither one places a thing between two landmarks.
 
 Everything in `bl-` after the relation word counts as one landmark. A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word. A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*).
 
