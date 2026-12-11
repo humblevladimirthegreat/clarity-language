@@ -11874,5 +11874,305 @@
       "id": "fail-loudly-helpers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T23:09:11.509Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "phase-started",
+      "session": "11134471-e83c-49b0-b565-1f3ccf9a0fd5"
+    },
+    "seq": 671,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:09:13.322Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.43
+      },
+      "finished": "4",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 62
+        },
+        "model": "opus",
+        "step": "phase 4",
+        "usd": 5.43
+      }
+    },
+    "seq": 672,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:09:13.413Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "finishing"
+    },
+    "seq": 673,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:09:13.441Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:09:13.438Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "4eb5d9f69299bf450f06f118faa5a1db8a074028",
+      "step": "retro",
+      "tip": "316d9d6f83396f5039a90c9cc57253cde1b7f506"
+    },
+    "seq": 674,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:17:00.756Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.43
+      }
+    },
+    "seq": 675,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:17:00.779Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:17:00.775Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "4eb5d9f69299bf450f06f118faa5a1db8a074028",
+      "step": "optimize",
+      "tip": "773123337a05793128ef870f2da7df0e99954355"
+    },
+    "seq": 676,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:20:02.368Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 677,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:20:02.387Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:20:02.384Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "f46b6be1cf14ae33a03c0fcffedb3d8238247137",
+      "step": "rebase",
+      "tip": "2365dce5dba099152f23f06dc2f53019c1659830"
+    },
+    "seq": 678,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:20:02.459Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:20:02.456Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "f46b6be1cf14ae33a03c0fcffedb3d8238247137",
+      "step": "rebase",
+      "tip": "df0631e50a82453098dd4157a6fcefc3e793d58d"
+    },
+    "seq": 679,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:21:45.679Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "session-added",
+      "session": "e22e9c29-9e76-4592-972a-eb6618585f7e"
+    },
+    "seq": 680,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:21:45.715Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:21:45.707Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "f46b6be1cf14ae33a03c0fcffedb3d8238247137",
+      "step": "verify",
+      "tip": "bea73ebc2cbb8968fcefdb8447f629e0e003949c"
+    },
+    "seq": 681,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:24:29.796Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 63
+        },
+        "step": "rebase",
+        "usd": 0.16
+      }
+    },
+    "seq": 682,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:24:29.819Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:24:29.816Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "f46b6be1cf14ae33a03c0fcffedb3d8238247137",
+      "step": "merge",
+      "tip": "bea73ebc2cbb8968fcefdb8447f629e0e003949c"
+    },
+    "seq": 683,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:24:30.061Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:24:30.057Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "9c3cb404d5fec2719898f74bd98301b24a809afd",
+      "step": "fold",
+      "tip": "bea73ebc2cbb8968fcefdb8447f629e0e003949c"
+    },
+    "seq": 684,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:24:30.379Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T23:24:30.374Z",
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "step-begun",
+      "main": "9c3cb404d5fec2719898f74bd98301b24a809afd",
+      "step": "cleanup",
+      "tip": "bea73ebc2cbb8968fcefdb8447f629e0e003949c"
+    },
+    "seq": 685,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T23:24:30.590Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "done"
+    },
+    "seq": 686,
+    "subject": {
+      "id": "simplify-hooks-relations-landmarks",
+      "kind": "story"
+    }
   }
 ]
