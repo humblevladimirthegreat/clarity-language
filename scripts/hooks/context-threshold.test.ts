@@ -147,16 +147,15 @@ describe("context-threshold", () => {
     assert.equal(lookupChain(turns([...replay.slice(1, 3), ["Edit", { file_path: "a.ts" }, 10]]), {}), 0);
   });
 
-  it("nudges a phase owner once per session at the third small lookup in a row, and never a leaf", () => {
+  it("nudges a main session once per session at the third small lookup in a row, interactive too, and never a leaf", () => {
     const dir = mkdtempSync(join(tmpdir(), "lookup-chain-"));
     try {
       const upTo = (n: number) => () => turns(replay.slice(0, n));
-      assert.equal(chainDue(input(), owner, dir, upTo(3)), null);
-      assert.equal(chainDue(input({ agent_id: "a1" }), owner, dir, upTo(4)), null);
-      assert.equal(chainDue(input(), {}, dir, upTo(4)), null);
-      assert.equal(chainDue(input(), owner, dir, upTo(4)), CHAIN_TEXT);
-      assert.equal(chainDue(input(), owner, dir, upTo(5)), null, "once per session");
-      assert.equal(chainDue(input({ session_id: "s2" }), owner, dir, upTo(5)), CHAIN_TEXT);
+      assert.equal(chainDue(input(), dir, upTo(3)), null);
+      assert.equal(chainDue(input({ agent_id: "a1" }), dir, upTo(4)), null);
+      assert.equal(chainDue(input(), dir, upTo(4)), CHAIN_TEXT);
+      assert.equal(chainDue(input(), dir, upTo(5)), null, "once per session");
+      assert.equal(chainDue(input({ session_id: "s2" }), dir, upTo(5)), CHAIN_TEXT);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -4,7 +4,7 @@
  * hook). Wired in .claude/settings.json. The first time the session's context passes the context threshold, it tells
  * the owner to finish the cluster it is in and hand off; it fires once per session.
  *
- * It acts only in a phase owner's session: one whose environment has `PHASE_OWNER_CONTEXT`, which `npm run conduct`
+ * Its context notes act only in a phase owner's session, whose environment has `PHASE_OWNER_CONTEXT`, which `npm run conduct`
  * sets from the runner's `contextThreshold` setting (an empty or unreadable value means DEFAULT_THRESHOLD). A hook
  * input with an `agent_id` comes from a subagent (a leaf or a specialist), which count-calls.mjs tells instead. The context is
  * input plus cache read plus cache write of the session's latest call, read from the tail of its transcript as
@@ -13,8 +13,9 @@
  * After each `git commit` the owner runs below the threshold, it also reports the context and what is left of the
  * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
  *
- * At the CHAIN-th turn in a row in which the owner made one small lookup, it tells the owner once per session to issue
- * independent lookups in one turn, and logs the fire as `lookup-chain`; it never denies.
+ * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one; never a subagent's) made
+ * one small lookup, it tells it once per session to issue independent lookups in one turn, and logs the fire as
+ * `lookup-chain`; it never denies.
  *
  * Any other input and any internal error let the call through silently: the hook never blocks.
  */
@@ -154,11 +155,10 @@ export function lookupChain(tail, current) {
 }
 
 /**
- * The lookup-chain nudge due for hook input `input` in the environment `env`, or null: only in a phase owner's own
- * session, at a chain of CHAIN turns or more, and once per session (its marker in `dir`).
+ * The lookup-chain nudge due for hook input `input`, or null: only in a main session (a phase owner's or an interactive
+ * one), never a subagent's, at a chain of CHAIN turns or more, and once per session (its marker in `dir`).
  */
-export function chainDue(input, env, dir, tail = readTail) {
-  if (threshold(env) === null) return null;
+export function chainDue(input, dir, tail = readTail) {
   if (typeof input?.agent_id === "string" && input.agent_id) return null;
   const session = input?.session_id;
   const file = input?.transcript_path;
@@ -180,7 +180,7 @@ function main() {
   const warned = due(input, process.env, tmpPath("cache", "context-threshold"));
   const text = warned ?? commitDue(input, process.env);
   if (text) logFire("context-threshold", "nudge", input);
-  const chained = chainDue(input, process.env, tmpPath("cache", "lookup-chain"));
+  const chained = chainDue(input, tmpPath("cache", "lookup-chain"));
   if (chained) logFire("lookup-chain", "nudge", input);
   const context = [text, chained].filter(Boolean).join("\n\n");
   if (context) {
