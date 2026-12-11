@@ -8,6 +8,7 @@ import { loadDefaultTables } from "../parse/index.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import type { LexWord } from "../parse/types.js";
 import { ask, type Match } from "./ask.js";
+import { cli, type CommandLine } from "./cli-args.js";
 import { actionsFile, viewCommand, viewMatchLines } from "./cli-view.js";
 import { buildLog, readQuestion, type Addressee, type Log, type LogEntry, type Turn } from "./log.js";
 import { throughAntecedent } from "./match.js";
@@ -20,48 +21,6 @@ import { couldBe, follows } from "./solve-questions.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import { askView, nameKey, view, type ViewMatch } from "./view.js";
-
-const USAGE = [
-  "Usage: node scripts/reading.mjs [--json] '<Ageben text>' ['<Ageben text>' ...]",
-  "       node scripts/reading.mjs [--json] --file <path>     (one input per line)",
-  "       node scripts/reading.mjs [--json] - < inputs.txt    (one input per line)",
-  "  Prints each input, then one block per reading (nested readings indented): frames, scope order, claim, links, unread.",
-  "  --json  print the readings as JSON, each LexWord reduced to its position and text",
-  "       node scripts/reading.mjs log [--json] [--window N] FILE",
-  "  Reads FILE as a conversation (one turn per line, an optional `Name:` sets the speaker, `#` lines and blanks skipped);",
-  "  prints each turn with its speaker, text, gloss, whom it is addressed to and by what (`call`, `lastCall`, `otherSpeaker`),",
-  "  its witnesses, and readings. A line that does not parse goes to stderr and is skipped. A line `+ alazun heard, ahelan saw`",
-  "  right after a turn gives that turn its witnesses (who overheard it, who saw what it reports); every command and `probe` read it.",
-  "       node scripts/reading.mjs ask [--json] [--widen] [--infer] [--window N] [--as PARTY [--actions FILE]] FILE '<question>'",
-  "  Prints each reading in the FILE's log that answers the question: speaker, bound blanks, frame path (outermost first),",
-  "  unsettled pairs, switches used, then the glosses of the question and of the sentence. No match prints `no match`.",
-  "  --as PARTY  asks over that speaker key's view only, and adds each match's access and the evidence the party would mark;",
-  "  --actions FILE  the action descriptions (actions-wizard.txt format) a view reads narrated tellings by.",
-  "       node scripts/reading.mjs view [--json] [--case N|LABEL] [--actions FILE] FILE PARTY [PARTY ...]",
-  "  FILE read as `probe` reads it (no `---` line: one case). Per case and party: each turn the party has, as",
-  "  `[turn] access from speaker: text`, then each `?` question answered over that party's view: each match's turn, access,",
-  "  evidence and any unseen antecedent turns. --json prints one JSON object per line per case.",
-  "       node scripts/reading.mjs solve [--json] [--possible] [--defaults] [--closed] [--window N] FILE '<question>'",
-  "  Asks the solver whether the question follows from the FILE's log (--possible: whether it could be so): the verdict,",
-  "  the reply, why (each deciding reading with its turn), switches used, and readings left out of the program. A fill",
-  "  question (zar, dar, zer, gar, thahum blar, ...) goes to the fill job (--possible: a filler in some world): the verdict,",
-  "  the reply, each filler as `term[, term] — why: [at] speaker: text`, switches, left; --json prints the FillAnswer.",
-  "  --defaults  everyday defaults for open universals; --closed  the unsaid is false",
-  "       node scripts/reading.mjs clashes [--json] [--give-up] [--window N] FILE",
-  "  Prints each smallest clash in the FILE's log, with its readings; --give-up adds a smallest set to give up.",
-  "       node scripts/reading.mjs stands [--json] [--semantics grounded|stable|preferred] [--window N] FILE",
-  "  Prints what stands in the FILE's log: each reading in, out or undecided, the attacks, and the extensions.",
-  "       node scripts/reading.mjs probe [--json] [--program[=full]] [--terms a,b] [--case N|LABEL] [--possible] [--defaults] [--closed] FILE",
-  "  FILE holds independent cases, each its own log: a line starting `---` starts one (the rest of the line is its label);",
-  "  turn lines as `log` reads them; `? text` asks with follows, `?~ text` with couldBe (--possible: `?` too); a fill",
-  "  question goes to the fill job, `?~` brave. A solve",
-  "  fixture (`@ id` tags the next turn, `= English` skipped) is one case. Per case: turns that did not parse, left, notes,",
-  "  each smallest clash or `no clash`, each question's verdict, because, switches and left. --program adds the case's own",
-  "  program lines, not the generic rules every program shares (--program=full keeps them); --terms a,b keeps only program",
-  "  lines naming one of those predicates (implies --program); --case N runs only the Nth case (1-based), --case LABEL the case",
-  "  with that label. The program is for debugging one case or confirming a new row's terms; batch probes run without it.",
-  "  --json prints one JSON object per line per case. A failing case is reported and the others still run.",
-].join("\n");
 
 const word = (w: LexWord): string => w.raw;
 const words = (ws: LexWord[]): string => ws.map(word).join(" ");
@@ -340,41 +299,25 @@ export function formatMatch(m: Match, query: string, tables: ClassifyTables): st
   return out;
 }
 
-function conversation(command: "log" | "ask", raw: string[]): void {
-  let json = false;
-  let widen = false;
-  let infer = false;
-  let window: number | undefined;
-  let as: string | undefined;
-  let actionsPath: string | undefined;
-  const args: string[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const arg = raw[i]!;
-    if (arg === "--json") json = true;
-    else if ((arg === "--as" || arg === "--actions") && command === "ask") {
-      const value = raw[++i];
-      if (!value) (console.error(`${arg} needs a value\n${USAGE}`), process.exit(1));
-      if (arg === "--as") as = value;
-      else actionsPath = value;
-    } else if (arg === "--widen" && command === "ask") widen = true;
-    else if (arg === "--infer" && command === "ask") infer = true;
-    else if (arg === "--window") {
-      window = Number(raw[++i]);
-      if (!Number.isInteger(window) || window < 0) (console.error(`--window needs a whole number\n${USAGE}`), process.exit(1));
-    } else if (arg.startsWith("--")) (console.error(`unknown flag ${arg}\n${USAGE}`), process.exit(1));
-    else args.push(arg);
-  }
-  if (args.length !== (command === "log" ? 1 : 2)) (console.error(USAGE), process.exit(1));
-  if (actionsPath !== undefined && as === undefined) (console.error(`--actions needs --as\n${USAGE}`), process.exit(1));
+/** A `--window` value, checked a whole number by the spec. */
+const windowOf = (value: string | undefined): number | undefined => (value === undefined ? undefined : Number(value));
+
+function conversation(line: CommandLine<"log" | "ask">): void {
+  const { json } = line.flags;
+  const window = windowOf(line.flags.window);
+  const asked = line.command === "ask" ? line.flags : undefined;
+  const as = asked?.as;
+  const actionsPath = asked?.actions;
+  if (actionsPath !== undefined && as === undefined) cli.refuse("--actions needs --as");
   const tables = loadDefaultTables();
-  const log = conversationLog(args[0]!, tables, window);
+  const log = conversationLog(line.args.file, tables, window);
   const plain = (e: Turn): Turn => ({ speaker: e.speaker, at: e.at, text: e.text, ...(e.witnesses ? { witnesses: e.witnesses } : {}) });
-  if (command === "log") {
+  if (line.command === "log") {
     if (json) console.log(circularJson({ turns: log.entries.map((e) => ({ ...turnJson(e), readings: e.readings })), rejected: log.rejected }));
     else for (const l of formatLog(log, tables)) console.log(l);
     return;
   }
-  const query = args[1]!.trim();
+  const query = line.args.question.trim();
   let question: Reading | undefined;
   try {
     question = readQuestion(log, query, tables)[0];
@@ -383,7 +326,7 @@ function conversation(command: "log" | "ask", raw: string[]): void {
     process.exit(1);
   }
   if (!question) (console.error("query: holds no sentence"), process.exit(1));
-  const host = { lexicon: tables, switches: { widen, infer } };
+  const host = { lexicon: tables, switches: { widen: line.flags.widen, infer: line.flags.infer } };
   let matches: Match[];
   if (as === undefined) matches = ask(question, log, host);
   else {
@@ -395,45 +338,33 @@ function conversation(command: "log" | "ask", raw: string[]): void {
   else for (const m of matches) for (const l of [...formatMatch(m, query, tables), ...(as === undefined ? [] : viewMatchLines(m as ViewMatch))]) console.log(l);
 }
 
-/** The solver's options a solve or clashes command names. */
-type SolveFlags = { json: boolean; possible: boolean; defaults: boolean; closed: boolean; giveUp: boolean; program?: ProgramView; case?: string; semantics?: Semantics; window?: number; args: string[] };
+/** The solver's options a solve, clashes, stands or probe command names, with its FILE and question. */
+type SolveFlags = { json: boolean; possible: boolean; defaults: boolean; closed: boolean; giveUp: boolean; program?: ProgramView; case?: string; semantics?: Semantics; window?: number | undefined; file: string; question?: string };
 
 type SolveCommand = "solve" | "clashes" | "stands" | "probe";
 
-function solveFlags(command: SolveCommand, raw: string[]): SolveFlags {
-  const flags: SolveFlags = { json: false, possible: false, defaults: false, closed: false, giveUp: false, args: [] };
-  const asks = command === "solve" || command === "probe";
-  for (let i = 0; i < raw.length; i++) {
-    const arg = raw[i]!;
-    if (arg === "--json") flags.json = true;
-    else if (arg === "--possible" && asks) flags.possible = true;
-    else if (arg === "--defaults" && asks) flags.defaults = true;
-    else if (arg === "--closed" && asks) flags.closed = true;
-    else if ((arg === "--program" || arg === "--program=full") && command === "probe") flags.program = { ...flags.program, ...(arg === "--program=full" ? { full: true } : {}) };
-    else if ((arg === "--terms" || arg.startsWith("--terms=")) && command === "probe") {
-      const list = arg === "--terms" ? raw[++i] : arg.slice("--terms=".length);
-      const terms = (list ?? "").split(",").map((t) => t.trim()).filter(Boolean);
-      if (!terms.length) (console.error(`--terms needs predicate names, a,b\n${USAGE}`), process.exit(1));
-      flags.program = { ...flags.program, terms };
-    } else if ((arg === "--case" || arg.startsWith("--case=")) && command === "probe") {
-      const id = arg === "--case" ? raw[++i] : arg.slice("--case=".length);
-      if (!id) (console.error(`--case needs a number or a label\n${USAGE}`), process.exit(1));
-      flags.case = id;
+/** The solver's options a solve command's line names, read from its spec (cli-args.ts). */
+function solveFlags(line: CommandLine<SolveCommand>): SolveFlags {
+  const base = { json: line.flags.json, possible: false, defaults: false, closed: false, giveUp: false, file: line.args.file };
+  switch (line.command) {
+    case "solve": {
+      const { possible, defaults, closed } = line.flags;
+      return { ...base, possible, defaults, closed, window: windowOf(line.flags.window), question: line.args.question };
     }
-    else if (arg === "--give-up" && command === "clashes") flags.giveUp = true;
-    else if (arg === "--semantics" && command === "stands") {
-      const s = raw[++i];
-      if (s !== "grounded" && s !== "stable" && s !== "preferred") (console.error(`--semantics needs grounded, stable or preferred\n${USAGE}`), process.exit(1));
-      flags.semantics = s;
+    case "clashes":
+      return { ...base, giveUp: line.flags["give-up"], window: windowOf(line.flags.window) };
+    case "stands":
+      return { ...base, semantics: line.flags.semantics as Semantics, window: windowOf(line.flags.window) };
+    case "probe": {
+      const { possible, defaults, closed, program, terms } = line.flags;
+      // --terms implies --program; --program=full keeps the generic rules.
+      const view: ProgramView | undefined =
+        program === undefined && terms === undefined
+          ? undefined
+          : { ...(program === "full" ? { full: true } : {}), ...(terms === undefined ? {} : { terms: terms.split(",").map((t) => t.trim()).filter(Boolean) }) };
+      return { ...base, possible, defaults, closed, ...(view ? { program: view } : {}), ...(line.flags.case === undefined ? {} : { case: line.flags.case }) };
     }
-    else if (arg === "--window" && command !== "probe") {
-      flags.window = Number(raw[++i]);
-      if (!Number.isInteger(flags.window) || flags.window < 0) (console.error(`--window needs a whole number\n${USAGE}`), process.exit(1));
-    } else if (arg.startsWith("--")) (console.error(`unknown flag ${arg}\n${USAGE}`), process.exit(1));
-    else flags.args.push(arg);
   }
-  if (flags.args.length !== (command === "solve" ? 2 : 1)) (console.error(USAGE), process.exit(1));
-  return flags;
 }
 
 /** The reply to a solver answer: yes, no, or cannot say spelled; *these cannot all hold* for `both`; else its English. */
@@ -524,11 +455,12 @@ export function formatClashes(result: { clashes: Clash[]; left: LeftOut[]; refus
   return out;
 }
 
-async function solveCommand(command: SolveCommand, raw: string[]): Promise<void> {
-  const flags = solveFlags(command, raw);
+async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
+  const { command } = line;
+  const flags = solveFlags(line);
   if (command === "probe") return probeCommand(flags);
   const tables = loadDefaultTables();
-  const log = conversationLog(flags.args[0]!, tables, flags.window);
+  const log = conversationLog(flags.file, tables, flags.window);
   const options: SolveOptions = { lexicon: tables, defaults: flags.defaults, closedWorld: flags.closed };
   if (command === "stands") {
     const result = await stands(log, { ...options, semantics: flags.semantics });
@@ -545,7 +477,7 @@ async function solveCommand(command: SolveCommand, raw: string[]): Promise<void>
     if (result.refused) process.exitCode = 1;
     return;
   }
-  const query = flags.args[1]!.trim();
+  const query = flags.question!.trim();
   let question: Reading | undefined;
   try {
     question = readQuestion(log, query, tables)[0];
@@ -567,13 +499,13 @@ async function solveCommand(command: SolveCommand, raw: string[]): Promise<void>
   if (answer.verdict === "refused") process.exitCode = 1;
 }
 
-/** `probe`: each case of the FILE run on its own; only a usage error or an unreadable FILE exits 1. */
+/** `probe`: each case of the FILE run on its own; only an unreadable FILE or a --case naming no case exits 1. */
 async function probeCommand(flags: SolveFlags): Promise<void> {
   let text: string;
   try {
-    text = readFileSync(flags.args[0]!, "utf8");
+    text = readFileSync(flags.file, "utf8");
   } catch (error) {
-    console.error(`${flags.args[0]}: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`${flags.file}: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
   const tables = loadDefaultTables();
@@ -591,21 +523,21 @@ async function probeCommand(flags: SolveFlags): Promise<void> {
 
 /** The CLI on its arguments; the tests call it in-process with their own. */
 export async function main(raw: string[] = process.argv.slice(2)): Promise<void> {
-  if (raw[0] === "log" || raw[0] === "ask") return conversation(raw[0], raw.slice(1));
-  if (raw[0] === "view") return viewCommand(raw.slice(1), USAGE);
-  if (raw[0] === "solve" || raw[0] === "clashes" || raw[0] === "stands" || raw[0] === "probe") return solveCommand(raw[0], raw.slice(1));
-  let json = false;
-  let file: string | undefined;
-  const args: string[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const arg = raw[i]!;
-    if (arg === "--json") json = true;
-    else if (arg === "--file") file = raw[++i];
-    else if (arg.startsWith("--")) {
-      console.error(`unknown flag ${arg}\n${USAGE}`);
-      process.exit(1);
-    } else args.push(arg);
+  const line = cli.parse(raw);
+  switch (line.command) {
+    case "log":
+    case "ask":
+      return conversation(line);
+    case "view":
+      return viewCommand(line);
+    case "solve":
+    case "clashes":
+    case "stands":
+    case "probe":
+      return solveCommand(line);
   }
+  const { json, file } = line.flags;
+  const args = line.args.text;
   const readStdin = args.includes("-") || (!file && args.length === 0 && !process.stdin.isTTY);
   const inputs = [
     ...args.filter((a) => a !== "-"),
@@ -614,10 +546,7 @@ export async function main(raw: string[] = process.argv.slice(2)): Promise<void>
   ]
     .map((t) => t.trim())
     .filter(Boolean);
-  if (inputs.length === 0) {
-    console.error(USAGE);
-    process.exit(1);
-  }
+  if (inputs.length === 0) cli.refuse("give at least one Ageben input, --file PATH, or - to read them from stdin");
   const tables = loadDefaultTables();
   let failed = false;
   const results = inputs.map((input) => {

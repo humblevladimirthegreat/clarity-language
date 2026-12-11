@@ -1,9 +1,10 @@
-/** The `reading` CLI's party views: `view`, and what `ask --as` prints for each match (view.ts). */
+/** The `reading` CLI's party views: `view`, and what `ask` prints for each match over a party's view (view.ts). */
 import { readFileSync } from "node:fs";
 
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { readActions, type ActionRecord } from "./actions.js";
+import type { CommandLine } from "./cli-args.js";
 import { buildLog, readQuestion, type Log } from "./log.js";
 import { parseProbe, type ProbeCase } from "./probe.js";
 import type { Reading } from "./types.js";
@@ -104,26 +105,10 @@ function viewCase(c: ProbeCase, parties: string[], tables: ClassifyTables, actio
   return { result, text };
 }
 
-/** `view [--json] [--case N|LABEL] [--actions FILE] FILE PARTY…`: FILE read as `probe` reads it. */
-export function viewCommand(raw: string[], usage: string): void {
-  let json = false;
-  let chosenCase: string | undefined;
-  let actionsPath: string | undefined;
-  const args: string[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const arg = raw[i]!;
-    if (arg === "--json") json = true;
-    else if (arg === "--case" || arg.startsWith("--case=")) {
-      chosenCase = arg === "--case" ? raw[++i] : arg.slice("--case=".length);
-      if (!chosenCase) (console.error(`--case needs a number or a label\n${usage}`), process.exit(1));
-    } else if (arg === "--actions") {
-      actionsPath = raw[++i];
-      if (!actionsPath) (console.error(`--actions needs a file\n${usage}`), process.exit(1));
-    } else if (arg.startsWith("--")) (console.error(`unknown flag ${arg}\n${usage}`), process.exit(1));
-    else args.push(arg);
-  }
-  if (args.length < 2) (console.error(usage), process.exit(1));
-  const [file, ...parties] = args as [string, ...string[]];
+/** `view`: FILE read as `probe` reads it, then each case's turns and answers per party. */
+export function viewCommand(line: CommandLine<"view">): void {
+  const { json, case: chosenCase, actions: actionsPath } = line.flags;
+  const { file, party: parties } = line.args;
   let cases: ProbeCase[];
   try {
     cases = parseProbe(readFileSync(file, "utf8"));
