@@ -12,6 +12,15 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
+/** The run merger's one fix of the full verify that failed after the merge's rebase onto main (`queues.md#the-merge`). */
+export function verifyFixPrompt(id: string, cwd: string, result: string): string {
+  return [
+    `The full \`npm run verify\` failed in the run worktree \`${cwd}\` after \`${runBranch(id)}\` was rebased onto \`main\` at its merge: fix what the rebase brought in, as your definition's *Fixing the verify* says.`,
+    "Its new errors are in `tmp/logs/verify-last.log` (`npm run verify -- --last` prints them again).",
+    `Write your result to \`${result}\` as your last act.`,
+  ].join("\n\n");
+}
+
 /**
  * `spent`: the story's cost line (`storySpentLine`), each step's dollars. `pack`: the retro pack's
  * path (`retroPack` of run-queue-phases.ts), named in place of the session list; null, when the pack failed, for the

@@ -20,7 +20,7 @@ import { heldOf, narrow, storyOf, type Running, type StoryRun } from "./run-queu
 import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
-import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
+import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type Outcome, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
@@ -37,6 +37,8 @@ import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
+/** The run merger's result file after its fix of a failed verify (`verifyAfterRebase`): fixed and committed, or stopped on a choice. */
+const verifyFixSchema = z.object({ outcome: z.enum(["fixed", "stopped"]), note: z.string().optional() });
 type MergerResult = z.infer<typeof mergerResultSchema>;
 
 /** Each phase through `conduct`, one phase owner a phase, until an owner reports `DONE` (docs/meta/procedures/runs.md#after-each-phase). */
@@ -598,7 +600,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
       // Begun again after each rebase, so the entry holds the tip the verify checks.
       beginEnd(tr, id, "verify");
       await tr.checkStop(id, "the verify after the rebase");
-      if (!(await tr.deps.npm(cwd, "verify"))) return tr.stop(id, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree", "story");
+      await verifyAfterRebase(tr, id, cwd);
       owed = false;
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
@@ -618,6 +620,29 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   if (!merge.ok) return tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`, "runner");
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
+}
+
+/**
+ * The full verify after the merge's rebase onto main. A failure gets one fix, as the gate's does: the run-merger agent
+ * fixes what the rebase brought in on the run branch and commits, and the verify runs once more. A fix that stops, writes
+ * no usable result, or leaves the verify failing stops the story.
+ */
+async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise<void> {
+  if (await tr.deps.npm(cwd, "verify")) return;
+  const failed = "the full verify failed after the rebase onto main";
+  const see = "see tmp/logs/verify-last.log in the run worktree";
+  tr.deps.log(`run-queue: ${id} ${failed}; the run-merger agent fixes it once`);
+  const launch = { role: "run-merger", id, tag: "verify" } as const;
+  const result = resultPath(cwd, launch);
+  const s = tr.settings;
+  const run = await tr.deps.agent({ ...launch, model: s.checker.model, effort: s.checker.effort, cwd, prompt: verifyFixPrompt(id, cwd, result) });
+  queueRunSession(tr, id, run.session);
+  if (run.result === null) return tr.stop(id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
+  const parsed = verifyFixSchema.safeParse(run.result);
+  if (!parsed.success) return tr.stop(id, `${failed}, and the run merger's fix: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
+  if (parsed.data.outcome !== "fixed") return tr.stop(id, `${failed}, and the run merger's fix needs the user: ${parsed.data.note ?? `see ${run.log}`}`, "story");
+  if (!(await tr.deps.npm(cwd, "verify"))) return tr.stop(id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
+  tr.deps.log(`run-queue: ${id} the verify passes after the run merger's fix`);
 }
 
 /** How many more times the merge reads main's dirty files after the first, and the wait before each read. */
