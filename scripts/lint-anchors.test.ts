@@ -26,6 +26,17 @@ describe("anchorLinks", () => {
       ],
     );
   });
+
+  it("ends a code span at a blank line, so an unpaired backtick hides no later paragraph", () => {
+    const md = ["a stray ` tick", "", "[a](x.md#one) and `code`", "spans `two", "lines` [b](#two)"].join("\n");
+    assert.deepEqual(
+      anchorLinks(md).map((l) => [l.line, l.id]),
+      [
+        [3, "one"],
+        [5, "two"],
+      ],
+    );
+  });
 });
 
 describe("pageIds", () => {
