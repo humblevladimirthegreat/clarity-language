@@ -26,6 +26,8 @@ export type MoveInput = {
   intoMarkdown: string;
   ids: string[];
   placement: Placement;
+  /** Allow the move to leave the source page with no taught H3: a merge whose next step removes that page. */
+  emptying?: boolean;
 };
 
 export type MoveResult = {
@@ -58,8 +60,8 @@ export function moveHeadings(input: MoveInput): MoveResult {
   if (clash.length) throw new Error(`${intoPage} already has #${clash.join(", #")}`);
 
   let from = cutRanges(fromMarkdown, ranges);
-  if (!hasTaughtH3(from)) {
-    throw new Error(`${fromPage} would have no taught H3 left after moving ${input.ids.join(", ")}`);
+  if (!input.emptying && !hasTaughtH3(from)) {
+    throw new Error(`${fromPage} would have no taught H3 left after moving ${input.ids.join(", ")}; pass --emptying for a merge that removes it next`);
   }
 
   const keptIds = new Set(idsIn(from));
