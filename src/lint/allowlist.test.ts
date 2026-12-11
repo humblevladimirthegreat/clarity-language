@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { allowlistRow, allowlistRows, formatAllowlist } from "./allowlist.js";
-import { editFrontMatter, readFrontMatter } from "./page-front-matter.js";
+import { blankEditorData, editFrontMatter, readFrontMatter } from "./page-front-matter.js";
 
 const later = `---
 band: intermediate
@@ -69,7 +69,21 @@ describe("editFrontMatter", () => {
   });
   it("adds a fence to a page with none, and drops one left empty", () => {
     const added = editFrontMatter("# A\n", (doc) => doc.set("band", "advanced"));
-    assert.equal(added, "---\nband: advanced\n---\n# A\n");
+    assert.equal(added, "---\nband: advanced\n---\n\n# A\n");
     assert.equal(editFrontMatter(added, (doc) => doc.delete("band")), "# A\n");
+  });
+});
+
+describe("blankEditorData", () => {
+  it("blanks the editor keys' blocks to spaces and keeps band, offsets and lines", () => {
+    const md = "---\nband: advanced\ncheckpoint:\n  status: skip\n  notes: `ba` \u2014 x\nmovedFrom:\n  - from: /a.html\ntitle: T\n---\n\n# A `be`\n";
+    const out = blankEditorData(md);
+    assert.equal(out.length, md.length);
+    assert.equal(out.split("\n").length, md.split("\n").length);
+    assert.ok(!out.includes("ba`") && !out.includes("\u2014") && !out.includes("/a.html"));
+    assert.ok(out.includes("band: advanced") && out.includes("title: T") && out.endsWith("# A `be`\n"));
+  });
+  it("leaves a page with no front matter as it is", () => {
+    assert.equal(blankEditorData("# A\ncheckpoint: x\n"), "# A\ncheckpoint: x\n");
   });
 });

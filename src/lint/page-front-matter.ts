@@ -21,9 +21,29 @@ export function readFrontMatter(markdown: string): Record<string, unknown> {
   return data && typeof data === "object" && !Array.isArray(data) ? (data as Record<string, unknown>) : {};
 }
 
+/** Front matter keys that hold editor data, not page content: no lint reads their text as the page's prose. */
+export const EDITOR_KEYS: readonly string[] = ["checkpoint", "movedFrom"];
+
+/**
+ * `markdown` with each editor key's block in the front matter (`checkpoint:` and its indented lines) blanked to
+ * spaces, so lints that read the page as prose skip it while every offset and line number holds. Other keys stay.
+ */
+export function blankEditorData(markdown: string): string {
+  const fence = FRONT_MATTER_RE.exec(markdown);
+  if (!fence) return markdown;
+  const start = fence[0].indexOf("\n") + 1;
+  const text = fence[1] ?? "";
+  let blanking = false;
+  const lines = text.split("\n").map((line) => {
+    if (/^\S/.test(line)) blanking = EDITOR_KEYS.some((key) => line.startsWith(`${key}:`));
+    return blanking ? line.replace(/[^\r]/g, " ") : line;
+  });
+  return markdown.slice(0, start) + lines.join("\n") + markdown.slice(start + text.length);
+}
+
 /**
  * `markdown` with its front matter edited by `edit`, which changes the parsed document in place. A page with no
- * front matter gains a fence; one left empty loses it.
+ * front matter gains a fence and a blank line after it; one left empty loses both.
  */
 export function editFrontMatter(markdown: string, edit: (doc: Document) => void): string {
   const fence = FRONT_MATTER_RE.exec(markdown);
@@ -34,6 +54,7 @@ export function editFrontMatter(markdown: string, edit: (doc: Document) => void)
   const body = fence ? markdown.slice(fence[0].length) : markdown;
   const data: unknown = doc.toJSON();
   const empty = !data || (typeof data === "object" && Object.keys(data).length === 0);
-  if (empty) return body;
-  return `---\n${doc.toString({ lineWidth: 118, minContentWidth: 40 })}---\n${body}`;
+  if (empty) return body.replace(/^\r?\n/, "");
+  // A fence added to a page with none is set off from the page by a blank line, as on every other page.
+  return `---\n${doc.toString({ lineWidth: 118, minContentWidth: 40 })}---\n${fence || body.startsWith("\n") ? "" : "\n"}${body}`;
 }

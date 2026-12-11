@@ -2756,12 +2756,16 @@
       "docs/grammar/claritish/could-be.md"
     ]
   },
+  "src/lint/allowlist.test.ts": {
+    "hash": "c0dbb93e51e0",
+    "reads": []
+  },
   "src/lint/cheat-sheet-print.test.ts": {
     "hash": "0a8a01615fa4",
     "reads": []
   },
   "src/lint/checkpoint-inventory.test.ts": {
-    "hash": "1195eaed38a5",
+    "hash": "82bbc1caf2f2",
     "reads": []
   },
   "src/lint/construction-order.test.ts": {
@@ -2773,7 +2777,7 @@
     "reads": []
   },
   "src/lint/drill-coverage.test.ts": {
-    "hash": "df57f8cd7d85",
+    "hash": "1cbbf87db3d3",
     "reads": []
   },
   "src/lint/free-english.test.ts": {
@@ -2814,6 +2818,10 @@
   },
   "src/lint/morph-gloss-docs.test.ts": {
     "hash": "81f676e7302d",
+    "reads": []
+  },
+  "src/lint/moved-from.test.ts": {
+    "hash": "50d9ba01a394",
     "reads": []
   },
   "src/lint/number-speech-docs.test.ts": {

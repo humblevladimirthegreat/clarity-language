@@ -237,7 +237,7 @@ A teach line may add roots that already appear in that stage’s worked examples
 <a id="allowlist"></a>
 <!-- when: task=edit-allowlist -->
 
-Each sidebar sitting, and each orientation page, says whether it has a checkpoint in its own front matter, under `checkpoint` beside `band` ([page front matter](../grammar-docs.md#page-front-matter)), so the cluster that edits a page owns its entry:
+Each sidebar sitting, and each orientation page, says whether it has a checkpoint in its own front matter, under `checkpoint` beside `band` ([page front matter](../grammar-docs.md#page-skeleton)), so the cluster that edits a page owns its entry:
 
 ```yaml
 checkpoint:

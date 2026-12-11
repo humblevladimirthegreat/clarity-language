@@ -63,11 +63,11 @@
       "settle-decision": 4100
     },
     "docs/meta/procedures/drill-generation.md": {
-      "(core)": 350,
-      "edit-allowlist": 12700,
+      "(core)": 400,
+      "edit-allowlist": 1050,
       "review-drills": 5100,
-      "write-checkpoint": 8100,
-      "write-level-review": 2000
+      "write-checkpoint": 8200,
+      "write-level-review": 2050
     },
     "docs/meta/procedures/english-helper-eval.md": {
       "(core)": 100,

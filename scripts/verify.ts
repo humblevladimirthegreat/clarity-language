@@ -72,10 +72,9 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { loadAllowlist } from "../src/lint/allowlist.js";
-import { readFrontMatter } from "../src/lint/page-front-matter.js";
+import { hasCheckpointEntry, loadAllowlist } from "../src/lint/allowlist.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
-import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
+import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
@@ -172,7 +171,7 @@ function exec(cmd: string, args: readonly string[], env: Record<string, string> 
 
 function generatePages(): Set<string> {
   return new Set(
-    loadAllowlist(GRAMMAR_DIR)
+    loadAllowlist()
       .filter((row) => row.status === "generate")
       .map((row) => row.file),
   );
@@ -275,7 +274,7 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasCheckpoint = (rel: string) => {
     const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
-    return "checkpoint" in readFrontMatter(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
+    return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
   };
   const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since) : [])])];
   const unrecorded: string[] = [];

@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 
 import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.ts";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.ts";
+import { blankEditorData } from "../src/lint/page-front-matter.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
 import { DONE_STORIES_DIR, PLANS_ROOT } from "./lib/plan-paths.ts";
@@ -215,7 +216,7 @@ function main(): void {
   ];
   const cache = new Map<string, string | undefined>();
   const read = (file: string) => {
-    if (!cache.has(file)) cache.set(file, existsSync(file) ? readFileSync(file, "utf8") : undefined);
+    if (!cache.has(file)) cache.set(file, existsSync(file) ? blankEditorData(readFileSync(file, "utf8")) : undefined);
     return cache.get(file);
   };
   const dead = deadAnchors(files, read);

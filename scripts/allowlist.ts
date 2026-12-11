@@ -6,7 +6,6 @@
 //   npm run allowlist -- --status generate     rows with one status (exists, skip, generate)
 import { BANDS, type Band } from "../src/lint/bands.ts";
 import { formatAllowlist, loadAllowlist } from "../src/lint/allowlist.ts";
-import { GRAMMAR_DIR } from "../src/repo-paths.ts";
 import { pathPages } from "../docs/grammar/.vitepress/lib/reading-order.ts";
 
 const USAGE = "usage: npm run allowlist -- [--band beginner|intermediate|advanced] [--status exists|skip|generate]";
@@ -38,7 +37,7 @@ if (band !== undefined && !BANDS.includes(band as Band)) {
   process.exit(2);
 }
 const status = flag(args, "--status");
-const rows = loadAllowlist(GRAMMAR_DIR).filter((r) => (band === undefined || r.band === band) && (status === undefined || r.status === status));
+const rows = loadAllowlist().filter((r) => (band === undefined || r.band === band) && (status === undefined || r.status === status));
 if (rows.length === 0) {
   console.log("no allowlist rows match");
   process.exit(0);

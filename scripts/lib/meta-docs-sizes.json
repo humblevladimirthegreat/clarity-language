@@ -22,7 +22,7 @@
     "docs/meta/procedures/cheat-sheets.md": 2200,
     "docs/meta/procedures/cloud-runs.md": 4900,
     "docs/meta/procedures/conducting.md": 13750,
-    "docs/meta/procedures/drill-generation.md": 20900,
+    "docs/meta/procedures/drill-generation.md": 9300,
     "docs/meta/procedures/english-helper-eval.md": 850,
     "docs/meta/procedures/english-helper.md": 5950,
     "docs/meta/procedures/ideas.md": 1550,
@@ -49,9 +49,7 @@
       "### Grammar (learner-facing, `docs/grammar/`)": 2218
     },
     "docs/meta/procedures/drill-generation.md": {
-      "## Leak index": 1568,
-      "### Beginner path": 3318,
-      "### Intermediate then Advanced": 7525
+      "## Leak index": 1568
     }
   }
 }

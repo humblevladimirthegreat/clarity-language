@@ -47,6 +47,7 @@ import {
 } from "../src/lint/morph-gloss-docs.js";
 import { lintFreeEnglish, lintTableEnglish } from "../src/lint/free-english.js";
 import { LINT_HINTS } from "../src/lint/hints.js";
+import { blankEditorData } from "../src/lint/page-front-matter.js";
 import { lintPracticeItems } from "../src/lint/practice-item-rules.js";
 import {
   formatPracticeBankFinding,
@@ -550,7 +551,7 @@ function main(): void {
   const pageCache = cache ? new PageCache<PageResult>(tmpPath("cache", "lint-ageben-pages.json"), REPO_ROOT, treeKey(REPO_ROOT, CACHE_CODE, [process.version]), CACHE_CODE) : undefined;
 
   for (const file of files) {
-    const source = readFileSync(file, "utf8");
+    const source = blankEditorData(readFileSync(file, "utf8"));
     const rel = relative(REPO_ROOT, file);
     const result = pageCache ? pageCache.get(rel, source, () => lintPage(file, source, tables)) : lintPage(file, source, tables);
     for (const [stream, line] of result.out) console[stream](line);

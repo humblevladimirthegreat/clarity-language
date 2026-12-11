@@ -8,6 +8,8 @@ import { join } from "node:path";
 
 import { BANDS, type Band } from "./bands.js";
 import { readFrontMatter } from "./page-front-matter.js";
+import { checkpointFrontMatter } from "../page-contracts.js";
+import { GRAMMAR_DIR } from "../repo-paths.js";
 
 /** The `checkpoint` front matter key. Cells are Markdown, as the allowlist table showed them. */
 export type Checkpoint = {
@@ -46,7 +48,7 @@ const text = (value: unknown): string => (value === undefined || value === null 
 /** The page's allowlist row, or undefined when its front matter has no `checkpoint`. */
 export function allowlistRow(file: string, markdown: string): AllowlistRow | undefined {
   const front = readFrontMatter(markdown);
-  const cp = front["checkpoint"];
+  const cp = front[checkpointFrontMatter.id!];
   if (!cp || typeof cp !== "object") return undefined;
   const c = cp as Record<string, unknown>;
   const band = text(front["band"]).toLowerCase();
@@ -61,6 +63,11 @@ export function allowlistRow(file: string, markdown: string): AllowlistRow | und
   };
 }
 
+/** Whether the page's front matter has a `checkpoint` entry. */
+export function hasCheckpointEntry(markdown: string): boolean {
+  return checkpointFrontMatter.id! in readFrontMatter(markdown);
+}
+
 /** Rows of the given pages, in the pages' order. */
 export function allowlistRows(pages: readonly { file: string; markdown: string }[]): AllowlistRow[] {
   return pages.flatMap(({ file, markdown }) => allowlistRow(file, markdown) ?? []);
@@ -70,7 +77,7 @@ export function allowlistRows(pages: readonly { file: string; markdown: string }
 const PAGE_DIRS = ["", ...BANDS];
 
 /** Every grammar page's allowlist row, sorted by file. */
-export function loadAllowlist(grammarDir: string): AllowlistRow[] {
+export function loadAllowlist(grammarDir: string = GRAMMAR_DIR): AllowlistRow[] {
   const pages = PAGE_DIRS.flatMap((dir) =>
     readdirSync(join(grammarDir, dir))
       .filter((f) => f.endsWith(".md"))
