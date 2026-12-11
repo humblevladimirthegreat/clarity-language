@@ -1,6 +1,6 @@
 /**
  * The runner UI page's cloud helpers, with no DOM: what a story in the cloud shows on its card (its backlog row's stage
- * is `live-stories.ts`'s), and the wording and request of the buttons that launch, rerun or cancel it. `page.ts` draws what these return; the tests
+ * is `live-stories.ts`'s), and the wording and request of the buttons that launch, rerun or cancel it. `cards.ts` draws what these return; the tests
  * import this module directly. A cloud record's `held` is the launch's hold (a launch waiting on the slot checks), not
  * the `held` of the story's record (a story waiting on footprints), which the page shows on its `off slot` cards.
  */

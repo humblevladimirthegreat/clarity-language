@@ -1,7 +1,7 @@
 /**
  * The runner UI page's **Here** helpers, with no DOM: what a story an interactive session has claimed shows on its
  * card, the **Release** button a stale or stopped claim carries, and the **Build here** button a ready backlog story
- * carries. `page.ts` draws what these return; the tests import this module directly. The wording follows `claimLines`
+ * carries. `cards.ts` and `backlog-panel.ts` draw what these return; the tests import this module directly. The wording follows `claimLines`
  * (`run-queue --status`'s Here block, scripts/lib/run-story-claim.ts), which the page cannot import (it reads the disk),
  * but for how long ago its activity was, which reads as every card's times do (`elapsed`).
  */

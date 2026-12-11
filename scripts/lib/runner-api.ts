@@ -1,5 +1,5 @@
 /**
- * The runner UI's JSON API (scripts/runner-ui.ts serves it, scripts/runner-ui/page.ts codes against it): a zod schema
+ * The runner UI's JSON API (scripts/runner-ui.ts serves it, the page in scripts/runner-ui/ codes against it): a zod schema
  * for each GET body the page reads and for each write's body, `POST /api/control/<action>`. No Node import, so the
  * page's own compile (`tsc -p scripts/runner-ui`) takes it: the server types each body it answers as this module's
  * type, and the page reads this module's types, so a field renamed on one side fails the compile of the other.

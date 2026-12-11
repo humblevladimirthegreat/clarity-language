@@ -1,6 +1,6 @@
 /**
  * The runner UI page's write buttons, with no DOM: what a button that posts to `/api/control/*` shows and sends.
- * `page.ts` draws each through one `postButton`; the cloud and Here helpers return these.
+ * `cards.ts` draws each through one `postButton`; the cloud and Here helpers return these.
  */
 
 /**

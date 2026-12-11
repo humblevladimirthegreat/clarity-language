@@ -1,7 +1,7 @@
 /**
  * The runner UI page's stories under way, with no DOM: each story the local runner's slots hold, each story under way
  * in the cloud and each story an interactive session has claimed, with where it is and its stage, as its card shows it.
- * The backlog's status cells, its `under way` badges and the epic summaries read them; `page.ts` draws what they give;
+ * The backlog's status cells, its `under way` badges and the epic summaries read them; `backlog-panel.ts` and `cards.ts` draw what they give;
  * the tests import this module directly.
  */
 

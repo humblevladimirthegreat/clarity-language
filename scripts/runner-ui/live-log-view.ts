@@ -1,6 +1,6 @@
 /**
  * The runner UI page's live log helpers, with no DOM: the shapes `/api/live` answers (scripts/lib/runner-api.ts) and the
- * text of a session's head and of each turn. `page.ts` draws what these return, polling `/api/live` only while the
+ * text of a session's head and of each turn. `live-log-panel.ts` draws what these return, polling `/api/live` only while the
  * **Live log** part is open; the tests import this module directly.
  */
 

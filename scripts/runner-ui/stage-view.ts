@@ -1,6 +1,6 @@
 /**
  * The runner UI page's stage helpers, with no DOM: what a story card's badge and rows show, the backlog status cell's
- * text, and an epic head's summary, each through `storyStage`. `page.ts` draws what these return; the tests import this
+ * text, and an epic head's summary, each through `storyStage`. `cards.ts` and `backlog-panel.ts` draw what these return; the tests import this
  * module directly.
  */
 

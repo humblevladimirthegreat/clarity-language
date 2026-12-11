@@ -1,6 +1,6 @@
 /**
  * The runner UI page's card rows, with no DOM: the value every card's rows hold, and the rows more than one kind of
- * card shows the same way. `page.ts` draws them; the slot, cloud and Here helpers build them.
+ * card shows the same way. `cards.ts` draws them; the slot, cloud and Here helpers build them.
  */
 
 /**
