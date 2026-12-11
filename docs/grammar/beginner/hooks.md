@@ -203,7 +203,7 @@ Here are the four vowels side by side:
 ### Closed and open endings {#closed-open}
 <!-- Agent summary: the one rule for every hook between two phrases (the box): the hook has no role letter; B, right after it, has A's role letter; A is the phrase right before the hook, in the same role as B; `-l` = B is the whole of it, `-m` = there may be more than B, the pinned and open endings of knowing#ending-traits. Closed `-l` (`al` / `ol` / `el` / `ul`) = like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m` (#when-unsure). Cue: `l` ≈ locked, `m` ≈ maybe more. -->
 
-English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of an `A HOOK B` hook says whether B is complete. The four hooks you've met share one rule:
+English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of a hook between two phrases (`A HOOK B`) says whether B is complete. The four hooks you've met share one rule:
 
 ::: tip A hook between two phrases
 - B, right after the hook, has A's role letter. The hook itself takes none.
@@ -211,7 +211,7 @@ English adds *and maybe more* when B may not be the whole list. In Ageben, the e
 - With `-l`, B is the whole of it. With `-m`, there may be more than B. These are the pinned and open endings of the [ending traits](knowing.md#ending-traits).
 :::
 
-With `-l` the hook reads like plain English *including B* or *except B*. When you're unsure whether B is complete, say `-m`, as with any ending set [when you're not sure](knowing.md#when-unsure).
+With `-l` the hook reads like plain English *including B* or *except B*. When you're unsure whether B is complete, use `-m`, the same advice as for any ending chosen from a set ([when you're not sure](knowing.md#when-unsure)).
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
@@ -469,7 +469,7 @@ A recipient is different: it receives what the verb passes on, and it takes no h
 In the second sentence the paying is meant to benefit Alazun, and nobody is named as the one paid.
 
 <a id="landmark-test"></a>
-So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it. Right after a recipient, the hook is same-role *including* (`bazozon al balazun`), as here:
+So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it. Right after a recipient, the hook is same-role *including* (`bazozon al balazun`), as here:
 
 > `zazozon vezuyol buvayal al balazun.`
 >

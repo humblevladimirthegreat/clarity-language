@@ -275,7 +275,7 @@ English *on behalf of* says someone acts as another person’s agent (*tells on 
 >
 > "Azozon speaks on behalf of Alazun."
 
-With a verb of telling, you might read Alazun as the person who hears it. The person who hears it is the [recipient](#likeness), a plain `/b/` word:
+With a verb of telling, you might take Alazun for the person who hears it. To name that person, use the [recipient](#likeness), a plain `/b/` word:
 
 > `zazozon vezuyol balazun.`
 >

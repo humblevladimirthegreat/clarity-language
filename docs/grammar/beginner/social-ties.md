@@ -49,7 +49,7 @@ row genitiveHost | placement | allowed | rejects genitiveHost
 
 English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `/b/` word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)
 
-`om` is the one hook whose `-m` isn't a looser version of its `-l` relation ([extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m)): it has a job of its own, *B's*, and its own rules for where it goes, below.
+`om` is the one hook whose `-m` isn't a looser version of its `-l` relation ([extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m)): it has a job of its own, *B's*, and its own rules for where it goes, which the rest of this section gives.
 
 > `zodozel om bazozon veruvol.`
 >

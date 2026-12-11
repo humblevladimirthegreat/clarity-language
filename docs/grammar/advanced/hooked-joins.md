@@ -185,7 +185,7 @@ The last four rows pair the closed ending `-l` with the open ending `-m`, which 
 >
 > "Of the people at the house, Azozon walks; I'm not saying whether anyone else does."
 
-The hook's ending and the join's ending are separate choices, and they never meet, because the hook's sits before the seam and the join's at the end of the word. In `zemxuam bluwen` (*everyone around here, as far as I know*), the `m` before `x` belongs to the hook and loosens the bound to the zone around the speaker, and the last `m` belongs to the join. A standalone join as the landmark states the widest bound: `zexual blual` is *everyone, anywhere, no exceptions*, and `zexuam blual` is *people anywhere, in general*.
+The hook's ending and the join's ending are separate choices, written in separate places: the hook's sits before the seam, and the join's at the end of the word. In `zemxuam bluwen` (*everyone around here, as far as I know*), the `m` before `x` belongs to the hook and loosens the bound to the zone around the speaker, and the last `m` belongs to the join. A standalone join as the landmark states the widest bound: `zexual blual` is *everyone, anywhere, no exceptions*, and `zexuam blual` is *people anywhere, in general*.
 
 Items can come before a hooked join, as before any join. With a closed or open ending, the join then lists the whole set within the bound:
 
@@ -250,7 +250,7 @@ Without the `r`, the second sentence has to name the house again: `zexual blohah
 
 The hooks that point back on their own are the ones that take `r` here. For a place, there are `zarxual` *everyone in there*, `zerxual` *everyone there*, and `zaerxual` *everyone on it*. For a path, there are `zurxual` *everyone from there* and `zuerxual` *everyone passing through there*. For purpose and means, there are `zorxual` *everyone it was for* and `zaorxual` *everyone using it*.
 
-On `-r`, `oe`, `ua` and `uo` stand for one member of a set, and a set needs a [word on each side](/ranges#ranges). Inside a word there's no set, so those three take no `r` before the seam.
+With `-r`, the hooks `oe`, `ua`, and `uo` stand for one member of a set, and a set needs a [word on each side](/ranges#ranges). Inside a word there's no set, so those three take no `r` before the seam.
 
 Which landmark is in play follows the [one rule](/in-clause-hooks#hook-resume) for hooks with `-r`: the latest landmark of the hook's kind. A hooked join's kind is wider than a free hook's. Its landmark may be a free hook's `/b/`, any hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark. When more than one has been named, the latest one counts:
 

@@ -65,7 +65,7 @@ row hook.uem | word | allowed
   accept: zazozon vowurol uem bohahal.
 -->
 
-You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `/b/` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`/b/` shape. They take the same [landmark test](hooks.md#landmark-test), and a `/w/` word between a recipient and the hook doesn't change it.
+You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `/b/` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`/b/` shape. The same [landmark test](hooks.md#landmark-test) applies to them, and a `/w/` word between a recipient and the hook doesn't change its result.
 
 > `zazozon vehohel ael behohel.`
 >
@@ -73,7 +73,7 @@ You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a 
 >
 > "Azozon sits on a chair."
 
-The ending matters on these hooks, and each keeps its [ending trait](knowing.md#ending-traits). With pinned `-l`, the landmark is the exact contact, source, tool, or opponent. Open `-m` makes the hook a looser version of its `-l` relation. For a place, the looser relation is the general surroundings of the act (the *setting* in the table), and an extra like that is called a **zone extra**. That's how you say *near* where `-l` says *at*, or *amid* where it says *in*:
+On these hooks, each ending reads by its [ending trait](knowing.md#ending-traits). With pinned `-l`, the landmark is the exact contact, source, tool, or opponent. Open `-m` makes the hook a looser version of its `-l` relation. For a place, the looser relation is the general surroundings of the act (the *setting* in the table), and an extra like that is called a **zone extra**. That's how you say *near* where `-l` says *at*, or *amid* where it says *in*:
 
 > `zazozon vehohel el bedohel.`
 >
@@ -175,7 +175,7 @@ Their `-m` forms are looser too. `aom` is a looser *using*: it names the channel
 >
 > "Azozon walks despite the rain."
 
-`om` is the one hook whose `-m` isn't a looser `-l`. It goes right after a noun, and its `/b/` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
+`om` is the one hook whose `-m` isn't a looser version of its `-l` relation. It goes right after a noun, and its `/b/` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
 
 > `zazozon danal om balazun vayebel.`
 >

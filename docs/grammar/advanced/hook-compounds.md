@@ -156,7 +156,7 @@ English builds describing words from a relation and a thing: *anti-war*, *indoor
 
 A free hook needs its own `/b/` word after it. With the prefix, the relation and its landmark are a single word, so that word can describe a noun, fill any noun role, and become a dictionary word.
 
-Plain `x` spells the hook's `-l` reading. For the hook's `-m`, a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l` relation (for a place, the zone), write an `m` right before the `x`. It's the same `m` that turns `uol` into `uom`. The two prefixes differ the way the free hooks do, so watch the `m` in this pair:
+Plain `x` spells the hook's `-l` reading. The hook's `-m` is a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l` relation (for a place, the zone), and to spell it you write an `m` right before the `x`. It's the same `m` that turns `uol` into `uom`. The two prefixes differ the way the free hooks do, so watch the `m` in this pair:
 
 > `zazozon gexohahal.`
 >

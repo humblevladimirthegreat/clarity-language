@@ -48,7 +48,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "With a `/b/` word right after it, even the stand-in `barl`, it is an extra-noun hook instead." },
-        { anchor: "hooks.md#extra-noun", quote: "So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#extra-noun", quote: "So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
       ],
       accept: ["zodozel vezuvel al bohahal.", "al bohahal zazozon vowurol.", "zazozon vowurol ul barl zalazun vezuvel.", "zazozon vowurol el bar."],
       reject: [],
@@ -163,13 +163,13 @@ export const grammar = {
       cite: [
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
-          quote: "a `/w/` word between a recipient and the hook doesn't change it",
+          quote: "a `/w/` word between a recipient and the hook doesn't change its result",
         },
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
           quote: "A hook and its `/b/` right after a landmark (the `/b/` of another extra) describe that landmark and no longer the clause, as in *the house near me*.",
         },
-        { anchor: "hooks.md#extra-noun", quote: "So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#extra-noun", quote: "So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
         { anchor: "hooks.md#extra-noun", quote: "A recipient is different: it receives what the verb passes on, and it takes no hook (`zazozon vezuyol balazun` *tells Alazun*)." },
         {
           anchor: "hooks.md#extra-noun",

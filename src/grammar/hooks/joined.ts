@@ -408,7 +408,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
         { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "works here, with the reading it has as a free hook." },
         { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "it keeps its `m` before the seam: `em` *near* gives `zemxual`." },
-        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, and they never meet" },
+        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, written in separate places" },
         { anchor: "hooked-joins.md#hooked-joins-clause", quote: "You can tell the two apart by what follows `x`, which is a root in a prefix and only vowels and an ending in a hooked join." },
       ],
       accept: ["zexual blohahal vezuvel.", "zemxual blohahal vezuvel.", "zuoxual bluwen vezuvel.", "zaxual bluzahal vezuvel el bohahal."],

@@ -337,7 +337,7 @@ When a sentence has a verb as well as an adjective, the letter says which of the
 ### Listed occasions (open)
 <!-- Agent summary: open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`). Same ending choice as on a join or a hook (hooks#closed-open). Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`). Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective). Same ending choice on `hual` / `huam`. Table: `hal` / `ham`, `hual` / `huam`. Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it. -->
 
-To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*. The choice between the two endings is the one on a join or a [hook](hooks.md#closed-open).
+To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*. It's the same choice of ending you make on a join or a [hook](hooks.md#closed-open).
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
