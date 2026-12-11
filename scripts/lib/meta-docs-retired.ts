@@ -5,12 +5,13 @@
  * It never reads history: the record files, the done stories, the ideas, the follow-ups, the agent decisions or the
  * plans ({@link isRetiredSource}).
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { type Checkout, mainCheckout, runCheckout } from "./checkouts.ts";
 import { testFileRanges } from "./meta-docs-code-cites.ts";
 import { isMetaPage } from "./meta-docs-pages.ts";
+import { epicFile, epicFiles, epicRel } from "./plan-paths.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A repo path where a retired term is still right, with why. */
@@ -61,21 +62,22 @@ export const RETIRED_TERMS: readonly RetiredTerm[] = [
       { file: "scripts/lib/token-report-story.test.ts", why: FALLBACK },
       { file: "scripts/token-report.mjs", why: FALLBACK },
       { file: "docs/meta/procedures/backlog.md", why: "says what the token report reads of a story that still has a state file" },
-      { file: "docs/backlog/epics/optimization.md", why: "its Status line logs what landed, in the words of the day" },
+      { file: epicRel(epicFile("optimization.md")), why: "its Status line logs what landed, in the words of the day" },
     ],
   },
 ];
 
 const RULE = "retired-terms";
 const CODE = /^(?:src|scripts)\/.*\.(?:ts|mts|mjs|js|vue)$/;
-const EPIC = /^docs\/backlog\/epics\/[^/]+\.md$/;
+/** Whether `file` is an epic, by the path `plan-paths.ts` gives an epic of its name. */
+const isEpic = (file: string) => file.endsWith(".md") && file === epicRel(epicFile(file.slice(file.lastIndexOf("/") + 1)));
 
 /** This module, which names every retired term on purpose. */
 const SELF = "scripts/lib/meta-docs-retired.ts";
 
 /** Whether the rule reads `file`: a scanned meta page (no record file), an epic, or code under `src/` or `scripts/` but this module. */
 export function isRetiredSource(file: string): boolean {
-  return file !== SELF && (CODE.test(file) || EPIC.test(file) || isMetaPage(file));
+  return file !== SELF && (CODE.test(file) || isEpic(file) || isMetaPage(file));
 }
 
 /** The term as a global regex. */
@@ -123,8 +125,11 @@ export function retiredTerms(sources: readonly MetaPage[], terms: readonly Retir
 
 /** The epics of the checkout at `root`, which the rule reads beside the meta pages and the code. */
 export function loadEpics(root: string): MetaPage[] {
-  return execFileSync("git", ["ls-files", "docs/backlog/epics"], { cwd: root, encoding: "utf8" })
-    .split("\n")
-    .filter((file) => EPIC.test(file))
-    .map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
+  let checkout: Checkout;
+  try {
+    checkout = mainCheckout(root);
+  } catch {
+    checkout = runCheckout(root);
+  }
+  return epicFiles(checkout).map(({ rel }) => ({ file: rel, text: readFileSync(join(root, rel), "utf8") }));
 }
