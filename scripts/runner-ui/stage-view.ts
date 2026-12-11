@@ -8,6 +8,7 @@ import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
 import { type RunStep, slotStage, type Stage } from "../lib/story-stage.ts";
 import { type CardRow, heldRow, stopRow } from "./card-row.ts";
 import type { CloudState } from "./cloud-view.ts";
+import { elapsed } from "./times.ts";
 import { backlogWhere, type LiveStory } from "./live-stories.ts";
 
 // ---- The shapes read ----
@@ -98,18 +99,12 @@ export function storyFactRows(story: Pick<CardSlot, "epic" | "done">): CardRow[]
 }
 
 /**
- * How long ago `since` was, before `now`, as a card shows it beside the stage badge: `for <1m`, `for 12m`, `for 1h 05m`,
- * `for 2d 3h`; null with no time, or a time that does not parse.
+ * How long ago `since` was, before `now`, as a card shows it beside the stage badge (`elapsed`): `for <1m`, `for 12m`,
+ * `for 1h 05m`, `for 2d 3h`; null with no time, or a time that does not parse.
  */
 export function stageAge(since: string | null, now: Date): string | null {
-  const at = since === null ? NaN : Date.parse(since);
-  if (Number.isNaN(at)) return null;
-  const min = Math.max(0, Math.floor((now.getTime() - at) / 60_000));
-  if (min < 1) return "for <1m";
-  if (min < 60) return `for ${min}m`;
-  const hours = Math.floor(min / 60);
-  if (hours < 24) return `for ${hours}h ${String(min % 60).padStart(2, "0")}m`;
-  return `for ${Math.floor(hours / 24)}d ${hours % 24}h`;
+  const age = elapsed(since, now);
+  return age === null ? null : `for ${age}`;
 }
 
 /** The Runner card's units row: the unit worktrees with a process running and those processes' memory, `none running` for none. */

@@ -8,6 +8,7 @@
 import type { CloudState, CloudView } from "../lib/runner-api.ts";
 import { type Stage, storyStage } from "../lib/story-stage.ts";
 import type { PostAction } from "./post-action.ts";
+import { when } from "./times.ts";
 import { type CardRow, heldRow, stopRow } from "./card-row.ts";
 
 // ---- The API's shapes ----
@@ -17,15 +18,6 @@ export type { CloudState, CloudView };
 
 /** What the cloud buttons read of a backlog story. */
 export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; cloud: CloudState; cloudBlock: string | null };
-
-// ---- Times ----
-
-/** A time as the page shows it, in the reader's locale; `none` for null, and the text itself when it does not parse. */
-export function when(iso: string | number | null): string {
-  if (iso === null) return "none";
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? String(iso) : date.toLocaleString();
-}
 
 // ---- The cloud card ----
 

@@ -2,12 +2,13 @@
  * The runner UI page's **Here** helpers, with no DOM: what a story an interactive session has claimed shows on its
  * card, the **Release** button a stale or stopped claim carries, and the **Build here** button a ready backlog story
  * carries. `page.ts` draws what these return; the tests import this module directly. The wording follows `claimLines`
- * (`run-queue --status`'s Here block, scripts/lib/run-story-claim.ts), which the page cannot import (it reads the disk).
+ * (`run-queue --status`'s Here block, scripts/lib/run-story-claim.ts), which the page cannot import (it reads the disk),
+ * but for how long ago its activity was, which reads as every card's times do (`elapsed`).
  */
 
 import type { HereView } from "../lib/runner-api.ts";
 import { phaseWord, type Stage } from "../lib/story-stage.ts";
-import { when } from "./cloud-view.ts";
+import { elapsed, when } from "./times.ts";
 import type { PostAction } from "./post-action.ts";
 import { type CardRow, stopRow } from "./card-row.ts";
 
@@ -16,18 +17,13 @@ export type { HereView };
 
 // ---- The Here card ----
 
-/** How long ago `at` was at `now`, in whole minutes, hours or days: `4 min ago`, `3 h ago`, `2 days ago`, as `ago` gives it. */
-export function hereAgo(at: string, now: Date): string {
-  const min = Math.max(0, Math.floor((now.getTime() - Date.parse(at)) / 60_000));
-  if (min < 120) return `${min} min ago`;
-  const h = Math.floor(min / 60);
-  if (h < 48) return `${h} h ago`;
-  return `${Math.floor(h / 24)} days ago`;
-}
-
-/** A claim's activity: `active 4 min ago` or `no activity seen`, then `, stale` past the threshold, as `activityText` gives it. */
+/**
+ * A claim's activity: `active 4m ago` (`elapsed`, as a card's stage age) or `no activity seen`, then `, stale` past
+ * the threshold.
+ */
 export function hereActivity(view: Pick<HereView, "active" | "stale">, now: Date): string {
-  return `${view.active === null ? "no activity seen" : `active ${hereAgo(view.active, now)}`}${view.stale ? ", stale" : ""}`;
+  const ago = view.active === null ? null : elapsed(view.active, now);
+  return `${ago === null ? "no activity seen" : `active ${ago} ago`}${view.stale ? ", stale" : ""}`;
 }
 
 /** What a Here stage reads of the claimed story's file and the store, null when its file is not in the backlog. */

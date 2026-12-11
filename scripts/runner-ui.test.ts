@@ -1331,7 +1331,7 @@ describe("runner-ui page", () => {
     );
     const text = (r: [string, { text: string }][], name: string): string | undefined => r.find(([n]) => n === name)?.[1].text;
     assert.equal(text(rows, "sessions"), "s1, s2");
-    assert.equal(text(rows, "activity"), "active 4 min ago");
+    assert.equal(text(rows, "activity"), "active 4m ago");
     assert.equal(text(rows, "branch"), "abc1234");
     const stale = hereRows({ ...claim, active: null, stale: true, tip: null, forced: { by: ["sib"], why: "asked" }, stopped: "2026-12-10T10:00:00Z", stop: "its worktree is missing" }, now);
     assert.deepEqual(
@@ -1344,7 +1344,7 @@ describe("runner-ui page", () => {
     assert.equal(text(stale, "stop"), "its worktree is missing");
     const tone = (name: string): string | undefined => stale.find(([n]) => n === name)?.[1].tone;
     assert.deepEqual([tone("stopped"), tone("stop")], ["bad", "bad"], "red, as a slot's and a cloud card's stop");
-    assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3 h ago");
+    assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3h 00m ago", "as a card's stage age");
   });
 
   it("reads a claim's stage in a slot's words and tones, and shows the claimed story under way, here, in the backlog", () => {
