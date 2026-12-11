@@ -189,6 +189,7 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 | `priority <id\|epic file> <n\|none> [--by WHO]` | Sets a story's or an epic's priority in the store, or takes it away ([who sets a priority](#who-sets-a-priority)) |
 | `skip-retro <id> on\|off` | Sets or clears a story's `skipRetro` |
+| `resume <id>` | Clears a stopped story's stop once it is settled; the runner takes the story up at its next pick or launch ([stops](queues.md#stops)) |
 | `decide <id\|epic file> <n> "<answer>"` | Answers decision `<n>` of a story's or an epic's park: writes it and its **User decision** line into the file, commits that file alone on `main`, then records the answer in the store; `--accept` and `--accept-all` take the recommendations ([lifting a park](queues.md#lifting-a-park)) |
 | `doctor` | Compares the store with the files and git, and prints each mismatch with the command that settles it ([the doctor](#the-doctor)) |
 | `state-log [<id>]` | Prints the store's events, or those about one story or epic file |

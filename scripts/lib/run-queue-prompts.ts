@@ -15,9 +15,12 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
 /** The run merger's one fix of the full verify that failed after the merge's rebase onto main (`queues.md#the-merge`). */
 export function verifyFixPrompt(id: string, cwd: string, result: string): string {
   return [
-    `The full \`npm run verify\` failed in the run worktree \`${cwd}\` after \`${runBranch(id)}\` was rebased onto \`main\` at its merge: fix what the rebase brought in, as your definition's *Fixing the verify* says.`,
-    "Its new errors are in `tmp/logs/verify-last.log` (`npm run verify -- --last` prints them again).",
-    `Write your result to \`${result}\` as your last act.`,
+    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and the full \`npm run verify\` then failed: fix, once, what \`main\`'s changes met in this branch's work (a type check \`main\` turned on, a function it renamed, a section it moved). This replaces the rebase your definition describes.`,
+    "- Read the new errors in `tmp/logs/verify-last.log` (`npm run verify -- --last`), and fix each on the run branch with the smallest change that keeps both sides' intent.",
+    "- Check each with the `rerun:` line the verify printed, or `npm run verify -- --changed`; do not run the full verify, which the queue runs after you.",
+    `- Commit your fixes with a message that starts \`${id}:\` and names the verify after the rebase, then the attribution line.`,
+    "- When a fix would mean choosing between two rules, readings or teachings, or changing what the story built, change nothing and report `stopped`.",
+    `Your last act writes \`${result}\`: \`{ "outcome": "fixed" }\`, or \`{ "outcome": "stopped", "note": "the error, and the choice it needs" }\`.`,
   ].join("\n\n");
 }
 
