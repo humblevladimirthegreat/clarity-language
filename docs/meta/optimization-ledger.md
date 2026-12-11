@@ -1613,3 +1613,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /tsc.? rounds?/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-063 Choose leaves before reading their bodies
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `0d283c8b7`, `tips-from_backlog-store-types.md` #2
+- **Cause:** in `backlog-store-types.md` the phase 5 owner read about 170 lines of C4b's files (about 138k carried in its context), then handed C4b to a leaf that read the same files again; about 140k to 190k weighted avoidable
+- **Change:** `.claude/agents/phase-owner.md`, *Hand off leaves.*: decide which clusters go to leaves from the map before reading their bodies; a slice already read goes into the leaf's brief, or the owner keeps the cluster
+- **Expected:** about 150k weighted tokens per run whose phase owner hands a cluster to a leaf
+- **Watch:** phase owners that hand a cluster to a leaf: whether they read slices of its files before the hand-off, and how much of the leaf's reads repeat the owner's (*Shared reads*)
+- **Harm:** an owner that keeps a cluster it should have handed off, or briefs a leaf so thinly that it reads more than before
+- **Probe:** `agent worker`
+- **Status:** trial
+- **Runs:**
