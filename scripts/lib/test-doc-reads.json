@@ -304,7 +304,7 @@
     "reads": []
   },
   "scripts/lib/backlog-doctor.test.ts": {
-    "hash": "56bdc43e5c86",
+    "hash": "120fb05e9537",
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
@@ -928,7 +928,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "a7eab2026e9d",
+    "hash": "eb696290f682",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
@@ -1159,7 +1159,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
-    "hash": "c6479ea0e81a",
+    "hash": "b49240eb0d98",
     "reads": []
   },
   "scripts/lib/run-queue-standing.test.ts": {
@@ -1625,7 +1625,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "339db38fc131",
+    "hash": "63e66aa32f47",
     "reads": []
   },
   "scripts/verify.test.ts": {
