@@ -15,45 +15,6 @@ No time finding qualifies. The critical path was the slowest leaf (C4, 17 minute
 
 ## Sketch
 
-1. **A `--times` summary on `npm test` for named files** (`scripts/test.mjs`): with named files, print each test's milliseconds, slowest first, from the spec reporter's output in `tmp/logs/test-last.log`, and say so in its `--help`. This replaces the `BUILD_VERBOSE=1 … --test-reporter=spec | grep … | sort` pipelines every leaf wrote. Confidence high.
-   **Tier:** unattended
-   **Probe:** `bash /BUILD_VERBOSE=1[^|]*npm test[^|]*--test-reporter=spec/` or `bash /git show HEAD:scripts\/\S+\.test\.ts >/`
-
-2. **A paired compare mode on `npm run test-times`** (`scripts/test-times.ts`): `--compare FILE [--rev REV] [--runs N]` writes the file at `REV` (default `HEAD`) beside the working copy under a scratch name, runs the two back to back N times (default 3) in alternation, deletes the copy, and prints each test's median old and new milliseconds and the file total. It also prints the file's seconds in the last full `npm test` (from `tmp/logs/test-times-*.json`) beside its alone seconds, so a leaf or owner sees the load factor before setting a target. It replaces the hand-built `…orig.test.ts` copies and compare scripts. Confidence medium: the copy beside the original keeps relative imports working, as the leaves' copies did, but a file whose tests read their own path would need a note in `--help`.
-   **Tier:** unattended
-   **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/` or `bash /test-times -- --compare/`
-
-3. **One line in [code-layout.md, test cost](../../../meta/code-layout.md#test-cost)** naming both modes as the way to time a speed-up, and that alone times run 3 to 8 times faster than a full run for git-heavy tests, so a target is set from the last full run's seconds. Make it once sketches 1 and 2 land, as the tag that reaches a worker editing a test file. Confidence medium.
-   **Tier:** unattended
+1. **One line in [code-layout.md, test cost](../../../meta/code-layout.md#test-cost)** naming both modes as the way to time a speed-up, and that alone times run 3 to 8 times faster than a full run for git-heavy tests, so a target is set from the last full run's seconds. Sketches 1 and 2 landed as OPT-072 (`npm test -- --times FILE`) and OPT-073 (`npm run test-times -- --compare FILE`); this line would be the tag that reaches a worker editing a test file. Confidence medium.
+   **Tier:** needs-user: fails the envelope's carrier rule, since a sentence goes in a doc only when no flag can carry it, and both flags' `--help` already name the modes; it also sets a new rule for targets, which is more than wording about reading, searching or waiting
    **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/`
-
-## Open questions
-
-- **One script or two.** The per-test summary could live only in `test-times --compare`, leaving `npm test` alone. Options: (a) both, as sketched; (b) only `--compare`. **Recommendation:** (a), since a leaf's first timing of one file is a plain `npm test -- FILE` and the summary costs a few lines there. Confidence medium.
-
-## Ledger watch
-
-OPT-026: not exercised, no runner session; the interactive session read procedure slices only (call 6, 8k)
-OPT-051: no effect, 1 `diagnose-background` fire on the session's background baseline verify (call 7), started there on purpose, and the session went on briefing; 0 `deny-stdin-read` fires; about 30 heredoc Bash calls by the leaves, none timed out
-OPT-065: not exercised, no phase owner; the interactive session's fire is judged under OPT-067
-OPT-067: helped, 1 `lookup-chain` fire in the interactive session after its 3-turn chain (calls 10 to 12, 20k); the report flags no later chain in it over its 72 later calls
-OPT-071: not exercised, no phase owner; the interactive session had no flagged chain after its fire
-OPT-011: not exercised, probe matched nothing
-OPT-024: not exercised, probe matched nothing
-OPT-025: not exercised, probe matched nothing
-OPT-027: not exercised, probe matched nothing
-OPT-038: not exercised, probe matched nothing
-OPT-039: not exercised, probe matched nothing
-OPT-040: not exercised, probe matched nothing
-OPT-045: not exercised, probe matched nothing
-OPT-046: not exercised, probe matched nothing
-OPT-055: not exercised, probe matched nothing
-OPT-059: not exercised, probe matched nothing
-OPT-060: not exercised, probe matched nothing
-OPT-061: not exercised, probe matched nothing
-OPT-062: not exercised, probe matched nothing
-OPT-064: not exercised, probe matched nothing
-OPT-066: not exercised, probe matched nothing
-OPT-068: not exercised, probe matched nothing
-OPT-069: not exercised, probe matched nothing
-OPT-070: not exercised, probe matched nothing
