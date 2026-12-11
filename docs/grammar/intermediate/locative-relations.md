@@ -16,8 +16,8 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #locative-relations: 6 overlay rows, 3 interpreter classes, 10 grammar row cites (src/grammar/)
-- #path-and-far-side: 8 overlay rows, 4 grammar row cites (src/grammar/)
+- #locative-relations: 6 overlay rows, 3 interpreter classes, 13 grammar row cites (src/grammar/)
+- #path-and-far-side: 8 overlay rows, 6 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- locative-relations.md
 -->
