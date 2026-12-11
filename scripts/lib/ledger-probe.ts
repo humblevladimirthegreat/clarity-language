@@ -52,6 +52,8 @@ export type ProbeEvidence = {
   reads: { path: string; agentType: string }[];
   edits: { path: string; agentType: string }[];
   reportLines: string[];
+  /** The story's sessions with no transcript on this machine (`StoryRun.missing`); absent when none is known missing. */
+  missing?: string[];
 };
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;

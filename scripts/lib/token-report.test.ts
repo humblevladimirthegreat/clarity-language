@@ -387,6 +387,30 @@ describe("token-report --session without --dir", () => {
     assert.doesNotMatch(out.stderr, /r1000000/);
     assert.match(out.stdout, /1 sessions, 0 subagents/);
   });
+
+  it("--meta-reads with no API calls names the count of the repo's folders, not their paths", () => {
+    const out = spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--meta-reads", "--since", "2099-01-01"], { cwd: root, encoding: "utf8", env: { ...process.env, TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") } });
+    assert.equal(out.status, 0, out.stderr);
+    assert.equal(out.stdout.trim(), `No API calls in 2 project folders of ${root} between 2099-01-01 and 9999.`);
+  });
+});
+
+describe("token-report refuses a bad window", () => {
+  const run = (...args: string[]) => spawnSync("node", ["scripts/token-report.mjs", ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+
+  it("refuses a --since or --until value that is not a date, with one line naming it", () => {
+    for (const flag of ["--since", "--until"]) {
+      const out = run(flag, "notadate");
+      assert.equal(out.status, 2, out.stderr);
+      assert.equal(out.stderr, `${flag} takes a date such as 2026-12-01, not "notadate"\n`);
+    }
+  });
+
+  it("refuses --meta-reads --agent with no --since, since it would read every date of every folder", () => {
+    const out = run("--meta-reads", "--agent", "main");
+    assert.equal(out.status, 2, out.stderr);
+    assert.match(out.stderr, /^--meta-reads --agent reads every folder of the repo: give it --since$/m);
+  });
 });
 
 describe("token report --help", () => {

@@ -106,7 +106,8 @@
 //                      it reads every folder of this repo under ~/.claude/projects (the main checkout's, and
 //                      each run or unit worktree's; TOKEN_REPORT_PROJECTS names another projects folder),
 //                      leaving unread each session whose file was last written before --since. --agent and
-//                      --session narrow it as they narrow any other view
+//                      --session narrow it as they narrow any other view; reading every folder, --agent
+//                      needs --since
 //   --agent / --session / --story without --since search all dates. The Recurring shapes section counts,
 //   over every subagent in the window, the scratch scripts written or run and the greps repeated in 3 or
 //   more of them (under --agent / --session only the shapes the selected transcripts used).
@@ -219,6 +220,17 @@ function parseArgs(argv) {
   }
   if (opts.metaReads && (opts.retro || opts.show || opts.calls)) {
     console.error("--meta-reads prints only its own view: give it without --retro, --show and --calls");
+    process.exit(2);
+  }
+  for (const key of ["since", "until"]) {
+    if (opts[key] && !(key === "until" && opts[key] === "9999") && Number.isNaN(new Date(opts[key]).getTime())) {
+      console.error(`--${key} takes a date such as 2026-12-01, not "${opts[key]}"`);
+      process.exit(2);
+    }
+  }
+  // With no folder or session, --meta-reads reads every folder of the repo, and --agent with no --since every date.
+  if (opts.metaReads && opts.agent && !explicitSince && !explicitDir && !opts.session) {
+    console.error("--meta-reads --agent reads every folder of the repo: give it --since");
     process.exit(2);
   }
   opts.explicitDir = explicitDir;
@@ -364,7 +376,9 @@ if (!total) {
     console.log(`No transcript of story ${opts.story} matches${opts.agent ? ` --agent ${opts.agent}` : ""}.`);
     if (run.missing.length) console.log(`No transcript: ${run.missing.join(", ")}`);
   } else {
-    console.log(opts.agent || opts.session ? `No transcript in ${readDirs.join(", ")} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${readDirs.join(", ")} between ${opts.since} and ${opts.until}.`);
+    // Every folder of the repo is too many paths for one line: name their count and the repo.
+    const where = readDirs.length > 1 ? `${readDirs.length} project folders of ${mainRoot ?? root}` : readDirs.join(", ");
+    console.log(opts.agent || opts.session ? `No transcript in ${where} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${where} between ${opts.since} and ${opts.until}.`);
   }
   process.exit(0);
 }

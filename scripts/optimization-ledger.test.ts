@@ -463,7 +463,7 @@ describe("triageLines", () => {
       entry("OPT-008 Fewer style passes", "dormant (was deferred: a later retro finds another)", { Probe: "`agent style-editor`" }),
     ],
   );
-  const lines = triageLines(parseLedger(TRIAGE), EVIDENCE);
+  const lines = triageLines(parseLedger(TRIAGE), EVIDENCE, "alpha");
   const section = (id: string) => {
     const from = lines.findIndex((l) => l.startsWith(`### ${id} `));
     if (from < 0) return null;
@@ -483,6 +483,18 @@ describe("triageLines", () => {
       "- **Matched:**",
       "  - edit (worker): scripts/outline.ts",
     ]);
+  });
+
+  it("prints a dormant entry's status as the page writes it", () => {
+    assert.equal(section("OPT-007")![2], "- **Status:** dormant (was trial)");
+    const deferred = triageLines(parseLedger(TRIAGE), { ...EVIDENCE, agentTypes: ["style-editor"] }, "alpha");
+    assert.ok(deferred.includes("- **Status:** dormant (was deferred: a later retro finds another)"), deferred.join("\n"));
+  });
+
+  it("names the story's sessions with no transcript under the heading, and nothing when none is missing", () => {
+    assert.equal(lines[2], "Entries to judge (a probe matched, or no probe):");
+    const missing = triageLines(parseLedger(TRIAGE), { ...EVIDENCE, missing: ["c1000000", "d2000000"] }, "alpha");
+    assert.deepEqual(missing.slice(0, 4), ["## Ledger triage", "", '2 sessions of alpha have no transcript on this machine (c1000000, d2000000): a "not exercised" below may be wrong', ""]);
   });
 
   it("gives an entry its probe rules out the ready not exercised line, and lists nothing else for it", () => {
@@ -594,6 +606,9 @@ describe("main", () => {
       const missing = main(["--triage", "nope"], { file, print: (line) => failed.push(line), storyEvidence: () => { throw new Error("token-report: no story nope"); } });
       assert.equal(missing, 1);
       assert.deepEqual(failed, ["token-report: no story nope"]);
+      const gone: string[] = [];
+      assert.equal(main(["--triage", "alpha"], { file, print: (line) => gone.push(line), storyEvidence: () => ({ ...none, missing: ["c1000000"] }) }), 0);
+      assert.equal(gone[2], '1 sessions of alpha have no transcript on this machine (c1000000): a "not exercised" below may be wrong');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
