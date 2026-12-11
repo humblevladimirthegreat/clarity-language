@@ -1291,8 +1291,12 @@ describe("backlog: backup and restore", () => {
 
 describe("backlog: done", () => {
   /** A git checkout of `stories`, all committed, with lone story `a`'s handoff and an unrelated change left dirty. */
-  function doneCheckout(stories: Story[]): void {
+  function doneCheckout(stories: Story[], ledger?: string): void {
     checkout(stories);
+    if (ledger !== undefined) {
+      mkdirSync(join(root, LEDGER_REL, ".."), { recursive: true });
+      writeFileSync(join(root, LEDGER_REL), ledger);
+    }
     mkdirSync(join(root, "docs/plans/active"), { recursive: true });
     writeFileSync(join(root, "docs/plans/active/a.md"), "# a\n");
     writeFileSync(join(root, "TODO.md"), "before\n");
@@ -1331,6 +1335,21 @@ describe("backlog: done", () => {
     const event = storeFor(root).events().at(-1)!;
     assert.deepEqual([event.command, event.by], [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
     assert.deepEqual(cli("done", "a", "again"), refused(["backlog: story `a` is done already"], 2));
+  });
+
+  it("sets the story's ledger opportunity to done in the same commit, and says so when the ledger refuses", () => {
+    doneCheckout([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], LEDGER);
+    const r = cli("done", "a", "built by hand");
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[1]!, /, ledger opportunity slow-scan set to done$/);
+    assert.match(ledgerText(), /- \*\*Status:\*\* done\n/);
+    assert.equal(must("log", "-1", "--format=%s"), `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted and its ledger opportunity slow-scan set to done`);
+    assert.ok(must("show", "--name-only", "--format=", "HEAD").split("\n").includes(LEDGER_REL.replace(/\\/g, "/")));
+    assert.equal(must("status", "--porcelain"), "M TODO.md");
+    const refused = cli("done", "b", "built by hand");
+    assert.equal(refused.code, 0, refused.lines.join("\n"));
+    assert.match(refused.lines.at(-1)!, /^ {2}could not set its ledger opportunity no-such-key to done \(.*no opportunity no-such-key\): set it by hand with `npm run -s optimization-ledger -- --set no-such-key done`$/);
+    assert.equal(storeFor(root).story(storyId("b"))?.life.status, "done");
   });
 
   it("makes no commit for a story whose file is in done/ already, and names a finished epic", () => {

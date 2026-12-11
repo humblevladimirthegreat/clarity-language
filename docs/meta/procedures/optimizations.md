@@ -145,7 +145,7 @@ A `queued: <story id>` opportunity leaves `queued` with its story:
 | The story | The opportunity | Set by |
 |-----------|-----------------|--------|
 | merged by the runner | `done` | the runner, on the run branch in the commit of the story's done step (`closeOpportunity`, `scripts/lib/run-queue-standing.ts`), so it reaches `main` with the merge |
-| marked done with `backlog done` | stays `queued` | the user, by hand with `--set KEY done`: `done` closes nothing else ([marking a story done](backlog.md#marking-a-story-done)) |
+| marked done with `backlog done` | `done` | `backlog done`, in its commit ([marking a story done](backlog.md#marking-a-story-done)) |
 | turned down, or turned down `--reverted` | `dismissed` | `backlog turn-down` ([turning down](backlog.md#turning-down)) |
 | deleted any other way | stays `queued` | the user, by hand with `--set KEY open` |
 

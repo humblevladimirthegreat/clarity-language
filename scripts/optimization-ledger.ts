@@ -473,16 +473,22 @@ export function openLines(ledger: Ledger): string[] {
  * `parseOpportunityStatus` refuses. Who may set what: `optimizations.md#ledger-opportunities`.
  */
 export function setOpportunityStatus(key: string, status: string, page: string = LEDGER_PATH): void {
+  writeFileSync(page, withOpportunityStatus(readFileSync(page, "utf8"), key, status, relative(REPO_ROOT, page) || page));
+}
+
+/**
+ * The ledger page `text` with opportunity `key`'s **Status:** set to `status`, as `setOpportunityStatus` writes it;
+ * `label` names the page in errors. Throws on what `setOpportunityStatus` refuses.
+ */
+export function withOpportunityStatus(text: string, key: string, status: string, label: string): string {
   const parsed = parseOpportunityStatus(status);
   if ("problem" in parsed) throw new Error(`${key}: ${parsed.problem}`);
-  const text = readFileSync(page, "utf8");
   const matches = parseLedger(text).opportunities.filter((o) => o.key === key);
-  const label = relative(REPO_ROOT, page) || page;
   if (!matches.length) throw new Error(`${label}: no opportunity ${key}`);
   if (matches.length > 1) throw new Error(`${label}: opportunity ${key} appears ${matches.length} times`);
   const lines = text.split("\n");
   if (!replaceStatusLine(lines, matches[0]!.statusLine - 1, status)) throw new Error(`${label}: opportunity ${key} has no **Status:** field`);
-  writeFileSync(page, lines.join("\n"));
+  return lines.join("\n");
 }
 
 /** The entry statuses `--set` takes: every one but `dormant`, which only `--dormant` sets. */

@@ -36,8 +36,9 @@
  *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
  *                         kind's tier to `review`
  *   done <id> "<reason>"  marks a story built outside the runner done (`backlog.md#marking-a-story-done`): moves its
- *                         file to `docs/backlog/done/` and deletes its handoff and run state, committing those paths
- *                         alone, then records it done in the store with the reason. Then it folds its run worktree's
+ *                         file to `docs/backlog/done/`, deletes its handoff and run state, and sets its ledger
+ *                         opportunity, if any, to `done`, committing those paths alone, then records it done in the
+ *                         store with the reason. Then it folds its run worktree's
  *                         run state into this checkout's and removes the worktree and `run/<id>`, never forced, so
  *                         git keeps either while it holds work. Refused for a story done already, one in the cloud,
  *                         and one a live runner holds
@@ -138,7 +139,7 @@ import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
-import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
+import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
 import { git } from "./lib/git-run.ts";
@@ -855,8 +856,9 @@ function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
 /**
  * Marks story `args.id` done by hand (`backlog.md#marking-a-story-done`), for a story built outside the runner, as
  * `--by` names or as `writerOf` says (`--by user` and `--by ui` refused in a Claude Code session, as `priority` refuses
- * them). Its file moves to the done stories' folder and its handoff, if any, is deleted, those paths alone committed
- * in the checkout at `root`; then the store records it done. Checks everything before it writes: a story done
+ * them). Its file moves to the done stories' folder, its handoff, if any, is deleted, and its ledger opportunity, if it
+ * names one, is set to `done` (`closingLedger`), those paths alone committed in the checkout at `root`; then the store
+ * records it done. A ledger that refuses the change leaves the rest to go on, with a line that says why. Checks everything before it writes: a story done
  * already, one in the cloud, and one a live runner holds are refused. A refused commit leaves the store unchanged.
  */
 function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv): string[] {
@@ -874,12 +876,14 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
   const handoff = `${PLANS_ACTIVE_DIR}/${s.id}.md`;
   const listed = git(root, "ls-files", "--", `${RUN_STATE_DIR}/${s.id}`);
   const runState = listed.ok ? listed.out.split("\n").filter(Boolean) : [];
-  const writes = existsSync(join(root, from)) ? [{ path: to, text: readFileSync(join(root, from), "utf8") }] : [];
+  const ledger = closingLedger(root, s);
+  const writes = [...(existsSync(join(root, from)) ? [{ path: to, text: readFileSync(join(root, from), "utf8") }] : []), ...(ledger.write ? [ledger.write] : [])];
+  const moved = writes.some((w) => w.path === to);
   const gone = [...(existsSync(join(root, handoff)) ? [handoff] : []), ...runState];
-  const deletes = [...(writes.length ? [from] : []), ...gone];
+  const deletes = [...(moved ? [from] : []), ...gone];
   let commit: string | null = null;
   if (writes.length || deletes.length) {
-    const parts = [...(writes.length ? [`its story file moved to ${DONE_STORIES_DIR}/`] : []), ...(gone.includes(handoff) ? ["its handoff deleted"] : []), ...(runState.length ? ["its run state deleted"] : [])];
+    const parts = [...(moved ? [`its story file moved to ${DONE_STORIES_DIR}/`] : []), ...(gone.includes(handoff) ? ["its handoff deleted"] : []), ...(runState.length ? ["its run state deleted"] : []), ...(ledger.write ? [`its ledger opportunity ${s.opportunity} set to done`] : [])];
     const message = `${s.id}: done by hand, ${parts.join(" and ")}`;
     const r = commitFiles(git, mainCheckout(root), { writes, deletes, message });
     if (!r.ok) throw new Error(`the commit of ${[...writes.map((w) => w.path), ...deletes].join(", ")} failed, so the store is unchanged: ${r.reason}`);
@@ -893,11 +897,32 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
     throw new Error(`${commit ? `committed ${commit.slice(0, 12)}, but ` : ""}${(e as Error).message}`);
   }
   const out = [`story ${s.id} is done, by ${by}: ${args.reason}`];
-  out.push(commit ? `  committed ${commit.slice(0, 12)}: ${[...writes.map((w) => `${from} → ${w.path}`), ...(gone.includes(handoff) ? [`deleted ${handoff}`] : []), ...(runState.length ? [`deleted ${RUN_STATE_DIR}/${s.id}/`] : [])].join(", ")}` : `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`);
+  out.push(commit ? `  committed ${commit.slice(0, 12)}: ${[...(moved ? [`${from} → ${to}`] : []), ...(gone.includes(handoff) ? [`deleted ${handoff}`] : []), ...(runState.length ? [`deleted ${RUN_STATE_DIR}/${s.id}/`] : []), ...(ledger.write ? [`ledger opportunity ${s.opportunity} set to done`] : [])].join(", ")}` : `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`);
   out.push(...cleanUpRun(root, s.id));
   if (s.epic !== null && finishedEpic(backlog, md(s.epic), s.id)) out.push(`  epic ${md(s.epic)} is finished: close it with \`npm run backlog -- close-epic ${md(s.epic)}\``);
-  if (s.opportunity) out.push(`  its ledger opportunity ${s.opportunity} is still open: set its status in docs/meta/optimization-ledger.md`);
+  if (ledger.note) out.push(`  ${ledger.note}`);
   return out;
+}
+
+/**
+ * The ledger page, in the checkout at `root`, with story `s`'s opportunity set to `done`, as one write of `done`'s
+ * commit (`optimizations.md#ledger-opportunities`), as the runner's merge closes it: none when `s` names no
+ * opportunity or it reads `done` already. A ledger that is missing or refuses the change gives no write and a note.
+ */
+function closingLedger(root: Checkout, s: Story): { write: { path: string; text: string } | null; note: string | null } {
+  const key = s.opportunity;
+  if (!key) return { write: null, note: null };
+  const path = relative(REPO_ROOT, LEDGER_PATH).replace(/\\/g, "/");
+  const file = join(root, path);
+  const byHand = `set it by hand with \`npm run -s optimization-ledger -- --set ${key} done\``;
+  if (!existsSync(file)) return { write: null, note: `no ${path}, so its ledger opportunity ${key} is unchanged: ${byHand}` };
+  const text = readFileSync(file, "utf8");
+  if (parseLedger(text).opportunities.some((o) => o.key === key && o.status === "done")) return { write: null, note: null };
+  try {
+    return { write: { path, text: withOpportunityStatus(text, key, "done", path) }, note: null };
+  } catch (e) {
+    return { write: null, note: `could not set its ledger opportunity ${key} to done (${(e as Error).message}): ${byHand}` };
+  }
 }
 
 /** Deletes `dir` and the folders under it when they hold no file; a folder with a file in it stays. */
