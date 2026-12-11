@@ -6376,5 +6376,19 @@
       "id": "simplify-clause-words-reach-and-seams",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T15:11:53.149Z",
+    "by": "agent",
+    "command": {
+      "id": "runner-and-cloud-fixes",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 356,
+    "subject": {
+      "id": "runner-and-cloud-fixes",
+      "kind": "story"
+    }
   }
 ]
