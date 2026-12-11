@@ -1,6 +1,6 @@
 # backlog-store-types
 
-**Status:** IN PROGRESS, 2026-12-11, phase 4 done (C3). *Decided by agent:* none (every decision below is autonomous).
+**Status:** IN PROGRESS, 2026-12-11, phase 5 done (C4, C5, C6, C9). *Decided by agent:* none (every decision below is autonomous).
 
 Story: `backlog-store-types.md`, Part 5 of `backlog-store.md#part-5-types`. Its Open decision 1 is settled by the user as (a).
 
@@ -13,14 +13,14 @@ Story: `backlog-store-types.md`, Part 5 of `backlog-store.md#part-5-types`. Its 
 | D3 | `spent[].step` closed union; `nextEndStep`, `landable`, runner UI refusal take it; upgrade step widens older entries | C2 done | holds |
 | D4 | the store refuses a `spent` entry with an unknown step | C2 done | holds |
 | D5 | writers of tracked files take `MainCheckout`, handoff and report readers `RunCheckout`; `plan-paths.ts` takes a branded root; `mainCheckout()` / `runCheckout()` check the git folder | C1b done | holds |
-| D6 | `scripts/lib/runner-api.ts`, Node-free, zod schemas for GET bodies and action bodies, action union with `assertNever`; `page.ts` imports its types | C4 | open |
-| D7 | `tsc -p scripts/runner-ui` fails when a server field is renamed | C4 | open |
-| D8 | posting `{ "priority": "2" }` to the runner UI gets a 400 naming `priority` | C4 | open |
-| D9 | zod schema for the settings file, today's keys | C4 | open |
-| D10 | `full-runs.jsonl` line schema in `full-runs-line.ts`; `readRunLines` and every reader take it, no casts | C5 | open |
-| D11 | `lint:unused-results` flags dropped promises of `QueueRun` methods, `runPhases`, `merge`; every `stop`, `halt`, `yieldSlot`, `blocked` call returned | C6 | open |
-| D12 | the lint's test has a dropped `await` on a stop case | C6 | open |
-| D13 | `// @ts-expect-error` test file: `StoryId` for `EpicFile`, run worktree to a tracked-file writer, bare string to `plan-paths.ts`, misspelt `spent` step | C9 | open |
+| D6 | `scripts/lib/runner-api.ts`, Node-free, zod schemas for GET bodies and action bodies, action union with `assertNever`; `page.ts` imports its types | C4 done | holds |
+| D7 | `tsc -p scripts/runner-ui` fails when a server field is renamed | C4 done | holds |
+| D8 | posting `{ "priority": "2" }` to the runner UI gets a 400 naming `priority` | C4 done | holds |
+| D9 | zod schema for the settings file, today's keys | C4 done | holds |
+| D10 | `full-runs.jsonl` line schema in `full-runs-line.ts`; `readRunLines` and every reader take it, no casts | C5 done | holds |
+| D11 | `lint:unused-results` flags dropped promises of `QueueRun` methods, `runPhases`, `merge`; every `stop`, `halt`, `yieldSlot`, `blocked` call returned | C6 done | holds |
+| D12 | the lint's test has a dropped `await` on a stop case | C6 done | holds |
+| D13 | `// @ts-expect-error` test file: `StoryId` for `EpicFile`, run worktree to a tracked-file writer, bare string to `plan-paths.ts`, misspelt `spent` step | C9 done | holds |
 | D14 | `plan-paths.ts` drops `epics/ready/`, `epics/refining/` and `plans/ready/` from live lookups; `newPlanFile` goes; doctor reports an epic in an old folder on a run branch | C1 | holds |
 | D15 | `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noImplicitOverride` on, `tsc` passes | C10 | open |
 | D16 | `loadBacklog` takes today's date from its caller | C8 done | holds |
@@ -35,6 +35,11 @@ Story: `backlog-store-types.md`, Part 5 of `backlog-store.md#part-5-types`. Its 
 - D3: phase 3; `SpentStep` in `backlog-schemas.ts`, taken by `QueueRun.begin`, `rebaseOntoMain`, `nextEndStep` (`StoredStep`), `landable` and the runner UI's skip-retro refusal (both read `Life` / `StoryState` spent, typed `StoredStep`); `backlog-store.test.ts` (*the upgrade from version 5 to 6*).
 - D1: phases 1 and 4; `tsc` (the store's `Records`, `Subject`, `story(id: StoryId)`, `epic(file: EpicFile)`), `backlog-files.test.ts`, `backlog-store.test.ts`.
 - D4: phase 3; `backlog-commands.test.ts` (*refuses a spent entry whose step no runner writes today*), `backlog-record.test.ts`, and the upgrade's own refusal.
+- D6, D7, D8: phase 5; `scripts/lib/runner-api.ts` (imports only `zod` and `story-stage.ts`), `tsc -p scripts/runner-ui` (renaming `canResume` in the API failed `page.ts(1116)`, checked by hand and reverted), `runner-ui.test.ts` (each GET body parsed with its schema; `priority: "2"` answers 400 naming `priority`).
+- D9: phase 5; `run-queue-settings.test.ts` (the schema's keys are the keys `formatSettings` writes; every refusal message as before).
+- D10: phase 5; `full-runs-line.test.ts`; no reader of `full-runs.jsonl` casts a parsed line.
+- D11, D12: phase 5; `npm run lint:unused-results` clean, `lint-unused-results.test.ts` (*the run-queue rules*: a dropped `await tr.stop(...)`, `await blocked(...)` not returned, a dropped `runPhases` / `merge` promise).
+- D13: phase 5; `scripts/lib/backlog-brands.test.ts` (four `@ts-expect-error` lines, `tsc` clean, so each is a real refusal).
 
 ## Closed files
 
@@ -49,13 +54,9 @@ C1 is done except its root brands (C1b) and its store keys (C3), which reopen th
 
 ## Clusters left
 
-Sizes from `grep`; size each with `outline --cluster` before starting. Files several clusters touch are named under each; a cluster opening such a file makes only its own item's edits there.
+Size it with `outline --cluster` before starting.
 
-1. **C4 runner API and settings** (D6, D7, D8, D9): `scripts/lib/runner-api.ts` (new), `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts` (its type copies near the top), `scripts/runner-ui/settings-form.ts`, `scripts/lib/run-queue-settings.ts`, `scripts/runner-ui.test.ts`, `scripts/runner-ui-park.test.ts`.
-2. **C5 run lines** (D10): `scripts/lib/full-runs-line.ts`, `scripts/lib/run-queue-lines.ts`, `scripts/lib/token-report-story.ts` (its `HeavyRun` cast), `scripts/conduct.ts`, and the other importers of `full-runs-line` that parse lines themselves (`run-stats.ts`, `token-report-session-cost.ts`, `run-stats-backfill.ts`, `run-line.ts`, `token-report-closure.ts`, `machine-load-history.ts`, `token-report-retro.ts`, `run-queue-procs.ts`, `session-agents.ts`, `ledger-probe.ts`, `lib/run-stats.ts`).
-3. **C6 dropped promises** (D11, D12): `scripts/lint-unused-results.ts`, `scripts/lint-unused-results.test.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-phases.ts` (for example `await tr.stop(...)` near line 495 and 669), `scripts/lib/run-queue-park.ts` and the other `stop` / `halt` / `yieldSlot` / `blocked` call sites (`grep -rnE "(await|void) (tr|run)\.(stop|halt|yieldSlot)\(|await blocked\(" scripts`, 18 today).
-4. **C9 type tests** (D13): a new `// @ts-expect-error` test file under `scripts/lib/`. For *a run worktree passed to a writer of tracked files*, `commitFiles(git, root: MainCheckout, …)` (`main-commit.ts`) takes a `RunCheckout` in error; for *a bare string to `plan-paths.ts`*, `storyFile("x", "s")`.
-5. **C10 compiler flags** (D15, and D17 with the last full `verify`): `tsconfig.json`; with the three flags `tsc` reported 1377 errors at the start, all TS4111 (index-signature access), in 203 files (83 under `scripts/`); the other two flags were clean. Last, so it covers the code the other clusters add; one script, its own commit (Decision 4).
+1. **C10 compiler flags** (D15, and D17 with the last full `verify`): `tsconfig.json`; with the three flags `tsc` reported 1377 errors at phase 1's start (recount: phase 5 added `runner-api.ts`, `full-runs-line.ts`'s schema and the lint's rules), all TS4111 (index-signature access), in 203 files (83 under `scripts/`); the other two flags were clean. Last, so it covers the code the other clusters add; one script, its own commit (Decision 4).
 
 - Phase 4 (C3), closed for D1: `scripts/lib/backlog-store.ts`, `scripts/lib/backlog-commands.ts`, `scripts/lib/backlog-schemas.ts`, `scripts/lib/backlog-files.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-store-for.ts`, `scripts/lib/backlog-store-seed.ts`, `scripts/lib/backlog-store-branch.ts`, and the callers and tests in `git show --stat c198fa31d`; C4 still edits `scripts/runner-ui.ts` and `scripts/runner-ui.test.ts` for its own items.
 
@@ -88,6 +89,11 @@ None.
 
 - C3 (phase 4): `backlog-store.ts` exports `Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile }`, `StoredSubject` (`id: string`, for upgrade steps, `StoreRecordError` and `StoreDump.events`), `Records<S, E>` keyed `Record<StoryId, S>` / `Record<EpicFile, E>`; `Store.story(id: StoryId)`, `Store.epic(file: EpicFile)`, `StoreRules.story` / `epic` likewise. A module outside `backlog-store-*` imports `Subject` from `backlog-store-for.ts` (the importers test). `BacklogRecords` is branded the same way; `subjectOf(command)` returns the branded `Subject`; `BacklogSubject` and every command `id` stay text, checked by `storyIdText` / `epicFileText` (`backlog-schemas.ts`). `StoryFile.id` and `Story.id` are `StoryId`; `BacklogFiles.epics` and `Backlog.epics` are `Map<EpicFile, …>`; `loadFiles` puts a file name `storyId` refuses under `unparsed` only. `recordsOf(root, StoryId[], EpicFile[])`, `stateOf(root, id: StoryId)`. A test indexes records as `records.stories[storyId("a")]`.
 
+- C4 (phase 5), `scripts/lib/runner-api.ts` exports: `statusBodySchema` / `StatusBody`, `statusSlotSchema` / `StatusSlot`, `backlogBodySchema` / `BacklogView`, `backlogItemSchema` / `BacklogItemView`, `backlogStorySchema` / `BacklogStoryView`, `storyBodySchema` / `StoryBody`, `liveBodySchema`, `liveSessionSchema` / `LiveSession`, `liveTurnSchema` / `LiveTurn`, `logsBodySchema`, `logEntrySchema` / `LogEntry`, `logBodySchema` / `LogBody`, `replyBodySchema` / `ReplyBody`, `cloudViewSchema` / `CloudView`, `cloudStateSchema` / `CloudState`, `parkSchema` / `Park`, `decisionSchema` / `Decision`, `decisionAnswerSchema` / `DecisionAnswer`, `doctorLineSchema` / `DoctorLine`, `stopSchema` / `Stop`, `spentSchema`; for writes `STORY_ID`, `ACTIONS`, `type Action`, `isAction(name)`, `STOP_WHENS` (re-exported by `run-queue-settings.ts`), `ActionBody<A>`, `ActionRequest`, `parseAction(action: Action, body: unknown): ActionRequest | string` (the string a 400's message). The server's `control()` is async, switches on `ActionRequest` with `assertNever`, and covers `cloud` and `cancel`. The page imports these with `import type` only, so zod stays out of its bundle.
+- C4: `run-queue-settings.ts` exports `settingsFileSchema` (every key `formatSettings` writes; a missing or null key reads as null, `reload` / `skipRetro` as false; unknown keys dropped); `parseSettings` names the first refused key with its old message.
+- C5: `full-runs-line.ts` exports `runLineSchema` (`z.looseObject`, every field optional but `proposal` and `session`; unknown keys and key order kept), `type RunLine = z.infer<…>`, `parseRunLine(text): RunLine | null` (null for a line that is blank, not a JSON object, or has a known field of the wrong type), `readRunLines(file)`, and the nested `windowSchema` / `Window`, `usageReadingSchema` / `UsageReading`, `kindLinesSchema` / `KindLines`, `agentLineSchema` / `AgentLine`, `unitLineSchema` / `UnitLine`. A run line's `usage` is `{ five_hour, seven_day }`, as written.
+- C6: `lint-unused-results.ts` resolves each call's declaration (`QueueRun` in `scripts/run-queue.ts`, `runPhases` / `merge` in `run-queue-phases.ts`, `blocked` in `run-queue-park.ts`); the return rule skips `*.test.ts`.
+
 ## Decisions settled
 
 1. **Brand constructors** (autonomous, code shape). `storyId(s)`, `epicFile(name)` (adds `.md` when missing), `runBranch(id)` returning `run/<id>`, and `phaseName(s)` (takes `"2"` or `"P2"`, holds `"2"`) with `formatPhase(p)` (`"P2"`) as the one formatter, all in `plan-paths.ts`; `formatPhase`, since `full-runs-line.ts` already has a `phaseLabel` for run lines. Today's path lookup `epicFile(root, name)` becomes `findEpic(root, file)`, so the brand has the name.
@@ -105,3 +111,7 @@ None.
 13. **An older `P2` read as `2`** (autonomous, code shape). `phaseNameSchema` takes `P2` as well as `2` and holds `2`: a cloud branch's state file from an older runner is read through it, and so is a store before the upgrade's rewrite reaches it.
 14. **Views format the phase** (autonomous, code shape). With every record holding `2`, the status and show lines go through `formatPhase`, so they still read `P2`.
 15. **Where the store's brands stop** (autonomous, code shape). The store's keys (`Records`, `Subject`, the lookups) and the story files carry `StoryId` / `EpicFile`; a command's `id` and the runner's story ids stay text, branded at the store's lookups and in `subjectOf`. Branding the runner's ids too would retype some 300 `id: string` parameters and their tests for no check the store does not already make, so `runBranch` keeps a `string` id.
+16. **D7's server field** (autonomous, code shape). The producers (`runnerStatus`, `backlogView`, `liveSessions`, `cloudViews`) keep their own types; `runner-ui.ts`'s `read()` and `status()` type each body as the API's type, so the root `tsc` fails when a producer drifts from the API, and `tsc -p scripts/runner-ui` fails when the API's field, the one shared definition, is renamed.
+17. **Settings action body** (autonomous, code shape). Its keys are `z.unknown().optional()`: the settings parser checks their values and answers 409 with the messages the tests hold; every other action's type error is a 400 naming its key.
+18. **Run lines** (autonomous, code shape). Fields optional but `proposal` and `session`, unknown keys kept, so old lines parse and a rewrite keeps them byte for byte; `HeavyRun` in `token-report-story.ts` reads `heavy-runs.jsonl`, not run lines, so D10 leaves it.
+19. **The stop rule skips tests** (autonomous, code shape). `run-queue-run-state.test.ts` passes `run.stop(...)` to `assert.rejects` on purpose.
