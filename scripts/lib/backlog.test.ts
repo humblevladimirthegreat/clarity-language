@@ -259,6 +259,7 @@ describe("backlog: readiness", () => {
         story("waits", { epic: "w.md" }),
         story("lifted", { epic: "x.md" }),
         story("missing", { epic: "m.md" }),
+        story("partdecision", { body: "The part.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n1. Which rewrite?\n" }),
         lone("noauth", { body: "The spec.\n" }),
         lone("decision", { body: "**Design authority:** *none*.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n1. Which one?\n" }),
         lone("settled", { body: "**Design authority:** *none*.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n*None.*\n" }),
@@ -281,6 +282,7 @@ describe("backlog: readiness", () => {
     assert.deepEqual(blocksOf(b, "waits"), ["epic depends on e.md (not landed)"]);
     assert.deepEqual(blocksOf(b, "lifted"), []);
     assert.deepEqual(blocksOf(b, "missing"), ["epic m.md not found"]);
+    assert.deepEqual(blocksOf(b, "partdecision"), ["user decision open"]);
     assert.deepEqual(blocksOf(b, "noauth"), [NO_DONE, "no **Design authority:** line"]);
     assert.deepEqual(blocksOf(b, "decision"), ["user decision open"]);
     assert.deepEqual(blocksOf(b, "settled"), []);
