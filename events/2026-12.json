@@ -9193,5 +9193,77 @@
       "id": "cli-spec-run-tools",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T20:08:54.278Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 517,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:54.372Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:08:54.365Z",
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "pushed",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 518,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:55.017Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 519,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:55.233Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 520,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:55.249Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "here-ended"
+    },
+    "seq": 521,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
   }
 ]
