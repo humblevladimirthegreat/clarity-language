@@ -171,19 +171,7 @@ z-Alazun | d-1st-from-end-x-station | v-see
 
 #### Pick one {#advanced-pick-one}
 
-**1.** *Alazun cooks “Tomato and Watermelon.”* (the familiar dish) `zalazun dodedel dowodel dan vuguyol.` or `zalazun dodedel dowodel dal vuguyol.`
-
-::: details Show answer
-`zalazun dodedel dowodel dan vuguyol.`
-
-z-Alazun | NAME[d-tomato | d-watermelon | d-and] | v-cook
-
-**-n** on the join names the list as one set phrase; **`dal`** is just *a tomato and a watermelon*.
-
-**Rule:** [A set phrase as one name](named-phrases.md#named-list)
-:::
-
-**2.** *Alazun is sleepier than Ahelan said.* `zalazun thebam blahelan zol guzemel.` or `zalazun zol guzemel thebam blahelan.`
+**1.** *Alazun is sleepier than Ahelan said.* `zalazun thebam blahelan zol guzemel.` or `zalazun zol guzemel thebam blahelan.`
 
 ::: details Show answer
 `zalazun thebam blahelan zol guzemel.`
@@ -195,7 +183,7 @@ Before the rank join, REPORTED is the bar: what Ahelan said sets the level. Afte
 **Rule:** [Every bar](stance-bars.md#who-sets-the-bar)
 :::
 
-**3.** *Azozon sees a huge but finite number of baguettes.* `zazozon debodolx grawam vayebel.` or `zazozon debodolx grawal vayebel.`
+**2.** *Azozon sees a huge but finite number of baguettes.* `zazozon debodolx grawam vayebel.` or `zazozon debodolx grawal vayebel.`
 
 ::: details Show answer
 `zazozon debodolx grawam vayebel.`
@@ -207,7 +195,7 @@ Open **-m** keeps the amount finite, just very large; **`grawal`** is infinitely
 **Rule:** [Special values](special-values.md#special-values)
 :::
 
-**4.** *Azozon, whom I remember as sleepy, is sleeping.* `zazozon wevum guzemel vezuvel.` or `zazozon guzemel vezuvel thevum.`
+**3.** *Azozon, whom I remember as sleepy, is sleeping.* `zazozon wevum guzemel vezuvel.` or `zazozon guzemel vezuvel thevum.`
 
 ::: details Show answer
 `zazozon wevum guzemel vezuvel.`
@@ -219,7 +207,7 @@ On `/w/` right before the adjective, MEMORY covers only *sleepy*; **`thevum`** o
 **Rule:** [Mood on one adjective](universality.md#mood-on-adjective)
 :::
 
-**5.** *Azozon commands that Alazun cook.* `zazozon vorn zalazun vuguyol.` or `zazozon varn zalazun vuguyol.`
+**4.** *Azozon commands that Alazun cook.* `zazozon vorn zalazun vuguyol.` or `zazozon varn zalazun vuguyol.`
 
 ::: details Show answer
 `zazozon vorn zalazun vuguyol.`
@@ -231,7 +219,7 @@ z-Azozon | v-command | z-Alazun | v-cook
 **Rule:** [Lexicalized stand-ins in other roles](stand-in-roles.md#speech-act-verbs)
 :::
 
-**6.** *There is a second-to-last baguette.* `zebodol gruodol vuzuvem.` or `zebodol grodol vuzuvem.`
+**5.** *There is a second-to-last baguette.* `zebodol gruodol vuzuvem.` or `zebodol grodol vuzuvem.`
 
 ::: details Show answer
 `zebodol gruodol vuzuvem.`
@@ -243,7 +231,7 @@ z-Azozon | v-command | z-Alazun | v-cook
 **Rule:** [From the end](stacked-markers.md#from-the-end)
 :::
 
-**7.** *Azozon usually sits.* `zazozon huam vehohel.` or `zazozon hual vehohel.`
+**6.** *Azozon usually sits.* `zazozon huam vehohel.` or `zazozon hual vehohel.`
 
 ::: details Show answer
 `zazozon huam vehohel.`
@@ -255,7 +243,7 @@ Open **-m** leaves exceptions; closed **-l** allows none.
 **Rule:** [Channels on a generalization](usually-vs-must.md#general-claims)
 :::
 
-**8.** *Ahelan sees at most five baguettes.* `zahelan debodolx gruwal uel grazal vayebel.` or `zahelan debodolx gruwal oel grazal vayebel.`
+**7.** *Ahelan sees at most five baguettes.* `zahelan debodolx gruwal uel grazal vayebel.` or `zahelan debodolx gruwal oel grazal vayebel.`
 
 ::: details Show answer
 `zahelan debodolx gruwal oel grazal vayebel.`

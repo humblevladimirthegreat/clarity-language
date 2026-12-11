@@ -21,6 +21,7 @@ import {
   mainCheckoutRoot,
   recallLockPath,
   recordUnitOwner,
+  TIMED_OUT,
   unitOwner,
 } from "./heavy-lock.mjs";
 
@@ -254,7 +255,7 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     HEAVY_SLOTS: String(slots),
   });
   /** The heavy-run log's lines, in slotsDir since HEAVY_SLOTS_DIR is set. */
-  const runLog = (): { command: string; waitedMs: number; slotsHeld: number; slots: number; exit: number }[] => {
+  const runLog = (): { command: string; waitedMs: number; slotsHeld: number; slots: number; exit: number; timedOut?: boolean }[] => {
     const file = join(slotsDir, "heavy-runs.jsonl");
     return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
   };
@@ -275,7 +276,7 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
       assert.equal(held(), 2);
       const c = holder("c", "go", checkout("c"));
       await until(waiting(c));
-      assert.match(c.out(), /^waiting for a heavy-build slot \(2 of 2 in use, .*slots-.*\)$/m);
+      assert.match(c.out(), /^waiting for a heavy-build slot \(2 of 2 in use, .*slots-.*\): slot 0 held by .* \(holder\.mjs a hold\), running \d+s; slot 1 held by .* \(holder\.mjs b hold\), running \d+s$/m);
       b.release();
       const rc = await c.done;
       assert.equal(rc.code, 0);
@@ -314,6 +315,38 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
       const run = runLog().find((r) => r.command === "holder.mjs a go");
       assert.equal(run?.exit, 75);
       assert.equal(held(1), 0);
+    });
+
+    it("a heavy run past HEAVY_RUN_TIMEOUT_MS is stopped, exits 124 and frees its slot for the run waiting on it", async () => {
+      const cap = { HEAVY_RUN_TIMEOUT_MS: "500", HEAVY_RUN_KILL_GRACE_MS: "200" };
+      const a = holder("a", "hold", { ...checkout("a", 1), ...cap });
+      await until(() => lines().includes("a start"));
+      const b = holder("b", "go", { ...checkout("b", 1), ...cap });
+      await until(waiting(b));
+      const ra = await a.done;
+      assert.equal(ra.code, TIMED_OUT, ra.out);
+      assert.match(ra.out, /heavy run passed its 1s cap \(HEAVY_RUN_TIMEOUT_MS\): stopping holder\.mjs a hold in .* to free slot 0/);
+      const rb = await b.done;
+      assert.equal(rb.code, 0, rb.out);
+      assert.deepEqual(lines(), ["a start", "b start", "b end"]);
+      assert.deepEqual(
+        runLog().map((r) => [r.command, r.exit, r.timedOut ?? false]),
+        [
+          ["holder.mjs a hold", TIMED_OUT, true],
+          ["holder.mjs b go", 0, false],
+        ],
+      );
+      assert.equal(held(1), 0);
+      assert.ok(!existsSync(join(slotsDir, "0.holder.json")), "the holder file goes with its run");
+    });
+
+    it("HEAVY_RUN_TIMEOUT_MS=0 sets no cap", async () => {
+      const a = holder("a", "hold", { ...checkout("a", 1), HEAVY_RUN_TIMEOUT_MS: "0" });
+      await until(() => lines().includes("a start"));
+      await new Promise((r) => setTimeout(r, 300));
+      assert.ok(!a.finished());
+      a.release();
+      assert.equal((await a.done).code, 0);
     });
 
     it("a scoped check runs while every slot is held", async () => {

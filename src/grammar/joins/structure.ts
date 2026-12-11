@@ -1,4 +1,6 @@
 // The rows of list-structure.md, rank-joins.md and set-joins.md (JN3): what the engines do today.
+// set-joins.md#named-phrase-n has no row: a list on `-n` has no construction id and no name reading (`NAME[…]` is
+// the gloss's only, gloss-structure.ts).
 //
 // Four groups. The respectively rows: the `wubam` word, its slot before a `/v/` or `/ɡ/` join, and the three rules
 // that hold it there (`joinDetail`, `unpickedJoin`, `respectivePartner`), none run by position yet (`listLast` has no

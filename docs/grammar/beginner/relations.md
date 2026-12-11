@@ -5,14 +5,15 @@ checkpoint:
   status: exists
   setting: a tool crib
   introduces: >-
-    Hosted pair for likeness **`hewem`**, exactly like **`hewel`** / **`gewel`**, exchange **`heham`**, proxy **`hanem`**
+    Hosted pair for likeness **`hewem`**, exactly like **`hewel`** / **`gewel`**, exchange **`heham`**, proxy
+    **`hanem`**
   notes: >-
     Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
     **`hewem`**, for an event model. Not **`hahebam`**
 movedFrom:
-  - from: /relations.html#beginner
   - from: /exactly-like.html
     note: Exactly like merged into relations.md as part of Likeness.
+  - from: /relations.html#beginner
   - from: /exactly-like.html#exactly-like
     to: exactly-like
   - from: /exactly-like.html#intermediate-practice

@@ -19,8 +19,22 @@ const REPO = join(HERE, "..", "..");
 const TSX = join(REPO, "node_modules", ".bin", "tsx");
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
+/** Every child a test spawned, killed by afterEach so none outlives its fixture folder. */
+const spawned: ChildProcess[] = [];
+
+/** Kills a child's process group (every child here is spawned detached), or the child alone when it has none. */
+function killTree(child: ChildProcess) {
+  if (child.exitCode !== null || child.signalCode !== null || child.pid === undefined) return;
+  try {
+    process.kill(-child.pid, "SIGKILL");
+  } catch {
+    child.kill("SIGKILL");
+  }
+}
+
 /** A child's output so far and its exit, waited on by event, never by a set time. */
 function watch(child: ChildProcess) {
+  spawned.push(child);
   let out = "";
   let exited = false;
   const listeners = new Set<() => void>();
@@ -87,7 +101,9 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
   /** A stub that prints `<name> started`, waits for the `go` file, then runs `then`. */
   const stub = (name: string, then: string) => {
     const file = join(stubs(), `${name}.sh`);
-    const wait = `while [ ! -e "$STUB_OUT/go" ]; do sleep 0.05; done`;
+    // Gives up when the fixture folder is gone (a test that failed or timed out) or after 120 s, so a stub never
+    // outlives its test and holds a lock.
+    const wait = `n=0; while [ ! -e "$STUB_OUT/go" ]; do [ -d "$STUB_OUT" ] || exit 97; n=$((n + 1)); [ "$n" -lt 2400 ] || exit 98; sleep 0.05; done`;
     writeFileSync(file, `echo "$HEAVY_LOCK_HELD $HARNESS_LOCK_HELD" > "$STUB_OUT/${name}-env"\necho ${name} started\n${wait}\nmkdir -p tmp/state\n${then}\n`);
     return `sh ${file}`;
   };
@@ -107,7 +123,10 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
     git("init", "--quiet", "-b", "main");
     commit({ "file.txt": "one", ".gitignore": "tmp/\n" });
   });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => {
+    for (const child of spawned.splice(0)) killTree(child);
+    rmSync(dir, { recursive: true, force: true });
+  });
 
   it("builds the commit read at the start, which the checkout's edits and commits do not reach, while --wait and --changed wait", { timeout: 120_000 }, async () => {
     const first = git("rev-parse", "HEAD");
@@ -116,7 +135,7 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
     writeFileSync(join(repo, "file.txt"), "edited");
     commit({ "file.txt": "two" });
     writeFileSync(join(repo, "file.txt"), "edited again");
-    const wait = watch(spawn(TSX, ["scripts/verify.ts", "--wait"], { cwd: REPO, env: env(), stdio: ["ignore", "pipe", "pipe"] }));
+    const wait = watch(spawn(TSX, ["scripts/verify.ts", "--wait"], { cwd: REPO, env: env(), stdio: ["ignore", "pipe", "pipe"], detached: true }));
     const changed = watch(spawn(TSX, ["scripts/verify.ts", "--changed"], { cwd: REPO, env: env(), stdio: ["ignore", "pipe", "pipe"], detached: true }));
     await Promise.all([wait.printed(/waiting for a build/), changed.printed(/waiting for a build/)]);
     process.kill(-changed.child.pid!, "SIGTERM");
@@ -157,7 +176,7 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
     const save = stub("save", `printf '{"version":1,"head":"x","clean":false,"kinds":{}}\\n' > tmp/state/engine-diff.json\nprintf '{"args":["--save"],"started":"s","ended":"e","code":0,"last":"engine-diff: saved stub"}\\n' > "$ENGINE_DIFF_RUN_PATH"`);
     const run = probe({ build: true, save: true }, { VERIFY_SNAPSHOT_SAVE: save, VERIFY_SNAPSHOT_BUILD: `mkdir -p tmp/state && ${BUILD}` });
     await run.printed(/save started/);
-    const wait = watch(spawn(TSX, ["scripts/engine-diff.ts", "--wait"], { cwd: REPO, env: env({ ENGINE_DIFF_RUN_PATH: runFile }), stdio: ["ignore", "pipe", "pipe"] }));
+    const wait = watch(spawn(TSX, ["scripts/engine-diff.ts", "--wait"], { cwd: REPO, env: env({ ENGINE_DIFF_RUN_PATH: runFile }), stdio: ["ignore", "pipe", "pipe"], detached: true }));
     await wait.printed(/waiting for a running engine-diff/);
     writeFileSync(join(stubs(), "go"), "");
     const ended = await run.done;

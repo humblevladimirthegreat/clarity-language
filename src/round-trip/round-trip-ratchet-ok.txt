@@ -1061,8 +1061,6 @@ more-turn-words.md f543690fb6 yel ? zawan vudurul.
 more-turn-words.md f57408fdb7 yam yel ?zar vegemal.
 more-turn-words.md f6c44c9075 yel yal ? zazozon vowurol.
 more-turn-words.md ffcb1b4582 glolamam yalazun.
-named-phrases.md b7520db4d3 zobodel zubudal zal
-named-phrases.md f92f5a0ad7 zobodel zubudal zan
 nested-dependents.md 01a0fe033a zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
 nested-dependents.md 4ebad043dc zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
 nested-dependents.md 86423600ef zazozon vezuyol darl zalazun vayebel darl zahelan vehohel.
@@ -1876,8 +1874,10 @@ set-joins.md 84c444c94e vowurol veruvol vul.
 set-joins.md 9eabb60e98 vowurol veruvol val vul.
 set-joins.md aa8e352773 zazozon vowurol veruvol vael.
 set-joins.md acea4a6c26 zazozon dalazun dur vayebel.
+set-joins.md b7520db4d3 zobodel zubudal zal
 set-joins.md d05e5ec572 zazozon dalazun dual vayebel.
 set-joins.md d8932cea3a zedudal zaem
+set-joins.md f92f5a0ad7 zobodel zubudal zan
 singability.md 1fbbb3862d zazozon vowurol. yal zalazun veruvol.
 singability.md 293239a41a zazozon vowurol. zalazun veruvol.
 singability.md 338f83c7a0 zazozon vowurol.
