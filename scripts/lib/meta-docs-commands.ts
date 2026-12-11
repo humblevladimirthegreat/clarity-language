@@ -1,9 +1,10 @@
 /** The `commands` and `flags` rules of the meta-docs lint: every `npm run NAME` names a script of `package.json`, and every `--flag` after a command occurs as text in that script's sources. */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join } from "node:path";
 
 import { codeSpans } from "../../src/lint/sections.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
+import { type ReadSource, scriptEntries, withBundled, relativeImports } from "./script-specs.ts";
 
 /** A false positive no skip rule fits: `span` is the finding's span, `file` limits the entry to one page. */
 export interface CommandsAllow {
@@ -17,9 +18,6 @@ export const COMMANDS_ALLOW: readonly CommandsAllow[] = [];
 
 /** Flags of `npm`, `node`, `git` and `tsx`, which no script of this repo parses. */
 export const TOOL_FLAGS: ReadonlySet<string> = new Set(["--no-install", "--test-name-pattern", "--no-ff", "--silent"]);
-
-/** Reads a repo file by its path from the root, or `undefined` when there is no such file. */
-export type ReadSource = (path: string) => string | undefined;
 
 /** One `npm run NAME` of a page. `placeholder` marks a name that stands for any script (`NAME`, `<tool>`). */
 export interface NpmRunRef {
@@ -188,45 +186,6 @@ export function flagRefs(text: string): FlagRef[] {
         out.push({ line: segment.line, command, flag, ...(skip ? { skip } : {}) });
       }
     }
-  }
-  return out;
-}
-
-const SOURCE_PATH = /(?:scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
-const RUN_BUNDLED = /runBundled\(\s*["']([\w-]+)["']\s*(?:,\s*\[([^\]]*)\])?/g;
-const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)["'](\.{1,2}\/[^"']+)["']/g;
-
-/** The files `runBundled("X", [...])` runs: `src/X/cli.ts`, `src/X/cli-args.ts` and each extra entry under `src/X/`. */
-function bundledEntries(source: string): string[] {
-  const out: string[] = [];
-  for (const m of source.matchAll(RUN_BUNDLED)) {
-    // cli-args.ts holds the CLI's spec, which the launcher runs alone for --help.
-    out.push(`src/${m[1]!}/cli.ts`, `src/${m[1]!}/cli-args.ts`);
-    for (const extra of (m[2] ?? "").matchAll(/["']([^"']+)["']/g)) out.push(`src/${m[1]!}/${extra[1]!}`);
-  }
-  return out;
-}
-
-/** `files` and the entries each `runBundled("X")` wrapper among them runs. */
-function withBundled(files: readonly string[], read: ReadSource): string[] {
-  const out = new Set(files);
-  for (const file of files) for (const entry of bundledEntries(read(file) ?? "")) out.add(entry);
-  return [...out];
-}
-
-/** The entry files a `package.json` script value runs: each `scripts/…` and `src/…` file it names, and the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them. */
-export function scriptEntries(value: string, read: ReadSource): string[] {
-  return withBundled([...value.matchAll(SOURCE_PATH)].map((m) => m[0]), read);
-}
-
-/** The files a source imports by a relative path, each resolved to a file `read` knows. */
-function relativeImports(file: string, source: string, read: ReadSource): string[] {
-  const out: string[] = [];
-  for (const m of source.matchAll(RELATIVE_IMPORT)) {
-    const base = posix.join(posix.dirname(file), m[1]!);
-    const candidates = [base, base.replace(/\.js$/, ".ts"), `${base}.ts`, `${base}.mjs`, `${base}.js`, `${base}/index.ts`];
-    const hit = candidates.find((path) => read(path) !== undefined);
-    if (hit) out.push(hit);
   }
   return out;
 }

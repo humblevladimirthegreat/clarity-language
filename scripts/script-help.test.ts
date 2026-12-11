@@ -11,7 +11,8 @@ import { after, describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { loadCommandInputs, scriptEntries } from "./lib/meta-docs-commands.js";
+import { loadCommandInputs } from "./lib/meta-docs-commands.js";
+import { scriptEntries } from "./lib/script-specs.js";
 
 /** The commands that are not repo CLIs: third-party tools and a test runner (the epic's non-goals). */
 const NOT_REPO_CLIS = new Set(["generate:word", "dev", "typecheck", "docs:preview", "metaphor-assign-test"]);
