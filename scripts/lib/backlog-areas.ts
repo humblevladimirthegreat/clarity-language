@@ -49,18 +49,25 @@ export const isUpkeepCommit = (subject: string): boolean => /^(retro of |optimiz
 
 /**
  * The paths the commits in `range` (`base..tip`) changed, each once, in the order first met, leaving out the upkeep
- * commits (`isUpkeepCommit`) and merge commits. Throws when git fails.
+ * commits (`isUpkeepCommit`) and merge commits; or why git could not say.
  */
-export function ownPaths(cwd: string, range: string, run: GitRun = gitRaw): string[] {
+export function readOwnPaths(cwd: string, range: string, run: GitRun = gitRaw): { ok: true; paths: string[] } | { ok: false; why: string } {
   const log = run(cwd, "log", "--no-merges", "--format=%x1e%s", "--name-only", range);
-  if (!log.ok) throw new Error(`git log ${range} failed: ${log.out}`);
+  if (!log.ok) return { ok: false, why: `git log ${range} failed: ${log.out}` };
   const out = new Set<string>();
   for (const commit of log.out.split("\x1e").slice(1)) {
     const [subject = "", ...paths] = commit.split("\n");
     if (isUpkeepCommit(subject)) continue;
     for (const p of paths) if (p.trim()) out.add(p.trim());
   }
-  return [...out];
+  return { ok: true, paths: [...out] };
+}
+
+/** `readOwnPaths`'s paths; throws when git fails. */
+export function ownPaths(cwd: string, range: string, run: GitRun = gitRaw): string[] {
+  const read = readOwnPaths(cwd, range, run);
+  if (!read.ok) throw new Error(read.why);
+  return read.paths;
 }
 
 /** The paths story `id`'s own commits changed (`ownPaths`): those its merge commit brought in, else its run branch's since it left `main`; null with neither. */
@@ -121,4 +128,17 @@ export function doneAreasLines(root: string, backlog: Backlog): string[] {
     `measured ${measured} done stories (${unmerged} with no merge commit left out): no area ${counts[0]}, one ${counts[1]} (${pct(counts[1]!)}), two ${counts[2]} (${pct(counts[2]!)}), three or more ${counts[3]} (${pct(counts[3]!)})`,
   );
   return out;
+}
+
+/**
+ * The note lines for story `s` whose own commits changed `paths`: one per area it touched that it did not declare, its
+ * own or its epic's (`undeclaredAreas`), with how many paths and the first few. None for a global story, which counts
+ * as every area. The runner logs them after the merge and the retro pack names them (`queues.md#the-merge`).
+ */
+export function undeclaredAreaLines(backlog: Backlog, s: Story, paths: readonly string[]): string[] {
+  if (s.global) return [];
+  return undeclaredAreas(declaredAreas(backlog, s) ?? [], paths).map(({ area, paths: p }) => {
+    const shown = p.slice(0, 3).join(", ");
+    return `${s.id} touched area ${area}, which it did not declare (${p.length} path${p.length === 1 ? "" : "s"}: ${shown}${p.length > 3 ? ", …" : ""})`;
+  });
 }
