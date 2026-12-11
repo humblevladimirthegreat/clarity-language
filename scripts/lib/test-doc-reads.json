@@ -3427,12 +3427,16 @@
     "hash": "f8f6028a64fe",
     "reads": []
   },
-  "src/round-trip/round-trip.test.ts": {
-    "hash": "baba61116889",
+  "src/round-trip/round-trip-ratchet.test.ts": {
+    "hash": "bb9c052c635d",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/round-trip/round-trip.test.ts": {
+    "hash": "8fe7f4e6950f",
+    "reads": []
   },
   "src/round-trip/variants.test.ts": {
     "hash": "33bd8bdb84ed",

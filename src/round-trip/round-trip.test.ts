@@ -1,8 +1,8 @@
 /**
- * The round trip over the doc examples (docs/meta/realizer.md#round-trip) and its ratchet (`ratchet-files.ts`): every
- * trip in the ok list still round-trips, and a key with no failures does not gain one. A failed trip counts under the key
- * of every part of every reading (`ratchetOf`), so its keys do not move as the realizer improves. When the counts
- * improve, lower the files to the new counts (`npm run round-trip -- --lower`).
+ * The round trip over the doc examples (docs/meta/realizer.md#round-trip) and its ratchet (`ratchet-files.ts`), on small
+ * inputs; the whole-corpus ratchet check is `round-trip-ratchet.test.ts`. A failed trip counts under the key of every
+ * part of every reading (`ratchetOf`), so its keys do not move as the realizer improves. When the counts improve, lower
+ * the files to the new counts (`npm run round-trip -- --lower`).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -12,8 +12,8 @@ import { allGaps, realize, spellGloss, type Line } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn } from "./corpus.js";
-import { formatKeys, readRatchet } from "./ratchet-files.js";
-import { checkRatchet, compareRatchet, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, roundTrip, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+import { formatKeys } from "./ratchet-files.js";
+import { checkRatchet, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
 
 const tables = loadDefaultTables();
 
@@ -669,14 +669,5 @@ describe("round trip", () => {
       assert.ok(!("gap" in prefixed) && !("gap" in plain), `${text}: a gap`);
       assert.equal(prefixed.gloss, plain.gloss, `${text}: the gloss changes with the prefix of its sentence ids`);
     }
-  });
-
-  it("ratchet: every listed ok trip still round-trips, and a key with no failures does not gain one", () => {
-    const now = ratchetOf(roundTrip(tables));
-    const stored = readRatchet("round-trip");
-    const gained = Object.keys(now.keys).filter((key) => !stored.keys[key]);
-    assert.deepEqual(gained, [], "keys with no round-trip failures before now have some (npm run round-trip -- --texts KEY)");
-    const lost = compareRatchet(stored, now).ok.lost;
-    assert.deepEqual(lost, [], "listed ok trips no longer round-trip (npm run round-trip -- --check)");
   });
 });
