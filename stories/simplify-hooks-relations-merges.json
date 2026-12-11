@@ -1,7 +1,28 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
+  "interactive": {
+    "claimed": "2026-12-11T18:36:22.798Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 58
+    },
+    "sessions": [
+      "402b2d08-04a0-46c1-bf38-b958316b2d55"
+    ],
+    "worktree": ".claude/worktrees/simplify-hooks-relations-merges"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "402b2d08-04a0-46c1-bf38-b958316b2d55"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-11T18:36:22.798Z"
   },
   "priority": {
     "at": "2026-12-08T03:38:04.000Z",
