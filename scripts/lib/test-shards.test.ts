@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { DEFAULT_SECONDS, formatTimes, packShards, parseTimes, shardGroupOf, updateTimes } from "./test-shards.js";
+import { DEFAULT_SECONDS, formatTimes, packShards, parseTimes, readRunTimes, shardGroupOf, slowestTestLines, updateTimes } from "./test-shards.js";
 
 describe("test shards", () => {
   it("packs the slow files apart and fills up with the rest, every file exactly once", () => {
@@ -44,5 +47,18 @@ describe("test shards", () => {
     const measured = new Map([["same", 12.4], ["slower", 21.6], ["fast-now", 0.3], ["gone", 10], ["new-slow", 4.4], ["new-fast", 1.2]]);
     const next = updateTimes(recorded, measured, (path) => path !== "gone");
     assert.deepEqual([...next].sort(), [["new-slow", 4], ["not-run", 10], ["same", 10], ["slower", 22]]);
+  });
+
+  it("--times reads only its own logs and lists each test's milliseconds, slowest first", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-shards-"));
+    try {
+      writeFileSync(join(dir, "test-times-1.json"), JSON.stringify({ files: { "full.test.ts": 9 }, tests: { "full.test.ts :: x": 9 } }));
+      writeFileSync(join(dir, "named-times-1.json"), JSON.stringify({ files: { "a.test.ts": 1.5 }, tests: { "a.test.ts :: fast": 0.0123, "a.test.ts :: slow": 1.4 } }));
+      const { tests } = readRunTimes(dir, "named-times-*.json");
+      assert.deepEqual(slowestTestLines(tests), ["   1400 ms  a.test.ts :: slow", "     12 ms  a.test.ts :: fast"]);
+      assert.deepEqual([...readRunTimes(dir).files.keys()], ["full.test.ts"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -31,10 +31,11 @@ export type RunTimes = { logs: number; files: Map<string, number>; tests: Map<st
 /**
  * The seconds scripts/lib/test-times-reporter.mjs left in `dir`'s `test-times-*.json`, one log per shard of the last full
  * run, merged. A log a second writer cut is not JSON: it is named in `skipped`, and its shard's files have no time.
+ * `pattern` reads other logs, such as the `named-times-*.json` of `npm test -- --times FILE`.
  */
-export function readRunTimes(dir: string): RunTimes {
+export function readRunTimes(dir: string, pattern = "test-times-*.json"): RunTimes {
   const out: RunTimes = { logs: 0, files: new Map(), tests: new Map(), skipped: [] };
-  for (const log of globSync("test-times-*.json", { cwd: dir }).sort()) {
+  for (const log of globSync(pattern, { cwd: dir }).sort()) {
     out.logs++;
     let times: { files?: unknown; tests?: Record<string, number> } & Record<string, unknown>;
     try {
@@ -49,6 +50,12 @@ export function readRunTimes(dir: string): RunTimes {
     for (const [key, seconds] of Object.entries(times.tests ?? {})) out.tests.set(key, seconds);
   }
   return out;
+}
+
+/** The lines `npm test -- --times FILE` prints: each test's milliseconds, slowest first, keyed `<file> :: <name>`. */
+export function slowestTestLines(tests: ReadonlyMap<string, number>): string[] {
+  const sorted = [...tests].sort((a, b) => b[1] - a[1]);
+  return sorted.map(([key, seconds]) => `${String(Math.round(seconds * 1000)).padStart(7)} ms  ${key}`);
 }
 
 /** The rows of test-times.tsv: path → seconds. Of two rows for one path the slower wins. */

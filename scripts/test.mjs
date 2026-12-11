@@ -22,7 +22,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
-import { packShards, parseTimes, readShardGroups } from "./lib/test-shards.ts";
+import { packShards, parseTimes, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -49,6 +49,7 @@ const cli = defineCli({
     "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit)" },
     "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
+    times: { type: "boolean", help: "with FILE: then print each test's milliseconds, slowest first (not passed to node); to compare old and new, npm run test-times -- --compare FILE" },
   },
   args: [
     {
@@ -68,7 +69,7 @@ const cli = defineCli({
 // The words after a second `--` go to node's test runner as they are.
 const argv = process.argv.slice(2);
 const separator = argv.indexOf("--");
-const { args: parsed, given } = cli.parse(separator < 0 ? argv : argv.slice(0, separator));
+const { args: parsed, flags: opts, given } = cli.parse(separator < 0 ? argv : argv.slice(0, separator));
 const nodeArgs = separator < 0 ? [] : argv.slice(separator + 1);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -80,8 +81,9 @@ const raw = process.env.TEST_REPORT === "raw";
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
-const flags = [...given.map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
+const flags = [...given.filter(({ name }) => name !== "times").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
+if (opts.times && (!named.length || opts["test-reporter"].length)) cli.refuse("--times goes with FILE and no --test-reporter; a full run's slowest tests: npm run test-times -- --tests");
 // The build's own test job runs under the build's lock, in a checkout the build already accepted.
 const refusal = named.length || process.env.HEAVY_LOCK_HELD ? null : fullRunRefusal(root, "A full test run");
 if (refusal) {
@@ -110,15 +112,16 @@ const shards = packed.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
 const TIMES_REPORTER = join(root, "scripts", "lib", "test-times-reporter.mjs");
-const timesLog = (index) => tmpPath("logs", `test-times-${index}.json`);
-if (record) {
+// --times logs apart from a full run's, which `npm run test-times` reads.
+const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-${index}.json`);
+if (record || opts.times) {
   mkdirSync(tmpPath("logs"), { recursive: true });
-  for (const stale of globSync("test-times-*.json", { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
+  for (const stale of globSync(`${record ? "test" : "named"}-times-*.json`, { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
 }
 
 function runShard(index) {
   const start = Date.now();
-  const reporters = record
+  const reporters = record || opts.times
     ? ["--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${timesLog(index)}`]
     : [];
   // --test-force-exit: the shard ends when its tests do, even when a test left a child or a handle open, so a
@@ -168,6 +171,7 @@ if (failed.length && !verbose && !raw) {
   // Last, so a `tail` that cuts the first failure blocks still shows how many there are.
   console.log(testFailureClose(out, failed.length, LOG, root));
 }
+if (opts.times) for (const line of slowestTestLines(readRunTimes(tmpPath("logs"), "named-times-*.json").tests)) console.log(line);
 // A passing full run checks each file's seconds against the test cost budget: warnings only, never a failure.
 if (record && !failed.length) {
   const list = tmpPath("logs", "test-cost.txt");
