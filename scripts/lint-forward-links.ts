@@ -3,7 +3,7 @@
 // lines first within a page ("Teach now; don't preview later" in grammar-docs.md). A link to a
 // later section of its own page (`#id` alone, or the page's own file name) is checked too, and
 // named as such. It also answers whether one would-be link would point forward.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
@@ -24,6 +24,11 @@ const cli = defineCli({
       help: "place a would-be link at the start of this stage page's section (the page's top with no #ID); give --to too",
     },
     to: { type: "string", value: "PAGE[#ID]", help: "the would-be link's target: is it after --from? give --from too" },
+    root: {
+      type: "string",
+      value: "DIR",
+      help: "read the stage pages under this folder (default the repo's docs/grammar); pages missing there are skipped",
+    },
   },
   exits: {
     0: ["no forward link on any stage page", "--from/--to: the target is not after the link"],
@@ -33,11 +38,13 @@ const cli = defineCli({
 });
 const { flags } = cli.parse(process.argv.slice(2));
 
-const grammarDir = resolve(dirname(fileURLToPath(import.meta.url)), "../docs/grammar");
+const grammarDir =
+  flags.root !== undefined ? resolve(flags.root) : resolve(dirname(fileURLToPath(import.meta.url)), "../docs/grammar");
 const orientation = new Set(["index.md", "introduction.md"]);
 const stages = lessonPages()
   .map((item) => item.page)
-  .filter((page) => !orientation.has(page) && !isLevelReview(page));
+  .filter((page) => !orientation.has(page) && !isLevelReview(page))
+  .filter((page) => flags.root === undefined || existsSync(resolve(grammarDir, pageRelPath(page))));
 
 const levelRank: Record<Band, number> = { beginner: 0, intermediate: 1, advanced: 2 };
 
