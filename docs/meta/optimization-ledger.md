@@ -109,6 +109,15 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-11, about 43 critical-path minutes
 - **Status:** done
 
+### heavy-slot-wait-order
+
+- **Cause:** waiters on the heavy slot race (each retries `flock -n` and sleeps between rounds), so a later asker can take a freed slot first; in `cli-spec-lint.md` the start baseline asked at 20:14:30, a `build.mjs` in another worktree that asked 77 s later took the slot when it freed at about 20:18 and held it 1688 s, and the baseline, holding the checkout lock, kept both scoped verifies and the C2 leaf's polls waiting behind it (medium confidence: it helps only when runs overlap; strict first-come recommended over a baseline-first order)
+- **Estimate:** about 28 critical-path minutes and 80k weighted tokens per run, 1 retro, about 28 critical-path minutes and 80k weighted tokens in total
+- **Fix size:** small to medium, `scripts/lib/heavy-lock.mjs` and its test: a waiter writes a ticket (pid and asked time) to `heavy-slots/` and takes a free slot only when no live waiter has an earlier ticket; it changes the shared lock every checkout uses, so it is for the user
+- **Source:** `tips-from_cli-spec-lint.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
