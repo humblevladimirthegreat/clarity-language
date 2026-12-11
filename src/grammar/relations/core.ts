@@ -303,7 +303,7 @@ export const grammar = {
     noise: [
       {
         anchor: "relations.md#likeness",
-        quote: "A plain `/b/` word with no relation word before it is still the recipient, the person who receives what the verb passes on.",
+        quote: "A plain `/b/` word with no relation word before it is still the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on.",
         why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
       },
       {
@@ -313,12 +313,12 @@ export const grammar = {
       },
       {
         anchor: "relations.md#exchange",
-        quote: "That person is the recipient, a plain `/b/` word with no relation word before it.",
+        quote: "That person is the [recipient](#likeness), a plain `/b/` word.",
         why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
       },
       {
         anchor: "relations.md#proxy",
-        quote: "The person who hears it is the recipient, a plain `/b/` word with no relation word before it:",
+        quote: "The person who hears it is the [recipient](#likeness), a plain `/b/` word:",
         why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
       },
       {

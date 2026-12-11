@@ -33,7 +33,7 @@ Some English prepositions need a content root of their own (*like*, *for* in a s
 You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation word, then a `bl-` word right after it that names the other person or thing. The other prepositions on this page have the same shape, so for each one you learn its relation root and put a `bl-` word after it. A `/w/` word that grades the relation (*very much like*) goes right before the `/h/` or `/ɡ/` word.
 
 ### Likeness (*like*) {#likeness}
-<!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` with no relation word before it = the recipient (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a plain `/b/` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem bohahal gelazem vowurol.`); `/b/` right after `wewem` = the model; no `/b/` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`), the default with no verb; the sentence is about one thing and the other is only the measure → `wewem` + `/b/`. Before a verb they differ: `zodozel wewem bohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
+<!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` with no relation word before it = the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a plain `/b/` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem bohahal gelazem vowurol.`); `/b/` right after `wewem` = the model; no `/b/` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`), the default with no verb; the sentence is about one thing and the other is only the measure → `wewem` + `/b/`. Before a verb they differ: `zodozel wewem bohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/relations/core.ts)
 form gewem / wewem = like | set overlay.likeness
@@ -119,7 +119,7 @@ With `gewem` and no verb, the sentence says what Azozon is like, where the first
 >
 > "Azozon is like a duck."
 
-A plain `/b/` word with no relation word before it is still the recipient, the person who receives what the verb passes on. One sentence can have both. Here the `bl-` word after `hewem` is the model, and the plain `/b/` word is the person who hears it:
+A plain `/b/` word with no relation word before it is still the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on. One sentence can have both. Here the `bl-` word after `hewem` is the model, and the plain `/b/` word is the person who hears it:
 
 > `zazozon hewem blahelan vezuyol balazun.`
 >
@@ -189,7 +189,6 @@ English *as … as* is about how far two things have a quality, and you already 
 
 | Example | What it is instead |
 |---------|--------------------|
-| a `/b/` word with no relation word before it | the recipient |
 | *in a house* | a [hook](hooks.md#extra-noun) (`al bohahal`) |
 | *using* a tool | also a [hook](hooks.md#extra-noun) |
 | giving *one* person two labels | not resemblance, so not this pair |
@@ -203,7 +202,7 @@ English *as … as* is about how far two things have a quality, and you already 
 
 ### Exchange (*for*) {#exchange}
 <a id="in-exchange-for"></a>
-<!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-` word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-` word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word with no relation word before it (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
+<!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-` word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-` word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/core.ts)
 form heham / geham = in-exchange-for | set overlay.exchange
@@ -227,7 +226,7 @@ When English names the other side of a swap (*a book for a hammer*), use the sam
 >
 > "Azozon trades a book for a hammer."
 
-English *for* can also name who gets the thing. That person is the recipient, a plain `/b/` word with no relation word before it. In the next sentence the book is the other half of the trade and Alazun is the one paid:
+English *for* can also name who gets the thing. That person is the [recipient](#likeness), a plain `/b/` word. In the next sentence the book is the other half of the trade and Alazun is the one paid:
 
 > `zazozon daral heham blanal varal balazun.`
 >
@@ -241,7 +240,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 
 | Example | What it is instead |
 |---------|--------------------|
-| *a book for Alazun* as who gets it | a `/b/` word with no relation word before it: the recipient |
+| *a book for Alazun* as who gets it | the recipient, a plain `/b/` word |
 | *using* a tool | a [hook](hooks.md#extra-noun) |
 | *like a duck* | [likeness](#likeness) |
 | *in a house* | a hook (`al`) |
@@ -252,7 +251,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 | **`heham` / `geham`** | consideration / countervalue | *in exchange for* | `ehal` *currency-exchange* | 💱: the arrows swap one side for the other |
 
 ### Proxy (*on behalf of*) {#proxy}
-<!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-` word = the person they act for; who hears the telling = the recipient, a plain `/b/` word with no relation word before it (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol balazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
+<!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-` word = the person they act for; who hears the telling = the recipient, a plain `/b/` word (#likeness, linked) (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol balazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/core.ts)
 form hanem / ganem = on-behalf-of | set overlay.proxy
@@ -276,7 +275,7 @@ English *on behalf of* says someone acts as another person’s agent (*tells on 
 >
 > "Azozon speaks on behalf of Alazun."
 
-With a verb of telling, you might read Alazun as the person who hears it. The person who hears it is the recipient, a plain `/b/` word with no relation word before it:
+With a verb of telling, you might read Alazun as the person who hears it. The person who hears it is the [recipient](#likeness), a plain `/b/` word:
 
 > `zazozon vezuyol balazun.`
 >
@@ -290,7 +289,7 @@ A recipient `/b/` can follow once the pair is complete, and then the sentence na
 
 | Example | What it is instead |
 |---------|--------------------|
-| who hears the telling | a `/b/` word with no relation word before it |
+| who hears the telling | the recipient, a plain `/b/` word |
 | *for Alazun* (meant to benefit Alazun) | the [hook](hooks.md#extra-noun) `ol` + `/b/` (`zazozon dogobal vuruyel ol balazun.` *Azozon repairs a coat for Alazun*): Alazun gains, but Azozon does not act as Alazun's agent; `hanem` says Azozon acts as Alazun's agent |
 | *using* a tool | a [hook](hooks.md#extra-noun) |
 | *a book for a hammer* as a swap | [exchange](#exchange) |
