@@ -219,7 +219,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "3791522eba8c",
+    "hash": "42a76a9235c0",
     "reads": []
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
@@ -1209,7 +1209,7 @@
     "reads": []
   },
   "scripts/lib/run-stats.test.ts": {
-    "hash": "5caca45a7cf0",
+    "hash": "99d616e270f9",
     "reads": []
   },
   "scripts/lib/run-story-branch.test.ts": {
@@ -1218,6 +1218,10 @@
   },
   "scripts/lib/run-story-cloud.test.ts": {
     "hash": "cff2d64fe70d",
+    "reads": []
+  },
+  "scripts/lib/run-story-cost.test.ts": {
+    "hash": "cb190537649d",
     "reads": []
   },
   "scripts/lib/run-story-deps.test.ts": {
