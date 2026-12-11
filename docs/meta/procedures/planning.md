@@ -29,7 +29,7 @@ The epic's **priority** is no header line: it is its record's in the [store](bac
 
 **Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). An epic whose design authority changes a form gives, in its design, the number of doc examples the change breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` command that rewrites them ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)). It holds no work map, clusters, checks or commit plan: the phase owners of its stories work those out.
 
-An epic sits in `docs/backlog/epics/refining/` while any of its open decisions is unsettled, and in `docs/backlog/epics/ready/` when none is. When the user settles the last one, `git mv` it to `ready/` and set Status to `READY` with the date. A decision the user must settle that a run's phase meets later parks the story in the [store](backlog.md#story-state-files); the epic stays in `ready/`, and none of its stories is ready while its park has an open decision. A park writes no file: the user's answer goes into the epic or the story, with its **User decision** line, through `npm run backlog -- decide` ([a parked story](queues.md#a-parked-story), [lifting a park](queues.md#lifting-a-park)). A story's cites still resolve, because they name the file and not the folder.
+An epic's **Status:** keyword is `REFINING` while any of its open decisions is unsettled, and `READY` when none is. When the user settles the last one, change the keyword to `READY` with the date, with no `git mv`. An epic whose Status has neither keyword blocks its stories. A decision the user must settle that a run's phase meets later parks the story in the [store](backlog.md#story-state-files); the epic stays `READY`, and none of its stories is ready while its park has an open decision. A park writes no file: the user's answer goes into the epic or the story, with its **User decision** line, through `npm run backlog -- decide` ([a parked story](queues.md#a-parked-story), [lifting a park](queues.md#lifting-a-park)). A story's cites still resolve, because they name the file and not the folder.
 
 When a story lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will build is cut back to an idea per [ideas.md](ideas.md#rules); an epic with no part left outside a story is deleted once it is [done](#definition-of-done).
 
@@ -62,7 +62,7 @@ An epic and a story each pass their own gate before the next step builds on them
 <a id="a-ready-epic"></a>
 <!-- when: task=check-ready, write-epic -->
 
-An **epic** is ready, and sits in `docs/backlog/epics/ready/`, when all of these hold:
+An **epic** is ready when all of these hold:
 
 - No open decision is left that the user must settle.
 - **Design authority:** names exactly which forms and readings it changes, or says *none*.
@@ -78,7 +78,7 @@ A **story** is ready to run when all of these hold:
 - Its status is `todo`, and it has a priority, both its record's in the [store](backlog.md#story-state-files); only the user, the runner or the auditor sets a priority ([who sets a priority](backlog.md#who-sets-a-priority)).
 - Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
 - No park in the store, on the story or on its epic, waits on an answer ([a parked story](queues.md#a-parked-story)).
-- For a story in an epic: the epic is in `ready/` and has a priority, and every epic on the epic's **Depends on:** line has landed.
+- For a story in an epic: the epic is `READY` and has a priority, and every epic on the epic's **Depends on:** line has landed.
 - For a [lone story](#a-plan-for-a-lone-story): its body has a **Design authority:** line and no open decision the user must settle.
 - Its body has a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)); a refill story's list is its standing epic's `### Definition of Done` under `## Refill` ([ready and next](backlog.md#ready-and-next)).
 
