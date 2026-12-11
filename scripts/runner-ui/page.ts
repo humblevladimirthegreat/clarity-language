@@ -459,6 +459,19 @@ function buildHereButton(story: BacklogStoryView, live: boolean): HTMLButtonElem
 }
 
 /**
+ * The stories drawn as the runner's cards (`storyCard`), each with its park's decisions: those in its slots while it
+ * runs, those held off a slot, and the idle ones.
+ */
+function runnerCarded(status: RunnerStatus | null): RunnerSlot[] {
+  return [...(status?.running ? status.stories : []), ...(status?.held ?? []), ...(status?.idle ?? [])];
+}
+
+/** The id of every story with a card: the runner's (`runnerCarded`), then each in the cloud and each claimed here. */
+function cardedIds(status: RunnerStatus | null): Set<string> {
+  return new Set([...runnerCarded(status), ...(status?.cloud ?? []), ...(status?.here ?? [])].map((card) => card.id));
+}
+
+/**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold; a slot that
  * `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
  * labelled `off slot`. Then, whether or not the runner runs, the card of the story it takes up next (`nextCard`), and
@@ -490,13 +503,12 @@ function slotCards(status: RunnerStatus): HTMLElement {
 /**
  * The card of the story the runner takes up next once the stories under way finish (`BacklogView.nextUp`), from the
  * last backlog poll: `next` and its id, which opens it; its **Skip retro** and **Stop after** buttons and its marks;
- * then its epic, its priority and its size. None before the backlog loads, with no next story, or while the status
- * already shows it under way.
+ * then its epic, its priority and its size. None before the backlog loads, with no next story, or while it already has
+ * a card (`cardedIds`).
  */
 function nextCard(status: RunnerStatus): HTMLElement | null {
   const id = lastBacklog?.nextUp ?? null;
-  const carded = [...liveStories(status), ...(status.held ?? []), ...(status.idle ?? [])];
-  if (id === null || carded.some((slot) => slot.id === id)) return null;
+  if (id === null || cardedIds(status).has(id)) return null;
   const item = lastBacklog?.items.find((entry) => entry.stories.some((story) => story.id === id));
   const story = item?.stories.find((entry) => entry.id === id);
   if (!item || !story) return null;
@@ -957,8 +969,9 @@ function renderBacklog(view: BacklogView): void {
       card.append(el("p", "muted item-empty", "No open stories."));
       continue;
     }
-    // A story parked with no card (one parked before it is under way) answers its decisions in its row.
-    const carded = new Set([...(lastStatus?.running ? lastStatus.stories : []), ...(lastStatus?.held ?? []), ...(lastStatus?.idle ?? [])].map((slot) => slot.id));
+    // A story parked with no runner card (one parked before it is under way, or in the cloud or claimed here) answers
+    // its decisions in its row.
+    const carded = new Set(runnerCarded(lastStatus).map((slot) => slot.id));
     const table = el("table");
     // Each story takes a line of its own for its status and id, across the table, then a line of these columns under it.
     const heads = ["", ...(epic ? ["priority"] : []), "size"];
