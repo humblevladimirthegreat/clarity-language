@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 5 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 3 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 5 grammar row cites (src/grammar/)
 - #this-instance-r: 1 construction home, 2 grammar row cites (src/grammar/)
 - #the-undergoer-d: 1 construction home, 1 grammar row cite (src/grammar/)
 - #the-extra-b-party-b: 1 construction home, 7 grammar row cites (src/grammar/)
