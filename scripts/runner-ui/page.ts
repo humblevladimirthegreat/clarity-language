@@ -362,13 +362,14 @@ function cloudCard(record: CloudView): HTMLElement {
 /**
  * A card for one story an interactive session has claimed, shaped like a slot's card and labelled `here`: its id, then
  * the rows `hereRows` gives: its sessions, when it was claimed, its last activity (`stale` past the threshold), its
- * branch's tip, `forced`, `stopped` and the doctor's `stop`. A stale or stopped claim carries **Release**.
+ * branch's tip, `forced`, `stopped` and the doctor's `stop`. A stale or stopped claim carries **Release** and an
+ * orange edge; any other a green one.
  */
 function hereCard(view: HereView): HTMLElement {
   const rows = hereRows(view, new Date()).map(([name, value]): [string, Child] => [name, hereValue(value)]);
   const action = releaseAction(view);
   const warn = view.stale || view.stopped !== undefined || view.stop !== undefined;
-  const card = el("div", `slot here${warn ? toneClass("warn") : ""}`);
+  const card = el("div", `slot here${toneClass(warn ? "warn" : "ok")}`);
   card.append(el("div", "slot-head", el("span", "slot-label", "here"), storyOpen(view.id)), ...cardActions(action && releaseButton(action)), fields(rows));
   return card;
 }

@@ -214,9 +214,10 @@ ul {
   font-weight: 600;
 }
 
-/* A story claimed by an interactive session: a slot card with its label in the next-up colour. */
-.slot.here .slot-label {
-  color: var(--next);
+/* A story claimed by an interactive session, and a cloud story while it runs: a slot card with its label in green. */
+.slot.here .slot-label,
+.slot.cloud.live .slot-label {
+  color: var(--ok);
   font-weight: 600;
 }
 
