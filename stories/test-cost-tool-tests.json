@@ -1,22 +1,5 @@
 {
   "created": "2026-12-11T20:10:23.853Z",
-  "interactive": {
-    "claimed": "2026-12-11T21:32:55.213Z",
-    "landingBegun": {
-      "at": "2026-12-11T22:06:24.409Z",
-      "main": "98625ca3c0c2aaa805e662fb55d942bc35bbb4d4",
-      "step": "merged",
-      "tip": "a9ea0338b1e614e0255596dbbe36df7f9cbb5beb"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 62
-    },
-    "sessions": [
-      "f45c748b-fc1a-449f-bd62-dfee08c8d337"
-    ],
-    "worktree": ".claude/worktrees/test-cost-tool-tests"
-  },
   "life": {
     "finished": [],
     "phases": [

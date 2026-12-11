@@ -11166,5 +11166,77 @@
       "id": "test-cost-tool-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T22:06:32.007Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-tool-tests",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 629,
+    "subject": {
+      "id": "test-cost-tool-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:06:32.045Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T22:06:32.040Z",
+      "id": "test-cost-tool-tests",
+      "kind": "here-landing-begun",
+      "main": "8712f3d9ac8d239b2d0033fb428670eb8b3e7258",
+      "step": "pushed",
+      "tip": "a9ea0338b1e614e0255596dbbe36df7f9cbb5beb"
+    },
+    "seq": 630,
+    "subject": {
+      "id": "test-cost-tool-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:06:32.299Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-tool-tests",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 631,
+    "subject": {
+      "id": "test-cost-tool-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:06:32.432Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-tool-tests",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 632,
+    "subject": {
+      "id": "test-cost-tool-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:06:32.439Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-tool-tests",
+      "kind": "here-ended"
+    },
+    "seq": 633,
+    "subject": {
+      "id": "test-cost-tool-tests",
+      "kind": "story"
+    }
   }
 ]
