@@ -186,6 +186,9 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE =
   "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO] [--meta-reads [--top N]]";
 
+/** A refused command line: its message goes to stderr, and the report exits 2. */
+class Refusal extends Error {}
+
 function parseArgs(argv) {
   const day = (d) => d.toISOString().slice(0, 10);
   const opts = {
@@ -213,272 +216,282 @@ function parseArgs(argv) {
     }
     const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps", "--story": "story" }[flag];
     if (!key || argv[i + 1] === undefined) {
-      console.error(`Unknown or incomplete argument: ${flag}\n${USAGE}`);
-      process.exit(2);
+      throw new Refusal(`Unknown or incomplete argument: ${flag}\n${USAGE}`);
     }
     opts[key] = argv[++i];
     if (key === "since") explicitSince = true;
     if (key === "dir") explicitDir = true;
   }
   if (opts.retro && !opts.story) {
-    console.error(`--retro needs --story <id>\n${USAGE}`);
-    process.exit(2);
+    throw new Refusal(`--retro needs --story <id>\n${USAGE}`);
   }
   if (opts.story && (explicitDir || opts.session)) {
-    console.error("--story finds its own transcripts: give it without --dir and --session");
-    process.exit(2);
+    throw new Refusal("--story finds its own transcripts: give it without --dir and --session");
   }
   if (opts.metaReads && (opts.retro || opts.show || opts.calls)) {
-    console.error("--meta-reads prints only its own view: give it without --retro, --show and --calls");
-    process.exit(2);
+    throw new Refusal("--meta-reads prints only its own view: give it without --retro, --show and --calls");
   }
   for (const key of ["since", "until"]) {
     if (opts[key] && !(key === "until" && opts[key] === "9999") && Number.isNaN(new Date(opts[key]).getTime())) {
-      console.error(`--${key} takes a date such as 2026-12-01, not "${opts[key]}"`);
-      process.exit(2);
+      throw new Refusal(`--${key} takes a date such as 2026-12-01, not "${opts[key]}"`);
     }
   }
   // With no folder or session, --meta-reads reads every folder of the repo, and --agent with no --since every date.
   if (opts.metaReads && opts.agent && !explicitSince && !explicitDir && !opts.session) {
-    console.error("--meta-reads --agent reads every folder of the repo: give it --since");
-    process.exit(2);
+    throw new Refusal("--meta-reads --agent reads every folder of the repo: give it --since");
   }
   opts.explicitDir = explicitDir;
   if ((opts.agent || opts.session || opts.show || opts.story) && !explicitSince) opts.since = "";
   if (opts.top !== undefined) {
     opts.top = Number(opts.top);
     if (!Number.isInteger(opts.top) || opts.top < 1) {
-      console.error("--top takes a whole number of rows, such as --top 15");
-      process.exit(2);
+      throw new Refusal("--top takes a whole number of rows, such as --top 15");
     }
   }
   if (opts.gaps !== undefined) {
     opts.gaps = Number(opts.gaps);
     if (!Number.isFinite(opts.gaps) || opts.gaps < 0) {
-      console.error("--gaps takes a number of minutes, such as --gaps 2");
-      process.exit(2);
+      throw new Refusal("--gaps takes a number of minutes, such as --gaps 2");
     }
   }
   if (opts.show !== undefined) {
     const m = /^([^:]+)(?::([^:]+))?:(\d+)-(\d+)$/.exec(opts.show);
     if (!m || (m[2] !== undefined && m[1] !== "main")) {
-      console.error("--show takes <agent id prefix | main[:<session id prefix>]>:<from>-<to>, such as --show a1b2c3:12-18");
-      process.exit(2);
+      throw new Refusal("--show takes <agent id prefix | main[:<session id prefix>]>:<from>-<to>, such as --show a1b2c3:12-18");
     }
     if (m[1] === "main" && !opts.session && !opts.story) {
-      console.error("--show main:… needs --session <id> or --story <id>");
-      process.exit(2);
+      throw new Refusal("--show main:… needs --session <id> or --story <id>");
     }
     opts.show = { who: m[1], session: m[2], from: Number(m[3]), to: Number(m[4]) };
   }
   return opts;
 }
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  const lines = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1);
-  console.log(lines.slice(0, lines.findIndex((line) => !line.startsWith("//"))).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
-  process.exit(0);
-}
 
-const opts = parseArgs(process.argv.slice(2));
-
-// A story's run is read from the backlog store, and plain node cannot load the store's modules (their imports name
-// `.js` files that are `.ts` on disk). So tsx's loader is registered here, after the imports above that node loads
-// itself, and each module below is imported through it: the script runs the same under `node` and under `tsx`, and
-// every module is loaded once, so the views share one store.
-const { register } = await import("tsx/esm/api");
-register();
-const { checkoutRoot, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
-
-// ---------- report ----------
-
-// --session without --dir reads every folder of the repo (the main checkout's, and each run or unit worktree's, where
-// a phase owner's transcript lies); otherwise, or when none is found, the one folder --dir names.
-function sessionDirs() {
-  if (!opts.session || opts.explicitDir) return [opts.dir];
-  let dirs = [];
-  try {
-    dirs = repoProjectDirs(mainCheckoutRoot());
-  } catch {
-    /* not in a git checkout */
+/**
+ * The report for command line `argv`, written through `io` (default: this process's working directory, environment,
+ * stdout and stderr); resolves to the exit code. Tests call it in the process instead of spawning the script.
+ */
+export async function tokenReport(argv, io = {}) {
+  const { cwd = process.cwd(), env = process.env, out = (line) => console.log(line), err = (line) => console.error(line) } = io;
+  const projects = env.TOKEN_REPORT_PROJECTS;
+  if (argv.includes("--help") || argv.includes("-h")) {
+    const lines = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1);
+    out(lines.slice(0, lines.findIndex((line) => !line.startsWith("//"))).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
+    return 0;
   }
-  return dirs.length ? dirs : [opts.dir];
-}
-
-// A --session entry that starts no transcript's name names a title: it becomes the id of the newest session with that
-// title. An entry neither finds stays as given, and the "no transcript" warning names it.
-if (opts.session) {
-  const { sessionByTitle } = await import("./lib/token-report-session-cost.ts");
-  opts.session = opts.session
-    .split(",")
-    .map((e) => e.trim())
-    .filter(Boolean)
-    .map((e) => {
-      const hit = sessionByTitle(sessionDirs(), e);
-      if (hit) console.error(`session "${e}": ${hit.session} (${hit.title})`);
-      return hit ? hit.session : e;
-    })
-    .join(",");
-}
-
-// --story reads its run from the main checkout of the checkout it is run in (and, in a run worktree, that worktree's own
-// records and phase reports, which the fold has not yet carried to main), and its transcripts from every folder of the repo.
-let mainRoot, run, inWindow, sessionTranscripts;
-let readDirs = [opts.dir];
-try {
-  if (opts.story) {
-    mainRoot = mainCheckoutRoot();
-    run = resolveStory(mainRoot, opts.story, undefined, checkoutRoot());
-    inWindow = storyAnalyses(run).filter((x) => x.n > 0);
-  } else {
-    const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
-    // --meta-reads names its pages against the main checkout, and with no folder, session or story given it reads
-    // every folder of the repo.
-    if (opts.metaReads) mainRoot = mainCheckoutRoot();
-    const everyFolder = opts.metaReads && !opts.explicitDir && !opts.session;
-    const repoDirs = everyFolder ? repoProjectDirs(mainRoot) : [];
-    readDirs = repoDirs.length ? repoDirs : sessionDirs();
-    // With --session, skip every other session's file before reading it: the repo's folders hold gigabytes of transcripts.
-    const prefixes = opts.session ? opts.session.split(",").map((s) => s.trim()).filter(Boolean) : [];
-    const others = (dir) => (prefixes.length && fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".jsonl") && !prefixes.some((p) => f.startsWith(p))).map((f) => f.slice(0, -6)) : []);
-    const listed = everyFolder ? windowTranscripts(mainRoot, window) : readDirs.flatMap((dir) => listTranscripts(dir, { ...window, skip: [...window.skip, ...others(dir)] }));
-    if (opts.session) {
-      for (const p of prefixes) {
-        if (!listed.some((x) => x.session.startsWith(p))) console.error(`warning: no transcript for session ${p}`);
-      }
-      sessionTranscripts = listed.filter((x) => prefixes.some((p) => x.session.startsWith(p)));
+  let opts;
+    try {
+      opts = parseArgs(argv);
+    } catch (e) {
+      if (!(e instanceof Refusal)) throw e;
+      err(e.message);
+      return 2;
     }
-    inWindow = listed.map(analyse).filter((x) => x.n > 0);
+
+  const { checkoutRoot, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
+
+  // ---------- report ----------
+
+  // --session without --dir reads every folder of the repo (the main checkout's, and each run or unit worktree's, where
+  // a phase owner's transcript lies); otherwise, or when none is found, the one folder --dir names.
+  function sessionDirs() {
+    if (!opts.session || opts.explicitDir) return [opts.dir];
+    let dirs = [];
+    try {
+      dirs = repoProjectDirs(mainCheckoutRoot(cwd), projects);
+    } catch {
+      /* not in a git checkout */
+    }
+    return dirs.length ? dirs : [opts.dir];
   }
-} catch (e) {
-  console.error(e.message);
-  process.exit(1);
-}
-// A story's hook fires are the main checkout's log.
-const hookFireLog = process.env.HOOK_FIRE_LOG || (mainRoot ? path.join(mainRoot, "tmp", "state", "hook-fires.jsonl") : tmpPath("state", "hook-fires.jsonl"));
-// --agent main picks the main transcripts, and no subagent.
-const mainOnly = opts.agent?.toLowerCase() === "main";
-const selected = (x) => {
-  if (opts.session && !opts.session.split(",").some((p) => p && x.session.startsWith(p.trim()))) return false;
-  if (!opts.agent) return !x.sub || !!opts.session;
-  if (mainOnly) return !x.sub;
-  const want = opts.agent.toLowerCase();
-  return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
-};
-// A selected subagent brings the subagents it started (a phase owner's leaves).
-const withDescendants = (picked) => {
-  const ids = new Set(picked.filter((x) => x.sub).map((x) => x.id));
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const x of inWindow) if (x.sub && x.parent && ids.has(x.parent) && !ids.has(x.id)) ids.add(x.id), (grew = true);
+
+  // A --session entry that starts no transcript's name names a title: it becomes the id of the newest session with that
+  // title. An entry neither finds stays as given, and the "no transcript" warning names it.
+  if (opts.session) {
+    const { sessionByTitle } = await import("./lib/token-report-session-cost.ts");
+    opts.session = opts.session
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean)
+      .map((e) => {
+        const hit = sessionByTitle(sessionDirs(), e);
+        if (hit) err(`session "${e}": ${hit.session} (${hit.title})`);
+        return hit ? hit.session : e;
+      })
+      .join(",");
   }
-  return inWindow.filter((x) => picked.includes(x) || (x.sub && ids.has(x.id)));
-};
-// --session alone keeps the session and its subagents; --agent keeps only subagents, --agent main only mains.
-// --retro reports the whole story.
-const all = (opts.agent || opts.session) && !opts.retro ? withDescendants(inWindow.filter(selected)) : inWindow;
-const total = totalCost(all);
-const print = (lines) => {
-  for (const line of lines) console.log(line);
-};
-if (!total) {
-  if (opts.story) {
-    console.log(`No transcript of story ${opts.story} matches${opts.agent ? ` --agent ${opts.agent}` : ""}.`);
-    if (run.missing.length) console.log(`No transcript: ${run.missing.join(", ")}`);
-  } else {
-    // Every folder of the repo is too many paths for one line: name their count and the repo.
-    const where = readDirs.length > 1 ? `${readDirs.length} project folders of ${mainRoot ?? root}` : readDirs.join(", ");
-    console.log(opts.agent || opts.session ? `No transcript in ${where} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${where} between ${opts.since} and ${opts.until}.`);
+
+  // --story reads its run from the main checkout of the checkout it is run in (and, in a run worktree, that worktree's own
+  // records and phase reports, which the fold has not yet carried to main), and its transcripts from every folder of the repo.
+  let mainRoot, run, inWindow, sessionTranscripts;
+  let readDirs = [opts.dir];
+  try {
+    if (opts.story) {
+      mainRoot = mainCheckoutRoot(cwd);
+      run = resolveStory(mainRoot, opts.story, projects, checkoutRoot(cwd));
+      inWindow = storyAnalyses(run).filter((x) => x.n > 0);
+    } else {
+      const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
+      // --meta-reads names its pages against the main checkout, and with no folder, session or story given it reads
+      // every folder of the repo.
+      if (opts.metaReads) mainRoot = mainCheckoutRoot(cwd);
+      const everyFolder = opts.metaReads && !opts.explicitDir && !opts.session;
+      const repoDirs = everyFolder ? repoProjectDirs(mainRoot, projects) : [];
+      readDirs = repoDirs.length ? repoDirs : sessionDirs();
+      // With --session, skip every other session's file before reading it: the repo's folders hold gigabytes of transcripts.
+      const prefixes = opts.session ? opts.session.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      const others = (dir) => (prefixes.length && fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".jsonl") && !prefixes.some((p) => f.startsWith(p))).map((f) => f.slice(0, -6)) : []);
+      const listed = everyFolder ? windowTranscripts(mainRoot, window, projects) : readDirs.flatMap((dir) => listTranscripts(dir, { ...window, skip: [...window.skip, ...others(dir)] }));
+      if (opts.session) {
+        for (const p of prefixes) {
+          if (!listed.some((x) => x.session.startsWith(p))) err(`warning: no transcript for session ${p}`);
+        }
+        sessionTranscripts = listed.filter((x) => prefixes.some((p) => x.session.startsWith(p)));
+      }
+      inWindow = listed.map(analyse).filter((x) => x.n > 0);
+    }
+  } catch (e) {
+    err(e.message);
+    return 1;
   }
-  process.exit(0);
-}
+  // A story's hook fires are the main checkout's log.
+  const hookFireLog = env.HOOK_FIRE_LOG || (mainRoot ? path.join(mainRoot, "tmp", "state", "hook-fires.jsonl") : tmpPath("state", "hook-fires.jsonl"));
+  // --agent main picks the main transcripts, and no subagent.
+  const mainOnly = opts.agent?.toLowerCase() === "main";
+  const selected = (x) => {
+    if (opts.session && !opts.session.split(",").some((p) => p && x.session.startsWith(p.trim()))) return false;
+    if (!opts.agent) return !x.sub || !!opts.session;
+    if (mainOnly) return !x.sub;
+    const want = opts.agent.toLowerCase();
+    return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
+  };
+  // A selected subagent brings the subagents it started (a phase owner's leaves).
+  const withDescendants = (picked) => {
+    const ids = new Set(picked.filter((x) => x.sub).map((x) => x.id));
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const x of inWindow) if (x.sub && x.parent && ids.has(x.parent) && !ids.has(x.id)) ids.add(x.id), (grew = true);
+    }
+    return inWindow.filter((x) => picked.includes(x) || (x.sub && ids.has(x.id)));
+  };
+  // --session alone keeps the session and its subagents; --agent keeps only subagents, --agent main only mains.
+  // --retro reports the whole story.
+  const all = (opts.agent || opts.session) && !opts.retro ? withDescendants(inWindow.filter(selected)) : inWindow;
+  const total = totalCost(all);
+  const print = (lines) => {
+    for (const line of lines) out(line);
+  };
+  if (!total) {
+    if (opts.story) {
+      out(`No transcript of story ${opts.story} matches${opts.agent ? ` --agent ${opts.agent}` : ""}.`);
+      if (run.missing.length) out(`No transcript: ${run.missing.join(", ")}`);
+    } else {
+      // Every folder of the repo is too many paths for one line: name their count and the repo.
+      const where = readDirs.length > 1 ? `${readDirs.length} project folders of ${mainRoot ?? root}` : readDirs.join(", ");
+      out(opts.agent || opts.session ? `No transcript in ${where} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${where} between ${opts.since} and ${opts.until}.`);
+    }
+    return 0;
+  }
 
-// --show prints only its own section; main:<session>: picks one session's main transcript.
-if (opts.show && !opts.retro) {
-  const from = opts.show.session ? all.filter((x) => x.sub || x.session.startsWith(opts.show.session)) : all;
-  const { lines, found } = showLines(from, opts.show);
-  print(lines);
-  process.exit(found ? 0 : 1);
-}
+  // --show prints only its own section; main:<session>: picks one session's main transcript.
+  if (opts.show && !opts.retro) {
+    const from = opts.show.session ? all.filter((x) => x.sub || x.session.startsWith(opts.show.session)) : all;
+    const { lines, found } = showLines(from, opts.show);
+    print(lines);
+    return found ? 0 : 1;
+  }
 
-const mains = all.filter((x) => !x.sub);
-const subs = all.filter((x) => x.sub);
-const storySessions = run ? run.sessions.map((s) => s.id) : [];
+  const mains = all.filter((x) => !x.sub);
+  const subs = all.filter((x) => x.sub);
+  const storySessions = run ? run.sessions.map((s) => s.id) : [];
 
-console.log(
-  opts.story
-    ? `Token report for story ${opts.story}${run.epic ? ` (epic ${run.epic})` : ""}${opts.retro ? ", retro view" : ""}${opts.agent && !opts.retro ? `, agent ${opts.agent}` : ""}`
-    : `Token report ${opts.since || "the start"} → ${opts.until === "9999" ? "now" : opts.until}${opts.session ? `, session ${opts.session}` : ""}${opts.agent ? `, agent ${opts.agent}` : ""}`,
-);
-console.log(
-  `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens`,
-);
-
-// --session: each session's dollars and the commits it landed on main. Loaded here, not at the top: no other view needs it.
-if (sessionTranscripts?.length) {
-  const { allRunLines, mainCommits, sessionCostLines, sessionCosts } = await import("./lib/token-report-session-cost.ts");
-  const checkout = mainCheckoutRoot();
-  const since = new Date(sessionTranscripts.map((t) => t.start).sort()[0]);
-  // A commit authored after the sessions' last line is none of theirs; a minute over covers git's whole seconds.
-  const last = sessionTranscripts.map((t) => lastTimestamp(t.lines)).sort().at(-1);
-  const commits = mainCommits(checkout, since, { until: last ? new Date(Date.parse(last) + 60_000) : null });
-  print(sessionCostLines(sessionCosts(sessionTranscripts, allRunLines(checkout), commits ?? []), commits === null));
-}
-
-// --meta-reads prints only its own view. A subagent's type is its agent type; a main session's is its role in the
-// story's run, else in the main checkout's run lines, else `session`: a session no run line names is one a user ran.
-if (opts.metaReads) {
-  const roles = sessionRoles(mainRoot);
-  const storyRole = (id) => run?.sessions.find((s) => s.id === id)?.role;
-  const typeOf = (x) => (x.sub ? x.type || "unknown" : (storyRole(x.session) ?? roles.get(x.session) ?? "session"));
-  // Loaded here, not at the top: no other view needs it. It resolves a `procedure` call's page with
-  // scripts/procedure.ts.
-  const { metaReadLines } = await import("./lib/token-report-meta-reads.ts");
-  print(metaReadLines(all, { typeOf, mainRoot, top: opts.top }));
-  process.exit(0);
-}
-
-if (opts.retro) {
-  // Loaded here, not at the top: no other view needs it.
-  const { retroLines, skippedStories } = await import("./lib/token-report-retro.ts");
-  print(
-    retroLines({
-      run,
-      analyses: inWindow,
-      readings: storyReadings(mainRoot),
-      heavyRuns: readHeavyRuns(mainRoot),
-      fires: hookFires(hookFireLog, storySessions),
-      skipped: skippedStories(mainRoot, run),
-      root,
-      mainRoot,
-    }),
+  out(
+    opts.story
+      ? `Token report for story ${opts.story}${run.epic ? ` (epic ${run.epic})` : ""}${opts.retro ? ", retro view" : ""}${opts.agent && !opts.retro ? `, agent ${opts.agent}` : ""}`
+      : `Token report ${opts.since || "the start"} → ${opts.until === "9999" ? "now" : opts.until}${opts.session ? `, session ${opts.session}` : ""}${opts.agent ? `, agent ${opts.agent}` : ""}`,
   );
-  process.exit(0);
+  out(
+    `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens`,
+  );
+
+  // --session: each session's dollars and the commits it landed on main. Loaded here, not at the top: no other view needs it.
+  if (sessionTranscripts?.length) {
+    const { allRunLines, mainCommits, sessionCostLines, sessionCosts } = await import("./lib/token-report-session-cost.ts");
+    const checkout = mainCheckoutRoot(cwd);
+    const since = new Date(sessionTranscripts.map((t) => t.start).sort()[0]);
+    // A commit authored after the sessions' last line is none of theirs; a minute over covers git's whole seconds.
+    const last = sessionTranscripts.map((t) => lastTimestamp(t.lines)).sort().at(-1);
+    const commits = mainCommits(checkout, since, { until: last ? new Date(Date.parse(last) + 60_000) : null });
+    print(sessionCostLines(sessionCosts(sessionTranscripts, allRunLines(checkout), commits ?? []), commits === null));
+  }
+
+  // --meta-reads prints only its own view. A subagent's type is its agent type; a main session's is its role in the
+  // story's run, else in the main checkout's run lines, else `session`: a session no run line names is one a user ran.
+  if (opts.metaReads) {
+    const roles = sessionRoles(mainRoot);
+    const storyRole = (id) => run?.sessions.find((s) => s.id === id)?.role;
+    const typeOf = (x) => (x.sub ? x.type || "unknown" : (storyRole(x.session) ?? roles.get(x.session) ?? "session"));
+    // Loaded here, not at the top: no other view needs it. It resolves a `procedure` call's page with
+    // scripts/procedure.ts.
+    const { metaReadLines } = await import("./lib/token-report-meta-reads.ts");
+    print(metaReadLines(all, { typeOf, mainRoot, top: opts.top }));
+    return 0;
+  }
+
+  if (opts.retro) {
+    // Loaded here, not at the top: no other view needs it.
+    const { retroLines, skippedStories } = await import("./lib/token-report-retro.ts");
+    print(
+      retroLines({
+        run,
+        analyses: inWindow,
+        readings: storyReadings(mainRoot),
+        heavyRuns: readHeavyRuns(mainRoot),
+        fires: hookFires(hookFireLog, storySessions),
+        skipped: skippedStories(mainRoot, run),
+        root,
+        mainRoot,
+      }),
+    );
+    return 0;
+  }
+
+  if (opts.story) {
+    print(["", ...stepLines(run, inWindow, storyReadings(mainRoot)), "", ...phaseLines(run, inWindow, readHeavyRuns(mainRoot))]);
+  }
+  print(spendLines(all));
+  print(carryLines(all));
+  print(largestLines(all));
+  print(flagLines(all));
+  print(subagentLines(all, { mainOnly }));
+  if (opts.session || opts.story) {
+    const checkout = mainRoot ?? mainCheckoutRoot(cwd);
+    print(sharedReadLines(all, checkout));
+    // Loaded here, not at the top: no other view needs it.
+    const { clusterGrowthLines, gitTextAt, sessionGrowthSessions, storyGrowthSessions } = await import("./lib/token-report-clusters.ts");
+    const growth = opts.story ? storyGrowthSessions(run, all) : sessionGrowthSessions(all);
+    print(clusterGrowthLines(growth, gitTextAt(checkout, growth), checkout));
+  }
+  print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
+  if (opts.session) {
+    print(hookLines(hookFires(hookFireLog, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));
+  } else if (opts.story) {
+    print(hookLines(hookFires(hookFireLog, storySessions), inWindow));
+  }
+  print(skillLines(all));
+  if (opts.calls) print(callLines(all, { top: opts.top, root }));
+  print(cacheGapLines(all));
+  if (opts.gaps !== undefined) print([...gapLines(all, opts.gaps), ...(opts.story ? sessionGapLines(run, inWindow, opts.gaps) : [])]);
+  return 0;
 }
 
-if (opts.story) {
-  print(["", ...stepLines(run, inWindow, storyReadings(mainRoot)), "", ...phaseLines(run, inWindow, readHeavyRuns(mainRoot))]);
+// Run as a script. A story's run is read from the backlog store, and plain node cannot load the store's modules (their
+// imports name `.js` files that are `.ts` on disk). So tsx's loader is registered first, after the imports above that
+// node loads itself, and the report imports each later module through it: the script runs the same under `node` and
+// under `tsx`, and every module is loaded once, so the views share one store. A test runs under tsx already.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { register } = await import("tsx/esm/api");
+  register();
+  process.exit(await tokenReport(process.argv.slice(2)));
 }
-print(spendLines(all));
-print(carryLines(all));
-print(largestLines(all));
-print(flagLines(all));
-print(subagentLines(all, { mainOnly }));
-if (opts.session || opts.story) {
-  const checkout = mainRoot ?? mainCheckoutRoot();
-  print(sharedReadLines(all, checkout));
-  // Loaded here, not at the top: no other view needs it.
-  const { clusterGrowthLines, gitTextAt, sessionGrowthSessions, storyGrowthSessions } = await import("./lib/token-report-clusters.ts");
-  const growth = opts.story ? storyGrowthSessions(run, all) : sessionGrowthSessions(all);
-  print(clusterGrowthLines(growth, gitTextAt(checkout, growth), checkout));
-}
-print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
-if (opts.session) {
-  print(hookLines(hookFires(hookFireLog, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));
-} else if (opts.story) {
-  print(hookLines(hookFires(hookFireLog, storySessions), inWindow));
-}
-print(skillLines(all));
-if (opts.calls) print(callLines(all, { top: opts.top, root }));
-print(cacheGapLines(all));
-if (opts.gaps !== undefined) print([...gapLines(all, opts.gaps), ...(opts.story ? sessionGapLines(run, inWindow, opts.gaps) : [])]);

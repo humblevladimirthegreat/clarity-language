@@ -1,4 +1,6 @@
-// Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts).
+// Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts): in this
+// process, through its tokenReport export, and spawned only for what a spawn alone shows (help, an exit code, the
+// loader the script registers under plain node).
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -7,6 +9,7 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
+import { tokenReport } from "../token-report.mjs";
 
 type Call = { name: string; input: Record<string, unknown>; result: string };
 
@@ -53,6 +56,22 @@ function throwawayCheckout(): string {
   return root;
 }
 
+type Report = { status: number; stdout: string; stderr: string };
+
+/** The report for `args` in checkout `cwd`, with `env` over this process's environment. */
+async function report(args: string[], cwd: string, env: Record<string, string> = {}): Promise<Report> {
+  const out: string[] = [];
+  const err: string[] = [];
+  const status = await tokenReport(args, { cwd, env: { ...process.env, ...env }, out: (l) => out.push(`${l}\n`), err: (l) => err.push(`${l}\n`) });
+  return { status, stdout: out.join(""), stderr: err.join("") };
+}
+
+/** A report's stdout, after checking that it exited 0. */
+function ok(r: Report): string {
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+}
+
 describe("token-report", () => {
   let dir = "";
   let checkout = "";
@@ -83,28 +102,27 @@ describe("token-report", () => {
     rmSync(checkout, { recursive: true, force: true });
   });
 
-  const runWith = (fireLog: string, ...args: string[]) =>
-    execFileSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--dir", dir, "--since", "2020-01-01", ...args], { cwd: checkout, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: fireLog } });
+  const runWith = async (fireLog: string, ...args: string[]) => ok(await report(["--dir", dir, "--since", "2020-01-01", ...args], checkout, { HOOK_FIRE_LOG: fireLog }));
   const run = (...args: string[]) => runWith(join(dir, "no-hook-fires.jsonl"), ...args);
 
-  it("reports the whole folder by default", () => {
-    assert.match(run(), /1 sessions, 3 subagents/);
+  it("reports the whole folder by default", async () => {
+    assert.match(await run(), /1 sessions, 3 subagents/);
   });
 
-  it("--agent picks subagents by description text or id prefix", () => {
-    assert.match(run("--agent", "unit b2"), /0 sessions, 1 subagents/);
-    assert.match(run("--agent", "b3b3"), /0 sessions, 1 subagents/);
-    assert.match(run("--agent", "nothing like it"), /No transcript .* matches --agent nothing like it/);
+  it("--agent picks subagents by description text or id prefix", async () => {
+    assert.match(await run("--agent", "unit b2"), /0 sessions, 1 subagents/);
+    assert.match(await run("--agent", "b3b3"), /0 sessions, 1 subagents/);
+    assert.match(await run("--agent", "nothing like it"), /No transcript .* matches --agent nothing like it/);
   });
 
-  it("--session picks that session and its subagents; with --agent only the matching subagents", () => {
-    assert.match(run("--session", "aaaa"), /1 sessions, 3 subagents/);
-    assert.match(run("--session", "aaaa", "--agent", "B1"), /0 sessions, 1 subagents/);
-    assert.match(run("--session", "zzzz"), /No transcript .* matches --session zzzz/);
+  it("--session picks that session and its subagents; with --agent only the matching subagents", async () => {
+    assert.match(await run("--session", "aaaa"), /1 sessions, 3 subagents/);
+    assert.match(await run("--session", "aaaa", "--agent", "B1"), /0 sessions, 1 subagents/);
+    assert.match(await run("--session", "zzzz"), /No transcript .* matches --session zzzz/);
   });
 
-  it("--calls prints one line per tool call with the repo's kinds", () => {
-    const out = run("--agent", "Unit B1", "--calls");
+  it("--calls prints one line per tool call with the repo's kinds", async () => {
+    const out = await run("--agent", "Unit B1", "--calls");
     const lines = out.slice(out.indexOf("## Tool calls")).split("\n").filter((l) => /^ +\d+ /.test(l));
     assert.deepEqual(
       lines.map((l) => l.trim().split(/\s{2,}|\s+(?=\d+k)/)[0]?.replace(/^\d+\s+/, "")),
@@ -116,16 +134,16 @@ describe("token-report", () => {
 
   const callRows = (out: string) => out.slice(out.indexOf("## Tool calls")).split("\n").filter((l) => /^ +\d+ /.test(l));
 
-  it("--calls shows each API call's cost once, and a cache expiry as one large cost", () => {
-    const rows = callRows(run("--session", "aaaa", "--calls"));
+  it("--calls shows each API call's cost once, and a cache expiry as one large cost", async () => {
+    const rows = callRows(await run("--session", "aaaa", "--calls"));
     // input 10 + read 200 + output 500 = 710; then 10 + 40000 × 1.25 + 500 = 50510
     assert.match(rows[0] ?? "", /^\s+1 exploration\s+0k\s+2k\s+1k\s/);
     assert.match(rows[1] ?? "", /^\s+2 exploration\s+0k\s+2k\s+"\s/);
     assert.match(rows[2] ?? "", /^\s+3 exploration\s+0k\s+40k\s+51k\s/);
   });
 
-  it("--agent main picks the main transcripts only, so --calls lists the calls --show main addresses", () => {
-    const out = run("--session", "aaaa", "--agent", "main", "--calls");
+  it("--agent main picks the main transcripts only, so --calls lists the calls --show main addresses", async () => {
+    const out = await run("--session", "aaaa", "--agent", "main", "--calls");
     assert.match(out, /1 sessions, 0 subagents/);
     assert.match(out, /## Subagents[^\n]*\n  none \(--agent main/);
     const calls = out.slice(out.indexOf("## Tool calls"), out.indexOf("## Cache writes"));
@@ -134,37 +152,37 @@ describe("token-report", () => {
     assert.deepEqual(callRows(calls).map((l) => l.trim().split(/\s+/)[0]), ["1", "2", "3"]);
     assert.match(callRows(calls)[0] ?? "", /Bash: ls docs/);
     assert.match(callRows(calls)[2] ?? "", /Read: docs\/a\.md/);
-    assert.match(run("--agent", "MAIN"), /1 sessions, 0 subagents/);
-    assert.match(run("--session", "zzzz", "--agent", "main"), /No transcript .* matches --session zzzz --agent main/);
-    const sub = run("--session", "aaaa", "--agent", "b1b1", "--calls");
+    assert.match(await run("--agent", "MAIN"), /1 sessions, 0 subagents/);
+    assert.match(await run("--session", "zzzz", "--agent", "main"), /No transcript .* matches --session zzzz --agent main/);
+    const sub = await run("--session", "aaaa", "--agent", "b1b1", "--calls");
     assert.match(sub, /0 sessions, 1 subagents/);
     const subCalls = sub.slice(sub.indexOf("## Tool calls"), sub.indexOf("## Cache writes"));
     assert.doesNotMatch(subCalls, /aaaa1111 main|ls docs/);
     assert.equal(callRows(subCalls).length, 5);
   });
 
-  it("--top keeps the costliest rows per transcript, in call order, and counts the rest", () => {
-    const out = run("--session", "aaaa", "--calls", "--top", "2");
+  it("--top keeps the costliest rows per transcript, in call order, and counts the rest", async () => {
+    const out = await run("--session", "aaaa", "--calls", "--top", "2");
     const calls = out.slice(out.indexOf("## Tool calls"));
     const main = /aaaa1111 main[^\n]*\n((?: {4}[^\n]*\n)*)/.exec(calls)?.[1] ?? "";
     assert.deepEqual(main.split("\n").filter((l) => /^ +\d+ /.test(l)).map((l) => l.trim().split(" ")[0]), ["1", "3"]);
     assert.match(main, /… 1 rows left out \(--top 2\)/);
   });
 
-  it("--show prints the text before each call, its input, and its result's size, never the body", () => {
-    const out = run("--session", "aaaa", "--show", "main:1-2");
+  it("--show prints the text before each call, its input, and its result's size, never the body", async () => {
+    const out = await run("--session", "aaaa", "--show", "main:1-2");
     assert.match(out, /^## Tool calls 1-2 of aaaa1111 main/);
     assert.match(out, /1 exploration {2}cost 1k .*\n {4}text: Looking at the docs folder first\.\n {4}input: ls docs\n {4}result: 13 chars/);
     assert.match(out, /2 exploration {2}cost " \(API call shared with the call before; 1k\).*\n {4}input: ls src\n {4}result: 720 chars, ~0k tokens/);
     assert.doesNotMatch(out, /SECRET-BODY|## Spend|text: Looking.*\n.*\n.*\n.*\n {4}text/);
-    assert.match(run("--show", "b2b2:1-1"), /sub b2b2b2 Unit B2[\s\S]*input: cat > tmp\/scratch\/unit-b2-sweep\.ts/);
+    assert.match(await run("--show", "b2b2:1-1"), /sub b2b2b2 Unit B2[\s\S]*input: cat > tmp\/scratch\/unit-b2-sweep\.ts/);
   });
 
-  it("a listing over 200 rows prints each transcript's 10 costliest and saves the rest under tmp/logs", () => {
+  it("a listing over 200 rows prints each transcript's 10 costliest and saves the rest under tmp/logs", async () => {
     const big = mkdtempSync(join(tmpdir(), "ageben-token-report-big-"));
     try {
       writeFileSync(join(big, "cccc3333.jsonl"), transcript(Array.from({ length: 205 }, (_, i) => bash(`ls dir${i}`))));
-      const out = execFileSync("node", ["scripts/token-report.mjs", "--dir", big, "--since", "2020-01-01", "--calls"], { cwd: REPO_ROOT, encoding: "utf8" });
+      const out = ok(await report(["--dir", big, "--since", "2020-01-01", "--calls"], checkout));
       assert.match(out, /205 rows: each transcript's 10 costliest here; the full listing is in tmp\/logs\/token-report-calls\.txt/);
       assert.equal(callRows(out).length, 10);
       assert.match(out, /… 195 rows left out \(see tmp\/logs\/token-report-calls\.txt\)/);
@@ -175,16 +193,18 @@ describe("token-report", () => {
     }
   });
 
-  it("--meta-reads prints a share row per agent type and each type's meta pages", () => {
+  it("--meta-reads prints a share row per agent type and each type's meta pages", async () => {
     const meta = mkdtempSync(join(tmpdir(), "ageben-token-report-meta-"));
     try {
       const page = "docs/meta/code-layout.md";
-      writeFileSync(join(meta, "mmmm1111.jsonl"), transcript([{ name: "Read", input: { file_path: join(REPO_ROOT, page) }, result: "x".repeat(4000) }]));
+      mkdirSync(join(checkout, "docs", "meta"), { recursive: true });
+      writeFileSync(join(checkout, page), "# Code layout\n");
+      writeFileSync(join(meta, "mmmm1111.jsonl"), transcript([{ name: "Read", input: { file_path: join(checkout, page) }, result: "x".repeat(4000) }]));
       const subs = join(meta, "mmmm1111", "subagents");
       mkdirSync(subs, { recursive: true });
       writeFileSync(join(subs, "agent-w1w1w1.meta.json"), JSON.stringify({ description: "Unit W1", agentType: "worker" }));
       writeFileSync(join(subs, "agent-w1w1w1.jsonl"), transcript([bash(`sed -n '1,20p' ${page}`, "y".repeat(800))]));
-      const out = execFileSync("node", ["scripts/token-report.mjs", "--dir", meta, "--since", "2020-01-01", "--meta-reads"], { cwd: REPO_ROOT, encoding: "utf8" });
+      const out = ok(await report(["--dir", meta, "--since", "2020-01-01", "--meta-reads"], checkout));
       assert.match(out, /## Meta reads by agent type/);
       assert.match(out, /\n\s+session\s+1\s+\d+k\s+\d+k\s+[\d.]+%/);
       assert.match(out, /\n\s+worker\s+1\s+\d+k\s+\d+k\s+[\d.]+%/);
@@ -198,8 +218,8 @@ describe("token-report", () => {
     }
   });
 
-  it("lists shapes that recur in 3 or more subagents, with the unit stem replaced", () => {
-    const out = run();
+  it("lists shapes that recur in 3 or more subagents, with the unit stem replaced", async () => {
+    const out = await run();
     const shapes = out.slice(out.indexOf("## Recurring shapes"), out.indexOf("## Skills"));
     assert.match(shapes, /3\s+3\s+write scratch\/\*-sweep\.ts/);
     assert.match(shapes, /3\s+3\s+run scratch\/\*-sweep\.ts/);
@@ -207,7 +227,7 @@ describe("token-report", () => {
     assert.doesNotMatch(shapes, /probe|verify/);
   });
 
-  it("with --session, counts the selected sessions' hook fires per hook and kind, then per agent", () => {
+  it("with --session, counts the selected sessions' hook fires per hook and kind, then per agent", async () => {
     const log = join(dir, "hook-fires.jsonl");
     const fire = (hook: string, kind: string, session: string, agent: string | null, agentType: string | null) =>
       JSON.stringify({ t: "2026-01-01T10:00:00.000Z", hook, kind, session, agent, agentType });
@@ -222,7 +242,7 @@ describe("token-report", () => {
         "not json",
       ].join("\n") + "\n",
     );
-    const out = runWith(log, "--session", "aaaa");
+    const out = await runWith(log, "--session", "aaaa");
     const section = out.slice(out.indexOf("## Hook fires"), out.indexOf("## Skills"));
     assert.ok(out.indexOf("## Recurring shapes") < out.indexOf("## Hook fires"));
     assert.match(section, /4 in the selected sessions/);
@@ -231,11 +251,11 @@ describe("token-report", () => {
     assert.match(section, /3\s+b1b1b1 Unit B1\s+read-guard 2, call-counter 1/);
     assert.match(section, /1\s+main aaaa1111\s+call-counter 1/);
     assert.doesNotMatch(section, /c9c9c9/);
-    assert.doesNotMatch(runWith(log, "--session", "aaaa", "--agent", "nothing like it"), /## Hook fires/);
-    assert.doesNotMatch(runWith(log), /## Hook fires/);
-    assert.doesNotMatch(run("--session", "aaaa"), /## Hook fires/);
+    assert.doesNotMatch(await runWith(log, "--session", "aaaa", "--agent", "nothing like it"), /## Hook fires/);
+    assert.doesNotMatch(await runWith(log), /## Hook fires/);
+    assert.doesNotMatch(await run("--session", "aaaa"), /## Hook fires/);
     writeFileSync(log, fire("read-guard", "deny", "zzzz9999", null, null) + "\n");
-    assert.doesNotMatch(runWith(log, "--session", "aaaa"), /## Hook fires/);
+    assert.doesNotMatch(await runWith(log, "--session", "aaaa"), /## Hook fires/);
   });
 });
 
@@ -296,21 +316,20 @@ describe("token-report --gaps and Flags", () => {
     rmSync(checkout, { recursive: true, force: true });
   });
 
-  const run = (...args: string[]) =>
-    execFileSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--dir", dir, "--since", "2020-01-01", ...args], { cwd: checkout, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: join(dir, "no-hook-fires.jsonl") } });
+  const run = async (...args: string[]) => ok(await report(["--dir", dir, "--since", "2020-01-01", ...args], checkout, { HOOK_FIRE_LOG: join(dir, "no-hook-fires.jsonl") }));
 
-  it("--gaps 2 lists the 3- and 4-minute gaps with the calls around them, not the 1-minute one, and marks the background build", () => {
-    const out = run("--session", "gggg", "--gaps", "2");
+  it("--gaps 2 lists the 3- and 4-minute gaps with the calls around them, not the 1-minute one, and marks the background build", async () => {
+    const out = await run("--session", "gggg", "--gaps", "2");
     const section = out.slice(out.indexOf("## Gaps over 2 min"));
     assert.match(section, /^## Gaps over 2 min between calls \(2\)/);
     assert.match(section, /\n {2}3\.0 min {2}2026-01-01 10:00 {2}main gggg7777 {2}background running: Bash 1\n {4}before: 1 check {2}Bash: npm run build\n {4}after: {2}2 exploration {2}Read: docs\/a\.md\n/);
     assert.match(section, /\n {2}4\.0 min {2}2026-01-01 10:04 {2}main gggg7777\n {4}before: 2 exploration {2}Read: docs\/a\.md\n {4}after: {2}3 exploration {2}Bash: ls docs/);
     assert.doesNotMatch(section, /1\.0 min/);
-    assert.doesNotMatch(run("--session", "gggg"), /## Gaps over/);
-    assert.match(run("--session", "gggg", "--gaps", "5"), /## Gaps over 5 min between calls \(0\)[^\n]*\n {2}none/);
+    assert.doesNotMatch(await run("--session", "gggg"), /## Gaps over/);
+    assert.match(await run("--session", "gggg", "--gaps", "5"), /## Gaps over 5 min between calls \(0\)[^\n]*\n {2}none/);
   });
 
-  it("with --session, the Cluster growth section gives each cluster commit's span, the start and end, and the mean beside CLUSTER_FACTOR", () => {
+  it("with --session, the Cluster growth section gives each cluster commit's span, the start and end, and the mean beside CLUSTER_FACTOR", async () => {
     writeFileSync(
       join(dir, "cccc3333.jsonl"),
       transcript([
@@ -322,15 +341,15 @@ describe("token-report --gaps and Flags", () => {
         bash(`git commit -m "demo: handoff"`),
       ]),
     );
-    const out = run("--session", "cccc");
+    const out = await run("--session", "cccc");
     const section = out.slice(out.indexOf("## Cluster growth"));
     assert.match(section, /\n {2}demo · cccc3333 · C1: read 1k · growth 2k · ratio \d+\.\d · 2 calls\n {2}demo · cccc3333 · C2: read 1k · growth 2k · ratio \d+\.\d · 2 calls\n/);
     assert.match(section, /\n {2}demo · cccc3333: start 1 calls, context 1k → 1k · end 1 calls, context 5k → 6k\n {2}mean ratio \d+\.\d\d over 2 spans in 1 phase · CLUSTER_FACTOR \d/);
-    assert.match(run("--session", "ffff"), /## Cluster growth[^\n]*\n {2}no cluster commits\n/);
+    assert.match(await run("--session", "ffff"), /## Cluster growth[^\n]*\n {2}no cluster commits\n/);
   });
 
-  it("the Flags section lists one row per candidate kind, and not a check rerun after an edit", () => {
-    const out = run("--session", "ffff");
+  it("the Flags section lists one row per candidate kind, and not a check rerun after an edit", async () => {
+    const out = await run("--session", "ffff");
     const section = out.slice(out.indexOf("## Flags"), out.indexOf("## Subagents"));
     const rows = section.split("\n").filter((l) => /^ {2}\S/.test(l));
     const row = (kind: string, calls: string) => rows.find((l) => l.startsWith(`  ${kind.padEnd(14)} sub w1w1w1 Unit W1  calls ${calls}  `));
@@ -346,8 +365,8 @@ describe("token-report --gaps and Flags", () => {
     assert.doesNotMatch(section, /calls (4, 5|5)\b/);
   });
 
-  it("flags no heavy run outside a worker, and says none when nothing is flagged", () => {
-    assert.match(run("--session", "gggg"), /## Flags: kind, transcript, calls, weighted tokens, what \(0 candidates\)\n {2}none/);
+  it("flags no heavy run outside a worker, and says none when nothing is flagged", async () => {
+    assert.match(await run("--session", "gggg"), /## Flags: kind, transcript, calls, weighted tokens, what \(0 candidates\)\n {2}none/);
   });
 });
 
@@ -373,23 +392,33 @@ describe("token-report --story and --retro", () => {
     rmSync(root, { recursive: true, force: true });
     rmSync(projects, { recursive: true, force: true });
   });
-  const story = (...args: string[]) =>
-    execFileSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") } });
+  const env = () => ({ TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") });
+  const story = async (...args: string[]) => ok(await report(args, root, env()));
 
-  it("refuses --retro without --story", () => {
-    assert.throws(() => execFileSync("node", ["scripts/token-report.mjs", "--retro"], { cwd: REPO_ROOT, encoding: "utf8", stdio: "pipe" }), /--retro needs --story/);
+  it("refuses --retro without --story", async () => {
+    const out = await report(["--retro"], root, env());
+    assert.equal(out.status, 2);
+    assert.match(out.stderr, /--retro needs --story/);
   });
 
-  it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", () => {
-    const out = story("--story", "demo");
+  it("runs as a script under plain node, registering the loader the backlog store's modules need, and exits with the report's code", async () => {
+    const script = (...args: string[]) => spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...env() } });
+    const out = script("--story", "demo");
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /^Token report for story demo\n1 sessions, 0 subagents/);
+    assert.equal(script("--retro").status, 2);
+  });
+
+  it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", async () => {
+    const out = await story("--story", "demo");
     assert.match(out, /^Token report for story demo\n1 sessions, 0 subagents/);
     assert.match(out, /## Steps\n\nphase 1: 2 pts\n {2}c1000000 phase-owner 1: \$\S+ \(recorded \$1\.00\)/);
     assert.match(out, /No transcript: gone0000-1/);
     assert.ok(out.indexOf("## Steps") < out.indexOf("## Phases") && out.indexOf("## Phases") < out.indexOf("## Spend by component"));
   });
 
-  it("--story --retro prints the compact view in its order", () => {
-    const out = story("--story", "demo", "--retro");
+  it("--story --retro prints the compact view in its order", async () => {
+    const out = await story("--story", "demo", "--retro");
     const order = ["## Steps", "## Phases", "## Gaps over 2 min", "## The 1 costliest transcripts", "## Flags", "## Recurring shapes", "## Hook fires", "## Phase reports"].map((h) => out.indexOf(h));
     assert.ok(order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1]!)), String(order));
     assert.doesNotMatch(out, /## Spend by component|## Skipped since/);
@@ -413,53 +442,53 @@ describe("token-report --session without --dir", () => {
     rmSync(root, { recursive: true, force: true });
     rmSync(projects, { recursive: true, force: true });
   });
-  const session = (ids: string) =>
-    spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--session", ids], { cwd: root, encoding: "utf8", env: { ...process.env, TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") } });
+  const env = () => ({ TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") });
+  const session = (ids: string) => report(["--session", ids], root, env());
 
-  it("reads every folder of the repo, so a conductor's transcript in a worktree's folder is found", () => {
-    const out = session("r1000000,c1000000");
+  it("reads every folder of the repo, so a conductor's transcript in a worktree's folder is found", async () => {
+    const out = await session("r1000000,c1000000");
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^Token report[^\n]*\n2 sessions, 0 subagents/);
     assert.doesNotMatch(out.stderr, /warning/);
   });
 
-  it("warns on stderr for an id it finds no transcript for, and reports the others", () => {
-    const out = session("r1000000,zz000000");
+  it("warns on stderr for an id it finds no transcript for, and reports the others", async () => {
+    const out = await session("r1000000,zz000000");
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stderr, /^warning: no transcript for session zz000000$/m);
     assert.doesNotMatch(out.stderr, /r1000000/);
     assert.match(out.stdout, /1 sessions, 0 subagents/);
   });
 
-  it("--meta-reads with no API calls names the count of the repo's folders, not their paths", () => {
-    const out = spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--meta-reads", "--since", "2099-01-01"], { cwd: root, encoding: "utf8", env: { ...process.env, TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") } });
+  it("--meta-reads with no API calls names the count of the repo's folders, not their paths", async () => {
+    const out = await report(["--meta-reads", "--since", "2099-01-01"], root, env());
     assert.equal(out.status, 0, out.stderr);
     assert.equal(out.stdout.trim(), `No API calls in 2 project folders of ${root} between 2099-01-01 and 9999.`);
   });
 });
 
 describe("token-report refuses a bad window", () => {
-  const run = (...args: string[]) => spawnSync("node", ["scripts/token-report.mjs", ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+  const run = (...args: string[]) => report(args, REPO_ROOT);
 
-  it("refuses a --since or --until value that is not a date, with one line naming it", () => {
+  it("refuses a --since or --until value that is not a date, with one line naming it", async () => {
     for (const flag of ["--since", "--until"]) {
-      const out = run(flag, "notadate");
+      const out = await run(flag, "notadate");
       assert.equal(out.status, 2, out.stderr);
       assert.equal(out.stderr, `${flag} takes a date such as 2026-12-01, not "notadate"\n`);
     }
   });
 
-  it("refuses --meta-reads --agent with no --since, since it would read every date of every folder", () => {
-    const out = run("--meta-reads", "--agent", "main");
+  it("refuses --meta-reads --agent with no --since, since it would read every date of every folder", async () => {
+    const out = await run("--meta-reads", "--agent", "main");
     assert.equal(out.status, 2, out.stderr);
     assert.match(out.stderr, /^--meta-reads --agent reads every folder of the repo: give it --since$/m);
   });
 });
 
 describe("token report --help", () => {
-  it("prints the header, naming every flag, and exits 0 before any argument check", () => {
+  it("prints the header, naming every flag, and exits 0 before any argument check", async () => {
     for (const help of ["--help", "-h"]) {
-      const out = spawnSync("node", ["scripts/token-report.mjs", "--retro", help], { cwd: REPO_ROOT, encoding: "utf8" });
+      const out = await report(["--retro", help], REPO_ROOT);
       assert.equal(out.status, 0, out.stderr);
       for (const flag of ["--since", "--until", "--skip", "--dir", "--agent main", "--session", "--calls", "--top N", "--gaps", "--show", "--story", "--retro", "--help"]) assert.ok(out.stdout.includes(flag), flag);
       assert.doesNotMatch(out.stdout, /^\/\//m);

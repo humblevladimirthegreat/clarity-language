@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { confirmAlone, costFindings, costWarnings, parseAllow, TEST_FILE_BUDGET } from "./test-cost.ts";
+import { confirmAlone, costFindings, costWarnings, parseAllow, shownWarnings, TEST_FILE_BUDGET } from "./test-cost.ts";
 
 const map = <V>(rows: [string, V][]) => new Map(rows);
 
@@ -52,5 +52,14 @@ describe("costWarnings", () => {
   });
   it("prints nothing when nothing is over and every row is needed", () => {
     assert.deepEqual(costWarnings([], [], "x"), { shown: [], all: [] });
+  });
+});
+
+describe("shownWarnings", () => {
+  const warnings = ["warning: big.ts is 1600 lines", "warning: test cost: 2 test file(s) over", "warning: test cost: a.test.ts 9.0 s"];
+  it("keeps every line on a PASS, and on a FAIL folds the test cost lines into one naming the list", () => {
+    assert.deepEqual(shownWarnings(warnings, true, "list.txt"), warnings);
+    assert.deepEqual(shownWarnings(warnings, false, "list.txt"), ["warning: big.ts is 1600 lines", "warning: test cost: 2 line(s) left out while verify fails: list.txt"]);
+    assert.deepEqual(shownWarnings(warnings.slice(0, 1), false, "list.txt"), warnings.slice(0, 1));
   });
 });

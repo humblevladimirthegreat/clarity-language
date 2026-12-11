@@ -150,5 +150,10 @@ if (record && !failed.length) {
   for (const line of cost.shown) console.log(line);
   if (cost.all.length) writeFileSync(list, `${cost.all.join("\n")}\n`);
   else rmSync(list, { force: true });
+  // Last, so a `tail` that keeps only the warnings still says the run passed.
+  if (cost.shown.length) {
+    const passed = results.reduce((n, r) => n + Number([...r.out.matchAll(/ℹ pass (\d+)/g)].at(-1)?.[1] ?? 0), 0);
+    console.log(`✓ all ${passed.toLocaleString("en")} tests passed; ${cost.shown.length} test cost warning line(s) above (${tmpRel("logs", "test-cost.txt")})`);
+  }
 }
 process.exit(failed.length ? 1 : 0);

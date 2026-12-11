@@ -99,6 +99,17 @@ export function confirmAlone(findings: readonly CostFinding[], aloneSeconds: (pa
 }
 
 /**
+ * The warning lines `npm run verify` prints under its PASS / FAIL line: all of them on a PASS; on a FAIL the test cost
+ * lines become one naming `listRel`, so they do not stand between the verdict and the new keys.
+ */
+export function shownWarnings(warnings: readonly string[], pass: boolean, listRel: string): string[] {
+  const isCost = (l: string) => l.startsWith("warning: test cost: ");
+  const cost = warnings.filter(isCost);
+  if (pass || !cost.length) return [...warnings];
+  return [...warnings.filter((l) => !isCost(l)), `warning: test cost: ${cost.length} line(s) left out while verify fails: ${listRel}`];
+}
+
+/**
  * The warnings for the last full run in checkout `root`, whose times are in `logsDir`, each likely new finding confirmed
  * with `aloneSeconds`; none when no run left times.
  */
