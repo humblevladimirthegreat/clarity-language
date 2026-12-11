@@ -83,8 +83,8 @@ describe("run-queue state", () => {
   const entries = (...lines: string[]) => lines.map((l) => ({ code: l.slice(0, 2), path: l.slice(3) }));
 
   it("keeps going past another session's notes only", () => {
-    const status = entries(" M docs/meta/notes.md", "?? docs/backlog/ideas/x.md", " M docs/backlog/epics/ready/p.md", " M src/a.ts", " M docs/meta/named.md");
-    assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/ready/p.md", "src/a.ts", "docs/meta/named.md"]);
+    const status = entries(" M docs/meta/notes.md", "?? docs/backlog/ideas/x.md", " M docs/backlog/epics/p.md", " M src/a.ts", " M docs/meta/named.md");
+    assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/p.md", "src/a.ts", "docs/meta/named.md"]);
   });
 
   it("keeps going past the story's own record and log files, which a cloud run writes in its run tree", () => {

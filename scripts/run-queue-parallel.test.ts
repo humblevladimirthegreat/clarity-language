@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
-import { EPICS_READY_DIR, PLANS_ACTIVE_DIR } from "./lib/plan-paths.ts";
+import { EPICS_DIR, PLANS_ACTIVE_DIR } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -296,15 +296,15 @@ describe("run-queue parallel slots", () => {
   it("starts no story beside a refill story under way", async () => {
     const w = parallelWorld([]);
     const id = REFILL_STORY.id;
-    mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
     putStory(w.root, { ...REFILL_STORY, priority: 1 });
     addLone(w, "two", 3);
     const { makeWorktree } = w.deps;
     w.deps.makeWorktree = (story) => {
       const made = makeWorktree(story);
-      mkdirSync(join(w.deps.worktree(story), EPICS_READY_DIR), { recursive: true });
-      writeFileSync(join(w.deps.worktree(story), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+      mkdirSync(join(w.deps.worktree(story), EPICS_DIR), { recursive: true });
+      writeFileSync(join(w.deps.worktree(story), EPICS_DIR, "opt.md"), STANDING_EPIC);
       return made;
     };
     const release = w.gate(id, "1");
@@ -320,8 +320,8 @@ describe("run-queue parallel slots", () => {
 
   it("holds a refill story while a story is under way", async () => {
     const w = parallelWorld(["one"]);
-    mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
     putStory(w.root, REFILL_STORY);
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();

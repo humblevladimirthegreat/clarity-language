@@ -11,7 +11,7 @@ import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 
 let root = mainCheckout("");
@@ -55,8 +55,8 @@ function setState(id: string, state: StoryState): void {
 
 /** Writes epic `name` to `ready/` with `header` under its status line, and gives its record `priority`. */
 function putEpic(name: string, priority: number | null, header = ""): void {
-  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-  writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`);
+  mkdirSync(join(root, EPICS_DIR), { recursive: true });
+  writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`);
   if (priority !== null) world.epics[name] = priority;
   seedRoot(root, world.stories, world.states, world.epics);
 }

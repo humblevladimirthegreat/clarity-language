@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { EPICS_READY_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, PLANS_READY_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT } from "./plan-paths.ts";
 import { reuseDecision, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
 describe("reuseDecision", () => {
   it("reuses when only the backlog and plans changed", () => {
-    assert.deepEqual(reuseDecision(record, [`${PLANS_ACTIVE_DIR}/plan.md`, `${IDEAS_DIR}/x.md`], [`${PLANS_READY_DIR}/y.md`, `${EPICS_READY_DIR}/e.md`]), { reuse: true });
+    assert.deepEqual(reuseDecision(record, [`${PLANS_ACTIVE_DIR}/plan.md`, `${IDEAS_DIR}/x.md`], [`${PLANS_ACTIVE_DIR}/y.md`, `${EPICS_DIR}/e.md`]), { reuse: true });
   });
 
   it("reuses when only docs/plans/ changed", () => {

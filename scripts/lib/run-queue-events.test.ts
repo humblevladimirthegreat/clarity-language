@@ -59,7 +59,7 @@ describe("the events of a story's run", () => {
     // The files a status change carries are commits on the run branch, made before the merge that brings them.
     const carried = ["alpha: done, its story file moved to docs/backlog/done/"];
     assert.deepEqual(w.commits.filter((c) => carried.includes(c) || c === merged), [...carried, merged]);
-    for (const [file, there] of [["done/alpha.md", true], ["stories/alpha.md", false], ["epics/ready/alpha-epic.md", false]] as const) {
+    for (const [file, there] of [["done/alpha.md", true], ["stories/alpha.md", false], ["epics/alpha-epic.md", false]] as const) {
       assert.equal(existsSync(join(w.root, "docs/backlog", file)), there, file);
     }
 

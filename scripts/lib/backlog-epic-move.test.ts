@@ -37,12 +37,12 @@ describe("withStatus", () => {
 describe("the epics' move", () => {
   let root: MainCheckout;
   const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
-  const write = (rel: string, text: string): void => {
-    mkdirSync(join(root, rel, ".."), { recursive: true });
-    writeFileSync(join(root, rel), text);
+  const write = (rel: string, text: string, at: string = root): void => {
+    mkdirSync(join(at, rel, ".."), { recursive: true });
+    writeFileSync(join(at, rel), text);
   };
   const commits = (): number => Number(sh("rev-list", "--count", "HEAD"));
-  const explain = (): string => explainNext(next(loadBacklog(root)));
+  const explain = (at: string = root): string => explainNext(next(loadBacklog(at)));
   const story = (id: string, epic: string, priority: number): Story => ({
     status: "todo",
     epic,
@@ -55,27 +55,39 @@ describe("the epics' move", () => {
     body: "The part.\n\n## Definition of Done\n\n- The part is done.\n",
   });
 
+  const stories = (): Story[] => [story("a1", "alpha.md", 2), story("b1", "beta.md", 1), story("g1", "gamma.md", 3)];
+  /** The fixture's stories and epics in the checkout at `at`, each epic in the folder `folder` gives it, and its store seeded. */
+  const lay = (at: string, folder: (status: "READY" | "REFINING") => string): void => {
+    write(`${folder("READY")}/alpha.md`, alpha, at);
+    write(`${folder("READY")}/gamma.md`, gamma, at);
+    write(`${folder("REFINING")}/beta.md`, beta, at);
+    for (const { status: _status, priority: _priority, ...front } of stories()) writeStoryFile(at, { ...front, done: false } as StoryFile);
+    seedRoot(at, stories(), {}, { "alpha.md": 2, "beta.md": 1, "gamma.md": 3 });
+  };
+  /** The same backlog in a checkout built in the one folder, which is what the live readers read. */
+  let current: MainCheckout;
+
   beforeEach(() => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-epic-move-")));
     sh("init", "-q", "-b", "main");
     for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
     writeFileSync(join(root, ".gitignore"), "tmp/\n");
-    write(`${READY}/alpha.md`, alpha);
-    write(`${READY}/gamma.md`, gamma);
-    write(`${REFINING}/beta.md`, beta);
-    const stories = [story("a1", "alpha.md", 2), story("b1", "beta.md", 1), story("g1", "gamma.md", 3)];
-    for (const { status: _status, priority: _priority, ...front } of stories) writeStoryFile(root, { ...front, done: false } as StoryFile);
+    lay(root, (status) => (status === "READY" ? READY : REFINING));
     sh("add", "-A");
     sh("commit", "-q", "-m", "the old layout");
-    seedRoot(root, stories, {}, { "alpha.md": 2, "beta.md": 1, "gamma.md": 3 });
+    current = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-epic-move-current-")));
+    lay(current, () => ONE);
   });
   afterEach(() => {
     forgetStore(root);
+    forgetStore(current);
     rmSync(root, { recursive: true, force: true });
+    rmSync(current, { recursive: true, force: true });
   });
 
-  it("moves every epic in one commit, next --explain the same, and a second run adds no commit", () => {
-    const before = explain();
+  it("moves every epic in one commit, next --explain the same as a checkout built in the one folder, and a second run adds no commit", () => {
+    // The live readers read the one folder alone, so the old layout's reading is taken from the same backlog built there.
+    const before = explain(current);
     assert.match(before, /blocked epic refining/, "the fixture's refining epic blocks its story");
     const count = commits();
 

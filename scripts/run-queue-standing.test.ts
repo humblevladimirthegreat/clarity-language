@@ -7,7 +7,7 @@ import { dirname, join, relative } from "node:path";
 
 import { loadBacklog, next, type Story } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile } from "./lib/backlog-files.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
@@ -75,8 +75,8 @@ const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-
  */
 function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   const w = world([], { phases: 1, ...opts }) as StandingWorld;
-  mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
-  writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+  mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+  writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
   seedPriority(w.root, { kind: "epic", id: "opt.md" }, 1, "user");
   putStory(w.root, REFILL_STORY);
   w.refill = REFILL_STORY.id;
@@ -88,8 +88,8 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   const { makeWorktree, phase, agent } = w.deps;
   w.deps.makeWorktree = (id) => {
     const made = makeWorktree(id);
-    mkdirSync(join(w.deps.worktree(id), EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    mkdirSync(join(w.deps.worktree(id), EPICS_DIR), { recursive: true });
+    writeFileSync(join(w.deps.worktree(id), EPICS_DIR, "opt.md"), STANDING_EPIC);
     return made;
   };
   w.deps.phase = async (cwd, id, name, launch) => {
@@ -153,7 +153,7 @@ describe("run-queue standing epics", () => {
     // A checkout's files: the done story's, the epic's and the source's, on main and in the run worktree.
     const seed = (root: string): void => {
       writeStoryFileOf(root, quoting);
-      writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epic);
+      writeFileSync(join(root, EPICS_DIR, "opt.md"), epic);
       writeFileSync(join(root, source), items(quoted, open));
     };
     putStory(w.root, quoting);
@@ -212,7 +212,7 @@ describe("run-queue standing epics", () => {
       const { makeWorktree } = w.deps;
       w.deps.makeWorktree = (id) => {
         const made = makeWorktree(id);
-        writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), epic);
+        writeFileSync(join(w.deps.worktree(id), EPICS_DIR, "opt.md"), epic);
         return made;
       };
       w.handoffHook = (id, phase) => handoffWith(id, phase).replace("1. D1, the rest", "1. D1 and D2, the rest");

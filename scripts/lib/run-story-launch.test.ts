@@ -11,7 +11,7 @@ import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, git as realGit } from "./run-queue-procs.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
@@ -47,7 +47,7 @@ function put(root: string, known: Known, list: Story[], states: Record<string, S
     writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...story, done } as unknown as StoryFile));
   }
   const all = [...known.values()];
-  const epics = Object.fromEntries(readdirSync(join(root, EPICS_READY_DIR)).map((name) => [name, 1]));
+  const epics = Object.fromEntries(readdirSync(join(root, EPICS_DIR)).map((name) => [name, 1]));
   seedRoot(root, all.map((k) => k.story), Object.fromEntries(all.map((k) => [k.story.id, k.state])), epics);
 }
 
@@ -99,7 +99,7 @@ describe("run-story launch checks", () => {
   beforeEach(() => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-launch-")));
     known = new Map();
-    const epic = join(root, EPICS_READY_DIR, "e.md");
+    const epic = join(root, EPICS_DIR, "e.md");
     mkdirSync(join(epic, ".."), { recursive: true });
     writeFileSync(epic, "# e.md\n\n**Status:** READY\n\n## Problem\n");
     put(root, known, []);
@@ -161,7 +161,7 @@ describe("run-story launch checks", () => {
   });
 
   it("bug P: counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {
-    for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
+    for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
     const held = { held: { by: "x", paths: ["src/a.ts"], why: "footprint" as const, at: "2026-12-07" } };
     // Each candidate `c<n>` shares its epic with one story under way, `x` (a lone story the runner carries on) apart.
     const plan = { phases: ["P1", "P2"], phase: "P2" };

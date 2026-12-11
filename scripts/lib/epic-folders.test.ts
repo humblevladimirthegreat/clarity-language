@@ -1,8 +1,9 @@
 /**
  * Under `scripts/`, only `plan-paths.ts` names an epic folder, old or new (`backlog-store.md#moving-the-files`): every
- * other reader asks `epicFile`, `epicFiles`, `epicPaths` or `newEpicFile`, and an epic's state comes from its
- * **Status:** keyword (`epic-status.ts`), never its folder. Exempt are tests and fixtures, which build the old layout on
- * purpose; the readers of older layouts; and the upgrade step that moves the files.
+ * other reader asks `findEpic`, `epicFiles` or `epicPath`, and an epic's state comes from its **Status:** keyword
+ * (`epic-status.ts`), never its folder. Exempt are tests and fixtures, which build the old layout on purpose; the
+ * readers of older layouts; the upgrade step that moves the files; and the doctor, which stops on a run branch that
+ * still has an epic in an old folder.
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -12,11 +13,11 @@ import { describe, it } from "node:test";
 const SCRIPTS = join(import.meta.dirname, "..");
 const CODE = /\.(?:ts|mts|mjs|js|cjs)$/;
 /** Files allowed to name an epic folder, from `scripts/`. */
-const EXEMPT = new Set(["lib/plan-paths.ts", "lib/backlog-legacy.ts", "lib/backlog-legacy-fixture.ts", "lib/backlog-migrate.ts", "lib/backlog-epic-move.ts"]);
+const EXEMPT = new Set(["lib/plan-paths.ts", "lib/backlog-legacy.ts", "lib/backlog-legacy-fixture.ts", "lib/backlog-migrate.ts", "lib/backlog-epic-move.ts", "lib/backlog-doctor.ts"]);
 /** A test or a fixture, by file name. */
 const TEST_OR_FIXTURE = /\.test\.[a-z]+$|fixture/;
 /** An epic folder by path, or a `plan-paths.ts` constant that names one. */
-const NAMES_EPIC_FOLDER = /backlog\/epics\b|epics\/(?:ready|refining)\b|\b(?:EPICS_DIR|EPICS_READY_DIR|EPICS_REFINING_DIR|EPIC_DIRS|OLD_EPIC_DIRS)\b/;
+const NAMES_EPIC_FOLDER = /backlog\/epics\b|epics\/(?:ready|refining)\b|\b(?:EPICS_DIR|EPICS_READY_DIR|EPICS_REFINING_DIR|OLD_EPIC_DIRS)\b/;
 
 function codeFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

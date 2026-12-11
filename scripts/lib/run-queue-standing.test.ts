@@ -5,7 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { refillFront } from "./backlog-standing.ts";
-import { EPICS_READY_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { STORIES_DIR } from "./plan-paths.ts";
 import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded } from "./run-queue-standing.ts";
 
 describe("run-queue standing", () => {

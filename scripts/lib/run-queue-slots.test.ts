@@ -8,7 +8,7 @@ import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlo
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { EPICS_DIR } from "./plan-paths.ts";
 import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 
@@ -33,7 +33,7 @@ describe("run-queue-slots", () => {
   const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
   function epic(name: string): [string, string] {
-    return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n\n## Problem\n`];
+    return [`${EPICS_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n\n## Problem\n`];
   }
 
   /** The lifecycle a story under way is seeded with when a test names none: one phase, not yet begun. */

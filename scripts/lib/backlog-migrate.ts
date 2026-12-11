@@ -245,7 +245,24 @@ function oldPaths(root: string): { stories: string[]; epics: string[]; states: s
   const tracked = git(root, "ls-files", "-z", "--", STATE_FILES);
   if (!tracked.ok) throw new Error(`git ls-files failed in ${root} (${tracked.reason}): ${tracked.out}`);
   for (const path of tracked.out.split("\0")) if (path.trim()) states.add(path.trim());
-  return { stories: within(STORY_DIRS), epics: within([EPICS_DIR, ...OLD_EPIC_DIRS]), states: [...states].sort() };
+  return { stories: within(STORY_DIRS), epics: oldEpicPaths(root), states: [...states].sort() };
+}
+
+/**
+ * Each epic file with a **Priority:** line, repo-relative and sorted by name. A checkout from before the store's
+ * upgrade to version 5 keeps its epics in the old folders, which `loadFiles` no longer reads, so they are listed here:
+ * for each name, the file in the first folder that has it, the one folder first.
+ */
+function oldEpicPaths(root: string): string[] {
+  const first = new Map<string, string>();
+  for (const dir of [EPICS_DIR, ...OLD_EPIC_DIRS]) {
+    const folder = join(root, dir);
+    for (const name of existsSync(folder) ? readdirSync(folder) : []) if (name.endsWith(".md") && !first.has(name)) first.set(name, `${dir}/${name}`);
+  }
+  return [...first.keys()]
+    .sort()
+    .map((name) => first.get(name)!)
+    .filter((rel) => /^\*\*Priority:\*\*/m.test(readFileSync(join(root, rel), "utf8")));
 }
 
 /** The first place two readings of the views differ, as one line, or null when they are the same. */

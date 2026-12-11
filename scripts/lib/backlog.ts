@@ -399,7 +399,7 @@ function parkBlocks(backlog: Backlog, story: Story): string[] {
   const epic = name === null ? null : (backlog.records?.epics[name] ?? null);
   const record = backlog.records?.stories[story.id];
   const found = record ? blockers(record, epic) : story.status !== "done" && epic?.park !== undefined && epic.park.lifted === undefined ? [{ kind: "parked" as const, on: "epic" as const, park: epic.park }] : [];
-  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${epicFile} parked: ${openDecisions(b.park)}`]));
+  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${name} parked: ${openDecisions(b.park)}`]));
 }
 
 /**

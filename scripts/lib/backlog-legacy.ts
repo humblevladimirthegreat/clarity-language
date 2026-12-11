@@ -12,7 +12,7 @@ import { firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from ".
 import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, epicFile, EPICS_DIR, findEpic, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 
 /** Every folder an epic sat in before the store's upgrade to version 5: the one folder first, then the old ones. */
 const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
@@ -32,10 +32,12 @@ export function legacyCloudIds(root: string): string[] {
     .sort();
 }
 
-/** The number on epic `epic`'s **Priority:** line, where its file still has one; null when it has none, or no file. */
-function epicPriority(root: string, epic: string): number | null {
-  const file = findEpic(root, epicFile(epic));
-  const line = file ? readFileSync(file, "utf8").match(/^\*\*Priority:\*\*(.*)$/m) : null;
+/**
+ * The number on the **Priority:** line of the epic at `file`, where it still has one; null when it has none. The file
+ * is the one `listed` found, in the one folder or an old one, since a checkout before version 5 keeps its epics there.
+ */
+function epicPriority(file: string): number | null {
+  const line = readFileSync(file, "utf8").match(/^\*\*Priority:\*\*(.*)$/m);
   const m = line?.[1]!.match(/^\s*(-?\d+(?:\.\d+)?)\b/);
   return m ? Number(m[1]) : null;
 }
@@ -265,7 +267,7 @@ export function readLegacy(root: string): Legacy {
   const epicCommits = traced("^\\*\\*Priority:\\*\\*",[...epicFolders.keys()].flatMap((name) => EPIC_DIRS.map((dir) => `${dir}/${name}`)), true);
   const epics = [...epicFolders].map(([file, folder]): LegacyEpic => {
     const created = iso(firstCommit(root, join(root, folder, file), true));
-    return { file, folder, priority: priority({ kind: "epic", id: file }, epicPriority(root, file), epicCommits.get(file), created), created };
+    return { file, folder, priority: priority({ kind: "epic", id: file }, epicPriority(join(root, folder, file)), epicCommits.get(file), created), created };
   });
 
   // A repository with no commit can still have fetched a remote's branches, so only a folder in none is not asked.

@@ -9,7 +9,7 @@ import { decide } from "./backlog-decide.ts";
 import type { NewPark } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 
@@ -23,7 +23,7 @@ function must(cwd: string, ...args: string[]): string {
 const ID = "2026-12-01-pick";
 const EPIC = "e.md";
 const STORY_REL = `${STORIES_DIR}/${ID}.md`;
-const EPIC_REL = `${EPICS_READY_DIR}/${EPIC}`;
+const EPIC_REL = `${EPICS_DIR}/${EPIC}`;
 const NOW = new Date("2026-12-10T09:00:00.000Z");
 const noPause = (): void => {};
 

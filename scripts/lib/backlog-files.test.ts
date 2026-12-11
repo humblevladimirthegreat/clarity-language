@@ -8,7 +8,7 @@ import { REPO_ROOT } from "../../src/repo-paths.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { type BacklogFiles, joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, type StoryFile, storyFileSchema, storyFileText, validateFiles, writeStoryFile } from "./backlog-files.ts";
 import { newEpicRecord, newStoryRecord } from "./backlog-record.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = "";
 
@@ -157,8 +157,8 @@ describe("backlog files: a story file", () => {
     putStory("odd", { status: "no such status", epic: null, priority: "high" });
     putStory("gone", { status: "done", epic: "e.md", priority: null }, true);
     putStory("new", { epic: "e.md" });
-    put(...epic("e.md", "**Priority:** 2\n", "READY", EPICS_READY_DIR));
-    put(...epic("unnamed.md", "**Priority:** 3 for now\n", "REFINING", EPICS_REFINING_DIR));
+    put(...epic("e.md", "**Priority:** 2\n", "READY", EPICS_DIR));
+    put(...epic("unnamed.md", "**Priority:** 3 for now\n", "REFINING", EPICS_DIR));
     put(...epic("plain.md"));
     const files = loadFiles(root);
     assert.deepEqual(files.problems, []);
@@ -170,8 +170,8 @@ describe("backlog files: a story file", () => {
       `${STORIES_DIR}/odd.md`,
       `${STORIES_DIR}/old.md`,
       `${DONE_STORIES_DIR}/gone.md`,
-      `${EPICS_READY_DIR}/e.md`,
-      `${EPICS_REFINING_DIR}/unnamed.md`,
+      `${EPICS_DIR}/e.md`,
+      `${EPICS_DIR}/unnamed.md`,
     ]);
     assert.deepEqual(validateFiles(files), []);
   });

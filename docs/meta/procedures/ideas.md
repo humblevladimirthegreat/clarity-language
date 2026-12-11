@@ -10,7 +10,7 @@ How to write and keep an **idea**: a loose spec in `docs/backlog/ideas/` for a c
 ## Folder and links
 <!-- when: task=move-document -->
 
-Work passes through three documents. An **idea** holds a problem and a sketch. An **epic** holds the settled design, and the user settles its decisions; its stories split it into parts, ranked in the product backlog ([the backlog](backlog.md)). A **plan** holds the phases and units that build one story, and the agent writes it. One epic may lead to several plans, one for each story. Each document's folder says which stage it is at, and its Status keyword matches its folder:
+Work passes through three documents. An **idea** holds a problem and a sketch. An **epic** holds the settled design, and the user settles its decisions; its stories split it into parts, ranked in the product backlog ([the backlog](backlog.md)). A **plan** holds the phases and units that build one story, and the agent writes it. One epic may lead to several plans, one for each story. Each document's folder says which stage it is at, and its Status keyword matches its folder. Epics are the exception: they all sit in `docs/backlog/epics/`, and their Status keyword alone says whether they are ready or refining:
 
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
@@ -20,7 +20,6 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 | `docs/backlog/rejected/` | ideas and epics turned down, kept as they were | `REJECTED` |
 | `docs/backlog/stories/` | stories not done, `<id>.md`; a story's status, priority and run state are in the [store](backlog.md#story-state-files) | none |
 | `docs/backlog/done/` | done stories ([Definition of Done](backlog.md#definition-of-done)) | none |
-| `docs/plans/ready/` | plans written from a ready story, no phase started | `READY` |
 | `docs/plans/active/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
 | `docs/plans/run-state/<plan>/` | a plan's run state: phase reports and unit notes | none |
 
