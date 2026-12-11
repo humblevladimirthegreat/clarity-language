@@ -313,6 +313,7 @@ Other work that lands on `main` meets a story's work before the story merges, no
 
 - **In a run**, the runner rebases ([rebase between phases](runs.md#rebase-between-phases); [running in a worktree](runs.md#running-in-a-worktree), step 5), and the phase owner never rebases. Each phase's start baseline then already holds `main` as it stood, so the phase's full `verify` shows only the phase's own errors.
 - **Outside a run**, the session owning the phase rebases right before the full `verify`: `git fetch origin main` and, when `origin/main` has commits the branch lacks, `git rebase origin/main`. Gate it on a real count, as in `[ -n "$(git rev-list -1 HEAD..origin/main)" ] && git rebase origin/main`: chaining `… | wc -l && git rebase` always rebases, and a plain rebase flattens the branch's merge commits even when `main` is already an ancestor.
+- **A session's own branch** (work in a worktree that is not a story) takes the same order: while it works, `npm test -- FILE` for the files it changed and `npm run verify -- --changed`; once the work is committed, no further check until the merge. At the merge it rebases onto `main` when `main` has moved, runs `npm run verify -- --since main` once, and fast-forwards `main`. A check before the rebase covers a tree that never lands, since the runner moves `main` with each story it merges.
 
 Whoever rebases settles each conflict the same way:
 
