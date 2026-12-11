@@ -67,6 +67,8 @@ export function forgetStore(root?: string): void {
 
 /** A record the store holds and its rules refuse: what it is the record of, and why. */
 export type BadRecord = { subject: StoredSubject; problem: string };
+/** The store's key of a story or an epic, for a module the store's importers rule keeps off `backlog-store.ts`. */
+export type { Subject } from "./backlog-store.ts";
 
 /**
  * The records of `root`'s store for a reader that never throws on content. Every record, when all of them parse.

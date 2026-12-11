@@ -122,7 +122,7 @@ import { refineReport } from "./lib/backlog-refine.ts";
 import { type Park, priorityProblem } from "./lib/backlog-schemas.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
-import type { Subject as StoreSubject } from "./lib/backlog-store.ts";
+import type { Subject as StoreSubject } from "./lib/backlog-store-for.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";

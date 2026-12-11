@@ -55,7 +55,7 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
-import type { Subject } from "./lib/backlog-store.ts";
+import type { Subject } from "./lib/backlog-store-for.ts";
 import { DONE_STORIES_DIR, findEpic, epicFile, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
