@@ -76,7 +76,7 @@ CSS = """
 
 # Ageben note types, sized for phones: a long word shrinks and then wraps instead of widening the card;
 # letter and cue lines are two flex columns (letters or label, then text) so a long line wraps under its
-# text (flashcards.md#letters), and a long piece such as a whole place-name root wraps in its column.
+# text, and a long piece such as a whole place-name root wraps in its column.
 AGEBEN_CSS = CSS + """
 .stem { font-size: min(36px, 8vw); overflow-wrap: anywhere; }
 .letter, .cue { display: flex; align-items: baseline; text-align: left; font-size: 16px; margin: 0.15em auto; max-width: 28em; }

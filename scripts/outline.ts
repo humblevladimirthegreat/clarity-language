@@ -51,7 +51,7 @@
  *      npm run outline -- --exports --undocumented src/parse
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
@@ -358,6 +358,15 @@ function outlineExports(path: string, opts: Options): void {
   for (const file of files) for (const line of exportLines(file, readFileSync(file, "utf8"), opts.undocumented)) console.log(line);
 }
 
+/**
+ * A relative path argument as the caller meant it: npm runs scripts from the repo root, so a path given in another
+ * folder resolves against `INIT_CWD`, the folder npm was run from, and comes back relative to the working directory.
+ */
+export function fromCallerDir(arg: string, callerDir = process.env.INIT_CWD, cwd = process.cwd()): string {
+  if (!callerDir || isAbsolute(arg) || resolve(callerDir) === resolve(cwd)) return arg;
+  return relative(cwd, resolve(callerDir, arg)) || ".";
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const opts: Options = { depth: 6, minTokens: 0, collapse: true, top: 25 };
@@ -380,7 +389,7 @@ function main(): void {
     } else if (args[i]!.startsWith("-")) {
       console.error(`Unknown option ${args[i]}\n${USAGE}`);
       process.exit(1);
-    } else files.push(args[i]!);
+    } else files.push(fromCallerDir(args[i]!));
   }
   if (opts.cluster) {
     if (files.length === 0) {

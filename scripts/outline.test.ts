@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { HELP, bandPages, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
+import { HELP, bandPages, fromCallerDir,deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -142,6 +142,31 @@ describe("outline --help", () => {
     const code = await new Promise((done) => child.on("close", done));
     assert.equal(code, 0);
     assert.equal(out, `${HELP}\n`);
+  });
+});
+
+describe("outline path arguments", () => {
+  it("resolves a relative path against the folder npm was run from, and keeps the rest as given", () => {
+    assert.equal(fromCallerDir("tokens.ts", "/repo/src/parse", "/repo"), "src/parse/tokens.ts");
+    assert.equal(fromCallerDir("../lint", "/repo/src/parse", "/repo"), "src/lint");
+    assert.equal(fromCallerDir(".", "/repo/src", "/repo"), "src");
+    assert.equal(fromCallerDir("docs/grammar/clause.md", "/repo", "/repo"), "docs/grammar/clause.md");
+    assert.equal(fromCallerDir("docs/grammar/clause.md", "", "/repo"), "docs/grammar/clause.md");
+    assert.equal(fromCallerDir("/abs/x.ts", "/repo/src", "/repo"), "/abs/x.ts");
+  });
+
+  it("outlines a bare file name given in src/parse when INIT_CWD names that folder", async () => {
+    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+    const env = { ...process.env, INIT_CWD: join(root, "src", "parse") };
+    // tsx itself, not npx: npx would set INIT_CWD to its own working directory.
+    const child = spawn(join(root, "node_modules", ".bin", "tsx"), ["scripts/outline.ts", "tokens.ts"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    let stderr = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    const code = await new Promise((done) => child.on("close", done));
+    assert.equal(code, 0, stderr);
+    assert.match(out, /src\/parse\/tokens\.ts/);
   });
 });
 

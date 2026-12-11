@@ -2,7 +2,7 @@
  * The backlog store's backup and restore: a store's dump goes to the snapshot ref as one commit on the snapshot
  * before it and is pushed to `origin`, never forced, and a database is built again from the snapshot. A second ref
  * in the clone names the snapshot `origin` is known to hold, so how far `origin` is behind is read with no network.
- * No CLI.
+ * `npm run backlog -- backup` and `restore` call it, as does the runner's push of `main` (`push-main.ts`).
  */
 import { existsSync } from "node:fs";
 

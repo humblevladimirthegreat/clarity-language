@@ -1,4 +1,4 @@
-// Generated blocks on cheat sheets (docs/meta/grammar-docs.md, "Cheat sheets").
+// Generated blocks on cheat sheets (docs/meta/procedures/cheat-sheets.md#cheat-sheets).
 //
 // A sheet marks a block the data owns:
 //

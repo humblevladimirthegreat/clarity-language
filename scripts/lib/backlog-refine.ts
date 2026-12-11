@@ -78,8 +78,8 @@ export function firstAdded(root: string, rels: string[]): Map<string, number | n
 
 /**
  * Whether a commit is an AI commit: it has a `Co-Authored-By` trailer naming Claude, or (before the trailer was the
- * mark) its subject ends `[skip-cd]`. The runner's own commits carry neither; the ones that may set a priority are
- * matched by `setsPriorityByRule`.
+ * mark) its subject ends `[skip-cd]`. Its one caller is the migration's reader (`backlog-legacy.ts`), which counts a
+ * priority commit with this mark, and not known by its subject as the auditor's or the runner's, as an agent's.
  */
 export const aiCommit = (subject: string, coAuthors: string): boolean => /\bclaude\b/i.test(coAuthors) || subject.trimEnd().endsWith("[skip-cd]");
 
