@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`, `scope-traits.md`.
 
+**Areas:** `language`
+
 **Design authority:** stories 1 and 2 restate, with no reading change: each ending table on these pages becomes a gloss of the ending-grade principle; the urge table gains a *directed* column; bars are taught once on [bars](../../grammar/intermediate/bars.md#bars) with one owner rule; the comparison sizes become one table. Story 3 changes one reading, decided under [Open decisions](#open-decisions): a ban over a list or an *every* applies to each member, as an allow and a require do (decision 4 (c)). Decisions 1, 2, 3 and 5 keep every reading and add their reasons.
 
 ## Problem

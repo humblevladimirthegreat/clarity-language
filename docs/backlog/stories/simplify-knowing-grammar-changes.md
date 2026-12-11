@@ -7,7 +7,11 @@
   "related": [],
   "size": 2,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "language",
+    "engine"
+  ]
 }
 ---
 Carry out the user's rulings on the epic's decisions D1 to D5, each stated on its **Decided** line (`simplify-knowing.md#open-decisions`, `simplify-knowing.md#grammar-changes`). Each ruling lands with its grammar-page edit and its rows in `src/grammar/knowing/`, `src/grammar/residue/`, `src/grammar/intention/`:

@@ -7,8 +7,11 @@
   "related": [],
   "size": 3,
   "defer_until": null,
+  "reload": true,
   "cloud": true,
-  "reload": true
+  "areas": [
+    "workflow"
+  ]
 }
 ---
 Treat a story built in an interactive session the way the runner treats a story in the cloud: a claim on its record in the store that counts as under way, a landing through the shared landing code under the merge lock, a cost record the retro and `run-stats` can read, and a place in `--status` and the runner UI.

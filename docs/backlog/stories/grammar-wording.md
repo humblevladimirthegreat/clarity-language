@@ -17,6 +17,10 @@
   "size": 5,
   "defer_until": null,
   "cloud": true,
+  "areas": [
+    "language",
+    "engine"
+  ],
   "kind": "other",
   "audit": "review"
 }

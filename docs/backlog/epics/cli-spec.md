@@ -4,6 +4,8 @@
 
 **Related:** [code layout](../../meta/code-layout.md) (*Script output*), [meta docs](../../meta/meta-docs.md), `scripts/lib/meta-docs-commands.ts` (the `flags` rule), `scripts/lib/run-bundled.mjs` (the bundled CLIs' launcher), `scripts/backlog.ts` (a header comment printed as help), `scripts/optimization-ledger.ts` (a `HELP` built in code), `package.json`. Stories `drift-guards.md` (other `lint:meta-docs` rules) and `script-small-fixes.md` (`outline` paths, `lint:prose` on a missing page).
 
+**Areas:** `tooling`
+
 **Design authority:** *none* (tooling: script arguments, help texts and a lint rule; no form or reading changes, and no script's output changes except its help and its refusals).
 
 ## Problem

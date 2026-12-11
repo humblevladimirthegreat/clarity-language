@@ -7,6 +7,8 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
 
+**Areas:** `language`
+
 **Design authority:** restatements with no reading change: the **attachment trait** (binds left / binds right / free / head) and the **hosting rule** (*a word hosts `bl-` iff it is relational and not a noun*), stated once on `clause.md#role-letters`; D-22's wording brought in line with the parser (a verb with pair reach `the` hosts its party, which already parses); label reach taught once with two slots; one seam meaning each for mid-word `th` and `x`; dictionary words and tail suffixes taught as listed, read-only; "the ending goes on the last root" stated once; the cluster's ending and vowel tables rewritten as glosses of `ending-grades.md` and `vowel-series.md`; the country endings reframed as a lexicon class; one predicate-position rule for verbless clauses, with `hual` placed as freely as any `/h/` word (both orders already parse with one reading). Grammar changes, as the decisions below settle them: a hostless `gorem` (new form), the pointer skip lists restated as what each pointer reads, and the conversation bid cross-linked to ability.
 
 ## Problem

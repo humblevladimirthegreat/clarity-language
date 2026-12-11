@@ -7,7 +7,11 @@
   "related": [],
   "size": 2,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "language",
+    "engine"
+  ]
 }
 ---
 Carry out the user's rulings on the epic's decisions: `simplify-feelings-sakes.md#decided-changes`. Decision 2 (b): a speaker attitude keeps its escape from the holder; `feelings.md#speaker-attitude` states the reason once and cites the holder + WANT form for someone else's hope, with no change to `src/grammar/feelings/more.ts`. Decision 4 (c), the one reading change: a say word over a list or an *every* applies to each member, a ban included, on `permission-consent.md#say-reach`, with *not both* taught by an existing joint form (stop and log it if none reads so), and the solver's say-over-list row and fixtures changed to match. Decision 1 (b): `fault.md#fault` teaches the *because* endings as the grade principle and drops "the hinge's own set"; `hingeStack` stays. Decisions 3 (a) and 5 (a) keep their readings and add their reasons. Every decision, adopted or rejected with a reason, gets its `docs/meta/design-decisions.md` entry, batched at the story's end with any `docs/meta/unassigned-reserved.md` line a newly rejected spelling needs.

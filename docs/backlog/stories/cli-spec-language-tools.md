@@ -7,7 +7,13 @@
   "related": [],
   "size": 2,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "language",
+    "engine",
+    "learner",
+    "tooling"
+  ]
 }
 ---
 Part 4 of `cli-spec.md`, the language tools batch (`cli-spec.md#part-4-moving-the-scripts-over`): `grammar-check`, `parse-snapshot`, `free-english-review`, `llm-eval`, `convert-word`, `retie-docs`, `rename-language`, `grammar-map`, `grammar-rows`, `grammar-sets`, `unassigned-rows`, `engine-diff`, `inventory-jobs`, `core-vocabulary`, `regloss-docs`, `metaphor-assign`, `lexicon-review`, `lexicon-search`, `check-compounds`, `compound-fill`, `lint:lexicon`, `unused-roots`, `english-helper-recall`, `english-helper-eval`, `english-helper-wordnet`, `round-trip`, `realize`, `realizer-tables`, `reader-fields`, `spell-docs`, `sweep`, `scope-report`, `context-report`, `class-row`, `solve-rows` and `rejection-of` read their arguments with `defineCli`.

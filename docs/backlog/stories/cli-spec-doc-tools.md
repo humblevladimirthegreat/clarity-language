@@ -7,7 +7,11 @@
   "related": [],
   "size": 2,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "language",
+    "tooling"
+  ]
 }
 ---
 Part 4 of `cli-spec.md`, the doc tools and lints batch (`cli-spec.md#part-4-moving-the-scripts-over`): `lint:ageben`, `lint:forward-links`, `lint:anchors`, `lint:meta-docs`, `lint:source-size`, `lint:unused-results`, `lint:test-hooks`, `lint:prose`, `lint:agent-summaries`, `lint:cheat-sheet-print`, `lint:json-format`, `format-json`, `docs:publish`, `outline`, `procedure`, `page-refs`, `page-lines`, `page-readers`, `peel-band`, `peel-headings`, `move-heading`, `retarget-id`, `plan-units`, `changed-sections`, `wording-only`, `cheat-sheet-blocks` and `agent-rules` read their arguments with `defineCli`.

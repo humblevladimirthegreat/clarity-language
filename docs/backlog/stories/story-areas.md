@@ -8,7 +8,10 @@
   "size": 2,
   "defer_until": null,
   "reload": true,
-  "cloud": true
+  "cloud": true,
+  "areas": [
+    "workflow"
+  ]
 }
 ---
 Tag each story with the **areas** of the repo it changes, and have the runner fill a free slot with the highest-priority ready story whose areas are free, before it falls back to any ready story.
@@ -72,3 +75,5 @@ A story names every area it expects to change: an engine story that adds grammar
 - `standing-epics.md` has a refill write `areas` on each story, and the auditor gives no `auto` to a story without them.
 - `backlog.md`, `queues.md` (`#slots`, `#footprints`) and `planning.md` teach the field, the epic line, the preference and its fallback, and that footprints still decide holds.
 - `npm test` and `npm run verify -- --changed` pass.
+
+**User decision (2026-12-11):** keep the five areas. Measured with `npm run backlog -- areas --done` over the 102 done stories that have a merge commit (23 without one left out), from each story's own commits (the retro's and the optimize's left out): no area 3, one area 26 (25%), two 38 (37%), three or more 35 (34%), right at the park line of about a third; no changed path is unowned. Merging `workflow` and `tooling` would have given 26% three or more, merging `language` and `engine` 26%.

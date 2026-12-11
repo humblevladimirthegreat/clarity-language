@@ -4,6 +4,8 @@
 
 **Related:** [reading-order.ts](../../grammar/.vitepress/lib/reading-order.ts), [learning-levels.md](../../meta/learning-levels.md), [translation-exercises.md](../../meta/translation-exercises.md), [lexicon.md](../../meta/procedures/lexicon.md), [plan-units.ts](../../../scripts/plan-units.ts)
 
+**Areas:** `language`
+
 **Design authority:** *none*. Units are an organizing layer; they add, remove, and change no form or reading.
 
 ## Problem
