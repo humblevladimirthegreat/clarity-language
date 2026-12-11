@@ -22,6 +22,7 @@ An **epic** is the settled design for a change too large to make in one edit. It
 | **Status:** | `REFINING` or `READY`, the date, and each user decision with its date. Each story that lands adds *story `x.md` landed <date>*, and its *Decided by agent* entries the user has not reviewed ([a story that lands](conducting.md#a-plan-that-lands)). |
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
 | **Depends on:** / **Order:** | Other epics that must land first, as backtick filenames. |
+| **Areas:** | The areas of the repo its stories change, each in backticks, such as `` `language`, `engine` `` ([`areas`](backlog.md#areas)); a story's own `areas` replaces it. An epic whose stories differ, such as a standing epic, leaves it out and gives each story its own. |
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
 | **Decisions:** | Optional, and only at the user's word: *audited* makes it an [audited epic](conducting.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
 
