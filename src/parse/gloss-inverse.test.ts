@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
-import { spellDocMisses } from "./gloss-doc-misses.js";
 import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, restrictorGloss } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./index.js";
 import { morphGlossLine } from "./morph-gloss.js";
@@ -44,6 +43,9 @@ const bare = buildGlossIndex(tables);
 const index: GlossIndex = { ...bare, forms: copySets(bare.forms), roots: copySets(bare.roots) };
 indexLineForms(index, lines, tables);
 
+/** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
+const SPELL_MISS_CEILING = 0;
+
 function roundTrip(ageben: string): string {
   return glossToAgeben(morphGlossLine(ageben, tables), tables, index);
 }
@@ -80,14 +82,22 @@ describe("glossToAgeben", () => {
     }
   });
 
-  it("round-trips every morph-glossed example in docs/grammar", () => {
+  // One pass over the corpus checks both: a line the bare index already spells back exactly has lost nothing in its
+  // gloss, so only the others are spelled again with the docs' own forms, which must give the line back exactly.
+  it("round-trips every morph-glossed example in docs/grammar, and the bare index spells each", () => {
     const failures: string[] = [];
+    const unspelled: string[] = [];
     for (const ageben of lines) {
       let gloss: string;
       try {
         gloss = morphGlossLine(ageben, tables);
       } catch {
         continue; // Unknown words are reported by lint:ageben, not here.
+      }
+      try {
+        if (canonical(glossToAgeben(gloss, tables, bare)) === canonical(ageben)) continue;
+      } catch {
+        unspelled.push(ageben);
       }
       try {
         const back = glossToAgeben(gloss, tables, index);
@@ -97,6 +107,7 @@ describe("glossToAgeben", () => {
       }
     }
     assert.deepEqual(failures, []);
+    assert.ok(unspelled.length <= SPELL_MISS_CEILING, `${unspelled.length} doc lines do not spell with the bare index (ceiling ${SPELL_MISS_CEILING}); run npm run spell-docs`);
   });
 
   it("spells a hosted bl- word with no doc line to copy it from", () => {
@@ -348,16 +359,6 @@ describe("glossToAgeben", () => {
 
   it("rejects a stray bracket instead of looping (a role letter on a bracket)", () => {
     assert.throws(() => glossToAgeben("y-command | d-[red | dog] | v-construct", tables, index), /unbalanced bracket/);
-  });
-});
-
-/** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
-const SPELL_MISS_CEILING = 0;
-
-describe("spellDocMisses", () => {
-  it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {
-    const misses = spellDocMisses(tables, undefined, bare).length;
-    assert.ok(misses <= SPELL_MISS_CEILING, `${misses} doc lines do not spell (ceiling ${SPELL_MISS_CEILING}); run npm run spell-docs`);
   });
 });
 
