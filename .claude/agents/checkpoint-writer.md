@@ -11,7 +11,7 @@ A phase owner launches you to write or top up the translation checkpoint on one 
 
 ## Read first
 
-- The pack. Then run `npm run -s procedure -- drill-generation write-checkpoint` once and follow its *Execute* steps for each sitting, one file at a time, in the order given.
+- The pack. Then run `npm run -s procedure -- drill-generation write-checkpoint` once and follow its *Execute* steps for each sitting, one file at a time, in the order given. It leaves out the example root bank and the recipe-track settings; pull either by id only at the step that names it (`drill-generation#root-bank`, `drill-generation#recipe-track-settings`).
 - Skip `docs/meta/procedures/conducting.md`, the story, its handoff and the epic: this file and your prompt carry what you need.
 
 ## Reading

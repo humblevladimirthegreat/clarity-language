@@ -211,7 +211,7 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 
 ### The doctor
 <a id="the-doctor"></a>
-<!-- when: task=refine; edits=scripts/backlog.ts, scripts/lib/backlog*.ts, scripts/lib/run-queue-doctor.ts; runs=backlog, run-queue -->
+<!-- when: edits=scripts/backlog.ts, scripts/lib/backlog*.ts, scripts/lib/run-queue-doctor.ts; runs=backlog, run-queue -->
 
 `npm run backlog -- doctor` (`scripts/lib/backlog-doctor.ts`) compares the store with what is on disk and in git: each record with its story file's folder, each story under way with its run worktree and branch (and the branch with the one epic folder: an epic it still has in an old folder is a `stop`, with the `git mv` that settles it), each step the runner began with git (quiet on a branch the step has moved, or a merge main already holds, while a live runner is still in that step), each park's answers with its file's **User decision** lines, each story in the cloud with its branch on `origin` and its watcher, each story claimed by an interactive session with its worktree and branch (a `stop` when either is missing, until its landing has merged) and its sessions' activity (a `note` on a stale claim, idle for 6 hours), and the store with its backup. It prints each mismatch with the command that settles it, and nothing on a clean backlog. A line is a `stop` or a `note`; the doctor exits 1 when any is a `stop`. It writes nothing.
 
@@ -219,7 +219,7 @@ The runner runs it at each start and resume, before it takes a story (`runDoctor
 
 ### What the tests check
 <a id="story-checks"></a>
-<!-- when: task=write-story, refine; edits=docs/backlog/stories/**, docs/backlog/done/*.md, scripts/lib/backlog*.ts -->
+<!-- when: task=write-story; edits=docs/backlog/stories/**, docs/backlog/done/*.md, scripts/lib/backlog*.ts -->
 
 The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story. Every area a story's `areas` or an epic's **Areas:** line names is one of the five, and a story not `done` has areas, its own or its epic's, unless it is a refill story; a done story needs none. A missing priority is not a check, since it only keeps a story from being ready.
 

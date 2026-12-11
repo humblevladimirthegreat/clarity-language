@@ -9,8 +9,9 @@
  * files it names (under docs/, or AGENTS.md / TODO.md) total more than LIMIT
  * lines: read it in slices instead. Allowed: `cat x.md | grep …`,
  * `cat > x.md <<EOF`, `sed -n 'A,Bp'`, `grep`, `head`, `tail`, and files
- * outside the guarded paths. The `style-editor` subagent is exempt: it reads
- * whole lesson pages to reword them (the hook input's `agent_type`). When the
+ * outside the guarded paths. The `style-editor` and `phase-owner` subagents are
+ * exempt (the hook input's `agent_type`), as in guard-long-read.mjs: the first
+ * rewords whole lesson pages, the second reads the procedure pages it follows. When the
  * first file opens with a task table, the message names the resolver
  * (`npm run -s procedure`) in place of the outline.
  *
@@ -39,7 +40,7 @@ import { logFire } from "./fire-log.mjs";
 export const LIMIT = 150;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
 /** Subagent types the long-Markdown rule does not apply to. */
-const MARKDOWN_EXEMPT = new Set(["style-editor"]);
+const MARKDOWN_EXEMPT = new Set(["style-editor", "phase-owner"]);
 
 function stripHeredocs(command) {
   const lines = command.split("\n");

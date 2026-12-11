@@ -37,6 +37,8 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "100k", files: [".claude/agents/phase-owner.md"], why: "the size past which a cluster is split" },
   { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },
+  { rule: "history", span: "3600000 ms", files: ["docs/meta/procedures/conducting.md"], why: "a Bash timeout" },
+  { rule: "history", span: "6 hours", files: ["docs/meta/procedures/backlog.md"], why: "the doctor's stale-claim threshold" },
   { rule: "history", span: "301s", files: ["docs/meta/site-redirects.md"], why: "an HTTP status, not a duration" },
   { rule: "history", span: "500k", files: [OPTIMIZATIONS], why: "the opportunity bar's threshold" },
   { rule: "history", span: "30 minutes", files: [OPTIMIZATIONS], why: "the opportunity bar's threshold" },

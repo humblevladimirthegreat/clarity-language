@@ -194,7 +194,7 @@ What the retie still leaves to a person (the language name, skipped pages, tests
 Moving a sense (an overlay) from one published row to another is a **replacement**, not a retie. `retie-docs` follows a row's own respelling, so it never moves forms from the old row's root to the new one.
 
 1. In [`lexicon-overlays.csv`](../../../data/lexicon-overlays.csv), change each moved row's `emoji` to the target row and its `sense_form` to spell the target row's **current** root. Update `gloss`, `definition` and `mnemonic` to match.
-2. Run `npm run convert-word -- --lexicon --only <target>`. If the target now needs a three-letter root, this respells it and rewrites the overlay `sense_form`s to match.
+2. Run `npm run convert-word -- --lexicon --only <target>`. It keeps the target's root length ([root length](#root-length)): to give a five-letter target that gains its first overlay a three-letter root, clear its root first, as that section says. When the run respells the target, it rewrites the overlay `sense_form`s to match.
 3. Run `retie-docs` for the target's respelling, as for any respelling ([respelling a row](#respelling-a-row)).
 4. By hand, replace every doc use of the **old** root in the moved sense with the new root, and fix the morph glosses and English wording. Leave uses of the old row's ordinary sense alone. Check with `node scripts/find.mjs` or grep for the old sense forms.
 5. `npm run build` and `npm test`.
@@ -227,7 +227,7 @@ A compound takes the most specific head root that fits: *sparrow* is built on �
 
 A compound cannot head another compound. *Cup*, *roof*, *fence*, *river* and the other compounds stay leaves; a kind of cup goes on 🥣 *bowl* directly or stays a live `x` compound.
 
-When a needed head is missing, add it before writing its compounds, since moving compounds onto a new head later respells their stems. Prefer **retitling** a row whose emoji already pictures the generic sense and which has little to lose (🫐 *blueberry* → *berry*, 🥢 *chopsticks* → *stick*); the old specific sense becomes a compound. A retitle keeps the row's spelling. Otherwise add a seed ([what can be a seed](#what-can-be-a-seed)) and place it with `convert-word`.
+When a needed head is missing, add it before writing its compounds, since moving compounds onto a new head later respells their stems. Prefer **retitling** a row whose emoji already pictures the generic sense and which has little to lose (🫐 *blueberry* → *berry*, 🥢 *chopsticks* → *stick*); the old specific sense becomes a compound. A retitle keeps the row, so nothing built on it moves; its root moves only if the new label's first consonant calls for it ([onset](#onset)). Otherwise add a seed ([what can be a seed](#what-can-be-a-seed)) and place it with `convert-word`.
 
 ### Adding compounds
 <!-- when: task=add-compound; runs=compound-fill, check-compounds -->
