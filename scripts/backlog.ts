@@ -49,6 +49,8 @@
  *   follow-ups-prune      the items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each
  *                         with its story (`backlog.md#follow-ups`)
  *     --write             removes them
+ *     --stale             instead lists the items likely stale, writing nothing: those whose repo paths are all
+ *                         deleted, with the commit that deleted each, and repeats of an earlier item
  *   migrate               a dry run of the backlog's move into a store: the records each story and epic would get,
  *                         as counts, and each value that could not be carried over; exits 1 when there is one. It
  *                         writes no database and changes no file (`scripts/lib/backlog-migrate.ts`)
@@ -117,7 +119,7 @@ import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
 import { type Park, priorityProblem } from "./lib/backlog-schemas.ts";
-import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
+import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
@@ -146,7 +148,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- refill <epic>
        npm run backlog -- close-epic <name>
        npm run backlog -- refine
-       npm run backlog -- follow-ups-prune [--write]
+       npm run backlog -- follow-ups-prune [--write | --stale]
        npm run backlog -- migrate [--write]
        npm run backlog -- priority <id|epic file> <n|none> [--by WHO]
        npm run backlog -- skip-retro <id> on|off
@@ -184,7 +186,7 @@ export type BacklogArgs =
   | { command: "refill"; epic: string }
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
-  | { command: "follow-ups-prune"; write: boolean }
+  | { command: "follow-ups-prune"; write: boolean; stale: boolean }
   | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
@@ -310,9 +312,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command };
     case "follow-ups-prune":
-      allow("--write");
+      allow("--write", "--stale");
       positionals(0);
-      return { command, write: flags.has("--write") };
+      if (flags.has("--write") && flags.has("--stale")) throw new Error("`--stale` writes nothing: give `--write` or `--stale`, not both");
+      return { command, write: flags.has("--write"), stale: flags.has("--stale") };
     case "migrate":
       allow("--write");
       positionals(0);
@@ -882,6 +885,18 @@ function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[
   return out;
 }
 
+/** The `follow-ups.md` epic's **Source:** items likely stale (`staleItems`), one line each, and their count; writes nothing. */
+function followUpsStale(root: string, backlog: Backlog): string[] {
+  const source = backlog.epics.get(FOLLOW_UPS_EPIC)?.standing?.source;
+  if (source === undefined) return followUpsPrune(root, backlog, false).slice(0, 1);
+  const deletedIn = (path: string): string | null => {
+    const r = git(root, "log", "--diff-filter=D", "-1", "--format=%h", "--", path);
+    return r.ok && r.out ? r.out : null;
+  };
+  const stale = staleItems(root, source, deletedIn);
+  return [...stale.map((s) => `item ${s.n}, ${s.date} (${s.where}): ${s.why}`), `${stale.length} item(s) of ${source} likely stale`];
+}
+
 /** Whether story `id` has a file in the checkout at `root`, open or done. */
 const hasStory = (root: string, id: string): boolean => PLAN_ID.test(id) && existsSync(storyFile(root, id));
 
@@ -1078,7 +1093,7 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
       case "refine":
         return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
       case "follow-ups-prune":
-        return { lines: followUpsPrune(root, backlog, args.write), code: 0 };
+        return { lines: args.stale ? followUpsStale(root, backlog) : followUpsPrune(root, backlog, args.write), code: 0 };
     }
   } catch (e) {
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
