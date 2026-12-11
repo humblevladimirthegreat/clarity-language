@@ -47,7 +47,7 @@ export const grammar = {
       reads: { class: "link", classKey: "ending:rm" },
       status: "allowed",
       cite: [
-        { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers: use `-rl` when it is the whole content (locked), and `-rm` when it gives only the gist or is not the only thing (open)." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers, read by its [ending traits](/knowing#ending-traits): pinned `-rl` says it is the whole content, and open `-rm` says it gives only the gist or is not the only thing." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "With `-rm`, sitting is the gist of it, or not the only thing Azozon said:" },
       ],
       accept: ["zazozon vezuyol balazun dorm vehohel.", "zazozon vezuyol darm zalazun vehohel."],
@@ -69,7 +69,7 @@ export const grammar = {
       message: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/ (such is whole-stem -r, like that is `hewem blarth`)",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "Stand-ins fill `/z/` `/d/` `/b/` only; there is no stand-in on `/ɡ/` `/h/` `/w/` `/th/`." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
       ],
       accept: ["zazozon vowurol. zalazun vowurol hewem blarth."],
       reject: ["garl", "garth", "garm", "garn"],
@@ -85,7 +85,7 @@ export const grammar = {
       advice: "For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "Stand-ins fill `/z/` `/d/` `/b/` only; there is no stand-in on `/ɡ/` `/h/` `/w/` `/th/`." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
       ],
       accept: [],
       reject: ["harth", "tharn", "warl", "harl", "thorm", "hurm", "worth", "thern"],

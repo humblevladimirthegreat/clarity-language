@@ -26,9 +26,9 @@ Inbound links: npm run page-refs -- nested-dependents.md
 # Nested dependents {#nested-dependents-sitting}
 
 ### Nested dependents {#nested-dependents}
-<!-- Agent summary: a clause has at most one stand-in, at its end; a dependent clause is a clause too → it may end in its own hinge + `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks). Every hinge in the chain needs its own `blarl`. Any stand-in chains the same way (`… darl … darl …`). A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy). -->
+<!-- Agent summary: a clause has at most one stand-in, since a stand-in ends its clause (dependents.md#dependent-clauses); a dependent clause is a clause too → it may end in its own hinge + `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks). Every hinge in the chain needs its own `blarl`. Any stand-in chains the same way (`… darl … darl …`). A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy). -->
 
-English can chain reasons: *Azozon is sleepy because Alazun walks because Ahelan sleeps*, where the last reason explains the middle clause, not the first. Ageben builds the chain one reason at a time. A single reason is a [hinge](/dependents#hinges) and its stand-in `blarl` at the end of the main sentence, with the reason in the sentence that follows:
+English can chain reasons: *Azozon is sleepy because Alazun walks because Ahelan sleeps*, where the last reason explains the middle clause, not the first. Ageben builds the chain one reason at a time. A single reason is a [hinge](/dependents#hinges) and its stand-in `blarl`, with the reason in the sentence that follows:
 
 > `zazozon guzemel thahum blarl zalazun vowurol.`
 >
@@ -36,7 +36,7 @@ English can chain reasons: *Azozon is sleepy because Alazun walks because Ahelan
 >
 > "Azozon is sleepy because Alazun walks."
 
-A clause has at most one stand-in, at its end. But the dependent clause is a clause too, so it may end in its own `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it, so you can give a reason for a reason:
+A clause has at most one stand-in, since a stand-in [ends its clause](/dependents#dependent-clauses). But the dependent clause is a clause too, so it may end in its own `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it, so you can give a reason for a reason:
 
 > `zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.`
 >

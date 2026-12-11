@@ -37,7 +37,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
-        { anchor: "dependents.md#dependent-clauses", quote: "Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
+        { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
       ],
       accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol.", "zual gogozel vezuvel thahum blarl. zogozer guzemel."],
       reject: [],
@@ -104,7 +104,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
-        { anchor: "dependents.md#dependent-clauses", quote: "Word order is free, so you can always arrange the other words to leave `darl` at the end: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." },
+        { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." },
         { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun." },
       ],
       accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol."],
@@ -128,7 +128,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
-        { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
+        { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
       ],
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zazozon vozuyel herom blarl zalazun vowurol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
       reject: [],
@@ -147,7 +147,7 @@ export const grammar = {
       message: "a hosted stand-in is `blarl` after a listed hinge, a clues / pattern channel, like (`hewem`), or an /h/ hooked join",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
-        { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
+        { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
       ],
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
       reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol."],
