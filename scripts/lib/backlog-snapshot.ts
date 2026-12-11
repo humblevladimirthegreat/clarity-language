@@ -252,14 +252,41 @@ export function fetchSnapshot(repo: string, git: SnapshotGit = REAL_GIT): { ok: 
 export function readSnapshot(repo: string, git: SnapshotGit = REAL_GIT): Map<string, string> | null {
   const commit = refCommit(repo, git);
   if (!commit) return null;
-  const files = new Map<string, string>();
+  const entries: { path: string; id: string }[] = [];
   // Each entry: mode, type and id, a tab, then the path; -z ends an entry with a NUL and leaves the path unquoted.
   for (const entry of mustGit(git, repo, ["ls-tree", "-r", "-z", commit]).split("\0")) {
     const tab = entry.indexOf("\t");
     if (tab < 0) continue;
     const [, type, id] = entry.slice(0, tab).split(" ");
     if (type !== "blob" || !id) throw new SnapshotGitError(`git ls-tree in ${repo}: unexpected entry ${JSON.stringify(entry)}`);
-    files.set(entry.slice(tab + 1), mustGit(git, repo, ["cat-file", "blob", id]));
+    entries.push({ path: entry.slice(tab + 1), id });
   }
+  const files = new Map<string, string>();
+  if (entries.length === 0) return files;
+  // One git for every blob, not one each: a spawn costs far more than a blob's read.
+  const blobs = batchBlobs(repo, mustGit(git, repo, ["cat-file", "--batch"], entries.map((e) => `${e.id}\n`).join("")), entries.length);
+  entries.forEach((e, i) => files.set(e.path, blobs[i]!));
   return files;
+}
+
+/**
+ * The `count` blobs of `git cat-file --batch` output `out`, in its order: each a header line `<id> blob <size>`, then
+ * `size` bytes, then a newline. Sizes count bytes, so the text is walked as UTF-8 bytes. Throws on any other header,
+ * such as `<id> missing`.
+ */
+function batchBlobs(repo: string, out: string, count: number): string[] {
+  const bytes = Buffer.from(out, "utf8");
+  const blobs: string[] = [];
+  let at = 0;
+  while (blobs.length < count) {
+    const eol = bytes.indexOf(0x0a, at);
+    const header = bytes.toString("utf8", at, eol < 0 ? bytes.length : eol);
+    const size = /^\S+ blob (\d+)$/.exec(header)?.[1];
+    if (eol < 0 || size === undefined) throw new SnapshotGitError(`git cat-file in ${repo}: unexpected header ${JSON.stringify(header)}`);
+    const end = eol + 1 + Number(size);
+    if (end > bytes.length) throw new SnapshotGitError(`git cat-file in ${repo}: output ends inside a blob`);
+    blobs.push(bytes.toString("utf8", eol + 1, end));
+    at = end + 1;
+  }
+  return blobs;
 }

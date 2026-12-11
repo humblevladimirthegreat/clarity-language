@@ -1,10 +1,12 @@
 /**
  * The backlog's doctor: compares the store with what is on disk and in git, and gives each mismatch as a line naming
  * the command that settles it. `npm run backlog -- doctor` prints the lines; the runner reads them at each start and
- * resume. Each check reads git and files only through its deps, so a test builds its fixture from fakes.
+ * resume. Run as `tsx scripts/lib/backlog-doctor.ts <root>`, it prints the lines for the checkout at `<root>` as one
+ * JSON array: the runner UI runs it so in a child process, which keeps its git calls off the server's event loop. Each check reads git and files only through its deps, so a test builds its fixture from fakes.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import type { BacklogRecords, BacklogSubject, Command } from "./backlog-commands.ts";
 import { hasAnswer } from "./backlog-decisions.ts";
@@ -330,4 +332,10 @@ export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine
 /** A doctor line as the CLI prints it: its severity, check and subject, the problem, then the fix on its own line. */
 export function doctorText(line: DoctorLine): string[] {
   return [`${line.severity} ${line.check} ${line.subject}: ${line.problem}`, `  fix: ${line.fix}`];
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const root = process.argv[2];
+  if (!root) throw new Error("usage: tsx scripts/lib/backlog-doctor.ts <root>");
+  process.stdout.write(`${JSON.stringify(doctor(root))}\n`);
 }
