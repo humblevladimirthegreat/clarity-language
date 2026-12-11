@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
 - #two-roots-one-word: 1 construction home, 2 interpreter classes, 5 grammar row cites (src/grammar/)
-- #words-you-look-up-not-build: 2 grammar row cites (src/grammar/)
+- #words-you-look-up-not-build: 3 grammar row cites (src/grammar/)
 - #one-thing-or-two: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md

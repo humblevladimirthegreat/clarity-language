@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #families-by-shape: 3 grammar row cites (src/grammar/)
 - #ordinary-compound-order: 2 grammar row cites (src/grammar/)
-- #which-family-is-this: 3 grammar row cites (src/grammar/)
+- #which-family-is-this: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- compound-families.md
 -->
 
