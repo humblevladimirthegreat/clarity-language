@@ -35,5 +35,5 @@ export function editFrontMatter(markdown: string, edit: (doc: Document) => void)
   const data: unknown = doc.toJSON();
   const empty = !data || (typeof data === "object" && Object.keys(data).length === 0);
   if (empty) return body;
-  return `---\n${doc.toString({ lineWidth: 0 })}---\n${body}`;
+  return `---\n${doc.toString({ lineWidth: 118, minContentWidth: 40 })}---\n${body}`;
 }
