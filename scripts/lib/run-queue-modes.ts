@@ -118,7 +118,7 @@ export class LocalMode implements RunMode {
 }
 
 /**
- * The single-story mode of a cloud session (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
+ * The single-story mode of a cloud session (`cloud-runs.md#in-the-session`):
  * the one story `id`, which `pick` takes up once whatever its status; the run ends after it, each step is pushed, and
  * `finishing` ends in `cloudFinish` instead of a merge. It never rewrites the branch it pushed: the landing's rebase takes
  * main in.

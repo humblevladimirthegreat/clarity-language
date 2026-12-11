@@ -24,8 +24,8 @@
  *   a clean merge it runs POST_MERGE_GENERATORS in order (`generate:word` only when a picked commit touches
  *   `src/parse/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and
  *   commits each one that wrote anything alone, as
- *   `<name>: npm run <script> [-- args]`, `<name>` being the plan's file name (`x.md` for
- *   `docs/plans/active/x.md`), with the trailer after a blank line (runGenerators);
+ *   `<name>: npm run <script> [-- args]`, `<name>` being the plan's file name (`<id>.md` for
+ *   `docs/plans/active/<id>.md`), with the trailer after a blank line (runGenerators);
  *   it prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one,
  *   printing its output's tail and leaving its writes uncommitted. Pass `--generate` once a phase's units
  *   are all picked: a merge done in several calls passes it on the last one only. `--trailer TEXT` (only

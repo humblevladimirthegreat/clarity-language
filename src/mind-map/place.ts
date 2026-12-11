@@ -1,5 +1,5 @@
 /**
- * The mind map's link placement (`mind-map-view.md`, tree, not graph; pronouns and cross-links): the link layer laid
+ * The mind map's link placement (`mind-map.md#what-the-map-never-does`): the link layer laid
  * onto the built tree, which stays a tree. Each cross-link becomes a marker on the node it starts at, naming its
  * target's id, label and path from the root; a bound pronoun's node takes its antecedent's wording. Each shared item
  * moves onto its join's bracket, with its badge, so it is drawn once; *respectively* members get their pair markers.

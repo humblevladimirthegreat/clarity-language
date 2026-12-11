@@ -1,5 +1,5 @@
 /**
- * Vocabulary flashcards: notes for Anki built from the lexicon CSVs (`vocab-flashcards.md`).
+ * Vocabulary flashcards: notes for Anki built from the lexicon CSVs (`docs/meta/flashcards.md`).
  * One note per published root, compound, closed word, overlay sense form and new overlay slot; packs filter the notes into
  * decks. The CSVs stay canonical: nothing here adds or rewrites a sense.
  */

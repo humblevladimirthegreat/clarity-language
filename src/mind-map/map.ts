@@ -1,5 +1,5 @@
 /**
- * The mind map's entry (`mind-map-view.md`): a passage's text and parse to its placed tree. It reads the parse
+ * The mind map's entry (`mind-map.md`): a passage's text and parse to its placed tree. It reads the parse
  * (`readParse`), splits the readings into topic stretches, builds the tree, and lays the link layer onto it. Browser-safe:
  * the caller passes the lexicon tables; nothing here loads them.
  *

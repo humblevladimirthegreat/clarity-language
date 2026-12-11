@@ -66,7 +66,7 @@ function checkReady(tr: QueueRun, id: string): void {
 }
 
 /**
- * A refill story's take-up (decision S1 of `phase-owners.md`): the epic's **Source:** file loses each item a story
+ * A refill story's take-up (`queues.md#the-loop`): the epic's **Source:** file loses each item a story
  * already quotes (`backlog.md#follow-ups`: a `union` merge can bring a removed item back), committed alone on the run
  * branch. The refill's work, the epic's `## Refill` section, is its phase owner's.
  */

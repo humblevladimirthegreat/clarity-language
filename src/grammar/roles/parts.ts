@@ -241,7 +241,7 @@ export const grammar = {
     },
   ],
   // The two rejection ids enforcePointer (src/parse/enforce-binding.ts) raises, which no row carries: they keep no
-  // status until they are ruled (item 9 of grammar-tables-roles-intention-rulings.md), so their entries sit here.
+  // status until a ruling gives them a row (grammar-tables.md#rows), so their entries sit here.
   unruledMessages: [
     { id: "pointerOtherState", message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from", messageAt: "role-parts.md#content-of-the-event" },
     { id: "pointerOtherExtent", message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from", messageAt: "role-parts.md#content-of-the-event" },

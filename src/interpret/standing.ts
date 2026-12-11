@@ -1,5 +1,5 @@
 /**
- * Standing (the epic `shared-interpretation.md`, *Standing*): what a frame path does to the bare claim at its end.
+ * Standing (`interpreter.md#standing`): what a frame path does to the bare claim at its end.
  * {@link standingOf} lists the steps of a path, outermost first; {@link commitment} says whether an owner commits to the
  * bare claim: `yes`, `denial` or `no`. {@link plain} is a match with no step, no switch and no unsettled pair.
  *

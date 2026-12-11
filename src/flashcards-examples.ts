@@ -1,5 +1,5 @@
 /**
- * Overlay examples for flashcards (`vocab-flashcards.md`, overlay notes): each overlay row's example is the
+ * Overlay examples for flashcards' overlay notes: each overlay row's example is the
  * shortest code span in its anchor section whose parse uses the overlay in the row's slot, else the shortest
  * from the rest of the anchor's page before the row's checkpoint. Spans are read the way the docs lint reads them
  * ({@link walkAgebenSpans}); only sentences and phrases count, so a lone citation is never an example.

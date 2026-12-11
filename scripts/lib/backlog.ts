@@ -57,7 +57,7 @@ export type StoryFront = StoryLinks & {
   skipRetro?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;
-  /** A refill story's standing epic, its file name (e.g. `optimization.md`); left out on every other story. */
+  /** A refill story's standing epic, the epic's file name; left out on every other story. */
   standing?: string | undefined;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;

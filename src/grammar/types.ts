@@ -90,7 +90,7 @@ export type RejectionStatus = {
 
 // ---- word and construction rows (parser) ----
 
-/** How a parser rule is shaped (`m1-parser.md` § Shapes). */
+/** How a parser rule is shaped. */
 export type Shape = "word" | "partner" | "placement" | "reach" | "predicate";
 
 /**
@@ -572,7 +572,7 @@ export type Reads = {
 /** Where a detail attaches (`Reads.attaches`). */
 export type DetailAttach = "noun" | "verb" | "clause" | "word";
 
-/** How a reading part fits another, in the matcher and the solver's `fits` facts (`m4-matcher-realizer.md`). */
+/** How a reading part fits another, in the matcher and the solver's `fits` facts. */
 export type Compare = "byRoot" | "byReferent" | "exactPayload" | "byValue" | "sameKind" | "bySpelling" | "bySite";
 
 /** An equivalence: the two templates read the same. */
@@ -724,7 +724,7 @@ export type ConstructionRow = {
 
 // ---- solver ----
 
-/** The placeholders a solver template may use (`m3-solver.md` § Placeholders). Logic variables stay as written. */
+/** The placeholders a solver template may use. Logic variables stay as written. */
 export const PLACEHOLDERS = [
   "Id",
   "T",
@@ -820,7 +820,7 @@ export type SolverField =
 
 export type WrapKind = "view" | "say" | "mayChoice" | "mayGate" | "mayTerm" | "deny" | "marker" | "bind" | "members" | "mark";
 
-/** How a frame wraps whatever is under it (`m3-solver.md` § The wraps). */
+/** How a frame wraps whatever is under it. */
 export type Wrap = {
   kind: WrapKind;
   premises: "wrapped" | "bare";

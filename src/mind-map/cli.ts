@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The `mind-map` CLI (`mind-map-view.md`): prints each passage's mind map as an indented outline, folded as the
+ * The `mind-map` CLI (`mind-map.md`): prints each passage's mind map as an indented outline, folded as the
  * collapsed view at a depth shows it. Reads files and loads the lexicon tables, so nothing the browser reaches may
  * import it.
  */

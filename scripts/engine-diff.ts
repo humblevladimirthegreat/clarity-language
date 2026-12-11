@@ -10,8 +10,7 @@
  * `--only KINDS` runs only the kinds named, comma-separated (default: all five).
  *
  * The sentences: every doc example (`exampleBlocks` over the Markdown under docs/grammar/, `SELF` filled,
- * deduplicated by text), and every same-letter substitution by the method of `pairings-probe.md`
- * (in the run state of `checkable-section-rules`, under `RUN_STATE_DIR` of plan-paths.ts), over the accepted doc examples and the sentence
+ * deduplicated by text), and every same-letter substitution over the accepted doc examples and the sentence
  * and phrase spans (`collectExamples`) of the stage pages: at each word whose chunk is its raw form,
  * each closed word and each overlay spelling (`pos + senseForm`, `cite` rows left out) of the same
  * letter (`parseWord`; closed words with no letter form their own group) replaces it.

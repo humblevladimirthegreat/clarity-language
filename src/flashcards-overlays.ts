@@ -1,5 +1,5 @@
 /**
- * Ageben overlay word notes (`vocab-flashcards.md`, overlay notes): one note per sense form at the first
+ * Ageben overlay word notes: one note per sense form at the first
  * checkpoint that drills it. The rows of the form that map to that checkpoint fold in; where their
  * definitions differ, the note lists them per slot. Rows an ending note covers ({@link coveredByEndingNote})
  * get no word note. Rows at a later checkpoint that teach the form a new slot make a slot note there.

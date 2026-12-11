@@ -1,5 +1,5 @@
 /**
- * The implementation prompt (ageben-spec.md#implementation-and-read-back, step 2): what an implementer is handed. It
+ * The implementation prompt (ageben-spec.md#implementation-and-read-back): what an implementer is handed. It
  * carries the IR as JSON, one object per sentence with its id, topic, kinds, Ageben, English, morph gloss and meaning
  * views, and nothing of the readings or the parse; then the notes and warnings of the checks, by sentence id; then the
  * rule that every test name and a trace table cite the sentence ids. The prompt is built from the records and the

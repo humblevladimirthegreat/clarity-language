@@ -232,7 +232,7 @@ function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Clai
 /**
  * A question's say word whose `Who` is the question's own first mention (`nm(Qid, Part)`, *does a dog agree?*) takes the
  * held atom's `Who`: a `z` / `d` / `b` say word's `Who` is its act's role filler, which `fitsQuestion` matches by kind
- * and details, as a plain question's first mention is (docs/meta/solver.md#holders-and-say-words, row 5).
+ * and details, as a plain question's first mention is.
  */
 function questionWrap(wrap: Wrap | undefined, qid: string | undefined, held: string): Wrap | undefined {
   if (wrap?.kind !== "say" || !qid || !wrap.who.startsWith(`nm(${JSON.stringify(qid)},`)) return wrap;
