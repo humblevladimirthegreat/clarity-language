@@ -13,6 +13,8 @@ movedFrom:
   - from: /revisers.html
     note: Public URL after renaming revisers.md to hooks.md.
   - from: /hooks.html#beginner
+  - from: /hooks.html#closed-and-open-endings
+    to: closed-open
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -55,7 +55,7 @@ Four relation words have a same-role form. To make one, take the relation word i
 | `erom` | `erol` | `herom` | *while*, *at the same time as* |
 | `ewem` | `ewel` | `hewem` | *like* |
 
-The ending says whether B is the whole of it, as it does on the [same-role hooks](/hooks#closed-and-open-endings). `-m` says B may not be the only one (*and maybe others*). `-l` says B is the whole of it. When you're unsure, prefer `-m`.
+The ending says whether B is the whole of it, as it does on the [same-role hooks](/hooks#closed-open). `-m` says B may not be the only one (*and maybe others*). `-l` says B is the whole of it. When you're unsure, prefer `-m`.
 
 A same-role word said on its own, as a one-word reply, is its root's citation: `abal` is *backpack*.
 

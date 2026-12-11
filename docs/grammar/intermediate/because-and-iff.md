@@ -245,7 +245,7 @@ row overlay.erol.g | word | allowed
   accept: zalazun dowurol gerol blozulul vayebel.
 -->
 
-A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-and-open-endings) of hooks apply to hinges too. `-m` leaves room for more than B, and `-l` says B is the whole of it. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Use `-l` when you want to rule the other conditions out in the same word, and keep `-m` when you're not sure B is the only one ([when unsure](/knowing#when-unsure)).
+A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-open) of hooks apply to hinges too. `-m` leaves room for more than B, and `-l` says B is the whole of it. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Use `-l` when you want to rule the other conditions out in the same word, and keep `-m` when you're not sure B is the only one ([when unsure](/knowing#when-unsure)).
 
 Here is *if* with each ending. Plain `thohem` leaves room for other routes to the outcome, so `zazozon vowurol thohem blarl zalazun vezuvel.` allows a walk when Alazun is awake too. `thohel` says B is enough and no other route leads there:
 
