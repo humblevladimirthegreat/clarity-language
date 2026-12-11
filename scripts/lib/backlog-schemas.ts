@@ -70,7 +70,7 @@ export const phaseCostSchema = z.strictObject({
 });
 
 /** One usage reading on a step: the 7-day window's used share and its reset time (`StepReading`, `run-queue-state.ts`). */
-const stepReadingSchema = z.strictObject({ used: z.number(), resets_at: z.string().nullable() });
+export const stepReadingSchema = z.strictObject({ used: z.number(), resets_at: z.string().nullable() });
 
 /** One step's usage of the 7-day window and its dollar cost (`StepCost`, `run-queue-state.ts`). */
 export const stepCostSchema = z.strictObject({
@@ -90,6 +90,8 @@ export const stepCostSchema = z.strictObject({
   exit: z.number().optional(),
   /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `one phase, no incident` (an older entry's `small story, no incident`) or `skipRetro`. */
   skipped: z.string().optional(),
+  /** Set on an entry an interactive build wrote (`run-story --here`): its sessions' span, which may hold conversation that is not the build. */
+  interactive: z.literal(true).optional(),
   /** The step agent's model as resolved when the step ran: the phase owner's on a phase (an older entry's conductor's), an older planner's on planning and a trim. */
   model: z.string().optional(),
 });

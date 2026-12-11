@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type Cloud, LANDING_STEPS, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, WHOS } from "./backlog-record.ts";
+import { type Cloud, type Interactive, LANDING_STEPS, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, WHOS } from "./backlog-record.ts";
 import type { Life } from "./run-queue-life.ts";
 import { phaseName } from "./plan-paths.ts";
 import { phaseStep } from "./backlog-schemas.ts";
@@ -104,6 +104,27 @@ describe("a story's record", () => {
     ];
     for (const cloud of clouds) assert.deepEqual(parseStory("s", record({ status: "running", phases: ["1"], phase: "1", rest: false, finished: [] }, { cloud })).cloud, cloud);
     assert.equal(Object.hasOwn(parseStory("s", record({ status: "todo" })), "cloud"), false, "a story not in the cloud has no `cloud` key");
+  });
+
+  it("parses a record's `interactive` part: a fresh claim, a forced one, a stopped one with a failed landing", () => {
+    const fresh: Interactive = { sessions: ["sess-1"], claimed: AT, reading: { used: 0.4, resets_at: AT }, worktree: ".claude/worktrees/s" };
+    const claims: Interactive[] = [
+      fresh,
+      { ...fresh, reading: null, forced: { by: ["a", "b"], why: "a is idle" } },
+      { ...fresh, sessions: ["sess-1", "sess-2"], stopped: AT, stop: "the merge failed", landing: "merged", landingBegun: { step: "pushed", main: "m1", tip: "t1", at: AT } },
+    ];
+    const running = { status: "running", phases: ["1"], phase: "1", rest: true, finished: [] };
+    for (const interactive of claims) assert.deepEqual(parseStory("s", record(running, { interactive })).interactive, interactive);
+    assert.equal(Object.hasOwn(parseStory("s", record({ status: "todo" })), "interactive"), false, "a story not claimed has no `interactive` key");
+    assert.match(refusal(() => parseStory("s", record(running, { interactive: { ...fresh, sessions: [] } }))), /^story s: interactive\.sessions: /);
+    assert.match(refusal(() => parseStory("s", record(running, { interactive: { ...fresh, forced: { by: ["a"], why: " " } } }))), /^story s: interactive\.forced\.why: /);
+    assert.match(refusal(() => parseStory("s", record(running, { interactive: { ...fresh, held: true } }))), /^story s: interactive: Unrecognized key: "held"/);
+  });
+
+  it("refuses a record both in the cloud and claimed by an interactive session", () => {
+    const interactive: Interactive = { sessions: ["sess-1"], claimed: AT, reading: null, worktree: ".claude/worktrees/s" };
+    const cloud: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: AT };
+    assert.equal(refusal(() => parseStory("s", record({ status: "todo" }, { cloud, interactive }))), "story s: interactive: a story in the cloud is not claimed by an interactive session too");
   });
 
   it("refuses a `cloud` part with an unknown key, a missing session, a landing step that is none", () => {

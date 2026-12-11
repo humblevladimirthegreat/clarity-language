@@ -154,8 +154,8 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       assert.equal(store.story(storyId("b"))?.life.takenUp, other);
     });
 
-    it("reads a priority back with its writer, for each of the seven, on a story and on an epic", () => {
-      assert.equal(WHOS.length, 7);
+    it("reads a priority back with its writer, for each of the eight, on a story and on an epic", () => {
+      assert.equal(WHOS.length, 8);
       for (const [i, by] of WHOS.entries()) {
         const onStory = land({ kind: "priority-set", subject: story("s"), value: i + 1 }, by);
         const onEpic = land({ kind: "priority-set", subject: epic("big.md"), value: i + 0.5 }, by);

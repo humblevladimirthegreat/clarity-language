@@ -7,7 +7,7 @@
  */
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { applyCommand, type Command } from "./backlog-commands.ts";
-import { type Cloud, type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
+import { type Cloud, type EpicRecord, type Interactive, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
 import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
@@ -164,6 +164,22 @@ export function seedCloud(root: Checkout, id: string, cloud: Partial<Cloud> | nu
   const { cloud: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
   const fired: Cloud = cloud?.held ? { session: null, url: null, fired: null } : { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: SEED_AT };
   const next = cloud === null ? record : { ...record, cloud: { ...fired, ...cloud } };
+  store.refill({ stories: { ...dump.stories, [id]: parseStory(id, next) }, epics: dump.epics, events: dump.events });
+}
+
+/** The `interactive` part `seedHere` writes under the fields it is given: claimed at `SEED_AT` by `session_<id>`, in `.claude/worktrees/<id>`, with no reading. */
+export const seededClaim = (id: string): Interactive => ({ sessions: [`session_${id}`], claimed: SEED_AT, reading: null, worktree: `.claude/worktrees/${id}` });
+
+/**
+ * Sets story `id`'s `interactive` part in the store seeded for `root`, with no event, as `seedCloud` sets `cloud`: `null`
+ * takes it away, and `claim` becomes its fields over `seededClaim`. A story with no record gets one; its lifecycle is
+ * `seedState`'s to set. Throws for a part the record's schema refuses, and for a root with no seeded store.
+ */
+export function seedHere(root: Checkout, id: string, claim: Partial<Interactive> | null = {}): void {
+  const store = seeded(root, "seedHere");
+  const dump = store.dump();
+  const { interactive: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
+  const next = claim === null ? record : { ...record, interactive: { ...seededClaim(id), ...claim } };
   store.refill({ stories: { ...dump.stories, [id]: parseStory(id, next) }, epics: dump.epics, events: dump.events });
 }
 

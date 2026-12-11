@@ -946,7 +946,7 @@ describe("backlog: priority", () => {
     assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
     assert.throws(() => parseArgs(["priority", "a"]), /`priority` takes a story id or an epic file, and a priority/);
     assert.throws(() => parseArgs(["priority", "a", "high"]), /`priority` must be a number/);
-    assert.throws(() => parseArgs(["priority", "a", "1", "--by", "nobody"]), /`--by` must be one of user, ui, agent, runner, runner-carryover, auditor, watcher, not `nobody`/);
+    assert.throws(() => parseArgs(["priority", "a", "1", "--by", "nobody"]), /`--by` must be one of user, ui, agent, runner, runner-carryover, auditor, watcher, here, not `nobody`/);
     assert.throws(() => parseArgs(["priority", "a", "1", "--by"]), /`--by` needs a value/);
   });
 

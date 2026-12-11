@@ -6,11 +6,14 @@
  */
 import { z } from "zod";
 
-import { journalEntrySchema, parkSchema, priorityProblem } from "./backlog-schemas.ts";
+import { journalEntrySchema, parkSchema, priorityProblem, stepReadingSchema } from "./backlog-schemas.ts";
 import { lifeSchema } from "./run-queue-life.ts";
 
-/** Who may write the store: a person at the CLI, the runner UI, an agent, the runner, the runner for a carryover story, the auditor, the watcher. */
-export const WHOS = ["user", "ui", "agent", "runner", "runner-carryover", "auditor", "watcher"] as const;
+/**
+ * Who may write the store: a person at the CLI, the runner UI, an agent, the runner, the runner for a carryover story,
+ * the auditor, the watcher, and an interactive claim's own commands (`here`, `run-story --here`).
+ */
+export const WHOS = ["user", "ui", "agent", "runner", "runner-carryover", "auditor", "watcher", "here"] as const;
 export type Who = (typeof WHOS)[number];
 export const whoSchema = z.enum(WHOS);
 
@@ -52,12 +55,38 @@ export const cloudSchema = z.strictObject({
 });
 export type Cloud = z.infer<typeof cloudSchema>;
 
+/** A claim forced past the slot checks (`--here --force`): the stories it was claimed beside (`by`) and the user's reason (`why`). */
+export const forcedSchema = z.strictObject({ by: z.array(z.string()), why: z.string().trim().min(1) });
+export type Forced = z.infer<typeof forcedSchema>;
+
+/**
+ * What a story's record says of its build in an interactive session (`run-story --here`): the ids of every session that
+ * worked on it, in order; when it was claimed (an ISO time); the 7-day window reading its next `spent` entry starts
+ * from (`reading`: the claim's, `--again`'s or the last entry's `after`; null when the reading failed); the run
+ * worktree's path; a forced claim's `forced`; when its session stopped with work left (`stopped`, cleared by
+ * `--again`); a stop its landing met (`stop`); and the landing's last step done and journal entry, as on `cloudSchema`.
+ */
+export const interactiveSchema = z.strictObject({
+  sessions: z.array(z.string()).min(1),
+  claimed: z.string(),
+  reading: stepReadingSchema.nullable(),
+  worktree: z.string(),
+  forced: forcedSchema.optional(),
+  stopped: z.string().optional(),
+  stop: z.string().optional(),
+  landing: z.enum(LANDING_STEPS).optional(),
+  landingBegun: journalEntrySchema(LANDING_STEPS).optional(),
+});
+export type Interactive = z.infer<typeof interactiveSchema>;
+
 /**
  * A story's record: its lifecycle, its priority (null when it has none), whether its retro is skipped, and when it was
  * created (an ISO time; null when unknown). `staged` holds the priorities set for stories whose files are not on main
  * yet, by story id: they wait on the record of the story whose run branch holds those files, and become records of
  * their own when that story is done. So a done story stages none. `cloud` is on the record while the story is in the
  * cloud, where its session owns its lifecycle; a record with no `cloud` key is a story that is not there.
+ * `interactive` is on it while an interactive session has claimed the story, which then owns its lifecycle the same
+ * way. A record holds at most one of the two.
  */
 export const storyRecordSchema = z
   .strictObject({
@@ -67,9 +96,11 @@ export const storyRecordSchema = z
     created: z.string().nullable(),
     staged: z.record(z.string(), prioritySchema).default(() => ({})),
     cloud: cloudSchema.optional(),
+    interactive: interactiveSchema.optional(),
   })
   .superRefine((record, ctx) => {
     const staged = Object.keys(record.staged);
+    if (record.cloud !== undefined && record.interactive !== undefined) ctx.addIssue({ code: "custom", path: ["interactive"], message: "a story in the cloud is not claimed by an interactive session too" });
     if (record.life.status === "done" && staged.length) ctx.addIssue({ code: "custom", path: ["staged"], message: `a done story stages no priority, and this one stages ${staged.join(", ")}` });
   });
 export type StoryRecord = z.infer<typeof storyRecordSchema>;
