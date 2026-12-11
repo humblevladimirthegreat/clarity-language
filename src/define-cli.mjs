@@ -2,11 +2,14 @@
  * One argument spec per script (docs/meta/code-layout.md#script-arguments): `defineCli(spec)` drives parsing,
  * refusal and help from the spec, so a script's flags are written down once. Plain JavaScript with
  * `define-cli.d.mts` beside it, so `.ts` scripts, `.mjs` scripts and the bundled `src/<name>/cli.ts` CLIs all
- * import it. It uses Node APIs, so no browser entry may reach it.
+ * import it. It loads Node's builtins only when a function here runs, never at import.
  */
-import { writeSync } from "node:fs";
-import { basename, extname, resolve } from "node:path";
-import { parseArgs } from "node:util";
+/**
+ * Node's builtins, loaded on first use and not at import, so that a module a browser imports may include this file
+ * (the agent bundle, `src/agent/ageben.ts`) as long as it calls nothing here outside Node, Deno or Bun.
+ */
+const node = (name) => globalThis.process.getBuiltinModule(name);
+const path = () => node("node:path");
 
 /** The exit code of every refusal. */
 export const REFUSED = 2;
@@ -50,10 +53,10 @@ function checkSpec(spec, where, nested) {
  * the file's name.
  */
 export function invocation(env = process.env, argv1 = process.argv[1] ?? "") {
-  const file = basename(argv1);
+  const file = path().basename(argv1);
   const event = env.npm_lifecycle_event;
   if (event && file && env.npm_lifecycle_script?.includes(file)) return { name: event, usage: `npm run ${event} --` };
-  const name = basename(file, extname(file)) || "script";
+  const name = path().basename(file, path().extname(file)) || "script";
   return { name, usage: name };
 }
 
@@ -180,7 +183,7 @@ function parseLeaf(spec, argv, base) {
     // A flag with a bare value, or one that gathers, is a boolean to parseArgs, so it never takes the next word; `--x=v` still gives v.
     options[name] = { type: flag.bare === undefined && !flag.gathers ? flag.type : "boolean", ...(flag.short ? { short: flag.short } : {}) };
   }
-  const { tokens } = parseArgs({ args: [...argv], options, strict: false, allowPositionals: true, tokens: true });
+  const { tokens } = node("node:util").parseArgs({ args: [...argv], options, strict: false, allowPositionals: true, tokens: true });
   const help = tokens.find((token) => token.kind === "option" && token.name === "help");
   if (help) {
     if (help.inlineValue && help.value !== "json") throw new CliRefusal(`--help takes no value but json, not "${help.value}"`);
@@ -194,7 +197,7 @@ function parseLeaf(spec, argv, base) {
   let open;
   /** The last flag given that gathers: each word that no flag takes is one of its values. */
   let gathering;
-  const gather = (at, value) => at.value.push(at.flag.path ? resolve(base, checked(at.flag, at.label, value)) : checked(at.flag, at.label, value));
+  const gather = (at, value) => at.value.push(at.flag.path ? path().resolve(base, checked(at.flag, at.label, value)) : checked(at.flag, at.label, value));
   for (const token of tokens) {
     if (token.kind === "positional") {
       if (open?.flag.more(token.value)) open.value.push(checked(open.flag, open.label, token.value));
@@ -231,7 +234,7 @@ function parseLeaf(spec, argv, base) {
         throw new CliRefusal(`${label} needs a value (${flag.value ?? "VALUE"})`);
       }
       value = checked(flag, label, token.value);
-      if (flag.path) value = resolve(base, value);
+      if (flag.path) value = path().resolve(base, value);
       if (flag.more) {
         value = [value];
         open = { flag, label, value };
@@ -246,7 +249,7 @@ function parseLeaf(spec, argv, base) {
   const specArgs = spec.args ?? [];
   const take = (arg, value) => {
     const kept = checked(arg, `<${arg.name}>`, value);
-    return arg.path ? resolve(base, kept) : kept;
+    return arg.path ? path().resolve(base, kept) : kept;
   };
   specArgs.forEach((arg, i) => {
     const words = arg.variadic ? positionals.slice(i) : positionals.slice(i, i + 1);
@@ -263,8 +266,8 @@ function runContext(io) {
   const env = io.env ?? process.env;
   return {
     run: io.argv1 === undefined ? invocation(env) : invocation(env, io.argv1),
-    out: io.out ?? ((text) => writeSync(1, text)),
-    err: io.err ?? ((text) => writeSync(2, text)),
+    out: io.out ?? ((text) => node("node:fs").writeSync(1, text)),
+    err: io.err ?? ((text) => node("node:fs").writeSync(2, text)),
     exit: io.exit ?? ((code) => process.exit(code)),
     base: env.INIT_CWD || io.cwd || process.cwd(),
   };
