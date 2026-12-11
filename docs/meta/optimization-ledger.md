@@ -1509,3 +1509,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - code-doc-comments 2026-12-10: helped, one phase owner landed the 1-point story in one phase for $16.71 and 22 min (planned run of `calculated-points.md`: $21.98, 52 min). It ran its ten leaves at once, so no handoff and no file-closure reads were needed. The owner's own spend was 22.5%, and its peak context was 148k with no context-hook fire
+
+### OPT-058 verify --wait blocks until the start baseline ends
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `1422b8143`, `tips-from_done-sections.md` #1
+- **Cause:** the `done-sections.md` phase owner had no way to wait for its background start baseline, so it polled the log and task output in turns of their own (`tail`, `cat`, `ps`), and a resumed owner built a wait by hand with `flock -s …/heavy.lock` (about 98k weighted tokens avoidable over two sessions)
+- **Change:** `scripts/verify.ts`, `scripts/lib/verify.ts`: `npm run verify -- --wait` takes the heavy lock shared, so it blocks until no baseline or build of the checkout runs, then prints the saved baseline's line; `docs/meta/procedures/conducting.md`: *Quiet verification*: the owner does not check the baseline's log or task output between reads, and with nothing left to read runs `verify -- --wait` in the foreground
+- **Expected:** about 70k weighted tokens per phase whose start baseline runs past the owner's reads
+- **Watch:** phase owners whose start baseline is still running: the calls that only `tail` or `cat` the baseline log or task output, or run `ps` or `flock` by hand, against one `verify -- --wait` call
+- **Harm:** a `verify -- --wait` that returns before the baseline ends (the owner edits against a running baseline), or one that blocks on a lock no baseline holds, such as a full build in the same checkout, for minutes the owner could have read through
+- **Probe:** `phase-owner: bash /verify -- --wait|flock -s \S*heavy\.lock|tail \S+ \S*baseline\S*\.log|cat \S*\/tasks\/\S+\.output/`
+- **Status:** trial
+- **Runs:**
