@@ -107,7 +107,7 @@ Notified is none until the first notice.
 - **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name, or `verify -- --baseline --snapshot` runs a session's start baseline in a detached worktree of `HEAD` so it can edit while the baseline waits (medium-low confidence: generated files must land in the snapshot); the first two touch the heavy lock and the runner's machinery, so it is for the user
 - **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`, `tips-from_interactive-claims.md`
 - **Notified:** 2026-12-11, about 43 critical-path minutes
-- **Status:** queued: baseline-snapshot
+- **Status:** done
 
 ## Entries
 
