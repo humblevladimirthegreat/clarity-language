@@ -1522,3 +1522,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --wait|flock -s \S*heavy\.lock|tail \S+ \S*baseline\S*\.log|cat \S*\/tasks\/\S+\.output/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-059 verify prints a rerun line for meta-docs keys
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `2c4956011`, `tips-from_done-sections.md` #2
+- **Cause:** in `done-sections.md` a scoped verify failed one `lint meta docs` key (`section-size` on `docs/meta/procedures/backlog.md`), and verify printed a rerun line only for test keys, so the phase owner re-checked each of three trims with a whole scoped verify (5.4 critical-path minutes, where the lint alone takes seconds)
+- **Change:** `scripts/lib/build-output.ts`: `metaDocsRerunLine`; `scripts/verify.ts`: for new `lint meta docs` keys, a `rerun: npm run lint:meta-docs -- <files>` line from where the keys were printed, on stdout and in the log's closing list
+- **Expected:** about 5 critical-path minutes per run whose scoped verify fails a meta-docs key the owner trims more than once
+- **Watch:** phase owners whose scoped verify fails a `lint meta docs` key: whether they re-check the fix with the printed `lint:meta-docs` rerun line, or run the whole scoped verify again
+- **Harm:** a meta-docs rerun that passes on the named files while the scoped verify still fails the key (a finding the file scope misses), costing a verify round anyway
+- **Probe:** `phase-owner: bash /lint:meta-docs/` or `phase-owner: report /section-size|size cap/i`
+- **Status:** trial
+- **Runs:**
