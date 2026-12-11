@@ -269,7 +269,7 @@
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "8450e38a9222",
+    "hash": "748a1d7720dd",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {
@@ -1381,7 +1381,11 @@
     "reads": []
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "28d227ddaeb1",
+    "hash": "2f6b09c6c18d",
+    "reads": []
+  },
+  "scripts/lib/verify-snapshot.test.ts": {
+    "hash": "86ffe8140a0e",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1389,7 +1393,7 @@
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
-    "hash": "ad6fdd4c13ae",
+    "hash": "370dc5953632",
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {

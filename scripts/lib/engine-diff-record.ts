@@ -71,13 +71,13 @@ export function planOnly(paths: readonly string[]): boolean {
 }
 
 /**
- * A tree's engine-inputs key: a hash of its entries with the `PLAN_ONLY_PATHS` folders left out, so two
- * commits that differ only there share a key, on any branch or checkout. `lsTree(dir)` gives the
- * `git ls-tree` lines (`<mode> <type> <sha>\t<name>`) of HEAD's folder `dir` ("" for the root, else ending
- * in `/`), or null when git cannot; the key is then null.
+ * A tree's inputs key: a hash of its entries with the `skipped` paths left out (folders end in `/`, a file is
+ * named whole), so two commits that differ only there share a key, on any branch or checkout. `engine-diff`
+ * skips `PLAN_ONLY_PATHS`, its engine-inputs key; `verify` skips `REUSABLE_ROOTS` (verify-reuse.ts).
+ * `lsTree(dir)` gives the `git ls-tree` lines (`<mode> <type> <sha>\t<name>`) of the commit's folder `dir`
+ * ("" for the root, else ending in `/`), or null when git cannot; the key is then null.
  */
-export function inputsKey(lsTree: (dir: string) => string[] | null): string | null {
-  const skipped: readonly string[] = PLAN_ONLY_PATHS;
+export function inputsKey(lsTree: (dir: string) => string[] | null, skipped: readonly string[] = PLAN_ONLY_PATHS): string | null {
   const entries: string[] = [];
   const walk = (dir: string): boolean => {
     const lines = lsTree(dir);

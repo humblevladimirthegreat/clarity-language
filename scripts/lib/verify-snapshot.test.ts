@@ -1,0 +1,189 @@
+// `verify --snapshot` and `--harness` (verify-snapshot.ts) on a throwaway repository, with the build and the save
+// stubbed through VERIFY_SNAPSHOT_BUILD and VERIFY_SNAPSHOT_SAVE and every lock on test paths, so nothing here
+// contends with a real build. The real `verify --wait`, `verify --changed` and `engine-diff --wait` of this repository
+// run against the same test locks, to show they wait for the snapshot.
+import assert from "node:assert/strict";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "./engine-diff-record.ts";
+import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "./shared-store.ts";
+import { reuseEngineRecord, snapshotPath } from "./verify-snapshot.ts";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = join(HERE, "..", "..");
+const TSX = join(REPO, "node_modules", ".bin", "tsx");
+const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+
+/** A child's output so far and its exit, waited on by event, never by a set time. */
+function watch(child: ChildProcess) {
+  let out = "";
+  let exited = false;
+  const listeners = new Set<() => void>();
+  const seen = (d: Buffer) => {
+    out += d;
+    for (const listener of listeners) listener();
+  };
+  child.stdout?.on("data", seen);
+  child.stderr?.on("data", seen);
+  const done = new Promise<{ code: number | null; out: string }>((resolve) =>
+    child.on("close", (code) => {
+      exited = true;
+      for (const listener of listeners) listener();
+      resolve({ code, out });
+    }),
+  );
+  const printed = (pattern: RegExp) =>
+    new Promise<void>((resolve, reject) => {
+      const check = () => {
+        if (pattern.test(out)) resolve();
+        else if (exited) reject(new Error(`exited before printing ${pattern}: ${out}`));
+        else return;
+        listeners.delete(check);
+      };
+      listeners.add(check);
+      check();
+    });
+  return { child, out: () => out, exited: () => exited, printed, done };
+}
+
+describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+  let dir = "";
+  let repo = "";
+  const locks = () => join(dir, "locks");
+  const stubs = () => join(dir, "stubs");
+  const git = (...args: string[]) => {
+    const out = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
+    assert.equal(out.status, 0, out.stderr);
+    return out.stdout.trim();
+  };
+  const commit = (files: Record<string, string>) => {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(repo, path)), { recursive: true });
+      writeFileSync(join(repo, path), text);
+    }
+    git("add", "-A");
+    git("-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "c");
+    return git("rev-parse", "HEAD");
+  };
+  const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
+    ...process.env,
+    HEAVY_LOCK_PATH: join(locks(), "heavy.lock"),
+    HEAVY_SLOTS_DIR: join(locks(), "slots"),
+    HARNESS_LOCK_DIR: join(locks(), "harness"),
+    HEAVY_SLOT_POLL_MS: "50",
+    HEAVY_LOCK_HELD: "",
+    HEAVY_CHECKOUT_HELD: "",
+    HARNESS_LOCK_HELD: "",
+    VERIFY_SNAPSHOT_HEAD: "",
+    VERIFY_SNAPSHOT_NEEDS: "",
+    STUB_OUT: stubs(),
+    ...extra,
+  });
+  /** A stub that prints `<name> started`, waits for the `go` file, then runs `then`. */
+  const stub = (name: string, then: string) => {
+    const file = join(stubs(), `${name}.sh`);
+    const wait = `while [ ! -e "$STUB_OUT/go" ]; do sleep 0.05; done`;
+    writeFileSync(file, `echo "$HEAVY_LOCK_HELD $HARNESS_LOCK_HELD" > "$STUB_OUT/${name}-env"\necho ${name} started\n${wait}\nmkdir -p tmp/state\n${then}\n`);
+    return `sh ${file}`;
+  };
+  const BUILD = `printf '{"saved":"s","fast":false,"keys":["%s"]}\\n' "$(cat file.txt)" > tmp/state/verify-baseline.json`;
+  const probe = (needs: { build: boolean; save: boolean }, extra: Record<string, string>) => {
+    const file = join(dir, "probe.mts");
+    writeFileSync(file, `import { snapshotBaseline } from ${JSON.stringify(join(HERE, "verify-snapshot.ts"))};\nprocess.exit(await snapshotBaseline(process.argv[2]!, () => JSON.parse(process.argv[3]!)));\n`);
+    return watch(spawn(TSX, [file, repo, JSON.stringify(needs)], { cwd: repo, env: env(extra), stdio: ["ignore", "pipe", "pipe"], detached: true }));
+  };
+  const heavyRuns = () => readFileSync(join(locks(), "slots", "heavy-runs.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { checkout: string });
+  const gone = () => !existsSync(snapshotPath(repo)) && !git("worktree", "list").includes(".baseline");
+
+  beforeEach(() => {
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "verify-snapshot-")));
+    repo = join(dir, "checkout");
+    for (const d of [repo, join(locks(), "harness"), stubs()]) mkdirSync(d, { recursive: true });
+    git("init", "--quiet", "-b", "main");
+    commit({ "file.txt": "one", ".gitignore": "tmp/\n" });
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("builds the commit read at the start, which the checkout's edits and commits do not reach, while --wait and --changed wait", { timeout: 120_000 }, async () => {
+    const first = git("rev-parse", "HEAD");
+    const run = probe({ build: true, save: false }, { VERIFY_SNAPSHOT_BUILD: stub("build", BUILD) });
+    await run.printed(/build started/);
+    writeFileSync(join(repo, "file.txt"), "edited");
+    commit({ "file.txt": "two" });
+    writeFileSync(join(repo, "file.txt"), "edited again");
+    const wait = watch(spawn(TSX, ["scripts/verify.ts", "--wait"], { cwd: REPO, env: env(), stdio: ["ignore", "pipe", "pipe"] }));
+    const changed = watch(spawn(TSX, ["scripts/verify.ts", "--changed"], { cwd: REPO, env: env(), stdio: ["ignore", "pipe", "pipe"], detached: true }));
+    await Promise.all([wait.printed(/waiting for a build/), changed.printed(/waiting for a build/)]);
+    process.kill(-changed.child.pid!, "SIGTERM");
+    await changed.done;
+    writeFileSync(join(stubs(), "go"), "");
+    const ended = await run.done;
+    assert.equal(ended.code, 0, ended.out);
+    const waited = await wait.done;
+    assert.equal(waited.code, 0, waited.out);
+    const baseline = JSON.parse(readFileSync(join(repo, "tmp/state/verify-baseline.json"), "utf8")) as { keys: string[]; head: string };
+    assert.deepEqual(baseline.keys, ["one"]);
+    assert.equal(baseline.head, first);
+    assert.equal(readFileSync(join(stubs(), "build-env"), "utf8").trim(), "1 1", "the build runs with every lock held");
+    assert.deepEqual(heavyRuns().map((r) => r.checkout), [repo]);
+    assert.ok(gone(), "the snapshot is removed after a passing build");
+  });
+
+  it("removes the snapshot after a failing build and leaves the checkout's baseline alone", { timeout: 60_000 }, async () => {
+    writeFileSync(join(stubs(), "go"), "");
+    const ended = await probe({ build: true, save: false }, { VERIFY_SNAPSHOT_BUILD: stub("build", "exit 3") }).done;
+    assert.equal(ended.code, 3, ended.out);
+    assert.equal(existsSync(join(repo, "tmp/state/verify-baseline.json")), false);
+    assert.ok(gone());
+  });
+
+  it("removes the snapshot after a SIGTERM", { timeout: 60_000 }, async () => {
+    const run = probe({ build: true, save: false }, { VERIFY_SNAPSHOT_BUILD: stub("build", BUILD) });
+    await run.printed(/build started/);
+    process.kill(-run.child.pid!, "SIGTERM");
+    const ended = await run.done;
+    assert.notEqual(ended.code, 0);
+    assert.ok(gone(), ended.out);
+  });
+
+  it("--harness: runs the save first under the same slot, writes the checkout's record and run line, and engine-diff --wait waits for it", { timeout: 120_000 }, async () => {
+    const head = git("rev-parse", "HEAD");
+    const runFile = join(repo, "tmp/state/engine-diff-run.json");
+    const save = stub("save", `printf '{"version":1,"head":"x","clean":false,"kinds":{}}\\n' > tmp/state/engine-diff.json\nprintf '{"args":["--save"],"started":"s","ended":"e","code":0,"last":"engine-diff: saved stub"}\\n' > "$ENGINE_DIFF_RUN_PATH"`);
+    const run = probe({ build: true, save: true }, { VERIFY_SNAPSHOT_SAVE: save, VERIFY_SNAPSHOT_BUILD: `mkdir -p tmp/state && ${BUILD}` });
+    await run.printed(/save started/);
+    const wait = watch(spawn(TSX, ["scripts/engine-diff.ts", "--wait"], { cwd: REPO, env: env({ ENGINE_DIFF_RUN_PATH: runFile }), stdio: ["ignore", "pipe", "pipe"] }));
+    await wait.printed(/waiting for a running engine-diff/);
+    writeFileSync(join(stubs(), "go"), "");
+    const ended = await run.done;
+    assert.equal(ended.code, 0, ended.out);
+    assert.match(ended.out, /engine-diff save, then the baseline's build/);
+    const waited = await wait.done;
+    assert.match(waited.out, /engine-diff exit 0 \(--save, ended e\): engine-diff: saved stub/);
+    const record = JSON.parse(readFileSync(join(repo, "tmp/state/engine-diff.json"), "utf8")) as SavedRecords;
+    assert.deepEqual({ head: record.head, clean: record.clean }, { head, clean: true });
+    assert.equal(readFileSync(join(stubs(), "save-env"), "utf8").trim(), "1 1");
+    assert.ok(existsSync(join(repo, "tmp/state/verify-baseline.json")));
+    assert.equal(heavyRuns().length, 1, "one slot held for the save and the build");
+    assert.ok(gone());
+  });
+
+  it("--harness: a record the shared store holds for the commit's engine-inputs key is written to the checkout without a run", () => {
+    const first = git("rev-parse", "HEAD");
+    const inputs = treeInputsKey(repo, first, PLAN_ONLY_PATHS)!;
+    const kinds = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
+    fileSharedRecord(repo, ENGINE_DIFF_STORE, inputs, { version: 1, head: first, clean: true, inputs, kinds } satisfies SavedRecords);
+    const head = commit({ "docs/meta/note.md": "plan-only\n" });
+    writeFileSync(join(repo, "file.txt"), "a tracked edit, which the snapshot's commit does not hold");
+    assert.match(reuseEngineRecord(repo, head) ?? "", /record reused from the clone's shared store/);
+    const record = JSON.parse(readFileSync(join(repo, "tmp/state/engine-diff.json"), "utf8")) as SavedRecords;
+    assert.deepEqual({ head: record.head, clean: record.clean, kinds: record.kinds }, { head, clean: true, kinds });
+    assert.equal(reuseEngineRecord(repo, commit({ "file.txt": "an engine input" })), null);
+    assert.ok(!existsSync(snapshotPath(repo)), "a reuse makes no snapshot");
+  });
+});
