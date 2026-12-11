@@ -1902,3 +1902,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a phase owner's one-lookup chains of 50k weighted tokens or more after its lookup-chain fire
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
+
+### OPT-072 npm test --times lists each test's milliseconds
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `95f46713c`, `tips-from_test-cost-tool-tests.md` #1
+- **Cause:** `npm test -- FILE` printed no per-test times, so each leaf of `test-cost-tool-tests` read `scripts/test.mjs` and built its own `BUILD_VERBOSE=1 … --test-reporter=spec` pipeline through `grep`/`sed`/`awk` to time a file's tests
+- **Change:** `scripts/test.mjs` (`--times`, with FILE: the times reporter to `tmp/logs/named-times-N.json`, then each test's milliseconds, slowest first), `scripts/lib/test-shards.ts` (`slowestTestLines`, a pattern on `readRunTimes`)
+- **Expected:** part of about 0.6M weighted tokens per run that speeds up test files, shared with the same tips file's paired compare (#2): a few calls per leaf in place of a read of `scripts/test.mjs` and a hand-built pipeline
+- **Watch:** sessions and workers that time single tests of a file: whether they use `npm test -- --times FILE` or still read `scripts/test.mjs` and pipe a spec reporter through `grep`/`sort`
+- **Harm:** a `npm test -- FILE` run that fails or prints wrong counts because of the added reporter, or a full run's `npm run test-times` reading a named run's times
+- **Probe:** `bash /BUILD_VERBOSE=1[^|]*npm test[^|]*--test-reporter=spec/` or `bash /npm test -- --times/`
+- **Status:** trial
+- **Runs:**
