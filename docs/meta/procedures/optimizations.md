@@ -133,7 +133,23 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
 | **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
 
-Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` on the run branch, in the commit of the story's done step, so it reaches `main` with the merge. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
+
+**Queued** means a fix is under way, so nothing should start a second one. Only an `open` opportunity is listed by `--opportunities` and `--open`, and by the runner's `--status` and its exit summary, so a queued one drops out of all of them. The optimization epic's ledger scout passes it over, so no refill writes a second story for it. The applier never notifies it ([opportunities](#opportunities)), so the launcher never prints it either. The applier still adds a retro's sightings to its **Estimate:** and **Source:**, since the cost goes on until the fix lands.
+
+- **`queued: <story id>`** names the story that fixes it. The optimization refill sets it when it writes a story with `--opportunity KEY`, and the story's `opportunity` field names the key back. The user sets it the same way for a story written by hand.
+- **Bare `queued`** is the user's: they have taken the fix on outside the backlog (by hand, or as a story not yet written). No code sets it or clears it, so the user sets `done` once the fix is on `main`, or `open` to give it back to the refills.
+
+A `queued: <story id>` opportunity leaves `queued` with its story:
+
+| The story | The opportunity | Set by |
+|-----------|-----------------|--------|
+| merged by the runner | `done` | the runner, on the run branch in the commit of the story's done step (`closeOpportunity`, `scripts/lib/run-queue-standing.ts`), so it reaches `main` with the merge |
+| marked done with `backlog done` | stays `queued` | the user, by hand with `--set KEY done`: `done` closes nothing else ([marking a story done](backlog.md#marking-a-story-done)) |
+| turned down, or turned down `--reverted` | `dismissed` | `backlog turn-down` ([turning down](backlog.md#turning-down)) |
+| deleted any other way | stays `queued` | the user, by hand with `--set KEY open` |
+
+`--check` checks only the story id's shape, never that the story exists, so an opportunity whose story is gone stays `queued` until someone sets it.
 
 ### Entries
 <a id="ledger-entries"></a>

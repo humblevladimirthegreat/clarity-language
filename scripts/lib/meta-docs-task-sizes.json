@@ -108,12 +108,12 @@
     },
     "docs/meta/procedures/optimizations.md": {
       "(core)": 150,
-      "apply-fixes": 3450,
-      "apply-verdicts": 2150,
-      "edit-ledger": 1750,
-      "record-opportunities": 1350,
+      "apply-fixes": 3700,
+      "apply-verdicts": 2200,
+      "edit-ledger": 2350,
+      "record-opportunities": 1850,
       "run-optimize": 1150,
-      "write-fixes": 2300
+      "write-fixes": 2400
     },
     "docs/meta/procedures/planning.md": {
       "(core)": 200,
