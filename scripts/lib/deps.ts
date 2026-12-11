@@ -5,7 +5,7 @@
  * CLI: scripts/deps.ts (`npm run deps`).
  */
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
@@ -661,6 +661,18 @@ export function exportsOf(fileName: string, text: string): string[] {
   return out;
 }
 
+/**
+ * The file a relative import specifier names, as TypeScript resolves it (`.js` to `.ts`, as `tsx` does), except
+ * that a specifier naming an existing `.mjs`, `.cjs` or `.js` file is that file when TypeScript finds no file or
+ * only its declaration file (`x.d.mts` for `x.mjs`).
+ */
+function resolveImport(spec: string, file: string, options: ts.CompilerOptions): string | undefined {
+  const resolved = ts.resolveModuleName(spec, file, options, ts.sys).resolvedModule?.resolvedFileName;
+  if (resolved && !/\.d\.[cm]?ts$/.test(resolved)) return resolved;
+  const literal = resolve(dirname(file), spec);
+  return /\.[cm]?js$/.test(spec) && existsSync(literal) ? literal : resolved;
+}
+
 /** Each file that imports `target`, with the names it imports. */
 export function importersOf(target: string, files: string[], options: ts.CompilerOptions): ImportUse[] {
   const want = resolve(target);
@@ -680,7 +692,7 @@ export function importersOf(target: string, files: string[], options: ts.Compile
     let hit = false;
     for (const imp of importsOf(file, text)) {
       if (!imp.spec.startsWith(".") && !imp.spec.startsWith("/")) continue;
-      const resolved = ts.resolveModuleName(imp.spec, resolve(file), options, ts.sys).resolvedModule?.resolvedFileName;
+      const resolved = resolveImport(imp.spec, resolve(file), options);
       if (!resolved || resolve(resolved) !== want) continue;
       hit = true;
       imp.names.forEach((n) => names.add(n));

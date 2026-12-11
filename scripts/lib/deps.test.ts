@@ -196,6 +196,14 @@ describe("--check-move", () => {
     const kept = ['import { x } from "./x.ts";', "export function a() {", "  return x;", "}"].join("\n");
     assert.deepEqual(checkMove("old.ts", old, [{ file: "old.ts", text: kept }, { file: "b.ts", text: moved }]), []);
   });
+
+  it("keeps the top comment of a new file that sets keepHeader, as moved code", () => {
+    const from = ["export const k = 1;", "", "/**", " * Doc of f.", " */", "export function f() {", "  return 2;", "}"].join("\n");
+    const moved = ["/**", " * Doc of f.", " */", "export function f() {", "  return 2;", "}"].join("\n");
+    const kept = "export const k = 1;";
+    assert.deepEqual(checkMove("old.ts", from, [{ file: "old.ts", text: kept }, { file: "b.ts", text: moved, keepHeader: true }]), []);
+    assert.equal(checkMove("old.ts", from, [{ file: "old.ts", text: kept }, { file: "b.ts", text: moved }]).length, 3);
+  });
 });
 
 describe("headerLines", () => {
@@ -217,6 +225,24 @@ describe("importersOf", () => {
       writeFileSync(join(root, "b.ts"), 'import { a } from "./a.ts";\nexport const b = a;\n');
       const options: ts.CompilerOptions = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
       const files = [join(root, "gone.mjs"), join(root, "b.ts")];
+      assert.deepEqual(importersOf(join(root, "a.ts"), files, options), [{ file: join(root, "b.ts"), names: ["a"], typeOnly: false }]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("lists a .ts file importing ./x.mjs as an importer of x.mjs, its declaration file there or not, and still maps .js to .ts", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-importers-"));
+    try {
+      writeFileSync(join(root, "x.mjs"), "export const x = 1;\nexport function y() {}\n");
+      writeFileSync(join(root, "w.mjs"), "export const w = 1;\n");
+      writeFileSync(join(root, "w.d.mts"), "export declare const w: number;\n");
+      writeFileSync(join(root, "a.ts"), "export const a = 1;\n");
+      writeFileSync(join(root, "b.ts"), 'import { x, y } from "./x.mjs";\nimport { w } from "./w.mjs";\nimport { a } from "./a.js";\nexport const b = x + w + a;\ny();\n');
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, allowImportingTsExtensions: true };
+      const files = [join(root, "b.ts")];
+      assert.deepEqual(importersOf(join(root, "x.mjs"), files, options), [{ file: join(root, "b.ts"), names: ["x", "y"], typeOnly: false }]);
+      assert.deepEqual(importersOf(join(root, "w.mjs"), files, options), [{ file: join(root, "b.ts"), names: ["w"], typeOnly: false }]);
       assert.deepEqual(importersOf(join(root, "a.ts"), files, options), [{ file: join(root, "b.ts"), names: ["a"], typeOnly: false }]);
     } finally {
       rmSync(root, { recursive: true, force: true });

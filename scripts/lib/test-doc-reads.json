@@ -456,7 +456,7 @@
     "reads": []
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "044c05692b28",
+    "hash": "6f8360a77101",
     "reads": []
   },
   "scripts/lib/doc-reads.test.ts": {
@@ -1032,7 +1032,7 @@
     "reads": []
   },
   "scripts/lib/move-heading.test.ts": {
-    "hash": "260bdb8b0465",
+    "hash": "195ff4696c08",
     "reads": []
   },
   "scripts/lib/node-modules-sync.test.ts": {
@@ -1577,7 +1577,7 @@
     "reads": []
   },
   "scripts/move-decl.test.ts": {
-    "hash": "287fbeb9739d",
+    "hash": "f9b804dad66f",
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
