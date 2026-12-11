@@ -1,27 +1,59 @@
 {
   "created": "2026-12-11T20:10:21.412Z",
-  "interactive": {
-    "claimed": "2026-12-11T21:08:47.397Z",
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 60
-    },
-    "sessions": [
-      "0dde47a0-53a1-45eb-b5bf-47638e44090d"
-    ],
-    "worktree": ".claude/worktrees/test-cost-engine-tests"
-  },
   "life": {
     "finished": [],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
-      "0dde47a0-53a1-45eb-b5bf-47638e44090d"
+      "0dde47a0-53a1-45eb-b5bf-47638e44090d",
+      "0faaba3f-dc92-4b60-bb60-a9145e352d42"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 60
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 3.2838168
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0.36
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "id": "here-3",
+        "interactive": true,
+        "step": "phase 2",
+        "usd": 0.44396399999999936
+      }
+    ],
+    "status": "done",
+    "stops": 1,
     "takenUp": "2026-12-11T21:08:47.397Z"
   },
   "priority": {

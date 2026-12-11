@@ -10447,5 +10447,249 @@
       "id": "cli-spec-lint",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T21:25:13.351Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 60
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 3.2838168
+      }
+    },
+    "seq": 589,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:25:13.399Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "finishing"
+    },
+    "seq": 590,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:25:13.425Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T21:25:13.419Z",
+      "id": "test-cost-engine-tests",
+      "kind": "step-begun",
+      "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
+      "step": "rebase",
+      "tip": "5ba9015307219563eb13ca6707ab288bb0ab5a0b"
+    },
+    "seq": 591,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:25:13.449Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T21:25:13.443Z",
+      "id": "test-cost-engine-tests",
+      "kind": "here-landing-begun",
+      "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
+      "step": "merged",
+      "tip": "5ba9015307219563eb13ca6707ab288bb0ab5a0b"
+    },
+    "seq": 592,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:25:13.480Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T21:25:13.471Z",
+      "id": "test-cost-engine-tests",
+      "kind": "step-begun",
+      "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
+      "step": "rebase",
+      "tip": "5ba9015307219563eb13ca6707ab288bb0ab5a0b"
+    },
+    "seq": 593,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:25:13.563Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T21:25:13.558Z",
+      "id": "test-cost-engine-tests",
+      "kind": "step-begun",
+      "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
+      "step": "rebase",
+      "tip": "6a343d3e59aa32de1262ffea53b5a4c2439a2f9f"
+    },
+    "seq": 594,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:25:16.143Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T21:25:16.139Z",
+      "id": "test-cost-engine-tests",
+      "kind": "step-begun",
+      "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
+      "step": "verify",
+      "tip": "0c96bfa0553591074e2dbb640f5b7e828e7e5de8"
+    },
+    "seq": 595,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:30:26.082Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "session-added",
+      "session": "0faaba3f-dc92-4b60-bb60-a9145e352d42"
+    },
+    "seq": 596,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:30:28.209Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "step": "rebase",
+        "usd": 0.36
+      }
+    },
+    "seq": 597,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:30:28.222Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "stopped",
+      "reason": "the full verify failed after the rebase onto main, and the run merger's fix needs the user: The only new verify error is lint ageben: resolve.carry.channel (evidentiality.md#carry-forward), resolve.carry.holder (holder.md#naming-a-holder), resolve.carry.notional and resolve.supposition (notional.md#notional-as-if-framing) are used on no page, not taught in their home sections, and not practiced in the intermediate drills. These rows came from main (reader-fixes B2, 192696ba0: src/grammar/knowing/channels.ts, holder.ts, residue/core.ts). This branch changes only test files, the test-cost and test-times data and docs/meta/realizer.md, and the main checkout's own build-last.log (12:22, on main) shows the same four failures. So main fails on its own and nothing in the branch's work met a change from main. Fixing it means writing new teach examples on evidentiality.md, holder.md and notional.md, plus intermediate drill items for carried frames and suppositions. That is a teaching choice for a follow-up on main (the reader-fixes owner), not a merge fix on run/test-cost-engine-tests."
+    },
+    "seq": 598,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:30:28.239Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "here-landing-failed",
+      "reason": "the full verify failed after the rebase onto main, and the run merger's fix needs the user: The only new verify error is lint ageben: resolve.carry.channel (evidentiality.md#carry-forward), resolve.carry.holder (holder.md#naming-a-holder), resolve.carry.notional and resolve.supposition (notional.md#notional-as-if-framing) are used on no page, not taught in their home sections, and not practiced in the intermediate drills. These rows came from main (reader-fixes B2, 192696ba0: src/grammar/knowing/channels.ts, holder.ts, residue/core.ts). This branch changes only test files, the test-cost and test-times data and docs/meta/realizer.md, and the main checkout's own build-last.log (12:22, on main) shows the same four failures. So main fails on its own and nothing in the branch's work met a change from main. Fixing it means writing new teach examples on evidentiality.md, holder.md and notional.md, plus intermediate drill items for carried frames and suppositions. That is a teaching choice for a follow-up on main (the reader-fixes owner), not a merge fix on run/test-cost-engine-tests."
+    },
+    "seq": 599,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:31:41.497Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 61
+        },
+        "interactive": true,
+        "step": "phase 2",
+        "usd": 0.44396399999999936
+      }
+    },
+    "seq": 600,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:31:41.527Z",
+    "by": "here",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "here-ended"
+    },
+    "seq": 601,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:31:47.865Z",
+    "by": "agent",
+    "command": {
+      "id": "test-cost-engine-tests",
+      "kind": "marked-done",
+      "reason": "built interactively; merged by hand (23a42fddf) at the user's word after the landing verify failed only on main's own lint ageben error"
+    },
+    "seq": 602,
+    "subject": {
+      "id": "test-cost-engine-tests",
+      "kind": "story"
+    }
   }
 ]
