@@ -92,7 +92,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     const [commit] = onBranch;
     assert.deepEqual(commit!.slice(0, 4), ["commit", "-m", "alpha: done, its story file moved to docs/backlog/done/", "--"]);
     // Both ends of the move, and the epic the story finishes, which the same commit deletes.
-    assert.deepEqual(commit!.slice(4).sort(), ["docs/backlog/done/alpha.md", "docs/backlog/epics/ready/alpha-epic.md", "docs/backlog/stories/alpha.md"]);
+    assert.deepEqual(commit!.slice(4).sort(), ["docs/backlog/done/alpha.md", "docs/backlog/epics/alpha-epic.md", "docs/backlog/stories/alpha.md"]);
     // The merge is the one commit main gets, and it brings the move with it.
     assert.deepEqual(w.commits, ["alpha: done, its story file moved to docs/backlog/done/", "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"]);
     assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit" || a[0] === "add" || a[0] === "mv" || a[0] === "rm"), []);
@@ -421,7 +421,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
 });
 
 describe("merge: a finished epic", () => {
-  const EPIC = "docs/backlog/epics/ready/alpha-epic.md";
+  const EPIC = "docs/backlog/epics/alpha-epic.md";
   type Finishing = { w: World; wt: string; run: (resume?: boolean) => Promise<void>; last: () => string[] };
 
   /**

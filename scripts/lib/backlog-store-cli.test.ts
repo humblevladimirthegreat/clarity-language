@@ -17,7 +17,7 @@ import { type StoryFile, storyFileSchema, storyFileText } from "./backlog-files.
 import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "./backlog-store.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_READY_DIR, STORIES_DIR, storyDir } from "./plan-paths.ts";
+import { EPICS_DIR, STORIES_DIR, storyDir } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -68,14 +68,14 @@ function fileOf(s: Story): StoryFile {
 const EPICS: Record<string, number | null> = { "e.md": 1, "f.md": 2 };
 
 /**
- * Makes the temp folder a git repository of its own with a local identity and no hooks: epics `e.md` and `f.md` in
- * ready/ and each story's file in the folder for its status, holding no state, all committed on `main`. No database.
+ * Makes the temp folder a git repository of its own with a local identity and no hooks: epics `e.md` and `f.md`,
+ * READY, and each story's file in the folder for its status, holding no state, all committed on `main`. No database.
  */
 function checkout(stories: Story[]): void {
   must("init", "-q", "-b", "main");
   for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) must("config", key, value);
-  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-  for (const name of Object.keys(EPICS)) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n## Problem\n`);
+  mkdirSync(join(root, EPICS_DIR), { recursive: true });
+  for (const name of Object.keys(EPICS)) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
   for (const done of [false, true]) mkdirSync(join(root, storyDir(done)), { recursive: true });
   for (const s of stories) writeFileSync(join(root, storyDir(s.status === "done"), `${s.id}.md`), storyFileText(fileOf(s)));
   must("add", "-A");

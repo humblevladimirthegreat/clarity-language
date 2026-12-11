@@ -2,10 +2,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, runStateDir } from "./lib/plan-paths.ts";
+import { epicStatus } from "./lib/epic-status.ts";
+import { OLD_EPIC_DIRS, newEpicFile, runStateDir } from "./lib/plan-paths.ts";
 import { parseSettings } from "./lib/run-queue-settings.ts";
 import { parkOf, stopOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
@@ -50,8 +51,8 @@ describe("run-queue parked stories", () => {
     assert.ok(!w.mainGit.some((a) => a[0] === "commit" && a.some((s) => s.startsWith("alpha"))), "no commit on main for the park");
     assert.ok(!existsSync(join(runStateDir(w.root, "alpha"), "alpha-phase-1.md")), "the report stays on the run branch");
     assert.ok(existsSync(join(runStateDir(w.deps.worktree("alpha"), "alpha"), "alpha-phase-1.md")));
-    assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
-    assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
+    assert.equal(epicStatus(readFileSync(newEpicFile(w.root, "alpha-epic.md"), "utf8")), "READY", "the epic stays where it is, READY");
+    for (const dir of OLD_EPIC_DIRS) assert.ok(!existsSync(join(w.root, dir, "alpha-epic.md")), dir);
     assert.ok(w.store.events().some((e) => e.command.kind === "parked" && e.command.subject.id === "alpha"), "the park is a parked command in the store");
     assert.ok(lines.includes('run-queue: answer with npm run backlog -- decide alpha <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)'), lines.join("\n"));
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): parked by phase 1 since .*, 2 of 2 decisions open$/.test(l)), lines.join("\n"));

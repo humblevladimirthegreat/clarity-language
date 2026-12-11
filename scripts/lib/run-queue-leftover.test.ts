@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, PLANS_ACTIVE_DIR, planFile, runStateDir } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, PLANS_ACTIVE_DIR, planFile, runStateDir } from "./plan-paths.ts";
 import { handoffWith, putStory, storyOf, world, type World } from "./run-queue-world.ts";
 
 const REMOVED = "alpha.md: removed by the runner; phase 2, the plan's last, left it in the tree";
@@ -91,7 +91,7 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
 
   it("moves the handoff's Decided by agent entries to its epic's Status line, in the same commit", async () => {
     const cwd = w.deps.worktree("alpha");
-    const epic = join(cwd, EPICS_READY_DIR, "alpha-epic.md");
+    const epic = join(cwd, EPICS_DIR, "alpha-epic.md");
     let paths: string[] = [];
     // The epic as the removal's commit holds it: the story's last commit deletes the file, since the story finishes it.
     let committed = "";
@@ -105,12 +105,12 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
     const write = w.afterPhase!;
     w.afterPhase = (count) => {
       write(count);
-      mkdirSync(join(cwd, EPICS_READY_DIR), { recursive: true });
+      mkdirSync(join(cwd, EPICS_DIR), { recursive: true });
       writeFileSync(epic, "# Epic\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n\n## Problem\n");
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(committed, `# Epic\n\n**Status:** READY, 2026-12-01. Plan \`alpha.md\` landed 2026-12-05.\n${ENTRY}\n**Priority:** 1\n\n## Problem\n`);
-    assert.ok(paths.includes(`${EPICS_READY_DIR}/alpha-epic.md`), paths.join(" "));
+    assert.ok(paths.includes(`${EPICS_DIR}/alpha-epic.md`), paths.join(" "));
     assert.equal(planFile(cwd, "alpha"), null);
     assert.equal(w.story("alpha").status, "done");
   });
@@ -136,7 +136,7 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
 
   it("adds the landed clause to its epic's Status line when the handoff holds no Decided by agent entries", async () => {
     const cwd = w.deps.worktree("alpha");
-    const epic = join(cwd, EPICS_READY_DIR, "alpha-epic.md");
+    const epic = join(cwd, EPICS_DIR, "alpha-epic.md");
     let paths: string[] = [];
     // The epic as the removal's commit holds it: the story's last commit deletes the file, since the story finishes it.
     let committed = "";
@@ -150,12 +150,12 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
     const write = w.afterPhase!;
     w.afterPhase = (count) => {
       write(count);
-      mkdirSync(join(cwd, EPICS_READY_DIR), { recursive: true });
+      mkdirSync(join(cwd, EPICS_DIR), { recursive: true });
       writeFileSync(epic, "# Epic\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n\n## Problem\n");
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(committed, "# Epic\n\n**Status:** READY, 2026-12-01. Plan `alpha.md` landed 2026-12-05.\n**Priority:** 1\n\n## Problem\n");
-    assert.ok(paths.includes(`${EPICS_READY_DIR}/alpha-epic.md`), paths.join(" "));
+    assert.ok(paths.includes(`${EPICS_DIR}/alpha-epic.md`), paths.join(" "));
     assert.ok(!w.lines.some((l) => l.includes("no landed clause")));
     assert.equal(w.story("alpha").status, "done");
   });

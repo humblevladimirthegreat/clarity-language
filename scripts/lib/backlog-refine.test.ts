@@ -11,7 +11,7 @@ import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = mainCheckout("");
 
@@ -125,37 +125,37 @@ describe("backlog-refine: git dates", () => {
 describe("backlog-refine: the report", () => {
   afterEach(cleanup);
 
-  it("lists stories to recheck: epic changed after the story, in refining/, or rejected", () => {
+  it("lists stories to recheck: epic changed after the story, refining, or rejected", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
-    write(`${EPICS_READY_DIR}/f.md`, "# f\n");
-    write(`${EPICS_REFINING_DIR}/r.md`, "# r\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
+    write(`${EPICS_DIR}/f.md`, "# f\n\n**Status:** READY\n");
+    write(`${EPICS_DIR}/r.md`, "# r\n\n**Status:** REFINING\n");
     write(`${REJECTED_DIR}/x.md`, "# x\n");
     priorities({ "e.md": 1, "f.md": 2, "r.md": 3 });
     commit("2026-11-01");
     for (const s of [story("a"), story("b", { epic: "f.md" }), story("c", { epic: "r.md" }), story("d", { epic: "x.md" })]) put(s);
     commit("2026-11-10");
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n\nChanged.\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\nChanged.\n");
     commit("2026-11-20");
     const recheck = sectionOf(report(), "stories to recheck");
-    assert.deepEqual(recheck, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "c: epic r.md in refining/", "d: epic x.md in rejected/"]);
+    assert.deepEqual(recheck, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "c: epic r.md refining", "d: epic x.md in rejected/"]);
   });
 
   it("reads the same dates once the migration's commit has touched every story and epic", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
-    write(`${EPICS_READY_DIR}/f.md`, "# f\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\n**Priority:** 1\n");
+    write(`${EPICS_DIR}/f.md`, "# f\n\n**Status:** READY\n");
     priorities({ "e.md": 1, "f.md": 2 });
     commit("2026-11-01");
     for (const s of [story("a"), story("b", { epic: "f.md" })]) put(s);
     commit("2026-11-10");
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n\nChanged.\n");
-    write(`${EPICS_READY_DIR}/f.md`, "# f\n\nChanged.\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\n**Priority:** 1\n\nChanged.\n");
+    write(`${EPICS_DIR}/f.md`, "# f\n\n**Status:** READY\n\nChanged.\n");
     commit("2026-11-20");
     const before = sectionOf(report(), "stories to recheck");
     assert.deepEqual(before, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "b: epic f.md changed 2026-11-20, after the story (2026-11-10)"]);
     // The migration's one commit: both stories and one of the two epics, later than every other commit.
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n\nChanged.\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\nChanged.\n");
     for (const id of ["a", "b"]) write(`${STORIES_DIR}/${id}.md`, `${readFileSync(join(root, STORIES_DIR, `${id}.md`), "utf8")}\n`);
     commit("2026-12-01", MIGRATION_SUBJECT);
     assert.deepEqual(sectionOf(report(), "stories to recheck"), before);
@@ -167,7 +167,7 @@ describe("backlog-refine: the report", () => {
 
   it("lists each story not done that carries skipRetro, with its epic or lone", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "e.md": 1 });
     for (const s of [story("a", { skipRetro: true }), story("b", { epic: null, skipRetro: true }), story("c", { status: "done", skipRetro: true }), story("d")]) put(s);
     commit("2026-11-10");
@@ -179,7 +179,7 @@ describe("backlog-refine: the report", () => {
 
   it("lists each todo story with no Definition of Done, with its epic or lone", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "e.md": 1 });
     for (const s of [story("a", { body: "The part.\n\n**Definition of Done:** it holds.\n" }), story("b", { epic: null, body: "The spec.\n" }), story("c"), story("d", { status: "done", body: "The part.\n" })]) put(s);
     commit("2026-11-10");
@@ -188,8 +188,8 @@ describe("backlog-refine: the report", () => {
 
   it("lists items with no priority, ready epics with no story, and old ideas with no epic", () => {
     repo();
-    write(`${EPICS_READY_DIR}/n.md`, "# n\n");
-    write(`${EPICS_READY_DIR}/empty.md`, "# empty\n");
+    write(`${EPICS_DIR}/n.md`, "# n\n\n**Status:** READY\n");
+    write(`${EPICS_DIR}/empty.md`, "# empty\n\n**Status:** READY\n");
     priorities({ "empty.md": 1 });
     write(`${IDEAS_DIR}/old.md`, "# old\n");
     commit("2026-10-01");
@@ -198,17 +198,17 @@ describe("backlog-refine: the report", () => {
     put(story("s", { epic: "n.md" }));
     put(story("t", { epic: null, priority: null }));
     const lines = report();
-    assert.deepEqual(sectionOf(lines, "no priority"), ["epic n.md (ready/)", "story t"]);
+    assert.deepEqual(sectionOf(lines, "no priority"), ["epic n.md (READY)", "story t"]);
     assert.deepEqual(sectionOf(lines, "ready epics with no story"), ["empty.md"]);
     assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);
   });
 
   it("bug Q: lists finished epics, with Decided by agent entries or not, and the audit log's sections", () => {
     repo();
-    write(`${EPICS_READY_DIR}/fin.md`, "# fin\n\n**Status:** READY, 2026-12-01. Plan `fin.md` landed 2026-12-02.\n");
-    write(`${EPICS_READY_DIR}/kept.md`, "# kept\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`kept.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n");
-    write(`${EPICS_READY_DIR}/open.md`, "# open\n\n**Status:** READY\n");
-    write(`${EPICS_READY_DIR}/empty.md`, "# empty\n\n**Status:** READY\n");
+    write(`${EPICS_DIR}/fin.md`, "# fin\n\n**Status:** READY, 2026-12-01. Plan `fin.md` landed 2026-12-02.\n");
+    write(`${EPICS_DIR}/kept.md`, "# kept\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`kept.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n");
+    write(`${EPICS_DIR}/open.md`, "# open\n\n**Status:** READY\n");
+    write(`${EPICS_DIR}/empty.md`, "# empty\n\n**Status:** READY\n");
     priorities({ "fin.md": 1, "kept.md": 2, "open.md": 3, "empty.md": 4 });
     for (const s of [story("a", { epic: "fin.md", status: "done" }), story("b", { epic: "kept.md", status: "done" }), story("c", { epic: "open.md", status: "done" }), story("d", { epic: "open.md" })]) put(s);
     assert.deepEqual(sectionOf(report(), "finished epics"), ["fin.md", "kept.md"]);
@@ -219,8 +219,8 @@ describe("backlog-refine: the report", () => {
 
   it("lists stories blocked for good and epics with every open story blocked", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
-    write(`${EPICS_READY_DIR}/f.md`, "# f\n\n**Depends on:** `x.md`\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
+    write(`${EPICS_DIR}/f.md`, "# f\n\n**Status:** READY\n\n**Depends on:** `x.md`\n");
     priorities({ "e.md": 1, "f.md": 2 });
     write(`${REJECTED_DIR}/x.md`, "# x\n");
     for (const s of [story("a", { after: ["b"] }), story("b", { after: ["a"] }), story("c", { after: ["a"] }), story("d"), story("g", { epic: "f.md", after: ["d"] })]) put(s);
@@ -236,7 +236,7 @@ describe("backlog-refine: the report", () => {
 
   it("sets each story's size beside what the done ones spent, and ends with the ledger's opportunities", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "e.md": 1 });
     put(story("b", { size: 3, priority: 2 }));
     put(story("c", { status: "done", epic: null, size: null }));
@@ -261,14 +261,14 @@ describe("backlog-refine: the report", () => {
   });
 });
 
-const STANDING = `# s\n\n**Standing:** stories 5\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
+const STANDING = `# s\n\n**Status:** READY\n**Standing:** stories 5\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
 
 describe("backlog-refine: standing epics and priorities", () => {
   afterEach(cleanup);
 
   it("gives each standing epic's ready and awaiting counts, its open refill and its last refill's outcome", () => {
     repo();
-    for (const name of ["s", "t", "u", "v"]) write(`${EPICS_READY_DIR}/${name}.md`, STANDING);
+    for (const name of ["s", "t", "u", "v"]) write(`${EPICS_DIR}/${name}.md`, STANDING);
     priorities({ "s.md": 9, "t.md": 8, "v.md": 7 });
     put(story("r", { epic: "t.md", kind: "refill", priority: 0, status: "done" }), { refill: { at: "2026-12-01", written: 0, auto: 0 } });
     put(story("r2", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }), { refill: { at: "2026-12-03T10:00:00Z", written: 4, auto: 1 } });
@@ -286,8 +286,8 @@ describe("backlog-refine: standing epics and priorities", () => {
 
   it("lists a standing epic's stories with no priority, with kind and audit label", () => {
     repo();
-    write(`${EPICS_READY_DIR}/s.md`, STANDING);
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
+    write(`${EPICS_DIR}/s.md`, STANDING);
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "s.md": 9, "e.md": 1 });
     put(story("b", { epic: "s.md", priority: null, kind: "move", audit: "auto" }));
     put(story("a", { epic: "s.md", priority: null }));
@@ -300,7 +300,7 @@ describe("backlog-refine: standing epics and priorities", () => {
 
   it("lists each open story whose priority an agent set last, with the day, and no other writer's", () => {
     repo();
-    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
+    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "e.md": 1 });
     const writers = { user: "user", ui: "ui", agent: "agent", planner: "agent", runner: "runner", carry: "runner-carryover", audit: "auditor", watch: "watcher", done: "agent" } as const;
     for (const id of [...Object.keys(writers), "none"]) put(story(id, { priority: null, status: id === "done" ? "done" : "todo" }));
