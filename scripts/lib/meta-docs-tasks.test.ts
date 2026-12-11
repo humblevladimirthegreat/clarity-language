@@ -364,6 +364,10 @@ describe("procedure-calls", () => {
     const text = ["```", `read one with \`${CALL} x#priorities\` or "${CALL} plain"`, "```", ""].join("\n");
     assert.deepEqual(procedureCalls([page(text)], resolve), []);
   });
+  it("trims the prose punctuation after an argument on a fenced line", () => {
+    const text = ["```", `${CALL} x write-story,`, `${CALL} x#priorities.`, `${CALL} x set-priority);`, `${CALL} x close-story:`, "```", ""].join("\n");
+    assert.deepEqual(brief(procedureCalls([page(text)], resolve)), [[5, "procedure-calls", `${CALL} x close-story`]]);
+  });
   it("resolves a call once however many pages hold it, and finds it on each", () => {
     const asked: string[] = [];
     const fake = (args: readonly string[]): ProcedureOutcome => {

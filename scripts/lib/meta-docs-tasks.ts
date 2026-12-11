@@ -161,11 +161,12 @@ const PLACEHOLDER_ARG = /[A-Z<>…]/;
 
 /**
  * The arguments of a `procedure` call, from the text after the script's name: the words after ` -- `, up to a backtick
- * or a quote that closes the code around the call. Null for a mention of the command that passes it nothing.
+ * or a quote that closes the code around the call, each without the prose punctuation after it (`write-story,`). Null
+ * for a mention of the command that passes it nothing.
  */
 function callArgs(text: string): string[] | null {
   const after = /^\s+--(?=\s)([^`"']*)/.exec(text)?.[1];
-  const words = after?.split(/\s+/).filter(Boolean) ?? [];
+  const words = after?.split(/\s+/).map((word) => word.replace(/[,.;:)]+$/, "")).filter(Boolean) ?? [];
   return words.length > 0 ? words : null;
 }
 

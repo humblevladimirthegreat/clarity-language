@@ -975,7 +975,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-shape.test.ts": {
-    "hash": "0146e19f9363",
+    "hash": "cb63bcb33450",
     "reads": [
       "AGENTS.md",
       "docs/meta/ageben-spec.md",
@@ -1024,7 +1024,7 @@
     ]
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
-    "hash": "9c6e600305a8",
+    "hash": "37a710b35ed0",
     "reads": []
   },
   "scripts/lib/metaphor-assign-data.test.ts": {
@@ -1052,7 +1052,7 @@
     "reads": []
   },
   "scripts/lib/peel-band.test.ts": {
-    "hash": "b9205b94714b",
+    "hash": "3b536bf48fd4",
     "reads": []
   },
   "scripts/lib/peel-headings.test.ts": {
@@ -1393,11 +1393,13 @@
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {
-    "hash": "122cc093089d",
-    "reads": []
+    "hash": "6c26638e0838",
+    "reads": [
+      "docs/grammar/"
+    ]
   },
   "scripts/lint-forward-links.test.ts": {
-    "hash": "03f66ed28285",
+    "hash": "e44ab7a1cb5a",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
