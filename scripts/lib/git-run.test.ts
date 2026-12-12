@@ -57,6 +57,8 @@ describe("git-run: a real repo", () => {
 
   it("keeps stdout apart from stderr: a success's out is stdout, a failure's git's message, else its stdout", () => {
     assert.deepEqual(git(repo(), "rev-parse", "--abbrev-ref", "HEAD"), { ok: true, out: "main" });
+    // A success that also writes to stderr ("Already on 'main'") keeps that out of `out`.
+    assert.deepEqual(git(repo(), "checkout", "main"), { ok: true, out: "" });
     assert.deepEqual(git(repo(), "rev-parse", "--verify", "nope"), { ok: false, out: "fatal: Needed a single revision", reason: "no-such-ref" });
     // `git commit` with nothing to commit says so on stdout alone.
     const nothing = git(repo(), "commit", "-m", "empty");
