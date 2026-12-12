@@ -382,10 +382,12 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
         base = realpathSync(mkdtempSync(join(tmpdir(), "engine-diff-unit-")));
         run = join(base, "run-a");
         unit = join(base, "tmp", "worktrees", "run-a.U1");
-        gitDirs[run] = join(base, ".git", "worktrees", "run-a");
-        gitDirs[unit] = join(base, ".git", "worktrees", "run-a.U1");
-        for (const dir of [run, unit, gitDirs[run], gitDirs[unit]]) mkdirSync(dir, { recursive: true });
-        lock = join(gitDirs[run], "heavy.lock");
+        const runGitDir = join(base, ".git", "worktrees", "run-a");
+        const unitGitDir = join(base, ".git", "worktrees", "run-a.U1");
+        gitDirs[run] = runGitDir;
+        gitDirs[unit] = unitGitDir;
+        for (const dir of [run, unit, runGitDir, unitGitDir]) mkdirSync(dir, { recursive: true });
+        lock = join(runGitDir, "heavy.lock");
         recordUnitOwner(unit, run, mockRun());
       });
       after(() => rmSync(base, { recursive: true, force: true }));

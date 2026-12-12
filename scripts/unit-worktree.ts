@@ -59,6 +59,14 @@ function git(cwd: string, args: string[], gitRun: GitRun): string {
 
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 
+/** `gitRun` with a success's stdout trimmed: the runner heavy-lock's readers take (`cleanGit.git`, for the default one). */
+const trimmed =
+  (gitRun: GitRun): GitRun =>
+  (cwd, ...args) => {
+    const run = gitRun(cwd, ...args);
+    return run.ok ? { ok: true, out: run.out.trim() } : run;
+  };
+
 /** The top of the checkout `cwd` is in (the main checkout or a worktree). */
 export function checkoutRoot(cwd: string, gitRun: GitRun = realGit): string {
   return git(cwd, ["rev-parse", "--show-toplevel"], gitRun);
@@ -77,8 +85,8 @@ export function worktreePath(main: string, key: string): string {
 }
 
 /** The checkout whose units `checkout` makes and merges: itself, or the owner its unit record names. */
-function ownerRoot(checkout: string): string {
-  return resolve(unitOwner(checkout)?.owner ?? checkout);
+function ownerRoot(checkout: string, gitRun: GitRun): string {
+  return resolve(unitOwner(checkout, trimmed(gitRun))?.owner ?? checkout);
 }
 
 /**
@@ -86,7 +94,7 @@ function ownerRoot(checkout: string): string {
  * units, `<run>.` for a run checkout's, where `<run>` is the folder name of the run checkout.
  */
 function keyPrefix(cwd: string, gitRun: GitRun): string {
-  const owner = ownerRoot(checkoutRoot(cwd, gitRun));
+  const owner = ownerRoot(checkoutRoot(cwd, gitRun), gitRun);
   return owner === resolve(mainRoot(cwd, gitRun)) ? "" : `${basename(owner)}.`;
 }
 
@@ -179,7 +187,7 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
     const path = worktreePath(main, key);
     mkdirSync(dirname(path), { recursive: true });
     git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head], gitRun);
-    recordUnitOwner(path, checkout);
+    recordUnitOwner(path, checkout, trimmed(gitRun));
     seedWorktree(checkout, path);
     mkdirSync(join(path, tmpRel("state")), { recursive: true });
     writeFileSync(join(path, tmpRel("state", UNIT_FORK_FILE)), JSON.stringify({ head }) + "\n");
@@ -404,11 +412,11 @@ export interface UnitInfo {
 export function listUnits(cwd: string, gitRun: GitRun = realGit): UnitInfo[] {
   const checkout = checkoutRoot(cwd, gitRun);
   const main = mainRoot(cwd, gitRun);
-  const owner = ownerRoot(checkout);
+  const owner = ownerRoot(checkout, gitRun);
   const prefix = keyPrefix(cwd, gitRun);
   return listWorktrees(main, gitRun)
     .filter((entry): entry is Required<WorktreeEntry> => Boolean(entry.branch?.startsWith(BRANCH_PREFIX)))
-    .filter((entry) => resolve(unitOwner(entry.path)?.owner ?? main) === owner)
+    .filter((entry) => resolve(unitOwner(entry.path, trimmed(gitRun))?.owner ?? main) === owner)
     .map((entry) => {
       const key = entry.branch.slice(BRANCH_PREFIX.length);
       const id = key.startsWith(prefix) ? key.slice(prefix.length) : key;
