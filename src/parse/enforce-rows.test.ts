@@ -310,14 +310,18 @@ describe("enforce-rows: the unit positions", () => {
     slots: [{ unit: ["linker"] }],
     atOnly: { sentenceStart: { when: { side: "after", need: "forbidden", adjacent: false, slot: {} } } },
   } as unknown as ConstructionRow;
-  // `choiceJoinOpens` as R7 restates it: `xen` / `xaen` opening a sentence: a join's series `e` or `ae` with ending `-n`.
+  // `choiceJoinOpens` as R7 restates it: an `e` clause join or `xaen` opening a sentence: a join's series `e` with any
+  // ending, or `ae` with `-n`.
   const choiceJoinOpens = {
     ...base,
     id: "choiceJoinOpens",
     shape: "placement",
     rejection: "choiceJoinOpens",
     at: ["sentenceStart"],
-    slots: [{ letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e", "ae"], endings: ["n"] }],
+    slots: [
+      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e"] },
+      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ae"], endings: ["n"] },
+    ],
   } as unknown as ConstructionRow;
 
   it("reads the body's linker at sentenceStart, and the clause units after it", () => {
@@ -327,9 +331,8 @@ describe("enforce-rows: the unit positions", () => {
     assert.equal(alone("xezem", [np, vp]), undefined);
     assert.equal(alone("xan", [vp]), undefined);
     const opens = (raw: string) => raised(() => readPlacedRow(choiceJoinOpens, "sentenceStart", linkerAt(raw, [np, vp]), tables));
-    assert.equal(opens("xen"), "choiceJoinOpens");
-    assert.equal(opens("xaen"), "choiceJoinOpens");
-    for (const raw of ["xan", "xun", "xon", "xezem", "xrodol"]) assert.equal(opens(raw), undefined, raw);
+    for (const raw of ["xel", "xem", "xer", "xen", "xaen"]) assert.equal(opens(raw), "choiceJoinOpens", raw);
+    for (const raw of ["xan", "xun", "xon", "xael", "xaem", "xezem", "xrodol"]) assert.equal(opens(raw), undefined, raw);
   });
 
   it("does not run a row at a unit position that still names a predicate: its site's code runs it", () => {

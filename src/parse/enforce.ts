@@ -164,7 +164,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
-      // The rows at `sentenceStart` (`choiceJoinOpens`: `xen` and `xaen` don't open a sentence), on the body's linker
+      // The rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), on the body's linker
       // with the body's clause units after it.
       if (body.linker) enforceAt("sentenceStart", { word: body.linker, unit: { kind: "linker", word: body.linker }, later: body.clause.units }, tables);
       // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess

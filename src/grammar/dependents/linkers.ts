@@ -57,24 +57,27 @@ export const grammar = {
       accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
       reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
     },
-    // `xen` / `xaen` opening a sentence: a join's series `e` or `ae` with ending `-n`, so a
-    // content linker never matches. The clause join between two clauses is joins'.
+    // An `e` clause join opening a sentence (`xel`, `xem`, `xer`, `xen`) or `xaen`: a join's series `e` with any
+    // ending, or `ae` with `-n`, so a content linker never matches. The clause join between two clauses is joins'.
     {
       id: "choiceJoinOpens",
       shape: "placement",
       rejection: "choiceJoinOpens",
       at: ["sentenceStart"],
-      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e", "ae"], endings: ["n"] }],
+      slots: [
+        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ae"], endings: ["n"] },
+      ],
       status: "closed",
       decision: "D-90",
-      advice: "Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`",
-      message: "`xen` / `xaen` can't open a sentence: a finished sentence can't become one of two options, so join the two clauses in one sentence (`zazozon vowurol xen zazozor veruvol.`)",
+      advice: "Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`",
+      message: "`xel`, `xem`, `xer`, `xen` and `xaen` can't open a sentence: a finished sentence can't become one of the options, so join the clauses in one sentence (`zazozon vowurol xel zalazun veruvol.`)",
       cite: [
-        { anchor: "sentence-linkers.md#continue-x-overview", quote: "`xen` *or else* can't start a sentence." },
-        { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of two options." },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence." },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
       ],
-      accept: ["zazozon vowurol xen zazozor veruvol.", "zazozon vehohel. xan zazozor vowurol."],
-      reject: ["zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],
+      accept: ["zazozon vowurol xen zazozor veruvol.", "zazozon vehohel. xan zazozor vowurol.", "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
+      reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],
     },
   ],
   prose: {

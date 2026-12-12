@@ -38,18 +38,18 @@ This page shows how one sentence connects to the next. The first section lists w
 
 ### Continue (`/x/`): overview
 <a id="continue-x"></a>
-<!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence; `xan` / `xun` may also start a sentence, linking it to the one before like a linker (`zazozon vehohel. xan zazozor vowurol.`); `xen` may not (a finished, asserted sentence can't become one of two options: join the clauses in one sentence, `zazozon vowurol xen zazozor veruvol.`). Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
+<!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence; `xan` / `xun` may also start a sentence, linking it to the one before like a linker (`zazozon vehohel. xan zazozor vowurol.`); the `e` joins (`xel`, `xem`, `xer`, `xen`) may not (a finished, asserted sentence can't become one of the options: join the clauses in one sentence, `zazozon vowurol xen zazozor veruvol.`). Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/dependents/linkers.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
-  slot: x root e|ae {parser.JOIN_SERIES} -n
+  slot: x root e {parser.JOIN_SERIES} ; x root ae {parser.JOIN_SERIES} -n
   at: sentenceStart
   decision: D-90
-  advice: Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`
+  advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
   also cites: sentence-linkers.md#continue-x-overview
   accept: zazozon vowurol xen zazozor veruvol.
-  reject: zazozon vowurol. xen zazozor veruvol.
+  reject: zazozon vowurol. xel zalazun veruvol.
 -->
 
 In Beginner, an `/x/` word continued the speech move you had already started, and the ending on a content word said how to take the word's meaning. On an `/x/` word the ending also says what the word does, together with the root. An `/x/` word does one of four things:
@@ -85,7 +85,7 @@ The last row is the [clause join](/joins#clause-joins) from Beginner, the `x` wo
 >
 > "Azozon sits. Then Azozon walks."
 
-`xen` *or else* can't start a sentence. The sentence before is finished and asserted, so it can't become one of two options. Join the two clauses in one sentence instead: `zazozon vowurol xen zazozor veruvol.`
+The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence before is finished and asserted, so it can't become one of the options. Join the clauses in one sentence instead: `zazozon vowurol xen zazozor veruvol.` *Azozon walks, or else Azozon runs.*
 
 A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
 

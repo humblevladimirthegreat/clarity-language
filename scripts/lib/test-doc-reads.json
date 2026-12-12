@@ -3150,7 +3150,7 @@
     "reads": []
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "40e30dd6b8bb",
+    "hash": "8334b799ebfd",
     "reads": []
   },
   "src/parse/fail-loudly.test.ts": {
@@ -3176,7 +3176,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "06b15d31b085",
+    "hash": "84c252120355",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
