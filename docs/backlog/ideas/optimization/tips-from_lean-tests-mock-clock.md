@@ -26,13 +26,9 @@ Token findings:
 
 ## Sketch
 
-1. **A memory cap on the test runner's whole process tree.** `scripts/test.mjs` starts its shards with an inherited tag in the environment, as the session's `memwatch.sh` did, and every descendant keeps that tag, detached or not. A watcher sums the PSS of the tagged processes and kills all of them when the sum passes a cap, or when MemAvailable falls below a floor. It then fails the run with a message that names the process command lines that multiplied. That would have turned all three crashes into a failed test in seconds. The lint in `follow-ups.md` (no `import` of a `*.test.ts` path from a test's child) prevents this cause; the cap stops any runaway tree. Confidence: medium (the per-process cost of the watcher and the cap's value still need measuring).
-   **Tier:** needs-user: a new behavior in the test runner, a check that can fail a run
-   **Probe:** `report /crash|out of memory|memory exhausted/i`
-2. **A shared process-tree memory tool, and a recorded footprint for the full build.** Move the session's scratch watchdog into the repo as `scripts/memwatch.mjs`. It runs a command with a tag in its environment, sums the PSS of every tagged process, kills them all at a cap, and prints the peak PSS and the most processes at once. `verify` then records a full build's peak PSS in its row of `tmp/state/machine-load.jsonl`, so a cap can start from the last full build. The tool would also serve as the guard in sketch 1. Confidence: medium.
+1. **A shared process-tree memory tool, and a recorded footprint for the full build.** Move the session's scratch watchdog into the repo as `scripts/memwatch.mjs`. It runs a command with a tag in its environment, sums the PSS of every tagged process, kills them all at a cap, and prints the peak PSS and the most processes at once. `verify` then records a full build's peak PSS in its row of `tmp/state/machine-load.jsonl`, so a cap can start from the last full build. The memory guard (`scripts/lib/mem-guard.mjs`, OPT-083) could then set its memory limit from that footprint. Confidence: medium.
    **Tier:** needs-user: a new script, and a new field in a file `runner-ui` and the queue read
    **Probe:** `bash /smaps_rollup|VmRSS|\bPss\b/`
 
 ## Open questions
 
-- **Where the memory cap lives (sketch 1).** The options are inside `scripts/test.mjs`, covering every `npm test` and the build's test step, or as a wrapper that `verify` and agents call. **Recommendation:** in `test.mjs`, since every crash here came through `npm test`, and agents running a test file directly would not remember a wrapper. Confidence: medium.

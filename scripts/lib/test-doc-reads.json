@@ -115,6 +115,10 @@
     "hash": "fd0ae781c367",
     "reads": []
   },
+  "scripts/hooks/deny-pattern-kill.test.ts": {
+    "hash": "f5ebf99fa35a",
+    "reads": []
+  },
   "scripts/hooks/deny-prettier.test.ts": {
     "hash": "81ede278457f",
     "reads": []
@@ -905,6 +909,10 @@
     "hash": "9a66adc90973",
     "reads": []
   },
+  "scripts/lib/mem-guard.test.ts": {
+    "hash": "b72d7e476cc1",
+    "reads": []
+  },
   "scripts/lib/meta-docs-code-cites.test.ts": {
     "hash": "bcd3746fe73f",
     "reads": []
@@ -1281,6 +1289,10 @@
   },
   "scripts/lib/sweep.test.ts": {
     "hash": "4d18836fe0cd",
+    "reads": []
+  },
+  "scripts/lib/test-children.test.ts": {
+    "hash": "31a98a67f9b6",
     "reads": []
   },
   "scripts/lib/test-cost.test.ts": {

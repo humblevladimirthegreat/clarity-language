@@ -2172,3 +2172,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /find .*test-times|cp .*test-times-\*\.json|test-times .*--dir/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-083 A memory guard stops a test run or build that runs away
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-12, `64310cb73`, `tips-from_lean-tests-mock-clock.md` sketch 1
+- **Cause:** a test's child process imported its test file and multiplied until the machine ran out of memory, three times; the children were detached, and nothing watched the job as a whole
+- **Change:** `scripts/lib/mem-guard.mjs` (a detached guard for each job, started by `scripts/test.mjs`, `scripts/build.mjs`, `scripts/verify.ts` and `scripts/engine-diff.ts`; it stops every process of a job with over 250 processes, over 60% of the machine's memory, or 1 GB or more on a machine under 8% available, and reports on stderr and in `tmp/logs/mem-guard.log`), `scripts/lint-test-children.ts` (a lint against the cause: nothing imports a test file, and no test file takes its own path), `.devcontainer/post-start.sh` (earlyoom, for a runaway outside a guarded job)
+- **Expected:** about 45 critical-path minutes and 0.7M weighted tokens per runaway, which ends as a failed run in seconds, not a machine crash
+- **Watch:** runs with a `mem-guard: stopped` report: whether the job it stopped was a runaway, and whether the session read the report's common commands and fixed the cause before running the job again
+- **Harm:** a guard that stops a healthy full build or verify (about 90 processes, 12.5 GB), or a session that answers a stop by raising a limit or setting `MEM_GUARD=0`
+- **Probe:** `report /mem-guard|crash|out of memory/i` or `bash /MEM_GUARD/`
+- **Status:** trial
+- **Runs:**
