@@ -394,7 +394,13 @@ class Builder {
     const own = this.sink(node);
     detail.frames?.forEach((f) => this.badges(node, f));
     detail.details?.forEach((d) => this.detail(own, d));
-    if (detail.hosted) this.term(own, detail.hosted, "b");
+    // A blank on the detail's own word (an asked bare `har`, *when?*: fill-ask-jobs.md#when) is that node, as a `gar`
+    // blank is its role node: nothing is drawn under it, and an answer's cross-link names it.
+    const hosted = detail.hosted;
+    if (hosted?.kind === "blank" && detail.words.includes(hosted.word)) {
+      this.drawnTerms.add(hosted);
+      this.nodeOf.set(hosted, node.id);
+    } else if (hosted) this.term(own, hosted, "b");
     for (const reading of detail.content ?? []) this.reading(own, reading, readingAt(reading));
     detail.frames?.forEach((f) => this.frameParts(own, f));
     return node;

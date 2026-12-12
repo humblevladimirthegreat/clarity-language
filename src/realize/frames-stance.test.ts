@@ -40,4 +40,11 @@ describe("stance word places", () => {
     const text = "zanal thebam blalazun throdol el blubogal.";
     assert.deepEqual(realized(text), [text]);
   });
+
+  it("write a verb-first reply's /w/ answer bare, with no stance word beside it to place (fill-ask-jobs.md#short-replies)", () => {
+    // `stancePlace` counts only `lexReading:restrictor` under a stance word in verb-first order: a `/w/` answer
+    // (`lexReading:restrictor:w`) stands alone in its reply, since `huvum wal.` and `wal huvum.` do not read, so no stance
+    // word can cover one.
+    assert.deepEqual(realized("yel war guzemel zazozon. yel wal."), ["yel zazozon war guzemel.", "yel wal."]);
+  });
 });
