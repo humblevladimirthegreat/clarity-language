@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { type spawn, spawnSync } from "node:child_process";
+import type { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -240,9 +240,15 @@ describe("run-story launch checks", () => {
     assert.equal(watcherPid(root, "a"), 4141, "the pid file is left as it was");
   });
 
-  it("bug H: the pid file names the launch's own pid until the watcher's is known: held, again, or fired", async () => {
+  it("bug H: the pid file names the launch's own pid until the watcher's is known: held, again, or fired", async (t) => {
     stories(inEpic("a"), inEpic("s"), lone("g"));
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    // A pid no process holds: `process.kill` answers a signal to it as the kernel does (`kill ESRCH`), and passes the rest on.
+    const dead = 3999999;
+    const kill = process.kill.bind(process);
+    t.mock.method(process, "kill", (pid: number, signal?: string | number) => {
+      if (pid === dead) throw Object.assign(new Error("kill ESRCH"), { errno: -3, code: "ESRCH", syscall: "kill" });
+      return kill(pid, signal);
+    });
     seedCloud(root, "s");
     writeWatcherPid(root, "s", process.pid);
     seedCloud(root, "g", { stop: "the session was lost" });
