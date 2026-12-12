@@ -84,19 +84,17 @@ Soft dependency (“easier after fluent X”) may swap two sittings that are alr
 - a home anchor resolves to no heading, or to one outside every band. Point it at the teaching heading.
 - a use sits outside every band. Give the page a `band:` or mark the section ignored.
 
-With page paths, `lint:ageben` checks those pages only, against every page's headings; the home-section check runs only over the whole corpus.
-
-`## See also` sections and pages off the sidebar are not checked. Links to later sections are reported only on request (`--order-report`); their prose rules are under [teach now](grammar-docs.md#teach-now-dont-preview-later).
+`## See also` sections and pages off the sidebar are not checked. Links to later sections are reported, not failed; their prose rules are under [teach now](grammar-docs.md#teach-now-dont-preview-later).
 
 ## Units
 <a id="units"></a>
 
-A **unit** is a named run of consecutive sittings inside one band. The sidebar shows each unit as a collapsed sub-group of its band. The unit arrays in `docs/grammar/.vitepress/lib/reading-order.json` own the list of units and their sittings.
+A **unit** is a named run of consecutive sittings inside one band. The unit arrays in `docs/grammar/.vitepress/lib/reading-order.json` own the list of units and their sittings.
 
 1. **Within one band, consecutive** — a unit never crosses a band boundary, and its sittings are adjacent in the reading order. The level review stays last in its band, outside every unit.
 2. **Named for what the learner can do** — the title is a plain-English capability or theme (*Asking*, *Where and when*), not a subsystem name and not a term from `docs/grammar/terminology.md`.
 3. **Comparable size** — measured by combined file size, a unit stays in the range `plan-units` prints, normally 3 to 6 sittings. A unit far above its neighbours is two units; one far below joins a neighbour. Avoid two-sitting units.
-4. **Dependency first** — the rules for [order inside a band](#order-inside-a-band) still decide order. Units are the tie-break after the spine: the sittings of one unit sit together, and units are ordered by the dependencies between their sittings.
+4. **Dependency first** — the rules for [order inside a band](#order-inside-a-band) still decide order.
 5. **Adds no forms** — a unit is an organizing layer. Everything taught stays on the sittings.
 
 Check a reorder or a new unit table with `npm run plan-units` (`--help`). It does not choose the units, because theme is not in the data.
@@ -117,10 +115,4 @@ Check a reorder or a new unit table with `npm run plan-units` (`--help`). It doe
 ## Cross-doc path
 <a id="cross-doc-path"></a>
 
-Read **`docs/grammar/`** only, in the three sidebar groups: every Beginner sitting, then Intermediate, then Advanced. Each group ends with its review. [purpose.md](../grammar/purpose.md) and [introduction.md](../grammar/introduction.md) are orientation (not sittings); they sit above the Beginner group. Learner-facing [How to learn](../grammar/introduction.md#how-to-learn) matches this.
-
-### Recipe track (outside the stages) {#recipe-track}
-
-[english.md](../grammar/english.md) and the `say-*.md` pages (**Saying it in Ageben**) sit outside the stage order and off the three lesson groups. Each recipe answers an English job with forms taught elsewhere and lists them on a **Needs:** line. Stage pages never link to the track ([recipe track](grammar-docs.md#recipe-track)).
-
-Learner-facing reading order: site sidebar (the three groups); stage notes: [introduction.md § How to learn](../grammar/introduction.md#how-to-learn).
+Read **`docs/grammar/`** only, in the three sidebar groups: every Beginner sitting, then Intermediate, then Advanced. Each group ends with its review. [purpose.md](../grammar/purpose.md) and [introduction.md](../grammar/introduction.md) are orientation (not sittings); they sit above the Beginner group. The [recipe track](grammar-docs.md#recipe-track) sits outside the stage order and off the three groups. Learner-facing [How to learn](../grammar/introduction.md#how-to-learn) matches this.

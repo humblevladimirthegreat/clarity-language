@@ -7,7 +7,7 @@ This page is private editor guidance. Grammar pages never link to it or mention 
 ## Checklist
 <a id="checklist"></a>
 
-The build enforces the mechanical rules: em dashes, filename link text, throat-clearing, empty warmth, a cue in a first sentence, editor paths, the former name, and *we* or author *I*. It warns on jargon, long paragraphs, dense bold and a Beginner lead's length ([what the build checks](#what-the-build-checks)). Each line below is a rule only a reader can check.
+The build enforces the mechanical rules and warns on the heuristic ones ([what the build checks](#what-the-build-checks)). Each line below is a rule only a reader can check.
 
 | Rule | Section |
 |------|---------|
@@ -54,9 +54,7 @@ A warning is a place to look, not a verdict. A one-sentence lead is right when t
 
 To add a phrase or a term, edit its list in `src/lint/prose-style.ts` and add a case to its test. A page that glosses a specialist term where it first appears goes on `JARGON_ALLOWED` there.
 
-`scripts/lint-agent-summaries.ts` checks the [agent summaries](grammar-docs.md#agent-summaries) on every page under `docs/grammar/`: their form and place, a teaching heading with none, and a backticked form that the section does not hold.
-
-`scripts/lint-anchors.ts` fails a dead `#id` in a link. On a page under `docs/grammar/`, it also fails a relative link that reaches a page in a band folder (`beginner/`, `intermediate/`, `advanced/`) through a folder path, such as `../beginner/social-ties.md#genitive`: the site publishes band pages flat, so that link is dead there. Write the site path (`/social-ties#genitive`) instead. A bare same-folder name (`clause.md#role-letters`) and a relative link to a page outside the bands (`../introduction.md`) pass.
+`scripts/lint-agent-summaries.ts` checks the [agent summaries](grammar-docs.md#agent-summaries), and `scripts/lint-anchors.ts` checks links: on a grammar page, link a page in a band folder by its site path (`/social-ties#genitive`), since the site publishes band pages flat.
 
 Two commands support a style review. Neither runs in the build, and each one's `--help` gives its arguments.
 

@@ -248,9 +248,9 @@ Lexicon search indexes those lemmas. Morph uses the packed lemma for that role l
 ### Search aliases (`english_aliases`)
 <a id="english-aliases"></a>
 
-`english_aliases` is a separate column of **search-only** English cues, `;`-separated and lowercase (`say; speak`). Lexicon search indexes them, so a learner who types *speak* finds the root glossed *tell*. They never reach a morph gloss, they carry no part of speech, and they do not claim a second meaning: the search tools and `frequency-coverage.ts` mark an alias match as a synonym, apart from a sense match.
+`english_aliases` is a separate column of **search-only** English cues, `;`-separated and lowercase (`say; speak`). Lexicon search indexes them, so a learner who types *speak* finds the root glossed *tell*. They never reach a morph gloss, they carry no part of speech, and they do not claim a second meaning: an alias match counts as a synonym, apart from a sense match.
 
-Do not use `english_by_pos` for this. That column is role English: one lemma per role letter per sense, used in glosses (`v-see`). A cue that repeats the concrete or abstract sense, repeats another cue on the row, or is empty is an error in the loader.
+Do not use `english_by_pos` for this. That column is role English: one lemma per role letter per sense, used in glosses (`v-see`).
 
 ## Morph gloss format
 
@@ -269,7 +269,7 @@ Do not use `english_by_pos` for this. That column is role English: one lemma per
 - **Prefix-less** hooks: English only — `instead`, `rather`, `additionally`, `in`, `using` (no fake PoS).
 - **Specials / overlays / joins** — still the overlay or join job (`z-speaker`, `v-and`), never `@` because the word happens to end in **-n**.
 
-Separate **words** with spaced `|` (`z-dog | v-walk`). Group words into [phrase brackets](#phrase-brackets). One morph gloss line per Ageben line (or per turn). In an [example block](#example-block), leave that line **roman** (no italics, no backticks on pieces; tables may still put a morph cell in backticks). Mid-word **`x`** stays inside one piece (`wish-x-guidance`). See [word separator](#gloss-separator).
+Separate **words** with spaced `|` ([word separator](#gloss-separator)). Group words into [phrase brackets](#phrase-brackets). One morph gloss line per Ageben line (or per turn). In an [example block](#example-block), leave that line **roman**; tables may still put a morph cell in backticks. Mid-word **`x`** stays inside one piece (`wish-x-guidance`).
 
 ### Phrase brackets
 <a id="phrase-brackets"></a>
@@ -393,7 +393,7 @@ Do not write `z-←microphone` for a speaker antecedent.
 ### House-cast given names
 <a id="house-cast"></a>
 
-Grammar examples use three single-root names ([grammar-docs.md](grammar-docs.md#house-cast)). Morph gloss is the **English name**. Free English is that same name, not the virtue word and not *I* / *you*. Resume uses that name (`z-←Azozon`). Plain *I* is `uwen`, glossed *speaker*. The learner's own name slot, used only where the name is the form (greeting, bid, introduction), glosses as a free-standing `SELF` (`SELF`, `SELF-presence`); the site renders *speaker* or the chosen English name ([first person](grammar-docs.md#house-cast)). Do not write `z-grace@`, `g-volume~`, or `z-grace-proper`.
+Grammar examples use three single-root names ([grammar-docs.md](grammar-docs.md#house-cast)). Morph gloss is the **English name**. Free English is that same name, not the virtue word and not *I* / *you*. Resume uses that name (`z-←Azozon`). Plain *I* is `uwen`, glossed *speaker*. The learner's own name slot, used only where the name is the form (greeting, bid, introduction), glosses as a free-standing `SELF` (`SELF`, `SELF-presence`) ([first person](grammar-docs.md#house-cast)). Do not write `z-grace@`, `g-volume~`, or `z-grace-proper`.
 
 | Ageben | Morph gloss | Free English | Resume |
 |--------|-------------|--------------|--------|

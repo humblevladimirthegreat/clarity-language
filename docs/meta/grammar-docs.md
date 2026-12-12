@@ -184,7 +184,7 @@ When a test fails, peel or move by heading ([how to apply](learning-levels.md#ho
 4. Inside each stage: **concept → English job → Ageben shape → one consequence → 1–3 examples → (optional contrast) → full table if needed**. Cue in the same block or in the **Cue** column, not as the lead. Inside **Beginner**, H3 order is **dependency order for this page’s job** ([Beginner stage shape](#beginner-stage-shape)), not inventory order. On clause pages that is building a clause; citation notes are last (or already taught on [word-endings.md](/word-endings)). Later stages: [Intermediate and Advanced stage shape](#later-stage-shape). [Explain before you slogan](doc-style.md#explain-before-you-slogan).
 5. Optional **See also** at the end — a few precise related forms only; no long link walls in the lead (and no lead preview of later peers — [teach now; don’t preview later](#teach-now-dont-preview-later)).
 
-**Page front matter.** A grammar page's YAML front matter holds `band` and two editor keys, which the site build drops from the page data it ships, so no learner sees them. Code reads all three with the `yaml` library (`src/lint/page-front-matter.ts`), the way VitePress reads them.
+**Page front matter.** A grammar page's YAML front matter holds `band` and two editor keys, which the site build drops from the page data it ships, so no learner sees them.
 
 - `checkpoint`: the page's checkpoint allowlist entry, with `path`, `status`, `setting`, `introduces` and `notes`; [the allowlist](procedures/drill-generation.md#allowlist) says what each holds.
 - `movedFrom`: a list of what now lands on this page. Each entry has `from`, the retired route (`/coordination.html` for a retired page, `/causation.html#intermediate` for a retired fragment), and, for a fragment, `to`, the id it lands on, or no `to` for the page top. A retired page's entry may carry a `note`. `npm run move-heading`, `npm run peel-headings` and `npm run peel-band` write the entries, and [site redirects](site-redirects.md) says what the build makes of them.
@@ -259,8 +259,8 @@ The explanation is written for people. An agent that needs only a section's rule
   - **None:** cheat sheets, level reviews, and headings for Practice, See also, Gap and Examples.
 - **What it says.** The section's rules, tersely: forms, defaults, placement, when to leave a form out, the near misses. It states no rule the section does not teach, so it never becomes a second source.
 - **How it is written.** It starts `Agent summary:`. Every form is in backticks. Notes style is fine here, and so are `≈` and `→`: the [tone](doc-style.md#tone) guidelines are for prose a person reads. Its backticked forms get the same checks as the page's other code spans ([marking Ageben](#marking-ageben)): a span of two or more words is parsed on its own, so a span holding a role pointer includes its antecedent sentence, and a single word passes alone.
-- **Who reads them.** Readers take a section's summary with the `form` and `family` lines of its row block, never the rest of the block: the published agent files, the English helper's prompt, and `npm run -s outline -- --summaries`, which prints pages, a directory, a band's sittings (`--band B`) or the reading path up to and including a page (`--through PAGE`) in reading order.
-- **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. Retie respells a summary with its page, as it does the page's own text. The build checks the format, the placement and the coverage, and fails a backticked form that the section does not hold ([what the build checks](doc-style.md#what-the-build-checks)). The section is its text up to the next heading of its level or higher, subsections and row block included, fenced code not; whitespace does not count. The check sets aside letter notation (`/th/`), a pattern with `…`, and a span the summary lint reads as English (`vowel`, or a placeholder such as `ROOT` alone). A miss is fixed in the summary, never in the section; `npm run -s lint:agent-summaries -- --forms` lists them.
+- **Who reads them.** Readers take a section's summary with the `form` and `family` lines of its row block, never the rest of the block: the published agent files, the English helper's prompt, and `npm run -s outline -- --summaries`.
+- **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. Retie respells a summary with its page, as it does the page's own text. The build checks the format, the placement and the coverage, and fails a backticked form that the section does not hold ([what the build checks](doc-style.md#what-the-build-checks)). A miss is fixed in the summary, never in the section; `npm run -s lint:agent-summaries -- --forms` lists them.
 
 ## Trait badges
 <a id="trait-badges"></a>
@@ -340,7 +340,7 @@ Learner tables use these headers (omit a column when every cell would be empty o
 
 **Use** and **Cue** must not be the same string. If they would be (`add` / *add*), unpack **Use** (*hold / inventory*) and keep the slogan in **Cue**.
 
-Do **not** use the heading **Mnemonic**. It reads like a second definition, and writers stuffed letter puns and real **-m** etymology into one cell.
+Do **not** use the heading **Mnemonic**: it reads like a second definition.
 
 ### Cue rubric
 <a id="cue-rubric"></a>
@@ -423,19 +423,9 @@ When an example needs a **person**, use these nativized names (published root + 
 
 Plain *I* / *you* are **`uwen`** / **`awan`** from pronouns.md Beginner on ([first person](#house-cast)). Before that, **`uwe` / `awa`** only when that page is teaching those specials, the point is the **discourse role** (name unavailable, address set, clusivity), or a closed construction is keyed to speaker/listener (performance **`zuwen`**, viewpoint *my left* when the anchor is the role). Inclusive *we* stays **`aya`**. Foreign `PoS<…>n` names only when teaching loans or spans. Checkpoints: [translation-exercises.md](translation-exercises.md#principles). Morph / resume: [glosses.md](glosses.md#house-cast).
 
-**The learner (first person).** Plain *I* / *me* / *my* is **`uwen`** with its resume, from pronouns.md Beginner on; before that, use the house cast and no *I* except a greeting. The name slot **`SELF`** is only for uses where the name itself is what you say: a greeting (`SELFn.`), a [conversation-length bid](/conversation-length#conversation-length) (`SELFxan.`), and self-introduction. The slot exists so the reader sees their own name do those jobs. Write a free-standing `SELF` in the morph line (`SELF`, `SELF-presence`). The site shows the name the learner chose in the name helper ([word-endings.md](/word-endings#named-n-beginner), nav chip), or **`uwen`** / *speaker* until they choose. `build` checks the slot as **`uwe`**. Do not make a house person “name himself” to mean *I*. A checkpoint bank row for the slot is `*your name*` / `` `SELFn` ``. Available from word-endings Beginner onward.
+**The learner (first person).** Plain *I* / *me* / *my* is **`uwen`** with its resume, from pronouns.md Beginner on; before that, use the house cast and no *I* except a greeting. The name slot **`SELF`** is only for uses where the name itself is what you say: a greeting (`SELFn.`), a [conversation-length bid](/conversation-length#conversation-length) (`SELFxan.`), and self-introduction. The slot exists so the reader sees their own name do those jobs. Write a free-standing `SELF` in the morph line (`SELF`, `SELF-presence`). `build` checks the slot as **`uwe`**. Do not make a house person “name himself” to mean *I*. A checkpoint bank row for the slot is `*your name*` / `` `SELFn` ``. Available from word-endings Beginner onward.
 
-Default example block ([layout](glosses.md#example-block)):
-
-```markdown
-> `zazozon godozel.`
->
-> z-Azozon | g-dog
->
-> "Azozon is a dog."
-```
-
-When to omit the morph line: [glosses.md](glosses.md#example-block).
+The example block, and when to omit its morph line: [glosses.md](glosses.md#example-block).
 
 Short Eng ↔ Ageben checkpoints: end of a page stage only — [translation-exercises.md](translation-exercises.md). Multi-turn practice does not belong inside every grammar section.
 
@@ -483,9 +473,9 @@ Resume teaching may talk about a “whole stem” in running prose; the Ageben c
 
 - Own your subsystem; link out for PoS, endings, joins, numbers, and so on — **only to other files in `docs/grammar/`**.
 - Never link to or mention `meta/`, `examples/`, `proposals/`, `data/`, or repo-root files from a grammar page.
-- One canonical anchor per concept (`<a id="…">`), matching the current heading. When a heading changes, retarget links; do not keep the old id — [one current heading, one current id](#one-current-heading).
+- One canonical anchor per concept: [one current heading, one current id](#one-current-heading).
 - Do not dump the whole related-inventory into the lead paragraph.
-- **IPA and pronunciation** belong in [phonology.md](/phonology) (letter table, teaching cues) and on the [Inspect](../grammar/inspect.md) tool (**IPA:** beside **Speak Ageben** transcribes the same spoken forms). Other grammar pages use orthographic letters (`y`, `x`, `/y/`, `/x/`) — never IPA transcriptions or sound cues in running examples (the one exception is the opening sentence in [purpose.md](../grammar/purpose.md#at-a-glance), which shows its IPA). If a learner needs how a letter sounds, link once to phonology (peer in `grammar/`).
+- **IPA and pronunciation** belong in [phonology.md](/phonology) (letter table, teaching cues) and on the [Inspect](../grammar/inspect.md) tool. Other grammar pages use orthographic letters (`y`, `x`, `/y/`, `/x/`) — never IPA transcriptions or sound cues in running examples (the one exception is the opening sentence in [purpose.md](../grammar/purpose.md#at-a-glance), which shows its IPA). If a learner needs how a letter sounds, link once to phonology (peer in `grammar/`).
 
 ### Teach now; don’t preview later
 <a id="teach-now-dont-preview-later"></a>
@@ -505,12 +495,12 @@ After adding or moving a link on a stage page, run `npm run -s lint:forward-link
 
 A sentence that raises a question the section does not answer is the same fault ("a held `u` can sound like a denial", with no word on why). Explain it in a clause, or cut it.
 
-Pages stay dual-role (learner text + source of truth): Intermediate / Advanced inventories and precise end anchors are fine when the *lead and Beginner teach block* stay slim. Intermediate must not name Advanced as a teaser (“X is Advanced”); a later heading is enough. If an Advanced inventory dwarfs the Beginner teach block, split the file. Later-stage H3 shape: [Intermediate and Advanced](#later-stage-shape).
+Pages stay dual-role (learner text + source of truth): Intermediate / Advanced inventories and precise end anchors are fine when the *lead and Beginner teach block* stay slim. Intermediate must not name Advanced as a teaser (“X is Advanced”); a later heading is enough. Later-stage H3 shape: [Intermediate and Advanced](#later-stage-shape).
 
 ## Recipe track {#recipe-track}
 <!-- when: task=place-content, write-page, add-links -->
 
-**Saying it in Ageben** ([english.md](../grammar/english.md) plus `say-people-places.md`, `say-amounts.md`, `say-reasons.md`, `say-questions.md`, `say-tense.md`) holds **applications**: sections that teach no new form but show how taught forms answer an English job. The track is outside the stage order.
+**Saying it in Ageben** ([english.md](../grammar/english.md) plus the `say-*.md` pages) holds **applications**: sections that teach no new form but show how taught forms answer an English job. The track is outside the stage order.
 
 **Test before adding a section to a stage page:**
 
@@ -569,23 +559,11 @@ Before shipping **any stage page or recipe page**, run the [newcomer tests](#new
 
 Code reads some parts of a grammar page: a lesson's H1, its `#gap` and `#forms` sections, its tables and practice, the cheat-sheet markers on a stage page. Data files name sections by id. Each page under `docs/grammar/` says which, in a `<!-- read-by … -->` comment after the frontmatter. Before you rename a heading id, reshape a table, or reword practice, read the page's block.
 
-| Line | What it lists |
-|------|---------------|
-| `Page shape read by code:` | One line per contract in [`src/page-contracts.ts`](../../src/page-contracts.ts) that covers the page: the part (H1, a section id, tables, practice, markers), what it must hold, and the files that read it |
-| `Sections named by data:` | One line per section id, with a count per registry (construction homes, interpreter rows, closed-word and overlay anchors, and so on) |
-| `Named by data:` | On a Claritish lesson, its cues, flows, and cheat-sheet rows |
-| `Inbound links:` | The command that lists every link into the page: `npm run page-refs -- PAGE [--id ID]`, used instead of grep; `npm run retarget-id -- --page` rewrites those links ([moving an anchor](procedures/restructure-sittings.md#move-anchor)) |
+The page contracts live in [`src/page-contracts.ts`](../../src/page-contracts.ts). List the links into a page with `npm run page-refs -- PAGE [--id ID]`, not grep; `npm run retarget-id -- --page` rewrites them ([moving an anchor](procedures/restructure-sittings.md#move-anchor)).
 
-Nothing in a block is typed by hand. `npm run page-readers -- --write` writes every block, and the build's `page readers` step fails when:
-
-- a block is missing or stale;
-- a registry anchor resolves to no id on its page;
-- a page a contract covers lacks the contract's part (a named id, a table, a `### Practice`);
-- a new file in `src/`, `scripts/` or `docs/grammar/.vitepress/` names a grammar path in code, but neither imports a contract nor is on the generator's whole-site list.
+Nothing in a block is typed by hand: `npm run page-readers -- --write` writes every block, and the build fails on a stale block. A new file in `src/`, `scripts/` or `docs/grammar/.vitepress/` that names a grammar path in code either imports a contract or goes on the generator's whole-site list.
 
 A contract that covers every stage page, or every page, is listed once, in the block below, not in each page's block. Tools that read every page alike (the lints, `retie-docs`, `find.mjs`, the movers) are on the generator's whole-site list.
-
-**Anchor check.** `npm run lint:anchors` (in the build) fails on a link whose `#id` is not on its target page.
 
 ### Site-wide readers
 
@@ -662,7 +640,7 @@ Tools that read or rewrite every page alike, with no page contract:
 ## Markdown hygiene
 <a id="markdown-hygiene"></a>
 
-After editing Markdown under `docs/grammar/`, run **`npm run build`**. It checks emphasis balance, slash-joined emphasis, Vue-illegal `<tag>` on grammar pages (write loan fences as `<code>d&lt;kimchi&gt;</code>` — inline backticks and `<code v-pre>` with a real `<` still fail Vue’s HTML parse), that Ageben words in `docs/grammar/` parse and use lexicon roots, that every example sentence and phrase parses as a whole ([marking Ageben](#marking-ageben)), Vue a11y on site components, and published VitePress URLs. Prefer spaces in slash-joined emphasis (`*a* / *b*`) over `*a*/*b*`. In bold headings or bullets, put forms in backticks only (`**Ranked (`e` / `ae`)**`), not nested bold inside bold.
+After editing Markdown under `docs/grammar/`, run **`npm run build`**: it checks the Markdown, the Vue HTML, and every Ageben span ([marking Ageben](#marking-ageben)). Write loan fences as `<code>d&lt;kimchi&gt;</code>`: inline backticks and `<code v-pre>` with a real `<` fail Vue’s HTML parse. Prefer spaces in slash-joined emphasis (`*a* / *b*`) over `*a*/*b*`. In bold headings or bullets, put forms in backticks only (`**Ranked (`e` / `ae`)**`), not nested bold inside bold.
 
 ### Marking Ageben
 <a id="marking-ageben"></a>
