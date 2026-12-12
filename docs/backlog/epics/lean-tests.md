@@ -1,0 +1,84 @@
+# Lean tests: halve the time of a full `npm test`
+
+**Status:** READY, 2026-12-12. Written at the user's request after a measure of the last full `npm test`. User decisions, 2026-12-12: cut a full run's time by at least half, the more the better; the rules [lean tests](../../meta/code-layout.md#lean-tests) and the per-test budget in [test cost](../../meta/code-layout.md#test-cost) are adopted (commit `cd33b430e`); a known library such as git is mocked with an existing package, never a hand-built fake; trimming trivial and redundant tests is aggressive, with at least one story for each area; the agent sets the stories' priorities within the epic.
+
+**Related:** [code-layout.md](../../meta/code-layout.md#lean-tests) (*Lean tests*, *Test cost*, *Test hooks*), `scripts/test.mjs`, `scripts/lib/test-shards.ts`, `scripts/lib/test-times-reporter.mjs`, `scripts/lib/test-cost.ts`, `scripts/lib/test-cost-allow.tsv`, `scripts/test-times.ts`, `scripts/lib/git-run.ts` (`GitRun`), `scripts/lib/story-areas.ts` (`areaOf`), `scripts/script-help.test.ts`, `src/define-cli.test.ts`, `scripts/lib/changed-scope.ts`, `scripts/lib/doc-reads.ts`, `scripts/lib/no-write-guard.mjs`.
+
+**Design authority:** *none*. No form or reading changes, and no grammar page changes. A test is deleted or rewritten only under the lean tests rules; what the code does is unchanged.
+
+## Problem
+
+A full `npm test` runs at every build, every full verify, each phase's baseline and each landing. The last full run (`tmp/logs/test-times-*.json`, 2026-12-11) took 457 test-seconds over 544 files and 8,290 tests, in five shards; the slowest shard took 149 s of wall time, about 40 s of it loading before its first test.
+
+- **A few hundred tests are most of the time.** The 224 tests over half a second take 377 s, 83% of the total; the 6,061 tests under 10 ms take 10 s.
+- **Processes and git repos.** Test files that spawn processes take 165 s (61 files), and those that build real git repos 50 s (12 files). Many check git's own behaviour (a push that fast-forwards, a clone that restores) or stage real races between processes for a lock or a wait.
+- **`--help` spawns.** `scripts/script-help.test.ts` spawns about 90 scripts for `--help` (21 s), and 87 more tests named for `--help`, usage errors or `exits 0` take 24 s; `defineCli`'s own test covers that behaviour.
+- **Corpus passes.** About ten files walk every doc example or compare our code with a reference (`accounting` 19 s, `round-trip-ratchet` 12 s, `fast-first` against Chevrotain 16 s, `gloss-inverse` 8 s, `lexicon-published-lint` 6 s, a Vite build 6 s), each reading the corpus again.
+- **Redundant tests.** Thousands of quick tests cost little time, but many restate another test or check a value's existence before pinning it. They cost each reader, agent or person, the reading.
+
+By area (`areaOf`), test files and seconds: workflow 157 files, 166 s; engine 160, 145 s; tooling 110, 83 s; language 79, 51 s; learner 38, 12 s.
+
+## Goals
+
+- A full `npm test`'s test-seconds and its slowest shard's wall time are each at most half of the measure above (228 s and 75 s), on the same machine.
+- Every area's tests meet [lean tests](../../meta/code-layout.md#lean-tests): redundant tests and assertions deleted, known libraries mocked, one spawn a script, one pass over each corpus.
+- The per-test budget is checked, so a new slow test shows in the next full run.
+
+## Non-goals
+
+- Changing what any source does. A source edit is made only to give a test a seam (a `GitRun` parameter, an injected clock).
+- Fewer full runs. How often a phase runs a full verify is [conducting.md](../../meta/procedures/conducting.md)'s.
+- Lowering coverage to meet the goal: a deleted test's lines are still reached by another, or listed with why they need no test ([trimming](#trimming)).
+
+## Design
+
+### Measuring
+<a id="measuring"></a>
+
+`npm run test-times -- --areas` prints, from the last full run, each area's test files, tests and seconds, and the seconds of its tests over the budget. Each story records the lines for its area from a full run before its first change and after its last in its handoff, and its Definition of Done names the drop.
+
+### Budgets
+<a id="budgets"></a>
+
+The test cost check (`scripts/lib/test-cost.ts`) also warns on a test over half a second in a full run whose file has no row in `test-cost-allow.tsv`, listed as files are now, likely new ones first. It also keeps a suite record, the full run's total test-seconds, in `test-times.tsv`, and warns when a full run is more than 15% over it; `test-times -- --write` lowers the record and never raises it, and raising it takes `--raise-record`. Both are warnings, as the file budget is, since a busy machine can double a run's times.
+
+### `--help` and usage tests
+<a id="help-tests"></a>
+
+`scripts/script-help.test.ts` is replaced by a lint, run by the build, that reads each `package.json` script's entry (`scriptEntries`, `scripts/lib/script-specs.ts`) and fails when a top-level statement before its `defineCli` parse does work (a call, an `await`, a top-level `for`), and when a script with no `defineCli` is not one of the listed non-CLIs. Every other test whose subject is `--help`, a usage error or an exit code on a bad flag is deleted; a script's own test file keeps one spawn, for its wiring ([lean tests](../../meta/code-layout.md#lean-tests)).
+
+### Mocking git
+<a id="git-mocks"></a>
+
+Every module that runs git takes a `GitRun` (`scripts/lib/git-run.ts`); a module that spawns git itself (about 22 under `scripts/`) is moved onto `git`, `gitRaw` or `gitInput`. Its tests pass a `node:test` mocked function as the `GitRun`, answering each command with what the module needs to read, and assert the commands it ran and what it did with the answers. Each such module keeps one test against a real `git init` repo, for its wiring. The backlog store's tests open SQLite in `:memory:` unless a file is their subject. A mocking package is added only for a library `node:test`'s mock cannot stand in for, and is named in the handoff with why.
+
+### Mocking time and processes
+<a id="clock-mocks"></a>
+
+Lock, wait, timeout, poll and retry logic (`heavy-lock`, `verify-snapshot`, `verify-reuse`, the waits in `engine-diff`, `backlog-store-procs`, `run-queue-procs`, `unit-baseline`, the runner UI's polls) is tested under `node:test`'s mocked timers and a mocked lock or process, so a test of a wait takes no real time. A source that reads the clock or sleeps directly takes an injected clock. Each module keeps one test with real processes, for its wiring.
+
+### Corpus passes
+<a id="corpus"></a>
+
+The tests that walk every doc example share one parse of the corpus per shard: a cached index they all read, with the files in one `test-shard-group`, so the corpus is parsed once a shard, not once a file. A check over the corpus is one test, not one test an example. The Vite build test (`src/interpret/solve-browser.test.ts`) moves to `npm run release`'s checks. The Chevrotain comparisons in `src/parse/allstar/fast-first.test.ts` are kept, made cheaper by computing each grammar's lookahead once for both of its tests.
+
+### Trimming
+<a id="trimming"></a>
+
+An area's trim reads every test file the area owns (`areaOf`) and applies [lean tests](../../meta/code-layout.md#lean-tests) aggressively: it deletes each existence, type or length assertion a later assertion makes redundant, merges `match` runs into one `deepEqual`, deletes each test that restates another or a type, and folds a row-by-row table test into one test over the table. The cut is expected to remove a third or more of the area's tests; a smaller cut is explained in the handoff, file by file.
+
+The guard is coverage: Node's test coverage (`npm test -- <files> -- --experimental-test-coverage`), run over the area's test files before and after, shows no line or branch of the area's non-test sources that the old tests reached and the new ones do not, except each one the handoff lists with why it needs no test (it is only reached by a deleted test of code we did not write, or is dead).
+
+### Shard loading
+<a id="shard-load"></a>
+
+`npm test` records each shard's load seconds beside its test-seconds, and `test-times` prints them. The packer keeps the test files that build the sentence parser apart from those that do not, so a shard with no parser-building file never builds it, and no tooling test imports the parser when the function it tests does not need it.
+
+### Result cache
+<a id="result-cache"></a>
+
+A full `npm test` skips a test file whose inputs are unchanged since its last passing run. Its inputs are every file under the repo root that it read in that run (recorded by a read hook beside `no-write-guard.mjs`, its import closure included), Node's version and `package-lock.json`; a file with no record runs. A skipped file's times and keys carry over from its last run, and the run's summary counts the files skipped. `--no-cache` runs every file; `npm run release` and `verify --baseline` run with it, and any environment variable passed through to the tests (`UPDATE_GOLDEN=1`) turns the cache off for that run. The cache lives under `tmp/`, by `tmpPath()`.
+
+## Open decisions
+
+None.
