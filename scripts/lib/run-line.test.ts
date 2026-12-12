@@ -5,12 +5,12 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { gitHead, type KindLines, type LineKind } from "./git-line-stats.ts";
+import type { KindLines, LineKind } from "./git-line-stats.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git } from "./git-run.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { endFields, startFields } from "./run-line.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { commitFiles, testRepo } from "./test-repo.ts";
 
 describe("run line fields", () => {
   const story = (root: string, dir: string, id: string, front: Record<string, unknown>) => {
@@ -58,22 +58,11 @@ describe("run line fields", () => {
   });
 
   it("reads a real repo's commits and lines", () => {
-    const dir = mkdtempSync(join(tmpdir(), "run-line-git-"));
-    const run = (...args: string[]) => {
-      const r = git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args);
-      assert.ok(r.ok, r.out);
-    };
-    run("init", "-q");
-    writeFileSync(join(dir, "README.md"), "start\n");
-    run("add", ".");
-    run("commit", "-qm", "start");
-    const headStart = gitHead(dir);
-    mkdirSync(join(dir, "src"));
-    writeFileSync(join(dir, "src", "a.ts"), "export const a = 1;\nexport const b = 2;\n");
-    run("add", ".");
-    run("commit", "-qm", "work");
+    const dir = testRepo({ files: { "README.md": "start\n" }, message: "start" });
+    commitFiles(dir, { "src/a.ts": "export const a = 1;\nexport const b = 2;\n" }, "work");
     const projects = mkdtempSync(join(tmpdir(), "run-line-projects-"));
-    const fields = endFields({ cwd: dir, session: "s", start: new Date(0), end: new Date(1000), headStart, headEnd: gitHead(dir), mainRoot: dir, projects });
+    // The heads by name: git reads them as it reads the hashes `gitHead` gives, which git-line-stats.test.ts reads for real.
+    const fields = endFields({ cwd: dir, session: "s", start: new Date(0), end: new Date(1000), headStart: "HEAD~1", headEnd: "HEAD", mainRoot: dir, projects });
     assert.equal(fields["commits"], 1);
     assert.equal((fields["lines"] as Record<LineKind, KindLines>).code.added, 2);
   });
