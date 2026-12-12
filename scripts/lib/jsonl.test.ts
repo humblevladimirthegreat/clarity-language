@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { parseJsonl, readJsonl } from "./jsonl.ts";
+import { jsonlEntries, parseJsonl, readJsonl } from "./jsonl.ts";
 
 describe("parseJsonl", () => {
   it("reads one record per line, with or without a final newline", () => {
@@ -25,6 +25,10 @@ describe("parseJsonl", () => {
 
   it("keeps the record a crash's next append left after a cut-off one on the same line", () => {
     assert.deepEqual(parseJsonl('{"a":1}\n{"b":{"c":"cut{"a":2,"d":{"e":3}}\n{"a":4}\n', "x.jsonl"), [{ a: 1 }, { a: 2, d: { e: 3 } }, { a: 4 }]);
+    assert.deepEqual(
+      jsonlEntries(`${"\0".repeat(3)}{"a":1}\n{"b":"cut{"a":2}\n`, "x.jsonl").map((e) => e.line),
+      ['{"a":1}', '{"a":2}'],
+    );
   });
 
   it("throws naming the file and line on a bad line before the last", () => {

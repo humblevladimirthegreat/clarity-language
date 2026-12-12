@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { readRequired } from "../../src/fs-required.ts";
 import { clipTo } from "./build-output.ts";
-import { parseJsonl, readJsonl } from "./jsonl.ts";
+import { jsonlEntries, parseJsonl, readJsonl } from "./jsonl.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 
 /** The token counts of one API call, as a transcript's `message.usage` records them. */
@@ -126,13 +126,11 @@ const AGENT_RENAMES: Record<string, string> = {
 export const agentType = (type: string): string => AGENT_RENAMES[type] ?? type;
 
 /**
- * The lines of the transcript file `file`, each a JSON record (`parseJsonl`): a cut-off last line, one a writer is
- * still appending, is dropped; any other line that does not parse throws naming the file and the line.
+ * The lines of the transcript file `file`, each a JSON record's text (`jsonlEntries`): what a writer or a crash cut off
+ * is dropped; any other line that does not parse throws naming the file and the line.
  */
 export function readTranscriptLines(file: string): string[] {
-  const text = readRequired(file);
-  const count = parseJsonl(text, file).length;
-  return text.split("\n").slice(0, count);
+  return jsonlEntries(readRequired(file), file).map((e) => e.line);
 }
 
 /** The first timestamp among a transcript's lines (each a JSON record), or "" when none has one. */
