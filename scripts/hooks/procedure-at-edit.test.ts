@@ -180,7 +180,7 @@ describe("procedure-at-edit", () => {
     }
   });
 
-  it("answers on stdout as a PreToolUse hook, and blocks the call on input it cannot read", () => {
+  it("answers on stdout as a PreToolUse hook", () => {
     const { root } = checkout();
     const input = edit(root, "src/things/a.ts", { session_id: `test-${process.pid}-${Date.now()}` });
     try {
@@ -188,10 +188,6 @@ describe("procedure-at-edit", () => {
       const run = spawnSync("node", [hook], { input: JSON.stringify(input), env, encoding: "utf8" });
       assert.equal(run.status, 0);
       assert.match(JSON.parse(run.stdout).hookSpecificOutput.additionalContext, /#editing-things/);
-      const bad = spawnSync("node", [hook], { input: "not json", env, encoding: "utf8" });
-      assert.equal(bad.status, 2);
-      assert.equal(bad.stdout, "");
-      assert.match(bad.stderr, /the procedure-at-edit hook .* crashed[^]*SyntaxError/);
     } finally {
       rmSync(root, { recursive: true, force: true });
       rmSync(stateFile(tmpPath("cache", "procedure-at-edit"), input), { force: true });

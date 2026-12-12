@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { hasHeredoc, stdinReader } from "./deny-stdin-read.mjs";
 
-// Hook runs here must not land in the real hook-fire log; the fire-log case sets its own.
+// Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -86,25 +86,15 @@ describe("deny-stdin-read", () => {
     }
   });
 
-  it("prints a deny decision when run as the hook", () => {
-    const input = JSON.stringify({ tool_input: { command: STRAY_CAT } });
-    const out = execFileSync("node", [hook], { input, encoding: "utf8" });
-    const decision = JSON.parse(out).hookSpecificOutput;
-    assert.equal(decision.permissionDecision, "deny");
-    assert.match(decision.permissionDecisionReason, /`cat`/);
-    const heredoc = JSON.stringify({ tool_input: { command: "cat > f <<'EOF'\nhi\nEOF" } });
-    assert.equal(execFileSync("node", [hook], { input: heredoc, encoding: "utf8" }), "");
-  });
-
-  it("logs one fire line for a deny and none for a pass-through", () => {
+  it("prints a deny decision naming the reader and logs one fire line when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
-    const run = (command: string) =>
-      spawnSync("node", [hook], { input: JSON.stringify({ tool_input: { command }, session_id: "s1" }), env: { ...process.env, HOOK_FIRE_LOG: log } });
     try {
-      run("cat <<EOF\nhi\nEOF");
-      assert.ok(!existsSync(log));
-      run(STRAY_CAT);
+      const input = JSON.stringify({ tool_input: { command: STRAY_CAT }, session_id: "s1" });
+      const out = execFileSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
+      const decision = JSON.parse(out).hookSpecificOutput;
+      assert.equal(decision.permissionDecision, "deny");
+      assert.match(decision.permissionDecisionReason, /`cat`/);
       const lines = readFileSync(log, "utf8").trimEnd().split("\n");
       assert.equal(lines.length, 1);
       assert.deepEqual([JSON.parse(lines[0]!).hook, JSON.parse(lines[0]!).kind], ["deny-stdin-read", "deny"]);

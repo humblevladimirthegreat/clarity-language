@@ -1,36 +1,31 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-// Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
-process.env["HOOK_FIRE_LOG"] = devNull;
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { genericType } from "./deny-generic-agent.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "deny-generic-agent.mjs");
 
 describe("deny-generic-agent", () => {
   it("denies a catch-all subagent and lets a named one through", () => {
-    const run = (tool_input: object) => spawnSync("node", [hook], { input: JSON.stringify({ tool_input }), encoding: "utf8" });
-    for (const input of [{}, { subagent_type: "general-purpose" }, { subagent_type: " claude " }]) {
-      assert.equal(JSON.parse(run(input).stdout).hookSpecificOutput.permissionDecision, "deny", JSON.stringify(input));
-    }
-    assert.equal(run({ subagent_type: "worker" }).stdout, "");
+    assert.deepEqual(
+      [undefined, "", "general-purpose", " claude ", "worker", "fork"].map(genericType),
+      ["general-purpose", "general-purpose", "general-purpose", "claude", null, null],
+    );
   });
-});
 
-describe("deny-generic-agent: fire log", () => {
-  it("logs one line for a deny and none for a pass-through", () => {
+  it("prints a deny decision and logs one fire line when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
-    const run = (input: object) =>
-      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
     try {
-      run({ tool_input: { subagent_type: "worker" }, session_id: "s1" });
-      assert.ok(!existsSync(log));
-      run({ tool_input: { subagent_type: "general-purpose" }, session_id: "s1" });
+      const input = JSON.stringify({ tool_input: { subagent_type: "general-purpose" }, session_id: "s1" });
+      const out = execFileSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
+      assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
       const lines = readFileSync(log, "utf8").trimEnd().split("\n");
       assert.equal(lines.length, 1);
       const line = JSON.parse(lines[0]!);

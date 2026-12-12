@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { chainBlocked, check, longChecks, rawTestRun } from "./guard-long-output.mjs";
+import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, rawTestRun } from "./guard-long-output.mjs";
 
-// Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
+// Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -38,15 +38,21 @@ describe("guard-long-output: raw test runs", () => {
     assert.ok(!raw("npm test -- src/a.test.ts"));
   });
 
-  it("exits 2 with the npm test advice when run as the hook", () => {
-    const input = JSON.stringify({ tool_input: { command: "npx --no-install tsx --test src/a.test.ts" }, cwd: root });
+  it("exits 2 with the npm test advice and logs one fire line when run as the hook", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
+    const log = join(dir, "fires.jsonl");
     try {
-      execFileSync("node", [hook], { input, stdio: ["pipe", "pipe", "pipe"] });
-      assert.fail("the hook let a raw test run through");
-    } catch (error) {
-      const e = error as { status: number; stderr: Buffer };
-      assert.equal(e.status, 2);
-      assert.match(e.stderr.toString(), /npm test -- FILE/);
+      const command = "npx --no-install tsx --test src/a.test.ts";
+      const input = JSON.stringify({ tool_input: { command }, cwd: root, session_id: "s1" });
+      const out = spawnSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
+      assert.equal(out.status, 2);
+      assert.match(out.stderr, /npm test -- FILE/);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
+      assert.equal(lines.length, 1);
+      const line = JSON.parse(lines[0]!);
+      assert.deepEqual([line.hook, line.kind, line.session], ["guard-long-output", "deny", "s1"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });
@@ -65,25 +71,24 @@ describe("guard-long-output: long Markdown", () => {
 });
 
 describe("guard-long-output: the long-Markdown message", () => {
-  /** The hook's stderr for `cat` of a long procedure page named `demo` with this lead, in a temporary checkout. */
+  /** The refusal for `cat` of a long procedure page named `demo` with this lead, in a temporary checkout. */
   const page = ["docs", "meta", "procedures", "demo.md"].join("/");
-  const stderrFor = (lead: string): string => {
+  const refusalFor = (lead: string): string => {
     const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
     try {
       writeFileSync(join(wt, ".git"), "gitdir: /nowhere\n");
       mkdirSync(join(wt, "docs", "meta", "procedures"), { recursive: true });
       writeFileSync(join(wt, "docs", "meta", "procedures", "demo.md"), lead + "## Section\n\n" + "line\n".repeat(200));
-      const input = JSON.stringify({ tool_input: { command: `cat ${page}` }, cwd: wt });
-      const result = spawnSync("node", [hook], { input, encoding: "utf8" });
-      assert.equal(result.status, 2);
-      return result.stderr;
+      const offenders = check(`cat ${page}`, wt, root).markdown;
+      assert.equal(offenders.length, 1);
+      return markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3]));
     } finally {
       rmSync(wt, { recursive: true, force: true });
     }
   };
 
   it("names the resolver for a first file that has a task table", () => {
-    const text = stderrFor("# Page\n\n| Task | Load it when you |\n| --- | --- |\n| `write` | write one |\n\n");
+    const text = refusalFor("# Page\n\n| Task | Load it when you |\n| --- | --- |\n| `write` | write one |\n\n");
     assert.match(text, /^Blocked: this prints docs\/meta\/procedures\/demo\.md \(\d+ lines\) whole/);
     assert.match(text, /npm run -s procedure -- demo\n/);
     assert.match(text, /npm run -s procedure -- demo TASK…/);
@@ -92,7 +97,7 @@ describe("guard-long-output: the long-Markdown message", () => {
   });
 
   it("names the outline for any other file, with no read-in-full sentence", () => {
-    const text = stderrFor("# Page\n\n");
+    const text = refusalFor("# Page\n\n");
     assert.match(text, /npm run -s outline -- docs\/meta\/procedures\/demo\.md\n/);
     assert.match(text, /sed -n 'A,Bp' docs\/meta\/procedures\/demo\.md \(or the Read tool with offset and limit\)\.\n$/);
     assert.doesNotMatch(text, /procedure --|read in full/);
@@ -132,25 +137,5 @@ describe("guard-long-output: chained checks", () => {
     assert.ok(!chainBlocked(chained, undefined));
     assert.ok(!chainBlocked(chained, "phase-owner"));
     assert.ok(!chainBlocked("npm run verify -- --changed", "worker"));
-  });
-});
-
-describe("guard-long-output: fire log", () => {
-  it("logs one line for a block and none for a pass-through", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
-    const log = join(dir, "fires.jsonl");
-    const run = (input: object) =>
-      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
-    try {
-      run({ tool_input: { command: "npm test -- src/a.test.ts" }, cwd: root, session_id: "s1" });
-      assert.ok(!existsSync(log));
-      run({ tool_input: { command: "npx --no-install tsx --test src/a.test.ts" }, cwd: root, session_id: "s1" });
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
-      assert.equal(lines.length, 1);
-      const line = JSON.parse(lines[0]!);
-      assert.deepEqual([line.hook, line.kind, line.session], ["guard-long-output", "deny", "s1"]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
   });
 });

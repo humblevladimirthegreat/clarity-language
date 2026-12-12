@@ -12,24 +12,30 @@
  * call is checked as usual) otherwise. A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { failClosed } from "./fail-closed.mjs";
 
-failClosed(() => {
-  if (process.env.FABLE_OVERRIDE === "1") {
-    const input = JSON.parse(readFileSync(0, "utf8"));
-    const toolInput = input?.tool_input;
-    if (toolInput && typeof toolInput === "object" && toolInput.model === "opus") {
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "allow",
-            permissionDecisionReason: "fableOverride: opus → fable",
-            updatedInput: { ...toolInput, model: "fable" },
-          },
-        }),
-      );
-    }
-  }
-});
-process.exit(0);
+/**
+ * The decision for an Agent call while `FABLE_OVERRIDE` is `flag`: an allow that runs `opus` on `fable`, or null to
+ * leave the call. `readToolInput` gives the call's `tool_input`; it is read only while the override is on.
+ */
+export function fableDecision(flag, readToolInput) {
+  if (flag !== "1") return null;
+  const toolInput = readToolInput();
+  if (!toolInput || typeof toolInput !== "object" || toolInput.model !== "opus") return null;
+  return {
+    hookEventName: "PreToolUse",
+    permissionDecision: "allow",
+    permissionDecisionReason: "fableOverride: opus → fable",
+    updatedInput: { ...toolInput, model: "fable" },
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  failClosed(() => {
+    const decision = fableDecision(process.env.FABLE_OVERRIDE, () => JSON.parse(readFileSync(0, "utf8"))?.tool_input);
+    if (decision) process.stdout.write(JSON.stringify({ hookSpecificOutput: decision }));
+  });
+  process.exit(0);
+}
