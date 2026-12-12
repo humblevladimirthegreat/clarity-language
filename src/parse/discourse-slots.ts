@@ -12,7 +12,7 @@
  */
 
 /** The slots. */
-export type SlotId = "carriedFrame" | "topic" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
+export type SlotId = "carriedFrame" | "topic" | "resume" | "rolePointer" | "tag" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
 
 /**
  * What may end a slot's value. A cell says whether the sentence that is the event, and those after it, still read the
@@ -66,7 +66,7 @@ export type SlotRow = {
 };
 
 /** Every slot, in the table's row order. */
-export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
+export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "resume", "rolePointer", "tag", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
 
 /** The end events, each with the English of what it is. */
 export const END_EVENTS: Readonly<Record<EndEvent, string>> = {
@@ -82,6 +82,9 @@ const NOTIONAL = "notional.md#notional-as-if-framing";
 const NOTIONAL_ENDS = "notional.md#follow-up-endings-notional";
 const TOPIC = "topic.md#topic";
 const TOPIC_QUOTE = "topic.md#topic-dependents";
+const RESUME_STEM = "pronouns.md#resume-r";
+const POINTERS = "pronouns.md#role-pointers";
+const TAG = "tag-pronouns.md#naming-with-a-tag";
 const BACK = "stand-in-vowels.md#stand-in-back";
 const RESUME = "in-clause-hooks.md#hook-resume";
 const LINKERS = "sentence-linkers.md#sentence-linkers";
@@ -134,6 +137,39 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
     quote: { verdict: "blocks", anchor: TOPIC_QUOTE },
     aside: asidePasses(ASIDE_TOPIC),
     anchors: [TOPIC, "topic.md#topic-pronoun"],
+  },
+  {
+    id: "resume",
+    what: "the latest word with each stem (a sense-pinned resume, the latest of that sense)",
+    setBy: "a word with the stem, its own kind first, then any",
+    readBy: { what: "a whole-stem resume on `-r` (`zazozor`, `zodozer`)", links: ["anaphor anaphor:content"] },
+    endedBy: { newValue: ends(RESUME_STEM), statementWord: keeps(RESUME_STEM), byTheWay: keeps(RESUME_STEM), next: keeps(RESUME_STEM), goodbye: ends(RESUME_STEM) },
+    kept: { verdict: "shared", anchor: RESUME_STEM },
+    quote: { verdict: "blocks", anchor: RESUME_STEM },
+    aside: asidePasses(ASIDES),
+    anchors: [RESUME_STEM, "resume-sense.md#resume-sense"],
+  },
+  {
+    id: "rolePointer",
+    what: "who filled each part (doer, the one it happens to, the one told) in the latest sentence with someone in it",
+    setBy: "a sentence with someone in that part",
+    readBy: { what: "a role pointer (`zwuzer`, `zwudar`, `zwuzur`)", links: ["anaphor anaphor:pointer"] },
+    endedBy: { newValue: ends(POINTERS), statementWord: keeps(POINTERS), byTheWay: keeps(POINTERS), next: keeps(POINTERS), goodbye: ends(POINTERS) },
+    kept: { verdict: "shared", anchor: POINTERS },
+    quote: { verdict: "blocks", anchor: POINTERS },
+    aside: asidePasses(ASIDES),
+    anchors: [POINTERS],
+  },
+  {
+    id: "tag",
+    what: "the one each tag letter was given to",
+    setBy: "a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwan`)",
+    readBy: { what: "a tag recall on `-r`, `-m` or `-n` (`zwar`); the same link reads a bound tag, which lasts only its sentence", links: ["anaphor anaphor:tag"] },
+    endedBy: { newValue: ends(TAG), statementWord: keeps(TAG), byTheWay: keeps(TAG), next: keeps(TAG), goodbye: ends(TAG) },
+    kept: { verdict: "shared", anchor: TAG },
+    quote: { verdict: "blocks", anchor: TAG },
+    aside: asidePasses(ASIDES),
+    anchors: [TAG],
   },
   {
     id: "standInBack",
