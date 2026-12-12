@@ -20,7 +20,7 @@ Sections named by data:
 - #same-role-words: 1 grammar row cite (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
-- #same-role-like: 2 overlay rows, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter class, 5 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)

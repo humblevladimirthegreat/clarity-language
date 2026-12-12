@@ -28,7 +28,7 @@ Sections named by data:
 - #hooked-joins-hooks: 2 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 4 grammar row cites (src/grammar/)
 - #hooked-joins-point-back: 3 rejections, 6 grammar row cites (src/grammar/)
-- #hooked-joins-time: 2 rejections, 9 grammar row cites (src/grammar/)
+- #hooked-joins-time: 2 rejections, 10 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 3 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)

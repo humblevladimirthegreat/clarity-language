@@ -32,7 +32,7 @@ Sections named by data:
 - #closed-open: 3 construction homes
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
 - #extra-noun: 1 rejection, 6 grammar row cites (src/grammar/)
-- #since: 1 rejection, 4 grammar row cites (src/grammar/)
+- #since: 1 rejection, 5 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->

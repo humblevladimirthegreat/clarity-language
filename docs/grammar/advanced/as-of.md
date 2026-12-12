@@ -17,8 +17,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #as-of: 3 construction homes, 4 rejections, 12 overlay rows, 3 interpreter classes, 44 grammar row cites (src/grammar/)
-- #stance-as-of: 4 overlay rows, 11 grammar row cites (src/grammar/)
+- #as-of: 4 construction homes, 5 rejections, 12 overlay rows, 4 interpreter classes, 8 discourse slot cells, 48 grammar row cites (src/grammar/)
+- #stance-as-of: 4 overlay rows, 1 discourse slot cell, 11 grammar row cites (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- as-of.md
 -->

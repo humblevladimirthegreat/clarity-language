@@ -26,11 +26,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 18 grammar row cites (src/grammar/)
-- #exactly-like: 3 overlay rows, 4 grammar row cites (src/grammar/)
+- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 17 grammar row cites (src/grammar/)
+- #exactly-like: 1 grammar row cite (src/grammar/)
+- #like-nothing-else: 1 rejection, 2 overlay rows, 5 grammar row cites (src/grammar/)
 - #exchange: 2 overlay rows, 2 interpreter classes, 2 grammar row cites (src/grammar/)
 - #proxy: 2 overlay rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
-- #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- relations.md
 -->
 
