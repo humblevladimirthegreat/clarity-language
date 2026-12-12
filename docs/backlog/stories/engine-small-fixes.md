@@ -3,7 +3,7 @@
   "epic": "follow-ups.md",
   "after": [],
   "related": [],
-  "size": 2,
+  "size": 3,
   "defer_until": null,
   "areas": [
     "language",
@@ -15,9 +15,9 @@
   "audit": "review"
 }
 ---
-Small fixes in the language engine and the grammar site: a realizer rule for the zero-exponent stance numbers, standing orders on `beyond` turns, the site's hash-redirect watcher, stale comments and doc references under `src/`, and the reader's keys and rows for ability, stock units and an asked `har`, with one realizer cover test.
+Small fixes in the language engine and the grammar site: a realizer rule for the zero-exponent stance numbers, standing orders on `beyond` turns, the site's hash-redirect watcher, stale comments and doc references under `src/`, the reader's keys and rows for ability, stock units and an asked `har`, with one realizer cover test, two interpreter fail-loudly fixes, a clause island after a sequence join, and four fallbacks narrowed or removed.
 
-It runs in 6 parts, in this order (1. stance-number-zero-exponent; 2. standing-beyond-turns; 3. grammar-hash-redirect; 4. parse-comment-fixes; 5. spec-notes-fixes; 6. reader-keys-and-rows). Each part keeps its items, its state at the refill and its change; the story is done when every bullet of its Definition of Done is met.
+It runs in 9 parts, in this order (1. stance-number-zero-exponent; 2. standing-beyond-turns; 3. grammar-hash-redirect; 4. parse-comment-fixes; 5. spec-notes-fixes; 6. reader-keys-and-rows; 7. interpret-fail-loudly; 8. join-island-fixes; 9. narrow-fallbacks). Each part keeps its items, its state at the refill (or, for parts 7–9, at their merge into the story) and its change; the story is done when every bullet of its Definition of Done is met.
 
 ## Part 1: stance-number-zero-exponent
 
@@ -159,6 +159,68 @@ Key `oda` on `/w/` as its row says, check the ability frame's solver row, read t
 **Files:** `src/parse/scope.ts` (or `src/grammar/intention/ability.ts`), the solver row's file if step 2 adds one, `src/interpret/value.ts` and its test, `src/mind-map/` (the blank detail's node) and its test, `src/realize/frames-stance.ts` and its test. `trait-tables-carry-slots` and the other `trait-tables` stories edit `src/parse/scope*.ts`; whichever lands second rebases.
 
 
+## Part 7: interpret-fail-loudly
+
+Read a question's window through `sentencesOf`, and have the probe command exit 1 when a case crashed.
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-11 (`fail-loudly-interpret`): `readQuestion` in `src/interpret/log.ts` (about line 262) still filters the window on `e.sentences` and reads `e.sentences!`; read each entry's range through `sentencesOf`, which throws on a turn with none, as the rest of the file now does.
+- 2026-12-11 (`fail-loudly-interpret`): `runProbeCase` in `src/interpret/probe.ts` keeps its catch (marked `// fallback:`) so a crashing case is recorded in `ProbeResult.error` and engine-diff's snapshot, but `node scripts/reading.mjs probe` exits 0 when a case has an error; make the probe CLI exit 1 when any case has `error`.
+
+**State at the merge (2026-12-12):** both hold. `readQuestion` filters on `e.sentences` at `src/interpret/log.ts` line 262 and reads `e.sentences!` at lines 265 and 268; `sentencesOf` is at line 119. Line 440 of the same file still reads `e.sentences ? … : []`. `probeCommand` (`src/interpret/cli.ts`, line 504) says in its doc that only an unreadable FILE or a `--case` naming no case exits 1.
+
+**The change.**
+
+1. `src/interpret/log.ts` `readQuestion`: read each entry's range through `sentencesOf`, with no `!`. If an entry with no sentences can legitimately sit in the window (a turn kind that never has any), skip it by that kind, not by the optional field. Treat line 440 the same way if the same holds there. Add a case to `src/interpret/log.test.ts` if no case covers a question asked after such a turn.
+2. `src/interpret/cli.ts` `probeCommand`: print every case as now, then exit 1 when any case has `error`. Update the doc comment at line 504. Add a case to `src/interpret/cli.test.ts`. That file is over the test cost budget already (a follow-up item), so reuse an existing fixture or an in-process run and do not spawn a new process.
+
+**Files:** `src/interpret/log.ts`, `src/interpret/log.test.ts`, `src/interpret/cli.ts`, `src/interpret/cli.test.ts`.
+
+
+## Part 8: join-island-fixes
+
+Let the solver read a clause island after a sequence join, and give the `islandClauseWhole` rejection the island as its detail.
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-12 (`simplify-joins-grammar-changes`): the solver leaves an island of clauses after a sequence join unread (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.` → `noRow clauseJoin`): `clauseSequence` (src/grammar/joins/clauses.ts) takes only clause members, not a nested clause list.
+- 2026-12-12 (`simplify-joins-grammar-changes`): `islandClauseWhole` raises with the bare id as its detail (`enforceUnitsRow`, src/parse/enforce-rows.ts: `COUNT_DETAIL` has no `clause` entry); give it the island's `{ … }` as `island` scope does.
+
+**State at the merge (2026-12-12):** the sentence parses (`z-Azozon | v-sit | x-and-then | SCOPE[z-Alazun | v-walk | x-or-exactly-one | z-Ahelan | v-run]`). The reader gives `clauses list xan(clause t:0.0/m0, list xel(clause …, clause …))`, so the nested list reaches the solver. The `noRow clauseJoin` was not rechecked here: check it with `npm run sweep`. `islandClauseWhole` is raised at `src/parse/enforce-structure.ts` line 493 through `enforceUnitsRow(…, "clause", …)`. `COUNT_DETAIL` (`src/parse/enforce-rows.ts`, line 570) has no `clause` entry, so the detail falls back to the row's rejection id (line 640).
+
+**The change.**
+
+1. Run `npm run sweep -- --save` before the first edit. Then let `clauseSequence` (`src/grammar/joins/clauses.ts`) take a nested clause list as a member, and the solver's translation of it (`src/interpret/translate-links.ts` or `translate.ts`, whichever reads the sequence's members) read the list as one member. The island's own join keeps its reading inside it. Check with `npm run sweep -- --diff`.
+2. `src/parse/enforce-rows.ts`: add a `clause` entry to `COUNT_DETAIL` that gives the island's `{ … }`, as the `island` scope's entry does. Add a case to `src/parse/enforce-rows.test.ts` that asserts the detail of an `islandClauseWhole` rejection.
+
+**Files:** `src/grammar/joins/clauses.ts`, `src/interpret/translate-links.ts` or `src/interpret/translate.ts` and its test, `src/parse/enforce-rows.ts`, `src/parse/enforce-rows.test.ts`.
+
+
+## Part 9: narrow-fallbacks
+
+Make the hook-compound and stem glosses throw on a missing sense, narrow two marked catches, and remove the retie check's dead `unbound` path.
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-12 (`fail-loudly-parse`): `hookCompoundGloss` (`src/parse/classify.ts`) glosses a hook compound's left root as the raw root when the lexicon row has no English, and `xPieces` / `contentBody` (`src/parse/morph-gloss-labels.ts`) fall back to the raw stem when it returns no `concrete`; the lint does not flag them. Make them throw as `rootSense` now does.
+- 2026-12-12 (`fail-loudly-data-site`): `src/lexicon-place.ts` keeps a catch-all (marked `// fallback:`) around the pronunciation cache load, since `loadPron` in `src/echo-metric.ts` throws a plain `Error` and `PRON` is not exported; export `PRON` or a `pronCacheExists()` so the catch becomes a narrow cache-absent check.
+- 2026-12-12 (`fail-loudly-data-site`): `src/game/lint.ts` catches (marked) around a concrete-sense lookup because `src/game/lexicon.ts` has no `has(concrete)`; adding one lets the catch at the sense check go.
+- 2026-12-12 (`simplify-reference-binding`): `src/retie/verify.ts` (about line 119) still tests for the rejection id `shortResumeUnbound`, which no row raises; since a name resume with no antecedent now parses, its `unbound` warning path and `hasUnboundResume` are dead, and a resume left on an old root fails as binding drift instead. Remove the dead path, or move its warning to the binding-drift check.
+
+**State at the merge (2026-12-12):** all four hold. `hookCompoundGloss` (`src/parse/classify.ts`, line 369) ends its sense chain in `parts.leftRoot`. `xPieces` and `contentBody` are at `src/parse/morph-gloss-labels.ts` lines 455 and 619. `src/lexicon-place.ts` line 459 has the marked bare `catch`, and `PRON` (`src/echo-metric.ts`, line 12) is private. `src/game/lint.ts` lines 57–61 catch `lex.root(concrete)`, and `GameLexicon` (`src/game/lexicon.ts`) has `row`, `root`, `concrete` and `rootsLabelled`, no `has`. `shortResumeUnbound` occurs nowhere under `src/` but `src/retie/verify.ts` (line 119), with `hasUnboundResume` at line 74.
+
+**The change.**
+
+1. Run `npm run -s engine-diff -- --save` before the first edit. In `hookCompoundGloss`, and where `xPieces` and `contentBody` take a raw root or stem for a missing sense, throw as `rootSense` does. If `engine-diff --diff` then shows a changed gloss or a new crash, a row lacks its English: name the row in the commit and give it a follow-up item rather than a fallback.
+2. `src/echo-metric.ts`: export `pronCacheExists()` (or `PRON`). In `src/lexicon-place.ts`, check that the cache exists before `loadPron` and drop the catch and its marker; a cache that exists but does not parse then throws.
+3. `src/game/lexicon.ts`: add `has(concrete)` to `GameLexicon`. In `src/game/lint.ts`, replace the catch at lines 57–61 with a check on `has`, keeping the finding's text.
+4. `src/retie/verify.ts`: remove the `unbound` path and `hasUnboundResume`. A resume left on an old root already fails as binding drift. Keep the tests in `src/retie/retie-tokens.test.ts` passing, and drop any case that only covered the dead path. The running `fail-loudly-find-realize` also edits `src/retie/`; whichever lands second rebases.
+5. Run `npm run lint:fallbacks`; if a count fell, lower the baseline with `npm run lint:fallbacks -- --write-baseline`.
+
+**Files:** `src/parse/classify.ts`, `src/parse/morph-gloss-labels.ts` and their tests, `src/echo-metric.ts`, `src/lexicon-place.ts`, `src/game/lexicon.ts`, `src/game/lint.ts`, `src/retie/verify.ts`, `src/retie/retie-tokens.test.ts`, `scripts/lint-fallbacks-baseline.json`.
+
+
 ## Definition of Done
 
 - Part 1: `npm run -s realize -- view "zodozel thruamowal vowurol." "zodozel thruemowal vowurol."` shows no `gap:` line for either sentence, and each trip holds.
@@ -182,4 +244,12 @@ Key `oda` on `/w/` as its row says, check the ability frame's solver row, read t
 - Part 6: `node scripts/mind-map.mjs 'yel har zahelan vowurol. hanurul.'` draws the asked `har` as one node with no `+1`.
 - Part 6: `npm test -- src/interpret/value.test.ts src/mind-map/build.test.ts src/mind-map/map.test.ts src/realize/frames-stance.test.ts` passes, with the new cases above.
 - Part 6: `npm run -s engine-diff -- --diff` shows only the moves this part names.
+- Part 7: `grep -c 'sentences!' src/interpret/log.ts` prints `0`.
+- Part 7: `npm test -- src/interpret/log.test.ts src/interpret/cli.test.ts` passes, with a case where a probe case errors and `probe` exits 1.
+- Part 8: `npm run sweep -- --diff` shows no `noRow clauseJoin` for `zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.`, and no move but those the part names.
+- Part 8: `npm test -- src/parse/enforce-rows.test.ts` passes, with a case asserting an `islandClauseWhole` detail that shows the island's `{ … }`.
+- Part 9: `grep -c 'shortResumeUnbound\|hasUnboundResume' src/retie/verify.ts` prints `0`, and `grep -c 'fallback:' src/lexicon-place.ts` prints `0`.
+- Part 9: the concrete-sense check in `src/game/lint.ts` has no `catch`, and `GameLexicon` has `has`.
+- Part 9: `npm test -- src/parse/classify.test.ts src/parse/morph-gloss-labels.test.ts src/lexicon-place.test.ts src/echo-metric.test.ts src/retie/retie-tokens.test.ts src/game/objects.test.ts` passes, and `npm run lint:fallbacks` passes.
+- Part 9: `npm run -s engine-diff -- --diff` shows no change in output, or each change is a row named in the commit with a follow-up item.
 - `npm run verify -- --changed` passes.
