@@ -524,7 +524,7 @@
     "reads": []
   },
   "scripts/lib/lexicon-review.test.ts": {
-    "hash": "24cca164cc61",
+    "hash": "fe783af1c9d9",
     "reads": []
   },
   "scripts/lib/link-rewrite.test.ts": {
@@ -1035,7 +1035,7 @@
     "reads": []
   },
   "scripts/lib/metaphor-assign-data.test.ts": {
-    "hash": "e9d48835a61f",
+    "hash": "c714da3f7bc5",
     "reads": []
   },
   "scripts/lib/move-heading.test.ts": {

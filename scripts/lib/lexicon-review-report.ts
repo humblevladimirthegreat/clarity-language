@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { assertNever } from "../../src/assert.js";
 import { parseCsv, serializeCsv } from "../../src/csv.js";
 import { aggregate, cacheKeyFor, ReviewStore } from "./lexicon-review-store.js";
 import { selectSubjects } from "./lexicon-review-runner.js";
-import { REVIEW_DIR } from "./lexicon-review-subjects.js";
+import { REVIEW_DIR, subjectField } from "./lexicon-review-subjects.js";
 import type { Aggregate, Check, ReviewRecord, Subject } from "./lexicon-review-types.js";
 
 export type Finding = { subject: Subject; result: Aggregate };
@@ -60,12 +61,21 @@ export function rankFindings(check: Check, findings: Finding[]): Finding[] {
 }
 
 export function describe(subject: Subject): string {
-  const d = subject.data;
-  if (subject.kind === "pair") return `${d["aText"] ?? ""}  ↔  ${d["bText"] ?? ""}`;
-  if (subject.kind === "alias") return `${d["concrete"]}/${d["abstract"]} ← alias "${d["alias"]}"`;
-  if (subject.kind === "role") return `${d["sense"]} → ${d["lemma"]} (${d["role"]})`;
-  if (subject.kind === "compound") return `${d["left"]} + ${d["right"]} = ${d["concrete"]}${d["abstract"] ? `/${d["abstract"]}` : ""}`;
-  return d["abstract"] ? `${d["concrete"]} → ${d["abstract"]}` : d["concrete"] ?? "";
+  const f = (field: string) => subjectField(subject, field);
+  switch (subject.kind) {
+    case "pair":
+      return `${f("aText")}  ↔  ${f("bText")}`;
+    case "alias":
+      return `${f("concrete")}/${f("abstract")} ← alias "${f("alias")}"`;
+    case "role":
+      return `${f("sense")} → ${f("lemma")} (${f("role")})`;
+    case "compound":
+      return `${f("left")} + ${f("right")} = ${f("concrete")}${f("abstract") ? `/${f("abstract")}` : ""}`;
+    case "row":
+      return f("abstract") ? `${f("concrete")} → ${f("abstract")}` : f("concrete");
+    default:
+      return assertNever(subject.kind, "review subject kind");
+  }
 }
 
 export function formatWorst(check: Check, findings: Finding[], worst: number): string {
@@ -82,6 +92,7 @@ export function formatWorst(check: Check, findings: Finding[], worst: number): s
     const prot = subject.protected ? " [protected]" : "";
     const tag = result.tag ? ` {${result.tag}}` : "";
     lines.push(`${result.status.padEnd(8)} ${score.padEnd(4)} ${subject.label.padEnd(14)} ${describe(subject)}${prot}${tag}`);
+    // fallback: optional data, a verdict may give an empty reason
     lines.push(`${"".padEnd(28)}${result.reasons.find(Boolean) ?? ""}`);
   }
   return lines.join("\n");

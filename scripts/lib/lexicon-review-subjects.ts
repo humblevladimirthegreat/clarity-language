@@ -8,14 +8,16 @@ import {
   senseFormRoot,
   type OverlayRow,
   type PublishedRow,
+  type RoleLetter,
 } from "../../src/lexicon-search.js";
+import { invariant } from "../../src/assert.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
 import type { Subject } from "./lexicon-review-types.js";
 
 export const REVIEW_DIR = join(REPO_ROOT, "data", "lexicon-review");
 
 /** English job of each role letter, for the `role-english` check. */
-export const ROLE_ENGLISH: Record<string, string> = {
+export const ROLE_ENGLISH: Record<RoleLetter, string> = {
   z: "noun (subject)",
   d: "noun (object)",
   b: "noun (extra)",
@@ -27,6 +29,13 @@ export const ROLE_ENGLISH: Record<string, string> = {
   y: "word",
   x: "word",
 };
+
+/** A `data` field the subject's kind always carries; throws, naming the subject, when it is absent. */
+export function subjectField(subject: Subject, field: string): string {
+  const value = subject.data[field];
+  invariant(value !== undefined, () => `review subject ${subject.key} (${subject.kind}) has no ${field}`);
+  return value;
+}
 
 export type LexiconData = {
   published: PublishedRow[];
@@ -113,13 +122,18 @@ export function roleSubjects(data: LexiconData): Subject[] {
           data: {
             sense: sense === "concrete" ? row.concrete : row.abstract,
             lemma,
-            role: ROLE_ENGLISH[pos] ?? "word",
+            role: roleEnglish(pos),
           },
         });
       }
     }
   }
   return out;
+}
+
+function roleEnglish(pos: string): string {
+  invariant(pos in ROLE_ENGLISH, () => `english_by_pos has role letter ${pos}, which ROLE_ENGLISH does not name`);
+  return ROLE_ENGLISH[pos as RoleLetter];
 }
 
 /** Compounds with the English sense of each member root (abstract when the member has no concrete). */
@@ -138,7 +152,9 @@ export function compoundSubjects(data: LexiconData): Subject[] {
         (left && isProtectedRow(left, hosts)) || (right && isProtectedRow(right, hosts)),
       ),
       data: {
+        // fallback: optional data, a member from the closed inventory has no published row, so no English sense
         left: left?.concrete || left?.abstract || "",
+        // fallback: optional data, as for left
         right: right?.concrete || right?.abstract || "",
         concrete: c.concrete,
         abstract: c.abstract,

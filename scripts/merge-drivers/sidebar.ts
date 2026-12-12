@@ -123,7 +123,9 @@ export function mergeSidebar(baseText: string, oursText: string, theirsText: str
   let parsed: Json[];
   try {
     parsed = [baseText, oursText, theirsText].map((t) => JSON.parse(t) as Json);
-  } catch {
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) throw err;
+    // fallback: user input that is reported, a side that is not JSON goes to git's text merge, which shows its conflicts
     return null;
   }
   const [base, ours, theirs] = parsed as [Json, Json, Json];

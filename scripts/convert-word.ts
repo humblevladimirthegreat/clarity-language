@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { invariant } from "../src/assert.js";
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import { defineCli } from "../src/define-cli.mjs";
 import {
@@ -44,6 +45,27 @@ import { printTailsReport } from "./lib/tails-report.js";
 import { compoundPartDrift, retieSenseForm, rowMatchesOnly } from "../src/retie/lexicon.js";
 
 const publishedPath = dataPath("lexicon-published.csv");
+
+/** Published columns every row fills; `root` may be empty on a row still waiting for one. */
+const PUBLISHED_REQUIRED_COLS = ["concrete", "kind"] as const;
+/** Published columns this script reads, which the header must have. */
+const PUBLISHED_COLS = ["emoji", "concrete", "root", "kind", "shape", "size", "onset", "abstract", "english_by_pos", "core"] as const;
+type PublishedCol = (typeof PUBLISHED_COLS)[number];
+
+/** `lexicon-published.csv`, read so that a missing column, an empty required cell or a short row throws. */
+function readPublished(): { headers: string[]; rows: Record<string, string>[] } {
+  const parsed = parseCsv(readFileSync(publishedPath, "utf8"), publishedPath, { requireCols: PUBLISHED_REQUIRED_COLS });
+  const absent = PUBLISHED_COLS.filter((col) => !parsed.headers.includes(col));
+  invariant(absent.length === 0, () => `${publishedPath}: header has no column ${absent.join(", ")}`);
+  return parsed;
+}
+
+/** One published cell, trimmed; `readPublished` has checked the header, so a miss is a bug. */
+function cell(row: Record<string, string>, col: PublishedCol): string {
+  const value = row[col];
+  invariant(value !== undefined, () => `${publishedPath}: row has no ${col} cell`);
+  return value.trim();
+}
 const overlayPath = dataPath("lexicon-overlays.csv");
 const compoundsPath = dataPath("lexicon-compounds.csv");
 const closedRootsPath = join(REPO_ROOT, "src", "closed-roots.ts");
@@ -122,6 +144,7 @@ function parseArgs(argv: string[]): CliOptions {
   const { flags, args } = cli.parse(argv);
   const { lexicon, report, onsets, all } = flags;
   const steps = flags.steps === undefined ? undefined : Number(flags.steps);
+  // fallback: optional data, --kind, --shape and --size are optional flags and empty means not given
   const kind = flags.kind ?? "";
   const shape = flags.shape ?? "";
   const size = flags.size ?? "";
@@ -151,7 +174,7 @@ function pct(count: number, total: number): string {
 }
 
 async function convertLexicon(only: string[], steps?: number): Promise<void> {
-  const { headers, rows } = parseCsv(readFileSync(publishedPath, "utf8"), publishedPath);
+  const { headers, rows } = readPublished();
   const overlays = parseOverlayCsv(readFileSync(overlayPath, "utf8"));
   const compoundRows = parseCompoundCsv(readFileSync(compoundsPath, "utf8"));
   const used = new Set<string>();
@@ -166,11 +189,11 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   // --all rewrites three-letter last vowels in place (first vowel stays); --only places the rows it names.
   const allMode = only.length === 0;
   const isTarget = (row: Record<string, string>) =>
-    only.length > 0 ? rowMatchesOnly(row, only) : (row["root"] ?? "").trim().length !== 3;
+    only.length > 0 ? rowMatchesOnly(row, only) : cell(row, "root").length !== 3;
 
   const shapeLastVowels = allMode ? shapeLastVowelsFromRoots(rows.map((row) => ({
-    root: (row["root"] ?? "").trim(),
-    shape: (row["shape"] ?? "").trim(),
+    root: cell(row, "root"),
+    shape: cell(row, "shape"),
   }))) : new Map();
   const vowelToShape = allMode ? invertShapeLastVowels(shapeLastVowels) : new Map();
   const overlayBlocked = new Set(
@@ -179,7 +202,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
 
   // Old root → emoji, taken before any row is respelled, to check compound parts afterwards.
   const emojiByOldRoot = new Map(
-    rows.filter((row) => (row["root"] ?? "").trim()).map((row) => [(row["root"] ?? "").trim(), (row["emoji"] ?? "").trim()]),
+    rows.filter((row) => cell(row, "root")).map((row) => [cell(row, "root"), cell(row, "emoji")]),
   );
   const assigned: string[] = [];
   const oldToNewByEmoji = new Map<string, { oldRoot: string; newRoot: string }>();
@@ -192,17 +215,17 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   if (allMode) {
     const planned = planShortLastVowels(
       rows.map((row) => ({
-        root: (row["root"] ?? "").trim(),
-        kind: (row["kind"] ?? "").trim(),
-        shape: (row["shape"] ?? "").trim(),
-        emoji: (row["emoji"] ?? "").trim(),
-        concrete: (row["concrete"] ?? "").trim(),
+        root: cell(row, "root"),
+        kind: cell(row, "kind"),
+        shape: cell(row, "shape"),
+        emoji: cell(row, "emoji"),
+        concrete: cell(row, "concrete"),
       })),
       overlayBlocked,
     );
     const byOld = new Map(planned.pairs.map((pair) => [pair.oldRoot, pair]));
     for (const row of rows) {
-      const previous = (row["root"] ?? "").trim();
+      const previous = cell(row, "root");
       const pair = byOld.get(previous);
       if (!pair) continue;
       row["root"] = pair.newRoot;
@@ -235,7 +258,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   retieOverlaysFor(new Set([...oldToNewByEmoji.keys()]));
 
   for (const row of rows) {
-    const root = (row["root"] ?? "").trim();
+    const root = cell(row, "root");
     if (!root) {
       continue;
     }
@@ -246,13 +269,13 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
 
   const targets = rows.filter(isTarget);
   for (const row of targets) {
-    if (!(row["concrete"] ?? "").trim()) skipped += 1;
+    if (!cell(row, "concrete")) skipped += 1;
   }
   // The placer aims for the onset cell; a target that may take five letters and has none gets it from CMU.
-  const pron = await pronunciationsFor(rows.map((row) => ({ concrete: (row["concrete"] ?? "").trim() })));
+  const pron = await pronunciationsFor(rows.map((row) => ({ concrete: cell(row, "concrete") })));
   let onsetsChanged = 0;
   for (const row of targets) {
-    if ((row["onset"] ?? "").trim() || !mayTakeOnset(row)) continue;
+    if (cell(row, "onset") || !mayTakeOnset(row)) continue;
     const onset = onsetFor(pron, row);
     if (!onset) continue;
     row["onset"] = onset;
@@ -260,27 +283,27 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   }
   const placed = await placePublishedRoots(
     targets.flatMap((row) => {
-      const concrete = (row["concrete"] ?? "").trim();
+      const concrete = cell(row, "concrete");
       if (!concrete) return [];
       return [{
-        emoji: (row["emoji"] ?? "").trim(),
+        emoji: cell(row, "emoji"),
         concrete,
-        abstract: (row["abstract"] ?? "").trim(),
-        englishByPos: (row["english_by_pos"] ?? "").trim(),
-        root: (row["root"] ?? "").trim(),
-        kind: (row["kind"] ?? "").trim(),
-        shape: (row["shape"] ?? "").trim(),
-        size: (row["size"] ?? "").trim(),
-        onset: (row["onset"] ?? "").trim(),
-        core: !!(row["core"] ?? "").trim(),
+        abstract: cell(row, "abstract"),
+        englishByPos: cell(row, "english_by_pos"),
+        root: cell(row, "root"),
+        kind: cell(row, "kind"),
+        shape: cell(row, "shape"),
+        size: cell(row, "size"),
+        onset: cell(row, "onset"),
+        core: !!cell(row, "core"),
       }];
     }),
     overlays,
     {
       blocked: used,
       kept: rows
-        .filter((row) => !isTarget(row) && (row["root"] ?? "").trim())
-        .map((row) => ({ emoji: (row["emoji"] ?? "").trim(), root: (row["root"] ?? "").trim() })),
+        .filter((row) => !isTarget(row) && cell(row, "root"))
+        .map((row) => ({ emoji: cell(row, "emoji"), root: cell(row, "root") })),
       compounds: allMode ? retieCompoundRows(compoundRows, new Map(retiePairs.map((pair) => [pair.oldRoot, pair.newRoot]))).rows : compoundRows,
       tailSteps: steps,
       pron,
@@ -289,17 +312,17 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   // a seedless row is keyed by its concrete label
   const byKey = new Map(placed.map((item) => [item.emoji || item.concrete, item]));
   for (const row of targets) {
-    const literal = (row["concrete"] ?? "").trim();
+    const literal = cell(row, "concrete");
     if (!literal) continue;
-    const previous = (row["root"] ?? "").trim();
-    const neu = byKey.get((row["emoji"] ?? "").trim() || literal)?.root;
+    const previous = cell(row, "root");
+    const neu = byKey.get(cell(row, "emoji") || literal)?.root;
     if (!neu) {
       failed += 1;
       console.error(`no placement for ${literal}`);
       continue;
     }
     row["root"] = neu;
-    if (neu.length !== 5 && (row["onset"] ?? "").trim()) {
+    if (neu.length !== 5 && cell(row, "onset")) {
       row["onset"] = "";
       onsetsChanged++;
     }
@@ -308,7 +331,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
     if (neu !== previous) {
       changed += 1;
       retiePairs.push({
-        emoji: (row["emoji"] ?? "").trim(),
+        emoji: cell(row, "emoji"),
         literal,
         oldRoot: previous,
         newRoot: neu,
@@ -336,13 +359,14 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
     };
   }
   const publishedRoots = new Set(
-    rows.map((row) => (row["root"] ?? "").trim()).filter(Boolean),
+    rows.map((row) => cell(row, "root")).filter(Boolean),
   );
   const compoundErrors = [
     ...validateCompoundRows(retiedCompounds.rows, publishedRoots),
     ...compoundPartDrift(compoundRows, retiedCompounds.rows, emojiByOldRoot, rows),
   ];
   if (compoundErrors.length > 0) {
+    // fallback: optional data, a compound error may name no row or stem
     const detail = compoundErrors.map((e) => `row ${e.row ?? "?"} ${e.stem ?? ""}: ${e.reason}`).join("\n");
     throw new Error(`Invalid lexicon-compounds.csv after retie:\n${detail}`);
   }
@@ -351,7 +375,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   const closedSource = readFileSync(closedRootsPath, "utf8");
   const closed = resyncClosedRootsSource(
     closedSource,
-    new Map(rows.map((row) => [(row["emoji"] ?? "").trim(), (row["root"] ?? "").trim()])),
+    new Map(rows.map((row) => [cell(row, "emoji"), cell(row, "root")])),
   );
   if (closed.missing.length > 0) {
     throw new Error(`src/closed-roots.ts names emoji with no published row: ${closed.missing.join(" ")}`);
@@ -379,6 +403,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
           definition: overlay.definition,
           mnemonic: overlay.mnemonic,
           anchor: overlay.anchor,
+          // fallback: optional data, an overlay row may have no job
           job: overlay.job ?? "",
         })),
       ),
@@ -399,7 +424,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
   });
   writeFileSync(retieMapPath, serializeRetieMap(retiePairs, undefined, compoundStems));
 
-  const dist = letterDistribution(assigned.length > 0 ? assigned : rows.map((r) => (r["root"] ?? "").trim()).filter(Boolean));
+  const dist = letterDistribution(assigned.length > 0 ? assigned : rows.map((r) => cell(r, "root")).filter(Boolean));
   console.log(`assigned: ${assigned.length}`);
   console.log(`skipped: ${skipped}`);
   console.log(`failed: ${failed}`);
@@ -425,32 +450,33 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
 
 /** A row that has, or may be placed on, a five-letter tail root: not `named`, and five letters or none yet. */
 function mayTakeOnset(row: Record<string, string>): boolean {
-  const root = (row["root"] ?? "").trim();
-  return (row["kind"] ?? "").trim() !== PLACE_KIND && (root.length === 5 || !root);
+  const root = cell(row, "root");
+  return cell(row, "kind") !== PLACE_KIND && (root.length === 5 || !root);
 }
 
 /** The `onset` cell CMU gives a row's concrete label: the Ageben letter of its first consonant, empty when CMU lacks the label or it has none. */
 function onsetFor(pron: ReadonlyMap<string, string>, row: Record<string, string>): string {
-  return firstConsonant(pron.get((row["concrete"] ?? "").trim()) ?? "") ?? "";
+  // fallback: optional data, empty when CMU lacks the label or it has no consonant (see the doc line)
+  return firstConsonant(pron.get(cell(row, "concrete")) ?? "") ?? "";
 }
 
 /** `--onsets`: fill each empty onset cell on a five-letter tail row from CMU; list the filled cells that differ from it (a cell is kept: it may correct CMU). */
 async function fillOnsets(): Promise<void> {
-  const { headers, rows } = parseCsv(readFileSync(publishedPath, "utf8"), publishedPath);
-  const targets = rows.filter((row) => (row["root"] ?? "").trim().length === 5 && mayTakeOnset(row));
-  const pron = await pronunciationsFor(targets.map((row) => ({ concrete: (row["concrete"] ?? "").trim() })));
+  const { headers, rows } = readPublished();
+  const targets = rows.filter((row) => cell(row, "root").length === 5 && mayTakeOnset(row));
+  const pron = await pronunciationsFor(targets.map((row) => ({ concrete: cell(row, "concrete") })));
   let filled = 0;
   const none: string[] = [];
   for (const row of targets) {
     const fromCmu = onsetFor(pron, row);
-    const cell = (row["onset"] ?? "").trim();
-    if (!cell) {
+    const onset = cell(row, "onset");
+    if (!onset) {
       if (fromCmu) {
         row["onset"] = fromCmu;
         filled++;
-      } else none.push((row["concrete"] ?? "").trim());
-    } else if (fromCmu && cell !== fromCmu) {
-      console.log(`DIFF ${(row["concrete"] ?? "").trim()} onset ${cell} (CMU ${fromCmu})`);
+      } else none.push(cell(row, "concrete"));
+    } else if (fromCmu && onset !== fromCmu) {
+      console.log(`DIFF ${cell(row, "concrete")} onset ${onset} (CMU ${fromCmu})`);
     }
   }
   if (filled > 0) writeFileSync(publishedPath, serializeCsv(headers, rows));

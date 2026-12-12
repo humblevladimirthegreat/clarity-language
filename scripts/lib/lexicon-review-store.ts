@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { invariant } from "../../src/assert.js";
 import type { ChatMessage } from "./llm-client.js";
 import { REVIEW_DIR } from "./lexicon-review-subjects.js";
 import type { Aggregate, Check, ReviewRecord } from "./lexicon-review-types.js";
@@ -67,11 +68,18 @@ export function aggregate(check: Check, records: Array<ReviewRecord | undefined>
   if (present.length === 0) {
     return { status: "missing", meanScore: null, scores: [], reasons: [] };
   }
-  if (present.some((r) => r.error !== undefined || r.score === undefined)) {
-    return { status: "error", meanScore: null, scores: [], reasons: present.map((r) => r.error ?? "") };
+  for (const r of present) {
+    invariant(
+      r.error !== undefined || (r.score !== undefined && r.reason !== undefined),
+      () => `review record ${r.cacheKey} (${r.check} ${r.key}) has neither an error nor a score and reason`,
+    );
+  }
+  const failed = present.flatMap((r) => (r.error !== undefined ? [r.error] : []));
+  if (failed.length > 0) {
+    return { status: "error", meanScore: null, scores: [], reasons: failed };
   }
   const scores = present.map((r) => r.score!);
-  const reasons = present.map((r) => r.reason ?? "");
+  const reasons = present.map((r) => r.reason!);
   const tag = present.find((r) => r.tag)?.tag;
   const meanScore = scores.reduce((a, b) => a + b, 0) / scores.length;
   const base = { meanScore, scores, reasons, ...(tag ? { tag } : {}) };

@@ -60,6 +60,9 @@ describe("lexicon-csv mergeLexicon", () => {
     assert.equal(mergeLexicon(BASE, BASE.replace("core", "core2"), BASE), null);
     assert.equal(mergeLexicon(BASE, csv(row("agebe", "glasses"), row("agebe", "x")), BASE), null);
     assert.equal(mergeLexicon("a,b\n1,2\n", "a,b\n1,3\n", "a,b\n1,2\n"), null);
+    // A short row is no fallback: it throws, naming the side and line.
+    const short = csv(row("agebe", "glasses"), "😀,grin,ugoma");
+    assert.throws(() => mergeLexicon(BASE, short, BASE), /lexicon CSV \(ours\) line 3: 3 fields, but the header has 12/);
   });
 
   it("keys the overlays by sense_form and pos together, the compounds by stem", () => {
@@ -132,6 +135,11 @@ describe("lexicon-csv driver script", () => {
       assert.match(conflict.text, /^<<<<<<< ours$/m);
       const clean = run(BASE + row("dede", "door") + "\n", BASE);
       assert.deepEqual(clean, { status: 0, text: BASE + row("dede", "door") + "\n" });
+      // A short row throws: the driver exits non-zero (a conflict to git) and leaves %A as it was.
+      const short = csv(row("agebe", "glasses"), "😀,grin,ugoma");
+      const thrown = run(short, BASE);
+      assert.notEqual(thrown.status, 0);
+      assert.equal(thrown.text, short);
       // A header that differs falls back to git's text merge.
       const text = run(BASE.replace("core", "core2"), BASE);
       assert.deepEqual(text, { status: 0, text: BASE.replace("core", "core2") });

@@ -1,7 +1,7 @@
 import { englishCitationForms } from "../../src/lexicon-published-lint.js";
 import { senseFormRoot, type OverlayRow, type PublishedRow } from "../../src/lexicon-search.js";
 import type { ChatMessage } from "./llm-client.js";
-import { isProtectedRow, overlayHosts, type LexiconData } from "./lexicon-review-subjects.js";
+import { isProtectedRow, overlayHosts, subjectField, type LexiconData } from "./lexicon-review-subjects.js";
 import type { Subject } from "./lexicon-review-types.js";
 
 export type PairKind = "same-abstract" | "same-concrete" | "embedding" | "cluster" | "overlay";
@@ -216,7 +216,7 @@ export function clusterPairs(data: LexiconData, groups: string[][], map: PairMap
 export function countByKind(map: PairMap): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const s of map.values()) {
-    const k = s.data["pairKind"] ?? "?";
+    const k = subjectField(s, "pairKind");
     counts[k] = (counts[k] ?? 0) + 1;
   }
   return counts;

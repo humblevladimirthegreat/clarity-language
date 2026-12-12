@@ -5,8 +5,9 @@
  * (`lexicon-overlays.csv`). A row one side adds lands after the row it followed there; a cell one side changed is taken,
  * and a row both sides changed in different cells takes both. A row both sides changed in one cell differently, or one
  * side changed and the other dropped, is a conflict around that row only, and the driver exits 1. A header that differs
- * between the three, a key not found or not unique, or a blank line falls back to git's text merge. Rows the merge
- * takes whole from one side keep their bytes.
+ * between the three, a key not found or not unique, or a blank line falls back to git's text merge. A row whose field
+ * count differs from its header's throws, naming the side and line, so the driver exits non-zero with OURS unwritten
+ * and git reports a conflict. Rows the merge takes whole from one side keep their bytes.
  */
 import { escapeCsvField, parseCsvLine } from "../../src/csv.ts";
 import { conflictLines, hasConflict, mergeOrdered, mergeScalar, runDriver, uniqueKeys } from "./lib.ts";
@@ -26,26 +27,33 @@ export function keyColumns(headers: readonly string[]): number[] | null {
   return null;
 }
 
-function readTable(text: string): Table | null {
+/** Throws, naming `side` and the line, on a row whose field count differs from the header's. */
+function readTable(text: string, side: string): Table | null {
   const finalNewline = text.endsWith("\n");
   const lines = (finalNewline ? text.slice(0, -1) : text).split("\n");
-  const header = lines[0] ?? "";
+  const header = lines[0]!;
   if (header.replace(/\r$/, "") === "" || lines.some((l) => l.replace(/\r$/, "") === "")) return null;
   const eol = header.endsWith("\r") ? "\r\n" : "\n";
-  const rows = lines.slice(1).map((raw) => ({ raw, cells: parseCsvLine(raw.replace(/\r$/, "")) }));
+  const width = parseCsvLine(header.replace(/\r$/, "")).length;
+  const rows = lines.slice(1).map((raw, i) => {
+    const cells = parseCsvLine(raw.replace(/\r$/, ""));
+    if (cells.length !== width) throw new Error(`lexicon CSV (${side}) line ${i + 2}: ${cells.length} fields, but the header has ${width}`);
+    return { raw, cells };
+  });
   return { header, rows, eol, finalNewline };
 }
 
 /** The merged text of three lexicon CSVs, or null to fall back to git's text merge. */
 export function mergeLexicon(baseText: string, oursText: string, theirsText: string): { text: string; conflict: boolean } | null {
-  const [base, ours, theirs] = [readTable(baseText), readTable(oursText), readTable(theirsText)];
+  const [base, ours, theirs] = [readTable(baseText, "base"), readTable(oursText, "ours"), readTable(theirsText, "theirs")];
   if (!base || !ours || !theirs) return null;
   const strip = (line: string) => line.replace(/\r$/, "");
   if (strip(base.header) !== strip(ours.header) || strip(base.header) !== strip(theirs.header)) return null;
   const headers = parseCsvLine(strip(base.header));
   const columns = keyColumns(headers);
   if (columns === null) return null;
-  const key = (row: Row) => JSON.stringify(columns.map((i) => row.cells[i] ?? ""));
+  // readTable gave every row the header's width, and the three headers are equal, so every cell index below hits.
+  const key = (row: Row) => JSON.stringify(columns.map((i) => row.cells[i]!));
   if (![base, ours, theirs].every((t) => uniqueKeys(t.rows, key))) return null;
 
   const merged = mergeOrdered(base.rows, ours.rows, theirs.rows, {
@@ -54,8 +62,8 @@ export function mergeLexicon(baseText: string, oursText: string, theirsText: str
     merge: (b, o, t) => {
       if (b === undefined) return null;
       const cells: string[] = [];
-      for (let i = 0; i < Math.max(b.cells.length, o.cells.length, t.cells.length); i++) {
-        const cell = mergeScalar(b.cells[i] ?? "", o.cells[i] ?? "", t.cells[i] ?? "");
+      for (let i = 0; i < headers.length; i++) {
+        const cell = mergeScalar(b.cells[i]!, o.cells[i]!, t.cells[i]!);
         if (cell === null) return null;
         cells.push(cell.value);
       }
