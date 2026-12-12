@@ -6,13 +6,13 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
-import { createStore, memoryStore, storePath, StoreRecordError } from "./backlog-store.ts";
+import { createStore, memoryStore, StoreRecordError } from "./backlog-store.ts";
 import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { STORIES_DIR, phaseName, storyId, epicFile } from "./plan-paths.ts";
-import { git } from "./git-run.ts";
-import { gitCalls, mockGit } from "./git-mock.ts";
+import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -46,14 +46,8 @@ function put(s: Story): void {
   writeFileSync(join(root, STORIES_DIR, `${s.id}.md`), storyText(s));
 }
 
-/** Makes the temp folder `at` a git checkout with no store. */
-function gitInit(at: string): void {
-  const init = git(at, "init", "-q", "--template=");
-  assert.ok(init.ok, init.out);
-}
-
-/** Gives the checkout `at` a store at `file` (by default in its clone's git folder), with a record for each of `stories`. */
-function makeStore(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}, file = storePath(at)): void {
+/** Gives the checkout `at` a store at `file` (by default in its own `.git` folder), with a record for each of `stories`. */
+function makeStore(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}, file = join(at, ".git", "backlog", "store.db")): void {
   const seeded = seedRoot(at, stories, states);
   const dump = seeded.dump();
   seeded.close();
@@ -79,10 +73,12 @@ describe("storeFor", () => {
   });
 
   it("opens the clone's store when none was provided, once, after the clone's one line while it had none, and a provided store wins over it", () => {
-    gitInit(root);
+    // The git of a new checkout with no remote, each answer as git prints it there.
+    const noOrigin = "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.";
+    const run = mockGit({ "rev-parse --git-common-dir": ".git\n", "ls-files": "", "for-each-ref": "", fetch: gitFail(noOrigin) });
     const problemOf = (): string => {
       try {
-        storeFor(root);
+        storeFor(root, { git: run });
       } catch (e) {
         assert.ok(e instanceof CloneStoreError, String(e));
         return e.problem;
@@ -95,7 +91,10 @@ describe("storeFor", () => {
     assert.equal(problemOf(), "unmigrated");
 
     makeStore(root, [story("alpha", { priority: 2 }), story("beta", { status: "running" })], { beta: RUNNING });
-    const store = storeFor(root);
+    const store = storeFor(root, { git: run });
+    const where = "rev-parse --git-common-dir";
+    const asked = [where, "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `fetch --no-tags origin ${SNAPSHOT_REF}:${SNAPSHOT_REF}`];
+    assert.deepEqual(gitCalls(run), [...asked, where, where]);
     assert.equal(storeFor(root), store);
     const { stories } = store.all();
     assert.deepEqual(
