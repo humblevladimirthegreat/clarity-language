@@ -5,10 +5,10 @@
 // phase's baseline still runs. verify.ts reads it after it takes that checkout's heavy lock shared, so
 // a running baseline ends before the file is read. In a unit, the baseline should come from the
 // commit the unit forked from (`tmp/state/unit-fork.json`); one from another commit gets a warning.
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { cleanGit, type GitRun } from "./git-run.ts";
 import { unitOwner } from "./heavy-lock.mjs";
 
 const BASELINE = join("tmp", "state", "verify-baseline.json");
@@ -16,12 +16,12 @@ const UNIT_FORK = join("tmp", "state", "unit-fork.json");
 
 /**
  * The baseline file a scoped verify in the checkout at `root` reads: its own when it exists; else, in
- * a unit worktree, the one of the checkout that made it; else its own path (which does not exist).
+ * a unit worktree, the one of the checkout that made it; else its own path (which does not exist). `run` runs git.
  */
-export function unitBaselinePath(root: string): string {
+export function unitBaselinePath(root: string, run: GitRun = cleanGit.git): string {
   const own = join(root, BASELINE);
   if (existsSync(own)) return own;
-  const owner = unitOwner(root);
+  const owner = unitOwner(root, run);
   return owner ? join(owner.owner, BASELINE) : own;
 }
 
@@ -42,8 +42,8 @@ export function baselineWarning(text: string | null, fork: string): string | nul
   return saved === fork ? null : `baseline from ${saved.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`;
 }
 
-/** The commit the unit worktree at `root` forked from: `head` of its `unit-fork.json`, else its HEAD ("" outside git). */
-export function forkCommit(root: string): string {
+/** The commit the unit worktree at `root` forked from: `head` of its `unit-fork.json`, else its HEAD ("" outside git), read through `run`. */
+export function forkCommit(root: string, run: GitRun = cleanGit.git): string {
   const file = join(root, UNIT_FORK);
   if (existsSync(file)) {
     try {
@@ -54,8 +54,8 @@ export function forkCommit(root: string): string {
       // fallback: optional data: a record that is not JSON falls back to HEAD below
     }
   }
-  const git = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
-  return git.status === 0 ? git.stdout.trim() : "";
+  const head = run(root, "rev-parse", "HEAD");
+  return head.ok ? head.out : "";
 }
 
 /** What a scoped verify reads as its baseline. */
@@ -71,10 +71,10 @@ export type UnitBaseline = {
   warning: string | null;
 };
 
-/** The baseline of the checkout at `root`, read now: take the heavy lock shared first, so a running baseline ends. */
-export function readUnitBaseline(root: string): UnitBaseline {
-  const path = unitBaselinePath(root);
+/** The baseline of the checkout at `root`, read now: take the heavy lock shared first, so a running baseline ends. `run` runs git. */
+export function readUnitBaseline(root: string, run: GitRun = cleanGit.git): UnitBaseline {
+  const path = unitBaselinePath(root, run);
   const text = existsSync(path) ? readFileSync(path, "utf8") : null;
-  const warning = text !== null && unitOwner(root) ? baselineWarning(text, forkCommit(root)) : null;
+  const warning = text !== null && unitOwner(root, run) ? baselineWarning(text, forkCommit(root, run)) : null;
   return { path, text, warning };
 }

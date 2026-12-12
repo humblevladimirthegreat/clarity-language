@@ -51,6 +51,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
+import { cleanGit } from "./git-run.ts";
+
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
 const BUSY = 75;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 };
@@ -76,13 +78,17 @@ const CHECKOUT_HELD = "HEAVY_CHECKOUT_HELD";
 /** In a unit worktree's git directory: `{ owner, lock }`, the checkout that made the unit and the lock it shares. */
 export const UNIT_OWNER_FILE = "unit-owner.json";
 
-/** `git rev-parse <args>` in `root`, or null. Drops the variables that would point git at another repository. */
-function gitPath(root, args) {
+/**
+ * `git rev-parse <args>` in `root` through `run`, or null. The default runner drops the variables
+ * that would point git at another repository; each function below that reads git takes `run` last.
+ * @param {string} root
+ * @param {string[]} args
+ * @param {import("./git-run.ts").GitRun} run
+ */
+function gitPath(root, args, run) {
   if (!existsSync(root)) return null;
-  const env = { ...process.env };
-  for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"]) delete env[name];
-  const git = spawnSync("git", ["rev-parse", ...args], { cwd: root, encoding: "utf8", env });
-  return git.status === 0 && git.stdout.trim() ? git.stdout.trim() : null;
+  const r = run(root, "rev-parse", ...args);
+  return r.ok && r.out ? r.out : null;
 }
 
 /**
@@ -90,8 +96,8 @@ function gitPath(root, args) {
  * worktree. A record that cannot be read or has the wrong shape throws: treating the unit as its own
  * checkout would give it a lock of its own.
  */
-export function unitOwner(root) {
-  const gitDir = gitPath(root, ["--absolute-git-dir"]);
+export function unitOwner(root, run = cleanGit.git) {
+  const gitDir = gitPath(root, ["--absolute-git-dir"], run);
   const file = gitDir && join(gitDir, UNIT_OWNER_FILE);
   if (!file || !existsSync(file)) return null;
   let record;
@@ -108,27 +114,27 @@ export function unitOwner(root) {
  * Record in the new unit worktree at `unit` that it belongs to the checkout at `from`: the checkout
  * `from` belongs to (itself, or its own owner when it is a unit), and that checkout's lock.
  */
-export function recordUnitOwner(unit, from) {
-  const gitDir = gitPath(unit, ["--absolute-git-dir"]);
+export function recordUnitOwner(unit, from, run = cleanGit.git) {
+  const gitDir = gitPath(unit, ["--absolute-git-dir"], run);
   if (!gitDir) throw new Error(`${unit} is not a git checkout`);
-  const record = unitOwner(from) ?? { owner: resolve(from), lock: heavyLockPath(from, {}) };
+  const record = unitOwner(from, run) ?? { owner: resolve(from), lock: heavyLockPath(from, {}, run) };
   if (!record.lock) throw new Error(`${from} is not a git checkout`);
   writeFileSync(join(gitDir, UNIT_OWNER_FILE), `${JSON.stringify(record, null, 2)}\n`);
 }
 
 /** The lock file for the checkout at `root`, or null outside git. HEAVY_LOCK_PATH overrides it. */
-export function heavyLockPath(root, env = process.env) {
+export function heavyLockPath(root, env = process.env, run = cleanGit.git) {
   if (env.HEAVY_LOCK_PATH) return env.HEAVY_LOCK_PATH;
-  const owner = unitOwner(root);
+  const owner = unitOwner(root, run);
   if (owner) return owner.lock;
-  const gitDir = gitPath(root, ["--absolute-git-dir"]);
+  const gitDir = gitPath(root, ["--absolute-git-dir"], run);
   return gitDir && join(gitDir, LOCK_FILE);
 }
 
 /** The recall lock for the checkout at `root`: `recall.lock` beside its heavy lock, or null outside git. RECALL_LOCK_PATH overrides it. */
-export function recallLockPath(root, env = process.env) {
+export function recallLockPath(root, env = process.env, run = cleanGit.git) {
   if (env.RECALL_LOCK_PATH) return env.RECALL_LOCK_PATH;
-  const heavy = heavyLockPath(root, {});
+  const heavy = heavyLockPath(root, {}, run);
   return heavy && join(dirname(heavy), RECALL_LOCK_FILE);
 }
 
@@ -136,14 +142,14 @@ export function recallLockPath(root, env = process.env) {
  * The harness lock `name` for the checkout at `root`: `<name>.lock` in the checkout's own git
  * directory (a unit worktree's, not its owner's), or null outside git. HARNESS_LOCK_DIR overrides the directory.
  */
-export function harnessLockPath(root, name, env = process.env) {
-  const dir = env.HARNESS_LOCK_DIR || gitPath(root, ["--absolute-git-dir"]);
+export function harnessLockPath(root, name, env = process.env, run = cleanGit.git) {
+  const dir = env.HARNESS_LOCK_DIR || gitPath(root, ["--absolute-git-dir"], run);
   return dir && join(dir, `${name}.lock`);
 }
 
 /** The main checkout of the clone `root` belongs to: the parent of its common git directory, or null outside git. */
-export function mainCheckoutRoot(root) {
-  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"]);
+export function mainCheckoutRoot(root, run = cleanGit.git) {
+  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"], run);
   return common && dirname(common);
 }
 
@@ -158,10 +164,10 @@ export function heavySlotCount(env = process.env) {
  * HEAVY_LOCK_PATH is set, `heavy-slots/` beside it; else `heavy-slots/` in the common git
  * directory, shared by every checkout of the clone. Null outside git.
  */
-export function heavySlotsDir(root, env = process.env) {
+export function heavySlotsDir(root, env = process.env, run = cleanGit.git) {
   if (env.HEAVY_SLOTS_DIR) return env.HEAVY_SLOTS_DIR;
   if (env.HEAVY_LOCK_PATH) return join(dirname(env.HEAVY_LOCK_PATH), SLOTS_DIR);
-  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"]);
+  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"], run);
   return common && join(common, SLOTS_DIR);
 }
 
@@ -177,10 +183,10 @@ export function heldHeavySlots(root, env = process.env) {
  * HEAVY_LOCK_PATH is set, `heavy-runs.jsonl` in the slots directory; else
  * `tmp/state/heavy-runs.jsonl` in the main checkout. Null outside git.
  */
-export function heavyRunLogPath(root, env = process.env) {
+export function heavyRunLogPath(root, env = process.env, run = cleanGit.git) {
   if (env.HEAVY_RUN_LOG) return env.HEAVY_RUN_LOG;
-  if (env.HEAVY_SLOTS_DIR || env.HEAVY_LOCK_PATH) return join(heavySlotsDir(root, env), RUN_LOG_FILE);
-  const main = mainCheckoutRoot(root);
+  if (env.HEAVY_SLOTS_DIR || env.HEAVY_LOCK_PATH) return join(heavySlotsDir(root, env, run), RUN_LOG_FILE);
+  const main = mainCheckoutRoot(root, run);
   return main && join(main, "tmp", "state", RUN_LOG_FILE);
 }
 
