@@ -63,39 +63,6 @@
   "scripts/hooks/procedure-at-edit.mjs": {
     "catch-all": 2
   },
-  "scripts/lib/backlog-commands.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/backlog-doctor.ts": {
-    "catch-all": 3
-  },
-  "scripts/lib/backlog-files.ts": {
-    "catch-all": 3
-  },
-  "scripts/lib/backlog-legacy.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/backlog-migrate.ts": {
-    "catch-all": 5
-  },
-  "scripts/lib/backlog-refine.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/backlog-schemas.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/backlog-store-backup.ts": {
-    "catch-all": 3
-  },
-  "scripts/lib/backlog-store-branch.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/backlog-store-clone.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/backlog-store-startup.ts": {
-    "catch-all": 1
-  },
   "scripts/lib/changed-scope.ts": {
     "literal-default": 1
   },
@@ -116,9 +83,6 @@
   },
   "scripts/lib/folder-tests.ts": {
     "switch-default": 1
-  },
-  "scripts/lib/full-runs-line.ts": {
-    "catch-all": 1
   },
   "scripts/lib/handoff-progress.ts": {
     "catch-all": 2
@@ -171,72 +135,6 @@
   "scripts/lib/retro-pack.ts": {
     "catch-all": 1
   },
-  "scripts/lib/run-bundled.mjs": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-line.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-queue-dirty.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-queue-doctor.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-queue-life.ts": {
-    "switch-default": 1
-  },
-  "scripts/lib/run-queue-phases.ts": {
-    "catch-all": 5
-  },
-  "scripts/lib/run-queue-planning.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-queue-procs.ts": {
-    "catch-all": 6
-  },
-  "scripts/lib/run-queue-reload.ts": {
-    "catch-all": 3
-  },
-  "scripts/lib/run-queue-settings.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/run-queue-standing.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/run-story-branch.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-story-claim.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/run-story-cloud.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/run-story-deps.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/run-story-fire.ts": {
-    "catch-all": 3
-  },
-  "scripts/lib/run-story-here.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-story-land.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-story-launch.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-story-record.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/run-story-watch.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/run-usage.ts": {
-    "catch-all": 1
-  },
   "scripts/lib/runner-launch.ts": {
     "catch-all": 2
   },
@@ -261,21 +159,6 @@
   "scripts/lib/test-shards.ts": {
     "catch-all": 1
   },
-  "scripts/lib/token-report-clusters.ts": {
-    "catch-all": 2
-  },
-  "scripts/lib/token-report-parse.ts": {
-    "catch-all": 5
-  },
-  "scripts/lib/token-report-retro.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/token-report-session-cost.ts": {
-    "catch-all": 3
-  },
-  "scripts/lib/token-report-story.ts": {
-    "catch-all": 3
-  },
   "scripts/lib/unit-baseline.ts": {
     "catch-all": 2
   },
@@ -286,9 +169,6 @@
     "catch-all": 3
   },
   "scripts/lib/usage-window-deltas.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/verify-snapshot.ts": {
     "catch-all": 1
   },
   "scripts/lib/verify.ts": {
@@ -316,9 +196,6 @@
   "scripts/parse-snapshot.ts": {
     "catch-all": 2
   },
-  "scripts/phase5-metaphor-assign.ts": {
-    "catch-all": 1
-  },
   "scripts/realize.ts": {
     "catch-all": 2
   },
@@ -334,34 +211,13 @@
   "scripts/retie-docs.ts": {
     "catch-all": 3
   },
-  "scripts/run-queue.ts": {
-    "catch-all": 3
-  },
-  "scripts/run-stats.ts": {
-    "catch-all": 2
-  },
-  "scripts/run-story.ts": {
-    "catch-all": 1
-  },
   "scripts/runner-ui.ts": {
     "catch-all": 5
-  },
-  "scripts/runner-ui/backlog-panel.ts": {
-    "catch-all": 4
-  },
-  "scripts/runner-ui/page.ts": {
-    "catch-all": 1
-  },
-  "scripts/runner-ui/server.ts": {
-    "catch-all": 3
   },
   "scripts/statusline.mjs": {
     "catch-all": 2
   },
   "scripts/test.mjs": {
-    "catch-all": 2
-  },
-  "scripts/token-report.mjs": {
     "catch-all": 2
   },
   "src/english-helper/analyze.ts": {
