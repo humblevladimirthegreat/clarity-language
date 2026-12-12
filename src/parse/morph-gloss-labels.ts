@@ -5,11 +5,12 @@ import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, type ClassifyTables } fro
 import { type ExtraNounHook } from "./hook-compounds.js";
 import { type PublishedRow } from "../lexicon-search.js";
 import { CLOSED } from "../closed-roots.js";
+import { assertNever, invariant } from "../assert.js";
 import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -66,18 +67,25 @@ const HOOK_SPAN: Record<string, string> = {
 
 /** A hook's gloss by the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
 export function hookLabel(form: string, ctx: MorphGlossContext): string {
-  switch (ctx.hookJob) {
+  const job = ctx.hookJob;
+  switch (job) {
     case "span":
-      return HOOK_SPAN[form] ?? form;
+      return labelOf(HOOK_SPAN, form, "range hook");
     case "resume":
     case "extraNoun":
     case "genitive":
     case "zone":
-      return HOOK_EXTRA_NOUN[form] ?? form;
+      return labelOf(HOOK_EXTRA_NOUN, form, "extra-noun hook");
     case "discourse":
-      return HOOK_JOB[form] ?? form;
+      return labelOf(HOOK_JOB, form, "discourse hook");
+    case "clause":
+    case "stray":
+    case "plainLandmark":
+    case undefined:
+      // No job (a word-level gloss of a rejected sentence) reads the hook as in a clause.
+      return HOOK_IN_CLAUSE[form] ?? labelOf(HOOK_JOB, form, "hook");
     default:
-      return HOOK_IN_CLAUSE[form] ?? HOOK_JOB[form] ?? form;
+      return assertNever(job, "hook job");
   }
 }
 
@@ -87,13 +95,13 @@ const HOOKED_JOIN_TIME_RESUME: Record<string, string> = { ar: "within.then", er:
 /** A hooked join's hook, read off the extra-noun grid (`at`, `near`, `there`; hooked-joins.md#hooked-joins). */
 export function hookedJoinHookLabel(hook: string, pos: Pos | undefined): string {
   if (pos === "h" && HOOKED_JOIN_TIME_RESUME[hook]) return HOOKED_JOIN_TIME_RESUME[hook];
-  return HOOK_EXTRA_NOUN[hook] ?? hook;
+  return labelOf(HOOK_EXTRA_NOUN, hook, "hooked-join hook");
 }
 
 /** A join word's gloss by its reading: a sentence stand-in, list verb, join-relation, act or polar word, restrictor, or plain join (glosses.md § Underspecification and joins). */
 export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
   const family = word.family;
-  if (family.kind !== "joinMarker") return "join";
+  invariant(family.kind === "joinMarker", () => `joinMarkerLabel on a ${family.kind} word: ${word.raw}`);
   const { series } = family;
   const ending = word.ending;
 
@@ -109,7 +117,8 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
       uo: ["deny", "express-doubt"],
       ua: ["reject-premise", "question-framing"],
     };
-    const action = verbalDependent[series] ?? verbalDependent["a"]!;
+    const action = verbalDependent[series];
+    invariant(action, () => `no verbal dependent gloss label for "${series}"`);
     return action[0];
   }
 
@@ -125,7 +134,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
       uo: "denial-that",
       ua: "premise-rejection",
     };
-    return namedContent[series] ?? "sentence-content";
+    return labelOf(namedContent, series, "named stand-in");
   }
 
   if (word.reading === "standInBack") {
@@ -135,20 +144,20 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
       e: "that-same-question",
       u: "that-same-prohibition",
     };
-    return backContent[series] ?? "that-same-content";
+    return labelOf(backContent, series, "stand-in back");
   }
 
-  if (word.reading === "listVerb") return LIST_VERB[series] ?? "list-verb";
+  if (word.reading === "listVerb") return labelOf(LIST_VERB, series, "list verb");
   if (word.reading === "joinRelation") {
     if (word.pos === "h" && series === "u") return "refusing";
-    return JOIN_RELATION[series] ?? "join-relation";
+    return labelOf(JOIN_RELATION, series, "join-relation");
   }
 
   if (word.pos === "y") {
     if (series.length === 1) {
-      if (ending === "m") return FORCE_JOB_SOFT[series] ?? FORCE_JOB[series] ?? series;
-      if (ending === "r") return FORCE_JOB_FOR_NOW[series] ?? FORCE_JOB[series] ?? series;
-      return FORCE_JOB[series] ?? series;
+      if (ending === "m") return FORCE_JOB_SOFT[series] ?? labelOf(FORCE_JOB, series, "act word");
+      if (ending === "r") return FORCE_JOB_FOR_NOW[series] ?? labelOf(FORCE_JOB, series, "act word");
+      return labelOf(FORCE_JOB, series, "act word");
     }
     const polar = POLAR_JOB[series];
     if (polar) {
@@ -204,7 +213,8 @@ function fenceJoinLabel(
   if (series === "e" && ending === "m") return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
-  const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? JOIN_SERIES[series]?.job ?? series;
+  const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? JOIN_SERIES[series]?.job;
+  invariant(job !== undefined, () => `no join series "${series}"`);
   if (ending === "m") return `${job}.open`;
   if (ending === "n") return `${job}.named`;
   return job;
@@ -222,7 +232,7 @@ function restrictorLabel(
     if (series === "u") return "some-other-time";
     if (series === "o") return fillAsk ? "when-best" : "preferred-time";
     if (series === "oe") return "equally-often";
-    return `${series}-r`;
+    throw new Error(`no restrictor gloss label for "${series}-r"`);
   }
   const open = ending === "m" ? ".open" : "";
   if (series === "a") {
@@ -239,7 +249,7 @@ function restrictorLabel(
   if (series === "ue") return `anytime-except${open}`;
   if (series === "ao") return `when-in-order${open}`;
   if (series === "uo") return `when-last${open}`;
-  return `${series}${open}`;
+  throw new Error(`no restrictor gloss label for "${series}"`);
 }
 
 /** A numeric prefix's speech marker as its shorthand symbol (number-markers.md#writing-preferred-shorthand). */
@@ -442,7 +452,7 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
 /** The gloss pieces of a mid-word `x` word, by family: role, hook prefix, sake, ability, greeting, scope, numeric, holder, lateral (glosses.md § Mid-word `x` families). */
 export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexWord): string[] {
   const family = word.family;
-  if (family.kind !== "x") return [];
+  invariant(family.kind === "x", () => `xPieces on a ${family.kind} word: ${word.raw}`);
 
   if (family.xFamily === "role") {
     // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`).
@@ -450,7 +460,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
       named: isNameEnding(word.ending),
       pos: word.pos,
     });
-    const ability = family.stanceVowel ? `-${ABILITY_STANCE[family.stanceVowel] ?? family.stanceVowel}` : "";
+    const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";
     return [`${roleFront(family.reachVowel, family.part)}-${host.join("-x-")}${ability}`];
   }
 
@@ -465,12 +475,13 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
           tables,
         ).concrete ?? roots[0]!
       : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
-    const reach = family.reachVowel ? `-th-${REACH_VOWEL[family.reachVowel] ?? "reach"}` : "";
-    return [`${HOOK_EXTRA_NOUN[family.hook ?? ""] ?? "hook"}-x-${stem}${reach}`];
+    const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
+    return [`${labelOf(HOOK_EXTRA_NOUN, family.hook, "hook prefix")}-x-${stem}${reach}`];
   }
 
   if (family.xFamily === "sake" || family.xFamily === "ability") {
-    const hostRoot = family.leftRoots[0] ?? "host";
+    const hostRoot = family.leftRoots[0];
+    invariant(hostRoot !== undefined, () => `${family.xFamily} word with no host root: ${word.raw}`);
     const host =
       tables.hostlessAbilityRoot && hostRoot === tables.hostlessAbilityRoot
         ? "ABIL"
@@ -482,30 +493,31 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     // Ability / greeting bids: one hyphenated english slot (`walking-unable-temporary`,
     // `Name-minutes`). Values keep a visible `-th-` joiner (`competence-th-motive`).
     if (word.reading === "greeting") {
-      const stance = GREETING_STANCE[family.stanceVowel ?? ""] ?? family.stanceVowel ?? "greeting";
+      const stance = labelOf(GREETING_STANCE, family.stanceVowel, "greeting stance");
       return [`${host}-${stance}`];
     }
     if (word.reading === "sake") {
-      const stance = SAKE_STANCE[family.stanceVowel ?? ""] ?? family.stanceVowel ?? "stance";
+      const stance = labelOf(SAKE_STANCE, family.stanceVowel, "sake stance");
       const horizon = family.horizon ?? word.ending;
       const grain =
         family.stanceVowel && horizon
           ? SAKE_GRAIN[family.stanceVowel]?.[horizon]
           : undefined;
       if (family.horizon) {
-        const urge = EMOTION_URGE[family.locus ?? ""];
-        const duration = EMOTION_DURATION[word.ending ?? ""] ?? word.ending;
+        const urge = family.locus ? labelOf(EMOTION_URGE, family.locus, "emotion urge") : undefined;
+        const duration = labelOf(EMOTION_DURATION, word.ending, "emotion duration");
         return [[host, stance, grain, urge, duration].filter(Boolean).join("-")];
       }
       return grain ? [`${host}-${stance}-${grain}`] : [host, stance];
     }
-    const stance = ABILITY_STANCE[family.stanceVowel ?? ""] ?? family.stanceVowel ?? "ability";
+    const stance = labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance");
     // Ability resume (`vowoxar`): the resumed host keeps the ability (can-and-cant.md#ability).
     if (word.ending === "r" && antecedent) {
       const antecedentFamily = antecedent.family;
+      const antecedentHost = antecedentFamily.kind === "x" && antecedentFamily.xFamily === "ability" ? antecedentFamily.leftRoots[0] : undefined;
       const resumed =
-        antecedentFamily.kind === "x" && antecedentFamily.xFamily === "ability"
-          ? rootSense(antecedentFamily.leftRoots[0] ?? "host", antecedent.ending, tables, { pos: antecedent.pos })
+        antecedentHost !== undefined
+          ? rootSense(antecedentHost, antecedent.ending, tables, { pos: antecedent.pos })
           : senseLabel(antecedent, tables, {});
       return [`←${resumed}-${stance}`];
     }
@@ -520,7 +532,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
 
   if (family.xFamily === "scope") {
     const host = family.leftRoots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }));
-    return [...host, REACH_VOWEL[family.stanceVowel ?? ""] ?? "reach"];
+    return [...host, labelOf(REACH_VOWEL, family.stanceVowel, "scope reach")];
   }
 
   if (family.xFamily === "numeric") {
@@ -528,12 +540,16 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     const stem = (family.rightRoots ?? []).map((root) =>
       rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }),
     );
-    const num = family.numberStem ? numericKindLabel(family.numberStem) : "num";
+    invariant(family.numberStem, () => `numeric prefix with no number stem: ${word.raw}`);
+    const num = numericKindLabel(family.numberStem);
     return [`${num}${family.approx ? ".about" : ""}`, ...stem];
   }
 
   if (family.xFamily === "holder") {
-    const host = tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade ?? "m"}`))?.gloss ?? family.leftRoots[0]!;
+    // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
+    const hostForm = `${family.leftRoots[0]}${family.grade ?? "m"}`;
+    const host = tables.overlays.get(overlayKey("th", hostForm))?.gloss;
+    invariant(host !== undefined, () => `no holder overlay row for th ${hostForm}: ${word.raw}`);
     // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
     if (word.ending === "r") {
       const { overlay: _overlay, ...bare } = word;
@@ -589,7 +605,7 @@ export function writingSpanLabel(
   ctx: MorphGlossContext,
 ): string {
   const family = word.family;
-  if (family.kind !== "writingSpan") return "span";
+  invariant(family.kind === "writingSpan", () => `writingSpanLabel on a ${family.kind} word: ${word.raw}`);
   const payload = family.payload;
   const stem = payload.endsWith("n") ? payload.slice(0, -1) : payload;
   if (houseCast()[stem] && payload.endsWith("n")) return houseCast()[stem]!;
@@ -601,9 +617,12 @@ export function writingSpanLabel(
 export function contentBody(word: LexWord, roots: string[], tables: ClassifyTables): string {
   if (word.overlay) return overlayLabel(word.overlay);
   if (word.dictionaryCompound) {
-    if (isNameEnding(word.ending)) return titleAgebenName(roots[0] ?? "compound", true);
-    const lemma = word.ending === "m" ? word.rootGloss?.abstract : word.rootGloss?.concrete;
-    return hyphenEnglish(lemma || word.rootGloss?.concrete || roots[0] || "compound");
+    const root = roots[0];
+    invariant(root !== undefined, () => `dictionary compound with no root: ${word.raw}`);
+    if (isNameEnding(word.ending)) return titleAgebenName(root, true);
+    const lemma = (word.ending === "m" ? word.rootGloss?.abstract : word.rootGloss?.concrete) || word.rootGloss?.concrete;
+    invariant(lemma, () => `dictionary compound ${root} has no English`);
+    return hyphenEnglish(lemma);
   }
   if (word.hookCompound) {
     return hyphenEnglish(
@@ -684,8 +703,7 @@ export function rootSense(
   } = {},
 ): string {
   if (opts.citationEtymology) {
-    const row = tables.published.get(root);
-    return hyphenEnglish(row?.abstract || row?.concrete || root);
+    return hyphenEnglish(rowEnglish(root, tables, "m"));
   }
 
   if (opts.sake && tables.sakeGloss.has(root)) return tables.sakeGloss.get(root)!;
@@ -719,10 +737,16 @@ export function rootSense(
   const row = tables.published.get(root);
   const packed = row ? packedRoleLemma(row, ending, opts.pos) : undefined;
   if (packed) return hyphenEnglish(packed);
-  if (ending === "m") return hyphenEnglish(row?.abstract || row?.concrete || root);
-  if (row?.concrete) return hyphenEnglish(ending === "n" ? stripFlagSuffix(row.concrete) : row.concrete);
-  if (row?.abstract) return hyphenEnglish(row.abstract);
-  return root;
+  const english = rowEnglish(root, tables, ending === "m" ? "m" : "l");
+  return hyphenEnglish(ending === "n" && row?.concrete ? stripFlagSuffix(english) : english);
+}
+
+/** A published root's English, abstract first on **-m** and concrete first otherwise; a root with no row or no English throws. */
+function rowEnglish(root: string, tables: ClassifyTables, first: "m" | "l"): string {
+  const row = tables.published.get(root);
+  const english = first === "m" ? row?.abstract || row?.concrete : row?.concrete || row?.abstract;
+  if (!english) throw new Error(row ? `lexicon row ${root} has no English` : `no lexicon row for root ${root}`);
+  return english;
 }
 
 function titleAgebenName(root: string, withN: boolean): string {

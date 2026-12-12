@@ -343,13 +343,6 @@
   "src/parse/morph-gloss-blocks.ts": {
     "catch-all": 2
   },
-  "src/parse/morph-gloss-labels.ts": {
-    "switch-default": 1,
-    "literal-default": 5
-  },
-  "src/parse/morph-gloss-tables.ts": {
-    "literal-default": 5
-  },
   "src/parse/morph-gloss.ts": {
     "catch-all": 1,
     "switch-default": 1,

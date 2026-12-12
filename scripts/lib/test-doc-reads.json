@@ -3186,6 +3186,10 @@
       "docs/grammar/"
     ]
   },
+  "src/parse/morph-gloss-labels.test.ts": {
+    "hash": "c77eb0bd9201",
+    "reads": []
+  },
   "src/parse/morph-gloss.test.ts": {
     "hash": "ded59645dd9f",
     "reads": [
