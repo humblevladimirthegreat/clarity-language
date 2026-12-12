@@ -1324,7 +1324,7 @@
     "reads": []
   },
   "scripts/lib/test-cost.test.ts": {
-    "hash": "b5d871a1b578",
+    "hash": "16c8cea5e302",
     "reads": []
   },
   "scripts/lib/test-files.test.ts": {
@@ -1336,7 +1336,7 @@
     "reads": []
   },
   "scripts/lib/test-shards.test.ts": {
-    "hash": "89254af372d0",
+    "hash": "e1516ab90bea",
     "reads": []
   },
   "scripts/lib/token-report-closure.test.ts": {
