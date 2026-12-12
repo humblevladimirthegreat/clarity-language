@@ -46,7 +46,7 @@ import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus }
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
 import { git } from "./lib/git-run.ts";
-import { declaredAreas, doneAreasLines, storyAreasLines } from "./lib/backlog-areas.ts";
+import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from "./lib/backlog-areas.ts";
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
@@ -86,7 +86,7 @@ export type BacklogArgs =
       areas: Area[] | null;
       skipRetro: boolean;
     }
-  | { command: "areas"; id: string | null }
+  | { command: "areas"; id: string | null; disagree: boolean; set: Area[] | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string }
@@ -235,19 +235,47 @@ export const cli = defineCli({
     },
     areas: {
       summary:
-        "A story's declared areas against the ones its diff touched.\n" +
-        "Its declared areas, then the areas its merged diff touched (its run branch's, not merged yet), the ones it did\n" +
-        "not declare, and each path no area owns (`scripts/lib/backlog-areas.ts`).",
+        "A story's declared areas against the measure of its own commits, or sets them.\n" +
+        "Its declared areas, then the areas its merged commits touched (its run branch's, not merged yet), each one's\n" +
+        "weight (major or minor) and reasons, the undeclared major ones, the declared minor ones, and each path no area\n" +
+        "owns (`scripts/lib/backlog-areas.ts`, `backlog.md#areas`).",
       args: [{ name: "id", optional: true, help: "the story's id; give it or --done" }],
       flags: {
         done: {
           type: "boolean",
           help:
-            "in place of an id: every done story's areas from its merge commit, each path no area owns, and how many\n" +
-            "stories touched one area, two, or three or more",
+            "in place of an id: every done story's areas from its merge commit with their weights, each path no area\n" +
+            "owns, and how many stories touched, and measured major in, one area, two, or three or more",
+        },
+        disagree: {
+          type: "boolean",
+          help: "with --done: in place of the story lines, the areas where the size limit and the structure or shape\ncriteria disagree",
+        },
+        set: {
+          type: "string",
+          value: "A,B",
+          check: (text: string) => {
+            const names = areaList(text);
+            const unknown = names.filter((a) => !isArea(a) && !(a === "none" && names.length === 1));
+            return (!unknown.length && names.length > 0) || `areas, comma-separated, of ${AREAS.join(", ")}, or none alone${unknown.length ? ` (no area ${unknown.join(", ")})` : ""}`;
+          },
+          help:
+            "writes the story's own `areas` (the file's one key changed); `none` removes them, so its epic's **Areas:**\n" +
+            "line applies",
         },
       },
-      exits: { 0: "the areas printed", 2: ["a bad argument", "both an id and --done, or neither", "no such story", STORE_REFUSED] },
+      exits: {
+        0: "the areas printed, or written",
+        2: [
+          "a bad argument",
+          "both an id and --done, or neither",
+          "--set or --disagree with the wrong one",
+          "no such story",
+          "--set on a done story",
+          "--set none with no **Areas:** line on its epic",
+          STORE_REFUSED,
+        ],
+      },
     },
     "turn-down": {
       summary:
@@ -489,7 +517,14 @@ export function backlogArgs(line: Line): BacklogArgs {
     }
     case "areas":
       if ((line.args.id === undefined) === !line.flags.done) refuse("give a story id or --done, one of them");
-      return { command: "areas", id: line.flags.done ? null : line.args.id! };
+      if (line.flags.set !== undefined && line.flags.done) refuse("--set takes a story id, not --done");
+      if (line.flags.disagree && !line.flags.done) refuse("--disagree goes with --done");
+      return {
+        command: "areas",
+        id: line.flags.done ? null : line.args.id!,
+        disagree: line.flags.disagree,
+        set: line.flags.set === undefined ? null : (areaList(line.flags.set).filter((a) => a !== "none") as Area[]),
+      };
     case "turn-down":
       return { command: "turn-down", id: line.args.id, reason: line.args.reason.trim(), reverted: line.flags.reverted };
     case "done":
@@ -1425,7 +1460,8 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { 
       case "close-epic":
         return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
       case "areas":
-        return { lines: args.id === null ? doneAreasLines(root, backlog) : storyAreasLines(root, backlog, args.id), code: 0 };
+        if (args.id === null) return { lines: doneAreasLines(root, backlog, args.disagree), code: 0 };
+        return { lines: args.set ? setStoryAreas(backlog, args.id, args.set) : storyAreasLines(root, backlog, args.id), code: 0 };
       case "refine":
         return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
       case "follow-ups-prune":

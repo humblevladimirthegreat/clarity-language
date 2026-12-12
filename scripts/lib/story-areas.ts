@@ -1,7 +1,7 @@
 /**
- * The repo's **areas** (`docs/meta/procedures/backlog.md#stories`): the sides of the repo a story names in its `areas`
- * key, or its epic on its **Areas:** line, so the runner fills a free slot first with a ready story whose areas are
- * free (`queues.md#slots`). Each area owns path patterns (`AREA_PATTERNS`); a path two areas' patterns match belongs to
+ * The repo's **areas** (`docs/meta/procedures/backlog.md#areas`): the sides of the repo a story changes in substance,
+ * which it names in its `areas` key, or its epic on its **Areas:** line, so the runner fills a free slot first with a
+ * ready story whose areas are free (`queues.md#slots`); a minor touch (a local addition or fix) names no area. Each area owns path patterns (`AREA_PATTERNS`); a path two areas' patterns match belongs to
  * the more specific pattern (`areaOf`), and a path every run may add to without clashing belongs to none
  * (`NO_AREA_PATTERNS`). Pure, with no I/O and no import, since the story checks (`backlog-files.ts`) read it. A pattern
  * ending `/` is a folder; `*` matches any characters but `/`.
@@ -248,6 +248,21 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "NOTICE",
   ],
 };
+
+/**
+ * The size limit of the measure (`backlog-areas.ts`, `measureAreas`): a story's change in an area is measured major
+ * when its own commits changed more than `MAJOR_LINES` lines there (added plus removed, test files left out), or
+ * renamed, deleted or reshaped a path there (`backlog.md#areas`). The calibration over the merged stories dropped a
+ * starting limit of 3 files, which every one- or two-line sweep passed, and left test files' lines out, since adding
+ * tests is a minor change.
+ */
+export const MAJOR_LINES = 40;
+
+/** Whether `path` is a generated file, which counts toward no criterion of the measure: `*.generated.*` or under `src/generated/`. */
+export const isGeneratedPath = (path: string): boolean => path.startsWith("src/generated/") || /\.generated\.[^/]*$/.test(path);
+
+/** Whether `path` is a test file (`*.test.*`), whose lines count toward no criterion of the measure. */
+export const isTestPath = (path: string): boolean => /\.test\.[^/]*$/.test(path);
 
 /** Whether `pattern` matches the repo path `path`: a trailing `/` makes it a folder prefix, and `*` matches any characters but `/`. */
 function matches(pattern: string, path: string): boolean {

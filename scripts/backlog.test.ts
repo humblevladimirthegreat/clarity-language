@@ -128,10 +128,16 @@ describe("backlog: parseArgs", () => {
     assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
     assert.deepEqual((parseArgs(["new", "s", "--areas", "engine, language"]) as { areas: unknown }).areas, ["engine", "language"]);
     assert.throws(() => parseArgs(["new", "s", "--areas", "engine,grammar"]), /--areas wants areas, comma-separated, of language, engine, learner, workflow, tooling \(no area grammar\)/);
-    assert.deepEqual(parseArgs(["areas", "s"]), { command: "areas", id: "s" });
-    assert.deepEqual(parseArgs(["areas", "--done"]), { command: "areas", id: null });
+    assert.deepEqual(parseArgs(["areas", "s"]), { command: "areas", id: "s", disagree: false, set: null });
+    assert.deepEqual(parseArgs(["areas", "--done", "--disagree"]), { command: "areas", id: null, disagree: true, set: null });
+    assert.deepEqual(parseArgs(["areas", "s", "--set", "engine, workflow"]), { command: "areas", id: "s", disagree: false, set: ["engine", "workflow"] });
+    assert.deepEqual(parseArgs(["areas", "s", "--set", "none"]), { command: "areas", id: "s", disagree: false, set: [] });
+    assert.throws(() => parseArgs(["areas", "s", "--set", "none,engine"]), /--set wants areas, comma-separated, of language, engine, learner, workflow, tooling, or none alone/);
     assert.throws(() => parseArgs(["areas", "s", "--done"]), /give a story id or --done, one of them/);
     assert.throws(() => parseArgs(["areas"]), /give a story id or --done, one of them/);
+    assert.throws(() => parseArgs(["areas", "s", "--set", "engine,grammar"]), /--set wants areas, comma-separated, of language, engine, learner, workflow, tooling, or none alone \(no area grammar\)/);
+    assert.throws(() => parseArgs(["areas", "--done", "--set", "engine"]), /--set takes a story id, not --done/);
+    assert.throws(() => parseArgs(["areas", "s", "--disagree"]), /--disagree goes with --done/);
     assert.equal((parseArgs(["new", "s", "--global"]) as { global: boolean }).global, true);
     assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
     assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
