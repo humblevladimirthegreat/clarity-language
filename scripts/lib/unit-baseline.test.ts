@@ -1,7 +1,7 @@
-// Runs on a mocked git over a temp folder, and on a temp git repo with a unit worktree made the way
+// Runs on a mocked git over a temp folder, and in one test on a temp git repo with a unit worktree made the way
 // `unit-worktree add` makes one (git worktree add, recordUnitOwner, unit-fork.json), never on this checkout. The wait test takes
-// the heavy lock on a fake flock (heavy-lock-fake.ts), in process: it starts no process and holds no real lock. The
-// module's real processes are the real repository's git; the wait on a real flock is heavy-lock.test.ts's.
+// the heavy lock on a fake flock (heavy-lock-fake.ts) and a mocked git, in process: it starts no process and holds no
+// real lock. The module's real processes are the one real repository's git; the wait on a real flock is heavy-lock.test.ts's.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ import { after, afterEach, before, describe, it } from "node:test";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { git as realGit } from "./git-run.ts";
 import { busyFlock, flockFlags } from "./heavy-lock-fake.ts";
-import { holdHeavyLock, recordUnitOwner } from "./heavy-lock.mjs";
+import { heavyLockPath, holdHeavyLock, recordUnitOwner } from "./heavy-lock.mjs";
 import { forkCommit, readUnitBaseline, unitBaselinePath } from "./unit-baseline.ts";
 
 const BASELINE = join("tmp", "state", "verify-baseline.json");
@@ -96,63 +96,61 @@ describe("unit baseline", () => {
     assert.equal(forkCommit(base, run), "");
     assert.deepEqual(gitCalls(run), ["rev-parse HEAD", "rev-parse HEAD"]);
   });
-});
-
-// A real temp git repo with a unit worktree made the way `unit-worktree add` makes one: the wiring, and the wait.
-describe("unit baseline in a real repository", () => {
-  let repo = "";
-  let unit = "";
-  let fork = "";
-  const git = (cwd: string, ...args: string[]): string => {
-    const r = realGit(cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args);
-    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-    return r.out;
-  };
-
-  before(() => {
-    repo = realpathSync(mkdtempSync(join(tmpdir(), "unit-baseline-")));
-    git(repo, "init", "--quiet", "-b", "main");
-    git(repo, "commit", "--quiet", "--allow-empty", "-m", "init");
-    fork = git(repo, "rev-parse", "HEAD");
-    unit = join(repo, "tmp", "worktrees", "U1");
-    git(repo, "worktree", "add", "--quiet", "-b", "unit/U1", unit);
-    recordUnitOwner(unit, repo);
-    mkdirSync(join(unit, "tmp", "state"), { recursive: true });
-    writeFileSync(join(unit, UNIT_FORK), `${JSON.stringify({ head: fork })}\n`);
-    // The worker's commit: the unit's HEAD is no longer the fork.
-    git(unit, "commit", "--quiet", "--allow-empty", "-m", "work");
-  });
-  afterEach(() => {
-    for (const root of [repo, unit]) rmSync(join(root, BASELINE), { force: true });
-  });
-  after(() => rmSync(repo, { recursive: true, force: true }));
-
-  it("warns when the parent's baseline is not from the fork, and not when it is", () => {
-    const other = "0123456789abcdef0123456789abcdef01234567";
-    writeBaseline(repo, baselineText(other, "parent"));
-    assert.equal(readUnitBaseline(unit).warning, `baseline from ${other.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`);
-    // Outside a unit nothing changes: no warning.
-    assert.equal(readUnitBaseline(repo).warning, null);
-    writeBaseline(repo, baselineText(fork, "parent"));
-    assert.equal(readUnitBaseline(unit).warning, null);
-  });
 
   // What verify.ts does in a scoped run, in process: the heavy lock shared, then the baseline. The lock is the
   // parent's, busy at the first try as while its baseline runs; the baseline is written before the lock comes free.
+  // `holdHeavyLock` takes no git runner, so the lock the unit's record names is handed to it as HEAVY_LOCK_PATH.
   it("a scoped read in the unit waits for the parent's baseline and reads the finished file", async (t) => {
+    const run = mockRun();
     const text = baselineText(fork, "finished");
-    const lock = join(git(repo, "rev-parse", "--absolute-git-dir"), "heavy.lock");
+    const lock = join(repo, ".git", "heavy.lock");
+    assert.equal(heavyLockPath(unit, {}, run), lock, "the unit's lock is its parent's");
     const errors = t.mock.method(console, "error", () => {});
     const flock = busyFlock(() => writeBaseline(repo, text));
-    assert.equal(readUnitBaseline(unit).text, null, "no baseline while the parent's runs");
-    await holdHeavyLock(unit, { shared: true, env: {}, sys: flock.sys });
+    assert.equal(readUnitBaseline(unit, run).text, null, "no baseline while the parent's runs");
+    await holdHeavyLock(unit, { shared: true, env: { HEAVY_LOCK_PATH: lock }, sys: flock.sys });
     assert.deepEqual(
-      flock.runs.map((run) => flockFlags(run, lock)),
+      flock.runs.map((held) => flockFlags(held, lock)),
       [["-s", "-n", "-E", "75", lock], ["-s", lock]],
       "the unit takes its parent's lock shared: a try, then a blocking wait",
     );
     assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build on this lock to finish (${lock})`]);
     assert.deepEqual(flock.exits, [0]);
-    assert.equal(readUnitBaseline(unit).text, text);
+    assert.equal(readUnitBaseline(unit, run).text, text);
   });
+});
+
+// The wiring: a real temp git repo with a unit worktree made the way `unit-worktree add` makes one. The file's one test that runs git.
+it("in a real repository, a unit reads its parent's baseline and lock, and warns when the baseline is not from the fork", (t) => {
+  const git = (cwd: string, ...args: string[]): string => {
+    const r = realGit(cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args);
+    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+    return r.out;
+  };
+  const repo = realpathSync(mkdtempSync(join(tmpdir(), "unit-baseline-")));
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  git(repo, "init", "--quiet", "-b", "main");
+  git(repo, "commit", "--quiet", "--allow-empty", "-m", "init");
+  const fork = git(repo, "rev-parse", "HEAD");
+  const unit = join(repo, "tmp", "worktrees", "U1");
+  git(repo, "worktree", "add", "--quiet", "-b", "unit/U1", unit);
+  recordUnitOwner(unit, repo);
+  mkdirSync(join(unit, "tmp", "state"), { recursive: true });
+  writeFileSync(join(unit, UNIT_FORK), `${JSON.stringify({ head: fork })}\n`);
+  // The worker's commit: the unit's HEAD is no longer the fork.
+  git(unit, "commit", "--quiet", "--allow-empty", "-m", "work");
+
+  // The lock a scoped read in the unit waits on is the parent's.
+  assert.equal(heavyLockPath(unit, {}), join(repo, ".git", "heavy.lock"));
+  const other = "0123456789abcdef0123456789abcdef01234567";
+  writeBaseline(repo, baselineText(other, "parent"));
+  assert.deepEqual(readUnitBaseline(unit), {
+    path: join(repo, BASELINE),
+    text: baselineText(other, "parent"),
+    warning: `baseline from ${other.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`,
+  });
+  // Outside a unit nothing changes: no warning.
+  assert.equal(readUnitBaseline(repo).warning, null);
+  writeBaseline(repo, baselineText(fork, "parent"));
+  assert.equal(readUnitBaseline(unit).warning, null);
 });
