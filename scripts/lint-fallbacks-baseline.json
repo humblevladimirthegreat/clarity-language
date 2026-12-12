@@ -2,17 +2,11 @@
   "scripts/backlog.ts": {
     "catch-all": 5
   },
-  "scripts/cheat-sheet-blocks.ts": {
-    "catch-all": 1
-  },
   "scripts/checkpoint-pack.mjs": {
     "catch-all": 1
   },
   "scripts/conduct.ts": {
     "catch-all": 1
-  },
-  "scripts/engine-diff.ts": {
-    "catch-all": 3
   },
   "scripts/english-helper-eval.ts": {
     "catch-all": 4,
@@ -253,38 +247,6 @@
     "catch-all": 1
   },
   "src/find/worker.ts": {
-    "catch-all": 1
-  },
-  "src/lint/ageben-docs.ts": {
-    "catch-all": 7
-  },
-  "src/lint/free-english.ts": {
-    "catch-all": 1
-  },
-  "src/lint/grammar-literals.ts": {
-    "catch-all": 1
-  },
-  "src/lint/number-speech-docs.ts": {
-    "catch-all": 2,
-    "literal-default": 1
-  },
-  "src/lint/practice-item-rules.ts": {
-    "catch-all": 1,
-    "switch-default": 1
-  },
-  "src/lint/prose-style.ts": {
-    "literal-default": 2
-  },
-  "src/lint/retie-format.ts": {
-    "catch-all": 1
-  },
-  "src/lint/template-trace.ts": {
-    "catch-all": 1
-  },
-  "src/lint/terminology-docs.ts": {
-    "catch-all": 1
-  },
-  "src/lint/word-order.ts": {
     "catch-all": 1
   },
   "src/pegs/cli.ts": {
