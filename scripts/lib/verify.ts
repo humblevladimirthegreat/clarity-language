@@ -7,6 +7,9 @@
 import { dirname } from "node:path";
 import { TMP_ROOT } from "../../src/tmp-paths.ts";
 
+/** Set on every job `verify` starts, so a paid command (scripts/fresh-reader.ts) can refuse to run under it. */
+export const VERIFY_JOB_ENV = "VERIFY_JOB";
+
 export type ErrorKey = string;
 
 /** The checkout this module runs in; keys never hold it, so two checkouts of one tree key alike. */

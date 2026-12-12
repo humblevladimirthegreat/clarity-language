@@ -412,6 +412,17 @@
     "hash": "b07c08140dc7",
     "reads": []
   },
+  "scripts/lib/fresh-reader.test.ts": {
+    "hash": "f3e226bd0af3",
+    "reads": [
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/phonology.md",
+      "docs/grammar/beginner/word-endings.md",
+      "docs/grammar/index.md",
+      "docs/grammar/introduction.md",
+      "docs/grammar/no-such-page.md"
+    ]
+  },
   "scripts/lib/full-runs-line.test.ts": {
     "hash": "8c31419fd2ff",
     "reads": []
