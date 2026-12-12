@@ -98,3 +98,13 @@ Bring three cheat sheets in line with the pages they copy: the time hooks with `
 - Part 3: `npm run lint:cheat-sheet-print -- --only word-shape-clause`, and the same for `joins-hooks` and `consonants`, pass.
 - Part 3: `npm run build` passes.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. How Part 1 gets `resolve.carry.channel`, `resolve.carry.holder`, `resolve.carry.notional` and `resolve.supposition` counted. The story assumed the pages lacked an example; they have one, and the gap is in the construction trace.
+   a. Extend `addResolveConstructions` in `src/parse/construction-trace.ts` to add `resolve.carry.<kind>` for each frame in `ResolveInfo.carried`, and `resolve.supposition` for a NOTIONAL question asked inside a supposition in force before it (from `carriedFrames` in `src/parse/carry.ts`). Then add the story's drill items to the three Practice sections.
+   b. Leave the trace alone and have `scripts/lint-ageben-docs.ts` run the reader on multi-sentence spans and collect the link keys.
+   c. Drop the coverage requirement for the four rows (a weaker check).
+   **Recommendation:** a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source.
+
+   **User decision (2026-12-12):** a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source.
