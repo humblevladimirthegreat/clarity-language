@@ -9,13 +9,15 @@ import { moveEpics, withStatus } from "./backlog-epic-move.ts";
 import { EPIC_MOVE_SUBJECT, type StoryFile, writeStoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import type { Checkout, MainCheckout } from "./checkouts.ts";
+import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
 import { git } from "./git-run.ts";
 import { gitCalls, type GitMock, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { commitFiles, testRepo } from "./test-repo.ts";
 import { storyId } from "./plan-paths.ts";
 
-// The fixture builds the old layout on purpose: epics in `epics/ready/` and `epics/refining/`, in a temp repository.
+// The fixture builds the old layout on purpose: epics in `epics/ready/` and `epics/refining/`, in a temp repository
+// with no commit, which the one real test commits.
 const READY = "docs/backlog/epics/ready";
 const REFINING = "docs/backlog/epics/refining";
 const ONE = "docs/backlog/epics";
@@ -78,7 +80,7 @@ describe("the epics' move", () => {
   let current: MainCheckout;
 
   beforeEach(() => {
-    root = tempCheckout("backlog-epic-move-");
+    root = mainCheckout(testRepo({ prefix: "backlog-epic-move-" }));
     lay(root, (status) => (status === "READY" ? READY : REFINING));
     current = tempCheckout("backlog-epic-move-current-");
     lay(current, () => ONE);
@@ -94,20 +96,15 @@ describe("the epics' move", () => {
     // The live readers read the one folder alone, so the old layout's reading is taken from the same backlog built there.
     const before = explain(current);
     assert.match(before, /blocked epic refining/, "the fixture's refining epic blocks its story");
-    // The one real repository of this file, for the wiring of the move's commit.
-    sh("init", "-q", "-b", "main");
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
-    writeFileSync(join(root, ".gitignore"), "tmp/\n");
-    sh("add", "-A");
-    sh("commit", "-q", "-m", "the old layout");
-    const commits = (): number => Number(sh("rev-list", "--count", "HEAD"));
-    const count = commits();
+    // The one real repository of this file, for the wiring of the move's commit: its deletes and the status of its paths.
+    commitFiles(root, { ".gitignore": "tmp/\n" }, "the old layout");
+    /** The commits on `main`, newest first, each its id and subject. */
+    const commits = (): string[] => sh("log", "--format=%H %s").split("\n");
+    const base = sh("rev-parse", "HEAD");
 
     const moved = moveEpics(git, root);
     assert.deepEqual(moved.moved, ["alpha.md", "gamma.md", "beta.md"]);
-    assert.equal(commits(), count + 1);
-    assert.equal(moved.commit, sh("rev-parse", "HEAD"));
-    assert.equal(sh("log", "-1", "--format=%s"), EPIC_MOVE_SUBJECT);
+    assert.deepEqual(commits(), [`${moved.commit} ${EPIC_MOVE_SUBJECT}`, `${base} the old layout`]);
     assert.deepEqual(sh("diff", "--name-status", "-M", "HEAD~1", "HEAD").split("\n").sort(), [
       `R100\t${READY}/alpha.md\t${ONE}/alpha.md`,
       `R100\t${READY}/gamma.md\t${ONE}/gamma.md`,
@@ -119,7 +116,7 @@ describe("the epics' move", () => {
     assert.equal(explain(), before);
 
     assert.deepEqual(moveEpics(git, root), { moved: [], commit: null });
-    assert.equal(commits(), count + 1);
+    assert.equal(commits().length, 2);
   });
 
   it("sets each epic's keyword from the folder it was in, in the same commit", () => {
