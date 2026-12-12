@@ -75,12 +75,11 @@ import { parseCsv, serializeCsv } from "../src/csv.js";
 import { analyzeEnglish, patternForm, suggestionLinks, TIERS, type Analysis, type Slot, type Suggestion } from "../src/english-helper/analyze.js";
 import { coverWord, familyRoots, parseAnswers, promptShows, treeWords, type Coverage, type PromptShows, type TreeWord } from "../src/english-helper/coverage.js";
 import { buildHelperPrompt, promptLinks } from "../src/english-helper/llm-prompt.js";
-import { loadCanonicalAnchors, loadHelperData, loadParadigmBlocks } from "../src/english-helper/load.js";
+import { checkpointAnswers, loadCanonicalAnchors, loadHelperData, loadParadigmBlocks } from "../src/english-helper/load.js";
 import { paradigmLines, REACHES, type CapFill, type Reach } from "../src/english-helper/paradigms.js";
 import { PLANT_KINDS, plantErrors, plantFlagged, type PlantKind } from "../src/english-helper/plant.js";
 import { verifyDraft, type Verified } from "../src/english-helper/verify.js";
 import { tagEnglish } from "../src/english-helper/tag.js";
-import { fillSelf } from "../src/learner-name.js";
 import { BANDS, pageSections, type Band } from "../src/lint/learning-order.js";
 import { grammarPath } from "../src/english-helper/cues.js";
 import { practiceItems } from "../src/lint/practice-items.js";
@@ -261,11 +260,10 @@ function checkpointSentences(): Sentence[] {
     const markdown = markdownOf.get(page)!;
     for (const item of practiceItems(markdown, { review: page === "review.md" }).items) {
       if (item.type !== "en-ag" || !item.promptEnglish) continue;
-      const main = item.spoiler.find((line) => line.kind === "ageben");
-      if (!main) continue;
       const line = markdown.slice(0, item.index).split("\n").length;
       const stage = bandOfPage.get(page);
-      out.push({ set: "checkpoint", source: `${page}:${line}`, english: item.promptEnglish, answers: [main.text, ...item.alsoCorrect.map((span) => span.text)].map((a) => fillSelf(a)), ...(stage ? { stage } : {}) });
+      const source = `${page}:${line}`;
+      out.push({ set: "checkpoint", source, english: item.promptEnglish, answers: checkpointAnswers(item, source), ...(stage ? { stage } : {}) });
     }
   }
   return out;
