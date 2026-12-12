@@ -761,6 +761,7 @@ in-clause-hooks.md a644a8ee7c zuvayal wuzugom ul zazozon vuguyol.
 in-clause-hooks.md a982217e4f zalazun al zazozon vowurol.
 in-clause-hooks.md cb1f0bfbe2 zuvayal wuzugom ul zazozon
 in-clause-hooks.md de28654569 zazozon vuguyol ol bluvayal. zalazun vuguyol or.
+in-clause-hooks.md e533161ef9 zalazun vehohel er.
 in-clause-hooks.md f89da54e3e zazozon vehohel el blohahal. zalazun vehohel el bledohel. z…
 in-clause-hooks.md fc5006c3a0 zodozel vezuvel al blohahal. zogozel vezuvel ar.
 in-clause-hooks.md fed5306b96 zuvayal ul zazozon huzugom vuguyol.
@@ -794,7 +795,6 @@ joins-hooks.md 423b833e60 zul gogozel
 joins-hooks.md 4ccb3fa87d zuan gogozel
 joins-hooks.md 5476c95beb zual gwedanam blayan
 joins-hooks.md 93e8426b63 zuam gogozel
-joins-hooks.md b366b319c2 zalazun vehohel er
 joins-hooks.md d39355f46f zazozon { zalazun zal } zam
 joins-hooks.md edc2c14156 zazozon oel zahelan
 joins.md 0088d55ccd zazozon zalazun zul dodozel dogozel dul vayebel.
@@ -1106,6 +1106,7 @@ number-roles.md 49f8de6bc1 zalazun vowurol thral.
 number-roles.md 4e0cb6ab12 zalazun vowurol hragel.
 number-roles.md 710a65a82a zalazun dodoram vrudol.
 number-roles.md 8e500b9c9c yrobal yel zahelan vrobal.
+number-roles.md 933872e2e8 zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.
 number-roles.md b58f77f273 zazozon v_12.
 number-roles.md bd3483953a zalazun vowurol thrul.
 number-roles.md c7989e3bf1 zalazun vowurol th_3.
@@ -1208,6 +1209,7 @@ people-pointing.md 17a4b29d70 zalazun dar godozer gubulel vayebel.
 people-pointing.md 4601e4fdbc zuvayal gagalam
 people-pointing.md 6661ff132e zodozel zwal
 people-pointing.md d321d7568d zual gogozel zwal
+people-pointing.md e9910c2971 zeyel zwan
 people-pointing.md f092e3bf3f zavonal zuwal zal garolemx
 permission-consent.md 0110e001b0 zahelan vehohel hwuval.
 permission-consent.md 0ec038fc01 zazozon vezuyol bahelan balazun bal hwubar.
@@ -2085,22 +2087,24 @@ stand-in-vowels.md b99888480c zazozon vezuyol balazun dorl zahelan vehohel.
 stand-in-vowels.md ba9ed63b75 yul vehohel.
 stand-in-vowels.md c024924158 zazozon valom dorl zazozon vehohel.
 stand-in-vowels.md cbeb2e451a zazozon vezuyol darl zalazun vehohel.
+stand-in-vowels.md cfc0cf59f8 zazozon vezuyol darth.
 stand-in-vowels.md dcacf6d83a zazozon vowurol xal zalazun vehohel.
 stand-in-vowels.md e4784cf339 zazozon vezuyol balazun dorl vehohel. zalazun valom dorth.
 stand-in-vowels.md ed12a19fb5 zazozon vezuyol balazun durl vehohel.
 tag-pronouns.md 0172319cc6 zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zw…
 tag-pronouns.md 0560ddb48f zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwuz…
 tag-pronouns.md 07447d2e71 zodozel zwal zogozel zwol zam vowurol. zwar zwor zam veruvo…
-tag-pronouns.md 169f378eba zwanx vowurol. zwan dodozel vayebel.
+tag-pronouns.md 273a17bfdc zeyel zwan vezuyol beyel bwon. zwon dugedel vozedal.
 tag-pronouns.md 2e0f5b4526 zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zw…
 tag-pronouns.md 331849eede zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwam…
 tag-pronouns.md 414631ec0e zazozon zwal dalazun vabuvul. zahelan dwam vayebel.
-tag-pronouns.md 76c61105e8 zwaon vowurol. zwan dwon vayebel.
 tag-pronouns.md 797d742d47 zeyel zwan vowurol. zwan dodozel vayebel.
 tag-pronouns.md 84c35091b4 zwal vezuyol bwol. zwor dugedel vozedal.
 tag-pronouns.md 9f6fe41e78 zodozel zwal zogozel zwol zam vowurol. zwaor veruvol. zazoz…
+tag-pronouns.md a6498084f3 zeyel zwan deyel dwon vezuyol. zwaon vowurol.
 tag-pronouns.md c0ca338934 zazozon zwal vowurol. zwarx veruvol.
-tag-pronouns.md f3d05e8c8e zwan vezuyol bwon. zwon dugedel vozedal.
+tag-pronouns.md dc0d448c41 zeyel zwan vowurol. zwanx vehohel. zwan dodozel vayebel.
+tag-pronouns.md e966826a5f zwalx vowurol. zwar veruvol.
 tag-pronouns.md f94243f80c zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.
 tail-suffixes.md 6944b71854 zebahelohahal
 tail-suffixes.md 7f3117080f zohahayel
@@ -2169,11 +2173,10 @@ topic.md 07585a62df xazozon zalenx vowurol.
 topic.md 15f22a0063 xodozelx zazozon dalen vayebel.
 topic.md 1dc2a4f332 zazozon dodozel vayebel. xodozel zalen veruvol.
 topic.md 2f027ae693 xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehoh…
-topic.md 37d88713e5 xazozon zalen dalazun vayebel. xodozel zalazur dalen vayebe…
 topic.md 3a11f40298 xazozon zalen vowurol. zalazun veruvol. zalen vehohel.
 topic.md 4950748dfe xazozon.
 topic.md 56d875fb30 zazozon dodozel vayebel. xodozer zalen veruvol.
-topic.md 6210f3a015 xazozon zalen dalazun vayebel. zwuder veruvol.
+topic.md 6825c6e9b6 xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.
 topic.md 688cf66e98 xazozon zalen dalazun vayebel.
 topic.md 6a76c95376 zazozon vezuyol. yel hehugom blar.
 topic.md 9da63537a6 zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
