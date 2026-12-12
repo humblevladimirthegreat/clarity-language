@@ -21,14 +21,15 @@ import { clip } from "./build-output.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
-import { git } from "./git-run.ts";
+import { git as realGit, type GitRun } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
 
 /**
  * The clock the migration reads once: a priority git has no commit for is dated by it. `read` reads today's files in
- * place of `readLegacy`, for a test that needs a value no file gives.
+ * place of `readLegacy`, for a test that needs a value no file gives. `git` runs every git command the migration runs
+ * itself and `readLegacy`'s, the real `git` by default.
  */
-export type MigrateOptions = { now?: () => Date; read?: (root: Checkout) => Legacy };
+export type MigrateOptions = { now?: () => Date; read?: (root: Checkout) => Legacy; git?: GitRun };
 
 /** What a dry run gives: the store in memory (the caller closes it), the report's lines, and the exit code. */
 export type Migration = {
@@ -78,7 +79,7 @@ export function migrateDryRun(root: Checkout, opts: MigrateOptions = {}): Migrat
  */
 function survey(root: Checkout, opts: MigrateOptions): Survey {
   const now = (opts.now ?? (() => new Date()))().toISOString();
-  const legacy = (opts.read ?? readLegacy)(root);
+  const legacy = opts.read ? opts.read(root) : readLegacy(root, opts.git ?? realGit);
   const dump: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
   const lost: string[] = [];
   const priority = (p: LegacyPriority | null): Priority | null => (p === null ? null : { value: p.value, by: p.by, at: p.at ?? now });
@@ -243,7 +244,7 @@ function stripStory(text: string): string {
 }
 
 /** The files `migrateWrite` changes, repo-relative: each story file and epic file with an old-format value, and each state file. */
-function oldPaths(root: Checkout): { stories: string[]; epics: string[]; states: string[] } {
+function oldPaths(root: Checkout, git: GitRun): { stories: string[]; epics: string[]; states: string[] } {
   const legacy = loadFiles(root, new Date()).legacy;
   const within = (dirs: readonly string[]): string[] => legacy.filter((path) => dirs.some((dir) => path.startsWith(`${dir}/`)));
   const states = new Set<string>();
@@ -296,6 +297,7 @@ function otherRunner(main: string): boolean {
 
 /** `migrateWrite` on a clone that has a database at `file`: nothing at the code's version, an upgrade below it. */
 function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions): MigrateOutcome {
+  const git = opts.git ?? realGit;
   const expected = opts.version ?? STORE_VERSION;
   const stored = storeVersion(file);
   if (stored === expected) return { did: "current", lines: [`the backlog store at ${file} is at version ${stored}, as this code is: nothing to do`], code: 0 };
@@ -330,6 +332,7 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
  * A database it made is left open and provided for `root` (`storeFor`). Throws only as git does outside a checkout.
  */
 export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): MigrateOutcome {
+  const git = opts.git ?? realGit;
   const file = storePath(root);
   // The runner's lock is in the main checkout, the folder that holds the shared git folder, whichever worktree asks.
   const main = dirname(dirname(dirname(file)));
@@ -339,7 +342,7 @@ export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): Migrate
   try {
     const refused = (why: string[]): MigrateOutcome => ({ did: "refused", lines: [...why, "migrate --write refused: no database was written and no file changed"], code: 1 });
     if (dry.lost.length) return refused([`could not carry over: ${dry.lost.length}`, ...dry.lost.map((line) => `  ${clip(line)}`)]);
-    const paths = oldPaths(root);
+    const paths = oldPaths(root, git);
     if (!paths.stories.length && !paths.epics.length && !paths.states.length) {
       const empty = retryLocked(createStore(file, backlogRules, { version: STORE_VERSION, stories: {}, epics: {}, events: [] }));
       provideStore(root, empty);
@@ -361,6 +364,7 @@ export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): Migrate
 
 /** The move of `migrateWrite`, once nothing refuses it: the database, the one commit, and the comparison, undone as one on any failure. */
 function move(root: Checkout, file: string, dry: Survey, paths: { stories: string[]; epics: string[]; states: string[] }, opts: MigrateWriteOptions): MigrateOutcome {
+  const git = opts.git ?? realGit;
   const at = (opts.now ?? (() => new Date()))();
   const touched = [...paths.stories, ...paths.epics, ...paths.states];
   const saved = new Map(touched.map((path) => [path, existsSync(join(root, path)) ? readFileSync(join(root, path)) : null]));
