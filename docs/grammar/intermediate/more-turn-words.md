@@ -38,24 +38,24 @@ movedFrom:
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
-- cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (12): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
+- #turn-words-further: 1 grammar row cite (src/grammar/)
 - #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
-- #stacked-acts: 1 construction home, 1 pair-table rule, 8 grammar row cites (src/grammar/)
-- #rhetorical: 1 construction home, 1 interpreter class, 1 frame key, 7 grammar row cites (src/grammar/)
-- #quiz: 1 construction home, 2 grammar row cites (src/grammar/)
-- #stacked-questions: 3 grammar row cites (src/grammar/)
+- #stacked-acts: 3 construction homes, 1 interpreter class, 1 frame key, 1 pair-table rule, 17 grammar row cites (src/grammar/)
+- #stacked-endings: 1 grammar row cite (src/grammar/)
 - #command-property: 2 grammar row cites (src/grammar/)
 - #describe-turn-word: 1 construction home, 1 rejection, 5 grammar row cites (src/grammar/)
+- #insisting: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
 -->
 
 # Turn words, further {#turn-words-further}
 
-This page does more with the act words that open a turn. Saying an act word twice makes the act more insistent. Two different act words in a row say what you really do and how it sounds, and one rule reads every pair, the rhetorical question and the quiz among them. A command word before an adjective asks the listener to be something, and a call or a reaction can take an adjective or a degree word of its own.
+This page does more with the act words that open a turn. Saying an act word twice makes the act more insistent. Two different act words in a row say what you really do and how it sounds, and one rule reads every pair, the rhetorical question and the quiz among them. A command word before an adjective asks the listener to be something, and a call or a reaction can take an adjective or a degree word of its own. Last, one table sets out how each kind of turn word insists.
 
 ### Doubling an act word {#doubled-act}
 <!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. Tone mark `!` = louder, more stressed voice; a doubled act word = a more insistent act, also in a calm voice; the two can go together. -->
@@ -117,17 +117,6 @@ Both words take the same ending: **`yom yom`** is an insistent plea (*please, pl
 English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only the opening act word. A `/y/` word after the body [starts a new turn](/speech-moves#turn-y), so a second `yul` placed after `vozuyul` would open another turn instead of adding emphasis to this one.
 
 **Compare with:** a doubled act word makes the act itself more insistent, not your voice louder, so it also fits a calm voice.
-
-#### Insisting on any turn word {#insisting}
-
-A tone mark, like the [question tone](/questions#question-tone) `?`, changes only your voice, and any turn word can take one. Beyond the voice, each kind of `/y/` word insists in its own way:
-
-| Turn word | How it insists | Example |
-|-----------|----------------|---------|
-| act word | say it twice, as above | `yul yul vozuyul.` |
-| polar word | the tone mark `!!` (louder again) in front of it; a polar word is one answer, so it is never said twice | `!!yael.` |
-| reaction | a [degree word](/very-and-slightly#grading-a-quality) before it, as on any content word | `welazem yemem.` |
-| call | nothing: the person you call is not more or less called | `yalazun.` |
 
 ### Stacking two act words {#stacked-acts}
 <!-- Agent summary: two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act). Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). `yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. 4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act). Named cells: `yal yel` rhetorical question (`yal yel ?zar vegemal.` = Who cares?, nobody does; no reply owed), `yal yol` *Note that…*, `yal yul` said anyway, `yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer), `yel yol` question demanded as an order, `yel yul` question that hopes for *no*, `yol yal` order stated as fact, `yol yel` request (*Could you…?*), `yol yul` teasing (do), `yul yal` house rule, `yul yel` *Must you?* (forbids; no answer owed), `yul yol` sarcastic (don't). Ending pairs: `yom yel` soft request that sounds like a question; `yol yem` firm command that sounds like a gentle ask; `yol yom` a *please* that is not optional; `yom yol` soft offer; `yor yal` rule for now; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*; `yam yel` musing; `yar yel` rhetorical for now; `yal yem` sounds like idle wondering; `yal yer` sounds like a check; `yem yal` gentle quiz. ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm. -->
@@ -429,6 +418,18 @@ A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) r
 A call takes none: the person you call is not more or less called. The degree word is about the reaction itself, and a tone mark is about how you sound saying it, so the two can go together.
 
 To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol blazozon.` `ol` is the hook for *for*, so `ol blazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
+
+### Insisting on any turn word {#insisting}
+<!-- Agent summary: how each kind of `/y/` word insists, beyond a tone mark (voice only, on any turn word): act word said twice (#doubled-act, `yul yul vozuyul.`); polar word only with a tone mark in front, never twice, because a polar word is one answer (D-31); reaction a degree word before it, as a content word (`welazem yemem.`); call nothing more, the person called is not more or less called. -->
+
+A tone mark, like the [question tone](/questions#question-tone) `?`, changes only your voice, and any turn word can take one. Beyond the voice, each kind of `/y/` word insists in its own way:
+
+| Turn word | How it insists | Example |
+|-----------|----------------|---------|
+| act word | say it twice ([doubling an act word](#doubled-act)) | `yul yul vozuyul.` |
+| polar word | a tone mark in front of it; a polar word is one answer, so it is never said twice | — |
+| reaction | a [degree word](/very-and-slightly#grading-a-quality) before it, as on any content word | `welazem yemem.` |
+| call | only a louder voice: the person you call is not more or less called | `yalazun.` |
 
 ### Practice {#intermediate-practice}
 

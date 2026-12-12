@@ -183,6 +183,7 @@ The blank `-r` takes a vowel; the count is how many items you listed before it (
 | [Sounds like idle wondering](/more-turn-words#stacked-acts) | `yal yem` | *I wonder who cares…* | I |
 | [Sounds like a check](/more-turn-words#stacked-acts) | `yal yer` | *Just checking, it's Tuesday, right?* | I |
 | [Quiz](/more-turn-words#stacked-acts): `yel` before `yal`, you know the answer | `yel yal ?zar dubogal vabuvul.` | *So who punched the box?* | I |
+| [Gentle quiz](/more-turn-words#stacked-acts) | `yem yal` | *I think you know this one…* | I |
 | [Question demanded as an order](/more-turn-words#stacked-acts) | `yel yol` | *Tell me where you were.* | I |
 | [Question that hopes for *no*](/more-turn-words#stacked-acts) | `yel yul ? zawan vudurul.` | *You're not leaving, are you?* | I |
 
