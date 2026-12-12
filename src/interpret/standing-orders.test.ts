@@ -211,6 +211,25 @@ describe("standing orders: past the log's window (window 1)", () => {
       assert.deepEqual(standingOrders(t.session), []);
     });
   }
+
+  // A turn found beyond before it is logged gives no order; one found beyond once logged (a step's handler gone when it
+  // runs: here varal's, pay, is there when the turn is read and gone when its step runs) keeps the turn in the log.
+  it("an order given on a turn that is beyond once logged (window 0) is kept, and fires when its trigger comes true", async () => {
+    const t = toy([], 0);
+    const handle = t.session.host.handler!;
+    let asked = 0;
+    t.session.host.handler = (root) => (root === "ara" && ++asked > 1 ? undefined : handle(root));
+    const given = await t.say(`${IF_SITS} yol varal.`);
+    assert.equal(given.outcome, "beyond");
+    assert.deepEqual(given.beyond.map((p) => [p.kind, p.name]), [["handler", "ara"]]);
+    assert.equal(t.session.log.entries.length, 1);
+    assert.equal(fired(await t.say(NEXT)), 0);
+    t.world.sits = true;
+    const r = await t.say(NEXT);
+    assert.deepEqual(r.firings.map((f) => [f.trigger, f.outcome]), [["hinge", "ok"]]);
+    assert.deepEqual(t.calls.map((c) => c.prohibition), [false]);
+    assert.equal(standingOrders(t.session).length, 1);
+  });
 });
 
 describe("standing orders: plan", () => {
