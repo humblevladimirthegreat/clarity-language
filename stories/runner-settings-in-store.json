@@ -1,22 +1,5 @@
 {
   "created": "2026-12-12T13:54:36.019Z",
-  "interactive": {
-    "claimed": "2026-12-12T13:54:36.019Z",
-    "landingBegun": {
-      "at": "2026-12-12T14:38:12.985Z",
-      "main": "f9aa9609d6a962f366913cccf7e73808406416cb",
-      "step": "merged",
-      "tip": "b0dd3548c245f2ea679917e4d65616f3d81d8153"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 73
-    },
-    "sessions": [
-      "09def95a-bb97-4347-a4d5-3cc97060d781"
-    ],
-    "worktree": ".claude/worktrees/runner-settings-in-store"
-  },
   "life": {
     "finished": [],
     "phases": [

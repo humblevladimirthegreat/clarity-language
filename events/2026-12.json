@@ -19701,5 +19701,77 @@
       "id": "runner-settings-in-store",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T14:41:53.534Z",
+    "by": "here",
+    "command": {
+      "id": "runner-settings-in-store",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 1108,
+    "subject": {
+      "id": "runner-settings-in-store",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:41:53.553Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:41:53.548Z",
+      "id": "runner-settings-in-store",
+      "kind": "here-landing-begun",
+      "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
+      "step": "pushed",
+      "tip": "b0dd3548c245f2ea679917e4d65616f3d81d8153"
+    },
+    "seq": 1109,
+    "subject": {
+      "id": "runner-settings-in-store",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:41:53.830Z",
+    "by": "here",
+    "command": {
+      "id": "runner-settings-in-store",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 1110,
+    "subject": {
+      "id": "runner-settings-in-store",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:41:53.958Z",
+    "by": "here",
+    "command": {
+      "id": "runner-settings-in-store",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1111,
+    "subject": {
+      "id": "runner-settings-in-store",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:41:53.965Z",
+    "by": "here",
+    "command": {
+      "id": "runner-settings-in-store",
+      "kind": "here-ended"
+    },
+    "seq": 1112,
+    "subject": {
+      "id": "runner-settings-in-store",
+      "kind": "story"
+    }
   }
 ]
