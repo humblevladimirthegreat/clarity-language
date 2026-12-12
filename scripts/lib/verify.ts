@@ -295,7 +295,9 @@ export function baselineLine(text: string | null): string {
   let saved: { saved?: unknown; keys?: unknown; head?: unknown; reusedFrom?: unknown };
   try {
     saved = JSON.parse(text) as typeof saved;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    // fallback: reported: an unparsable baseline is named in the line
     return "verify --wait: the saved baseline cannot be read; run npm run verify -- --baseline --reuse";
   }
   const keys = Array.isArray(saved.keys) ? saved.keys.length : 0;

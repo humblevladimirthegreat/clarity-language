@@ -730,7 +730,7 @@ export function run(line: LedgerLine, options: MainOptions = {}): number {
     const [key, ...rest] = flags.set as [string, ...string[]];
     try {
       setLedgerStatus(key, rest.join(" "), file);
-    } catch (error) {
+    } catch (error) { // fallback: user input that is reported: the error is printed and the command exits 1
       print((error as Error).message);
       return 1;
     }
@@ -747,7 +747,7 @@ export function run(line: LedgerLine, options: MainOptions = {}): number {
     try {
       const evidence = (options.storyEvidence ?? readStoryEvidence)(id);
       triageLines(parseLedger(readFileSync(file, "utf8")), evidence, id).forEach((text) => print(text));
-    } catch (error) {
+    } catch (error) { // fallback: user input that is reported: the error is printed and the command exits 1
       print((error as Error).message);
       return 1;
     }
@@ -761,7 +761,7 @@ export function run(line: LedgerLine, options: MainOptions = {}): number {
   if (flags.dormant) {
     try {
       for (const { id, from, to } of setDormantStatuses(file)) print(clip(`${id}: ${from} -> ${to}`));
-    } catch (error) {
+    } catch (error) { // fallback: user input that is reported: the error is printed and the command exits 1
       print((error as Error).message);
       return 1;
     }

@@ -29,6 +29,14 @@ export function checkoutLabel(cwd: string, mainRoot: string): string | null {
   return "main";
 }
 
+/** True when `error` is a system error with one of `codes`. */
+function hasCode(error: unknown, ...codes: string[]): boolean {
+  return codes.includes((error as NodeJS.ErrnoException | undefined)?.code ?? "");
+}
+
+/** The codes of a /proc read whose process exited since the listing (ENOENT, ESRCH) or is another user's (EACCES). */
+const GONE_OR_NOT_OURS = ["ENOENT", "ESRCH", "EACCES"];
+
 /** A process's memory in kB: `Pss` from `smaps_rollup` (shared pages split among their users), else `VmRSS` from `status`; null when neither reads. */
 function processKb(pidDir: string): number | null {
   for (const [name, key] of [
@@ -38,8 +46,8 @@ function processKb(pidDir: string): number | null {
     try {
       const m = new RegExp(`^${key}:\\s+(\\d+)\\s+kB`, "m").exec(readFileSync(join(pidDir, name), "utf8"));
       if (m) return Number(m[1]);
-    } catch {
-      // gone, or not ours to read: try the next file
+    } catch (error) {
+      if (!hasCode(error, ...GONE_OR_NOT_OURS)) throw error; // gone, or not ours to read: try the next file
     }
   }
   return null;
@@ -56,13 +64,14 @@ export function checkoutMemory(procDir: string, mainRoot: string): CheckoutMemor
   let root = mainRoot;
   try {
     root = realpathSync(mainRoot);
-  } catch {
-    // a root that does not exist matches no process
+  } catch (error) {
+    if (!hasCode(error, "ENOENT")) throw error; // a root that does not exist matches no process
   }
   let pids: string[] = [];
   try {
     pids = readdirSync(procDir).filter((name) => /^\d+$/.test(name));
-  } catch {
+  } catch (error) {
+    if (!hasCode(error, "ENOENT")) throw error; // no /proc
     return { units: 0, checkoutKb: {} };
   }
   for (const pid of pids) {
@@ -70,7 +79,8 @@ export function checkoutMemory(procDir: string, mainRoot: string): CheckoutMemor
     let cwd: string;
     try {
       cwd = readlinkSync(join(pidDir, "cwd")).replace(/ \(deleted\)$/, "");
-    } catch {
+    } catch (error) {
+      if (!hasCode(error, ...GONE_OR_NOT_OURS)) throw error;
       continue;
     }
     const label = checkoutLabel(cwd, root);

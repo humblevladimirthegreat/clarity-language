@@ -91,9 +91,16 @@ export function processStartTicks(pid: number): number | null {
     // The first field after the comm is field 3, so field 22 is the 20th.
     const ticks = Number(stat.slice(stat.lastIndexOf(")") + 1).trim().split(/\s+/)[19]);
     return Number.isInteger(ticks) && ticks >= 0 ? ticks : null;
-  } catch {
+  } catch (e) {
+    if (!procUnreadable(e)) throw e;
     return null;
   }
+}
+
+/** Whether `e` is a /proc read that failed because there is no /proc or no such process (`ENOENT`, `ESRCH`) or it may not be read (`EACCES`). */
+function procUnreadable(e: unknown): boolean {
+  const code = (e as NodeJS.ErrnoException).code;
+  return code === "ENOENT" || code === "ESRCH" || code === "EACCES";
 }
 
 /**
@@ -108,7 +115,8 @@ export function processStartMs(pid: number): number | null {
   try {
     const btime = /^btime (\d+)$/m.exec(readFileSync("/proc/stat", "utf8"))?.[1];
     return btime === undefined ? null : Number(btime) * 1000 + ticks * 10;
-  } catch {
+  } catch (e) {
+    if (!procUnreadable(e)) throw e;
     return null;
   }
 }
@@ -117,7 +125,8 @@ export function processStartMs(pid: number): number | null {
 function runsQueue(pid: number): boolean {
   try {
     return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").some((arg) => /(^|\/)run-queue\.ts$/.test(arg));
-  } catch {
+  } catch (e) {
+    if (!procUnreadable(e)) throw e;
     return false;
   }
 }
@@ -132,7 +141,9 @@ export function alive(pid: number, since?: number, startOf: (pid: number) => num
   try {
     process.kill(pid, 0);
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "EPERM") return false;
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "ESRCH") return false;
+    if (code !== "EPERM") throw e;
   }
   if (since === undefined) return true;
   const start = startOf(pid);
@@ -177,7 +188,8 @@ function mergeLockHolder(file: string): number | null {
   let pidLine: string;
   try {
     pidLine = readFileSync(file, "utf8").split("\n")[0]!.trim();
-  } catch {
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return null;
   }
   const parsed = mergeLockSchema.safeParse({ pid: pidLine === "" ? 0 : Number(pidLine) });

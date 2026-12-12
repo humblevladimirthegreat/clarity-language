@@ -18,7 +18,8 @@ function outputTokens(t: Transcript): number {
     let o;
     try {
       o = JSON.parse(l);
-    } catch {
+    } catch (e) {
+      if (!(e instanceof SyntaxError)) throw e;
       continue;
     }
     if (o.type !== "assistant" || !o.message?.id) continue;

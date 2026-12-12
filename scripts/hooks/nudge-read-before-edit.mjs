@@ -42,8 +42,8 @@ export function firstFire(dir, agentId) {
   const file = join(dir, agentId.replace(/[^A-Za-z0-9_-]/g, "_"));
   try {
     if (readFileSync(file, "utf8") === "fired") return false;
-  } catch {
-    // No file yet: this agent has not been nudged.
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error; // no file yet: this agent has not been nudged
   }
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, "fired");

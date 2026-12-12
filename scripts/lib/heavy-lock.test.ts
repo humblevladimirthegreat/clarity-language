@@ -482,6 +482,15 @@ describe("heavy lock path", () => {
     assert.equal(recallLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "recall.lock"));
   });
 
+  it("throws on a unit owner record it cannot read, rather than giving the unit a lock of its own", () => {
+    const unit = worktree(repo, "unit/bad", join(repo, "unit-bad"));
+    const file = join(repo, ".git", "worktrees", "unit-bad", "unit-owner.json");
+    writeFileSync(file, "{ cut off");
+    assert.throws(() => heavyLockPath(unit, {}), /unit owner record .* cannot be read/);
+    writeFileSync(file, `${JSON.stringify({ owner: repo })}\n`);
+    assert.throws(() => unitOwner(unit), /has no string owner and lock/);
+  });
+
   it("gives every checkout the main checkout, one slots folder and one run log", () => {
     const a = worktree(repo, "run/d", join(repo, "run-d"));
     const unit = worktree(a, "unit/run-d.U1", join(repo, "tmp", "worktrees", "run-d.U1"));

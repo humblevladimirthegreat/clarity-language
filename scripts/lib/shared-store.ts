@@ -39,7 +39,9 @@ export function readSharedRecord<T>(root: string, store: SharedStore, key: strin
   if (!file || !existsSync(file)) return undefined;
   try {
     return JSON.parse(readFileSync(file, "utf8")) as T;
-  } catch {
+  } catch (e) {
+    // A record that does not parse is none; one another checkout pruned between the look and the read is none either.
+    if (!(e instanceof SyntaxError) && (e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return undefined;
   }
 }
@@ -60,8 +62,9 @@ export function fileSharedRecord(root: string, store: SharedStore, key: string, 
   for (const old of kept.slice(store.keep)) {
     try {
       unlinkSync(old.path);
-    } catch {
+    } catch (e) {
       // Another checkout pruned it first.
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     }
   }
 }

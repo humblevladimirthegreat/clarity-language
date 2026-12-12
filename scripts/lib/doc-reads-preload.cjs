@@ -14,8 +14,19 @@ if (out && root && !globalThis.__docReadsPatched) {
   const append = fs.appendFileSync;
   const seen = new Set();
 
+  // The errors fileURLToPath throws on a URL that names no local file; the fs call it stands for throws the same.
+  const NOT_A_FILE = new Set(["ERR_INVALID_URL_SCHEME", "ERR_INVALID_FILE_URL_HOST", "ERR_INVALID_FILE_URL_PATH"]);
+  /** The path a file URL names, or null for a URL that names no local file (no read happens). */
+  const urlPath = (url) => {
+    try {
+      return fileURLToPath(url);
+    } catch (error) {
+      if (NOT_A_FILE.has(error?.code)) return null;
+      throw error;
+    }
+  };
   const rel = (target) => {
-    if (target instanceof URL) target = fileURLToPath(target);
+    if (target instanceof URL) target = urlPath(target);
     if (Buffer.isBuffer(target)) target = target.toString();
     if (typeof target !== "string") return null;
     const r = path.relative(root, path.resolve(target)).split(path.sep).join("/");
@@ -25,21 +36,13 @@ if (out && root && !globalThis.__docReadsPatched) {
     return r;
   };
   const note = (target, dir) => {
-    let r;
-    try {
-      r = rel(target);
-    } catch {
-      return;
-    }
+    const r = rel(target);
     if (r === null) return;
     const line = dir ? `${r}/` : r;
     if (seen.has(line)) return;
     seen.add(line);
-    try {
-      append(out, `${line}\n`);
-    } catch {
-      // The log is best effort; a test must not fail because of it.
-    }
+    // No catch: a read the log misses would let `verify --changed` skip a test the doc change affects.
+    append(out, `${line}\n`);
   };
   const wrap = (owner, name, dir) => {
     const original = owner[name];
@@ -65,11 +68,8 @@ if (out && root && !globalThis.__docReadsPatched) {
           if (typeof pattern !== "string") continue;
           const fixed = pattern.split(/[*?[{]/)[0];
           const dir = fixed.endsWith("/") || fixed === "" ? fixed : path.dirname(fixed);
-          try {
-            note(path.resolve(String(cwd instanceof URL ? fileURLToPath(cwd) : cwd), dir), true);
-          } catch {
-            // An unusual cwd: skip it.
-          }
+          const base = cwd instanceof URL ? urlPath(cwd) : String(cwd);
+          if (base !== null) note(path.resolve(base, dir), true);
         }
         return original.call(this, patterns, options, ...rest);
       };

@@ -66,7 +66,7 @@ export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeo
   let child: ReturnType<typeof spawn>;
   try {
     child = (o.spawn ?? spawn)(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, detached: true, stdio: "ignore", env });
-  } catch (e) {
+  } catch (e) { // fallback: a page showing a user what it lacks: a launch that fails is the UI's result and a log line
     const message = `the runner did not start: ${(e as Error).message}`;
     logFailure(root, message);
     return { ok: false, message };
@@ -88,7 +88,7 @@ function logFailure(root: Checkout, why: string): void {
   try {
     mkdirSync(dirname(log), { recursive: true });
     appendFileSync(log, `${logStamp()} run-queue: the launch from the runner UI failed: ${why}\n`);
-  } catch {
+  } catch { // fallback: best-effort cleanup: the log line is extra.
     // The failure is already in the caller's result or the UI's own output; a log that cannot be written adds nothing.
   }
 }

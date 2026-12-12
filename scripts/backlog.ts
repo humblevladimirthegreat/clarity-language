@@ -1103,6 +1103,7 @@ function closingLedger(root: Checkout, s: Story): { write: { path: string; text:
   if (parseLedger(text).opportunities.some((o) => o.key === key && o.status === "done")) return { write: null, note: null };
   try {
     return { write: { path, text: withOpportunityStatus(text, key, "done", path) }, note: null };
+    // fallback: user input that is reported: a hand-edited ledger with no such opportunity (or no Status field) is a note naming the by-hand command
   } catch (e) {
     return { write: null, note: `could not set its ledger opportunity ${key} to done (${(e as Error).message}): ${byHand}` };
   }
@@ -1132,7 +1133,7 @@ function cleanUpRun(root: Checkout, id: string): string[] {
     if (existsSync(join(dir, "tmp", "state"))) {
       try {
         out.push(`  ${foldRunState(dir, join(root, tmpRel("state")))}`);
-      } catch (e) {
+      } catch (e) { // fallback: best-effort cleanup: a run state that does not fold keeps its worktree, and the line says how to fold it
         folded = false;
         out.push(`  kept worktree ${at}: its run state did not fold (${(e as Error).message}); fold it with \`npm run fold-run-state -- ${at}\`, then remove it`);
       }
@@ -1350,7 +1351,7 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);
-  } catch (e) {
+  } catch (e) { // fallback: user input that is reported: a bad command line is printed and exits 2
     const lines = [`backlog: ${(e as Error).message}`];
     return { lines, errors: lines, code: 2 };
   }
@@ -1368,7 +1369,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { 
   let root: Checkout;
   try {
     root = checkoutAt(path);
-  } catch (e) {
+  } catch (e) { // fallback: user input that is reported: a path outside a checkout is printed and exits 2
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
   }
   const by = writerOf(env);
@@ -1423,7 +1424,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { 
       case "follow-ups-prune":
         return { lines: args.stale ? followUpsStale(root, backlog) : followUpsPrune(root, backlog, args.write), code: 0 };
     }
-  } catch (e) {
+  } catch (e) { // fallback: user input that is reported: a bad story id, or a store that cannot be opened or refuses a write, is printed and exits 2
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
   }
 }

@@ -14,7 +14,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { extractFreeEnglish } from "../src/lint/free-english.js";
 import { fillSelf } from "../src/learner-name.js";
-import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { loadDefaultTables, tryParse } from "../src/parse/index.js";
 import { looksLikeMorphLine } from "../src/parse/morph-gloss-blocks.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
@@ -53,13 +53,8 @@ const tables = loadDefaultTables();
 const constructionCache = new Map<string, string[] | null>();
 function constructions(ageben: string): string[] | null {
   if (!constructionCache.has(ageben)) {
-    let ids: string[] | null = null;
-    try {
-      ids = parseWithTables(fillSelf(ageben), tables, { constructions: true }).constructions ?? [];
-    } catch {
-      ids = null;
-    }
-    constructionCache.set(ageben, ids);
+    const parsed = tryParse(fillSelf(ageben), tables, { constructions: true });
+    constructionCache.set(ageben, parsed ? (parsed.constructions ?? []) : null);
   }
   return constructionCache.get(ageben)!;
 }

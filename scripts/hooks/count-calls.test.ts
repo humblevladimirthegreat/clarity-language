@@ -61,6 +61,16 @@ describe("count-calls", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+  it("throws on a read error other than a missing file, in readTail and idleDue", () => {
+    const dir = mkdtempSync(join(tmpdir(), "count-calls-"));
+    try {
+      assert.throws(() => readTail(dir), { code: "EISDIR" });
+      mkdirSync(join(dir, "agent"));
+      assert.throws(() => idleDue(dir, "agent", false), { code: "EISDIR" });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   it("takes the phase owner's threshold, else 200k, the default of the runner's contextThreshold and of conduct's --context", () => {
     assert.equal(DEFAULT_THRESHOLD, 200_000);

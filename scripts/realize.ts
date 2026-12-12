@@ -3,12 +3,12 @@
  */
 import { defineCli } from "../src/define-cli.mjs";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { isParseRejection, loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { gapSite } from "../src/realize/gaps.js";
 import { spellGloss } from "../src/realize/realize.js";
 import { realizeTurn } from "../src/realize/realize-turn.js";
-import { isPhrase, readTurn } from "../src/round-trip/corpus.js";
+import { isPhrase, readTurn, TurnRejected } from "../src/round-trip/corpus.js";
 import { roundTrip, tripEntry } from "../src/round-trip/round-trip.js";
 import { tripTexts } from "./lib/sweep.ts";
 import { shortLines, writeLog } from "./lib/trip-triage.ts";
@@ -100,13 +100,15 @@ function viewLines(text: string, has?: string): string[] {
   try {
     lines.push(`  parsed gloss: ${morphGlossLine(text, tables)}`);
   } catch (error) {
-    lines.push(`  parsed gloss: (none: ${(error as Error).message.split("\n")[0]})`);
+    if (!isParseRejection(error)) throw error;
+    lines.push(`  parsed gloss: (none: ${error.message.split("\n")[0]})`);
   }
   let readings;
   try {
     readings = readTurn(text, tables);
   } catch (error) {
-    return has ? [] : [...lines, `  does not read: ${(error as Error).message}`];
+    if (!(error instanceof TurnRejected)) throw error;
+    return has ? [] : [...lines, `  does not read: ${error.message}`];
   }
   const meanings = project(readings, tables);
   // Each reading spelled after the turn's earlier realized lines, as the round trip spells it, so a resume spells.

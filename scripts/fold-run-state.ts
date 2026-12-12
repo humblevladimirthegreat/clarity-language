@@ -20,7 +20,8 @@ function timeOf(line: string, key: string): number {
   try {
     const v = JSON.parse(line)[key];
     return typeof v === "number" ? v * 1000 : Date.parse(v) || 0;
-  } catch {
+  } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e;
     return 0;
   }
 }
@@ -48,7 +49,8 @@ export function mergeJsonl(lists: string[][], timeKey: string, keyOf: (line: str
 export function sessionKey(line: string): string {
   try {
     return JSON.parse(line).session ?? line;
-  } catch {
+  } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e;
     return line;
   }
 }

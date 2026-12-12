@@ -32,20 +32,21 @@ export const SAMPLE_MS = 300;
 /** Leaves described at most; the rest are counted. */
 export const MAX_LINES = 8;
 
-const read = (path) => {
+/**
+ * Errors a /proc read meets when the process is gone or not ours to inspect: no entry (ENOENT), a process that exited
+ * mid-read (ESRCH), or one another user owns (EACCES, EPERM). Any other error throws.
+ */
+const GONE = new Set(["ENOENT", "ESRCH", "EACCES", "EPERM"]);
+const orGone = (f) => (path) => {
   try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return null;
+    return f(path);
+  } catch (error) {
+    if (GONE.has(error?.code)) return null;
+    throw error;
   }
 };
-const link = (path) => {
-  try {
-    return readlinkSync(path);
-  } catch {
-    return null;
-  }
-};
+const read = orGone((path) => readFileSync(path, "utf8"));
+const link = orGone((path) => readlinkSync(path));
 
 /** One process from /proc/<pid>/stat: its state, parent and CPU ticks (user + system), or null when it is gone. */
 export function procStat(pid) {
@@ -73,8 +74,9 @@ export function lockHolder(file) {
   let ino;
   try {
     ino = statSync(file).ino;
-  } catch {
-    return null;
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
   }
   for (const line of (read("/proc/locks") ?? "").split("\n")) {
     const f = line.trim().split(/\s+/);

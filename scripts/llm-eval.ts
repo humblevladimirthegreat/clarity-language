@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
+import { invariant } from "../src/assert.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { buildTestSet, docExamples, loadPromptContext } from "../src/parse/llm-examples.js";
@@ -240,7 +241,7 @@ async function evaluate(item: Item, prompt: string, examples: string[]): Promise
     const verdict = judged.structured as Verdict | undefined;
     if (!verdict || !SENTENCE.includes(verdict.sentence) || !NOTE.includes(verdict.note)) throw new Error(`bad verdict: ${judged.text.slice(0, 300)}`);
     row.verdict = verdict;
-  } catch (error) {
+  } catch (error) { // fallback: model input that is reported: the row is listed under Errors and the run exits 1
     row.error = error instanceof Error ? error.message : String(error);
   }
   return row;
@@ -286,8 +287,14 @@ const NOTE_MISS: Record<Verdict["note"], number | null> = {
 };
 const scored = rows.filter((row) => row.verdict);
 const failed = rows.filter((row) => row.error);
+/** A note verdict's miss; a note that is not scored counts as none. */
+function noteMiss(note: Verdict["note"]): number {
+  const value = NOTE_MISS[note];
+  invariant(value !== undefined, `note verdict ${JSON.stringify(note)} has no NOTE_MISS entry`);
+  return value === null ? 0 : value;
+}
 /** A pair's miss: the worse of its sentence and note scores (0, 0.5, 1). */
-const miss = (row: Row) => Math.max(SENTENCE_MISS[row.verdict!.sentence], NOTE_MISS[row.verdict!.note] ?? 0);
+const miss = (row: Row) => Math.max(SENTENCE_MISS[row.verdict!.sentence], noteMiss(row.verdict!.note));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const overall = mean(scored.map(miss));
@@ -321,7 +328,7 @@ function groups(featuresOf: (row: Row) => string[], indexFeatures: (pair: Exampl
       sentenceWrong: members.filter((row) => row.verdict!.sentence === "wrong").length,
       sentencePartly: members.filter((row) => row.verdict!.sentence === "partly").length,
       noteScored: withNote.length,
-      noteMiss: withNote.filter((row) => (NOTE_MISS[row.verdict!.note] ?? 0) > 0).length,
+      noteMiss: withNote.filter((row) => noteMiss(row.verdict!.note) > 0).length,
       extraOk: members.filter((row) => row.verdict!.note === "extra-ok").length,
       docNoteShare: inIndex.length ? inIndex.filter((pair) => pair.note != null).length / inIndex.length : null,
       misread: [...misread].sort((a, b) => b[1] - a[1]).slice(0, 4),

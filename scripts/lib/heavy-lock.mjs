@@ -85,17 +85,23 @@ function gitPath(root, args) {
   return git.status === 0 && git.stdout.trim() ? git.stdout.trim() : null;
 }
 
-/** The record `unit-worktree add` left in the unit worktree at `root`, or null (not a unit worktree, or unreadable). */
+/**
+ * The record `unit-worktree add` left in the unit worktree at `root`, or null when it is not a unit
+ * worktree. A record that cannot be read or has the wrong shape throws: treating the unit as its own
+ * checkout would give it a lock of its own.
+ */
 export function unitOwner(root) {
   const gitDir = gitPath(root, ["--absolute-git-dir"]);
   const file = gitDir && join(gitDir, UNIT_OWNER_FILE);
   if (!file || !existsSync(file)) return null;
+  let record;
   try {
-    const record = JSON.parse(readFileSync(file, "utf8"));
-    return typeof record.owner === "string" && typeof record.lock === "string" ? record : null;
-  } catch {
-    return null;
+    record = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`the unit owner record ${file} cannot be read: ${error.message}`, { cause: error });
   }
+  if (typeof record?.owner !== "string" || typeof record.lock !== "string") throw new Error(`the unit owner record ${file} has no string owner and lock`);
+  return record;
 }
 
 /**
@@ -218,8 +224,8 @@ function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_
     const forward = (signal) => {
       try {
         process.kill(-child.pid, signal);
-      } catch {
-        // the group is gone already
+      } catch (error) {
+        if (!hasCode(error, "ESRCH")) throw error; // the group is gone already
       }
     };
     child.stdio[3].on("data", () => {
@@ -251,12 +257,17 @@ function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_
   });
 }
 
+/** True when `error` is a system error with one of `codes` (`ENOENT`, `ESRCH`…). */
+function hasCode(error, ...codes) {
+  return codes.includes(error?.code);
+}
+
 /** SIGKILLs one process, quietly when it is gone already. */
 function killPid(pid) {
   try {
     process.kill(pid, "SIGKILL");
-  } catch {
-    // gone
+  } catch (error) {
+    if (!hasCode(error, "ESRCH")) throw error; // gone
   }
 }
 
@@ -267,7 +278,8 @@ function lockHolders(file) {
   try {
     target = realpathSync(file);
     pids = readdirSync("/proc").filter((name) => /^\d+$/.test(name) && Number(name) !== process.pid);
-  } catch {
+  } catch (error) {
+    if (!hasCode(error, "ENOENT")) throw error; // the lock file is gone, or there is no /proc
     return [];
   }
   return pids
@@ -276,11 +288,13 @@ function lockHolders(file) {
         return readdirSync(`/proc/${pid}/fd`).some((fd) => {
           try {
             return readlinkSync(`/proc/${pid}/fd/${fd}`) === target;
-          } catch {
+          } catch (error) {
+            if (!hasCode(error, "ENOENT")) throw error; // the fd closed, or the process exited, since the listing
             return false;
           }
         });
-      } catch {
+      } catch (error) {
+        if (!hasCode(error, "ENOENT", "EACCES")) throw error; // the process exited, or is another user's
         return false;
       }
     })
@@ -334,7 +348,7 @@ export function recordHarnessRun(file, args = process.argv.slice(2)) {
     try {
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
-    } catch (error) {
+    } catch (error) { // fallback: optional data, the run file only feeds `--wait`'s line; a write that fails is reported as a warning
       console.error(`could not write the run file ${file}: ${error.message}`);
     }
   };
@@ -358,7 +372,8 @@ export function harnessRunLine(name, file) {
   let run;
   try {
     run = JSON.parse(readFileSync(file, "utf8"));
-  } catch {
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error; // a run file caught mid-write
     return `${name}: the run file ${file} cannot be read`;
   }
   const args = Array.isArray(run.args) ? run.args.join(" ") : String(run.args ?? "");
@@ -465,8 +480,7 @@ function slotHolderFile(slot) {
 function writeHolder(file, record) {
   try {
     writeFileSync(file, `${JSON.stringify(record)}\n`);
-  } catch {
-    // a waiter then reports the holder as unknown
+  } catch { // fallback: optional data, the holder file only names the holder to waiters, who then report it as unknown
   }
 }
 
@@ -474,20 +488,28 @@ function writeHolder(file, record) {
 function clearHolder(file) {
   try {
     if (JSON.parse(readFileSync(file, "utf8")).pid === process.pid) rmSync(file, { force: true });
-  } catch {
-    // gone, or another run's
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && !hasCode(error, "ENOENT")) throw error; // gone, or another run's caught mid-write
   }
 }
 
 /** `slot <i> held by <checkout> (<command>), running <time>`, from the slot's holder file, or `slot <i> held by an unknown run`. */
 function describeHolder(slot, i) {
+  const unknown = `slot ${i} held by an unknown run`;
+  let record;
   try {
-    const record = JSON.parse(readFileSync(slotHolderFile(slot), "utf8"));
-    process.kill(record.pid, 0);
-    return `slot ${i} held by ${record.checkout} (${record.command}), running ${duration(Date.now() - Date.parse(record.started))}`;
-  } catch {
-    return `slot ${i} held by an unknown run`;
+    record = JSON.parse(readFileSync(slotHolderFile(slot), "utf8"));
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && !hasCode(error, "ENOENT")) throw error; // never written, or caught mid-write
+    return unknown;
   }
+  try {
+    process.kill(record.pid, 0);
+  } catch (error) {
+    if (hasCode(error, "ESRCH")) return unknown; // a stale holder file: its process is gone
+    if (!hasCode(error, "EPERM")) throw error; // EPERM: alive, another user's
+  }
+  return `slot ${i} held by ${record.checkout} (${record.command}), running ${duration(Date.now() - Date.parse(record.started))}`;
 }
 
 /** `42s` under a minute, else `7 min`. */
@@ -525,7 +547,7 @@ function logHeavyRun(root, run) {
   try {
     mkdirSync(dirname(file), { recursive: true });
     appendFileSync(file, `${JSON.stringify(record)}\n`);
-  } catch (error) {
+  } catch (error) { // fallback: optional data, the heavy-run log is a record of past runs; a write that fails is reported as a warning
     console.error(`could not log the heavy run to ${file}: ${error.message}`);
   }
 }

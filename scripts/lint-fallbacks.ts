@@ -1,5 +1,5 @@
 // Fails on a fallback that hides an unexpected state (docs/meta/code-layout.md#fail-loudly), on the compiler API as
-// scripts/lint-unused-results.ts is. Its rules, each a key of the baseline:
+// scripts/lint-unused-results.ts is. Its rules:
 //   catch-all       a `catch` clause that neither rethrows nor narrows: nothing in it (outside a nested function)
 //                   throws, calls a function that returns `never`, or exits non-zero (`process.exit(n)`,
 //                   `process.exitCode = n`, n not 0).
@@ -10,10 +10,8 @@
 //                   `Map.get` whose key is a closed union, or whose table is a module-level constant.
 //   bare-marker     a `// fallback:` marker with no reason.
 // A hit with `// fallback: <reason>` on its line or the line above is not a finding. Test files are not read.
-// Old hits sit in scripts/lint-fallbacks-baseline.json, a count per file and rule: the lint fails when a count
-// rises above its entry, and when it falls below it, until `--write-baseline` lowers the entry. The baseline
-// only goes down: `--write-baseline` never raises an entry or adds one.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+// Any finding fails the lint.
+import { readdirSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -25,23 +23,14 @@ const cli = defineCli({
   summary:
     "Fails on a fallback that hides an unexpected state: a catch-all `catch`, a hook's `process.exit(0)` in a\n" +
     "`catch`, a `switch` default over a closed union that returns a value, a literal default on a closed lookup,\n" +
-    "and a `// fallback:` marker with no reason. Old hits are counted per file and rule in the baseline, which only\n" +
-    "goes down; prints each finding as `file:line: rule: message`.",
+    "and a `// fallback:` marker with no reason; prints each finding as `file:line: rule: message`.",
   args: [{ name: "root", optional: true, path: true, help: "the repo to read (default the working directory)" }],
-  flags: {
-    "write-baseline": { type: "boolean", help: "lower each baseline entry to its current count and drop the zeros; never raises one" },
-  },
-  exits: { 0: "no count above or below its baseline entry", 1: "a count rose or fell; each is listed on stdout" },
+  exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
 export const RULES = ["catch-all", "hook-exit-zero", "switch-default", "literal-default", "bare-marker"] as const;
 export type Rule = (typeof RULES)[number];
 export type Finding = { file: string; line: number; rule: Rule; message: string };
-/** File → rule → count. */
-export type Counts = Record<string, Partial<Record<Rule, number>>>;
-
-export const BASELINE = "scripts/lint-fallbacks-baseline.json";
-export const WRITE_BASELINE = "npm run lint:fallbacks -- --write-baseline";
 /** The TypeScript projects read, each linting only its own files. */
 export const PROJECTS = ["tsconfig.json", "scripts/runner-ui/tsconfig.json", "docs/grammar/.vitepress/tsconfig.json"];
 /** The folders whose `.mjs`, `.js` and `.cjs` files are read too. */
@@ -282,78 +271,21 @@ export function fallbacks(root: string, projects = PROJECTS, jsDirs = JS_DIRS): 
   return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 }
 
-/** The findings counted per file and rule. */
-export function countsOf(findings: Finding[]): Counts {
-  const out: Counts = {};
-  for (const f of findings) {
-    const file = (out[f.file] ??= {});
-    file[f.rule] = (file[f.rule] ?? 0) + 1;
-  }
-  return out;
-}
-
-/** The baseline as JSON, files and rules in order. */
-export function baselineText(counts: Counts): string {
-  const sorted: Counts = {};
-  for (const file of Object.keys(counts).sort()) {
-    const rules = Object.fromEntries(RULES.filter((r) => counts[file]![r]).map((r) => [r, counts[file]![r]]));
-    if (Object.keys(rules).length) sorted[file] = rules;
-  }
-  return `${JSON.stringify(sorted, null, 2)}\n`;
-}
-
-/** The baseline with each entry lowered to its current count; no entry rises and none is added. */
-export function lowered(baseline: Counts, current: Counts): Counts {
-  const out: Counts = {};
-  for (const [file, rules] of Object.entries(baseline)) {
-    for (const rule of RULES) {
-      const base = rules[rule];
-      if (base !== undefined) (out[file] ??= {})[rule] = Math.min(base, current[file]?.[rule] ?? 0);
-    }
-  }
-  return out;
-}
-
-/** One line per count that differs from its baseline entry, with the findings behind a rise; empty when none does. */
-export function compare(findings: Finding[], baseline: Counts): string[] {
-  const current = countsOf(findings);
-  const out: string[] = [];
-  const files = [...new Set([...Object.keys(current), ...Object.keys(baseline)])].sort();
-  for (const file of files) {
-    for (const rule of RULES) {
-      const now = current[file]?.[rule] ?? 0;
-      const base = baseline[file]?.[rule] ?? 0;
-      if (now > base) {
-        out.push(`${file}: ${rule}: ${now} hits, baseline ${base}; fix the new one or mark it \`// fallback: <reason>\` (the baseline only goes down, and \`${WRITE_BASELINE}\` never raises it)`);
-        for (const f of findings) if (f.file === file && f.rule === rule) out.push(`  ${f.file}:${f.line}: ${f.rule}: ${f.message}`);
-      } else if (now < base) {
-        out.push(`${file}: ${rule}: ${now} hits, baseline ${base}; lower the baseline with \`${WRITE_BASELINE}\``);
-      }
-    }
-  }
-  return out;
+/** One line per finding, `file:line: rule: message`; empty when there is none. */
+export function report(findings: readonly Finding[]): string[] {
+  return findings.map((f) => `${f.file}:${f.line}: ${f.rule}: ${f.message}`);
 }
 
 function main(): void {
-  const { args, flags } = cli.parse(process.argv.slice(2));
-  const root = resolve(args.root ?? process.cwd());
-  const baselinePath = resolve(root, BASELINE);
-  const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as Counts;
-  const findings = fallbacks(root);
-  if (flags["write-baseline"]) {
-    writeFileSync(baselinePath, baselineText(lowered(baseline, countsOf(findings))));
-    console.log(`Wrote ${relative(root, baselinePath)}: each entry lowered to its current count.`);
-  }
-  const written = flags["write-baseline"] ? (JSON.parse(readFileSync(baselinePath, "utf8")) as Counts) : baseline;
-  const lines = compare(findings, written);
-  for (const line of lines) console.log(line);
-  const differing = lines.filter((l) => !l.startsWith("  ")).length;
-  if (differing) {
-    console.log(`fallbacks: ${differing} count${differing === 1 ? "" : "s"} differ from ${BASELINE} (docs/meta/code-layout.md#fail-loudly)`);
+  const { args } = cli.parse(process.argv.slice(2));
+  const findings = fallbacks(resolve(args.root ?? process.cwd()));
+  for (const line of report(findings)) console.log(line);
+  if (findings.length) {
+    const n = findings.length;
+    console.log(`fallbacks: ${n} finding${n === 1 ? "" : "s"}; fix each, or mark an intended one \`// fallback: <reason>\` (docs/meta/code-layout.md#fail-loudly)`);
     process.exitCode = 1;
   } else {
-    const held = Object.values(written).reduce((n, rules) => n + Object.values(rules).reduce((m, c) => m + (c ?? 0), 0), 0);
-    console.log(`OK: no new fallback; the baseline holds ${held} old hit${held === 1 ? "" : "s"} in ${Object.keys(written).length} files.`);
+    console.log("OK: no fallback hides an unexpected state.");
   }
 }
 

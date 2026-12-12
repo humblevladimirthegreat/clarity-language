@@ -295,8 +295,9 @@ export function syncSets(root: string, text: string, write: boolean, output: str
   let current = "";
   try {
     current = readFileSync(path, "utf8");
-  } catch {
-    current = "";
+  } catch (error) {
+    // fallback: optional data: a missing file is not current, and --write creates it
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
   if (current === text) return true;
   if (write) writeFileSync(path, text);

@@ -9,6 +9,7 @@
 import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
+import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { checkoutMemory } from "./machine-load-checkouts.ts";
 
 // ── Thresholds ──
@@ -116,11 +117,12 @@ export function parseLoadavg(text: string): { load1?: number } {
   return text.trim() && Number.isFinite(first) ? { load1: first } : {};
 }
 
-/** A `/proc` file's text, or null when it is missing or unreadable. */
+/** A `/proc` file's text, or null when it is missing (no /proc, or a kernel without the file). */
 function readProc(procDir: string, name: string): string | null {
   try {
     return readFileSync(join(procDir, name), "utf8");
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return null;
   }
 }
@@ -208,27 +210,20 @@ export function machineLoadLog(mainRoot: string): string {
   return join(mainRoot, "tmp", "state", "machine-load.jsonl");
 }
 
-/** Parses one log line, or null when it is not a sample. */
-function parseLine(line: string): LoadSample | null {
-  if (!line.trim()) return null;
-  try {
-    const value = JSON.parse(line) as LoadSample;
-    return value && typeof value.t === "string" && !Number.isNaN(Date.parse(value.t)) ? value : null;
-  } catch {
-    return null;
-  }
+/** `record`, a line of the log `file`, as a sample; throws when it has no time `t`. */
+function asSample(record: unknown, file: string): LoadSample {
+  const value = record as LoadSample | null;
+  if (!value || typeof value.t !== "string" || Number.isNaN(Date.parse(value.t))) throw new Error(`${file}: a line that is not a sample: ${JSON.stringify(record).slice(0, 200)}`);
+  return value;
 }
 
 /** Reads the log's samples, oldest first, from `since` on when given; a missing file gives none. */
 export function readSamples(file: string, since?: Date | string): LoadSample[] {
   if (!existsSync(file)) return [];
   const from = since === undefined ? -Infinity : new Date(since).getTime();
-  const out: LoadSample[] = [];
-  for (const line of readFileSync(file, "utf8").split("\n")) {
-    const sample = parseLine(line);
-    if (sample && Date.parse(sample.t) >= from) out.push(sample);
-  }
-  return out;
+  return readJsonl(file)
+    .map((record) => asSample(record, file))
+    .filter((sample) => Date.parse(sample.t) >= from);
 }
 
 /** The log's last sample, read from the file's tail; null when there is none. */
@@ -240,11 +235,11 @@ export function latestSample(file: string): LoadSample | null {
     const length = Math.min(size, TAIL_BYTES);
     const buf = Buffer.alloc(length);
     readSync(fd, buf, 0, length, size - length);
-    const lines = buf.toString("utf8").split("\n");
-    for (let i = lines.length - 1; i >= 0; i--) {
-      const sample = parseLine(lines[i]!);
-      if (sample) return sample;
-    }
+    let text = buf.toString("utf8");
+    // A tail that starts mid-file starts mid-line: that first piece is dropped.
+    if (length < size) text = text.includes("\n") ? text.slice(text.indexOf("\n") + 1) : "";
+    const last = parseJsonl(text, file).at(-1);
+    if (last !== undefined) return asSample(last, file);
   } finally {
     closeSync(fd);
   }
@@ -256,14 +251,9 @@ export function latestSample(file: string): LoadSample | null {
 export function trimSamples(file: string, now: Date = new Date()): void {
   if (!existsSync(file)) return;
   const cutoff = now.getTime() - SAMPLE_KEEP_DAYS * 24 * 60 * 60 * 1000;
-  const kept = readFileSync(file, "utf8")
-    .split("\n")
-    .filter((line) => {
-      const sample = parseLine(line);
-      return sample !== null && Date.parse(sample.t) >= cutoff;
-    });
+  const kept = readSamples(file).filter((sample) => Date.parse(sample.t) >= cutoff);
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, kept.map((line) => `${line}\n`).join(""));
+  writeFileSync(tmp, kept.map((sample) => `${JSON.stringify(sample)}\n`).join(""));
   renameSync(tmp, file);
 }
 
@@ -311,8 +301,7 @@ export function startSampler(opts: {
   const trim = () => {
     try {
       trimSamples(file);
-    } catch {
-      // A failed trim leaves the log longer; the next hour tries again.
+    } catch { // fallback: optional data, the sampler never stops its caller; a failed trim leaves the log longer, and the next hour tries again
     }
     lastTrim = Date.now();
   };
@@ -323,15 +312,13 @@ export function startSampler(opts: {
       const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld() });
       prev = taken.state;
       appendFileSync(file, `${JSON.stringify(taken.sample)}\n`);
-    } catch {
-      // A missed sample leaves a gap; the next interval's `intervalS` spans it.
+    } catch { // fallback: optional data, the sampler never stops its caller; a missed sample leaves a gap that the next interval's `intervalS` spans
     }
   };
 
   try {
     mkdirSync(dirname(file), { recursive: true });
-  } catch {
-    // The appends fail quietly too; the sampler never stops its caller.
+  } catch { // fallback: optional data, the sampler never stops its caller; the appends then fail quietly too
   }
   tick();
   const timer = setInterval(tick, intervalMs);

@@ -55,7 +55,7 @@ function restore(git: GitRun, root: MainCheckout, pause: (ms: number) => void, b
     try {
       if (b.text === null) rmSync(file, { force: true });
       else writeAtomic(file, b.text);
-    } catch (e) {
+    } catch (e) { // fallback: best-effort cleanup: a path that cannot be put back is named in the refusal's reason
       failures.push(`${b.path}: ${(e as Error).message}`);
     }
     const r = b.entry
@@ -91,7 +91,7 @@ export function commitFiles(git: GitRun, root: MainCheckout, opts: CommitFilesOp
   try {
     for (const w of opts.writes) writeAtomic(join(root, w.path), w.text);
     for (const d of opts.deletes ?? []) rmSync(join(root, d), { force: true });
-  } catch (e) {
+  } catch (e) { // fallback: a write the disk refuses is reported in the result, with every path put back
     return refuse(`writing failed: ${(e as Error).message}`);
   }
   // A deleted path that was neither on disk nor in the index has nothing to stage, and git refuses its pathspec.

@@ -44,7 +44,7 @@ export function claude(cwd: string, model: string, system: string, prompt: strin
         const u = json.usage ?? {};
         const tokens = { input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0 };
         resolve({ text: json.result ?? "", structured: json.structured_output, models, cost: json.total_cost_usd ?? 0, tokens });
-      } catch (error) {
+      } catch (error) { // fallback: model output that fails (no JSON, an error result, the wrong model) is reported, as the rejection
         reject(new Error(`claude exited ${code}: ${error instanceof Error ? error.message : error}\n${stderr.slice(0, 500)}`));
       }
     });
@@ -78,12 +78,16 @@ export function usageWindows(cwd: string): Promise<UsageWindows> {
       let windows: Record<string, Window> | undefined;
       let cost = 0;
       let failure: string | undefined;
-      for (const line of stdout.split("\n")) {
+      const lines = stdout.split("\n");
+      for (const [index, line] of lines.entries()) {
         if (!line.startsWith("{")) continue;
         let event: { type?: string; is_error?: boolean; result?: string; total_cost_usd?: number; rate_limit_info?: { unifiedWindows?: Record<string, Window> } };
         try {
           event = JSON.parse(line);
-        } catch {
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          // A last line with no newline after it was cut off by the timeout's kill; any other bad line fails the call.
+          if (index < lines.length - 1) failure ??= `not a JSON line: ${line.slice(0, 200)}`;
           continue;
         }
         if (event.type === "rate_limit_event") windows = event.rate_limit_info?.unifiedWindows ?? windows;

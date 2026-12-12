@@ -153,13 +153,9 @@ describe("procedure-at-edit", () => {
     }
   });
 
-  it("warns on an edit of a path the fallbacks baseline lists, and on the recall script's paths and runs", async () => {
-    const { root, dir } = checkout(["scripts/backlog.ts", "scripts/optimize.test.ts"]);
+  it("warns on the recall script's paths and runs", async () => {
+    const { root, dir } = checkout([]);
     try {
-      const listed = await decide(edit(root, "scripts/backlog.ts"), dir, "context");
-      assert.match(listed.hookSpecificOutput.additionalContext, /lint-fallbacks: removing a fallback makes the scoped verify fail/);
-      const unlisted = await decide(edit(root, "scripts/optimize.test.ts"), dir, "context");
-      assert.doesNotMatch(unlisted.hookSpecificOutput.additionalContext, /lint-fallbacks:/);
       const recall = WARNINGS.find((w: { id: string }) => w.id === "english-helper-recall");
       assert.ok(recall.applies("src/english-helper/verify.ts") && recall.applies("scripts/english-helper-recall.ts"));
       assert.ok(!recall.applies("src/realize/x.ts"));

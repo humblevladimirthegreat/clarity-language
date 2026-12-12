@@ -424,7 +424,7 @@ function underWay(status: StoryStatus): boolean {
 function cap(env: NodeJS.ProcessEnv): number {
   try {
     return unitCap(env);
-  } catch {
+  } catch { // fallback: user input: a bad MAX_WORKERS shows as the default here, and the runner and `unit-cap` report it
     return unitCap({}, {});
   }
 }

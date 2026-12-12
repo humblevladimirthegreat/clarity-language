@@ -4,10 +4,11 @@
 // Claude Code appends to `<config>/projects/<cwd slug>/<session>.jsonl` as the session goes. Only the session's own
 // transcript is read: its subagents' (leaves') turns are not shown, only the Agent call that started them and its result.
 // A turn is one text, tool call or tool result, clipped to one line of at most `CLIP` characters.
-import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 
 /** How many turns a session shows. */
@@ -47,16 +48,13 @@ function toolText(name: string, input: unknown): string {
   return `${name} ${JSON.stringify(input ?? {})}`;
 }
 
-/** The turns of transcript lines `lines` (JSON per line; a line that does not parse is skipped), oldest first. */
-export function turnsOf(lines: string[], max = CLIP): LiveTurn[] {
+/** One parsed line of a transcript. */
+export type TranscriptEntry = { type?: string; timestamp?: string; isSidechain?: boolean; message?: { content?: unknown } };
+
+/** The turns of transcript records `entries`, oldest first. */
+export function turnsOf(entries: TranscriptEntry[], max = CLIP): LiveTurn[] {
   const turns: LiveTurn[] = [];
-  for (const raw of lines) {
-    let entry: { type?: string; timestamp?: string; isSidechain?: boolean; message?: { content?: unknown } };
-    try {
-      entry = JSON.parse(raw);
-    } catch {
-      continue;
-    }
+  for (const entry of entries) {
     if ((entry.type !== "assistant" && entry.type !== "user") || entry.isSidechain) continue;
     const at = entry.timestamp ?? null;
     const content = entry.message?.content;
@@ -82,10 +80,10 @@ export function lastTurns(file: string, n = TURNS, max = CLIP): LiveTurn[] {
   } finally {
     closeSync(fd);
   }
-  const lines = buf.toString("utf8").split("\n");
+  let text = buf.toString("utf8");
   // A read that starts mid-file starts mid-line: that first piece is dropped.
-  if (from > 0) lines.shift();
-  return turnsOf(lines.filter((l) => l.trim() !== ""), max).slice(-n);
+  if (from > 0) text = text.includes("\n") ? text.slice(text.indexOf("\n") + 1) : "";
+  return turnsOf(parseJsonl<TranscriptEntry>(text, file), max).slice(-n);
 }
 
 /** Claude Code's folder of session transcripts: `$CLAUDE_CONFIG_DIR/projects`, or `~/.claude/projects`. */
@@ -106,14 +104,8 @@ export function transcriptPath(session: string, projects = projectsDir()): strin
 /** The open session line for story `id` in the runs file `file`: the newest with no `end`; null with none. */
 export function openSession(file: string, id: string): { session: string; role: string | null; phase: string | null; start: string | null } | null {
   if (!existsSync(file)) return null;
-  const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.trim() !== "");
-  for (let i = lines.length - 1; i >= 0; i--) {
-    let line: { session?: string; story?: string; proposal?: string; role?: string; phase?: string | number; start?: string; end?: string };
-    try {
-      line = JSON.parse(lines[i]!);
-    } catch {
-      continue;
-    }
+  const lines = readJsonl<{ session?: string; story?: string; proposal?: string; role?: string; phase?: string | number; start?: string; end?: string }>(file);
+  for (const line of lines.reverse()) {
     if (line.story !== id && line.proposal !== `${id}.md`) continue;
     if (line.end || !line.session) continue;
     return { session: line.session, role: line.role ?? null, phase: line.phase === undefined ? null : String(line.phase), start: line.start ?? null };

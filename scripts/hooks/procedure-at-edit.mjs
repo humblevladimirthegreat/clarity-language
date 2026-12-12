@@ -34,21 +34,6 @@ const STORE_SCHEMAS = "scripts/lib/backlog-schemas.ts";
 
 const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsWith(".md");
 
-/** Whether `scripts/lint-fallbacks-baseline.json` lists `path`; the file is read once per hook run. */
-let fallbackPaths;
-const fallbackBaselined = (path) => {
-  if (!fallbackPaths) {
-    try {
-      fallbackPaths = new Set(Object.keys(JSON.parse(readFileSync(new URL("../lint-fallbacks-baseline.json", import.meta.url), "utf8"))));
-    } catch (error) {
-      if (error?.code !== "ENOENT") throw error;
-      // fallback: optional data, a checkout with no baseline lists no path
-      fallbackPaths = new Set();
-    }
-  }
-  return fallbackPaths.has(path);
-};
-
 /**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
  * an `npm run` script the call runs; either may be absent), and its text.
@@ -149,14 +134,6 @@ export const WARNINGS = [
       "never splice lines, then run `npm run format-json`.",
   },
   {
-    id: "lint-fallbacks",
-    applies: fallbackBaselined,
-    text:
-      "lint-fallbacks: removing a fallback makes the scoped verify fail `lint fallbacks` with one `… N hits, baseline M; lower the baseline with …` " +
-      "key per file and rule. That is a drop, which the phase owner lowers after the merge. Only a key ending `fix the new one …` is a rise to fix: " +
-      "`npm run -s verify -- --last | grep 'fix the new one'` prints none when all are drops. Never run `--write-baseline` in a unit worktree.",
-  },
-  {
     id: "english-helper-recall",
     applies: (path) => path.startsWith("src/english-helper/") || path.startsWith("scripts/english-helper-"),
     runs: (name) => name === "english-helper-recall",
@@ -223,8 +200,9 @@ function checkoutOf(path) {
   try {
     const cwd = statSync(dir).isDirectory() ? dir : dirname(dir);
     return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return null;
+  } catch (error) {
+    if (error?.status === 128) return null; // git's exit when the folder is not inside a work tree
+    throw error;
   }
 }
 
@@ -261,8 +239,10 @@ export function stateFile(dir, input) {
 function given(file) {
   try {
     return new Set(JSON.parse(readFileSync(file, "utf8")));
-  } catch {
-    return new Set();
+  } catch (error) {
+    // No file yet (ENOENT), or one cut off by a parallel call's write (SyntaxError): nothing given that can be read.
+    if (error?.code === "ENOENT" || error instanceof SyntaxError) return new Set();
+    throw error;
   }
 }
 

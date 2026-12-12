@@ -200,7 +200,7 @@
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "a74c314ea8ef",
+    "hash": "5366a1eac0a3",
     "reads": []
   },
   "scripts/hooks/deny-generic-agent.test.ts": {
@@ -266,11 +266,11 @@
     "reads": []
   },
   "scripts/hooks/nudge-read-before-edit.test.ts": {
-    "hash": "15d70b964694",
+    "hash": "e3f9996162a9",
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "a708e97634b8",
+    "hash": "bced24fec832",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {
@@ -457,7 +457,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "89d37d03fdf0",
+    "hash": "9063f1e7aa60",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -501,11 +501,11 @@
     "reads": []
   },
   "scripts/lib/handoff-progress.test.ts": {
-    "hash": "9e26a3074e93",
+    "hash": "4dbc85c81060",
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "b245eeee0e7d",
+    "hash": "60b3b160d8c9",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -536,7 +536,7 @@
     ]
   },
   "scripts/lib/live-log.test.ts": {
-    "hash": "130dd3e907dd",
+    "hash": "a044409b2f7a",
     "reads": []
   },
   "scripts/lib/llm-client.test.ts": {
@@ -947,7 +947,7 @@
     "reads": []
   },
   "scripts/lib/machine-load.test.ts": {
-    "hash": "294cb66f888d",
+    "hash": "3e99a94220f3",
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
@@ -1291,7 +1291,7 @@
     "reads": []
   },
   "scripts/lib/runner-lock.test.ts": {
-    "hash": "740b4903e688",
+    "hash": "aac3f5444c6e",
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
@@ -1397,11 +1397,11 @@
     "reads": []
   },
   "scripts/lib/usage-latest.test.ts": {
-    "hash": "9394e13fedda",
+    "hash": "9201fd9740e4",
     "reads": []
   },
   "scripts/lib/usage-window-deltas.test.ts": {
-    "hash": "976dc319705b",
+    "hash": "5ca76b091d07",
     "reads": []
   },
   "scripts/lib/verify-reuse.test.ts": {
@@ -1427,7 +1427,7 @@
     ]
   },
   "scripts/lint-fallbacks.test.ts": {
-    "hash": "1938d831321d",
+    "hash": "acf1da58996d",
     "reads": []
   },
   "scripts/lint-forward-links.test.ts": {

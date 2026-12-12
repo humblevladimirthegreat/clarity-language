@@ -6,12 +6,13 @@
  * worktree it runs in. The summary goes to stdout; the full listings go to tmp/logs/machine-load.txt, named on
  * the last line.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 import { heavyRunLogPath, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
+import { readJsonl } from "./lib/jsonl.js";
 import { heavyHistory } from "./lib/machine-load-history.js";
 import { machineLoadSummary, type HeavyRunRecord } from "./lib/machine-load-report.js";
 import { machineLoadLog, readSamples } from "./lib/machine-load.js";
@@ -36,20 +37,13 @@ const cli = defineCli({
   exits: { 0: "the summary printed", 1: "not inside a git checkout, so there is no main checkout to read the logs from" },
 });
 
-/** The heavy-run log's records, skipping blank and unparsable lines; a missing file gives none. */
+/** The heavy-run log's records; a cut-off last line is dropped, and any other line that is not a run throws. A missing file gives none. */
 function readHeavyRuns(file: string | null): HeavyRunRecord[] {
   if (file === null || !existsSync(file)) return [];
-  const runs: HeavyRunRecord[] = [];
-  for (const line of readFileSync(file, "utf8").split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      const value = JSON.parse(line) as HeavyRunRecord;
-      if (value && typeof value.asked === "string" && typeof value.command === "string") runs.push(value);
-    } catch {
-      // a torn or foreign line: skip it
-    }
-  }
-  return runs;
+  return readJsonl<HeavyRunRecord>(file).map((value, index) => {
+    if (!value || typeof value.asked !== "string" || typeof value.command !== "string") throw new Error(`${file}:${index + 1}: not a heavy run: ${JSON.stringify(value).slice(0, 200)}`);
+    return value;
+  });
 }
 
 function main(): number {

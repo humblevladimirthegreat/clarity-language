@@ -87,12 +87,8 @@ export function guarded(file, root) {
 }
 
 export function lineCount(file) {
-  try {
-    if (!existsSync(file) || !statSync(file).isFile()) return 0;
-    return readFileSync(file, "utf8").split("\n").length;
-  } catch {
-    return 0;
-  }
+  if (!existsSync(file) || !statSync(file).isFile()) return 0;
+  return readFileSync(file, "utf8").split("\n").length;
 }
 
 /**
@@ -132,8 +128,9 @@ export function procedureArg(file, own) {
   let text;
   try {
     text = readFileSync(file, "utf8");
-  } catch {
-    return null;
+  } catch (error) {
+    if (error?.code === "ENOENT") return null; // the command named a page that does not exist
+    throw error;
   }
   if (!hasTaskTable(text)) return null;
   const rel = relative(own, file).split("\\").join("/");

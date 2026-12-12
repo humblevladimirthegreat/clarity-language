@@ -36,7 +36,9 @@ export function handoffProgress(cwd: RunCheckout, id: string): DoneProgress | nu
     const story = join(cwd, STORIES_DIR, `${id}.md`);
     if (handoff === null || !existsSync(story)) return null;
     return doneProgress(readFileSync(handoff, "utf8"), withRefillDone(cwd, id, readFileSync(story, "utf8")));
-  } catch {
+  } catch (e) {
+    // The run's last phase may remove the handoff or the story between the look and the read.
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return null;
   }
 }
@@ -50,6 +52,7 @@ export function withRefillDone(cwd: RunCheckout, id: string, text: string): stri
   let standing: unknown;
   try {
     standing = parseStoryText(text).front["standing"];
+    // fallback: optional data: a text with no frontmatter (a bare story file the CLI is given) has no standing epic
   } catch {
     return text;
   }

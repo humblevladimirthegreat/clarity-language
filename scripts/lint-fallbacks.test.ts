@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { baselineText, compare, countsOf, fallbacks, lowered, WRITE_BASELINE, type Counts, type Rule } from "./lint-fallbacks.ts";
+import { fallbacks, report } from "./lint-fallbacks.ts";
 
 const made: string[] = [];
 after(() => {
@@ -210,36 +210,9 @@ describe("lint-fallbacks: the marker", () => {
   });
 });
 
-describe("lint-fallbacks: the baseline", () => {
-  const finding = (file: string, line: number, rule: Rule) => ({ file, line, rule, message: "m" });
-  const baseline: Counts = { "src/a.ts": { "catch-all": 2 }, "src/b.ts": { "switch-default": 1 } };
-
-  it("passes counts equal to the baseline", () => {
-    const findings = [finding("src/a.ts", 1, "catch-all"), finding("src/a.ts", 9, "catch-all"), finding("src/b.ts", 4, "switch-default")];
-    assert.deepEqual(compare(findings, baseline), []);
-  });
-
-  it("fails a count that rises, naming the file, the rule, each hit and the rewrite command", () => {
-    const findings = [finding("src/a.ts", 1, "catch-all"), finding("src/a.ts", 9, "catch-all"), finding("src/a.ts", 12, "catch-all"), finding("src/b.ts", 4, "switch-default")];
-    const lines = compare(findings, baseline);
-    assert.equal(lines.length, 4);
-    assert.match(lines[0]!, /^src\/a\.ts: catch-all: 3 hits, baseline 2; .*npm run lint:fallbacks -- --write-baseline/);
-    assert.deepEqual(lines.slice(1), ["  src/a.ts:1: catch-all: m", "  src/a.ts:9: catch-all: m", "  src/a.ts:12: catch-all: m"]);
-  });
-
-  it("fails a count that falls, and a file with no hits left, until the baseline is lowered", () => {
-    const findings = [finding("src/a.ts", 1, "catch-all")];
-    assert.deepEqual(compare(findings, baseline), [
-      `src/a.ts: catch-all: 1 hits, baseline 2; lower the baseline with \`${WRITE_BASELINE}\``,
-      `src/b.ts: switch-default: 0 hits, baseline 1; lower the baseline with \`${WRITE_BASELINE}\``,
-    ]);
-    const next = lowered(baseline, countsOf(findings));
-    assert.deepEqual(compare(findings, next), []);
-    assert.equal(baselineText(next), `${JSON.stringify({ "src/a.ts": { "catch-all": 1 } }, null, 2)}\n`);
-  });
-
-  it("never raises an entry or adds one when lowering", () => {
-    const findings = [finding("src/a.ts", 1, "catch-all"), finding("src/a.ts", 2, "catch-all"), finding("src/a.ts", 3, "catch-all"), finding("src/c.ts", 1, "literal-default")];
-    assert.deepEqual(lowered(baseline, countsOf(findings)), { "src/a.ts": { "catch-all": 2 }, "src/b.ts": { "switch-default": 0 } });
+describe("lint-fallbacks: the report", () => {
+  it("prints one line per finding, and nothing when there is none", () => {
+    assert.deepEqual(report([{ file: "src/a.ts", line: 3, rule: "catch-all", message: "m" }]), ["src/a.ts:3: catch-all: m"]);
+    assert.deepEqual(report([]), []);
   });
 });

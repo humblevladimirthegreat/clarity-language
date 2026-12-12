@@ -13,7 +13,7 @@ import { extractFreeEnglish, lintFreeEnglish, type FreeEnglishFinding } from "..
 import { pageSections, sectionAt } from "../src/lint/learning-order.js";
 import { fillSelf } from "../src/learner-name.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { isParseRejection, loadDefaultTables } from "../src/parse/index.js";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
@@ -80,7 +80,8 @@ for (const file of files) {
       try {
         parserMorph = morphGlossLine(ageben, tables, { strict: true });
       } catch (err) {
-        parseError = err instanceof Error ? err.message : String(err);
+        if (!isParseRejection(err)) throw err;
+        parseError = err.message;
         count.parseErrors += 1;
       }
     }

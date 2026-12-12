@@ -173,6 +173,10 @@ describe("runner lock", () => {
     });
     assert.equal(alive(4242), false);
     assert.deepEqual(isRunning(root, {}), { running: false, pid: 4242 });
+    kill.mock.mockImplementation(() => {
+      throw Object.assign(new Error("kill EINVAL"), { code: "EINVAL" });
+    });
+    assert.throws(() => alive(4242), /EINVAL/, "any other error of the signal is no verdict");
   });
 
   it("reads a pid whose process started after its lock's last write as reused, where /proc gives the start", { skip: !existsSync("/proc/self/stat") && "no /proc" }, async () => {

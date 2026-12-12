@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../../src/define-cli.mjs";
 import { readEnvFile } from "./load-env.ts";
-import { mainRoot } from "../unit-worktree.ts";
+import { mainRoot, UnitWorktreeError } from "../unit-worktree.ts";
 
 export const UNIT_CAP_ENV = "MAX_WORKERS";
 export const DEFAULT_UNIT_CAP = 4;
@@ -21,7 +21,8 @@ export const DEFAULT_UNIT_CAP = 4;
 export function mainEnvFile(cwd: string = process.cwd()): string {
   try {
     return join(mainRoot(cwd), ".env");
-  } catch {
+  } catch (error) {
+    if (!(error instanceof UnitWorktreeError)) throw error; // git failed: not a git checkout
     return join(cwd, ".env");
   }
 }

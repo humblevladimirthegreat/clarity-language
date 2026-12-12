@@ -18,7 +18,7 @@ describe("live log", () => {
   });
 
   it("reads text, tool calls and results, and skips thinking, prompts, sidechains and other lines", () => {
-    const turns = turnsOf([
+    const lines = [
       user("the prompt"),
       JSON.stringify({ type: "ai-title", title: "t" }),
       assistant([{ type: "thinking", thinking: "hm" }, { type: "text", text: "Reading the story." }]),
@@ -27,8 +27,8 @@ describe("live log", () => {
       user([{ type: "tool_result", content: [{ type: "text", text: "boom" }], is_error: true }]),
       assistant([{ type: "tool_use", name: "Read", input: { file_path: "/a.ts" } }]),
       assistant([{ type: "text", text: "a leaf's turn" }], { isSidechain: true }),
-      "not json",
-    ]);
+    ];
+    const turns = turnsOf(lines.map((l) => JSON.parse(l)));
     assert.deepEqual(
       turns.map((t) => [t.kind, t.text, t.error ?? false]),
       [
@@ -50,6 +50,19 @@ describe("live log", () => {
       assert.equal(turns.length, 25);
       assert.equal(turns[0]!.text, "turn 15");
       assert.equal(turns.at(-1)!.text, "turn 39");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("drops a transcript's cut-off last line and throws on any other line that does not parse", () => {
+    const dir = mkdtempSync(join(tmpdir(), "live-log-"));
+    try {
+      const file = join(dir, "s.jsonl");
+      writeFileSync(file, `${assistant([{ type: "text", text: "done" }])}\n{"type":"assist`);
+      assert.deepEqual(lastTurns(file).map((t) => t.text), ["done"]);
+      writeFileSync(file, `not json\n${assistant([{ type: "text", text: "done" }])}\n`);
+      assert.throws(() => lastTurns(file), /s\.jsonl:1: not a JSON line/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -100,8 +100,9 @@ for (const file of tracked) {
   let buffer: Buffer;
   try {
     buffer = readFileSync(join(REPO_ROOT, file));
-  } catch {
-    continue; // tracked but deleted in the working tree
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    continue; // fallback: optional data: tracked but deleted in the working tree
   }
   if (!buffer.includes(0)) texts.set(file, buffer.toString("utf8"));
 }

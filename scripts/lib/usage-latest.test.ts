@@ -34,10 +34,18 @@ describe("latestUsage", () => {
 
   it("takes the newest of the snapshot, the history's tail and the run worktrees' snapshots", () => {
     write(root, "rate-limits.json", JSON.stringify(reading(100, 20)));
-    write(root, "rate-limits.jsonl", `${JSON.stringify(reading(50, 10))}\nnot json\n${JSON.stringify(reading(200, 30, 4))}\n`);
+    write(root, "rate-limits.jsonl", `${JSON.stringify(reading(50, 10))}\n${JSON.stringify(reading(200, 30, 4))}\n{"captured_at":9`);
     assert.deepEqual(latestUsage(root), { at: new Date(200_000).toISOString(), fiveHour: 4, sevenDay: 30 });
     write(join(root, ".claude", "worktrees", "s"), "rate-limits.json", JSON.stringify(reading(300, 40)));
     assert.deepEqual(latestUsage(root), { at: new Date(300_000).toISOString(), fiveHour: null, sevenDay: 40 });
+  });
+
+  it("throws on a history line or a snapshot that does not parse", () => {
+    write(root, "rate-limits.jsonl", `not json\n${JSON.stringify(reading(100, 20))}\n`);
+    assert.throws(() => latestUsage(root), /rate-limits\.jsonl:1: not a JSON line/);
+    write(root, "rate-limits.jsonl", `${JSON.stringify(reading(100, 20))}\n`);
+    write(root, "rate-limits.json", "{ cut");
+    assert.throws(() => latestUsage(root), /rate-limits\.json: not a JSON reading/);
   });
 
   it("skips a status-line reading with no windows", () => {

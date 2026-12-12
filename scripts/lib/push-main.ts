@@ -67,7 +67,7 @@ export function pushMain(root: string, git: GitRun, opts: PushMainOptions = {}):
       let line: string | null;
       try {
         line = backupLine(backup(root));
-      } catch (e) {
+      } catch (e) { // fallback: best-effort backup after the push, logged; the next push of main tries again.
         // No store to read (none made yet, or one of another version) is a backup not made, never a failed push.
         line = `backlog backup: not made (${e instanceof Error ? e.message : String(e)})`;
       }

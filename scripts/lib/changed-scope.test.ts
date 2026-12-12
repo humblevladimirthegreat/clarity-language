@@ -194,6 +194,11 @@ describe("regeneratedBlockKeys", () => {
     const block = stale("hooks.md", "boundaries");
     assert.equal(regeneratedBlockKeys([head, block, foot], ["docs/grammar/cheat-sheets/other.md"]).size, 0);
   });
+
+  it("throws on a stale block whose source has no inputs entry", () => {
+    const block = stale("hooks.md", "no-such-source");
+    assert.throws(() => regeneratedBlockKeys([head, block, foot], ["data/closed-words.csv"]), /no-such-source.*BLOCK_INPUTS/);
+  });
 });
 
 describe("regeneratedBlockKeys: grammar-rows blocks", () => {

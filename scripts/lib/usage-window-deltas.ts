@@ -1,7 +1,8 @@
 // The usage-window history (tmp/state/rate-limits.jsonl) and what each labeled step cost of the 5-hour and 7-day
 // windows: `npm run usage-window -- --deltas` prints them, and token-report's Steps section reads them.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { tmpPath } from "../../src/tmp-paths.ts";
+import { readJsonl } from "./jsonl.ts";
 import type { UsageWindow } from "./claude-cli.ts";
 
 export type Reading = {
@@ -15,19 +16,10 @@ export type Reading = {
 
 export const HISTORY = tmpPath("state", "rate-limits.jsonl");
 
-/** The readings of the history file `file` (default this checkout's), oldest first; a line that is not JSON is skipped. */
+/** The readings of the history file `file` (default this checkout's), oldest first; a cut-off last line is dropped, and any other line that is not JSON throws. */
 export function history(file = HISTORY): Reading[] {
   if (!existsSync(file)) return [];
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .flatMap((line) => {
-      try {
-        return [JSON.parse(line) as Reading];
-      } catch {
-        return [];
-      }
-    });
+  return readJsonl<Reading>(file);
 }
 
 /** One usage window of a reading: its used percentage and when it resets (epoch seconds). */

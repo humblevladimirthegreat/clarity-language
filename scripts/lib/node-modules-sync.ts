@@ -17,12 +17,13 @@ const HIDDEN_LOCK = "node_modules/.package-lock.json";
 
 type LockEntry = { version?: string; resolved?: string; integrity?: string; optional?: boolean };
 
-/** The `packages` of the lockfile at `file`, or null when it cannot be read or parsed. */
+/** The `packages` of the lockfile at `file`, or null when it is missing or does not parse (an install cut short): either way `npm ci` is due. */
 function lockPackages(file: string): Record<string, LockEntry> | null {
   try {
     const parsed = JSON.parse(readFileSync(file, "utf8")) as { packages?: Record<string, LockEntry> };
     return parsed.packages ?? {};
-  } catch {
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return null;
   }
 }
@@ -37,7 +38,8 @@ function packageName(key: string): string {
 function hiddenLockFile(checkout: string): string | null {
   try {
     return join(realpathSync(join(checkout, "node_modules")), ".package-lock.json");
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; // no node_modules, or a link to one that is gone
     return null;
   }
 }

@@ -66,8 +66,9 @@ export function idleDue(dir, agentId, wrote) {
   let state = "";
   try {
     state = readFileSync(file, "utf8");
-  } catch {
-    state = "";
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    state = ""; // no file yet: this agent's first counted call
   }
   if (state === "fired") return false;
   const n = wrote ? 0 : (Number.parseInt(state, 10) || 0) + 1;
@@ -89,26 +90,23 @@ export function transcriptPath(input) {
   return join(session.replace(/\.jsonl$/, ""), "subagents", `agent-${agentId}.jsonl`);
 }
 
-/** The last `TAIL_BYTES` of `file` as text, or null on any read error. */
+/** The last `TAIL_BYTES` of `file` as text, or null when the file does not exist yet; any other read error throws. */
 export function readTail(file) {
   let fd;
   try {
     fd = openSync(file, "r");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  try {
     const size = fstatSync(fd).size;
     const length = Math.min(size, TAIL_BYTES);
     const buf = Buffer.alloc(length);
     readSync(fd, buf, 0, length, size - length);
     return buf.toString("utf8");
-  } catch {
-    return null;
   } finally {
-    if (fd !== undefined) {
-      try {
-        closeSync(fd);
-      } catch {
-        // ignore
-      }
-    }
+    closeSync(fd);
   }
 }
 
@@ -126,8 +124,9 @@ export function contextTokens(tail) {
     let entry;
     try {
       entry = JSON.parse(line);
-    } catch {
-      continue;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      continue; // the tail's first line may be cut
     }
     if (entry?.type !== "assistant") continue;
     const usage = entry?.message?.usage;

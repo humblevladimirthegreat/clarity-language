@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -54,6 +54,16 @@ describe("nudge-read-before-edit", () => {
       assert.equal(run({ tool_input: input.tool_input }, dir), "");
       assert.equal(firstFire(dir, "a2"), true);
       assert.equal(firstFire(dir, "a2"), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("throws on a marker read error other than a missing file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "read-nudge-"));
+    try {
+      mkdirSync(join(dir, "a3"));
+      assert.throws(() => firstFire(dir, "a3"), { code: "EISDIR" });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
