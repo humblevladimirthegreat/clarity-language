@@ -124,7 +124,7 @@ row shared.collective | partner | allowed
   accept: zavonal zuwal zal garolemx.
 -->
 
-English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, with a counted object too (below).
+English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, and that holds with a counted object too (below).
 
 > `zazozonx vozuyel.`
 >
@@ -173,7 +173,7 @@ A singular noun such as `uvayal` *family* names a group already. With verb `-x`,
 
 A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
 
-A counted object follows the same rule. With a group subject and a singular verb, the count may be each member's (*apiece*) or the total, and the sentence doesn't say which. Verb `-x` makes the count the total for one shared act.
+A counted object follows the same rule. With a group subject and a verb without `-x`, the sentence doesn't say whether the count is each member's (*apiece*) or the total. Verb `-x` makes the count the total for one shared act.
 
 > `zazozon zalazun zal dogozelx gragel vayebel.`
 >

@@ -222,9 +222,9 @@ With no phrase before it, `zwalx` brings in a group as a placeholder, as `-lx` d
 >
 > "Some new ones (A) walk. They run."
 
-To tag a group you've already named, tag its phrase (`zodozelx zwal`). After a phrase the tag takes no `-x`, because the phrase already says how many.
+To tag a group that a phrase names, put the tag after the plural phrase (`zodozelx zwal`). After a phrase the tag takes no `-x`, because the phrase already says how many.
 
-For a tag you assigned with `-l`, the word is `zwarx`:
+For *A and associates* when you assigned A with `-l`, the word is `zwarx`:
 
 > `zazozon zwal vowurol. zwarx veruvol.`
 >

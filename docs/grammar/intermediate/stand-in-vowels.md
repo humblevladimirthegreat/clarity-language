@@ -178,7 +178,7 @@ The ending is a separate choice from the vowel. In *Azozon tells Alazun to sit* 
 
 `darm`, `derm` and `durm` do the same for a statement, a question, and something to avoid. To quote someone's exact words instead, use a [span](/spans).
 
-English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`. Telling someone *not to* is an instruction to them too, so the same rule holds: you may leave out the inner `/z/`, and the one told is the one who is not to do it.
+English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`. As with `dorl`, you may leave out the inner `/z/` when you tell someone *not to*, and the one told is the one who is not to do it.
 
 > `zazozon vezuyol balazun durl vehohel.`
 >

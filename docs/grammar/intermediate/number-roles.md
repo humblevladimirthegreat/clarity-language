@@ -122,7 +122,7 @@ The rank counts occurrences of the event in its own clause. It doesn't number th
 
 `ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. A relative change in percent is given as a factor too, with `h+…` (for example ×1.5).
 
-`hrubal` (÷1) says *apiece*, *per person*. Put the count on the object, then `hrubal`, then the kind of member as a `bl-` word right after it: the count is then each member's. With a group subject and a plain verb, the count alone leaves open whether it is each member's or the total ([collectives](collectives.md#verbs-v)).
+To say *apiece* or *per person*, use `hrubal` (÷1). Put the count on the object, then `hrubal`, then the kind of member as a `bl-` word right after it, and the count is each member's. Without `hrubal`, a group subject with a plain verb leaves open whether the count is each member's or the total ([collectives](collectives.md#verbs-v)).
 
 > `zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.`
 > [z-Azozon | z-Alazun | z-and] | [d-cat-x | g-three] | [h-divided-by-one | bl-person] | v-see
