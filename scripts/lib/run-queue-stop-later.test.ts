@@ -200,12 +200,21 @@ describe("force next", () => {
     assert.ok(w.lines.includes("run-queue: force next gamma is taken up; cleared it in the settings file"), w.lines.join("\n"));
   });
 
-  it("a mark on a story not ready keeps priority order, and stays set", async () => {
+  it("a marked story with no priority is started first all the same, through its take-up's readiness check", async () => {
     const w = world(["alpha", "beta"]);
     addLone(w, "zeta", null);
     w.limits = limitsOf({ ceiling: 98, forceNext: "zeta" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["zeta", "alpha", "beta"]);
+    assert.equal(settingsIn(w).forceNext, null);
+  });
+
+  it("a mark on a story not ready keeps priority order, and stays set", async () => {
+    const w = world(["alpha", "beta"]);
+    putStory(w.root, { ...w.run("beta").spec, status: "todo", id: storyId("zeta"), after: [storyId("beta")] });
+    w.limits = limitsOf({ ceiling: 98, forceNext: "zeta", stories: 1 });
     await new QueueRun(w.deps, { resume: false }).run();
-    assert.deepEqual(w.merges, ["alpha", "beta"]);
+    assert.deepEqual(w.merges, ["alpha"]);
     assert.equal(settingsIn(w).forceNext, "zeta");
   });
 

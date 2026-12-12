@@ -384,10 +384,15 @@ export function hasDone(root: Checkout, story: Story): boolean {
 
 /**
  * `readiness` with the priority blocks set aside: what a cloud launch asks, and the cloud run's planning, since a
- * priority orders the runner's picks and a launch by hand picks its own story.
+ * priority orders the runner's picks and a launch by hand picks its own story. The runner's `forceNext` story asks it
+ * too, for the same reason.
  */
 export function cloudReadiness(backlog: Backlog, story: Story): Readiness {
-  const r = readiness(backlog, story);
+  return withoutPriority(readiness(backlog, story));
+}
+
+/** `r` with the priority blocks set aside (`cloudReadiness`). */
+export function withoutPriority(r: Readiness): Readiness {
   if (r.ready) return r;
   const blocks = r.blocks.filter((b) => !PRIORITY_BLOCKS.includes(b));
   return blocks.length ? { ready: false, blocks } : { ready: true };

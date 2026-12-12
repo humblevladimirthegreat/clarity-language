@@ -281,6 +281,8 @@ export class QueueRun {
   held: string | null = null;
   /** The `stopAfter` story once seen under way in a slot (`stopHold`), as the lock records it; a reload's child reads it back. */
   fired: string | null;
+  /** Each story this run took up as the settings' `forceNext` (`forceNextTaken`): its take-up needs no priority. */
+  readonly forced = new Set<string>();
   /** The local runner's steps, or a cloud session's single-story run's (`RunMode`). */
   readonly mode: RunMode;
   /** The log lines `copyLine` took for the cloud story's log file since its last write; the next `flush` writes them. */

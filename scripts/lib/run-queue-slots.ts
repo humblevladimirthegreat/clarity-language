@@ -510,6 +510,7 @@ const clearStopAfter = (run: QueueRun): RunnerSettings => clearRunKey(run, "stop
  */
 export function forceNextTaken(run: QueueRun, id: string): void {
   if (run.refreshLimits().forceNext !== id) return;
+  run.forced.add(id);
   clearRunKey(run, "forceNext");
   run.deps.log(`run-queue: force next ${id} is taken up; cleared it in the settings file`);
 }

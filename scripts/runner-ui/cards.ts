@@ -326,8 +326,8 @@ export function forceNextButton(id: string, status: string | null, elsewhere: bo
   if (status !== "todo" || elsewhere) return null;
   const pressed = forceNextPressed(id, lastStatus?.settings ?? null);
   const title = pressed
-    ? `The runner starts ${id} next, once it is ready; press to clear the mark`
-    : `Start ${id} next: the runner's next start takes it ahead of priority order once it is ready, replacing any other story marked next`;
+    ? `The runner starts ${id} next, once nothing but a priority blocks it; press to clear the mark`
+    : `Start ${id} next: the runner's next start takes it ahead of priority order, with or without a priority, once nothing else blocks it; replaces any other story marked next`;
   return postButton({ text: "Next", title, path: "force-next", body: stopAfterBody(id, pressed) }, { cls: "force-next", pressed, poll: pollStatus });
 }
 

@@ -207,6 +207,7 @@ describe("pickStory", () => {
     assert.deepEqual(pick.kind === "start" && pick.result.passedOver, []);
     assert.equal(picked(b, { ...ctx(), forceNext: "first" }), "start first", "the plain pick itself");
     assert.equal(picked(b, { ...ctx(), forceNext: "waits" }), "start first", "a story not ready waits");
+    assert.equal(picked(of(ready("a", 1), { ...ready("np", 1), priority: null }), { ...ctx(), forceNext: "np" }), "start np", "the mark stands in for a priority");
     assert.equal(picked(b, { ...ctx(), forceNext: "gone" }), "start first", "a story that does not exist");
     assert.equal(picked(b, { ...ctx(1, null, { forced: stopped() }), forceNext: "forced" }), "start first", "a stopped story waits for resume");
     const r = ready("r", 9, true);
@@ -218,6 +219,7 @@ describe("pickStory", () => {
     assert.equal(forceNextWaits(b, "a"), null);
     assert.equal(forceNextWaits(b, "b"), "after a (todo)");
     assert.equal(forceNextWaits(b, "zz"), "no open story");
+    assert.equal(forceNextWaits(of({ ...ready("np", 1), priority: null }), "np"), null, "a missing priority is no block");
   });
 });
 

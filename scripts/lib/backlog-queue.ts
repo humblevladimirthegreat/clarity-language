@@ -8,7 +8,7 @@
 // The stories under way (`underWayNow`) are counted here for them and for a cloud launch's and an interactive claim's
 // slot checks.
 import { assertNever } from "../../src/assert.ts";
-import { type Backlog, next, type NextResult, readiness, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import { type Backlog, cloudReadiness, type NextResult, readiness, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -266,29 +266,29 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
 }
 
 /**
- * The start `forceNext` names, as `next` gives it with every other story passed over, when the story is ready and
- * `held` gives no reason against it; its `why` names the story `plain`, the pick without it, that it goes before. Null
- * with no `forceNext`, when it is `plain`'s own pick, or when its story is not ready or is held: `plain` stands then,
- * and `next --explain` says why under the `forceNext` line (`forceNextWaits`).
+ * The start `forceNext` names when its story is ready but for its priority (`forceNextWaits`) and `held` gives no
+ * reason against it; its `why` names the story `plain`, the pick without it, that it goes before. Null with no
+ * `forceNext`, when it is `plain`'s own pick, or when its story waits: `plain` stands then, and `next` says why on its
+ * `force next` line.
  */
 function forcedPick(backlog: Backlog, forceNext: string | null, held: (s: Story) => string | null, plain: RankedNext): RankedNext | null {
   if (forceNext === null || plain.story?.id === forceNext) return null;
-  const forced = next(backlog, { exclude: (s) => (s.id === forceNext ? held(s) : FORCE_NEXT_OTHER) });
-  if (forced.story?.id !== forceNext) return null;
-  return { ...forced, passedOver: [], why: `force next: taking ${forceNext}${plain.story ? ` before ${plain.story.id}` : ""}` };
+  const story = backlog.stories.find((s) => s.id === forceNext && s.status !== "done");
+  if (!story || forceNextWaits(backlog, forceNext, held) !== null) return null;
+  const report = { id: story.id, priority: story.priority, status: story.status, blocks: [], unblocks: unblocks(backlog, story.id).length };
+  const item = { kind: "story" as const, name: story.id, priority: story.priority, stories: [report] };
+  return { story, item, passedOver: [], noPriority: [], why: `force next: taking ${forceNext}${plain.story ? ` before ${plain.story.id}` : ""}` };
 }
 
-/** The block of every other story in `forcedPick`'s walk, which only that story may pass. */
-const FORCE_NEXT_OTHER = "not the force next story";
-
 /**
- * Why story `forceNext` is not what a start takes now: its readiness blocks and the reason `held` gives, or `no open
- * story` when no open story has that id. Null when it is ready and nothing holds it.
+ * Why story `forceNext` is not what a start takes now: its readiness blocks but a missing priority, its own or its
+ * epic's (`cloudReadiness`: the mark is the user's word that the story is to be built, as a priority is), and the reason `held` gives, or `no open story` when no open story has that id. Null when
+ * nothing else holds it.
  */
 export function forceNextWaits(backlog: Backlog, forceNext: string, held: (s: Story) => string | null = () => null): string | null {
   const story = backlog.stories.find((s) => s.id === forceNext && s.status !== "done");
   if (!story) return "no open story";
-  const r = readiness(backlog, story);
+  const r = cloudReadiness(backlog, story);
   const blocks = [...(r.ready ? [] : r.blocks), ...[held(story)].filter((b): b is string => b !== null)];
   return blocks.length ? blocks.join("; ") : null;
 }

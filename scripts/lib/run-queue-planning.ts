@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
-import { loadBacklog } from "./backlog.ts";
+import { loadBacklog, withoutPriority } from "./backlog.ts";
 import { epicFile, findEpic, phaseName, planFile, runBranch } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
@@ -56,12 +56,14 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
 /**
  * The story is ready (`docs/meta/procedures/backlog.md#ready-and-next`): a story that is not, such as one whose epic
  * is parked, ends its slot here with its blocks and no stop or park, as no decision is due; `next` checks it again at
- * the next pick. A cloud run's story needs no priority, as its launch does not (`cloudReadiness`).
+ * the next pick. A cloud run's story needs no priority, as its launch does not (`cloudReadiness`), and neither does one
+ * the run took up as its `forceNext` (`withoutPriority`).
  */
 function checkReady(tr: QueueRun, id: string): void {
   const backlog = loadBacklog(tr.deps.root, tr.deps.now());
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
-  const r = tr.mode.readiness(backlog, spec);
+  const mode = tr.mode.readiness(backlog, spec);
+  const r = tr.forced.has(id) ? withoutPriority(mode) : mode;
   if (!r.ready) tr.skip(id, `the story is not ready: ${r.blocks.join("; ")}`);
 }
 
