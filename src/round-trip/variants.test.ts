@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { project } from "../realize/meaning.js";
 import { readTurn, type CorpusEntry } from "./corpus.js";
-import { exampleVariants, slotDomains } from "./variants.js";
+import { exampleVariants, slotDomains, variantOf } from "./variants.js";
 
 const tables = loadDefaultTables();
 const entryOf = (ageben: string): CorpusEntry => {
@@ -39,5 +39,9 @@ describe("variant corpus", () => {
     assert.equal(exampleVariants(entryOf("zexual blohahal vezuvel."), domains, tables, seen).length, 1);
     assert.equal(exampleVariants(entryOf("zexual blohahal vezuvel."), domains, tables, seen).length, 0);
     assert.equal(exampleVariants(entryOf("zexual blohahal vezuvel."), domains, tables, new Set(), 0).length, 0);
+  });
+
+  it("makes no variant of a candidate the parser rejects", () => {
+    assert.equal(variantOf(entryOf("zexual blohahal vezuvel."), { text: "qqq.", change: "t" }, tables), undefined);
   });
 });

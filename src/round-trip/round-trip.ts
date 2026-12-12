@@ -10,7 +10,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading } from "../realize/meaning.js";
 import { allGaps, firstKey, realize, type GapKind, type Line, type Realized } from "../realize/realize.js";
 import { keepError, type FoundGap } from "../realize/gaps.js";
-import { corpus, isPhrase, readTurn, type CorpusEntry } from "./corpus.js";
+import { invariant } from "../assert.js";
+import { corpus, isPhrase, readTurn, TurnRejected, type CorpusEntry } from "./corpus.js";
 
 /** Why an example is not judged: it does not parse, a reading has an `unread` entry, or its readings did not project. */
 export type SkipReason = "noParse" | "unread" | "project";
@@ -71,6 +72,18 @@ export function firstDifference(a: readonly string[], b: readonly string[]): str
   return a.length === b.length ? "" : "sentences";
 }
 
+/**
+ * The index of the reading a `different` trip is filed under: the sentence a `firstDifference` path starts with, or the
+ * first reading when the sentence counts differ (`sentences`). Throws on any other path (`""`, two equal forms): a
+ * different verdict with no difference is a bug in the judge.
+ */
+export function differenceIndex(path: string): number {
+  if (path === "sentences") return 0;
+  const head = path.split(".")[0]!;
+  invariant(/^\d+$/.test(head), `a different trip's path starts with no sentence index: "${path}"`);
+  return Number(head);
+}
+
 /** The path to the first differing value, or undefined when equal. */
 function diffPath(x: unknown, y: unknown): string[] | undefined {
   if (JSON.stringify(x) === JSON.stringify(y)) return undefined;
@@ -101,14 +114,15 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   if (judged.verdict === "different") {
     if (judged.error) return { ...done, verdict: "different", key: keyAt(0), path: "parse", detail: judged.error };
     const path = firstDifference(canonicalReadings(readText(entry.ageben, tables), tables).sentences, canonicalReadings(readText(out.ageben, tables), tables).sentences);
-    return { ...done, verdict: "different", key: keyAt(Number(path.split(".")[0]) || 0), path };
+    return { ...done, verdict: "different", key: keyAt(differenceIndex(path)), path };
   }
   if (out.ageben === entry.ageben) return { ...done, verdict: "ok", key: keyAt(0) };
   let again: ReturnType<typeof realizeAll>;
   try {
     again = realizeAll(readTurn(out.ageben, tables), tables, isPhrase(out.ageben));
   } catch (error) {
-    return { ...done, verdict: "different", key: keyAt(0), path: "idempotence", detail: (error as Error).message };
+    if (!(error instanceof TurnRejected)) throw error;
+    return { ...done, verdict: "different", key: keyAt(0), path: "idempotence", detail: error.message };
   }
   if ("gap" in again || again.gloss !== out.gloss) return { ...done, verdict: "different", key: keyAt(0), path: "idempotence", detail: "gap" in again ? again.gap.detail : again.gloss };
   return { ...done, verdict: "ok", key: keyAt(0) };

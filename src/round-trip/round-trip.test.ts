@@ -11,9 +11,9 @@ import { loadDefaultTables } from "../parse/index.js";
 import { allGaps, realize, spellGloss, type Line } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
-import { isPhrase, readTurn } from "./corpus.js";
+import { isPhrase, readTurn, TurnRejected } from "./corpus.js";
 import { formatKeys } from "./ratchet-files.js";
-import { checkRatchet, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+import { checkRatchet, differenceIndex, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
 
 const tables = loadDefaultTables();
 
@@ -566,6 +566,18 @@ describe("round trip", () => {
     assert.equal(firstDifference(['{"a":1}', '{"b":{"c":[1,2]}}'], ['{"a":1}', '{"b":{"c":[1,3]}}']), "1.b.c.1");
     assert.equal(firstDifference(['{"a":1}'], ['{"a":1}', '{"a":2}']), "sentences");
     assert.equal(firstDifference(['{"a":1}'], ['{"a":1}']), "");
+  });
+
+  it("files a difference under its sentence's reading, the first when the counts differ, and throws on a path with no sentence", () => {
+    assert.equal(differenceIndex("1.b.c.1"), 1);
+    assert.equal(differenceIndex("sentences"), 0);
+    assert.throws(() => differenceIndex(""), /no sentence index: ""/);
+    assert.throws(() => differenceIndex("claim.roles"), /no sentence index: "claim.roles"/);
+  });
+
+  it("throws TurnRejected on a sentence or phrase the parser rejects", () => {
+    assert.throws(() => readTurn("qqq.", tables), TurnRejected);
+    assert.throws(() => readTurn("qqq", tables), TurnRejected);
   });
 
   it("ids a trip by its page and text, so it survives moving on its page, and lists it with its text", () => {
