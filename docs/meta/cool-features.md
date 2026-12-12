@@ -23,6 +23,38 @@ Not yet posted. Read the owning grammar page before drafting.
 
 ## Recent posts
 
+### Any Passage as a Collapsible Mind Map
+
+Not a feature of the language itself but around its tooling. In my interpreter post I listed a mind map view as one of the things it would enable, and it works now: paste some Ageben into the Inspect page, click Map, and the passage is drawn as a tree you can fold.
+
+The topic sits at the root, each sentence gets a node under it, and under each sentence are who did what to whom. Anything deeper starts folded, so a long passage stays readable.
+
+> `xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol uom thagom.`
+>
+> x-Azozon | z-TOPIC | d-Alazun | v-see . z-←Alazun | v-tell | b-TOPIC . z-TOPIC | v-run | [contrary-to | th-plan-itinerary]
+>
+> "Azozon sees Alazun. Alazun tells them. They run, which wasn't the plan."
+
+```
+🦢 Azozon
+├─ see
+│  ├─ Azozon → topic
+│  └─ Alazun
+├─ tell
+│  ├─ Alazun → Alazun in "see"
+│  └─ Azozon → topic
+└─ run  [contrary to plan]
+   └─ Azozon → topic
+```
+
+Note that in the English, "they" could be either person. Ageben pronouns point by role, so the code always knows who "they" is. That's what lets the map draw each pronoun as the person it means, with an arrow back to where they came up.
+
+Anything that changes the claim, like "contrary to the plan", "reportedly", "although" or a question, stays on the sentence as a badge. You can fold a branch away and still see whose claim it is and how sure they are.
+
+It only understands Ageben, and a sentence that doesn't parse just shows up as raw text in its place. It doesn't summarize or merge anything either: it's the passage, laid out so you can see its structure at a glance.
+
+Full docs: https://clarityconlang.com/grammar/inspect.html
+
 ### Tone Marks
 
 Ageben adds punctuation that other languages don't to capture more distinctions and how the sentence should be conveyed:
@@ -155,31 +187,11 @@ The CLUES evidential is attached to Alazun (proper name) so you are saying that 
 
 Full docs: https://clarityconlang.com/grammar/holder.html#holder
 
-### Finger Code
-
-Ageben's relatively small alphabet (14 consonants and 4 vowels) and fairly consistent CV syllable structure allows for an easy-to-learn two-handed manual phonology.
-
-You use your dominant hand to spell consonants by raising the number of fingers for the letter's position in the alphabet. Your thumb represents adding five. Once you get to 11, you hook the fingers to keep counting.
-
-At the same time as the right hand, you use your left hand to spell one of the four vowels for the syllable, simply raising the number of fingers for the vowel.
-
-It is easy to remember each letter's number position because the digit names also go in alphabetical order: *ba* means one, *b* is the first consonant and *a* is the first vowel. *do* means two, *d* is the second consonant and *o* is the second vowel, etc.
-
-This isn't meant to be a proper sign language as it's probably too slow for consistent use, but it should work well as an easy-to-use system everyone can learn for signing a couple of words. Example uses:
-
-* communicating across a loud room ("get margarita")
-
-* surreptitious communication by tapping someone's body using the same code ("let's go")
-
-* mute/deaf/hard-of-hearing communication when one party isn't fluent in sign language
-
-The finger code can also be applied to music though I'm still iterating on the design for that.
-
-full docs: https://clarityconlang.com/grammar/finger-code.html
-
 ## Older posts (summaries)
 
 Full text is in [cool-features-archive.md](cool-features-archive.md). Newest first.
+
+* **Finger Code**: a two-handed manual alphabet: the dominant hand counts the consonant's alphabet position (thumb adds five, hooked fingers past ten) while the other hand shows the vowel; digit names follow alphabet order (*ba* one, *do* two), for a word or two across a loud room or by tapping.
 
 * **The last four letters of a stem carry distinct meanings**: in a VCVCVC stem the second vowel is size, the second consonant kind, the third vowel job, and the last consonant concrete / abstract / proper (`amahul` mountain, `amahum` challenge; `agebel` glasses, `ageben` the language's name).
 

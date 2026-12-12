@@ -3,6 +3,28 @@
 
 Full text of older posts to the r/conlangs Cool Features You've Added thread, moved out of [cool-features.md](cool-features.md) to save context. Newest first. Spellings and details may be out of date.
 
+### Finger Code
+
+Ageben's relatively small alphabet (14 consonants and 4 vowels) and fairly consistent CV syllable structure allows for an easy-to-learn two-handed manual phonology.
+
+You use your dominant hand to spell consonants by raising the number of fingers for the letter's position in the alphabet. Your thumb represents adding five. Once you get to 11, you hook the fingers to keep counting.
+
+At the same time as the right hand, you use your left hand to spell one of the four vowels for the syllable, simply raising the number of fingers for the vowel.
+
+It is easy to remember each letter's number position because the digit names also go in alphabetical order: *ba* means one, *b* is the first consonant and *a* is the first vowel. *do* means two, *d* is the second consonant and *o* is the second vowel, etc.
+
+This isn't meant to be a proper sign language as it's probably too slow for consistent use, but it should work well as an easy-to-use system everyone can learn for signing a couple of words. Example uses:
+
+* communicating across a loud room ("get margarita")
+
+* surreptitious communication by tapping someone's body using the same code ("let's go")
+
+* mute/deaf/hard-of-hearing communication when one party isn't fluent in sign language
+
+The finger code can also be applied to music though I'm still iterating on the design for that.
+
+full docs: https://clarityconlang.com/grammar/finger-code.html
+
 ### The last four letters of a stem carry distinct meanings
 
 Most stems in Ageben have six letters of the form VCVCVC. Everything but the first two letters have a meaning loosely applied to help you remember what the word is. The first vowel and consonant are used to disambiguate between similar words.
