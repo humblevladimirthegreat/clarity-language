@@ -1,6 +1,6 @@
 # Handoff: `lean-tests-git-mocks`
 
-**Status:** IN PROGRESS, 2026-12-12, phase 4 done, parked on D5's and D6's reading (*Decisions for the user*). *Decided by agent:* the `cleanGit` default in `wave-active.ts` and `unit-baseline.ts`; the store's upgrade tests keep files; a test that builds no repo moves out of a file that builds one (see below).
+**Status:** IN PROGRESS, 2026-12-12, phase 4 done, Definition of Done holds (the user read D5 as (b) and D6 as (a)). *Decided by agent:* the `cleanGit` default in `wave-active.ts` and `unit-baseline.ts`; the store's upgrade tests keep files; a test that builds no repo moves out of a file that builds one (see below).
 
 Story: `lean-tests-git-mocks.md`; design `lean-tests.md#git-mocks`. Phases 1 and 2 moved every module that runs git onto a `GitRun` and its tests onto `mockGit`; phases 3 and 4 cut the slowest real-repo tests. What is left turns on the two decisions below, then the landing.
 
@@ -10,9 +10,9 @@ Story: `lean-tests-git-mocks.md`; design `lean-tests.md#git-mocks`. Phases 1 and
 - **D2** each test of such a module passes a `node:test` mocked `GitRun`, one real-repo test per module, no test of git's own behaviour: holds (C2 to C22).
 - **D3** the backlog store's tests open SQLite in `:memory:` unless a file is their subject: holds (C12a).
 - **D4** any mocking package added is named here with why: none added; holds.
-- **D5** test files that build a real git repo take at most 15 s together: 18.4 s now; open on decision 1 (C24).
-- **D6** full runs set `TEST_BUDGETS=1`; no test the story added or changed is in their per-test warnings: open on decision 2 (C24).
-- **D7** `npm run verify -- --since main` passes: C25.
+- **D5** test files that build a real git repo take at most 15 s together, read as 30 % of the before figure at this measure (27.9 s): 26.1 s at load about 9 in the last full run; holds.
+- **D6** full runs set `TEST_BUDGETS=1`; a story test in their per-test warnings is only a module's one real-repo test, under 0.5 s alone: holds (C24 put backlog's backup/restore on a mocked git).
+- **D7** the full `TEST_BUDGETS=1 npm run verify`: 0 new since the baseline (`lint ageben` fails on the baseline only); the runner checks `--since main` after its rebase.
 
 ## Done items that hold
 
@@ -36,6 +36,7 @@ None: every cluster begun is finished.
 
 ## Facts
 
+- **After C24** (the last full verify, `TEST_BUDGETS=1`, load about 9, the suite 232 s against the 177 s record): repo-building 34 files, 26.1 s; the largest unit-worktree 6.8, then lint-meta-docs 1.5, unit-baseline 1.3. `test-times -- --areas`: `language 81 2069 31.1 23.5`, `engine 161 2349 90.5 45.6`, `learner 38 533 8.0 1.5`, `workflow 158 1971 59.1 19.5`, `tooling 116 1360 43.4 30.2`, `total 554 8282 232.0 120.3`. Story tests in the per-test warnings: lint-meta-docs 1.1, unit-baseline 1.0, run-story-land 0.7, backlog-store-backup's real clone 0.6, each its module's one real-repo test and with no warning when its file runs alone; engine-diff's lock waits (`lean-tests-mock-clock`'s subject). backlog's backup/restore runs on `objectGit` in `scripts/backlog.test.ts`, a mock holding the snapshot's objects by sha-1; `snapshotGit` takes a mocked `input` carried on the CLI's `GitRun`.
 - **Measure for D5.** *Test files that build a real git repo* are the test files that run `git init` or `git clone`, themselves or through `scripts/lib/backlog-legacy-fixture.ts` or `scripts/merge-drivers/test-repo.ts`. Their seconds come from the full run's `tmp/logs/test-times-*.json` (`files`). The script is `tmp/scratch/repo-tests.mjs` in the run worktree (`node tmp/scratch/repo-tests.mjs 1` lists each file); it sums `files` for the test files matching `grep -rlE '(git|gitIn|run)\(.{0,30}"(init|clone)"|\["(init|clone)"|backlog-legacy-fixture|merge-drivers/test-repo|\./test-repo' scripts src --include='*.test.ts' --include='*.test.mjs'`.
 - **Before (D5)**, the full run of 2026-12-11 (main's `tmp/logs`): repo-building test files 37, 92.9 s. `test-times -- --areas`: `language 79 2052 50.8 38.6`, `engine 160 2334 144.5 92.5`, `learner 36 521 12.1 4.8`, `workflow 154 1982 166.3 67.0`, `tooling 110 1401 83.5 63.0`, `total 539 8290 457.2 266.0`.
 - **After phase 3** (its full verify, load about 7): repo-building 36 files, 28.7 s; the largest backlog-migrate 4.4, verify-snapshot 3.5, unit-worktree 2.8, runner-ui 2.7, backlog 2.7, token-report 2.0, engine-diff 1.5, then each under 1 s. `test-times -- --areas`: `language 81 2068 27.0 20.9`, `engine 161 2341 85.0 47.0`, `learner 38 532 8.2 2.5`, `workflow 157 2008 56.9 9.2`, `tooling 114 1350 36.2 25.3`, `total 551 8299 213.4 104.9`. Suite record 368 → 213 s (`test-times.tsv`).
