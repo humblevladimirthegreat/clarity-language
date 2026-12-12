@@ -6,7 +6,7 @@
       "split-file": 1250,
       "split-grammar": 250,
       "write-script": 1300,
-      "write-test": 1100
+      "write-test": 1800
     },
     "docs/meta/grammar-docs.md": {
       "(core)": 500,
