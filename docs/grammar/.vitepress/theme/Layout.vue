@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
-import { useRoute, withBase } from 'vitepress'
+import { useData, useRoute, withBase } from 'vitepress'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import RootsTableSort from '../components/RootsTableSort'
 import NameChip from '../components/NameChip.vue'
-import { applyHashRedirect } from '../lib/hash-redirect'
+import { applyHashRedirect, stripSiteBase } from '../lib/hash-redirect'
 import { data as hashRows } from '../lib/hash-redirects.data'
 
 const siteBuildIso = __SITE_BUILD_ISO__
 const siteBuildEt = __SITE_BUILD_ET__
 
 const route = useRoute()
+const { site } = useData()
 
 watch(
   () => route.data.isNotFound,
@@ -39,8 +40,9 @@ onUnmounted(() => {
 
 watch(
   () => [route.path, hash.value] as const,
-  ([path, hash]) => {
+  ([fullPath, hash]) => {
     if (typeof location === 'undefined') return
+    const path = stripSiteBase(fullPath, site.value.base)
     const next = applyHashRedirect(path, hash, hashRows)
     if (!next) return
     const dest = withBase(next.path) + location.search + (next.hash ? `#${next.hash}` : '')

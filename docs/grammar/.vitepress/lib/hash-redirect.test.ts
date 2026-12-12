@@ -5,6 +5,7 @@ import {
   applyHashRedirect,
   pageToRoutePath,
   routePathToPage,
+  stripSiteBase,
   type HashRedirect,
 } from './hash-redirect.js'
 
@@ -58,5 +59,16 @@ describe('route path round-trip', () => {
     assert.equal(routePathToPage('/'), 'index.md')
     assert.equal(pageToRoutePath('rank-joins.md'), '/rank-joins.html')
     assert.equal(pageToRoutePath('index.md'), '/')
+  })
+
+  it('strips the site base from a browser route path', () => {
+    assert.equal(stripSiteBase('/grammar/spans.html', '/grammar/'), '/spans.html')
+    assert.equal(stripSiteBase('/grammar/', '/grammar/'), '/')
+    assert.equal(stripSiteBase('/spans.html', '/'), '/spans.html')
+    assert.equal(stripSiteBase('/spans.html', '/grammar/'), '/spans.html')
+    assert.deepEqual(
+      applyHashRedirect(stripSiteBase('/grammar/joins.html', '/grammar/'), 'intermediate', map),
+      { path: '/rank-joins.html', hash: '' },
+    )
   })
 })
