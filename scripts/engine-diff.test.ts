@@ -5,10 +5,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadDefaultTables } from "../src/parse/index.js";
-import { project } from "../src/realize/meaning.js";
-import { readTurn } from "../src/round-trip/corpus.js";
-import { commitsSince, gitTreeState, runEngines, substituteLetter } from "./engine-diff.js";
+import { commitsSince, gitTreeState, substituteLetter } from "./engine-diff.js";
 import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
 import { git as gitRun } from "./lib/git-run.ts";
 import {
@@ -277,36 +274,10 @@ function watch(child: ChildProcess): Watched {
   return { child, out: () => out, exited: () => exited, printed, done };
 }
 
-// The suites below wait on child processes (a sharded run's children, spawned scripts and probes), so they run
-// side by side: no two share a file or a lock, and each one's tests run in order (`concurrency: false`, which a
-// suite would otherwise take from this one).
+// The suites below wait on child processes (spawned scripts and probes; the engine runs are in engine-diff-run.test.ts),
+// so they run side by side: no two share a file or a lock, and each one's tests run in order (`concurrency: false`,
+// which a suite would otherwise take from this one).
 describe("engine-diff runs and scripts", { concurrency: true }, () => {
-  describe("engine-diff run", { concurrency: false }, () => {
-    it("records accept with the gloss, reject with the rejection id, and the reading", async () => {
-      const ok = "zazozon vehohel el bledohel.";
-      const bad = "zazozon vehohel el bledohel?";
-      const run = await runEngines(["parse", "read"], [ok, bad]);
-      assert.equal(run.records.parse!.get(sentenceKey(ok)), "accept z-Azozon | v-sit | [at | bl-table]");
-      assert.equal(run.records.parse!.get(sentenceKey(bad)), "reject sentenceEndMark");
-      assert.match(run.records.read!.get(sentenceKey(ok))!, /^#[0-9a-f]{12}$/);
-      assert.match(run.records.read!.get(sentenceKey(bad))!, /^error /);
-      assert.equal(run.texts.get(sentenceKey(ok)), ok);
-    });
-
-    it("records a round-trip text's realized spelling and gloss", async () => {
-      const text = "zazozon vehohel el bledohel.";
-      const tables = loadDefaultTables();
-      const meanings = project(readTurn(text, tables), tables);
-      // Both at once: the two child processes of the run with 2 jobs build their engines while this one realizes.
-      const runs = await Promise.all([2, 1].map((jobs) => runEngines(["realize"], [], jobs, () => [{ ageben: text, meanings }])));
-      for (const run of runs) {
-        assert.deepEqual([...run.records.realize!.keys()], [sentenceKey(text)]);
-        assert.match(run.records.realize!.get(sentenceKey(text))!, /^realized \S.* = \S/);
-        assert.equal(run.texts.get(sentenceKey(text)), text);
-      }
-    });
-  });
-
   describe("engine-diff --wait", { concurrency: false, skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
     let dir = "";
     const runFile = () => join(dir, "engine-diff-run.json");
