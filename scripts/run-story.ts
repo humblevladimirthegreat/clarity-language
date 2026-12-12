@@ -233,7 +233,7 @@ export function storyArgs(argv: readonly string[], io?: CliIo): StoryArgs {
  * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), so the file is usable (a run
  * needs a limit); every other key its default.
  */
-export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 });
+export const landingSettings = (): string => formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 });
 
 /**
  * The launch's real deps for the main checkout `root`: the routine's fire with its keys from `root`'s `.env`, the
@@ -255,7 +255,7 @@ export function launchDeps(root: string): LaunchDeps {
 /**
  * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a
  * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
- * (`LANDING_SETTINGS`) that neither stop nor reload: the runner's settings file is the runner's. The merge reads the
+ * (`landingSettings`) that neither stop nor reload: the runner's settings file is the runner's. The merge reads the
  * story's run from the backlog's store, where the watcher's copy of the branch put it, and writes its own steps there
  * as `watcher`, the one writer a cloud story's run takes outside its session; a claimed story's as `here`. The
  * landing of a claimed story also records its cost (`recordHereCost`), reads the runner's settings file for the retro
@@ -263,7 +263,7 @@ export function launchDeps(root: string): LaunchDeps {
  * store up (`backupMain`).
  */
 function watchDeps(root: MainCheckout): WatchDeps {
-  const settings = LANDING_SETTINGS;
+  const settings = landingSettings();
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
   const queueRun = (writer: "watcher" | "here") => new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false, writer });
   return {

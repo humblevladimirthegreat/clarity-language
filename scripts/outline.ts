@@ -355,6 +355,7 @@ function argPath(path: string): string {
 
 function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
+  exitOnClosedPipe();
   const opts: Options = {
     depth: Number(flags.depth),
     minTokens: Number(flags["min-tokens"]),
@@ -434,7 +435,8 @@ const BAND_LESSONS = { beginner: beginnerLessons, intermediate: intermediateLess
 export const DUMP_TOKEN_LIMIT = 20_000;
 
 /** The reading path once: bare file names, `clause.md`. */
-const READING_PATH = pathPages();
+let readingOrder: string[] | undefined;
+const readingPath = (): string[] => (readingOrder ??= pathPages());
 
 /** A path relative to the working directory, `/`-separated, as the dump prints it. */
 const shownPath = (path: string): string => relative(process.cwd(), path).split(sep).join("/") || ".";
@@ -442,7 +444,7 @@ const shownPath = (path: string): string => relative(process.cwd(), path).split(
 /** A page's index on the reading path, or -1 when its file name is not on it or the file is not where `pageRelPath` puts it. */
 function pathRank(file: string, grammarDir: string): number {
   const rel = relative(resolve(grammarDir), resolve(file)).split(sep).join("/");
-  const rank = READING_PATH.indexOf(basename(rel));
+  const rank = readingPath().indexOf(basename(rel));
   return rank >= 0 && pageRelPath(rel) === rel ? rank : -1;
 }
 
@@ -470,9 +472,9 @@ export function bandPages(band: Band, grammarDir = GRAMMAR_DIR): string[] {
 
 /** Every page of the reading path up to and including `page` (a file name or a path), as paths under `grammarDir`. */
 export function throughPages(page: string, grammarDir = GRAMMAR_DIR): string[] {
-  const end = READING_PATH.indexOf(basename(page));
+  const end = readingPath().indexOf(basename(page));
   if (end < 0) throw new Error(`--through: ${page} is not on the reading path (docs/grammar/.vitepress/lib/reading-order.ts)`);
-  return READING_PATH.slice(0, end + 1).map((name) => shownPath(join(grammarDir, pageRelPath(name))));
+  return readingPath().slice(0, end + 1).map((name) => shownPath(join(grammarDir, pageRelPath(name))));
 }
 
 /** The dump of the pages, in the order given: each page's outline with summaries and form lines, a blank line between pages. */
@@ -523,6 +525,5 @@ function exitOnClosedPipe(): void {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  exitOnClosedPipe();
   main();
 }

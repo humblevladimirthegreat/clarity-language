@@ -1,7 +1,6 @@
 # Test files allowed past the test cost budget (docs/meta/testing.md#test-cost), one `path<TAB>reason` row each.
 # The reason names what the file covers that a cheaper test could not. `npm test` warns on a row with no reason, and on
 # one whose file now runs well under the budget.
-scripts/script-help.test.ts	spawns every package.json script once with --help under the write guard: that nothing a script loads does work or writes a file before defineCli reads the line is only shown by running the script itself
 scripts/lib/heavy-lock.test.ts	runs holders under real flock locks and slots in temp folders: lock order, waiting, signals and the slot cap are only shown by real processes contending
 scripts/lib/verify-snapshot.test.ts	runs the snapshot baseline in a throwaway git repository with the real verify --wait and --changed waiting on its locks: that they wait is only shown by running them
 src/round-trip/round-trip-ratchet.test.ts	round-trips every doc example in docs/grammar against the stored ratchet: that no listed ok trip fails and no key at 0 gains a failure is only shown by realizing and rereading the whole corpus

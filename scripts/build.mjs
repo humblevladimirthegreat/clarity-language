@@ -160,6 +160,7 @@ const jobs = [
   run("lint unused results", bin("tsx"), ["scripts/lint-unused-results.ts"]),
   run("lint fallbacks", bin("tsx"), ["scripts/lint-fallbacks.ts"]),
   run("lint test hooks", bin("tsx"), ["scripts/lint-test-hooks.ts"]),
+  run("lint cli entries", bin("tsx"), ["scripts/lint-cli-entries.ts"]),
   run("lint prose style", bin("tsx"), ["scripts/lint-prose-style.ts"]),
   run("lint agent summaries", bin("tsx"), ["scripts/lint-agent-summaries.ts"]),
   run("lint cheat sheets", bin("tsx"), ["scripts/lint-cheat-sheets.ts"]),

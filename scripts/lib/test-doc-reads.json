@@ -464,6 +464,10 @@
     "hash": "241878caa124",
     "reads": []
   },
+  "scripts/lib/cli-entry-lint.test.ts": {
+    "hash": "d086113b72e2",
+    "reads": []
+  },
   "scripts/lib/cluster-size.test.ts": {
     "hash": "764247a173ed",
     "reads": []
@@ -1263,7 +1267,7 @@
     "reads": []
   },
   "scripts/lib/run-story-land.test.ts": {
-    "hash": "f08f1489b309",
+    "hash": "047f12956b36",
     "reads": []
   },
   "scripts/lib/run-story-launch-flow.test.ts": {
@@ -1654,10 +1658,6 @@
   },
   "scripts/runner-ui.test.ts": {
     "hash": "4f16403b6d4c",
-    "reads": []
-  },
-  "scripts/script-help.test.ts": {
-    "hash": "2078b3b09a41",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
