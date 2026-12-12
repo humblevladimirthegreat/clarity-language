@@ -8,6 +8,12 @@
       ],
       "why": "user: check whether it's safe to do doc-tools now; find-realize expected to finish within 20 minutes. Overlap is only scripts/lint-fallbacks-baseline.json and test-doc-reads.json, disjoint entries"
     },
+    "landingBegun": {
+      "at": "2026-12-12T12:41:43.672Z",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "merged",
+      "tip": "3c690ab1c61be284e9a39b0f9b06c456b148c4a1"
+    },
     "reading": {
       "resets_at": "2026-12-15T03:00:00.000Z",
       "used": 70
@@ -19,15 +25,42 @@
   },
   "life": {
     "finished": [],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "47a24b50-f18d-40ef-82c1-5e97e95ef36a"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 3.455358200000001
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-12T12:30:47.781Z"
   },
   "priority": {

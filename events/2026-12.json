@@ -17673,5 +17673,218 @@
       "id": "lean-tests-budgets",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T12:41:43.597Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 3.455358200000001
+      }
+    },
+    "seq": 987,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:41:43.635Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "finishing"
+    },
+    "seq": 988,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:41:43.660Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:41:43.652Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "rebase",
+      "tip": "3c690ab1c61be284e9a39b0f9b06c456b148c4a1"
+    },
+    "seq": 989,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:41:43.683Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:41:43.672Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "here-landing-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "merged",
+      "tip": "3c690ab1c61be284e9a39b0f9b06c456b148c4a1"
+    },
+    "seq": 990,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:41:43.705Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:41:43.699Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "rebase",
+      "tip": "3c690ab1c61be284e9a39b0f9b06c456b148c4a1"
+    },
+    "seq": 991,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:41:43.787Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:41:43.781Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "rebase",
+      "tip": "b9e676ad63563d98b4a1a62f353e1e81996e5ec2"
+    },
+    "seq": 992,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:41:46.530Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:41:46.526Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "verify",
+      "tip": "537b33511e75ac84345b2f2817362fb2d2aa8234"
+    },
+    "seq": 993,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:44:44.915Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 994,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:44:44.990Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:44:44.975Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "merge",
+      "tip": "537b33511e75ac84345b2f2817362fb2d2aa8234"
+    },
+    "seq": 995,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:44:45.455Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:44:45.449Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "65cac3391c2f5b99ae695f8bedbabe3a43b26c9d",
+      "step": "fold",
+      "tip": "537b33511e75ac84345b2f2817362fb2d2aa8234"
+    },
+    "seq": 996,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:44:46.200Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:44:46.193Z",
+      "id": "fail-loudly-doc-tools",
+      "kind": "step-begun",
+      "main": "65cac3391c2f5b99ae695f8bedbabe3a43b26c9d",
+      "step": "cleanup",
+      "tip": "537b33511e75ac84345b2f2817362fb2d2aa8234"
+    },
+    "seq": 997,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:44:46.653Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "done"
+    },
+    "seq": 998,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
   }
 ]
