@@ -216,9 +216,9 @@ Make the hook-compound and stem glosses throw on a missing sense, narrow two mar
 2. `src/echo-metric.ts`: export `pronCacheExists()` (or `PRON`). In `src/lexicon-place.ts`, check that the cache exists before `loadPron` and drop the catch and its marker; a cache that exists but does not parse then throws.
 3. `src/game/lexicon.ts`: add `has(concrete)` to `GameLexicon`. In `src/game/lint.ts`, replace the catch at lines 57–61 with a check on `has`, keeping the finding's text.
 4. `src/retie/verify.ts`: remove the `unbound` path and `hasUnboundResume`. A resume left on an old root already fails as binding drift. Keep the tests in `src/retie/retie-tokens.test.ts` passing, and drop any case that only covered the dead path. The running `fail-loudly-find-realize` also edits `src/retie/`; whichever lands second rebases.
-5. Run `npm run lint:fallbacks`; if a count fell, lower the baseline with `npm run lint:fallbacks -- --write-baseline`.
+5. Run `npm run lint:fallbacks`; it must pass.
 
-**Files:** `src/parse/classify.ts`, `src/parse/morph-gloss-labels.ts` and their tests, `src/echo-metric.ts`, `src/lexicon-place.ts`, `src/game/lexicon.ts`, `src/game/lint.ts`, `src/retie/verify.ts`, `src/retie/retie-tokens.test.ts`, `scripts/lint-fallbacks-baseline.json`.
+**Files:** `src/parse/classify.ts`, `src/parse/morph-gloss-labels.ts` and their tests, `src/echo-metric.ts`, `src/lexicon-place.ts`, `src/game/lexicon.ts`, `src/game/lint.ts`, `src/retie/verify.ts`, `src/retie/retie-tokens.test.ts`.
 
 
 ## Definition of Done
