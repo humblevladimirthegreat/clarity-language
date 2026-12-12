@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "692dc065f53e",
+    "hash": "aa347b3c3f37",
     "reads": []
   },
   "scripts/cheat-sheet-blocks.test.ts": {
@@ -1524,7 +1524,7 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "798007135818",
+    "hash": "c3ef0a5f0b31",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]

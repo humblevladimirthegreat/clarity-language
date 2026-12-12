@@ -868,23 +868,34 @@ describe("backlog: migrate", () => {
 
   it("moves the files into a store with `--write`, in one commit, the four views reading the same", () => {
     oldFiles();
-    commitCheckout();
-    const head = must("rev-parse", "HEAD");
-    const out = gitCli("migrate", "--write");
+    // A checkout on main whose one commit moves HEAD, with `c.state.json` tracked; every other read finds nothing.
+    let head = "1".repeat(40);
+    const fake = mockGit(
+      {
+        "rev-parse --git-common-dir": ".git",
+        "rev-parse --is-inside-work-tree": "true",
+        "rev-parse --verify": () => head,
+        "rev-parse HEAD": () => head,
+        "symbolic-ref": "main",
+        "ls-files -z": `${STORIES_DIR}/c.state.json`,
+        commit: () => ((head = "2".repeat(40)), ""),
+      },
+      "",
+    );
+    const out = run(["migrate", "--write"], root, {}, fake);
     try {
       assert.equal(out.code, 0, out.lines.join("\n"));
       assert.equal(out.lines.at(-1), "`next --explain`, `next --count 10`, `refine`, `the runner's --status` read the same before and after");
-      assert.match(out.lines.at(-2)!, /^cut the moved values from 3 story file\(s\) and 3 epic\(s\) and deleted 1 state file\(s\), in commit /);
+      assert.match(out.lines.at(-2)!, /^cut the moved values from 3 story file\(s\) and 3 epic\(s\) and deleted 1 state file\(s\), in commit 222222222222$/);
       assert.ok(existsSync(join(root, ".git", "backlog", "store.db")));
-      assert.equal(must("rev-parse", "HEAD~1"), head);
-      assert.equal(must("status", "--porcelain"), "");
+      assert.deepEqual(gitCalls(fake).filter((call) => /^(add|commit|reset) /.test(call)).map((call) => call.split(" ")[0]), ["add", "commit"]);
       assert.deepEqual(storeFor(root).story(storyId("c"))?.life, { status: "planned", phases: ["1", "2"], phase: "1" });
       assert.deepEqual([storeFor(root).story(storyId("a"))?.priority?.value, storeFor(root).story(storyId("b"))?.skipRetro, storeFor(root).epic(epicFile("f.md"))?.priority?.value], [2, true, 2]);
       assert.deepEqual(parseStoryFile(storyId("b"), readFileSync(join(root, STORIES_DIR, "b.md"), "utf8"), false).legacy, []);
       assert.ok(!existsSync(join(root, STORIES_DIR, "c.state.json")));
       // The commands read the store the move left for the checkout.
-      assert.deepEqual(cli("next"), { lines: ["when c ends: a (e.md, p2)"], errors: [], code: 0 });
-      assert.deepEqual(gitCli("migrate", "--write").code, 0);
+      assert.deepEqual(run(["next"], root, {}, fake), { lines: ["when c ends: a (e.md, p2)"], errors: [], code: 0 });
+      assert.deepEqual(run(["migrate", "--write"], root, {}, fake).code, 0);
     } finally {
       if (out.code === 0) storeFor(root).close();
     }

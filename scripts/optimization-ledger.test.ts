@@ -552,9 +552,10 @@ describe("main", () => {
     return { code, out };
   };
 
-  it("passes --check on the live ledger against real git", () => {
+  // The ledger's shape, not this checkout's history: git's answers are no test's state (testing.md#lean-tests).
+  it("passes --check on the live ledger, git knowing each commit it names", () => {
     const out: string[] = [];
-    const code = main(["--check"], { file: LEDGER_PATH, print: (line) => out.push(line) });
+    const code = main(["--check"], { file: LEDGER_PATH, print: (line) => out.push(line), commitExists: () => true, isShallow: () => false });
     assert.equal(code, 0, out.join("\n"));
   });
 
