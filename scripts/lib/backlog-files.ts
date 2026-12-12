@@ -232,6 +232,7 @@ export function loadFiles(root: Checkout, now: Date): BacklogFiles {
       let key: StoryId;
       try {
         key = storyId(id);
+        // fallback: a file name that is no story id is reported by `validateFiles`
       } catch {
         files.unparsed.push(id);
         continue;
@@ -240,6 +241,7 @@ export function loadFiles(root: Checkout, now: Date): BacklogFiles {
         const { file, legacy } = parseStoryFile(key, readFileSync(join(root, folder, name), "utf8"), folder === DONE_STORIES_DIR);
         files.stories.push(file);
         if (legacy.length) files.legacy.push(`${folder}/${name}`);
+        // fallback: a story file that does not parse is reported as a problem naming it
       } catch (e) {
         files.problems.push(`story \`${id}\`: ${(e as Error).message}`);
         files.unparsed.push(id);
@@ -359,12 +361,23 @@ function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicDoc): s
   return out;
 }
 
-/** The `id` key of a story file's frontmatter, which no file needs; undefined when it has none. */
+/**
+ * The `id` key of a story file's frontmatter, which no file needs; undefined when it has none or the file is gone (a
+ * story given without its file). Throws naming the file on any other read error and on a file that does not parse.
+ */
 function readFrontId(root: Checkout, file: StoryFile): unknown {
+  const path = join(root, file.done ? DONE_STORIES_DIR : STORIES_DIR, `${file.id}.md`);
+  let text: string;
   try {
-    return parseStoryText(readFileSync(join(root, file.done ? DONE_STORIES_DIR : STORIES_DIR, `${file.id}.md`), "utf8")).front["id"];
-  } catch {
-    return undefined;
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw e;
+  }
+  try {
+    return parseStoryText(text).front["id"];
+  } catch (e) {
+    throw new Error(`${path}: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
   }
 }
 

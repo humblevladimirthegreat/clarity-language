@@ -101,8 +101,9 @@ function hasStatus(text: string): boolean {
   try {
     const front: unknown = JSON.parse(block);
     return typeof front === "object" && front !== null && Object.hasOwn(front, "status");
-  } catch {
+  } catch (e) {
     // A block that does not parse is still read for the key, so a broken file does not hide the old format.
+    if (!(e instanceof SyntaxError)) throw e;
     return /^\s*"status"\s*:/m.test(block);
   }
 }
@@ -171,6 +172,7 @@ export function openClone(root: string, opts: CloneStoreOptions = {}): Store<Sto
     if (e instanceof StoreVersionError && opts.readOnly && e.stored < e.expected) {
       try {
         return openUpgradedCopy(file, backlogRules, opts);
+        // fallback: a copy no step upgrades falls through to the version error thrown below
       } catch {
         // No step upgrades it: refused as a writer's open is.
       }

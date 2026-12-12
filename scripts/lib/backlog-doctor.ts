@@ -276,6 +276,7 @@ function cloudRun(ctx: Ctx, id: string, cloud: Cloud, watching: ReadonlySet<stri
   if (cloud.fired !== null && cloud.landing !== "branch-deleted") {
     try {
       tip = remoteTip(ctx.root, `refs/heads/${branch}`, ctx.deps.git);
+      // fallback: an unreadable origin is reported as a doctor line with its error, never passed
     } catch (e) {
       out.push({ check: "cloud", subject: id, problem: `${id} is in the cloud, and ${branch} on origin could not be read: ${messageOf(e)}`, fix: `git ls-remote origin refs/heads/${branch}`, severity: "note" });
     }
@@ -331,6 +332,7 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
     const seq = ctx.deps.backedEvent();
     if (seq === null) return last === 0 ? [] : line(`the store has ${last} events, and the clone has no backup of it`, "npm run backlog -- backup");
     backed = seq;
+    // fallback: an unreadable backup is reported as a doctor line with its error, never passed
   } catch (e) {
     return line(`the backup could not be read: ${messageOf(e)}`, "npm run backlog -- backup");
   }
@@ -367,8 +369,9 @@ export function doctorDeps(root: Checkout): DoctorDeps {
   const read = (path: string): string | null => {
     try {
       return readFileSync(path, "utf8");
-    } catch {
-      return null;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw e;
     }
   };
   return {

@@ -197,6 +197,7 @@ function runOf(root: Checkout, id: string, path: string, spec: StorySpec, status
     try {
       state = JSON.parse(readFileSync(file, "utf8"));
     } catch (e) {
+      if (!(e instanceof SyntaxError)) throw e;
       return { ok: false, problem: { file: relative(root, file), issues: [`not JSON: ${(e as Error).message}`] } };
     }
   }

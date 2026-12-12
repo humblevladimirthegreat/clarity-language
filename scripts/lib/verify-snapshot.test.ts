@@ -176,6 +176,17 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
     assert.ok(gone());
   });
 
+  it("--harness: fails naming the record when the save writes one that is not JSON, and writes no record to the checkout", { timeout: 60_000 }, async (t) => {
+    const { repo, stub, probe, go, gone } = fixture(t);
+    go();
+    const save = stub("save", `printf '{"version":1,' > tmp/state/engine-diff.json`);
+    const ended = await probe({ build: false, save: true }, { VERIFY_SNAPSHOT_SAVE: save }).done;
+    assert.notEqual(ended.code, 0, ended.out);
+    assert.match(ended.out, /engine-diff\.json: not JSON/);
+    assert.equal(existsSync(join(repo, "tmp/state/engine-diff.json")), false);
+    assert.ok(gone());
+  });
+
   it("removes the snapshot after a SIGTERM", { timeout: 60_000 }, async (t) => {
     const { stub, probe, gone } = fixture(t);
     const snap = probe({ build: true, save: false }, { VERIFY_SNAPSHOT_BUILD: stub("build", BUILD) });

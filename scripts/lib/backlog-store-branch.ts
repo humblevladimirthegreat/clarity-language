@@ -35,7 +35,8 @@ function dumpOfText(text: string): StoreDump | string {
   try {
     value = JSON.parse(text);
   } catch (e) {
-    return `it is not JSON (${e instanceof Error ? e.message : String(e)})`;
+    if (!(e instanceof SyntaxError)) throw e;
+    return `it is not JSON (${e.message})`;
   }
   if (!isObject(value)) return "it is not a store's dump: it is not a JSON object";
   const { version, stories, epics, events } = value;
@@ -164,6 +165,7 @@ export function recordOfBranchFile(text: string, id: string): BranchRecord {
   }
   try {
     return { ok: true, record: backlogRules.story(id, dump.stories[id]) };
+    // fallback: a record the rules refuse is returned as the problem, naming why, for the caller to report
   } catch (e) {
     return { ok: false, problem: `the branch file's record is not valid: ${e instanceof Error ? e.message : String(e)}` };
   }

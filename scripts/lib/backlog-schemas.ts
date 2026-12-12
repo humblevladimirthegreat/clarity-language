@@ -21,6 +21,7 @@ export const phaseNameSchema = z
 function branded<T>(make: (text: string) => T, text: string, ctx: z.RefinementCtx): T {
   try {
     return make(text);
+    // fallback: text `make` refuses is input, reported as a parse issue with its message
   } catch (e) {
     ctx.addIssue({ code: "custom", message: e instanceof Error ? e.message : String(e) });
     return z.NEVER;

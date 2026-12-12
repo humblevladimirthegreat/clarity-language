@@ -276,6 +276,14 @@ describe("backlog files: validateFiles", () => {
     assert.deepEqual(validateFiles(files), ["story `a`: epic `bare.md` has no **Status:** keyword (READY or REFINING)"]);
   });
 
+  it("reads a story whose file is gone as having no frontmatter id, and throws naming a file that no longer parses", () => {
+    const files = checkout([file("a"), file("b")]);
+    rmSync(join(root, STORIES_DIR, "b.md"));
+    assert.deepEqual(validateFiles(files), []);
+    put(`${STORIES_DIR}/a.md`, "no frontmatter\n");
+    assert.throws(() => validateFiles(files), (e: unknown) => e instanceof Error && e.message.includes(join(STORIES_DIR, "a.md")) && e.message.includes("does not open with a `---` line"));
+  });
+
   it("reports a story in both folders, and no story for the folder it sits in", () => {
     const files = checkout([file("a"), file("b", { done: true })]);
     put(`${DONE_STORIES_DIR}/a.md`, storyFileText(file("a")));
