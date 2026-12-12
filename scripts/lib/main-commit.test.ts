@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { type MainCheckout } from "./checkouts.ts";
+import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 import { COMMIT_BUSY_PAUSE_MS, commitFiles } from "./main-commit.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { git } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { testRepo } from "./test-repo.ts";
 
 /** git's output in `cwd`, or a throw when it fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -19,13 +20,8 @@ const noPause = (): void => {};
 
 describe("commitFiles in a real repo", () => {
   it("commits only its paths while another file is dirty and another staged", () => {
-    const root = tempCheckout("main-commit-");
+    const root = mainCheckout(testRepo({ files: { "a.md": "a.md old\n", "b.md": "b.md old\n", "c.md": "c.md old\n" }, prefix: "main-commit-" }));
     try {
-      must(root, "init", "-q", "-b", "main");
-      for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-      for (const name of ["a.md", "b.md", "c.md"]) writeFileSync(join(root, name), `${name} old\n`);
-      must(root, "add", "-A");
-      must(root, "commit", "-q", "-m", "fixture");
       writeFileSync(join(root, "b.md"), "b dirty\n");
       writeFileSync(join(root, "c.md"), "c staged\n");
       must(root, "add", "c.md");
