@@ -2,11 +2,21 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { houseTables } from "../lint/practice-fixtures.js";
 import { type CanonicalReadings, canonicalReadings, compareCanonical, diffCanonical, type ReadingsDiff, sameReadings } from "./equal.js";
 import { readText } from "./read.js";
 import type { Reading } from "./types.js";
+
+/** Tables whose lexicon throws a `TypeError`: a bug, not a parse rejection. */
+const broken = (tables: ClassifyTables): ClassifyTables =>
+  new Proxy(tables, {
+    get(target, prop, receiver) {
+      if (prop === "published") throw new TypeError("broken tables");
+      return Reflect.get(target, prop, receiver);
+    },
+  });
 
 /** Ported from the retired reading-equivalence lint test, with the tables that lint loaded. */
 describe("sameReadings: the practice-item cases", () => {
@@ -107,6 +117,10 @@ describe("sameReadings: the practice-item cases", () => {
     const result = sameReadings("zahelan dazozon vayebel.", "zahelan vayebel azozon.", tables);
     assert.equal(result.verdict, "different");
     assert.match(result.error ?? "", /^zahelan vayebel azozon\.:/);
+  });
+
+  it("throws on a failure that is not a parse rejection, never reading it as different", () => {
+    assert.throws(() => sameReadings("zahelan dazozon vayebel.", "zahelan dazozon vayebel.", broken(tables)), /broken tables/);
   });
 });
 

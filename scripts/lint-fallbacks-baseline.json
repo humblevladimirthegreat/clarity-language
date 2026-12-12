@@ -466,18 +466,6 @@
   "src/grammar/render.ts": {
     "literal-default": 1
   },
-  "src/interpret/equal.ts": {
-    "catch-all": 2
-  },
-  "src/interpret/reply.ts": {
-    "catch-all": 5
-  },
-  "src/interpret/solve-clingo.ts": {
-    "catch-all": 1
-  },
-  "src/interpret/solve.ts": {
-    "switch-default": 1
-  },
   "src/lexicon-place.ts": {
     "catch-all": 1
   },

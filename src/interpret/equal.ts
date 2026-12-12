@@ -8,6 +8,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { readText } from "./read.js";
 import type { Reading } from "./types.js";
@@ -18,7 +19,7 @@ export type EqualResult = {
   verdict: EqualVerdict;
   /** `unsettled`: each unordered pair the two texts write in different text order, as its two canonical frames. */
   pairs?: [string, string][];
-  /** A text that does not parse (its verdict is `different`): `<text>: <first line of the error>`. */
+  /** A text the parser rejects (its verdict is `different`): `<text>: <first line of the error>`. */
   error?: string;
 };
 
@@ -31,14 +32,18 @@ export type CanonicalReadings = { sentences: string[]; unordered: UnorderedPair[
 /** The act word an omitted one stands for: the statement act `yal` (speech-moves.md#speech-act-statement-question-command). */
 const STATEMENT_ACT = { family: "force", key: "edge:force", values: { series: "a", ending: "l" } } as const;
 
-/** Compare the readings of two texts with the tables the reader parses them with. */
+/** A text the parser rejects, as `EqualResult.error`: `<text>: <first line of the error>`. */
+const rejected = (text: string, error: Error): string => `${text}: ${error.message.split("\n")[0]}`;
+
+/** Compare the readings of two texts with the tables the reader parses them with; only a parse rejection is `different` with an `error`, any other throw propagates. */
 export function sameReadings(textA: string, textB: string, tables: ClassifyTables): EqualResult {
   const sides: CanonicalReadings[] = [];
   for (const text of [textA, textB]) {
     try {
       sides.push(canonicalReadings(readText(text.normalize("NFC").trim(), tables), tables));
     } catch (error) {
-      return { verdict: "different", error: `${text}: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}` };
+      if (!isParseRejection(error)) throw error;
+      return { verdict: "different", error: rejected(text, error) };
     }
   }
   return compareCanonical(sides[0]!, sides[1]!);
@@ -49,7 +54,8 @@ export function sameText(text: string, tables: ClassifyTables): EqualResult {
   try {
     canonicalReadings(readText(text.normalize("NFC").trim(), tables), tables);
   } catch (error) {
-    return { verdict: "different", error: `${text}: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}` };
+    if (!isParseRejection(error)) throw error;
+    return { verdict: "different", error: rejected(text, error) };
   }
   return { verdict: "same" };
 }

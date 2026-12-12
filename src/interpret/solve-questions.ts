@@ -215,6 +215,8 @@ function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Clai
     if (atom === undefined || p.self?.has(atom)) continue;
     const inner = negOf(atom);
     const source = p.translation.terms.get(inner ?? atom);
+    // fallback: only an atom some reading states has a claim to fit; the rules' own atoms (`if`, `cause`, `may`, `against`,
+    // a witness's `isa`) have none, and a question is never asked of them here.
     if (!source) continue;
     // A denial rules the question out when the question says at least the denied claim.
     const asked = p.translation.site(p.qid ?? "?");

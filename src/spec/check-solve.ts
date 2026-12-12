@@ -84,7 +84,8 @@ function distinct(standings: Standing[]): Standing[] {
 
 /**
  * `clash` (fail): each clash of the log, naming every sentence behind it, with the smallest set to give up as a note;
- * and each act whose say words disagree with no test to order them (`sayStands` gives `unsettled`).
+ * each act whose say words disagree with no test to order them (`sayStands` gives `unsettled`); and, as a note, each act
+ * the solver cannot ask about (`beyond`, as a universal's own act), whose say words it never ranked.
  */
 export const clash: Check = async (spec) => {
   const out: Finding[] = [];
@@ -101,7 +102,10 @@ export const clash: Check = async (spec) => {
   }
   for (const { reading, standing } of distinct(await standingsOf(spec))) {
     if (standing.refused) out.push(refusedNote("clash", "sayStands", standing.refused, idsOf(spec, [reading.id])));
-    else if (standing.verdict === "unsettled") {
+    else if (standing.verdict === "beyond") {
+      const what = standing.left.length ? `it leaves ${standing.left.map((l) => `\`${l.construction}\``).join(", ")}` : "it is NOTIONAL with no supposition";
+      out.push({ check: "clash", level: "note", ids: idsOf(spec, [reading.id]), message: `The solver cannot rank the say words on this act: ${what}.` });
+    } else if (standing.verdict === "unsettled") {
       out.push({
         check: "clash",
         level: "fail",

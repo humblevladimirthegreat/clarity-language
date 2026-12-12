@@ -4,6 +4,7 @@
  * `ask(T)` for each say word's act that fits the act asked about ({@link fitsQuestion}, as a question fits a claim) and
  * `later(J, I)` for the log's order, runs them cautiously, and reads back what they derive. It never reads the frames.
  */
+import { invariant } from "../assert.js";
 import type { Log } from "./log.js";
 import { consequences, splitAtom, tooLarge, unquote } from "./solve-clingo.js";
 import { fitsQuestion, prepare } from "./solve-questions.js";
@@ -18,9 +19,10 @@ export type SayEntry = { reading: string; who: string; part: string; reach: stri
  * `allowed`, `forbidden`, `required`, `open` (an `e` say alone, *their call*): what the say words that hold say together
  * (a grant beside an `e` say is `allowed`);
  * `none`: no say word fits the act, or every one was withdrawn; `unsettled`: the ones that hold disagree and no test
- * orders them (two rules say words of different reach, `e` against a requirement).
+ * orders them (two rules say words of different reach, `e` against a requirement); `beyond`: the solver cannot ask about
+ * the act, since it has a frame or construction with no row (named in `left`) or is NOTIONAL with no supposition.
  */
-export type SayVerdict = "allowed" | "forbidden" | "required" | "open" | "none" | "unsettled";
+export type SayVerdict = "allowed" | "forbidden" | "required" | "open" | "none" | "unsettled" | "beyond";
 
 /** The last test that set a say word aside: a withdrawal, a ban over a permission, the rules over a person, stated over tacit. */
 export type SayTest = "withdrawn" | "ban" | "rule-over-person" | "stated-over-tacit";
@@ -50,24 +52,30 @@ export type SayStanding = {
 const ANSWERS = new Set(["a", "u", "o", "e"]);
 const ENDINGS = new Set(["l", "m", "r"]);
 
-/** A `sayAt(I, W, k(P, R[, X]), A, E, T)` atom as an entry. */
-function entryOf(atom: string): SayEntry | undefined {
+/** A `sayAt(I, W, k(P, R[, X]), A, E, T)` atom as an entry; the rules write every one, so a malformed atom throws. */
+export function entryOf(atom: string): SayEntry {
   const [id, who, key, answer, ending, act] = splitAtom(atom).args;
-  if (id === undefined || who === undefined || key === undefined || act === undefined || !ANSWERS.has(answer!) || !ENDINGS.has(ending!)) return undefined;
+  invariant(id !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.has(ending!), () => `malformed sayAt atom: ${atom}`);
   const [part, reach, to] = splitAtom(key).args;
-  if (part === undefined || reach === undefined) return undefined;
+  invariant(part !== undefined && reach !== undefined, () => `malformed say key in ${atom}`);
   return { reading: unquote(id), who, part, reach, answer: answer as SayEntry["answer"], ending: ending as SayEntry["ending"], act, ...(to === undefined ? {} : { to }) };
 }
 
-/** The verdict of the say words that hold. */
-function verdictOf(holds: SayEntry[], cands: number): SayVerdict {
-  if (!holds.length) return cands ? "unsettled" : "none";
+/**
+ * The verdict of the say words that hold. The ranking rules leave at least one candidate unbeaten (nothing beats the
+ * rules' requirement, and each other beater is unbeaten when it is absent), so candidates with none holding are a bug.
+ */
+export function verdictOf(holds: SayEntry[], cands: number): SayVerdict {
+  invariant(holds.length || !cands, () => `${cands} say candidates and none holds`);
+  if (!holds.length) return "none";
   const answers = new Set(holds.map((h) => h.answer));
   if (answers.size === 1 && answers.has("u")) return "forbidden";
   if (answers.size === 1 && answers.has("e")) return "open";
   // An e say counts as a permission (answer 6), so a grant beside it is still allowed.
   if (answers.has("a") && [...answers].every((a) => a === "a" || a === "e")) return "allowed";
   if (answers.has("o") && [...answers].every((a) => a === "o" || a === "a")) return "required";
+  // What is left disagrees: a ban beside another answer, or `e` against a requirement.
+  invariant(answers.has("u") || (answers.has("o") && answers.has("e")), () => `say answers ${[...answers].join(",")} have no verdict`);
   return "unsettled";
 }
 
@@ -77,9 +85,10 @@ function verdictOf(holds: SayEntry[], cands: number): SayVerdict {
  */
 export async function sayStands(log: Pick<Log, "readings">, act: Reading | Claim, options: SolveOptions = {}): Promise<SayStanding> {
   const claim = "claim" in act ? act.claim : act;
-  const empty = (left: LeftOut[], refused?: string): SayStanding => ({ act: claim, fitting: [], withdrawn: [], holds: [], verdict: "none", readings: [], left, refused });
+  const empty = (left: LeftOut[], refused?: string, verdict: SayVerdict = "none"): SayStanding => ({ act: claim, fitting: [], withdrawn: [], holds: [], verdict, readings: [], left, refused });
   const p = prepare(log, claim, options);
-  if (!p.ok) return empty(p.answer.left, p.answer.english);
+  // `prepare` fails only as `beyond` (a frame with no row) or `unknown` (NOTIONAL with no supposition): either way the act is not asked.
+  if (!p.ok) return empty(p.answer.left, undefined, "beyond");
   const t = p.translation;
   const asked = t.site(p.qid ?? "?");
   const ask = new Set<string>();
@@ -99,7 +108,7 @@ export async function sayStands(log: Pick<Log, "readings">, act: Reading | Claim
   const fitting = run.atoms
     .filter((a) => a.startsWith("sayAt("))
     .map(entryOf)
-    .filter((e): e is SayEntry => !!e && ask.has(e.act))
+    .filter((e) => ask.has(e.act))
     .sort((a, b) => rank(a.reading) - rank(b.reading));
   const byReading = new Map(fitting.map((e) => [e.reading, e]));
   const withdrawn = args("withdrawn").flatMap(([i, j]) => (byReading.has(i!) ? [{ entry: byReading.get(i!)!, by: j! }] : []));

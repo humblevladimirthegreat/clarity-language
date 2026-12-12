@@ -2532,7 +2532,7 @@
     "reads": []
   },
   "src/interpret/equal.test.ts": {
-    "hash": "a7e98f35689f",
+    "hash": "81ec1a35cdc5",
     "reads": []
   },
   "src/interpret/evaluate.test.ts": {
@@ -2625,7 +2625,7 @@
     "reads": []
   },
   "src/interpret/reply.test.ts": {
-    "hash": "8a5aa9244b2e",
+    "hash": "5141a69a5b7a",
     "reads": []
   },
   "src/interpret/run.test.ts": {
@@ -2653,7 +2653,7 @@
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "935d30a43821",
+    "hash": "f4ffc040f566",
     "reads": []
   },
   "src/interpret/solve-fns.test.ts": {
@@ -2669,7 +2669,7 @@
     "reads": []
   },
   "src/interpret/solve-say.test.ts": {
-    "hash": "80c567c6e645",
+    "hash": "a6eb82db16b1",
     "reads": []
   },
   "src/interpret/solve.test.ts": {
@@ -3467,7 +3467,7 @@
     "reads": []
   },
   "src/spec/check-solve.test.ts": {
-    "hash": "9d8b059785e5",
+    "hash": "7e53229a9b67",
     "reads": []
   },
   "src/spec/check.test.ts": {

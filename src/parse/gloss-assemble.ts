@@ -14,6 +14,11 @@ const WRITTEN_BRACKET: Record<string, [string, string]> = {
 
 type Piece = { alts: string[] } | { mark: string } | { tone: string };
 
+/** A gloss no Ageben line spells: a leaf no form glosses as, or no choice of forms that reads back as the gloss. */
+export class GlossSpellError extends Error {
+  override name = "GlossSpellError";
+}
+
 /** Turns gloss tree nodes into pieces: each word's candidate forms in order, with sentence marks and tones; a leaf no form glosses as throws. */
 export function assemble(nodes: Node[], index: GlossIndex, tables: ClassifyTables, named = false): Piece[] {
   const out: Piece[] = [];
@@ -29,7 +34,7 @@ export function assemble(nodes: Node[], index: GlossIndex, tables: ClassifyTable
     if (node.t === "leaf") {
       const quoted = unquote(node.text);
       const alts = quoted !== undefined ? [quoted] : leafCandidates(node.text, index, named);
-      if (alts.length === 0) throw new Error(`no Ageben form glosses as ${node.text}`);
+      if (alts.length === 0) throw new GlossSpellError(`no Ageben form glosses as ${node.text}`);
       out.push({ alts });
       continue;
     }
@@ -118,5 +123,5 @@ export function resolve(pieces: Piece[], tables: ClassifyTables, finish: (words:
     if (k < 0 || ++tries > 256) break;
     choice[k]! += 1;
   }
-  throw new Error(`gloss does not round-trip: ${target}`);
+  throw new GlossSpellError(`gloss does not round-trip: ${target}`);
 }

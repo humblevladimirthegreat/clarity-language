@@ -21,9 +21,12 @@ describe("clash", () => {
     assert.deepEqual(brief(found), [
       ["fail", ["c1", "c2", "c3"]],
       ["note", ["c3"]],
+      ["note", ["c1"]],
     ]);
     assert.equal(found[0]!.message, "These cannot all hold: c1, c2, c3.");
     assert.equal(found[1]!.message, "Giving up c3 resolves every clash.");
+    // The universal's own act is beyond the solver: its say words are never ranked, and the check says so.
+    assert.equal(found[2]!.message, "The solver cannot rank the say words on this act: it leaves `slot:adj`.");
   });
 
   it("fails two say words that no test orders", async () => {

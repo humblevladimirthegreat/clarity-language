@@ -53,6 +53,7 @@ async function solve(program: string, models: number, args: string[]): Promise<R
     if (result.Result === "ERROR") return { ok: false, why: `The solver failed: ${result.Error ?? "unknown error"}.` };
     const witnesses = (result.Call?.[0]?.Witnesses ?? []).map((w) => w.Value);
     return { ok: true, unsat: result.Result === "UNSATISFIABLE", witnesses, more: result.Models?.More === "yes" };
+    // fallback: clingo-wasm throws when it cannot run a program (a WebAssembly abort); every job reports it as `refused`.
   } catch (error) {
     return { ok: false, why: `The solver failed: ${error instanceof Error ? error.message : String(error)}.` };
   }
