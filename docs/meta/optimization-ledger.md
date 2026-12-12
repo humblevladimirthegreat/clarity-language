@@ -2029,3 +2029,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /sed -i[^|]*docs\/grammar\/|writeFileSync[\s\S]*docs\/grammar\//` or `worker: bash /sed -i[^|]*docs\/grammar\/|writeFileSync[\s\S]*docs\/grammar\//`
 - **Status:** trial
 - **Runs:**
+
+### OPT-078 grammar-markdown warning names the per-page checks
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `674dbd126`, `tips-from_simplify-speech-spans-turn-words.md` #1
+- **Cause:** a phase owner learned a grammar cluster's learning-order and agent-summary failures one scoped verify at a time (four verifies, 5.5 critical-path minutes), and one verify ran after the commit and checked no page, since no warning named the quick per-page checks
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-markdown` warning: run `lint:ageben -- <pages>` and, for an agent summary, `lint:agent-summaries` before the scoped verify and before the commit), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 90k weighted tokens and 4 critical-path minutes per run whose cluster edits grammar pages, with OPT-077
+- **Watch:** sessions the `grammar-markdown` warning reached: whether they run `lint:ageben` on their pages (and `lint:agent-summaries` after a summary edit) before the scoped verify and the commit, and how many scoped verifies a grammar cluster needed
+- **Harm:** extra lint runs that found nothing on clusters that touched no taught form or summary, costing more than the verifies they save
+- **Probe:** `report /learning.order|agent summar/i` or `bash /lint:ageben|lint:agent-summaries/`
+- **Status:** trial
+- **Runs:**
