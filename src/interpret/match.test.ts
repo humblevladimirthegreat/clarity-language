@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { framePath, match, readingTree } from "./match.js";
+import { framePath, listStandings, match, readingTree } from "./match.js";
 import { readText } from "./read.js";
 import type { Claim, Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
@@ -115,5 +115,20 @@ describe("match: switches", () => {
     // A caller that does not know the turns (ask with no persons on its sites) fits any term of the kind.
     assert.ok(match(i, i));
     assert.ok(match(i, i, { querySite: {}, targetSite: { speaker: "sp(b)" } }));
+  });
+});
+
+describe("match: a stance list's join series", () => {
+  const withSeries = (values: Record<string, string>): Reading =>
+    ({ stanceLists: [{ kind: "stanceList", key: "joinSeries:zz", values, members: [] }] }) as unknown as Reading;
+
+  it("an unknown series throws instead of reading as listed", () => {
+    const reading = withSeries({ series: "zz" });
+    reading.stanceLists![0]!.members = [{ family: "plan" } as never];
+    assert.throws(() => listStandings(reading), /unknown join series `zz`/);
+  });
+
+  it("a list with no series throws", () => {
+    assert.throws(() => listStandings(withSeries({})), /has no join series/);
   });
 });
