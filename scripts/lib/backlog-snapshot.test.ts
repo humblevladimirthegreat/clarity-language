@@ -222,12 +222,12 @@ describe("backlog-snapshot: the ref", () => {
     let repo: string;
     before(() => {
       repo = mkdtempSync(join(tmpdir(), "backlog-snapshot-"));
-      const init = gitRaw(repo, "init", "-q", "--template=");
-      assert.ok(init.ok, init.out);
     });
     after(() => rmSync(repo, { recursive: true, force: true }));
 
     it("commits a snapshot, reads back its files and its events, and leaves the checkout's status clean", () => {
+      const init = gitRaw(repo, "init", "-q", "--template=");
+      assert.ok(init.ok, init.out);
       const first = commitSnapshot(repo, dumpToFiles(DUMP), "backlog snapshot 1");
       assert.ok(first.ok && first.made, JSON.stringify(first));
       assert.deepEqual(commitSnapshot(repo, dumpToFiles(LATER), "backlog snapshot 2", { run: gitRaw, input: gitInput }), { ok: true, commit: gitRaw(repo, "rev-parse", SNAPSHOT_REF).out.trim(), made: true });
