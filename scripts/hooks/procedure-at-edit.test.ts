@@ -153,6 +153,18 @@ describe("procedure-at-edit", () => {
     }
   });
 
+  it("warns on an edit of a path the fallbacks baseline lists", async () => {
+    const { root, dir } = checkout(["scripts/backlog.ts", "scripts/optimize.test.ts"]);
+    try {
+      const listed = await decide(edit(root, "scripts/backlog.ts"), dir, "context");
+      assert.match(listed.hookSpecificOutput.additionalContext, /lint-fallbacks: removing a fallback makes the scoped verify fail/);
+      const unlisted = await decide(edit(root, "scripts/optimize.test.ts"), dir, "context");
+      assert.doesNotMatch(unlisted.hookSpecificOutput.additionalContext, /lint-fallbacks:/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("in block mode denies the call once with the text as the reason, and the retry passes", async () => {
     const { root, dir } = checkout();
     try {

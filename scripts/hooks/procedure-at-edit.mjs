@@ -34,6 +34,21 @@ const STORE_SCHEMAS = "scripts/lib/backlog-schemas.ts";
 
 const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsWith(".md");
 
+/** Whether `scripts/lint-fallbacks-baseline.json` lists `path`; the file is read once per hook run. */
+let fallbackPaths;
+const fallbackBaselined = (path) => {
+  if (!fallbackPaths) {
+    try {
+      fallbackPaths = new Set(Object.keys(JSON.parse(readFileSync(new URL("../lint-fallbacks-baseline.json", import.meta.url), "utf8"))));
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      // fallback: optional data, a checkout with no baseline lists no path
+      fallbackPaths = new Set();
+    }
+  }
+  return fallbackPaths.has(path);
+};
+
 /**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
  * an `npm run` script the call runs; either may be absent), and its text.
@@ -132,6 +147,14 @@ export const WARNINGS = [
       "data-files: the scoped verify runs no test for a changed `data/` file in a unit worktree, so find the tests that read it " +
       "(`grep -rl --include='*.test.ts' '<file name>' src scripts`) and run them with `npm test -- <files>`. JSON in `data/`: load and save it, " +
       "never splice lines, then run `npm run format-json`.",
+  },
+  {
+    id: "lint-fallbacks",
+    applies: fallbackBaselined,
+    text:
+      "lint-fallbacks: removing a fallback makes the scoped verify fail `lint fallbacks` with one `… N hits, baseline M; lower the baseline with …` " +
+      "key per file and rule. That is a drop, which the phase owner lowers after the merge. Only a key ending `fix the new one …` is a rise to fix: " +
+      "`npm run -s verify -- --last | grep 'fix the new one'` prints none when all are drops. Never run `--write-baseline` in a unit worktree.",
   },
   {
     id: "round-trip",
