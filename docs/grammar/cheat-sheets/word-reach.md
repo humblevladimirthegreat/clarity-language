@@ -113,12 +113,4 @@ Most words stop at the period ([what carries past a period](/word-reach#past-the
 | Who *you all* is: everyone you have called | `zawanx` (*you all*) | [a goodbye by either speaker](/collectives#addressing-several-people) | [each their own](/collectives#addressing-several-people) | [no](/collectives#addressing-several-people) | [yes](/collectives#addressing-several-people) | I |
 <!-- /generated -->
 
-Three more pointers carry on too:
-
-| What carries | Read by | Ends with | Stage |
-|--------------|---------|-----------|-------|
-| The most recent word with each stem | A resume on `-r`, such as `zazozor` | [a newer word with that stem](/pronouns#resume-r) | B |
-| The latest sentence with someone in each part | A role pointer, such as `zwuzer` | [a topic change](/pronouns#role-pointers) | B |
-| Who each tag names | A tag on `-r`, such as `zwar` | [a newer `zwal`](/tag-pronouns#naming-with-a-tag), [a goodbye](/tag-pronouns#naming-with-a-tag) | I |
-
 A sentence that starts with `xan` reads as one that starts with *next* (`xevewom`), so it ends the topic too ([sentence linkers](/sentence-linkers#sentence-linkers)).
