@@ -1,13 +1,15 @@
-// Runs a short script under scripts/lib/heavy-lock.mjs, never a build. Each test points
-// HEAVY_LOCK_PATH and RECALL_LOCK_PATH at temp files, and its slots and run log into a temp folder
-// (beside the lock, or HEAVY_SLOTS_DIR), so it never contends with a real build's locks or slots.
-// A holder keeps its lock until the test releases it, so the order the tests check never rests on timing.
+// The lock and slot logic of scripts/lib/heavy-lock.mjs runs in this process on a fake flock (fakeFlock), under
+// mocked timers and an injected clock, so a wait, a poll or a timeout takes no real time. One test runs real
+// processes under real flock locks, for the wiring: scripts/npm-ci.mjs as a heavy run, and a holder waiting on it.
+// Each test points the locks at temp files and its slots and run log into a temp folder, so it never contends
+// with a real build's locks or slots.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { EventEmitter } from "node:events";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+import { after, before, describe, it, type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
@@ -19,6 +21,9 @@ import {
   heavySlotCount,
   heavySlotsDir,
   heldHeavySlots,
+  holdHeavyLock,
+  holdRecallLock,
+  type HeavyLockSys,
   mainCheckoutRoot,
   recallLockPath,
   recordUnitOwner,
@@ -30,428 +35,463 @@ import {
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+/** The mocked clock's start. */
+const NOW = Date.parse("2026-12-12T10:00:00.000Z");
+/** The source's defaults: the poll between slot rounds, the report interval, the run cap. */
+const POLL_MS = 3000;
+const REPORT_MS = 5 * 60_000;
+const CAP_MS = 15 * 60_000;
 
-// Takes the heavy lock, or the recall lock when RECALL is set (shared when SHARED is set), logs `<name> start`,
-// waits for its stdin to close when argv[3] is `hold` (the test's release()), logs `<name> end`, and
-// exits with EXIT when it is set.
-const HOLDER = `import { appendFileSync } from "node:fs";
-import { holdHeavyLock, holdRecallLock } from ${JSON.stringify(MODULE)};
-await (process.env.RECALL ? holdRecallLock : holdHeavyLock)(process.cwd(), { shared: Boolean(process.env.SHARED) });
-const [, , name, mode] = process.argv;
-appendFileSync(process.env.LOG, name + " start\\n");
-if (mode === "hold") await new Promise((r) => process.stdin.on("end", r).resume());
-appendFileSync(process.env.LOG, name + " end\\n");
-if (process.env.EXIT) process.exit(Number(process.env.EXIT));
-`;
-
-let dir = "";
-const logPath = () => join(dir, "log.txt");
-const lines = () => (existsSync(logPath()) ? readFileSync(logPath(), "utf8").trim().split("\n") : []);
-
-interface Holder {
+/** One `flock` the code under test started, or a holder a test placed: its lock, its mode, and whether it runs. */
+interface FakeRun {
+  pid: number;
+  lock: string;
+  shared: boolean;
+  /** Blocking (no `-n`): waits in line while the lock is taken. */
+  wait: boolean;
+  args: readonly string[];
+  env: NodeJS.ProcessEnv | undefined;
+  started: boolean;
+  ended: boolean;
+  /** Survives a SIGTERM, as a script that ignores it does; only SIGKILL ends it. */
+  ignoreTerm: boolean;
   child: ChildProcess;
-  /** What the holder has printed so far, stdout and stderr. */
-  out: () => string;
-  /** Whether the holder has exited. */
-  finished: () => boolean;
-  /** Lets a `hold` holder end: closes its stdin, which the script under the lock inherits. */
-  release: () => void;
-  done: Promise<{ code: number | null; out: string }>;
+  /** Ends the run with `code` (or `signal`), frees its lock, and starts each waiting run the lock now admits. */
+  end: (code: number | null, signal?: NodeJS.Signals | null) => void;
 }
-
-/** Every holder a test started, so a failed test leaves none running. */
-const started: Holder[] = [];
 
 /**
- * Runs HOLDER as `name`. A `hold` holder keeps its lock until release(), so no assertion depends on
- * how fast a child starts: a test waits for the log line or the waiting line it needs, never a set time.
+ * flock over a table of held files. A run starts (writing to its fd 3, as STARTED_WRAPPER does) when its lock is free,
+ * or held only shared and it is shared; a `-n` run on a taken lock ends 75 without starting; any other waits in line
+ * until the lock frees. `flock -n … true` (a slot check) exits 75 when any run holds the file. A SIGTERM to a run's
+ * group ends it (unless `ignoreTerm`), a SIGKILL always; `exit` records the code a hold function exits with.
  */
-function holder(name: string, mode: "hold" | "go", env: Record<string, string> = {}, cwd = dir): Holder {
-  return spawnHeld([join(dir, "holder.mjs"), name, mode], cwd, env);
-}
-
-// Spawned on purpose, once a holder: a lock is taken by re-running the process under flock and exiting with its code,
-// so each holder, waiter and killed holder is a real process racing the others for the lock or a slot.
-/** Runs `node <args>` in `cwd` with the test's lock env and `env` over it, as a Holder that release() lets end. */
-function spawnHeld(args: string[], cwd: string, env: Record<string, string>): Holder {
-  const child = spawn(process.execPath, args, {
-    cwd,
-    stdio: ["pipe", "pipe", "pipe"],
-    env: {
-      ...process.env,
-      HEAVY_LOCK_HELD: "",
-      HEAVY_CHECKOUT_HELD: "",
-      HEAVY_LOCK_PATH: join(dir, "heavy.lock"),
-      HEAVY_SLOTS: "",
-      HEAVY_SLOTS_DIR: "",
-      HEAVY_RUN_LOG: "",
-      HEAVY_SLOT_POLL_MS: "50",
-      RECALL_LOCK_HELD: "",
-      RECALL_LOCK_PATH: join(dir, "recall.lock"),
-      LOG: logPath(),
-      ...env,
+function fakeFlock() {
+  const runs: FakeRun[] = [];
+  const kills: [number, NodeJS.Signals | number][] = [];
+  const exits: number[] = [];
+  let nextPid = 90_000;
+  const holding = (lock: string) => runs.filter((r) => r.lock === lock && r.started && !r.ended);
+  const free = (lock: string, shared: boolean) => holding(lock).every((r) => shared && r.shared);
+  const start = (run: FakeRun) => {
+    run.started = true;
+    (run.child.stdio[3] as unknown as EventEmitter).emit("data", Buffer.from("x"));
+  };
+  const drain = () => {
+    for (const r of runs) if (r.wait && !r.started && !r.ended && free(r.lock, r.shared)) start(r);
+  };
+  const make = (lock: string, shared: boolean, wait: boolean, args: readonly string[], env?: NodeJS.ProcessEnv): FakeRun => {
+    const pid = nextPid++;
+    const child = Object.assign(new EventEmitter(), { pid, stdio: [null, null, null, new EventEmitter()] }) as unknown as ChildProcess;
+    const run: FakeRun = {
+      pid,
+      lock,
+      shared,
+      wait,
+      args,
+      env,
+      started: false,
+      ended: false,
+      ignoreTerm: false,
+      child,
+      end: (code, signal = null) => {
+        if (run.ended) return;
+        run.ended = true;
+        child.emit("close", code, signal);
+        drain();
+      },
+    };
+    runs.push(run);
+    return run;
+  };
+  const spawnFake = (command: string, args: readonly string[], options: { env?: NodeJS.ProcessEnv }) => {
+    assert.equal(command, "flock");
+    let i = 0;
+    let shared = false;
+    let wait = true;
+    for (; ; i++) {
+      const arg = args[i];
+      if (arg === "-s") shared = true;
+      else if (arg === "-n") wait = false;
+      else if (arg === "-E") i++;
+      else break;
+    }
+    const run = make(args[i]!, shared, wait, args, options.env);
+    process.nextTick(() => {
+      if (free(run.lock, shared)) start(run);
+      else if (!wait) run.end(75);
+    });
+    return run.child;
+  };
+  const spawnSyncFake = (command: string, args: readonly string[]) => {
+    assert.equal(command, "flock");
+    if (args[0] === "--version") return { status: 0, error: undefined };
+    return { status: holding(args.at(-2)!).length ? 75 : 0, error: undefined };
+  };
+  const sys: Partial<HeavyLockSys> = {
+    now: () => Date.now(),
+    sleep: (ms) => new Promise<void>((r) => setTimeout(r, ms)),
+    spawn: spawnFake as unknown as HeavyLockSys["spawn"],
+    spawnSync: spawnSyncFake as unknown as HeavyLockSys["spawnSync"],
+    kill: (pid, signal) => {
+      kills.push([pid, signal]);
+      const run = runs.find((r) => r.pid === -pid && !r.ended);
+      if (run && (signal === "SIGKILL" || (signal === "SIGTERM" && !run.ignoreTerm))) run.end(null, signal);
     },
-  });
-  let out = "";
-  let finished = false;
-  child.stdout?.on("data", (d) => (out += d));
-  child.stderr?.on("data", (d) => (out += d));
-  child.stdin?.on("error", () => {}); // a killed holder's pipe
-  const done = new Promise<{ code: number | null; out: string }>((resolve) =>
-    child.on("close", (code) => {
-      finished = true;
-      resolve({ code, out });
-    }),
-  );
-  const held: Holder = { child, out: () => out, finished: () => finished, release: () => child.stdin?.end(), done };
-  started.push(held);
-  return held;
+    exit: (code) => void exits.push(code),
+  };
+  /** A run of another process holding `lock` until the test ends it. */
+  const hold = (lock: string, shared = false) => {
+    const run = make(lock, shared, true, []);
+    start(run);
+    return run;
+  };
+  /** The runs the code under test started, in order. */
+  const spawned = () => runs.filter((r) => r.args.length > 0);
+  return { runs, kills, exits, sys, hold, spawned };
 }
 
-async function until(test: () => boolean, ms = 20_000): Promise<void> {
-  const end = Date.now() + ms;
-  while (!test()) {
-    if (Date.now() > end) throw new Error(`timed out; log: ${lines().join(" | ")}`);
-    await new Promise((r) => setTimeout(r, 25));
+/** Lets every pending callback and promise of the code under test run; setImmediate is not mocked. */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
+}
+
+/** Mocks the timers and Date from NOW, and collects what the code under test logs with console.error. */
+function setup(t: TestContext): string[] {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
+  const errors: string[] = [];
+  t.mock.method(console, "error", (...args: unknown[]) => void errors.push(args.join(" ")));
+  return errors;
+}
+
+/** Moves the mocked clock on by `ms` in steps of `step`, settling after each, so a timer the code sets on waking fires too. */
+async function advance(t: TestContext, ms: number, step = POLL_MS): Promise<void> {
+  for (let done = 0; done < ms; done += step) {
+    t.mock.timers.tick(Math.min(step, ms - done));
+    await settle();
   }
 }
 
-/** Until `h` has printed its waiting line, or has exited (when it never waited, so the test fails at once on its log). */
-const waiting = (h: Holder) => () => /waiting/.test(h.out()) || h.finished();
-
-describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+describe("heavy lock on a fake flock", () => {
+  let dir = "";
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "heavy-lock-"));
-    writeFileSync(join(dir, "holder.mjs"), HOLDER);
-  });
-  beforeEach(() => rmSync(logPath(), { force: true }));
-  afterEach(async () => {
-    const left = started.splice(0);
-    for (const h of left) {
-      h.release();
-      if (!h.finished()) h.child.kill("SIGTERM");
-    }
-    await Promise.all(left.map((h) => h.done));
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
+  const heavy = () => join(dir, "heavy.lock");
+  const recall = () => join(dir, "recall.lock");
+  const env = (more: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({ HEAVY_LOCK_PATH: heavy(), RECALL_LOCK_PATH: recall(), ...more });
 
-  it("a second holder waits for the first, then runs", async () => {
-    const a = holder("a", "hold");
-    await until(() => lines().includes("a start"));
-    const b = holder("b", "go");
-    await until(waiting(b));
-    a.release();
-    const [ra, rb] = await Promise.all([a.done, b.done]);
-    assert.equal(ra.code, 0);
-    assert.equal(rb.code, 0);
-    assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
-    assert.match(rb.out, /^waiting for a build or checks on this lock to finish \(.*heavy\.lock\)$/m);
-    assert.doesNotMatch(ra.out, /waiting/);
+  it("re-runs the script under flock -n on the checkout lock, with HEAVY_CHECKOUT_HELD=1, and exits with its code", async (t) => {
+    const errors = setup(t);
+    const f = fakeFlock();
+    const done = holdHeavyLock(dir, { env: env(), sys: f.sys });
+    await settle();
+    const [run, ...more] = f.spawned();
+    assert.ok(run && more.length === 0);
+    assert.deepEqual(run.args.slice(0, 4), ["-n", "-E", "75", heavy()]);
+    assert.deepEqual(run.args.slice(8), [process.execPath, ...process.execArgv, ...process.argv.slice(1)]);
+    assert.equal(run.env?.["HEAVY_CHECKOUT_HELD"], "1");
+    run.end(3);
+    await done;
+    assert.deepEqual(f.exits, [3]);
+    assert.deepEqual(errors, []);
   });
 
-  it("two shared holders run side by side", async () => {
-    const a = holder("a", "hold", { SHARED: "1" });
-    await until(() => lines().includes("a start"));
-    const b = holder("b", "go", { SHARED: "1" });
-    await until(b.finished);
-    const rb = await b.done;
-    assert.equal(rb.code, 0);
-    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
-    assert.doesNotMatch(rb.out, /waiting/);
-    a.release();
-    await a.done;
+  it("waits only when the lock is held in a mode its own excludes, naming what it waits for", async (t) => {
+    const cases: { held: "heavy" | "recall"; heldShared: boolean; take: "heavy" | "recall"; shared: boolean; waits: string | null }[] = [
+      { held: "heavy", heldShared: false, take: "heavy", shared: false, waits: "a build or checks" },
+      { held: "heavy", heldShared: true, take: "heavy", shared: true, waits: null },
+      { held: "heavy", heldShared: true, take: "heavy", shared: false, waits: "a build or checks" },
+      { held: "heavy", heldShared: false, take: "heavy", shared: true, waits: "a build" },
+      { held: "recall", heldShared: false, take: "recall", shared: true, waits: "a recall check" },
+      { held: "recall", heldShared: true, take: "recall", shared: false, waits: "a recall check or a merge" },
+      { held: "heavy", heldShared: false, take: "recall", shared: false, waits: null },
+    ];
+    for (const c of cases) {
+      const errors = setup(t);
+      const f = fakeFlock();
+      const lock = c.take === "heavy" ? heavy() : recall();
+      const holder = f.hold(c.held === "heavy" ? heavy() : recall(), c.heldShared);
+      const hold = c.take === "heavy" ? holdHeavyLock : holdRecallLock;
+      const done = hold(dir, { shared: c.shared, env: env(), sys: f.sys });
+      await settle();
+      const label = JSON.stringify(c);
+      const runs = f.spawned();
+      if (c.waits) {
+        assert.deepEqual(errors, [`waiting for ${c.waits} on this lock to finish (${lock})`], label);
+        assert.deepEqual(runs.map((r) => [r.wait, r.started, r.ended]), [[false, false, true], [true, false, false]], label);
+        assert.equal(runs[1]!.args.includes("-s"), c.shared, label);
+        holder.end(0);
+        await settle();
+      } else {
+        assert.deepEqual(errors, [], label);
+        assert.equal(runs.length, 1, label);
+      }
+      const last = runs.at(-1)!;
+      assert.ok(last.started, label);
+      last.end(0);
+      await done;
+      assert.deepEqual(f.exits, [0], label);
+      t.mock.timers.reset();
+      t.mock.restoreAll();
+    }
   });
 
-  it("a heavy run waits for a shared holder, and a shared holder waits for a heavy run", async () => {
-    const check = holder("check", "hold", { SHARED: "1" });
-    await until(() => lines().includes("check start"));
-    const build = holder("build", "hold");
-    await until(waiting(build));
-    check.release();
-    await until(() => lines().includes("build start"));
-    const late = holder("late", "go", { SHARED: "1" });
-    await until(waiting(late));
-    build.release();
-    const [, rb, rl] = await Promise.all([check.done, build.done, late.done]);
-    assert.deepEqual(lines(), ["check start", "check end", "build start", "build end", "late start", "late end"]);
-    assert.match(rb.out, /^waiting for a build or checks on this lock to finish/m);
-    assert.match(rl.out, /^waiting for a build on this lock to finish/m);
+  it("a script that exits 75 under a free lock runs once, and its caller exits 75", async (t) => {
+    const errors = setup(t);
+    const f = fakeFlock();
+    const done = holdRecallLock(dir, { env: env(), sys: f.sys });
+    await settle();
+    f.spawned()[0]!.end(75);
+    await done;
+    assert.equal(f.spawned().length, 1);
+    assert.deepEqual(f.exits, [75]);
+    assert.deepEqual(errors, []);
   });
 
-  it("HEAVY_LOCK_HELD=1 takes no lock", async () => {
-    const a = holder("a", "hold");
-    await until(() => lines().includes("a start"));
-    const b = holder("b", "go", { HEAVY_LOCK_HELD: "1" });
-    await until(b.finished);
-    const rb = await b.done;
-    assert.equal(rb.code, 0);
-    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
-    assert.doesNotMatch(rb.out, /waiting/);
-    a.release();
-    await a.done;
+  it("takes no lock when a parent holds it (HEAVY_LOCK_HELD=1, RECALL_LOCK_HELD=1) or flock is missing", async (t) => {
+    setup(t);
+    const f = fakeFlock();
+    await holdHeavyLock(dir, { env: env({ HEAVY_LOCK_HELD: "1" }), sys: f.sys });
+    await holdHeavyLock(dir, { shared: true, env: env({ HEAVY_LOCK_HELD: "1" }), sys: f.sys });
+    await holdRecallLock(dir, { env: env({ RECALL_LOCK_HELD: "1" }), sys: f.sys });
+    const noFlock = { ...f.sys, spawnSync: (() => ({ status: null, error: new Error("spawnSync flock ENOENT") })) as unknown as HeavyLockSys["spawnSync"] };
+    await holdHeavyLock(dir, { env: env(), sys: noFlock });
+    assert.deepEqual(f.runs, []);
+    assert.deepEqual(f.exits, []);
   });
 
-  it("a killed holder frees the lock and stops the script under it", async () => {
-    const a = holder("a", "hold");
-    await until(() => lines().includes("a start"));
-    a.child.kill("SIGTERM");
-    const ra = await a.done;
-    assert.notEqual(ra.code, 0);
-    const start = Date.now();
-    const rb = await holder("b", "go").done;
-    assert.equal(rb.code, 0);
-    assert.ok(Date.now() - start < 5000, "the second holder got the lock at once");
-    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
+  it("forwards a SIGTERM to the group under the lock, and exits with the signal's code", async (t) => {
+    setup(t);
+    const f = fakeFlock();
+    const before = new Set(process.listeners("SIGTERM"));
+    const done = holdHeavyLock(dir, { env: env(), sys: f.sys });
+    await settle();
+    const forward = process.listeners("SIGTERM").find((l) => !before.has(l));
+    assert.ok(forward, "a SIGTERM listener while the run holds the lock");
+    (forward as (signal: string) => void)("SIGTERM");
+    await done;
+    assert.deepEqual(f.kills, [[-f.spawned()[0]!.pid, "SIGTERM"]]);
+    assert.deepEqual(f.exits, [128 + 15]);
+    assert.deepEqual(new Set(process.listeners("SIGTERM")), before, "the listener goes with the run");
   });
 
-  it("the recall lock: an exclusive holder makes a second taker wait", async () => {
-    const a = holder("a", "hold", { RECALL: "1" });
-    await until(() => lines().includes("a start"));
-    const b = holder("b", "go", { RECALL: "1", SHARED: "1" });
-    await until(waiting(b));
-    a.release();
-    const [ra, rb] = await Promise.all([a.done, b.done]);
-    assert.equal(ra.code, 0);
-    assert.equal(rb.code, 0);
-    assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
-    assert.match(rb.out, /^waiting for a recall check on this lock to finish \(.*recall\.lock\)$/m);
-  });
-
-  it("the recall lock: a heavy holder does not make a recall taker wait", async () => {
-    const a = holder("a", "hold");
-    await until(() => lines().includes("a start"));
-    const b = holder("b", "go", { RECALL: "1" });
-    await until(b.finished);
-    const rb = await b.done;
-    assert.equal(rb.code, 0);
-    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
-    assert.doesNotMatch(rb.out, /waiting/);
-    a.release();
-    await a.done;
-  });
-
-  it("a script that exits 75 (flock's busy code) under a free lock runs once, and its caller exits 75", async () => {
-    const a = holder("a", "go", { RECALL: "1", EXIT: "75" });
-    await until(a.finished, 10_000);
-    const ra = await a.done;
-    assert.equal(ra.code, 75);
-    assert.deepEqual(lines(), ["a start", "a end"]);
-    assert.doesNotMatch(ra.out, /waiting/);
-  });
-
-  it("outside git, with no HEAVY_LOCK_PATH, runs unlocked", async () => {
-    const a = holder("a", "hold");
-    await until(() => lines().includes("a start"));
-    const b = holder("b", "go", { HEAVY_LOCK_PATH: "", GIT_CEILING_DIRECTORIES: dirname(dir) });
-    await until(b.finished);
-    const rb = await b.done;
-    assert.equal(rb.code, 0);
-    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
-    a.release();
-    await a.done;
-  });
-
-  // Machine slots: each simulated checkout has a lock file of its own, and they share one temp slots directory.
-  let slotsDir = "";
-  /** The env of a heavy run in checkout `name`, sharing slotsDir with `slots` slots. */
-  const checkout = (name: string, slots = 2): Record<string, string> => ({
-    HEAVY_LOCK_PATH: join(dir, `${name}.lock`),
-    HEAVY_SLOTS_DIR: slotsDir,
-    HEAVY_SLOTS: String(slots),
-  });
-  /** The heavy-run log's lines, in slotsDir since HEAVY_SLOTS_DIR is set. */
-  const runLog = (): { command: string; waitedMs: number; slotsHeld: number; slots: number; exit: number; timedOut?: boolean }[] => {
-    const file = join(slotsDir, "heavy-runs.jsonl");
-    return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
-  };
-  const held = (slots = 2) => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: String(slots) });
-
+  // The run under the checkout lock (HEAVY_CHECKOUT_HELD=1) takes a slot: these call it directly.
   describe("machine slots", () => {
-    beforeEach(() => {
+    let slotsDir = "";
+    /** The env of a heavy run under its checkout lock, sharing slotsDir with `slots` slots. */
+    const slotEnv = (slots = 2, more: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv =>
+      env({ HEAVY_CHECKOUT_HELD: "1", HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: String(slots), ...more });
+    const slot = (i: number) => join(slotsDir, `${i}.lock`);
+    const holderFile = (i: number) => join(slotsDir, `${i}.holder.json`);
+    const runLog = (): Record<string, unknown>[] => {
+      const file = join(slotsDir, "heavy-runs.jsonl");
+      return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>) : [];
+    };
+    /** The log line's fields a test pins: the checkout and command are this test process's. */
+    const logged = () => runLog().map(({ waitedMs, ranMs, exit, slotsHeld, slots, timedOut }) => ({ waitedMs, ranMs, exit, slotsHeld, slots, timedOut }));
+    const fresh = () => {
       slotsDir = mkdtempSync(join(dir, "slots-"));
+    };
+
+    it("takes the first free slot with HEAVY_LOCK_HELD=1, names itself in the holder file while it runs, and logs the run", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const done = holdHeavyLock(dir, { env: slotEnv(), sys: f.sys });
+      await settle();
+      const [run] = f.spawned();
+      assert.deepEqual(run!.args.slice(0, 4), ["-n", "-E", "75", slot(0)]);
+      assert.equal(run!.env?.["HEAVY_LOCK_HELD"], "1");
+      assert.equal(run!.env?.["HEAVY_CHECKOUT_HELD"], undefined);
+      assert.deepEqual(JSON.parse(readFileSync(holderFile(0), "utf8")).pid, process.pid);
+      await advance(t, 4000);
+      run!.end(0);
+      await done;
+      assert.deepEqual(f.exits, [0]);
+      assert.ok(!existsSync(holderFile(0)), "the holder file goes with its run");
+      assert.deepEqual(logged(), [{ waitedMs: 0, ranMs: 4000, exit: 0, slotsHeld: 1, slots: 2, timedOut: undefined }]);
+      assert.deepEqual(errors, []);
     });
 
-    it("two checkouts' heavy runs share two slots; a third takes the slot that frees first", async () => {
-      assert.equal(held(), 0);
-      const a = holder("a", "hold", checkout("a"));
-      await until(() => lines().includes("a start"));
-      assert.equal(held(), 1);
-      const b = holder("b", "hold", checkout("b"));
-      await until(() => lines().includes("b start"));
-      assert.equal(held(), 2);
-      const c = holder("c", "go", checkout("c"));
-      await until(waiting(c));
-      assert.match(c.out(), /^waiting for a heavy-build slot \(2 of 2 in use, .*slots-.*\): slot 0 held by .* \(holder\.mjs a hold\), running \d+s; slot 1 held by .* \(holder\.mjs b hold\), running \d+s$/m);
-      b.release();
-      const rc = await c.done;
-      assert.equal(rc.code, 0);
-      assert.deepEqual(lines(), ["a start", "b start", "b end", "c start", "c end"]);
-      const run = runLog().find((r) => r.command === "holder.mjs c go");
-      assert.ok(run, `no log line for c: ${JSON.stringify(runLog())}`);
-      assert.ok(run.waitedMs > 0, `waitedMs ${run.waitedMs}`);
-      assert.equal(run.slotsHeld, 2);
-      assert.equal(run.slots, 2);
-      assert.equal(run.exit, 0);
-      a.release();
-      await a.done;
-      assert.equal(held(), 0);
+    it("while every slot is held, names each holder, reports again every five minutes, and takes the slot that frees first", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const held = [f.hold(slot(0)), f.hold(slot(1))];
+      writeFileSync(holderFile(0), JSON.stringify({ pid: process.pid, checkout: "/co/a", command: "build.mjs", started: new Date(NOW - 10_000).toISOString() }));
+      writeFileSync(holderFile(1), JSON.stringify({ pid: process.pid, checkout: "/co/b", command: "scripts/test.mjs", started: new Date(NOW - 120_000).toISOString() }));
+      const done = holdHeavyLock(dir, { env: slotEnv(), sys: f.sys });
+      await settle();
+      assert.deepEqual(errors, [
+        `waiting for a heavy-build slot (2 of 2 in use, ${slotsDir}): slot 0 held by /co/a (build.mjs), running 10s; slot 1 held by /co/b (scripts/test.mjs), running 2 min`,
+      ]);
+      assert.deepEqual(f.spawned(), [], "no try while every slot is taken");
+      await advance(t, REPORT_MS);
+      assert.equal(errors.length, 2);
+      assert.match(errors[1]!, /^still waiting after 5 min for a heavy-build slot \(2 of 2 in use, .*\): slot 0 held by \/co\/a \(build\.mjs\), running 5 min; /);
+      held[1]!.end(0);
+      await advance(t, POLL_MS);
+      const [run] = f.spawned();
+      assert.equal(run!.lock, slot(1));
+      run!.end(0);
+      await done;
+      assert.deepEqual(logged(), [{ waitedMs: REPORT_MS + POLL_MS, ranMs: 0, exit: 0, slotsHeld: 2, slots: 2, timedOut: undefined }]);
+      held[0]!.end(0);
     });
 
-    it("with one slot, two checkouts' heavy runs go one at a time", async () => {
-      const a = holder("a", "hold", checkout("a", 1));
-      await until(() => lines().includes("a start"));
-      const b = holder("b", "go", checkout("b", 1));
-      await until(waiting(b));
-      a.release();
-      const [ra, rb] = await Promise.all([a.done, b.done]);
-      assert.equal(ra.code, 0);
-      assert.equal(rb.code, 0);
-      assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
-      assert.match(rb.out, /^waiting for a heavy-build slot \(1 of 1 in use, /m);
+    it("skips a slot taken between its check and its try, and takes the next", async (t) => {
+      fresh();
+      setup(t);
+      const f = fakeFlock();
+      f.hold(slot(0));
+      const looksFree = { ...f.sys, spawnSync: (() => ({ status: 0, error: undefined })) as unknown as HeavyLockSys["spawnSync"] };
+      const done = holdHeavyLock(dir, { env: slotEnv(), sys: looksFree });
+      await settle();
+      const runs = f.spawned();
+      assert.deepEqual(runs.map((r) => [r.lock, r.started, r.ended]), [[slot(0), false, true], [slot(1), true, false]]);
+      runs[1]!.end(0);
+      await done;
+      assert.deepEqual(f.exits, [0]);
     });
 
-    it("a script that exits 75 (flock's busy code) under a free slot runs once, and its caller exits 75", async () => {
-      const a = holder("a", "go", { ...checkout("a", 1), EXIT: "75" });
-      await until(a.finished, 10_000);
-      const ra = await a.done;
-      assert.equal(ra.code, 75);
-      assert.deepEqual(lines(), ["a start", "a end"]);
-      assert.doesNotMatch(ra.out, /waiting/);
-      const run = runLog().find((r) => r.command === "holder.mjs a go");
-      assert.equal(run?.exit, 75);
-      assert.equal(held(1), 0);
+    it("a script that exits 75 under a free slot runs once, and its caller exits 75", async (t) => {
+      fresh();
+      setup(t);
+      const f = fakeFlock();
+      const done = holdHeavyLock(dir, { env: slotEnv(1), sys: f.sys });
+      await settle();
+      f.spawned()[0]!.end(75);
+      await done;
+      assert.equal(f.spawned().length, 1);
+      assert.deepEqual(f.exits, [75]);
+      assert.equal(logged()[0]!["exit"], 75);
     });
 
-    it("a heavy run past HEAVY_RUN_TIMEOUT_MS is stopped, exits 124 and frees its slot for the run waiting on it", async () => {
-      const cap = { HEAVY_RUN_TIMEOUT_MS: "500", HEAVY_RUN_KILL_GRACE_MS: "200" };
-      const a = holder("a", "hold", { ...checkout("a", 1), ...cap });
-      await until(() => lines().includes("a start"));
-      const b = holder("b", "go", { ...checkout("b", 1), ...cap });
-      await until(waiting(b));
-      const ra = await a.done;
-      assert.equal(ra.code, TIMED_OUT, ra.out);
-      assert.match(ra.out, /heavy run passed its 1s cap \(HEAVY_RUN_TIMEOUT_MS\): stopping holder\.mjs a hold in .* to free slot 0/);
-      const rb = await b.done;
-      assert.equal(rb.code, 0, rb.out);
-      assert.deepEqual(lines(), ["a start", "b start", "b end"]);
-      assert.deepEqual(
-        runLog().map((r) => [r.command, r.exit, r.timedOut ?? false]),
-        [
-          ["holder.mjs a hold", TIMED_OUT, true],
-          ["holder.mjs b go", 0, false],
-        ],
-      );
-      assert.equal(held(1), 0);
-      assert.ok(!existsSync(join(slotsDir, "0.holder.json")), "the holder file goes with its run");
+    it("stops a run past its cap with SIGTERM, then SIGKILL after the grace, and exits 124 with timedOut logged", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const done = holdHeavyLock(dir, { env: slotEnv(1, { HEAVY_RUN_TIMEOUT_MS: "500", HEAVY_RUN_KILL_GRACE_MS: "200" }), sys: f.sys });
+      await settle();
+      const [run] = f.spawned();
+      run!.ignoreTerm = true;
+      await advance(t, 499, 499);
+      assert.equal(f.kills.length, 0);
+      await advance(t, 1, 1);
+      assert.deepEqual(f.kills, [[-run!.pid, "SIGTERM"]]);
+      assert.match(errors[0]!, /^heavy run passed its 1s cap \(HEAVY_RUN_TIMEOUT_MS\): stopping .* to free slot 0$/);
+      await advance(t, 200, 200);
+      await done;
+      assert.deepEqual(f.kills.map(([, signal]) => signal), ["SIGTERM", "SIGKILL", "SIGKILL"]);
+      assert.deepEqual(f.exits, [TIMED_OUT]);
+      assert.deepEqual(logged(), [{ waitedMs: 0, ranMs: 700, exit: TIMED_OUT, slotsHeld: 1, slots: 1, timedOut: true }]);
+      assert.ok(!existsSync(holderFile(0)), "the holder file goes with its run");
     });
 
-    it("HEAVY_RUN_TIMEOUT_MS=0 sets no cap", async () => {
-      const a = holder("a", "hold", { ...checkout("a", 1), HEAVY_RUN_TIMEOUT_MS: "0" });
-      await until(() => lines().includes("a start"));
-      await new Promise((r) => setTimeout(r, 300));
-      assert.ok(!a.finished());
-      a.release();
-      assert.equal((await a.done).code, 0);
+    it("caps a run at 15 minutes by default, and HEAVY_RUN_TIMEOUT_MS=0 sets no cap", async (t) => {
+      for (const [cap, stopped] of [[undefined, true], ["0", false]] as const) {
+        fresh();
+        setup(t);
+        const f = fakeFlock();
+        const done = holdHeavyLock(dir, { env: slotEnv(1, cap === undefined ? {} : { HEAVY_RUN_TIMEOUT_MS: cap }), sys: f.sys });
+        await settle();
+        await advance(t, CAP_MS, CAP_MS);
+        assert.equal(f.kills.length > 0, stopped, String(cap));
+        f.spawned()[0]!.end(0);
+        await done;
+        t.mock.timers.reset();
+        t.mock.restoreAll();
+      }
     });
 
-    it("a scoped check runs while every slot is held", async () => {
-      const a = holder("a", "hold", checkout("a"));
-      await until(() => lines().includes("a start"));
-      const b = holder("b", "hold", checkout("b"));
-      await until(() => lines().includes("b start"));
-      const check = holder("check", "go", { ...checkout("c"), SHARED: "1" });
-      const rc = await check.done;
-      assert.equal(rc.code, 0);
-      assert.doesNotMatch(rc.out, /waiting/);
-      assert.deepEqual(lines(), ["a start", "b start", "check start", "check end"]);
-      assert.equal(held(), 2);
-    });
-
-    it("HEAVY_LOCK_HELD=1 takes no slot", async () => {
-      const x = holder("x", "hold", { ...checkout("x", 1), HEAVY_LOCK_HELD: "1" });
-      await until(() => lines().includes("x start"));
-      assert.equal(held(1), 0);
-      const y = holder("y", "go", checkout("y", 1));
-      const ry = await y.done;
-      assert.equal(ry.code, 0);
-      assert.doesNotMatch(ry.out, /waiting/);
-      assert.deepEqual(lines(), ["x start", "y start", "y end"]);
-      x.release();
-      await x.done;
+    it("a scoped check takes the checkout lock shared and no slot, while every slot is held", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      f.hold(slot(0));
+      const done = holdHeavyLock(dir, { shared: true, env: env({ HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "1" }), sys: f.sys });
+      await settle();
+      const [run, ...more] = f.spawned();
+      assert.ok(run && more.length === 0);
+      assert.deepEqual(run.args.slice(0, 5), ["-s", "-n", "-E", "75", heavy()]);
+      assert.equal(run.env?.["HEAVY_LOCK_HELD"], "1");
+      run.end(0);
+      await done;
+      assert.deepEqual(errors, []);
     });
   });
+});
 
-  // scripts/npm-ci.mjs in a temp git checkout that holds a copy of it and of heavy-lock.mjs, the way
-  // the runner runs it while node_modules is gone, with a fake `npm` first on PATH: it appends
-  // `npm start` / `npm end` to the log, records its args and npm_config_allow_scripts in npm.txt,
-  // holds until release() when NPM_HOLD=1, and exits with NPM_EXIT.
-  describe("npm ci", () => {
-    const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
-    const FAKE_NPM = `#!/bin/sh
-echo "npm start" >> "$LOG"
+// Spawned on purpose: a lock is taken by re-running the process under flock and exiting with its code, so only real
+// processes show the wiring: scripts/npm-ci.mjs, run from a temp git-less checkout that holds a copy of it and of
+// heavy-lock.mjs, the way the runner runs it while node_modules is gone, with a fake `npm` first on PATH, takes the
+// checkout's lock and a slot, and a second heavy run in that checkout waits for it.
+describe("heavy lock with real processes", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+  const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
+  // Prints `npm start`, records its args and npm_config_allow_scripts, holds until its stdin closes, exits 3.
+  const FAKE_NPM = `#!/bin/sh
+echo "npm start"
 printf '%s\\n' "$*" "allow_scripts=\${npm_config_allow_scripts-unset}" > "$NPM_RECORD"
-if [ "$NPM_HOLD" = 1 ]; then cat > /dev/null; fi
-echo "npm end" >> "$LOG"
-exit "\${NPM_EXIT:-0}"
+cat > /dev/null
+exit 3
 `;
-    let repo = "";
-    let bin = "";
-    const record = () => join(dir, "npm.txt");
-    /** The temp checkout's lock file, named in the env: npm-ci.mjs takes it with no git to ask. */
-    const lockFile = () => join(repo, "heavy.lock");
-    /** The env of a run in the temp checkout: its own lock, slotsDir with two slots, the fake npm first on PATH. */
-    const env = (more: Record<string, string> = {}): Record<string, string> => ({
-      HEAVY_LOCK_PATH: lockFile(),
-      HEAVY_SLOTS_DIR: slotsDir,
-      HEAVY_SLOTS: "2",
-      PATH: `${bin}:${process.env["PATH"]}`,
-      NPM_RECORD: record(),
-      npm_config_allow_scripts: "false",
-      ...more,
-    });
-    const npmCi = (more: Record<string, string> = {}) => spawnHeld([join(repo, "scripts", "npm-ci.mjs")], repo, env(more));
+  // Takes the heavy lock and prints `second ran`.
+  const SECOND = `import { holdHeavyLock } from ${JSON.stringify(MODULE)};
+await holdHeavyLock(process.cwd());
+console.log("second ran");
+`;
+  let dir = "";
+  after(() => dir && rmSync(dir, { recursive: true, force: true }));
 
-    before(() => {
-      repo = join(dir, "ci-checkout");
-      mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
-      copyFileSync(join(SCRIPTS, "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
-      for (const lib of ["heavy-lock.mjs", "git-run.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "scripts", "lib", lib));
-      bin = join(dir, "fake-bin");
-      mkdirSync(bin, { recursive: true });
-      writeFileSync(join(bin, "npm"), FAKE_NPM);
-      chmodSync(join(bin, "npm"), 0o755);
-    });
-    beforeEach(() => {
-      slotsDir = mkdtempSync(join(dir, "slots-"));
-      rmSync(record(), { force: true });
-    });
+  /** Runs `node <args>` in `cwd` with `env` over this process's, its output gathered, `seen` resolving once it prints a match. */
+  function run(args: string[], cwd: string, env: Record<string, string>) {
+    const child = spawn(process.execPath, args, { cwd, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "", HEAVY_RUN_LOG: "", ...env } });
+    let out = "";
+    const events = new EventEmitter();
+    for (const stream of [child.stdout, child.stderr]) stream.on("data", (d) => ((out += d), events.emit("data")));
+    const done = new Promise<{ code: number | null; out: string }>((resolve) => child.on("close", (code) => resolve({ code, out })));
+    const seen = (pattern: RegExp) =>
+      new Promise<void>((resolve, reject) => {
+        const check = () => pattern.test(out) && (events.off("data", check), resolve());
+        events.on("data", check);
+        void done.then(() => (pattern.test(out) ? resolve() : reject(new Error(`exited before ${pattern}: ${out}`))));
+        check();
+      });
+    return { child, done, seen, out: () => out };
+  }
 
-    it("holds the checkout's lock and a slot, runs npm ci without npm_config_allow_scripts, and logs the run", async () => {
-      const ci = npmCi({ NPM_HOLD: "1" });
-      await until(() => lines().includes("npm start"));
-      assert.equal(held(), 1);
-      const second = holder("second", "go", { HEAVY_LOCK_PATH: lockFile(), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" }, repo);
-      await until(waiting(second));
-      assert.match(second.out(), /^waiting for a build or checks on this lock to finish \(.*ci-checkout\/heavy\.lock\)$/m);
-      ci.release();
-      const [rc, rs] = await Promise.all([ci.done, second.done]);
-      assert.equal(rc.code, 0, rc.out);
-      assert.equal(rs.code, 0, rs.out);
-      assert.deepEqual(lines(), ["npm start", "npm end", "second start", "second end"]);
-      assert.deepEqual(readFileSync(record(), "utf8").trim().split("\n"), ["ci", "allow_scripts=unset"]);
-      const [run, ...more] = runLog().filter((r) => r.command === "scripts/npm-ci.mjs");
-      assert.ok(run && more.length === 0, `not one npm-ci line: ${JSON.stringify(runLog())}`);
-      assert.equal(run.exit, 0);
-      assert.equal(run.slots, 2);
-      assert.equal(held(), 0);
-    });
+  it("npm ci holds the checkout's lock and a slot, drops npm_config_allow_scripts, exits with npm's code and logs the run, while a second run waits", async () => {
+    dir = mkdtempSync(join(tmpdir(), "heavy-lock-real-"));
+    const repo = join(dir, "ci-checkout");
+    mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
+    copyFileSync(join(SCRIPTS, "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
+    for (const lib of ["heavy-lock.mjs", "git-run.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "scripts", "lib", lib));
+    const bin = join(dir, "fake-bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "npm"), FAKE_NPM);
+    chmodSync(join(bin, "npm"), 0o755);
+    writeFileSync(join(dir, "second.mjs"), SECOND);
+    const slotsDir = join(dir, "slots");
+    const record = join(dir, "npm.txt");
+    const env = { HEAVY_LOCK_PATH: join(repo, "heavy.lock"), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2", PATH: `${bin}:${process.env["PATH"]}`, NPM_RECORD: record, npm_config_allow_scripts: "false" };
+    const held = () => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" });
 
-    it("exits with npm's exit code", async () => {
-      const rc = await npmCi({ NPM_EXIT: "3" }).done;
-      assert.equal(rc.code, 3, rc.out);
-      assert.deepEqual(lines(), ["npm start", "npm end"]);
-      assert.equal(runLog().find((r) => r.command === "scripts/npm-ci.mjs")?.exit, 3);
-    });
+    const ci = run([join(repo, "scripts", "npm-ci.mjs")], repo, env);
+    await ci.seen(/npm start/);
+    assert.equal(held(), 1);
+    const second = run([join(dir, "second.mjs")], repo, env);
+    await second.seen(/^waiting for a build or checks on this lock to finish \(.*ci-checkout\/heavy\.lock\)$/m);
+    ci.child.stdin.end();
+    const [rc, rs] = await Promise.all([ci.done, second.done]);
+    assert.equal(rc.code, 3, rc.out);
+    assert.equal(rs.code, 0, rs.out);
+    assert.match(rs.out, /second ran/);
+    assert.deepEqual(readFileSync(record, "utf8").trim().split("\n"), ["ci", "allow_scripts=unset"]);
+    const log = readFileSync(join(slotsDir, "heavy-runs.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { command: string; exit: number; slots: number });
+    assert.deepEqual(log.map((r) => [r.command, r.exit, r.slots]), [["scripts/npm-ci.mjs", 3, 2], ["../second.mjs", 0, 2]]);
+    assert.equal(held(), 0);
   });
 });
 
