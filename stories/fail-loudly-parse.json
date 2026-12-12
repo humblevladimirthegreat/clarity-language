@@ -1,7 +1,22 @@
 {
   "created": "2026-12-11T21:35:46.471Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "held": {
+      "at": "2026-12-12",
+      "by": "simplify-reference-forms",
+      "paths": [
+        "src/parse/morph-gloss.test.ts"
+      ],
+      "why": "drift"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-12T01:53:59.618Z"
   },
   "priority": {
     "at": "2026-12-11T21:35:46.471Z",

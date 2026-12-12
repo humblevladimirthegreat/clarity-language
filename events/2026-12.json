@@ -15342,5 +15342,328 @@
       "id": "simplify-clause-words-grammar",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T01:53:59.622Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:53:59.618Z",
+      "id": "fail-loudly-parse",
+      "kind": "taken-up"
+    },
+    "seq": 861,
+    "subject": {
+      "id": "fail-loudly-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:54:00.331Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-parse",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 862,
+    "subject": {
+      "id": "fail-loudly-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:54:00.347Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-parse",
+      "kind": "run-started"
+    },
+    "seq": 863,
+    "subject": {
+      "id": "fail-loudly-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:10:21.557Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-forms",
+      "kind": "phase-started",
+      "session": "87456271-d17f-4f25-bf3e-185d9005ed45"
+    },
+    "seq": 864,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:10:23.976Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.07
+      },
+      "finished": "2",
+      "id": "simplify-reference-forms",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 2.07
+      }
+    },
+    "seq": 865,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:10:24.258Z",
+    "by": "runner",
+    "command": {
+      "for": "simplify-reference-forms",
+      "id": "fail-loudly-parse",
+      "kind": "held",
+      "paths": [
+        "src/parse/morph-gloss.test.ts"
+      ],
+      "why": "drift"
+    },
+    "seq": 866,
+    "subject": {
+      "id": "fail-loudly-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:10:24.377Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-forms",
+      "kind": "finishing"
+    },
+    "seq": 867,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:10:24.433Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:10:24.420Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "1b66bdd6b3224b5047b97cc5444e7c3b6722501c",
+      "step": "retro",
+      "tip": "748d0dce9276ac0e43fcb5b7e31ca75eaffdda18"
+    },
+    "seq": 868,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:17:22.339Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-forms",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 68
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.09
+      }
+    },
+    "seq": 869,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:17:22.376Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:17:22.367Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "1b66bdd6b3224b5047b97cc5444e7c3b6722501c",
+      "step": "rebase",
+      "tip": "b9e881c4f57c385dcc05515082ab478cd3ec98b1"
+    },
+    "seq": 870,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:17:22.503Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:17:22.497Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "1b66bdd6b3224b5047b97cc5444e7c3b6722501c",
+      "step": "rebase",
+      "tip": "59bb1950b845c8245c6a9b513746c23229197d13"
+    },
+    "seq": 871,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:18:02.145Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-forms",
+      "kind": "session-added",
+      "session": "ca6f128f-ce37-44ae-a61f-51a4c30682c4"
+    },
+    "seq": 872,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:18:02.169Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:18:02.165Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "1b66bdd6b3224b5047b97cc5444e7c3b6722501c",
+      "step": "verify",
+      "tip": "40401875b492b0b5bf27f433c9b29c9fe3c3a687"
+    },
+    "seq": 873,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:20:43.446Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-forms",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 68
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.16
+      }
+    },
+    "seq": 874,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:20:43.481Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:20:43.477Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "1b66bdd6b3224b5047b97cc5444e7c3b6722501c",
+      "step": "merge",
+      "tip": "40401875b492b0b5bf27f433c9b29c9fe3c3a687"
+    },
+    "seq": 875,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:20:43.631Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:20:43.627Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "30f24992a5877af9d6cfad1a80c27f25fb436ec9",
+      "step": "fold",
+      "tip": "40401875b492b0b5bf27f433c9b29c9fe3c3a687"
+    },
+    "seq": 876,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:20:43.927Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T02:20:43.922Z",
+      "id": "simplify-reference-forms",
+      "kind": "step-begun",
+      "main": "30f24992a5877af9d6cfad1a80c27f25fb436ec9",
+      "step": "cleanup",
+      "tip": "40401875b492b0b5bf27f433c9b29c9fe3c3a687"
+    },
+    "seq": 877,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T02:20:44.150Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-forms",
+      "kind": "done"
+    },
+    "seq": 878,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
   }
 ]
