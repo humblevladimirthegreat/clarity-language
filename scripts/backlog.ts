@@ -46,7 +46,7 @@ import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACT
 import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
-import { git as realGit, gitInput, gitRaw, type GitRun } from "./lib/git-run.ts";
+import { git as realGit, gitInput, type GitInputRun, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from "./lib/backlog-areas.ts";
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
@@ -1324,8 +1324,8 @@ const PUSH_WORDS: Record<BackupOutcome["push"], string> = {
   skipped: "not pushed",
 };
 
-/** A snapshot's git from the CLI's: the real one reads git's output untrimmed, as a blob's bytes need. */
-const snapshotGit = (git: GitRun) => ({ run: git === realGit ? gitRaw : git, input: gitInput });
+/** A snapshot's git from the CLI's: the real one reads git's output untrimmed, as a blob's bytes need; a mocked one may bring its `input`. */
+const snapshotGit = (git: GitRun & { input?: GitInputRun }) => ({ run: git === realGit ? gitRaw : git, input: git.input ?? gitInput });
 
 /** Backs the store of the checkout at `root` up and says what happened; exits 1 when `origin` lacks the snapshot then. */
 function backup(root: Checkout, git: GitRun): { lines: string[]; code: number } {

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -15,7 +16,7 @@ import { forgetStore, provideStore, stateOf, storeFor } from "./lib/backlog-stor
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot, seedSettings } from "./lib/backlog-store-seed.ts";
 import { limitsOf } from "./lib/run-queue-world.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
-import { git } from "./lib/git-run.ts";
+import type { GitInputRun, GitResult } from "./lib/git-run.ts";
 import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./lib/git-mock.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { loadBacklog } from "./lib/backlog.ts";
@@ -78,8 +79,6 @@ const NO_REPO = mockGit({}, gitFail("fatal: not a git repository (or any of the 
 const cli = (...argv: string[]) => run(argv, root, {}, NO_REPO);
 /** The command line as an agent runs it. */
 const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, NO_REPO);
-/** The command line with real git, in a checkout a test made a repository. */
-const gitCli = (...argv: string[]) => run(argv, root, {});
 /** What `run` returns for a command that fails: every line is an error. */
 const refused = (lines: string[], code: number) => ({ lines, errors: lines, code });
 
@@ -927,19 +926,41 @@ describe("backlog: migrate", () => {
   });
 });
 
-/** Runs git in the checkout and returns what it printed; fails the test when git does. */
-function must(...args: string[]): string {
-  const r = git(root, ...args);
-  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-  return r.out;
-}
-
-/** Makes the checkout a git repository of its own, its files committed on `main`, with a local identity and no hooks. */
-function commitCheckout(): void {
-  must("init", "-q", "-b", "main");
-  for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) must("config", key, value);
-  must("add", "-A");
-  must("commit", "-q", "-m", "fixture");
+/**
+ * Mocked git holding the snapshot's objects in memory, each named by its text's sha-1 so that the same text is the
+ * same object, as in git: `pushes` answers each push in turn, and `refs` holds what `update-ref` set.
+ */
+function objectGit(pushes: GitResult[]): { git: GitMock & { input: GitInputRun }; refs: Map<string, string> } {
+  const objects = new Map<string, string>();
+  const refs = new Map<string, string>();
+  const put = (text: string): string => {
+    const id = createHash("sha1").update(text).digest("hex");
+    objects.set(id, text);
+    return `${id}\n`;
+  };
+  const treeOf = (commit: string): string => objects.get(commit)!.split("\n")[0]!;
+  const flat = (tree: string, at = ""): string[] => objects.get(tree)!.split("\0").filter(Boolean).flatMap((entry) => {
+    const [head, name] = entry.split("\t") as [string, string];
+    const id = head.split(" ")[2]!;
+    return head.includes(" tree ") ? flat(id, `${at}${name}/`) : [`${head}\t${at}${name}\0`];
+  });
+  const run = mockGit({
+    "rev-parse --git-common-dir": join(root, ".git"),
+    "rev-parse --verify": (args) => treeOf(args[2]!.replace("^{tree}", "")),
+    "for-each-ref": (args) => args.slice(2).filter((ref) => refs.has(ref)).map((ref) => `${ref} ${refs.get(ref)}`).join("\n"),
+    "commit-tree": (args) => put(`${args[1]}\n${args.slice(2).join(" ")}`),
+    "update-ref": (args) => (refs.set(args[1]!, args[2]!), ""),
+    "ls-tree": (args) => flat(treeOf(args[4]!)).filter((e) => args[6] === undefined || e.includes(`\t${args[6]}/`)).join(""),
+    push: () => pushes.shift()!,
+  });
+  const input: GitInputRun = (_cwd, text, ...args) => {
+    const lines = text.split("\n").filter(Boolean);
+    if (args[0] === "hash-object") return { ok: true, out: lines.map((file) => put(readFileSync(file, "utf8"))).join("") };
+    if (args[0] === "mktree") return { ok: true, out: put(text) };
+    if (args[0] === "cat-file") return { ok: true, out: lines.map((id) => `${id} blob ${Buffer.byteLength(objects.get(id)!)}\n${objects.get(id)}\n`).join("") };
+    throw new Error(`objectGit: no answer for git ${args.join(" ")}`);
+  };
+  return { git: Object.assign(run, { input }), refs };
 }
 
 /** Every event of the checkout's store as its writer and its command. */
@@ -1233,26 +1254,23 @@ describe("backlog: backup and restore", () => {
 
   it("backs the store up, pushed once origin takes it, and restores it into a clone with no database", () => {
     checkout([story("a")]);
-    commitCheckout();
     assert.equal(cli("priority", "a", "2").code, 0);
-    const head = must("rev-parse", "HEAD");
-    const first = gitCli("backup");
+    const refused = gitFail("fatal: 'origin' does not appear to be a git repository");
+    const { git: fake, refs } = objectGit([refused, { ok: true, out: "" }]);
+    const first = run(["backup"], root, {}, fake);
     assert.equal(first.code, 1);
     assert.match(first.lines[0]!, /^backlog: snapshot committed \([0-9a-f]{12}\), not pushed: the push failed$/);
-    assert.ok(first.lines.length > 1, "git's message follows");
-    const snapshot = must("rev-parse", "refs/backlog/state");
-    const origin = join(root, "origin.git");
-    must("init", "-q", "--bare", "-b", "main", origin);
-    must("remote", "add", "origin", origin);
-    assert.deepEqual(gitCli("backup"), { lines: [`snapshot unchanged (${snapshot.slice(0, 12)}), pushed to origin`], errors: [], code: 0 });
-    assert.equal(git(origin, "rev-parse", "refs/backlog/state").out, snapshot);
-    assert.equal(must("rev-parse", "HEAD"), head, "a backup commits nothing on the branch");
+    assert.ok(first.lines.slice(1).join("\n").includes(refused.out), "git's message follows");
+    const snapshot = refs.get("refs/backlog/state")!;
+    assert.deepEqual(run(["backup"], root, {}, fake), { lines: [`snapshot unchanged (${snapshot.slice(0, 12)}), pushed to origin`], errors: [], code: 0 });
+    assert.equal(refs.get("refs/backlog/origin"), snapshot, "origin holds the snapshot");
+    assert.deepEqual([...refs.keys()].sort(), ["refs/backlog/origin", "refs/backlog/state"], "a backup moves no branch");
     assert.equal(written().length, 1, "and adds no event");
 
     assert.equal(existsSync(database()), false);
-    assert.deepEqual(gitCli("restore"), { lines: ["restored the store from the snapshot: stories 1, epics 3, events 1"], errors: [], code: 0 });
+    assert.deepEqual(run(["restore"], root, {}, fake), { lines: ["restored the store from the snapshot: stories 1, epics 3, events 1"], errors: [], code: 0 });
     assert.equal(existsSync(database()), true);
-    const again = gitCli("restore");
+    const again = run(["restore"], root, {}, fake);
     assert.equal(again.code, 1);
     assert.match(again.lines.join("\n"), /^backlog: there is already a store at .*store\.db; a restore never replaces one$/);
   });
