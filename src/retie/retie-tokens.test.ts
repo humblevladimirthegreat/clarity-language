@@ -576,7 +576,7 @@ describe("resume binds after a retie", () => {
       tables,
     );
     assert.equal(failures[0]?.level, "blocking");
-    assert.match(failures[0]!.detail, /whole stem/);
+    assert.match(failures[0]!.detail, /binds nothing, expected ububu/);
   });
 });
 

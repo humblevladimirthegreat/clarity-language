@@ -740,11 +740,10 @@ describe("parse — spans.md written fences and closes", () => {
 });
 
 describe("parse — pronouns.md resume with no earlier match", () => {
-  it("reads an opening resume of a lexicon stem as the one you both know", () => {
-    for (const text of ["zalazun vayebel donor.", "zoher vowurol.", "zodozer vowurol.", "zebahehar vowurol.", "zalazun vowurolar."]) {
+  it("reads an opening resume as the one you both know, a name resume included", () => {
+    for (const text of ["zalazun vayebel donor.", "zoher vowurol.", "zodozer vowurol.", "zebahehar vowurol.", "zalazun vowurolar.", "zabubur vowurol."]) {
       assert.doesNotThrow(() => parseText(text), text);
     }
-    assert.throws(() => parseText("zabubur vowurol."), SentenceParseError);
   });
 });
 
