@@ -1854,7 +1854,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `lookup-chain` hook fired for: whether their later lookups come in parallel calls or chained commands, and how many weighted tokens their later one-lookup chains still cost
 - **Harm:** an owner that batches lookups that depend on each other and redoes them, or that the nudge makes halt or hand off early
 - **Probe:** `hook lookup-chain`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - runner-and-cloud-fixes 2026-12-11: not exercised, `lookup-chain` cannot fire without the runner's threshold variable; the session's 4-turn chain (calls 108 to 111, 76k) went un-nudged (finding 4)
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
@@ -1863,7 +1863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the one `lookup-chain` fire was in the interactive session (judged under OPT-067)
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session's fire is judged under OPT-067
   - simplify-hooks-relations-landmarks 2026-12-11: no effect, `lookup-chain` fired once in each owner (P1 20:54, P2 21:18, P3 21:57, P4 22:45; the pack missed them, as `follow-ups.md` notes); later one-lookup chains still cost P3 159k (calls 65 to 69, 107 to 109, 144 to 146), P1 35k (calls 20 to 22) and P4 19k (calls 22 to 24); P2 made none
-  - simplify-speech-spans-turn-words 2026-12-11: no effect, `lookup-chain` fired in P1 at 03:30:54 (after the calls 9 to 11 chain) and P1 then made two more flagged chains (calls 29 to 31, 42k; 57 to 59, 44k); P2's fire (03:55:02) was followed by no flagged chain
+  - simplify-speech-spans-turn-words 2026-12-11: no effect, `lookup-chain` fired in P1 at 03:30:54 (after the calls 9 to 11 chain) and P1 then made two more flagged chains (calls 29 to 31, 42k; 57 to 59, 44k); P2's fire (03:55:02) was followed by no flagged chain; three exercised runs in a row with no effect, but its revert of `b6335c93f` conflicted in `scripts/hooks/context-threshold.mjs` and its test with OPT-067's `e723b3be1` and the fail-closed change, so it stays, for the user
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
