@@ -167,7 +167,7 @@ describe("token-report --retro reports and skipped stories", () => {
      */
     const story = (dir: string, id: string, epic: string | null, from: string, to: string, usd: number, skipped?: string) => {
       writeFileSync(join(dir, `${id}.md`), `---\n${JSON.stringify({ epic })}\n---\n\nBody.\n`);
-      const retro = skipped === undefined ? { step: "retro", points: 1 } : { step: "retro", points: 0, usd: 0, skipped };
+      const retro = skipped === undefined ? { step: "retro" as const, points: 1 } : { step: "retro" as const, points: 0, usd: 0, skipped };
       stories.push({ id: storyId(id), status: dir === done ? "done" : "finishing", epic, priority: 1, after: [], related: [], size: null, defer_until: null, body: "Body.\n" });
       states[id] = { phases: ["1", "2"], spent: [{ step: phaseStep(phaseName("1")), points: 1 }, retro], sessions: [`${id}-s`] };
       runs.push({ proposal: `${id}.md`, phase: "1", session: `${id}-s`, start: at(from), end: at(to), exit: 0, cost_usd: usd });
