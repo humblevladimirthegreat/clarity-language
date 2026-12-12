@@ -386,7 +386,7 @@ row polarOrder | predicate | closed | rejects polarOrder
   predicate: enforceForcePair (kept as code)
   decision: D-31
   advice: An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).
-  also cites: questions.md#polar-particle, polar-inventory.md#answer-command
+  also cites: questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#answer-command
   accept: yaol. yel zazozon vowurol.
   reject: yael yal.
 row reserved.topicOnlyQuestion | word | closed
