@@ -212,8 +212,10 @@ export function proseStyleIssues(page: string, markdown: string): ProseIssue[] {
   const lines = blankNonProse(markdown).split("\n");
   const name = page.split("/").pop()!;
   const band = pageBand(markdown);
+  // fallback: optional data, a page with no entry allows no jargon
   const allowed = new Set((JARGON_ALLOWED[page] ?? []).map((term) => term.toLowerCase()));
 
+  // fallback: optional data, a page with no entry has no signed section
   const signedSections = AUTHOR_I_SECTIONS[page] ?? [];
   let signed = false;
   let answer = false;

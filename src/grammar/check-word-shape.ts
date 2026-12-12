@@ -115,18 +115,13 @@ export function checkShapeWitnesses(
   for (const reject of row.reject) {
     if (typeof reject !== "string") continue;
     const words = rejectWords(reject);
-    try {
-      if (!words.some((word) => matchWordTemplate(shape, word))) add(`\`${reject}\`: no word of it matches the row's own wordShape`);
-      for (const word of words) {
-        const ids = wordShapeMatches(word, others);
-        const missIds = wordShapeMatches(word, missOthers);
-        if (missIds.length > 0 && missesLexicon?.(word)) ids.push(...missIds);
-        for (const id of ids) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
-      }
-    } catch (error) {
-      // A guard: `checkWordShape` refuses each shape the matcher cannot read, so a shape that passes it never lands here.
-      add(`\`${reject}\`: the matcher cannot read a wordShape: ${error instanceof Error ? error.message : String(error)}`);
-      return;
+    // Only rows whose shape passes `wordShapeOk` reach here (check.ts), so the matcher reads each shape; a throw is a bug.
+    if (!words.some((word) => matchWordTemplate(shape, word))) add(`\`${reject}\`: no word of it matches the row's own wordShape`);
+    for (const word of words) {
+      const ids = wordShapeMatches(word, others);
+      const missIds = wordShapeMatches(word, missOthers);
+      if (missIds.length > 0 && missesLexicon?.(word)) ids.push(...missIds);
+      for (const id of ids) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
     }
   }
 }
@@ -144,14 +139,8 @@ export type WordFailure = "grammar" | "miss";
 export function wordShapeCoverage(rows: readonly ShapedRow[], failure: (word: string) => WordFailure | undefined = () => "grammar"): string[] {
   const shaped = rows.filter((row) => row.wordShape && wordShapeOk(row.wordShape));
   const grammarShapes = shaped.filter((row) => !row.wordShapeMiss);
-  const lays = (shape: SlotTemplate, word: string) => {
-    try {
-      return matchWordTemplate(shape, word);
-    } catch {
-      return false;
-    }
-  };
-  const covered = (word: string, how: WordFailure) => (how === "miss" ? shaped : grammarShapes).some((row) => lays(row.wordShape!, word));
+  // Every shape here passed `wordShapeOk`, so the matcher reads it; a throw is a bug.
+  const covered = (word: string, how: WordFailure) => (how === "miss" ? shaped : grammarShapes).some((row) => matchWordTemplate(row.wordShape!, word));
   const rejectCovered = (reject: string) => {
     const failing = rejectWords(reject).flatMap((word) => {
       const how = failure(word);

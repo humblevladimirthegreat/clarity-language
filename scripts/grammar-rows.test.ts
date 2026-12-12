@@ -5,7 +5,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
-import { badgeDrift, cli, driftLines, parseArgs } from "./grammar-rows.ts";
+import { NO_CITE } from "../src/grammar/render.js";
+import { badgeDrift, cli, driftLines, lostBlocks, parseArgs } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -106,6 +107,13 @@ describe("grammar-rows --render", () => {
         "  docs/grammar/p.md: grammar-rows blocks or trait badges are stale",
       ]);
     });
+  });
+
+  it("names a block whose page is gone or that sits under no heading, never one with no cite or on a meta page", () => {
+    const isMeta = (page: string) => page === "solver.md";
+    const off = [{ anchor: NO_CITE }, { anchor: "solver.md#rows" }, { anchor: "gone.md#lost" }];
+    assert.deepEqual(lostBlocks(off, ["clause.md#no-such-heading"], isMeta), ["gone.md#lost", "clause.md#no-such-heading"]);
+    assert.deepEqual(lostBlocks(off.slice(0, 2), [], isMeta), []);
   });
 
   it("refuses to write a grammar file", async () => {

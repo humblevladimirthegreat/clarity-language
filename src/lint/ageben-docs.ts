@@ -22,7 +22,8 @@ import { visitResult } from "../parse/ast-walk.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { classifyTokenBranch } from "../parse/tokens.js";
 import { parseWord, WordParseError } from "../parse/word.js";
-import { traceFragment, traceTemplate } from "./template-trace.js";
+import { isParseRejection, tryParseWord, unlessRejected } from "../parse/try-parse.js";
+import { traceFragment, traceTemplate, TraceError } from "./template-trace.js";
 import { fixPromptRanges } from "./practice-items.js";
 import { forEachMarkdownCodeSpan, forEachMarkdownCodeToken, type MarkdownCodeSpan } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
@@ -101,12 +102,8 @@ function prefixedBareRoot(core: string): string | null {
 function nativeJIsAgeben(core: string): boolean {
   if (!withoutForeignPayloads(core).includes("j")) return false;
   const asY = core.replace(/<[^>]*>|j/g, (m) => (m === "j" ? "y" : m));
-  try {
-    parseWord(asY);
-    return true;
-  } catch {
-    return looksLikeFullSpelledWord(asY) || isAgebenRootShape(asY);
-  }
+  if (tryParseWord(asY) !== undefined) return true;
+  return looksLikeFullSpelledWord(asY) || isAgebenRootShape(asY);
 }
 
 function looksLikeFullSpelledWord(core: string): boolean {
@@ -168,6 +165,7 @@ export function lintAgebenToken(
   try {
     word = classifiedShape(parseWord(core), tables);
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     if (!looksLikeFullSpelledWord(core)) {
       return null;
     }
@@ -241,12 +239,8 @@ function hasOverlay(word: Parameters<typeof classify>[0], tables: ClassifyTables
 /** Whole stems (`owogala` of `vowogalal`) a later **-r** in the block can resume ([pronouns.md](docs/grammar/pronouns.md#resume-r)). */
 function collectResumeStems(core: string, known: ReadonlySet<string>, into: Set<string>): void {
   if (!isAgebenLintCandidate(core)) return;
-  let word;
-  try {
-    word = parseWord(core);
-  } catch {
-    return;
-  }
+  const word = tryParseWord(core);
+  if (!word) return;
   const roots = lexiconContentRoots(word, known);
   if (roots.length > 0 && roots.every((root) => known.has(root))) into.add(wholeStem(word));
 }
@@ -362,7 +356,8 @@ function parseSpan(text: string, index: number, tables: ClassifyTables, used?: C
     for (const id of result.constructions ?? []) used!(id, index, text.trim());
     return result;
   } catch (error) {
-    return (error instanceof Error ? error.message : String(error)).split("\n")[0]!;
+    if (!isParseRejection(error)) throw error;
+    return error.message.split("\n")[0]!;
   }
 }
 
@@ -456,7 +451,8 @@ function lintTraced(
   try {
     for (const id of trace()) used?.(id, index, text.trim());
   } catch (error) {
-    issues.push({ text, index, kind, detail: error instanceof Error ? error.message : String(error) });
+    if (!(error instanceof TraceError)) throw error;
+    issues.push({ text, index, kind, detail: error.message });
   }
 }
 
@@ -470,13 +466,10 @@ export function decodeEntities(text: string): string {
 export function wordSpanConstructions(text: string, tables: ClassifyTables): string[] {
   const { core } = peelLintChunk(text.trim());
   if (!isAgebenLintCandidate(core)) return [];
-  try {
-    const word = classify(parseWord(core), tables);
-    return [`token.${classifyTokenBranch(word).branch}`, ...wordConstructions(word)];
-  } catch {
-    // The per-word lint reports words that do not parse.
-    return [];
-  }
+  // A word that does not parse exercises nothing here: the per-word lint reports it.
+  const word = unlessRejected(() => classify(parseWord(core), tables));
+  if (!word) return [];
+  return [`token.${classifyTokenBranch(word).branch}`, ...wordConstructions(word)];
 }
 
 function addWordSpanConstructions(text: string, index: number, tables: ClassifyTables, used: ConstructionSink): void {
@@ -647,12 +640,7 @@ export type NativeOpaqueIssue = { text: string; index: number; payload: string }
 function readsAsAgebenWord(word: string, tables: ClassifyTables): boolean {
   if (!/^[a-z]+$/.test(word) || !isAgebenLintCandidate(word)) return false;
   if (isAgebenRootShape(word) || looksLikeFullSpelledWord(word)) return true;
-  try {
-    classifiedShape(parseWord(word), tables);
-    return true;
-  } catch {
-    return false;
-  }
+  return unlessRejected(() => classifiedShape(parseWord(word), tables)) !== undefined;
 }
 
 /**

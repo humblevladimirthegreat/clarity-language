@@ -8,7 +8,9 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { normalizeAgeben } from "../parse/morph-gloss-blocks.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import type { LexWord } from "../parse/types.js";
-import { sameReadings } from "../interpret/equal.js";
+import { sameReadings, sameText } from "../interpret/equal.js";
+import { assertNever } from "../assert.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { ERROR_MARKER, practiceItems, type PracticeItem, type SpoilerLine } from "./practice-items.js";
 
 export type PracticeItemFinding = { index: number; detail: string };
@@ -111,7 +113,11 @@ function lintFixIt(item: PracticeItem, tables: ClassifyTables, push: Push): void
   if (error) return push(`corrected sentence does not parse (${error})`, answer.index);
   // A wrong form the parser rejects is fine; one that parses must read differently.
   const compare = sameReadings(answer.text, wrong.text, tables);
-  if (compare.verdict === "unsettled") push(unsettledMessage(compare.pairs), wrong.index);
+  if (compare.error) {
+    // The error is the wrong form's, unless the corrected sentence itself does not read.
+    const own = sameText(answer.text, tables);
+    if (own.error) push(`corrected sentence does not read (${own.error})`, answer.index);
+  } else if (compare.verdict === "unsettled") push(unsettledMessage(compare.pairs), wrong.index);
   else if (compare.verdict === "same") push("the wrong form has the same reading as the correction, so nothing is wrong", wrong.index);
 }
 
@@ -154,7 +160,8 @@ function parseError(text: string, tables: ClassifyTables): string | undefined {
     parseWithTables(text.normalize("NFC").trim(), tables);
     return undefined;
   } catch (error) {
-    return (error instanceof Error ? error.message : String(error)).split("\n")[0]!;
+    if (!isParseRejection(error)) throw error;
+    return error.message.split("\n")[0]!;
   }
 }
 
@@ -181,8 +188,17 @@ function familyRoots(family: LexWord["family"] | undefined): string[] {
       return [...family.leftRoots, ...(family.rightRoots ?? [])];
     case "hookCompound":
       return [family.leftRoot];
-    default:
+    case "number":
+    case "hook":
+    case "joinMarker":
+    case "writingSpan":
+    case "foreign":
+    case "tag":
+    case "say":
+    case undefined:
       return [];
+    default:
+      return assertNever(family, "word family");
   }
 }
 

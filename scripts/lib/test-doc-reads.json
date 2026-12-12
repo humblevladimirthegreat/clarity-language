@@ -61,7 +61,7 @@
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "4a088db9f703",
+    "hash": "cbff1cfc6b90",
     "reads": []
   },
   "scripts/fold-run-state.test.ts": {
@@ -69,7 +69,7 @@
     "reads": []
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "158c40bb5124",
+    "hash": "5ec1e96cfd93",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -2588,7 +2588,7 @@
     "reads": []
   },
   "src/grammar/check.test.ts": {
-    "hash": "4c2a13b7d0be",
+    "hash": "cc0441231e65",
     "reads": []
   },
   "src/grammar/every-program.test.ts": {
@@ -2915,7 +2915,7 @@
     "reads": []
   },
   "src/lint/ageben-docs.test.ts": {
-    "hash": "f6c62494b1ea",
+    "hash": "7c2b062fb7fc",
     "reads": []
   },
   "src/lint/agent-summaries.test.ts": {
@@ -2957,7 +2957,7 @@
     "reads": []
   },
   "src/lint/grammar-literals.test.ts": {
-    "hash": "aa768136271e",
+    "hash": "60e854171914",
     "reads": []
   },
   "src/lint/hints.test.ts": {
@@ -3007,7 +3007,7 @@
     "reads": []
   },
   "src/lint/practice-item-rules.test.ts": {
-    "hash": "a2372b1f3528",
+    "hash": "546fe38dfaeb",
     "reads": []
   },
   "src/lint/practice-items.test.ts": {
@@ -3051,7 +3051,7 @@
     "reads": []
   },
   "src/lint/word-order.test.ts": {
-    "hash": "e8b01b9d63e3",
+    "hash": "441989b0dca1",
     "reads": []
   },
   "src/mind-map/audit.test.ts": {

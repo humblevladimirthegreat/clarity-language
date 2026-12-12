@@ -7,6 +7,21 @@ import { houseTables, PRACTICE } from "./practice-fixtures.js";
 const tables = houseTables();
 const lint = (md: string) => lintPracticeItems(md, tables).map((f) => f.detail);
 
+/** Tables whose lexicon throws a `TypeError`: a bug, not a parse rejection. */
+const broken = new Proxy(tables, {
+  get(target, prop, receiver) {
+    if (prop === "published") throw new TypeError("broken tables");
+    return Reflect.get(target, prop, receiver);
+  },
+});
+
+/** {@link PRACTICE} with only its item section `heading` (up to the next `####`). */
+const onlySection = (heading: string): string => {
+  const start = PRACTICE.indexOf(heading);
+  const end = PRACTICE.indexOf("\n#### ", start + 1);
+  return PRACTICE.slice(0, PRACTICE.indexOf("#### ")) + PRACTICE.slice(start, end < 0 ? undefined : end + 1);
+};
+
 describe("lintPracticeItems", () => {
   it("passes the fixture checkpoint", () => {
     assert.deepEqual(lint(PRACTICE), []);
@@ -58,6 +73,11 @@ describe("lintPracticeItems", () => {
 
   it("accepts a Fix it form the parser rejects", () => {
     assert.deepEqual(lint(PRACTICE.replace("<!-- lint: error -->`zazozon dalazun vayebel.`", "<!-- lint: error -->`zalazun dazozon.`")), []);
+  });
+
+  it("throws a crash in the parser instead of reporting the form as not parsing", () => {
+    for (const heading of ["#### Fix it", "#### What changes"])
+      assert.throws(() => lintPracticeItems(onlySection(heading), broken), /broken tables/, heading);
   });
 
   it("flags a What changes pair that differs in more than one word, or lacks morph lines", () => {

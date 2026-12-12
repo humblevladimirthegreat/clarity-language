@@ -31,7 +31,9 @@ import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf } from "./expand.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
-import { GRAMMAR_SETS } from "./sets.generated.js";
+import { membersOf } from "./sets.generated.js";
+import { invariant } from "../assert.js";
+import { isParseRejection, tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import {
   ACT_AGREES,
   BIND_KINDS,
@@ -107,7 +109,9 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     const decisionProblem = (decision: string) => {
       // A D-id names a row of the decisions table, which has no heading anchor of its own.
       if (/^D-\d+$/.test(decision)) {
-        const markdown = sectionsOf(DECISIONS_PAGE)?.markdown ?? "";
+        const page = sectionsOf(DECISIONS_PAGE);
+        invariant(page, `${DECISIONS_PAGE}: no such page, so ${decision} cannot be checked`);
+        const markdown = page.markdown;
         return new RegExp(`^\\| ${decision} \\|`, "m").test(markdown) ? undefined : `${decision}: no such row in the ${DECISIONS_PAGE} table`;
       }
       const anchor = decisionAnchor(decision);
@@ -141,8 +145,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkFamilyTraits(f, add);
     }
     for (const m of file.memberEnglish ?? []) {
-      const members = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[m.set]?.members ?? [];
-      if (!members.includes(m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
+      if (!membersOf(m.set).includes(m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
@@ -206,7 +209,7 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
       if (!row.memberEntries) continue;
       const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === undefined);
       const set = row.eachMember && at >= 0 ? row.slots![at]!.set! : undefined;
-      const members = set ? ((GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? []) : [];
+      const members = set ? membersOf(set) : [];
       for (const [member, entry] of Object.entries(row.memberEntries)) {
         if (!members.includes(member)) add(row.id, `memberEntries ${member} is no member of the row's set${set ? ` ${set}` : " (it has no eachMember set)"}`);
         anchor(row.id, `memberEntries ${member} taughtAt`, entry?.taughtAt);
@@ -619,11 +622,7 @@ export function acceptedWith(tables: ClassifyTables): (text: string) => boolean 
   return (text) => {
     let ok = memo.get(text);
     if (ok === undefined) {
-      try {
-        ok = unknownWordsWith(parseWithTables(text, tables), tables).length === 0;
-      } catch {
-        ok = false;
-      }
+      ok = unlessRejected(() => unknownWordsWith(parseWithTables(text, tables), tables).length === 0) ?? false;
       memo.set(text, ok);
     }
     return ok;
@@ -657,35 +656,29 @@ function checkWitnesses(
   if (shaped.includes(row)) checkShapeWitnesses(row, shaped, (message) => add(row.id, "reject", message), (word) => missesLexicon(word, tables));
 }
 
-/** How a word fails, as the failed-word pass sees it: in the word grammar, by missing the lexicon, or not at all. */
-function wordFailure(word: string, tables: ClassifyTables): WordFailure | undefined {
-  try {
-    parseWord(word);
-  } catch {
-    return "grammar";
-  }
+/** How a word fails, as the failed-word pass sees it: in the word grammar, by missing the lexicon, or not at all. Any throw but a rejection is rethrown. */
+export function wordFailure(word: string, tables: ClassifyTables): WordFailure | undefined {
+  if (!tryParseWord(word)) return "grammar";
   return missesLexicon(word, tables) ? "miss" : undefined;
 }
 
-/** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. */
-function missesLexicon(word: string, tables: ClassifyTables): boolean {
-  try {
-    return withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown");
-  } catch {
-    return false;
-  }
+/** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. A rejected word misses nothing; any other throw is rethrown. */
+export function missesLexicon(word: string, tables: ClassifyTables): boolean {
+  return unlessRejected(() => withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown")) ?? false;
 }
 
 function rejectOf(reject: Reject, rejection: string | undefined): { text: string; expected: string | undefined } {
   return typeof reject === "string" ? { text: reject, expected: rejection } : { text: reject.text, expected: reject.rejection };
 }
 
-function parseError(text: string, tables: ClassifyTables): unknown {
+/** The rejection a text fails with, or undefined when it parses; any throw but a parse rejection (a crash) is rethrown, so it never counts as a rejection. */
+function parseError(text: string, tables: ClassifyTables): Error | undefined {
   try {
     parseWithTables(text, tables);
     return undefined;
   } catch (error) {
-    return error ?? new Error("unknown error");
+    if (isParseRejection(error)) return error;
+    throw error;
   }
 }
 

@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
-import { runEngines } from "./engine-diff.js";
+import { runEngines, substituteLetter } from "./engine-diff.js";
 import {
   compact,
   dealShares,
@@ -199,6 +199,14 @@ describe("engine-diff records", () => {
   it("substitutes each group form at each open position, once per sentence", () => {
     const groups = new Map([["v", ["vela", "vemo"]], ["-", ["al", "el"]]]);
     assert.deepEqual(substitutions(["za", "vela", "el"], [{ at: 1, group: "v" }, { at: 2, group: "-" }], groups), ["za vemo el", "za vela al"]);
+  });
+
+  it("throws naming a table form that does not parse, and passes other errors through", () => {
+    assert.throws(() => substituteLetter("qqq"), /the table form qqq does not parse/);
+    const bug = (): never => {
+      throw new TypeError("stub bug");
+    };
+    assert.throws(() => substituteLetter("vela", bug), (error: unknown) => error instanceof TypeError && error.message === "stub bug");
   });
 });
 
