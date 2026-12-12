@@ -86,6 +86,7 @@ export function backupStore(repo: string, store: DumpedStore, git: SnapshotGit =
     const dump = store.dump();
     const message = `backlog snapshot: stories ${Object.keys(dump.stories).length}, epics ${Object.keys(dump.epics).length}, events ${dump.events.length}`;
     committed = commitSnapshot(repo, dumpToFiles(dump), message, git);
+    // fallback: a failed snapshot commit is returned as ok: false with its error, which the caller reports
   } catch (e) {
     return failed(messageOf(e));
   }
@@ -97,6 +98,7 @@ export function backupStore(repo: string, store: DumpedStore, git: SnapshotGit =
     if (!pushed.ok) return { ok: false, snapshot, commit, push: pushed.reason === "not-fast-forward" ? "not-fast-forward" : "failed", out: pushed.out };
     // The snapshot is on origin whether or not the clone could write that down; a failure to is only reported.
     return { ok: true, snapshot, commit, push: "pushed", out: markOrigin(repo, commit, git) ?? "" };
+    // fallback: a failed push is returned as ok: false with its error, which the caller reports
   } catch (e) {
     return { ok: false, snapshot, commit, push: "failed", out: messageOf(e) };
   }
@@ -128,6 +130,7 @@ export function restoreStore(repo: string, file: string, git: SnapshotGit = REAL
     const dump = filesToDump(files);
     createStore(file, backlogRules, dump).close();
     return { ok: true, fetched, stories: Object.keys(dump.stories).length, epics: Object.keys(dump.epics).length, events: dump.events.length };
+    // fallback: a failed restore is returned as ok: false with its error, which the caller reports
   } catch (e) {
     return { ok: false, reason: "failed", message: messageOf(e) };
   }

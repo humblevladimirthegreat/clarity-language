@@ -37,8 +37,9 @@ function landingHolder(file: string): z.infer<typeof landingLockSchema> | null {
   let text: string;
   try {
     text = readFileSync(file, "utf8");
-  } catch {
-    return null;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
   }
   const [pidLine = "", sinceLine = ""] = text.split("\n");
   const since = sinceLine.replace(/^since /, "").trim();
@@ -116,8 +117,9 @@ export function watcherPid(root: string, id: string): number | null {
   let text: string;
   try {
     text = readFileSync(watcherPidPath(root, id), "utf8");
-  } catch {
-    return null;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
   }
   const line = (text.split("\n")[0] ?? "").trim();
   return /^[1-9]\d*$/.test(line) ? Number(line) : null;

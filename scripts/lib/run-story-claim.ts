@@ -91,8 +91,8 @@ function newest(paths: readonly string[]): number | null {
     try {
       const t = statSync(path).mtimeMs;
       if (best === null || t > best) best = t;
-    } catch {
-      // A missing file is no activity.
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e; // a missing file is no activity
     }
   }
   return best;
@@ -102,8 +102,9 @@ function newest(paths: readonly string[]): number | null {
 function filesIn(dir: string): string[] {
   try {
     return readdirSync(dir).map((name) => join(dir, name));
-  } catch {
-    return [];
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw e;
   }
 }
 

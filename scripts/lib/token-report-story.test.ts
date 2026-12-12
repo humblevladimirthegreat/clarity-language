@@ -11,6 +11,8 @@ import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import {
   phaseLines,
+  priceTranscript,
+  readHeavyRuns,
   repoProjectDirs,
   resolveStory,
   sessionGapLines,
@@ -427,5 +429,39 @@ describe("sessionGapLines", () => {
     assert.equal(steps[owner + 1], "    under it: worker $0.00");
     assert.match(steps[owner + 2]!, /^  c2000000 phase-owner 1:/);
     assert.match(phaseLines(killed, analyses, [])[2]!, /^phase 1: 22 min · 2 launches · /);
+  });
+});
+
+describe("reading what must be read", () => {
+  it("reads a missing projects folder as none, and throws on one it cannot list", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-unreadable-"));
+    try {
+      assert.deepEqual(repoProjectDirs(dir, join(dir, "no-projects")), []);
+      writeFileSync(join(dir, "a-file"), "");
+      assert.throws(() => repoProjectDirs(dir, join(dir, "a-file")), /cannot list .*a-file/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("throws on a heavy-runs line mid-file that is not JSON, or is not a heavy-lock row", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-heavy-"));
+    try {
+      mkdirSync(join(dir, "tmp", "state"), { recursive: true });
+      const row = JSON.stringify({ checkout: "/c", command: "npm run build", asked: "2026-01-01T10:00:00.000Z", waitedMs: 0, ranMs: 1, exit: 0, slotsHeld: 1, slots: 1 });
+      const file = join(dir, "tmp", "state", "heavy-runs.jsonl");
+      writeFileSync(file, `${row}\nnot json\n${row}\n`);
+      assert.throws(() => readHeavyRuns(dir), /heavy-runs\.jsonl:2: not a JSON line/);
+      writeFileSync(file, `${row}\n{"command":"x"}\n`);
+      assert.throws(() => readHeavyRuns(dir), /heavy-runs\.jsonl:2: not a heavy-lock row/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("prices only the calls whose usage it can read: an unpriced call adds no dollars", () => {
+    const line = (id: string, usage?: object) => JSON.stringify({ type: "assistant", timestamp: "2026-01-01T10:00:00.000Z", message: { id, model: "claude-opus-5-5", ...(usage ? { usage } : {}), content: [] } });
+    const t = { session: "s", sub: false, lines: [line("m1", { input_tokens: 1e6 }), line("m2"), line("m3", { inputTokens: 1e6 })], start: "2026-01-01T10:00:00.000Z", id: "", desc: "", type: "", parent: null, depth: 0 };
+    assert.equal(priceTranscript(t).usd, 4);
   });
 });

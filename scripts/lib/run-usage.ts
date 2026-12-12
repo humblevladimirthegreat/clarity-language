@@ -42,16 +42,19 @@ export function startTracking(root: string, reading: StepReading, now: Date): Tr
   return tracking;
 }
 
-/** The tracking file's contents; null when there is none or it does not parse. */
+/** The tracking file's contents; null when there is none. A file that is not JSON, or not a tracking record, throws. */
 export function loadTracking(root: string): Tracking | null {
   const file = trackingPath(root);
   if (!existsSync(file)) return null;
+  let json: unknown;
   try {
-    const parsed = trackingSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
+    json = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`${file}: not JSON: ${(e as Error).message}`);
   }
+  const parsed = trackingSchema.safeParse(json);
+  if (!parsed.success) throw new Error(`${file}: not a usage tracking record: ${parsed.error.message}`);
+  return parsed.data;
 }
 
 /** Adds `usd` to the tracked total; does nothing when no tracking has started. */

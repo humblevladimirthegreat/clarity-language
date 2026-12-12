@@ -206,7 +206,7 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
     let tip: string | null;
     try {
       tip = remoteTip(root, `refs/heads/${runBranch(id)}`, deps.gitRaw);
-    } catch (e) {
+    } catch (e) { // fallback: a failed ls-remote is logged and polled again, so a network blip does not end the watcher
       deps.log(`watch: ${id} ${(e as Error).message}`);
       continue;
     }

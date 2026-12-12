@@ -1,8 +1,11 @@
 // Tests token-report-parse.ts on usage objects, tool inputs and a small transcript built here.
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
-import { analyse, editFailReason, kindOf, weight } from "./token-report-parse.ts";
+import { analyse, editFailReason, hookFires, kindOf, listTranscripts, weight } from "./token-report-parse.ts";
 import type { Transcript } from "./token-report-parse.ts";
 
 /** A main-session transcript of three API calls: a Read, a failing verify, then a closing text 2.5 minutes later. */
@@ -142,5 +145,65 @@ describe("token-report-parse", () => {
     const a = analyse({ ...threeCalls(), lines: lines.map((o) => JSON.stringify(o)) });
     assert.equal(a.toolCalls[0]!.error, true);
     assert.equal("error" in a.toolCalls[1]!, false);
+  });
+});
+
+describe("token-report-parse: reading transcripts", () => {
+  const line = (o: object) => JSON.stringify(o);
+  const stamped = (id: string) => line({ type: "assistant", timestamp: "2026-01-01T10:00:00.000Z", message: { id, usage: { input_tokens: 10 }, content: [] } });
+  const withDir = (files: Record<string, string>, body: (dir: string) => void) => {
+    const dir = mkdtempSync(join(tmpdir(), "token-parse-"));
+    try {
+      for (const [name, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(dir, name)), { recursive: true });
+        writeFileSync(join(dir, name), text);
+      }
+      body(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const all = { since: null, until: null, skip: [] };
+
+  it("drops a cut-off last line, and throws on a bad line mid-file naming the file and line", () => {
+    withDir({ "s1.jsonl": `${stamped("m1")}\n{"type":"assi` }, (dir) => {
+      assert.deepEqual(listTranscripts(dir, all).map((t) => t.lines.length), [1]);
+    });
+    withDir({ "s1.jsonl": `${stamped("m1")}\n{"type":"assi\n${stamped("m2")}\n` }, (dir) => {
+      assert.throws(() => listTranscripts(dir, all), /s1\.jsonl:2: not a JSON line/);
+    });
+  });
+
+  it("throws on a main transcript none of whose lines has a timestamp", () => {
+    withDir({ "s1.jsonl": `${line({ type: "summary" })}\n` }, (dir) => {
+      assert.throws(() => listTranscripts(dir, all), /s1\.jsonl: no line has a timestamp/);
+    });
+  });
+
+  it("reads a subagent with no meta file as undescribed, and throws on a meta file that is not JSON", () => {
+    const files = { "s1.jsonl": `${stamped("m1")}\n`, "s1/subagents/agent-a1.jsonl": `${stamped("m2")}\n` };
+    withDir(files, (dir) => {
+      const sub = listTranscripts(dir, all).find((t) => t.sub)!;
+      assert.deepEqual([sub.id, sub.desc, sub.depth], ["a1", "", 1]);
+    });
+    withDir({ ...files, "s1/subagents/agent-a1.meta.json": "{ not json" }, (dir) => {
+      assert.throws(() => listTranscripts(dir, all), /agent-a1\.meta\.json: not JSON/);
+    });
+  });
+
+  it("counts a message with no usage, or with renamed token fields, as unpriced rather than as 0", () => {
+    const lines = [
+      stamped("m1"),
+      line({ type: "assistant", timestamp: "2026-01-01T10:00:01.000Z", message: { id: "m2", content: [] } }),
+      line({ type: "assistant", timestamp: "2026-01-01T10:00:02.000Z", message: { id: "m3", usage: { inputTokens: 500 }, content: [] } }),
+    ];
+    const a = analyse({ ...threeCalls(), lines });
+    assert.deepEqual([a.n, a.unpriced, a.cost], [3, 2, 10]);
+  });
+
+  it("throws on a hook-fires line mid-file that is not JSON", () => {
+    withDir({ "fires.jsonl": `${line({ hook: "h", kind: "deny", session: "s1" })}\nnot json\n${line({ hook: "h", kind: "deny", session: "s1" })}\n` }, (dir) => {
+      assert.throws(() => hookFires(join(dir, "fires.jsonl"), ["s1"]), /fires\.jsonl:2: not a JSON line/);
+    });
   });
 });

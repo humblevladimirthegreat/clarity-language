@@ -313,7 +313,7 @@
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "71122cc916fe",
+    "hash": "fb57c574e140",
     "reads": [
       "docs/backlog/done",
       "docs/backlog/done/",
@@ -489,7 +489,7 @@
     "reads": []
   },
   "scripts/lib/full-runs-line.test.ts": {
-    "hash": "3ac5c561fbe0",
+    "hash": "8c31419fd2ff",
     "reads": []
   },
   "scripts/lib/git-line-stats.test.ts": {
@@ -1186,7 +1186,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-standing.test.ts": {
-    "hash": "34b69ffa9d80",
+    "hash": "5599dfa2097e",
     "reads": []
   },
   "scripts/lib/run-queue-state.test.ts": {
@@ -1234,7 +1234,7 @@
     "reads": []
   },
   "scripts/lib/run-story-cloud.test.ts": {
-    "hash": "cff2d64fe70d",
+    "hash": "1843ef59c628",
     "reads": []
   },
   "scripts/lib/run-story-cost.test.ts": {
@@ -1242,7 +1242,7 @@
     "reads": []
   },
   "scripts/lib/run-story-deps.test.ts": {
-    "hash": "448304d63ae6",
+    "hash": "e75cd2ac7782",
     "reads": []
   },
   "scripts/lib/run-story-fire.test.ts": {
@@ -1274,7 +1274,7 @@
     "reads": []
   },
   "scripts/lib/run-usage.test.ts": {
-    "hash": "24fc2c96117e",
+    "hash": "8fd9b4b92296",
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
@@ -1344,7 +1344,7 @@
     "reads": []
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "10f39f20cb9e",
+    "hash": "b0b5116ac5fe",
     "reads": []
   },
   "scripts/lib/token-report-meta-reads.test.ts": {
@@ -1356,23 +1356,23 @@
     "reads": []
   },
   "scripts/lib/token-report-parse.test.ts": {
-    "hash": "c59475b87e7d",
+    "hash": "2c85504cd88b",
     "reads": []
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "5e69a3fb3a5a",
+    "hash": "784a926eade2",
     "reads": []
   },
   "scripts/lib/token-report-session-cost.test.ts": {
-    "hash": "2dfd0ef8e183",
+    "hash": "58e92dc212f7",
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "26f601c92cf5",
+    "hash": "a969919e44ff",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "c60bc7474cbc",
+    "hash": "16b50c2cba4b",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -1400,7 +1400,7 @@
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "5620dbef020c",
+    "hash": "f943875651cb",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1639,8 +1639,12 @@
     "hash": "78b6468e94a4",
     "reads": []
   },
+  "scripts/runner-ui-polls.test.ts": {
+    "hash": "a9f6ab0358ec",
+    "reads": []
+  },
   "scripts/runner-ui.test.ts": {
-    "hash": "825025388f9d",
+    "hash": "4f16403b6d4c",
     "reads": []
   },
   "scripts/script-help.test.ts": {

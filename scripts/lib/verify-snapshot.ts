@@ -111,11 +111,19 @@ function writeJson(file: string, value: unknown): void {
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+/** The JSON at `file`, or undefined when there is none; throws naming the file on another read error or text that is not JSON. */
 function readJson<T>(file: string): T | undefined {
+  let text: string;
   try {
-    return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : undefined;
-  } catch {
-    return undefined;
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw e;
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch (e) {
+    throw new Error(`${file}: not JSON: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
   }
 }
 

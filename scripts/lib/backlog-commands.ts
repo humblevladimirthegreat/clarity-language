@@ -588,7 +588,7 @@ function named(command: unknown): string {
 
 /**
  * `records` after `command`, applied by `ctx.by` at `ctx.at` (an ISO time), with what the command was about; or why it
- * is refused, naming the story or epic. Pure: `records` is left as it was, and nothing is thrown. Refused are a value
+ * is refused, naming the story or epic. Pure: `records` is left as it was, and nothing is thrown but a bug's TypeError, ReferenceError or RangeError. Refused are a value
  * that is no command, a `by` that is none of `WHOS`, an `at` that is no time, a command on a story in the cloud that
  * only its session's watcher may send (`OWNED_BY_SESSION`), one on a claimed story that only the claim's own commands
  * may send, a transition that throws, a record its schema refuses, and
@@ -612,7 +612,9 @@ export function applyCommand(records: BacklogRecords, command: Command, ctx: { b
   try {
     after = parsed(records, changed(records, c, { by: by.data, at: ctx.at }));
   } catch (e) {
-    return refuse(e instanceof Error ? e.message : String(e));
+    // A transition or schema refusing is an `Error`; a bug's TypeError, ReferenceError or RangeError is not a refusal.
+    if (!(e instanceof Error) || e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError) throw e;
+    return refuse(e.message);
   }
   const before = new Set(problems(records));
   const added = problems(after).filter((p) => !before.has(p));

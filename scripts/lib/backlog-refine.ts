@@ -13,7 +13,7 @@ import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, ha
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
-import { recordsOf, stateOf } from "./backlog-store-for.ts";
+import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicPath, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 
@@ -123,7 +123,8 @@ function spent(backlog: Backlog, s: Story): string {
   let state;
   try {
     state = stateOf(backlog.root, s.id);
-  } catch {
+  } catch (e) {
+    if (!(e instanceof StoreRecordError)) throw e;
     return "spent unknown (its record does not parse)";
   }
   const phases = state.costs?.length ? new Set(state.costs.map((c) => c.phase)).size : state.phases?.length;

@@ -10,6 +10,7 @@
  */
 import { relative } from "node:path";
 import { z } from "zod";
+import { assertNever } from "../../src/assert.ts";
 
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import {
@@ -466,10 +467,8 @@ function heldBy(life: Life): string | undefined {
       return life.held?.by;
     case "done":
       return undefined;
-    default: {
-      const never: never = life;
-      return never;
-    }
+    default:
+      return assertNever(life, "story life");
   }
 }
 

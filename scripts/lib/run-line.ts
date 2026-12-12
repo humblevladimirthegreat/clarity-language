@@ -15,17 +15,13 @@ import type { Checkout } from "./checkouts.ts";
 
 /**
  * The epic of story `story` in `cwd`: the `epic` of its file's JSON frontmatter (`docs/backlog/stories/` first, then
- * `docs/backlog/done/`), null for a lone story; undefined when neither folder holds it or its frontmatter does not read.
+ * `docs/backlog/done/`), null for a lone story; undefined when neither folder holds it. A file that does not parse throws.
  */
 function storyEpic(cwd: Checkout, story: string): string | null | undefined {
   const file = storyFile(cwd, story);
   if (!existsSync(file)) return undefined;
-  try {
-    const { epic } = parseStoryText(readFileSync(file, "utf8")).front;
-    return typeof epic === "string" ? epic : null;
-  } catch {
-    return undefined;
-  }
+  const { epic } = parseStoryText(readFileSync(file, "utf8")).front;
+  return typeof epic === "string" ? epic : null;
 }
 
 /**

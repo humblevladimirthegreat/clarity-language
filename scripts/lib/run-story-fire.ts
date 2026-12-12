@@ -73,8 +73,9 @@ const fireBodySchema = z.object({ claude_code_session_id: z.string().min(1), cla
 function jsonBody(body: string): unknown {
   try {
     return JSON.parse(body) as unknown;
-  } catch {
-    return undefined;
+  } catch (e) {
+    if (e instanceof SyntaxError) return undefined;
+    throw e;
   }
 }
 
@@ -103,14 +104,14 @@ export async function fireRoutine(payload: string, routine: Routine, fetchFn: ty
   let response: Response;
   try {
     response = await fetchFn(url, init);
-  } catch (error) {
+  } catch (error) { // fallback: a network error is returned as the fire's failure, with its message
     const why = error instanceof Error ? error.message : String(error);
     return { ok: false, message: redact(`routine fire failed before a reply (network error): ${why}`, routine.token) };
   }
   let body = "";
   try {
     body = await response.text();
-  } catch {
+  } catch { // fallback: an unreadable body leaves the status to report; an ok reply without a session is refused below
     body = "";
   }
   if (!response.ok) {

@@ -293,13 +293,17 @@ function watchDeps(root: MainCheckout): WatchDeps {
     here: {
       cost: (at, id) => void recordHereCost(at, storyId(id)),
       skipRetro: () => {
-        let read;
+        const file = settingsPath(root);
+        let text: string;
         try {
-          read = parseSettings(readFileSync(settingsPath(root), "utf8"));
-        } catch {
-          return false;
+          text = readFileSync(file, "utf8");
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code === "ENOENT") return false; // fallback: no settings file keeps the documented default
+          throw e;
         }
-        return typeof read !== "string" && read.skipRetro;
+        const read = parseSettings(text);
+        if (typeof read === "string") throw new Error(`${file}: ${read}`);
+        return read.skipRetro;
       },
       retroPack: (id, cwd) => retroPack(queueRun("here"), id, cwd),
       backup: (at) => backupLine(backupMain(at)),

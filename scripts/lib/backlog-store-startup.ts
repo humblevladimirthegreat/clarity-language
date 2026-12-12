@@ -137,6 +137,7 @@ export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
     const { from, to } = upgradeStore(file, { ...(deps.steps ? { steps: deps.steps } : {}), version: expected });
     deps.log(`upgraded the backlog store at ${file} from version ${from} to ${to}`);
     return null;
+    // fallback: a failed upgrade is returned as the refusal, with its error, the store left as it was
   } catch (e) {
     return `${versions}, and the upgrade failed, the store left as it was: ${(e as Error).message}`;
   }

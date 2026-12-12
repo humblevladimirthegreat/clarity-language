@@ -119,7 +119,8 @@ describe("token-report", () => {
   it("--session picks that session and its subagents; with --agent only the matching subagents", async () => {
     assert.match(await run("--session", "aaaa"), /1 sessions, 3 subagents/);
     assert.match(await run("--session", "aaaa", "--agent", "B1"), /0 sessions, 1 subagents/);
-    assert.match(await run("--session", "zzzz"), /No transcript .* matches --session zzzz/);
+    const none = await report(["--dir", dir, "--since", "2020-01-01", "--session", "zzzz"], checkout, { HOOK_FIRE_LOG: join(dir, "no-hook-fires.jsonl") });
+    assert.deepEqual([none.status, none.stderr], [1, "no transcript for session zzzz\n"]);
   });
 
   it("--calls prints one line per tool call with the repo's kinds", async () => {
@@ -154,7 +155,7 @@ describe("token-report", () => {
     assert.match(callRows(calls)[0] ?? "", /Bash: ls docs/);
     assert.match(callRows(calls)[2] ?? "", /Read: docs\/a\.md/);
     assert.match(await run("--agent", "MAIN"), /1 sessions, 0 subagents/);
-    assert.match(await run("--session", "zzzz", "--agent", "main"), /No transcript .* matches --session zzzz --agent main/);
+    assert.match(await run("--session", "aaaa", "--agent", "nobody"), /No transcript .* matches --session aaaa --agent nobody/);
     const sub = await run("--session", "aaaa", "--agent", "b1b1", "--calls");
     assert.match(sub, /0 sessions, 1 subagents/);
     const subCalls = sub.slice(sub.indexOf("## Tool calls"), sub.indexOf("## Cache writes"));
@@ -229,7 +230,8 @@ describe("token-report", () => {
   });
 
   it("with --session, counts the selected sessions' hook fires per hook and kind, then per agent", async () => {
-    const log = join(dir, "hook-fires.jsonl");
+    // Outside the transcripts folder, which reads every .jsonl in it as a transcript.
+    const log = join(checkout, "hook-fires.jsonl");
     const fire = (hook: string, kind: string, session: string, agent: string | null, agentType: string | null) =>
       JSON.stringify({ t: "2026-01-01T10:00:00.000Z", hook, kind, session, agent, agentType });
     writeFileSync(
@@ -240,7 +242,6 @@ describe("token-report", () => {
         fire("call-counter", "nudge", "aaaa1111", "b1b1b1", "general-purpose"),
         fire("call-counter", "nudge", "aaaa1111", null, null),
         fire("read-guard", "deny", "zzzz9999", "c9c9c9", "worker"),
-        "not json",
       ].join("\n") + "\n",
     );
     const out = await runWith(log, "--session", "aaaa");
@@ -453,12 +454,34 @@ describe("token-report --session without --dir", () => {
     assert.doesNotMatch(out.stderr, /warning/);
   });
 
-  it("warns on stderr for an id it finds no transcript for, and reports the others", async () => {
+  it("fails, naming it on stderr, for an id it finds no transcript for", async () => {
     const out = await session("r1000000,zz000000");
-    assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stderr, /^warning: no transcript for session zz000000$/m);
+    assert.equal(out.status, 1, out.stderr);
+    assert.match(out.stderr, /^no transcript for session zz000000$/m);
     assert.doesNotMatch(out.stderr, /r1000000/);
-    assert.match(out.stdout, /1 sessions, 0 subagents/);
+    assert.equal(out.stdout, "");
+  });
+
+  it("names the API calls it could not price beside the weighted tokens", async () => {
+    const folder = join(projects, root.replace(/[^A-Za-z0-9]/g, "-"));
+    const lines = [
+      { type: "assistant", timestamp: "2026-01-01T10:00:00.000Z", message: { id: "m1", usage: { input_tokens: 100 }, content: [] } },
+      { type: "assistant", timestamp: "2026-01-01T10:00:01.000Z", message: { id: "m2", content: [] } },
+    ];
+    writeFileSync(join(folder, "u1000000-1.jsonl"), lines.map((o) => JSON.stringify(o)).join("\n") + "\n");
+    try {
+      const out = await session("u1000000");
+      assert.equal(out.status, 0, out.stderr);
+      assert.match(out.stdout, /2 API calls, 0\.0M weighted tokens, 1 unpriced\n/);
+    } finally {
+      rmSync(join(folder, "u1000000-1.jsonl"));
+    }
+  });
+
+  it("throws on a projects folder it cannot list, rather than reading it as none", async () => {
+    const file = join(root, "not-a-folder");
+    writeFileSync(file, "");
+    await assert.rejects(report(["--session", "r1000000"], root, { TOKEN_REPORT_PROJECTS: file, HOOK_FIRE_LOG: join(root, "none.jsonl") }), /cannot list .*not-a-folder/);
   });
 
   it("--meta-reads with no API calls names the count of the repo's folders, not their paths", async () => {

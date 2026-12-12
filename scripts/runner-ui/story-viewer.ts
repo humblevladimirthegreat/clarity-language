@@ -81,14 +81,14 @@ export function renderStoryActions(): void {
 export async function pollStory(): Promise<void> {
   const id = shownStory;
   if (id === null) return;
-  const story = await getJson<StoryView>(`/api/story?id=${encodeURIComponent(id)}`);
+  const got = await getJson<StoryView>(`/api/story?id=${encodeURIComponent(id)}`);
   if (id !== shownStory) return;
   // Re-rendered only when the file changed, so a poll does not disturb the reader.
-  const key = story ? JSON.stringify(story) : null;
+  const key = got.ok ? JSON.stringify(got.body) : null;
   if (key !== null && key === shownKey) return;
   shownKey = key;
-  if (story) renderStory(story);
-  else storyBox.replaceChildren(el("p", "error", `Cannot read story ${id}.`));
+  if (got.ok) renderStory(got.body);
+  else storyBox.replaceChildren(el("p", "error", `Cannot read story ${id}: ${got.problem}.`));
 }
 
 export function openStory(id: string | null): void {

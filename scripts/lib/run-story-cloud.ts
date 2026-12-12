@@ -14,7 +14,7 @@ import type { Cloud, CloudHeld, LandingStep, StoryRecord } from "./backlog-recor
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { recordsOf, storeFor } from "./backlog-store-for.ts";
+import { recordsOf, StoreRecordError, storeFor } from "./backlog-store-for.ts";
 import { storyFile, storyId } from "./plan-paths.ts";
 import { parkOf, phaseOf } from "./run-queue-life.ts";
 import { liveWatchers, watcherPid } from "./run-story-record.ts";
@@ -56,9 +56,8 @@ export function storyRecords(root: Checkout): Record<string, StoryRecord> {
   const store = storeFor(root);
   try {
     return store.all().stories;
-  } catch {
-    // A record does not parse, or the store itself failed. The read below takes the records one by one: it skips a
-    // record that does not parse, and throws the store's own failure again.
+  } catch (e) {
+    if (!(e instanceof StoreRecordError)) throw e;
   }
   return recordsOf(root, Object.keys(store.dump().stories).map(storyId), []).records.stories;
 }
@@ -120,12 +119,23 @@ export function cloudIds(from: Checkout | Backlog): string[] {
   return cloudRecords(typeof from === "string" ? from : from.root).map((c) => c.id);
 }
 
-/** Whether story `id`'s file under `root` says it is a refill story; false when the file is missing or does not parse. */
+/**
+ * Whether story `id`'s file under `root` says it is a refill story; false when there is no file (a done story's moved
+ * away). A file that cannot be read for another reason, or does not parse, throws naming the file.
+ */
 function refillFile(root: Checkout, id: string): boolean {
+  const file = storyFile(root, id);
+  let text: string;
   try {
-    return parseStoryText(readFileSync(storyFile(root, id), "utf8")).front["kind"] === REFILL_KIND;
-  } catch {
-    return false;
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw e;
+  }
+  try {
+    return parseStoryText(text).front["kind"] === REFILL_KIND;
+  } catch (e) {
+    throw new Error(`${file}: the story file does not parse: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
   }
 }
 

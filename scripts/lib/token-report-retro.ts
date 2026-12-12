@@ -149,12 +149,14 @@ export function skippedStories(mainRoot: Checkout, run: StoryRun, projects?: str
         .filter((id) => id !== run.id)
     : [];
   const runs = ids.flatMap((id) => {
-    const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(path.join(doneDir, `${id}.md`), "utf8"))?.[1];
-    let epic: unknown = null;
+    const file = path.join(doneDir, `${id}.md`);
+    const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(file, "utf8"))?.[1];
+    if (front === undefined) throw new Error(`${file}: no front matter`);
+    let epic: unknown;
     try {
-      epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
-    } catch {
-      return [];
+      epic = (JSON.parse(front) as { epic?: unknown }).epic;
+    } catch (error) {
+      throw new Error(`${file}: front matter is not JSON: ${(error as Error).message}`, { cause: error });
     }
     if (epic !== run.epic) return [];
     const r = resolveStory(mainRoot, id, projects);

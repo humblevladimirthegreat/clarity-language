@@ -8,9 +8,10 @@ import path from "node:path";
 import type { StoryState } from "./backlog.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
+import { readJsonl } from "./jsonl.ts";
 import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
-import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
+import { analyse, isPriced, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
 import type { Checkout } from "./checkouts.ts";
 
@@ -83,8 +84,10 @@ export function repoProjectDirs(mainRoot: string, projects?: string): string[] {
   let names: string[];
   try {
     names = fs.readdirSync(root);
-  } catch {
-    return [];
+  } catch (error) {
+    // fallback: optional data, no projects folder means no transcript yet (the caller reports it); any other error throws
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw new Error(`cannot list ${root}: ${(error as Error).message}`, { cause: error });
   }
   return names
     .filter((name) => name.startsWith(slug) && fs.statSync(path.join(root, name)).isDirectory())
@@ -228,17 +231,10 @@ export function windowTranscripts(mainRoot: string, window: { since: Date | null
 export function readHeavyRuns(mainRoot: string): HeavyRun[] {
   const file = path.join(mainRoot, "tmp", "state", "heavy-runs.jsonl");
   if (!fs.existsSync(file)) return [];
-  return fs
-    .readFileSync(file, "utf8")
-    .split("\n")
-    .flatMap((l) => {
-      try {
-        const o = JSON.parse(l) as HeavyRun;
-        return o && typeof o.checkout === "string" && typeof o.asked === "string" ? [o] : [];
-      } catch {
-        return [];
-      }
-    });
+  return readJsonl<HeavyRun>(file).map((o, i) => {
+    if (o && typeof o.checkout === "string" && typeof o.asked === "string") return o;
+    throw new Error(`${file}:${i + 1}: not a heavy-lock row (no checkout or asked)`);
+  });
 }
 
 /** The usage-window readings of the main checkout (`tmp/state/rate-limits.jsonl`), for the Steps section's window shares. */
@@ -272,24 +268,22 @@ export function modelFamily(model: string): string {
 
 /** A transcript's model, last timestamp and dollars: each API call's billed tokens at its model's input price. */
 export function priceTranscript(t: Transcript): Priced {
-  const calls = new Map<string, { usage: Usage; model: string }>();
+  const calls = new Map<string, { usage: unknown; model: string }>();
   let model = "";
   let lastAt = t.start;
   for (const l of t.lines) {
-    let o;
-    try {
-      o = JSON.parse(l);
-    } catch {
-      continue;
-    }
+    // Each line is a JSON record (`readTranscriptLines`).
+    const o = JSON.parse(l);
     if (typeof o.timestamp === "string" && o.timestamp > lastAt) lastAt = o.timestamp;
     if (o.type !== "assistant" || !o.message?.id) continue;
     const m = typeof o.message.model === "string" ? o.message.model : "";
     if (!model && m && m !== "<synthetic>") model = m;
-    calls.set(o.message.id, { usage: o.message.usage ?? {}, model: m });
+    calls.set(o.message.id, { usage: o.message.usage, model: m });
   }
   let usd: number | null = 0;
   for (const c of calls.values()) {
+    // An unpriced call (no usage, or renamed fields) adds no dollars; `analyse` counts it in `unpriced`.
+    if (!isPriced(c.usage)) continue;
     const w = billedTokens(c.usage);
     if (!w) continue;
     const price = INPUT_USD_PER_TOKEN[modelFamily(c.model)];

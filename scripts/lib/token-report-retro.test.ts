@@ -2,6 +2,7 @@
 // each section's cap, the procedure misses over a page built here, the phase reports' lines, and the epic's stories
 // that skipped their retro.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -145,6 +146,8 @@ describe("token-report --retro reports and skipped stories", () => {
   let projects = "";
   before(() => {
     root = tempCheckout("retro-root-");
+    // A real repository: the cluster growth section reads its commits with git, and a git failure throws.
+    execFileSync("git", ["init", "-q", root]);
     projects = mkdtempSync(join(tmpdir(), "retro-projects-"));
     const done = join(root, "docs", "backlog", "done");
     const open = join(root, "docs", "backlog", "stories");
@@ -218,5 +221,18 @@ describe("token-report --retro reports and skipped stories", () => {
     const run = resolveStory(root, "alone", projects);
     assert.deepEqual(skippedStories(root, run, projects), []);
     assert.deepEqual(skippedLines(run, []), []);
+  });
+
+  it("throws, naming the file, on a done story whose front matter does not parse", () => {
+    const broken = join(root, "docs", "backlog", "done", "broken.md");
+    writeFileSync(broken, "---\n{ status: done\n---\n\nBody.\n");
+    try {
+      const run = resolveStory(root, "current", projects);
+      assert.throws(() => skippedStories(root, run, projects), /broken\.md: front matter is not JSON/);
+      writeFileSync(broken, "No front matter.\n");
+      assert.throws(() => skippedStories(root, run, projects), /broken\.md: no front matter/);
+    } finally {
+      rmSync(broken);
+    }
   });
 });

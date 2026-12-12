@@ -28,6 +28,9 @@ describe("titles", () => {
     assert.equal(transcriptTitle([title("ai", "First"), title("ai", "Second")].join("\n")), "Second");
     assert.equal(transcriptTitle([title("custom", "Mine"), title("ai", "Later AI")].join("\n")), "Mine");
     assert.equal(transcriptTitle('{"type":"user"}'), null);
+    // A title line cut off at the end is one still being written; one cut off mid-file throws, naming the file and line.
+    assert.equal(transcriptTitle([title("ai", "First"), '{"type":"ai-title","ai'].join("\n"), "s.jsonl"), "First");
+    assert.throws(() => transcriptTitle([title("ai", "First"), '{"type":"ai-title","ai', title("ai", "Last")].join("\n"), "s.jsonl"), /s\.jsonl:2: not a JSON line/);
   });
   it("finds the newest session whose title holds the text, case aside, and leaves an id prefix alone", () => {
     const dir = mkdtempSync(join(tmpdir(), "session-title-"));
@@ -89,6 +92,16 @@ describe("mainCommits", () => {
       assert.deepEqual(mainCommits(root, new Date(at("09:00:00")), { until })?.map((c) => [c.subject, c.lines]), [["early: rebased later", 3]]);
       assert.deepEqual(mainCommits(root, null, { sizes: false })?.map((c) => [c.subject, c.lines]), [["late: after the sessions", 0], ["early: rebased later", 0]]);
       assert.equal(mainCommits(root, null, { ref: "nope" }), null);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("throws on a git failure other than a missing ref, rather than reading it as no commits", () => {
+    const root = mkdtempSync(join(tmpdir(), "main-commits-none-"));
+    try {
+      assert.throws(() => mainCommits(join(root, "not-a-checkout"), null));
+      assert.throws(() => mainCommits(join(root, "not-a-checkout"), null, { ref: "--all" }));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

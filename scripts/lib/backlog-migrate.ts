@@ -110,6 +110,7 @@ function survey(root: Checkout, opts: MigrateOptions): Survey {
     const record = { life: story.run.run.life, priority: priority(story.priority), skipRetro: story.skipRetro, created: story.created, staged: {} };
     try {
       dump.stories[story.id] = backlogRules.story(story.id, record);
+      // fallback: a legacy story the schema refuses is reported as lost, naming its file
     } catch (e) {
       lost.push(`${story.folder}/${story.id}.md: ${refusal(e, `story ${story.id}`)}`);
     }
@@ -127,6 +128,7 @@ function survey(root: Checkout, opts: MigrateOptions): Survey {
     epicCreated[epic.created === null ? "missing" : "filled"]++;
     try {
       dump.epics[epic.file] = backlogRules.epic(epic.file, { priority: priority(epic.priority), created: epic.created });
+      // fallback: a legacy epic the schema refuses is reported as lost, naming its file
     } catch (e) {
       lost.push(`${epic.folder}/${epic.file}: ${refusal(e, `epic ${epic.file}`)}`);
     }
@@ -233,8 +235,9 @@ function stripStory(text: string): string {
   let same = false;
   try {
     same = JSON.stringify(JSON.parse(cut), null, 2) === rest;
-  } catch {
+  } catch (e) {
     // Not JSON once cut: the block is written again below.
+    if (!(e instanceof SyntaxError)) throw e;
   }
   return text.slice(0, from) + (same ? cut : rest) + text.slice(to);
 }
@@ -303,6 +306,7 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
     const moved = upgradeCheckout({ root: mainCheckout(main), git }, stored, expected, opts.checkoutSteps);
     const { from, to } = upgradeStore(file, { ...(opts.steps ? { steps: opts.steps } : {}), ...(opts.version === undefined ? {} : { version: opts.version }) });
     return { did: "upgraded", lines: [...moved, `upgraded the backlog store at ${file} from version ${from} to ${to}`], code: 0 };
+    // fallback: a failed upgrade is reported with its error and exits 1, the store left as it was
   } catch (e) {
     return { did: "failed", lines: [`the upgrade of the backlog store at ${file} failed, and the store is as it was: ${(e as Error).message}`], code: 1 };
   }
@@ -429,6 +433,7 @@ function move(root: Checkout, file: string, dry: Survey, paths: { stories: strin
       ],
       code: 0,
     };
+    // fallback: a failed migration is undone, reported with its error, and exits 1
   } catch (e) {
     return failure(`${step} failed: ${(e as Error).message}`);
   }

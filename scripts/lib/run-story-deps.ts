@@ -4,9 +4,10 @@
 // `origin/main`, so every commit the runner makes lands on `run/<id>`. There is no settings file: the limits are the
 // text `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM). `runInCloud` is
 // the mode itself: the payload's checks, the setup, the checkout, and the runner's single-story run.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { readRequired } from "../../src/fs-required.ts";
 import { type Deps, QueueRun } from "../run-queue.ts";
 import { type Checkout, cloneCheckouts } from "./checkouts.ts";
 import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
@@ -85,23 +86,25 @@ export function storyExists(root: Checkout, id: string): boolean {
   return existsSync(join(root, STORIES_DIR, `${id}.md`));
 }
 
-/** Story `id`'s file in `root`, whatever state it holds or does not; null when there is none or it does not parse. */
-function storyFileOf(root: Checkout, id: string): StoryFile | null {
+/** Story `id`'s file in `root`, whatever state it holds or does not; throws naming the file when it cannot be read or parsed. */
+function storyFileOf(root: Checkout, id: string): StoryFile {
+  const file = storyFile(root, id);
+  const text = readRequired(file);
   try {
-    return parseStoryFile(storyId(id), readFileSync(storyFile(root, id), "utf8"), false).file;
-  } catch {
-    return null;
+    return parseStoryFile(storyId(id), text, false).file;
+  } catch (e) {
+    throw new Error(`${file}: the story file does not parse: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
   }
 }
 
-/** True when story `id` of `root` is marked cloud-safe (`"cloud": true`); a story file that does not parse is not. */
+/** True when story `id` of `root` is marked cloud-safe (`"cloud": true`); throws when its file cannot be read or parsed. */
 export function storyCloudSafe(root: Checkout, id: string): boolean {
-  return storyFileOf(root, id)?.cloud === true;
+  return storyFileOf(root, id).cloud === true;
 }
 
-/** True when story `id` of `root` is a refill (its `kind` is `REFILL_KIND`); a story file that does not parse is not. */
+/** True when story `id` of `root` is a refill (its `kind` is `REFILL_KIND`); throws when its file cannot be read or parsed. */
 export function storyRefill(root: Checkout, id: string): boolean {
-  return storyFileOf(root, id)?.kind === REFILL_KIND;
+  return storyFileOf(root, id).kind === REFILL_KIND;
 }
 
 /** What `runInCloud` drives, so tests can stand in for git, the install, the reading and the run. */
@@ -162,7 +165,7 @@ export async function runInCloud(root: Checkout, args: { id: string; ceiling: nu
   let store: BacklogStore;
   try {
     store = openBranchStore(file);
-  } catch (e) {
+  } catch (e) { // fallback: the failure is logged with its message and the run exits 2
     const at = relative(root, file);
     if (!existsSync(file)) deps.log(`run-story: ${id}: ${branch} holds no record file ${at}: the launch seeds it when it pushes the branch; not run`);
     else deps.log(`run-story: ${id}: the record file of ${branch} does not open: ${(e instanceof Error ? e.message : String(e)).replace(file, at)}; not run`);

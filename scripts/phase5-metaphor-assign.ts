@@ -29,6 +29,7 @@ import {
   chatCompletion,
   chatCompletionJson,
   checkLlmHealth,
+  extractJsonPayload,
   loadLlmConfig,
   resolveLlmConfig,
   type LlmClientConfig,
@@ -343,7 +344,7 @@ async function ensureLlmHealthy(config: LlmClientConfig): Promise<void> {
 }
 
 async function cmdPing(smokeTest: boolean): Promise<void> {
-  const config = resolveLlmConfigForPing();
+  const config = resolveLlmConfig();
   const health = await checkLlmHealth(config);
 
   console.log(`Base URL: ${health.baseUrl}`);
@@ -383,15 +384,23 @@ async function cmdPing(smokeTest: boolean): Promise<void> {
     { temperature: 0, maxTokens: 512 },
   );
   console.log(`Response: ${reply.slice(0, 200)}`);
+  const problem = smokeReplyProblem(reply);
+  if (problem !== null) throw new Error(`Smoke test failed: ${problem}`);
   console.log("Smoke test passed.");
 }
 
-function resolveLlmConfigForPing(): LlmClientConfig {
+/** What is wrong with the smoke test's reply, null when it is the JSON object `{"status":"ok"}` asked for. */
+function smokeReplyProblem(reply: string): string | null {
+  let value: unknown;
   try {
-    return loadLlmConfig();
-  } catch {
-    return resolveLlmConfig();
+    value = JSON.parse(extractJsonPayload(reply));
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return `the reply is not JSON (${error.message})`;
   }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return "the reply is not a JSON object";
+  const status = (value as Record<string, unknown>)["status"];
+  return status === "ok" ? null : `the reply's status is ${JSON.stringify(status)}, not "ok"`;
 }
 
 async function cmdPropose(args: CliArgs): Promise<void> {

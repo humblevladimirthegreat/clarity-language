@@ -367,7 +367,7 @@ export function cancel(root: Checkout, id: string, deps: CancelDeps): number {
     try {
       deps.kill(-watcher, "SIGTERM");
       deps.log(`run-story: watcher ${watcher} of ${id} ended`);
-    } catch (error) {
+    } catch (error) { // fallback: a watcher process already gone; the failure is logged
       deps.log(`run-story: watcher ${watcher} of ${id} not ended: ${(error as Error).message}`);
     }
   }

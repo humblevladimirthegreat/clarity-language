@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+import { invariant } from "../../src/assert.ts";
 import { CLUSTER_FACTOR, tokensOf } from "./cluster-size.ts";
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { repoPath } from "./ledger-probe.ts";
@@ -169,6 +170,8 @@ export function storyGrowthSessions(run: StoryRun, analyses: readonly Analysis[]
 // ── Files at a commit ──
 
 const bare = (s: string): string => s.replace(/[\\"'`]/g, "");
+/** git's refusal of `git show <commit>:<path>` for a path the commit does not hold. */
+const MISSING_PATH = /fatal: path '.*' (?:does not exist in|exists on disk, but not in) /;
 /** How many leading characters of a commit's subject its command must hold, backslashes and quotes left out of both. */
 const SUBJECT_CHARS = 40;
 
@@ -180,22 +183,29 @@ const SUBJECT_CHARS = 40;
 export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[]): TextAt {
   const starts = sessions.map((s) => s.analysis.start).filter(Boolean).sort();
   const since = starts.length ? new Date(Date.parse(starts[0]!) - 86_400_000) : null;
-  const commits = [...(mainCommits(mainRoot, since, { ref: "--all", sizes: false }) ?? [])].reverse();
+  // A git failure throws; `--all` is not probed as a ref, so the list is never null (an empty one is no commits).
+  const listed = mainCommits(mainRoot, since, { ref: "--all", sizes: false });
+  invariant(listed !== null, `git log --all in ${mainRoot} gave no list`);
+  const commits = [...listed].reverse();
   const taken = new Set<string>();
   const hashOf = new Map<ToolCallRow, string | null>();
   const texts = new Map<string, string | null>();
   const show = (hash: string, file: string): string | null => {
     try {
-      return execFileSync("git", ["-C", mainRoot, "show", `${hash}:${file}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
-    } catch {
-      return null;
+      return execFileSync("git", ["-C", mainRoot, "show", `${hash}:${file}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+    } catch (error) {
+      // fallback: optional data, a file its commit does not hold reads as it is now; any other git failure throws
+      if (MISSING_PATH.test(String((error as { stderr?: unknown }).stderr ?? ""))) return null;
+      throw error;
     }
   };
   const now = (file: string): string | null => {
     try {
       return fs.readFileSync(path.join(mainRoot, file), "utf8");
-    } catch {
-      return null;
+    } catch (error) {
+      // fallback: optional data, a file since deleted has no text now; any other read error throws
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
     }
   };
   return (file, commit) => {

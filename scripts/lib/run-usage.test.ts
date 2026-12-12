@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { addUsd, loadTracking, startTracking, storyReport, trackingPath, usageLogPath } from "./run-usage.ts";
 
@@ -32,6 +32,14 @@ describe("run usage tracking", () => {
     addUsd(root, 2.5);
     assert.ok(trackingPath(root).startsWith(root));
     assert.deepEqual(loadTracking(root), { started: T0.toISOString(), start: { used: 40, resets_at: RESETS }, usd: 12.5 });
+  });
+
+  it("throws on a tracking file that is not JSON or not a tracking record", () => {
+    mkdirSync(dirname(trackingPath(root)), { recursive: true });
+    writeFileSync(trackingPath(root), "{ cut off");
+    assert.throws(() => loadTracking(root), /not JSON/);
+    writeFileSync(trackingPath(root), '{ "usd": "ten" }');
+    assert.throws(() => loadTracking(root), /not a usage tracking record/);
   });
 
   it("reports the run's figures and logs a story line with no points", () => {

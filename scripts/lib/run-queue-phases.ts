@@ -111,6 +111,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       let entries: { code: string; path: string }[] = [];
       try {
         entries = statusEntries(cwd, tr.deps.gitRaw);
+        // fallback: an unread status stops the story with git's message
       } catch (e) {
         return stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
       }
@@ -244,8 +245,8 @@ function driftCheck(tr: QueueRun, id: string): void {
   const changed = (of: string): string[] => {
     try {
       return handChanged(tr, of, changedFiles(tr.deps.root, `main...${runBranch(of)}`, tr.deps.gitRaw));
+      // fallback: the drift check only warns; an unread diff is logged and finds no overlap
     } catch (e) {
-      // An unread diff finds no overlap, as before; the log says why.
       tr.deps.log(`run-queue: ${id} drift check: ${(e as Error).message}`);
       return [];
     }
@@ -645,6 +646,7 @@ function logAreaNotes(tr: QueueRun, id: string): void {
   let backlog: Backlog;
   try {
     backlog = loadBacklog(tr.deps.root, tr.deps.now());
+    // fallback: the area check is a note; a backlog that does not load is noted with its message
   } catch (e) {
     return note(`${id}'s areas were not checked after the merge: ${(e as Error).message}`);
   }
@@ -702,6 +704,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   let changed: string[];
   try {
     changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.gitRaw);
+    // fallback: an unread diff stops the story with git's message
   } catch (e) {
     return tr.stop(id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`, "story");
   }
@@ -749,6 +752,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   let entries: { code: string; path: string }[];
   try {
     entries = statusEntries(cwd, tr.deps.gitRaw);
+    // fallback: an unread status stops the story with git's message
   } catch (e) {
     return tr.stop(id, `the run worktree's status could not be read before phase ${phase}: ${(e as Error).message}`, "story");
   }
