@@ -20804,5 +20804,334 @@
       "id": "store-upgrade-dry-run",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T15:41:37.866Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.7
+      }
+    },
+    "seq": 1176,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:41:37.886Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:41:37.881Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "b70c384c28dc353eca81dcdd8eabd8c0c1e1d64f",
+      "step": "rebase",
+      "tip": "04837326d32ccc6c8d26000c64240f8e3543d5a0"
+    },
+    "seq": 1177,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:41:37.949Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:41:37.945Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "b70c384c28dc353eca81dcdd8eabd8c0c1e1d64f",
+      "step": "rebase",
+      "tip": "ebf7b35c0595fca2ded97ff5d92bd9851b9ec90c"
+    },
+    "seq": 1178,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:41:39.738Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:41:39.734Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "b70c384c28dc353eca81dcdd8eabd8c0c1e1d64f",
+      "step": "verify",
+      "tip": "f9519808b596ddabc864664863c31db6fac8e74f"
+    },
+    "seq": 1179,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:42:10.499Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-started",
+      "session": "568b45e2-9bc5-4535-aa8e-ea4effa03125"
+    },
+    "seq": 1180,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:43:14.944Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 16.25
+      },
+      "finished": "1",
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 16.25
+      }
+    },
+    "seq": 1181,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:43:20.397Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 1182,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:43:51.893Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1183,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:43:53.250Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:43:53.243Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "1ec255fdcb5e2d3f96cb6da9c874b69813aaeb45",
+      "step": "verify",
+      "tip": "9611a7476c3da627baad741cde54c74b5d76ca8d"
+    },
+    "seq": 1184,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:49:29.829Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1185,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:49:31.857Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:49:31.851Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "6455ded375eda4d40a8256cad0c60a3ce244022a",
+      "step": "verify",
+      "tip": "e5b8e3392f5a04b61bb5bdc0a14e8968a355d869"
+    },
+    "seq": 1186,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:05.919Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1187,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:05.964Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:53:05.956Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "6455ded375eda4d40a8256cad0c60a3ce244022a",
+      "step": "merge",
+      "tip": "e5b8e3392f5a04b61bb5bdc0a14e8968a355d869"
+    },
+    "seq": 1188,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:06.235Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:53:06.228Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "fbfbedb16a9c6bab0112d0643c71ae16cf515095",
+      "step": "fold",
+      "tip": "e5b8e3392f5a04b61bb5bdc0a14e8968a355d869"
+    },
+    "seq": 1189,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:06.776Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:53:06.766Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "fbfbedb16a9c6bab0112d0643c71ae16cf515095",
+      "step": "cleanup",
+      "tip": "e5b8e3392f5a04b61bb5bdc0a14e8968a355d869"
+    },
+    "seq": 1190,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:07.076Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "done"
+    },
+    "seq": 1191,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
   }
 ]
