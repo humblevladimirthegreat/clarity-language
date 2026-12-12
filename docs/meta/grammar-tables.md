@@ -66,6 +66,21 @@ Every sentence with an absolute (*always*, *never*, *only*, *every*, *no*) on a 
 
 A noise or pending quote is checked like a cite, so a reworded sentence loses its verdict and fails until someone judges it again.
 
+## Section stamps
+<a id="stamps"></a>
+
+Each generated row block on a grammar page carries one **stamp** line, right after its first line (`src/grammar/stamp.ts`):
+
+`stamp: #ID | rows HASH | prose HASH | confirmed by WHO DATE, prose changed`
+
+- **rows** is a hash of the rule-bearing content of every row, family and pair exception the block shows: every field but those that are only words about the row (cites and their quotes, notes, decisions, advice, the registry's lines; `WORDS_ONLY`), witnesses included. It is taken from a canonical dump of the rows, never from the rendered block, so a change to the block's format changes no stamp.
+- **prose** is a hash of the section's prose and agent summary when the stamp was written: the heading's lines up to the next heading, with every generated block and badge left out.
+- **The rest** says how the stamp was written: `first stamp by WHO DATE`, or `confirmed by WHO DATE` with `prose changed` or `prose unchanged`, against the prose hash of the stamp it replaced. WHO is `agent` in a Claude Code session and `user` otherwise.
+
+`npm run grammar-rows -- --render` fails a block whose rows no longer hash to its stamp, with or without `--write`. Its message names the page and section, each row that changed with the fields that differ (against the block as git holds it at its stamp), the sentences those rows quote, and the section's agent summary. `--render --write` keeps a stamp line as it finds it and rewrites the rest of the block. It gives a new block its first stamp, since the new block's rows quote the section already.
+
+**Confirming.** `npm run grammar-rows -- --confirm PAGE#ID` prints the same comparison for each block of the section the id is in, then writes a new stamp on each. Run it after editing the section's prose and agent summary, or after reading them and finding them still right. The stamp forces that look; it does not judge the sentence. A confirm with no prose change is the case to audit: `--bare-confirms` lists each block whose last confirm changed no prose or summary, with who confirmed it. A row cited only on a meta page has no block and no stamp.
+
 ## Positions and scopes
 <a id="positions"></a>
 
@@ -74,7 +89,7 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 ## Tools
 <a id="tools"></a>
 
-- `npm run grammar-rows`: the rows' jobs: check, page coverage, lint, statuses, rulings, prose and render; `--help` lists its modes.
+- `npm run grammar-rows`: the rows' jobs: check, page coverage, lint, statuses, rulings, prose and render, the [section stamps](#stamps)' `--confirm` and `--bare-confirms`; `--help` lists its modes.
 - `npm run unassigned-rows`: renders, writes or checks the generated entries of the unassigned page, and finds the reservation rows that take a form.
 - `npm run grammar-sets`: writes the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`) and fails when they are stale.
 - `npm run class-row`: prints a classification key's row, and the construction ids mapped to it.
@@ -82,7 +97,7 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.
 - `npm run -s rejection-of`: prints, for each sentence, the value `engine-diff` records, with the matching reservation row's id after a failed word.
 
-The build's `grammar rows` job runs the rulings, check, render and prose jobs, and its `unassigned rows` job the unassigned check, so a judged page's sentence with no verdict fails the build.
+The build's `grammar rows` job runs the rulings, check, render and prose jobs, and its `unassigned rows` job the unassigned check, so a judged page's sentence with no verdict and a block whose stamp no longer matches its rows fail the build.
 
 ## Changing a family with rows
 <a id="changing"></a>
@@ -93,6 +108,7 @@ For a family with rows, a change to what the parser accepts, rejects or how a fo
 2. Rewrite the doc examples the change breaks with `node scripts/find.mjs --from REV`, per [rewriting examples after a grammar change](procedures/read-ageben.md#rewrite-examples).
 3. Run `npm run grammar-rows -- --check FILE`, then `npm run engine-diff -- --diff` against a record saved before the change: a difference you did not mean is a bug.
 4. Regenerate the views: `npm run grammar-rows -- --render --write`, and `npm run unassigned-rows -- --write` when a reservation row changed.
+5. Confirm each section whose stamp now fails: read its prose and agent summary against the comparison, edit what no longer says what the rows do, then run `npm run grammar-rows -- --confirm PAGE#ID` ([section stamps](#stamps)).
 
 A new construction states its classification key on its row in the same change.
 

@@ -55,6 +55,7 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <a id="special-numeric-values"></a>
 <!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form. `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:*; numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #special-values | rows 0ed3b9c55979 | prose 83fe1dd6ca59 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
@@ -100,6 +101,7 @@ A few cells mean more than the value and the role together predict, such as `hra
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #special-referential | rows 5d2ed1ce8764 | prose 2299390097af | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
@@ -356,6 +358,7 @@ The marker vowel tells the last two apart, `ru` when you fall short and `ra` whe
 
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #special-number-as-discourse | rows 9cba84746964 | prose 34cd1328840a | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
   slot: x body(markers ruo, digits 0, special)
@@ -400,6 +403,7 @@ The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a s
 <a id="annihilate"></a>
 <!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10^K place (`g+0e-1` zero to the tenths), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #zero-exponent | rows 8beb1cf7d2fc | prose b22d7716179e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
@@ -533,6 +537,7 @@ On a free-standing number, `grawamol` is a bare order of magnitude and `g+Ne0` a
 <a id="hyperbole-gazillion"></a>
 <!-- Agent summary: Nonzero mantissa + digitless `wa`/`wu` = hyperbole. Amount: `grabawal` *one gazillion*, `g+1e-` *one gazillionth*, `grubawal` *minus one gazillion*; the mantissa counts the gazillions. Rank: `grobawal` *the umpteenth* (comic late place), `g#1e-` comic early place; the place is still finite. Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa classes stated once in the page lead (linked back); digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`. Endings: `-l` committed, `-m` hedged (`grabawam` *about a gazillion*), `-n` proper name, `-r` resume and keep the mantissa (`g=+1e`; `g=+e` resumes +∞). Same on `/z/` `/d/` `/b/` and on `/v/` `/h/` `/y/` `/x/`: `hrabawal` *a gazillion times*, `hrobawal` *for the gazillionth time*. The digitless exponent sits in its own group: no `ye` / `yo` / `yu` stacked in it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #hyperbole | rows 88a9bc13b4f9 | prose 48fc47c1148a | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.hyperbole | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.hyperbole | word | allowed

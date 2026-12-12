@@ -68,6 +68,7 @@ The two also find A differently. A hook's A is the phrase right before it, and i
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). Between two verbs = two acts of the same doer in order, A = the nearest verb before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #before-and-after | rows 3f7620874430 | prose 358d3427537d | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
@@ -78,6 +79,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #before-and-after | rows bfac6cb02f10 | prose 358d3427537d | first stamp by agent 2026-12-12
 rows: 13 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | set overlay.clauseHinge
 form citeabal = before | set overlay.clauseHinge
@@ -202,6 +204,7 @@ When the blank is A, it already comes first, and nothing moves: `yel zar abam za
 ### While (`erom`) {#same-role-while}
 <!-- Agent summary: `erom` = A and B happen at the same time. Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`). `erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while* (`zazozon vezuyol erol vowurol.` = talks only while walking; `zazozon vezuyol erom vowurol.` = talks while walking, and B may not be the only time). Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence. Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #same-role-while | rows 00867120459a | prose e25633b790c6 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/same-role.ts)
 form herom / gerom / citeerom = while | set overlay.clauseHinge
 form herol / gerol = while.only | set overlay.clauseHinge
@@ -249,6 +252,7 @@ With `erom`, the walking may not be the only time Azozon talks.
 ### Like (`ewem`) {#same-role-like}
 <!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `hewel` + a `bl-` model has the same closed `-l` but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else). Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #same-role-like | rows d435c6e70550 | prose 25959f0aa1ab | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/same-role.ts)
 form hewem / gewem / wewem / citeewem = like | set overlay.likeness
 form hewel / gewel = like.closed | set overlay.likeness

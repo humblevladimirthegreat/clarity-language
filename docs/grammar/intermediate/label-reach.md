@@ -104,6 +104,7 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 ### The same, or basically the same {#identity-endings}
 <!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l` pinned, `-m` open). `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-` word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #identity-endings | rows 1f221aed24a3 | prose a2ec1d57b87d | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/predication/core.ts)
 form ore
 row reading.looseIdentityHostless | word | allowed

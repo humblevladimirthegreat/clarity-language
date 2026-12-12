@@ -30,6 +30,7 @@ Two marks written just inside a span's closing bracket change how it closes: one
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
 <!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #close-forms-complete-editorial-close-all | rows 1e45db17177f | prose e933e79f202e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)

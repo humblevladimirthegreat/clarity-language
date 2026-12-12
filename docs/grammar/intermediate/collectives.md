@@ -48,6 +48,7 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x` leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x` (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x` like any noun (`xazozonx`); the published linkers take none. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #associate-set-resolution | rows fb3da68ad4d9 | prose cac994093ff2 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/plurality.ts)
 form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | set parser.LINKER_ENGLISH
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
@@ -104,6 +105,7 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 ### Verbs (`/v/`): collective {#verbs-v}
 <!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x` → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x` → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #verbs-v | rows 5357a9484caf | prose 1ef5d2b0cb02 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.v | word | allowed
@@ -111,6 +113,7 @@ row join.plural.v | word | allowed
   accept: zayan varx.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #verbs-v | rows 8897355ad9b5 | prose 1ef5d2b0cb02 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/plurality.ts)
 row shared.collective | partner | allowed
   slot: g
@@ -305,6 +308,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #addressing-several-people | rows d1a072287a54 | prose ad27aa84c97e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/plurality.ts)
 form awan = you (the listener) | set closed.pronoun
 row link.addressees | predicate | allowed
@@ -354,6 +358,7 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 ### Vocatives (`/y/`)
 <!-- Agent summary: group call at the start of a turn = `-x` on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as the set built on the call word (plurality#associative; `yazozon.` vs `yazozonx.`). A call ends in `-n` (or resumes with `-r`) → a kind you address takes `-n` as a title (`yogozenx.` = hey, cats). `-nx` = a name, or a kind as a title, and associates; `-rx` = as on a resume, prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l` / `-m`) calls no one → no `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #vocatives-y | rows 1e1a0f42278d | prose cbfa6087b857 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m plural
@@ -406,6 +411,7 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 ### Every word that takes `-x` {#where-x-sits}
 <!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #where-x-sits | rows ac15769f36a7 | prose f445c3d559c2 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y

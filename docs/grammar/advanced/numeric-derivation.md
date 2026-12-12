@@ -67,6 +67,7 @@ The first section gives the rule and the word shape. The digitless bodies come n
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Rule: any free number body may precede `x`; the word = the kind ROOT names, at that value of its structure; a `-` body is privative (lacks or undoes that structure). Shape: PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #numeric-derivation | rows b27d12baf820 | prose 53701baca97d | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
@@ -140,6 +141,7 @@ The sections below take the bodies in turn. A few get a table of their own, beca
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
 <!-- Agent summary: Digitless body + `x` + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra` / `ru` / `ro` + `wa` (far end) or `wu` (near end), as on a special value; marker alone: `ra` multi-, `ru` de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #limit-polarity-stage | rows 090fa914c04a | prose 9d4227c38678 | first stamp by agent 2026-12-12
 rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
   slot: body(markers ra, digits 0, tails wa)
@@ -230,6 +232,7 @@ The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number
 <a id="quasi-n"></a>
 <!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru` + `wu` + digit, a bare order of magnitude. Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #quasi-n | rows fe5037842a17 | prose 18f0e8933ce1 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: body(markers ru, digits 1, tails wu)
@@ -301,6 +304,7 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or
 <a id="scalar-digit-morphs"></a>
 <!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things: `+N` reads *has N parts*; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that N-part structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. No per-digit sense: a coined word may settle on a narrower sense of its count (`zrahuxuhuyom` a framed judgment), which belongs to that word; a newly coined `+N` word = the plain count. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #scalar-digit-morphs-n-n | rows 3d88ca0ad015 | prose b1134fe66d12 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
   slot: body(markers ra|ru, digits 1, tails none)
@@ -382,6 +386,7 @@ With an `m` before the `x`, the approximate seam, the wipe is only approximate: 
 #### A longer count of parts {#longer-part-count}
 <!-- Agent summary: Example of the prefix rule: any free number body may stand before `x`, however many digits; for a count the word = the kind with that many parts, not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #longer-part-count | rows ccbc108748e0 | prose 5b20d26a388f | first stamp by agent 2026-12-12
 rows: 4 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: body(markers ra, digits 2.., tails none)
@@ -459,6 +464,7 @@ As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fract
 #### A part count with an exponent {#part-count-with-exponent}
 <!-- Agent summary: Example of the prefix rule: a free number with an exponent is a body too; before `x` = the same part count its plain digits give, spelled as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. Negative exponent as on a free number: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). A minus body takes the exponent spelling too, still the privative: `-3e3` (`zruwageyagexobeval`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #part-count-with-exponent | rows 4592a7a37b61 | prose becd2990966a | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
   slot: body(markers ra, digits 2.., tails wa|wu)
@@ -483,6 +489,7 @@ Pick the exponent for a count you would write that way as a free number, such as
 #### Thousands of a kind (`+eN`) {#thousands-of-a-kind}
 <!-- Agent summary: Example of the prefix rule: a free bare order of magnitude (exponent digits, no count digit) is a body too; before `x` = the kind at that size, no count (`+e3xROOT` thousands of the kind), spoken `ra` + `wa` + exponent digit, no `ya`. Each exponent digit gives its free size: `+e1` tens (`zrawabaxadowem`), `+e2` hundreds (`zrawadoxadowem`), `zrawagexadowem` thousands, `+e6` millions (`zrawavoxadowem`). Pair: `zazozon dadowemx grawagel vebal.` thousands of voices (a count band) / `zazozon drawagexadowem vebal.` a voice of thousands (one thing, that kind). Exponent 1 or more: a kind has no ones band, `+e0` is not a word before a root. By what follows `wa`: nothing = essence (`zrawaxolamal`); a digit = that size band; a digit + `ya` + count digits = an exact count (`+3e3`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #thousands-of-a-kind | rows f6928d3f9e10 | prose dcc17c583215 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.magnitude | word | allowed
   slot: body(markers ra, digits 1.., tails wa)
@@ -511,6 +518,7 @@ Three bodies start `ra` `wa`, and what follows the `wa` tells them apart. With n
 #### A portion of the kind (percent) {#portion-of-a-kind}
 <!-- Agent summary: Example of the prefix rule: a free percent (a count closed by `yo`) is a body too; before `x` = a portion of the kind: the thing is that kind to that percent, not fully. `yo` is last in the body, right before `x`: `+50%` = `ra` `za` `mo` `yo` (`grazamoyoxunugem` a half-truth), `+25%` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx g+50% vayebel.` half of the facts. Quasi- (`ruwu`) = the kind's shape, no amount; a percent body = how much. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #portion-of-a-kind | rows db9d8dcc5a3c | prose 510070d9068a | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.percent | word | allowed
   slot: body(markers ra, percent)
@@ -545,6 +553,7 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 <a id="total-null"></a>
 <!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`). Exponent with digits, any K but `0`: `+0eKxROOT` = the kind measured as zero at the 10^K place (`zrawubayamoxobevam` K = −1, `zrawadoyamoxaram` K = 2); `-0eKxROOT` = a residue of the kind too small for the 10^K place to show (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0eKxROOT` zero at the 10^K place. Spelling: digitless `wa` / `wu` closes the body after the zero (`ra` `mo` `wa`); an exponent with digits is said first (`wu` `ba`, `ya`, then `mo`). Free `grawamol` (`mo` = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #zero-exponent-derivation | rows 8dc92c8686fa | prose 1b235078bf20 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
   slot: body(markers ra|ru, !plain, digit ..0)
@@ -617,6 +626,7 @@ The role letter says what the total wipe applies to, as it does for `+0`:
 #### A wiped rank: a disqualified kind (`#0e`) {#rank-annihilated-morph-0e}
 <a id="rank-annihilated-morph"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #rank-annihilated-morph-0e | rows 10a9da8f6ca5 | prose 883ec659af43 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
   slot: body(markers ro, digits 1, tails wa)
@@ -638,6 +648,7 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 <a id="ordinal-digit-morphs"></a>
 <!-- Agent summary: `#NxROOT` (spoken `ro` + digit) = which rank the kind holds, not which item is Nth; the body reads as a free rank, with the kind in the place of the item. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12` = `zrobadoxobewom` a twelfth draft. A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #ordinal-digit-morphs-n | rows d27528f76331 | prose 7c2c3b80a735 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: body(markers ro, digits 1, tails none)
@@ -708,6 +719,7 @@ The role letter works as on a free [rank](/numbers#ordinals), where `v#1` is *ta
 #### Rank from the end (`#-N`) {#rank-from-the-end}
 <!-- Agent summary: Example of the prefix rule: a free rank from the end (`#-N`, stacked marker `ruo`) is a body too; before `x` = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2` second to last (`druodoxobewom`). `ro` counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #rank-from-the-end | rows a66908890e22 | prose ef7b0493491e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankFromEnd | word | allowed
   slot: body(markers ruo, digits 1.., tails none)
@@ -738,6 +750,7 @@ A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to
 ### Label / code sense (`_`) {#label-code-sense}
 <!-- Agent summary: `_NxROOT` = item #N: the body reads as a free label (digits = a name, not a count), and the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). A code may hold letters, each said as its letter name, as in a free letter code: `_b12` = `re` `bu` `ba` `do` (`zrebubadoxurahal` room-B12). Fields with `the` as in a free code, of any length (body `_12,3`, `zrebadothegexohahal` house 12-3), or a decimal point `ye` (body `_101.9`, `zrebamobayenaxarowel` station 101.9). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #label-code-sense | rows 48e905ece75d | prose c206056794f2 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: body(markers re, digits 0.., decimal, groups)
@@ -790,6 +803,7 @@ Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says
 #### A label below zero (`_-N`) {#label-below-zero}
 <!-- Agent summary: Example of the prefix rule: a free label below zero (`_-N`, stacked marker `rue`) is a body too; before `x` = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #label-below-zero | rows 093521acdc82 | prose 9ace6c9877fc | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.codeBelowZero | word | allowed
   slot: body(markers rue, digits 1.., tails none)
@@ -818,6 +832,7 @@ Choose between the two as you do for a plain label. Use the prefix when the code
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
 <!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; each body reads as in free hyperbole, with the kind in the place of the amount; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess). Not hyperbole: exponent digits after `wa` / `wu` = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #hyperbole-sense | rows f6068393e279 | prose d0d439a5b498 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: body(markers ra|ro, digits 1.., tails wa|wu, decimal)

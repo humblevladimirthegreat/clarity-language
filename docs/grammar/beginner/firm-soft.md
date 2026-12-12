@@ -134,6 +134,7 @@ When there's no act word because the body defaults to a statement, the hook goes
 ### For now (`-r`) {#act-for-now}
 <!-- Agent summary: Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r` is not the soft ending: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r` word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #act-for-now | rows 8e55e912770e | prose 5ee9976dcccb | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/speech/turns.ts)
 row actFillAsk | word | closed
   slot: act

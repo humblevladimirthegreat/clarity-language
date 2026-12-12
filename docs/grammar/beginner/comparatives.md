@@ -112,6 +112,7 @@ Without the degree word, this is `zazozon zalazun zol gamahum.` again, which say
 <a id="as-as"></a>
 <!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #equatives-oe-shared-scale | rows 19bcc5a9bc14 | prose 3c908f3d679d | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/comparatives/core.ts)
 row reserved.tieDegree | partner | closed | rejects tieDegree
   slot: w

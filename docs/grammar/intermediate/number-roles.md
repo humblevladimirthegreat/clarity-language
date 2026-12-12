@@ -49,6 +49,7 @@ In the other six roles, what the number means comes from two things together: th
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra` add N / increase by N (`vradol`), `ru` remove N / decrease by N (`vrudol`), `ro` take or assign rank N from the start (`vrogel`), `re` enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re` the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m` about that amount / code / rank, `-r` resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #number-as-verb-by-marker | rows 408752beeb0f | prose 4d5294edaaa5 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numbers/roles.ts)
 form pos.v | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.reading.number | word | allowed
@@ -136,6 +137,7 @@ The endings still apply. `-m` is *about* that many times, or about that clock ti
 ### A number as a shout {#number-as-interjection-by-marker}
 <!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First! Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word. Markers: `ra` (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru` (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`). Endings: `-m` about three more, `-n` named call, `-r` resume a prior shout's value (needs a digit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #number-as-interjection-by-marker | rows 488e2dc8d2f4 | prose e42661f66b9d | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/roles.ts)
 form pos.y | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.y | word | allowed
@@ -174,6 +176,7 @@ The endings still apply. `-m` makes the amount approximate (`yragem` *about thre
 ### A number as a list label {#number-as-discourse-marker-by-marker}
 <!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra` (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru` (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l` newly stated item, `-r` as in (N) above (needs a digit; digitless `xror` = blank), `-n` titled item name, `-m` around item N. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #number-as-discourse-marker-by-marker | rows 8edd6785b5fd | prose 25845ae5a9e3 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/roles.ts)
 form pos.x | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.x | word | allowed
@@ -216,6 +219,7 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 <a id="place-on-a-scale"></a>
 <!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #number-as-degree | rows b1fd4afd774f | prose bd65feabf60f | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w body(markers ro|ruo) ; w -r body(tails none, groups ..0) ; w body(markers ra|ru, digits 0, tails wu, groups ..0)
@@ -247,6 +251,7 @@ A count or a fraction on `/w/` (`w+3`) is not used. For *twice as big*, the fact
 <a id="likelihood"></a>
 <!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #number-as-stance-by-marker | rows 344ec0679200 | prose 681c0e52350c | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/numbers/roles.ts)
 form pos.th | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.th | word | allowed

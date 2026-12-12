@@ -119,6 +119,7 @@ The `zul` sentence allows a tie, and the `zuol` sentence doesn't. English *no mo
 ### Place on a scale (`w#N`) {#place-on-a-scale}
 <!-- Agent summary: *the Nth ADJ-est* = the superlative shape (one name + `zol`) + an ordinal in the degree role, `/w/` right before the adjective: `wrodol` (`w#2`) second, `wrogel` (`w#3`) third; `zazozon zol wrodol gelazem.` = the second biggest. Under `zuol` the place counts from the bottom (`zazozon zuol wrodol gelazem.` = the second smallest). From second on; first place = the plain superlative. One name only: with two names the ordinal has no group to rank within; outside a rank fence an ordinal on `/w/` has no reading. A name holds one place only (the second biggest → not the biggest, not the third biggest). Near misses: an ordinal after a noun = the Nth thing (`zodozel grodol` = the second dog); a factor (*twice as big*) goes on `/h/`. Cue: `o` ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #place-on-a-scale | rows 0c0dd22db7ca | prose d6c10654cb17 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reserved.degreePlaceShape | word | open | rejects degreePlaceShape
   slot: w
@@ -259,6 +260,7 @@ For a named quantity such as weight or time, the scale is that quantity's own wo
 ### Frequency scale (`hral`) {#frequency-scale}
 <!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale; other number words do not rank how often. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #frequency-scale | rows 5d229c3bb926 | prose 3ed235bddf1b | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/comparatives/arity.ts)
 row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   slot: h
@@ -312,6 +314,7 @@ English *arrives earlier than* ranks when something happens. Write digitless **`
 ### *The more …, the more …*: two amounts rise together {#covarying}
 <!-- Agent summary: *the more …, the more …* = a digitless number word in each clause (`hral` how often, `gral` how many or how much, `bral` how late), the clauses joined with `xoel`: under the equal-rank join each amount is a scale, and the two move in step (`zazozon hral vowurol xoel zalazun hral vezuvel.` = the more Azozon walks, the more Alazun sleeps). *The more …, the less …* = `xuol`: when the first scale rises, the second falls (`zazozon hral vowurol xuol zalazun hral vezuvel.`). The two clauses need not use the same word; each word keeps its usual place (`gral` after its noun, `bral` in `/b/`); a number with digits = an ordinary amount, not a scale (`zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.` = the more cats there are, the more dogs there are). States only that the two go together, not which one causes the other; cause → a causation hinge. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #covarying | rows 8adb172fc695 | prose b61725cf7b7e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reading.covarying | predicate | allowed
   reads: link | key reading:covarying

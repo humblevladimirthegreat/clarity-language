@@ -35,6 +35,7 @@ Use a number word when English would say *how many* of something (*three cats*) 
 ### Counts {#counts}
 <!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #counts | rows 25ff41271b08 | prose db0aa16680a8 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.scalarPos | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.family.number | word | allowed
@@ -120,6 +121,7 @@ On its own, outside a sentence (in a list, or as a reply), a number drops its ro
 ### Ordinals {#ordinals}
 <!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro` in place of `ra`, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r` right after the role letter = a number word; no other word has a consonant there. Cues: `a` ≈ add (count), `o` ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #ordinals | rows 94511acf64ea | prose c78ae8a19a91 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/core.ts)
 form marker.ordinalFwd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalFwd | word | allowed
@@ -158,6 +160,7 @@ When `r` comes right after the role letter, the word is a number: no other word 
 ### More than one (`gral`) {#more-than-one}
 <!-- Agent summary: `gral` = count marker `ra` with no digits = more than one, count not named. Not the same as `-x` on the noun: `-x` = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → noun + `-x` (`zogozelx vuzuvem.`); `gral` when the amount being more than one is what you mean. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #more-than-one | rows a0787fee2e34 | prose ec19f81c6773 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/core.ts)
 form digitless | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.digitless | word | allowed

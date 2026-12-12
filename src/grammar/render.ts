@@ -9,6 +9,7 @@
 //
 // Format, stable across pages (render.test.ts shows it):
 //   <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+//   stamp: #ID | rows HASH | prose HASH | …            the section stamp: kept as the page has it (src/grammar/stamp.ts)
 //   rows: N (src/grammar/FILE.ts)                    the heading's row count from one file
 //   form FORM = ENGLISH | job JOB | set SET           one per inventory member a row's slot names
 //   row ID | SHAPE | STATUS[ | rejects REJECTION][ | each member of SET]   then its facts, indented two spaces:
@@ -61,8 +62,11 @@ export type InventoryEntry = { member: string; form: string; english: string; jo
 /** Inventory rows by set name (`closed.discourseHook`, `overlay.joinRelation`). Parser sets come from GRAMMAR_SETS. */
 export type Inventory = Record<string, InventoryEntry[]>;
 
-/** One heading's block from one file: the anchor it sits under (`page.md#id`), and its lines with the markers. */
-export type Block = { anchor: string; file: string; rows: number; lines: string[] };
+/**
+ * One heading's block from one file: the anchor it sits under (`page.md#id`), its lines with the markers, and the rows
+ * it shows (the section stamp hashes them, src/grammar/stamp.ts).
+ */
+export type Block = { anchor: string; file: string; rows: number; lines: string[]; content: { rows: ConstructionRow[]; families: FamilyRow[]; pairs: PairException[] } };
 
 /** The page and id of a block's anchor; the page is empty when the anchor names none (a bare cite, or {@link NO_CITE}). */
 export function blockSite(anchor: string): { page: string; id: string } {
@@ -459,7 +463,7 @@ export function renderBlocks(file: GrammarFile, inventory: Inventory): Block[] {
     const bad = lines.slice(1).find((l) => l.includes("-->") || l.includes("<!--"));
     if (bad) throw new Error(`${file.file}: a block line would end or open the HTML comment: ${bad}`);
     lines.push(BLOCK_END);
-    return { anchor, file: file.file, rows: n, lines };
+    return { anchor, file: file.file, rows: n, lines, content: g };
   });
 }
 

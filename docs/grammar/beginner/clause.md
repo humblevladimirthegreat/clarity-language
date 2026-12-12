@@ -42,6 +42,7 @@ You already write a [citation](word-endings.md), the root and ending you use for
 ### Who acts and the action
 <!-- Agent summary: subject (who acts) = `/z/`, verb (the action) = `/v/`. Word = role letter + root + ending, one word: citation `odozel` → `zodozel`; root and ending stay as cited. A name keeps its `-n`: `azozon` → `zazozon`. Subject + verb only → order Subject – Verb. A period ends the statement, so `zodozel vowurol.` is a whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #who-acts-and-the-action | rows 48827bf30f17 | prose 2cdd90042fcb | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/clause/core.ts)
 row sentence.unit.unit | placement | allowed
   template: [clause] units:*+
@@ -68,6 +69,7 @@ row token.content | word | allowed
   accept: zodozel vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #who-acts-and-the-action | rows ac33d8c9ad69 | prose 2cdd90042fcb | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.sentence.leftEdge | placement | allowed
   template: [sentence] turnWords:y+ body:…*
@@ -102,6 +104,7 @@ Each word keeps the ending of its citation. The dog still ends in `-l`, and a na
 ### Direct object (`/d/`)
 <!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z` and `d` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #direct-object-d | rows ef15a58d598d | prose 7c5096d69ce3 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/clause/core.ts)
 row sentence.unit.dCoord | placement | allowed
   template: [clause] object:d+
@@ -143,6 +146,7 @@ Moving a word doesn't stress it either. Keep the default order anyway, because l
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #adjectives-ɡ | rows 9fcf658f658c | prose 1fe4379029d8 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/joins/lists.ts)
 row sentence.sharedAfterJoin.gPackage | placement | allowed
   template: [list] shared:g
@@ -153,6 +157,7 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   accept: zodozel zogozel zal gamahum vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #adjectives-ɡ | rows 4b9e7ff65c92 | prose 1fe4379029d8 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
@@ -210,6 +215,7 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #adjective-detail-w | rows cab56bd6f7a4 | prose 40341314b7f5 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
@@ -245,6 +251,7 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #adverbs-h | rows 5a1f833e2458 | prose bb14af30aea6 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
@@ -406,6 +413,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-nouns | rows f75af95f76bf | prose 0045ac2eafed | first stamp by agent 2026-12-12
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -458,6 +466,7 @@ row blListItem | word | open | rejects blListItem
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-nouns | rows b97f77d974db | prose 0045ac2eafed | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.G | placement | allowed
   template: [clause] adjective:g
@@ -466,6 +475,7 @@ row sentence.gPackage.G | placement | allowed
   accept: zodozel gonumul gowurol dogozel vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-nouns | rows 417480c447a9 | prose 0045ac2eafed | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
@@ -475,6 +485,7 @@ row sentence.gPackage.B | placement | allowed
   accept: zalazun gorel blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-nouns | rows ad404703121a | prose 0045ac2eafed | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g body(markers ra|ru))
@@ -483,6 +494,7 @@ row sentence.hUnitRule.G | placement | allowed
   accept: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-nouns | rows d36c56765e21 | prose 0045ac2eafed | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | set overlay.likeness
 row overlay.ewel.h | word | allowed
@@ -542,6 +554,7 @@ A `bl-` word needs its host right before it. Anywhere else, the sentence isn't w
 ### Role letters {#role-letters}
 <!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l` in `bl-` = bound by position. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #role-letters | rows 4342023e9f76 | prose fcdcef4f82dd | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/clause/core.ts)
 row reserved.leanL | word | open
   slot: z|d|v|h|th|w
