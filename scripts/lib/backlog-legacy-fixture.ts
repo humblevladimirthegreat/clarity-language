@@ -5,7 +5,6 @@
  * find there; the caller removes the folder. Each kind of fixture is built once a process, in a template folder, and
  * copied: a copy costs a small part of a build.
  */
-import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -14,6 +13,7 @@ import { LEGACY_CLOUD_DIR } from "./backlog-legacy.ts";
 import { CARRYOVER_COMMIT_NOTE, PRIORITY_COMMIT_PREFIX } from "./backlog-standing.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import type { MainCheckout } from "./checkouts.ts";
+import { type GitEnv, gitWithEnv } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 /** A priority a reader should find: its value, who set it, and the ISO time of the commit that set it. */
@@ -45,9 +45,10 @@ const BODY = ["# The story", "", "The first paragraph says what the story is for
 /** What to leave out of the fixture: the story whose state file does not fit its status, or the cloud record and the run branch on the remote. */
 export type LegacyFixtureOptions = { misfit?: boolean; blocking?: boolean };
 
-/** Runs git in `root`, with `env` added to this process's. */
-function gitIn(root: string, args: string[], env: Record<string, string> = {}): void {
-  execFileSync("git", args, { cwd: root, stdio: "pipe", env: { ...process.env, ...env } });
+/** Runs git in `root`, with `env` added to this process's; throws when git fails. */
+function gitIn(root: string, args: string[], env: GitEnv = {}): void {
+  const r = gitWithEnv(env).git(root, ...args);
+  if (!r.ok) throw new Error(`git ${args.join(" ")} failed in ${root} (${r.reason}): ${r.out}`);
 }
 
 /** Writes `text` to `rel` under `root`, making its folder. */

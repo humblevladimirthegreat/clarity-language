@@ -9,6 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { git, type GitRun } from "./lib/git-run.ts";
 
 import { claritishLessons, lessonPages, levelReviewPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { claritishPackJson, claritishTsv, loadClaritishPack } from "../src/flashcards-claritish.js";
@@ -44,14 +45,14 @@ const cli = defineCli({
 });
 
 /** Files changed since this branch left origin/main (HEAD when there is no remote), committed or not, plus untracked ones; undefined when git fails. */
-function changedFiles(): string[] | undefined {
-  const git = (...args: string[]) => {
-    const run = spawnSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" });
-    return run.status === 0 ? run.stdout : undefined;
+export function changedFiles(run: GitRun = git): string[] | undefined {
+  const out = (...args: string[]) => {
+    const r = run(REPO_ROOT, ...args);
+    return r.ok ? r.out : undefined;
   };
-  const base = git("merge-base", "HEAD", "origin/main")?.trim() || "HEAD";
-  const diff = git("diff", "--name-only", base);
-  const untracked = git("ls-files", "--others", "--exclude-standard");
+  const base = out("merge-base", "HEAD", "origin/main") || "HEAD";
+  const diff = out("diff", "--name-only", base);
+  const untracked = out("ls-files", "--others", "--exclude-standard");
   if (diff === undefined || untracked === undefined) return undefined;
   return `${diff}\n${untracked}`.split("\n").filter(Boolean);
 }

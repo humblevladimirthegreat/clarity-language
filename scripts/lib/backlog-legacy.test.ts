@@ -1,21 +1,25 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { firstCommit, storyText } from "./backlog.ts";
+import { storyText } from "./backlog.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git } from "./git-run.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
-describe("readLegacy", () => {
+/** A story file of id `id` with `priority`, in the shape the files had before the store. */
+const storyFile = (id: string, status: "todo" | "done", priority: number | null): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: storyId(id), body: "A story.\n" });
+const epicFile = (priority: number): string => `# paced.md\n\n**Priority:** ${priority}\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n`;
+
+// The one test against a real repository: the fixture's history, read through the real git.
+describe("readLegacy on the fixture backlog", () => {
   let fixture: LegacyFixture;
   let legacy: Legacy;
-  const status = (): string => execFileSync("git", ["status", "--porcelain"], { cwd: fixture.root, encoding: "utf8" });
 
   before(() => {
     fixture = legacyFixture();
@@ -25,43 +29,23 @@ describe("readLegacy", () => {
     rmSync(fixture.root, { recursive: true, force: true });
   });
 
-  it("returns every story, in the backlog's order, with its folder and its skipRetro", () => {
-    assert.deepEqual(legacy.stories.map((s) => s.id), Object.keys(fixture.stories).sort());
-    for (const s of legacy.stories) {
-      const want = fixture.stories[s.id]!;
-      assert.equal(s.folder, want.folder, s.id);
-      assert.equal(s.skipRetro, want.skipRetro, s.id);
-    }
-    assert.deepEqual(legacy.unparsed, []);
-    assert.deepEqual(legacy.problems, []);
-    assert.deepEqual(legacy.twins, []);
-  });
-
-  it("gives each priority its value, who set it and when", () => {
-    for (const s of legacy.stories) assert.deepEqual(s.priority, fixture.stories[s.id]!.priority, s.id);
-    for (const e of legacy.epics) assert.deepEqual(e.priority, fixture.epics[e.file]!.priority, e.file);
-    assert.deepEqual(legacy.undated, []);
-  });
-
-  it("tells the five kinds of author apart", () => {
-    const by = new Set(legacy.stories.map((s) => s.priority?.by).filter(Boolean));
-    assert.deepEqual([...by].sort(), ["agent", "auditor", "runner-carryover", "ui", "user"]);
-  });
-
-  it("dates a done story's priority by the commit that set it, not by the move to the done folder", () => {
-    const done = legacy.stories.find((s) => s.id === "finished")!;
-    assert.equal(done.priority!.at, "2026-01-09T10:00:00.000Z");
-    assert.equal(done.created, "2026-01-05T10:00:00.000Z");
-  });
-
-  it("gives each file its first commit's time, an open story's exactly as `firstCommit` without renames", () => {
-    for (const s of legacy.stories) {
-      assert.equal(s.created, fixture.stories[s.id]!.created, s.id);
-      if (s.folder !== STORIES_DIR) continue;
-      const seconds = firstCommit(fixture.root, join(fixture.root, s.folder, `${s.id}.md`), false);
-      assert.equal(s.created, new Date(seconds! * 1000).toISOString(), s.id);
-    }
-    for (const e of legacy.epics) assert.equal(e.created, fixture.epics[e.file]!.created, e.file);
+  it("gives every story and epic its folder, its priority with who set it and when, and its first commit", () => {
+    assert.deepEqual(
+      legacy.stories.map((s) => ({ id: s.id, folder: s.folder, priority: s.priority, skipRetro: s.skipRetro, created: s.created })),
+      Object.keys(fixture.stories)
+        .sort()
+        .map((id) => {
+          const { folder, priority, skipRetro, created } = fixture.stories[id]!;
+          return { id, folder, priority, skipRetro, created };
+        }),
+    );
+    assert.deepEqual(
+      legacy.epics.map((e) => ({ file: e.file, folder: e.folder, priority: e.priority, created: e.created })).sort((a, b) => a.file.localeCompare(b.file)),
+      Object.keys(fixture.epics)
+        .sort()
+        .map((file) => ({ file, ...fixture.epics[file]! })),
+    );
+    assert.deepEqual([legacy.unparsed, legacy.problems, legacy.twins, legacy.undated], [[], [], [], []]);
   });
 
   it("returns each story's run: the life of one that parses, the file and issues of one that does not", () => {
@@ -83,77 +67,98 @@ describe("readLegacy", () => {
     assert.ok(misfit.problem.issues.length > 0);
   });
 
-  it("returns every epic file with its folder", () => {
-    assert.deepEqual(legacy.epics.map((e) => e.file).sort(), Object.keys(fixture.epics).sort());
-    for (const e of legacy.epics) assert.equal(e.folder, fixture.epics[e.file]!.folder, e.file);
-  });
-
-  it("names the cloud records and the run branches on the remote", () => {
+  it("names the cloud records and the run branches on the remote, and leaves the checkout as it was", () => {
     assert.deepEqual(legacy.blocking, fixture.blocking);
-  });
-
-  it("leaves the checkout as it was", () => {
-    assert.equal(status(), "");
-  });
-
-  it("reads a priority no commit set as the user's, undated", () => {
-    const rel = `${STORIES_DIR}/loose.md`;
-    writeFileSync(join(fixture.root, rel), storyText({ status: "todo", epic: null, priority: 9, after: [], related: [], size: 1, defer_until: null, id: storyId("loose"), body: "Not committed.\n" }));
-    try {
-      const again = readLegacy(fixture.root);
-      const loose = again.stories.find((s) => s.id === "loose")!;
-      assert.equal(loose.created, null);
-      assert.deepEqual(loose.priority, { value: 9, by: "user", at: null });
-      assert.deepEqual(again.undated, [{ kind: "story", id: "loose" }]);
-      assert.equal(status(), `?? ${rel}\n`);
-    } finally {
-      rmSync(join(fixture.root, rel));
-    }
+    assert.deepEqual(git(fixture.root, "status", "--porcelain"), { ok: true, out: "" });
   });
 });
 
-describe("readLegacy where git has no history", () => {
+describe("readLegacy with a mocked git", () => {
   let root: MainCheckout;
-  const git = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" });
+  const FORMAT = "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
+  const STORY = `${STORIES_DIR}/lone.md`;
+  const EPIC_PATHS = [EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR].map((dir) => `${dir}/paced.md`);
+  const STORY_LOG = `log --relative -G"priority": ${FORMAT} --name-only -- ${STORY}`;
+  const EPIC_LOG = `log --relative -M -G^\\*\\*Priority:\\*\\* ${FORMAT} --name-only -- ${EPIC_PATHS.join(" ")}`;
+  const NOT_A_REPO = gitFail("fatal: not a git repository (or any of the parent directories): .git");
+  /** A commit of `git log`'s format above: its time in seconds, its co-authors, its subject and its files. */
+  const logged = (time: number, coAuthors: string, subject: string, ...files: string[]): string => `\0${time}\x01${coAuthors}\x01${subject}\n\n${files.join("\n")}\n`;
 
   before(() => {
-    root = tempCheckout("backlog-legacy-bare-");
+    root = tempCheckout("backlog-legacy-mocked-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "todo", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: storyId("lone"), body: "A story.\n" }));
-    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n");
+    writeFileSync(join(root, STORY), storyFile("lone", "todo", 3));
+    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epicFile(2));
   });
   after(() => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  /** Every priority the user's and undated, no first commit, and no branch. */
-  const unhistoried = (): void => {
-    const legacy = readLegacy(root);
-    assert.deepEqual(legacy.stories.map((s) => [s.id, s.priority, s.created]), [["lone", { value: 3, by: "user", at: null }, null]]);
-    assert.deepEqual(legacy.epics.map((e) => [e.file, e.priority, e.created]), [["paced.md", { value: 2, by: "user", at: null }, null]]);
-    assert.deepEqual(legacy.undated, [
-      { kind: "story", id: "lone" },
-      { kind: "epic", id: "paced.md" },
-    ]);
-    assert.deepEqual(legacy.blocking, { cloud: [], branches: [] });
-    assert.deepEqual(legacy.problems, []);
-  };
-
-  // The second test turns the first one's folder into a repository, so the two run in this order.
-  it("reads a folder that is no repository", () => {
-    assert.throws(() => git("rev-parse", "--is-inside-work-tree"), /not a git repository/);
-    unhistoried();
+  /** The story's and the epic's priority and first commit, and the rest of what is read beside them. */
+  const read = (legacy: Legacy): unknown => ({
+    stories: legacy.stories.map((s) => [s.id, s.priority, s.created]),
+    epics: legacy.epics.map((e) => [e.file, e.priority, e.created]),
+    undated: legacy.undated,
+    blocking: legacy.blocking,
+    problems: legacy.problems,
   });
 
-  it("reads a repository with no commit yet", () => {
-    git("init", "-q", "-b", "main");
-    git("config", "user.name", "t");
-    git("config", "user.email", "t@t");
-    git("config", "commit.gpgsign", "false");
-    git("config", "core.hooksPath", "/dev/null");
-    unhistoried();
-    assert.throws(() => git("rev-parse", "--verify", "HEAD"), /Needed a single revision/);
+  it("takes each priority from the last commit that changed its line, and lists the run branches on the remote", () => {
+    const run = mockGit({
+      "rev-parse --is-inside-work-tree": "true",
+      "rev-parse --verify HEAD": "abc",
+      [STORY_LOG]: logged(1767261600, "", "lone.md: priority 3 (runner UI)", STORY),
+      // The newest commit first: the agent's is the epic's, the user's older one is not.
+      [EPIC_LOG]: logged(1767348000, "Claude <noreply@anthropic.com>", "refine the backlog", `${EPICS_READY_DIR}/paced.md`) + logged(1767261600, "", "backlog: an epic", `${EPICS_REFINING_DIR}/paced.md`),
+      "branch -r": "  origin/HEAD -> origin/main\n  origin/run/b\n  origin/main\n  origin/run/a",
+    });
+    assert.deepEqual(read(readLegacy(root, run)), {
+      stories: [["lone", { value: 3, by: "ui", at: "2026-01-01T10:00:00.000Z" }, null]],
+      epics: [["paced.md", { value: 2, by: "agent", at: "2026-01-02T10:00:00.000Z" }, null]],
+      undated: [],
+      blocking: { cloud: [], branches: ["origin/run/a", "origin/run/b"] },
+      problems: [],
+    });
+    assert.deepEqual(gitCalls(run), ["rev-parse --is-inside-work-tree", "rev-parse --verify HEAD", STORY_LOG, EPIC_LOG, "branch -r"]);
+  });
+
+  /** Every priority the user's and undated, and no first commit. */
+  const unhistoried = (branches: string[]): unknown => ({
+    stories: [["lone", { value: 3, by: "user", at: null }, null]],
+    epics: [["paced.md", { value: 2, by: "user", at: null }, null]],
+    undated: [
+      { kind: "story", id: "lone" },
+      { kind: "epic", id: "paced.md" },
+    ],
+    blocking: { cloud: [], branches },
+    problems: [],
+  });
+
+  it("reads a priority no commit set as the user's, undated", () => {
+    const run = mockGit({ "rev-parse": "true", log: "", "branch -r": "" });
+    assert.deepEqual(read(readLegacy(root, run)), unhistoried([]));
+  });
+
+  it("reads a folder that is no repository without asking for its history or its branches", () => {
+    const run = mockGit({ "rev-parse --is-inside-work-tree": NOT_A_REPO });
+    assert.deepEqual(read(readLegacy(root, run)), unhistoried([]));
+    assert.deepEqual(gitCalls(run), ["rev-parse --is-inside-work-tree"]);
+  });
+
+  it("reads a repository with no commit yet without asking for its history, but for its branches", () => {
+    const run = mockGit({ "rev-parse --is-inside-work-tree": "true", "rev-parse --verify HEAD": gitFail("fatal: Needed a single revision", "no-such-ref"), "branch -r": "  origin/run/x" });
+    assert.deepEqual(read(readLegacy(root, run)), unhistoried(["origin/run/x"]));
+    assert.deepEqual(gitCalls(run), ["rev-parse --is-inside-work-tree", "rev-parse --verify HEAD", "branch -r"]);
+  });
+
+  it("throws when a git command fails for any other reason", () => {
+    const ok = { "rev-parse": "true", log: "", "branch -r": "" };
+    const fails = (answers: Parameters<typeof mockGit>[0], message: RegExp): void => assert.throws(() => readLegacy(root, mockGit({ ...ok, ...answers })), message);
+    fails({ "rev-parse --is-inside-work-tree": gitFail("git did not start", "spawn") }, /^Error: git rev-parse --is-inside-work-tree failed in .* \(spawn\): git did not start$/);
+    fails({ "rev-parse --verify HEAD": gitFail("fatal: bad object", "other") }, /^Error: git rev-parse --verify HEAD failed in .* \(other\): fatal: bad object$/);
+    fails({ log: gitFail("fatal: bad pattern") }, /^Error: git log -G"priority": failed in .* \(other\): fatal: bad pattern$/);
+    fails({ "branch -r": gitFail("fatal: broken ref") }, /^Error: git branch -r failed in .* \(other\): fatal: broken ref$/);
   });
 });
 
@@ -164,14 +169,12 @@ describe("readLegacy on a file found in two folders", () => {
   before(() => {
     root = tempCheckout("backlog-legacy-twin-");
     for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
-    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: storyId("both"), body: "A story.\n" });
-    writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));
-    writeFileSync(join(root, DONE_STORIES_DIR, "both.md"), story("done", 8));
-    writeFileSync(join(root, STORIES_DIR, "single.md"), storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, id: storyId("single"), body: "A story.\n" }));
-    const epic = (priority: number): string => `# paced.md\n\n**Priority:** ${priority}\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n`;
-    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epic(2));
-    writeFileSync(join(root, EPICS_REFINING_DIR, "paced.md"), epic(7));
-    legacy = readLegacy(root);
+    writeFileSync(join(root, STORIES_DIR, "both.md"), storyFile("both", "todo", 3));
+    writeFileSync(join(root, DONE_STORIES_DIR, "both.md"), storyFile("both", "done", 8));
+    writeFileSync(join(root, STORIES_DIR, "single.md"), storyFile("single", "todo", null));
+    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epicFile(2));
+    writeFileSync(join(root, EPICS_REFINING_DIR, "paced.md"), epicFile(7));
+    legacy = readLegacy(root, mockGit({ "rev-parse --is-inside-work-tree": gitFail("fatal: not a git repository") }));
   });
   after(() => {
     rmSync(root, { recursive: true, force: true });
@@ -184,16 +187,14 @@ describe("readLegacy on a file found in two folders", () => {
     ]);
     const both = legacy.stories[0]!.run;
     assert.ok(both.ok && both.run.life.status === "todo");
-    assert.deepEqual(legacy.twins.filter((t) => t.kind === "story"), [{ kind: "story", id: "both", file: `${DONE_STORIES_DIR}/both.md`, kept: `${STORIES_DIR}/both.md` }]);
   });
 
-  it("reads an epic from the ready folder and names the refining folder's file as its twin", () => {
+  it("reads an epic from the ready folder, and names each twin apart from the problems", () => {
     assert.deepEqual(legacy.epics.map((e) => [e.file, e.folder, e.priority?.value ?? null]), [["paced.md", EPICS_READY_DIR, 2]]);
-    assert.deepEqual(legacy.twins.filter((t) => t.kind === "epic"), [{ kind: "epic", id: "paced.md", file: `${EPICS_REFINING_DIR}/paced.md`, kept: `${EPICS_READY_DIR}/paced.md` }]);
-  });
-
-  it("keeps a twin out of the problems", () => {
-    assert.equal(legacy.twins.length, 2);
+    assert.deepEqual(legacy.twins, [
+      { kind: "story", id: "both", file: `${DONE_STORIES_DIR}/both.md`, kept: `${STORIES_DIR}/both.md` },
+      { kind: "epic", id: "paced.md", file: `${EPICS_REFINING_DIR}/paced.md`, kept: `${EPICS_READY_DIR}/paced.md` },
+    ]);
     assert.deepEqual(legacy.problems, []);
   });
 });

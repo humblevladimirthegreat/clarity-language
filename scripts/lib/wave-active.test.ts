@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git } from "./git-run.ts";
 import { recordUnitOwner } from "./heavy-lock.mjs";
 import { fullRunRefusal, inUnitWorktree, unitWorktreePaths, waveActive } from "./wave-active.ts";
 
@@ -28,40 +29,96 @@ describe("unitWorktreePaths", () => {
   });
 });
 
-// A throwaway repository in the OS temp directory, with two run checkouts.
-describe("waveActive", () => {
+/** Runs `body` with HEAVY_LOCK_PATH unset, so each checkout's own lock path counts, not the one set around the test. */
+function withoutLockEnv(body: () => void): void {
+  const env = process.env["HEAVY_LOCK_PATH"];
+  delete process.env["HEAVY_LOCK_PATH"];
+  try {
+    body();
+  } finally {
+    if (env !== undefined) process.env["HEAVY_LOCK_PATH"] = env;
+  }
+}
+
+// A throwaway repository in the OS temp directory, with a run checkout and its unit: the wiring, through the real git.
+describe("waveActive in a real repository", () => {
   let repo = "";
-  const git = (cwd: string, ...args: string[]): void => {
-    const run = spawnSync("git", args, { cwd, encoding: "utf8" });
-    assert.equal(run.status, 0, `git ${args.join(" ")}: ${run.stderr}`);
-  };
-  const worktree = (from: string, branch: string, path: string): string => {
-    git(from, "worktree", "add", "--quiet", "-b", branch, path);
-    return path;
+  const run = (cwd: string, ...args: string[]): void => {
+    const r = git(cwd, ...args);
+    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
   };
 
   before(() => {
     repo = realpathSync(mkdtempSync(join(tmpdir(), "wave-active-")));
-    git(repo, "init", "--quiet", "-b", "main");
-    git(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
+    run(repo, "init", "--quiet", "-b", "main");
+    run(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
   });
   after(() => rmSync(repo, { recursive: true, force: true }));
 
-  it("counts only the units of this checkout's run", () => {
-    const a = worktree(repo, "run/a", join(repo, "run-a"));
-    const b = worktree(repo, "run/b", join(repo, "run-b"));
-    const unit = worktree(a, "unit/run-a.U1", join(repo, "tmp", "worktrees", "run-a.U1"));
+  it("counts a unit of the run checkout for it, not for the main checkout", () => {
+    const a = join(repo, "run-a");
+    const unit = join(repo, "tmp", "worktrees", "run-a.U1");
+    run(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
+    run(a, "worktree", "add", "--quiet", "-b", "unit/run-a.U1", unit);
     recordUnitOwner(unit, a);
-    const env = process.env["HEAVY_LOCK_PATH"];
-    delete process.env["HEAVY_LOCK_PATH"];
-    try {
+    withoutLockEnv(() => {
       assert.equal(waveActive(a), true);
-      assert.equal(waveActive(unit), true);
-      assert.equal(waveActive(b), false);
       assert.equal(waveActive(repo), false);
-    } finally {
-      if (env !== undefined) process.env["HEAVY_LOCK_PATH"] = env;
-    }
+    });
+  });
+});
+
+// A mocked git over a temp folder: `worktree list` names every checkout, and `rev-parse` gives each its git directory.
+describe("waveActive", () => {
+  let base = "";
+  let repo = "";
+  const gitDirs: Record<string, string> = {};
+  const checkout = (path: string): string => {
+    const gitDir = path === repo ? join(repo, ".git") : join(repo, ".git", "worktrees", path.split("/").at(-1)!);
+    mkdirSync(path, { recursive: true });
+    mkdirSync(gitDir, { recursive: true });
+    gitDirs[path] = gitDir;
+    return path;
+  };
+  let porcelain = "";
+  const mockRun = () =>
+    mockGit({
+      "worktree list --porcelain": porcelain,
+      "rev-parse --absolute-git-dir": (_args, cwd) => gitDirs[cwd] ?? gitFail("fatal: not a git repository"),
+    });
+
+  before(() => {
+    base = realpathSync(mkdtempSync(join(tmpdir(), "wave-active-")));
+    repo = join(base, "repo");
+    const a = checkout(join(repo, "run-a"));
+    const b = checkout(join(repo, "run-b"));
+    const unitA = checkout(join(repo, "tmp", "worktrees", "run-a.U1"));
+    const unitB = checkout(join(repo, "tmp", "worktrees", "run-b.U1"));
+    const snapshot = checkout(join(repo, "tmp", "worktrees", "run-c.baseline"));
+    porcelain = [checkout(repo), a, b, unitA, unitB, snapshot].map((path) => `worktree ${path}\nHEAD abc\n`).join("\n");
+    const run = mockRun();
+    recordUnitOwner(unitA, a, run);
+    recordUnitOwner(unitB, b, run);
+  });
+  after(() => rmSync(base, { recursive: true, force: true }));
+
+  it("counts only the units of this checkout's run", () => {
+    const run = mockRun();
+    withoutLockEnv(() => {
+      assert.equal(waveActive(join(repo, "run-a"), run), true);
+      assert.equal(waveActive(join(repo, "tmp", "worktrees", "run-a.U1"), run), true);
+      assert.equal(waveActive(join(repo, "run-b"), run), true);
+      assert.equal(waveActive(join(repo, "run-c"), run), false);
+      assert.equal(waveActive(repo, run), false);
+    });
+    // The snapshot is no unit, so its lock is never read.
+    assert.ok(!run.mock.calls.some((call) => call.arguments[0].endsWith(".baseline")), gitCalls(run).join("\n"));
+  });
+
+  it("is false outside git, without reading a lock", () => {
+    const run = mockGit({ "worktree list --porcelain": gitFail("fatal: not a git repository") });
+    assert.equal(waveActive(base, run), false);
+    assert.deepEqual(gitCalls(run), ["worktree list --porcelain"]);
   });
 });
 

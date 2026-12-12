@@ -5,10 +5,9 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadDefaultTables } from "../src/parse/index.js";
-import { project } from "../src/realize/meaning.js";
-import { readTurn } from "../src/round-trip/corpus.js";
-import { runEngines, substituteLetter } from "./engine-diff.js";
+import { commitsSince, gitTreeState, substituteLetter } from "./engine-diff.js";
+import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
+import { git as gitRun } from "./lib/git-run.ts";
 import {
   compact,
   dealShares,
@@ -209,6 +208,27 @@ describe("engine-diff records", () => {
   });
 });
 
+describe("engine-diff git reads", () => {
+  it("reads HEAD and counts a tree clean when its tracked changes are all plan-only, renames by both paths", () => {
+    const planOnly = mockGit({ "rev-parse HEAD": "abc\n", status: " M docs/backlog/a.md\nR  docs/plans/b.md -> tmp/c.md\n" });
+    assert.deepEqual(gitTreeState(planOnly), { head: "abc", clean: true });
+    assert.deepEqual(gitCalls(planOnly), ["rev-parse HEAD", "status --porcelain --untracked-files=no"]);
+    const renamedOut = mockGit({ "rev-parse HEAD": "abc\n", status: "R  docs/plans/b.md -> src/c.ts\n" });
+    assert.deepEqual(gitTreeState(renamedOut), { head: "abc", clean: false });
+    const noRepo = mockGit({ "rev-parse": gitFail("not a git repository"), status: gitFail("not a git repository") });
+    assert.deepEqual(gitTreeState(noRepo), { head: "", clean: false });
+  });
+
+  it("counts the commits since the record, all and those on the engine's inputs; null when it is no ancestor", () => {
+    const ahead = mockGit({ "merge-base": "", "rev-list --count rec..HEAD": "5", "rev-list --count rec..HEAD --": "2" });
+    assert.deepEqual(commitsSince("rec", ahead), { behind: 5, touching: 2 });
+    assert.deepEqual(gitCalls(ahead), ["merge-base --is-ancestor rec HEAD", "rev-list --count rec..HEAD", "rev-list --count rec..HEAD -- docs/grammar src data"]);
+    const apart = mockGit({ "merge-base": gitFail("") });
+    assert.equal(commitsSince("rec", apart), null);
+    assert.deepEqual(gitCalls(apart), ["merge-base --is-ancestor rec HEAD"]);
+  });
+});
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
@@ -254,36 +274,10 @@ function watch(child: ChildProcess): Watched {
   return { child, out: () => out, exited: () => exited, printed, done };
 }
 
-// The suites below wait on child processes (a sharded run's children, spawned scripts and probes), so they run
-// side by side: no two share a file or a lock, and each one's tests run in order (`concurrency: false`, which a
-// suite would otherwise take from this one).
+// The suites below wait on child processes (spawned scripts and probes; the engine runs are in engine-diff-run.test.ts),
+// so they run side by side: no two share a file or a lock, and each one's tests run in order (`concurrency: false`,
+// which a suite would otherwise take from this one).
 describe("engine-diff runs and scripts", { concurrency: true }, () => {
-  describe("engine-diff run", { concurrency: false }, () => {
-    it("records accept with the gloss, reject with the rejection id, and the reading", async () => {
-      const ok = "zazozon vehohel el bledohel.";
-      const bad = "zazozon vehohel el bledohel?";
-      const run = await runEngines(["parse", "read"], [ok, bad]);
-      assert.equal(run.records.parse!.get(sentenceKey(ok)), "accept z-Azozon | v-sit | [at | bl-table]");
-      assert.equal(run.records.parse!.get(sentenceKey(bad)), "reject sentenceEndMark");
-      assert.match(run.records.read!.get(sentenceKey(ok))!, /^#[0-9a-f]{12}$/);
-      assert.match(run.records.read!.get(sentenceKey(bad))!, /^error /);
-      assert.equal(run.texts.get(sentenceKey(ok)), ok);
-    });
-
-    it("records a round-trip text's realized spelling and gloss", async () => {
-      const text = "zazozon vehohel el bledohel.";
-      const tables = loadDefaultTables();
-      const meanings = project(readTurn(text, tables), tables);
-      // Both at once: the two child processes of the run with 2 jobs build their engines while this one realizes.
-      const runs = await Promise.all([2, 1].map((jobs) => runEngines(["realize"], [], jobs, () => [{ ageben: text, meanings }])));
-      for (const run of runs) {
-        assert.deepEqual([...run.records.realize!.keys()], [sentenceKey(text)]);
-        assert.match(run.records.realize!.get(sentenceKey(text))!, /^realized \S.* = \S/);
-        assert.equal(run.texts.get(sentenceKey(text)), text);
-      }
-    });
-  });
-
   describe("engine-diff --wait", { concurrency: false, skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
     let dir = "";
     const runFile = () => join(dir, "engine-diff-run.json");
@@ -340,9 +334,9 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     let unit = "";
     let fork = "";
     const git = (cwd: string, ...args: string[]): string => {
-      const out = spawnSync("git", args, { cwd, encoding: "utf8" });
-      assert.equal(out.status, 0, `git ${args.join(" ")}: ${out.stderr}`);
-      return out.stdout.trim();
+      const out = gitRun(cwd, ...args);
+      assert.ok(out.ok, `git ${args.join(" ")}: ${out.out}`);
+      return out.out;
     };
     const recordIn = (root: string) => join(root, "tmp", "state", "engine-diff.json");
     const writeRecordIn = (root: string, head: string) => {

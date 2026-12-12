@@ -3,7 +3,6 @@
  * and `retie-docs` never respells it, so after a retie that moves 👓 this pass catches the name up.
  * The casings it rewrites and the paths it moves are in the spec's summary below.
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,6 +10,7 @@ import { CLOSED } from "../src/closed-roots.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { movedFromSpan } from "../src/lint/moved-from.js";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 
 type PageMove = { from: string; to: string; note?: string };
 
@@ -68,7 +68,13 @@ function parseArgs(argv: string[]) {
   };
 }
 
-const git = (...args: string[]) => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" });
+/** One git command's stdout in the repository, untrimmed; throws git's message when it fails. */
+function gitIn(run: GitRun, ...args: string[]): string {
+  const r = run(REPO_ROOT, ...args);
+  if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
+  return r.out;
+}
+const git = (...args: string[]) => gitIn(gitRaw, ...args);
 const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -1,18 +1,20 @@
-// `verify --snapshot` and `--harness` (verify-snapshot.ts) on a throwaway repository, with the build and the save
+// `verify --snapshot` and `--harness` (verify-snapshot.ts) on a throwaway checkout and a mocked git (its one real-repo
+// test is verify-snapshot-repo.test.ts), with the build and the save
 // stubbed through VERIFY_SNAPSHOT_BUILD and VERIFY_SNAPSHOT_SAVE and every lock on test paths, so nothing here
 // contends with a real build. The real `verify --wait`, `verify --changed` and `engine-diff --wait` of this repository
 // run against the same test locks, to show they wait for the snapshot.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it, type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "./engine-diff-record.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "./shared-store.ts";
-import { reuseEngineRecord, snapshotPath } from "./verify-snapshot.ts";
+import { headOf, makeSnapshot, reuseEngineRecord, snapshotPath } from "./verify-snapshot.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
@@ -64,8 +66,10 @@ function watch(child: ChildProcess, spawned: ChildProcess[]) {
 }
 
 /**
- * One test's throwaway repository with its own locks and stubs, so the tests run side by side; the test's `after`
- * kills every child it spawned, so none outlives its fixture folder, and removes the folder.
+ * One test's throwaway checkout with its own locks and stubs, so the tests run side by side; the test's `after`
+ * kills every child it spawned, so none outlives its fixture folder, and removes the folder. The checkout is no git
+ * repository: the probe's mocked git reads HEAD from `HEAD` beside it and makes a commit's snapshot by copying
+ * `commits/<commit>/` (PROBE_SOURCE).
  */
 function fixture(t: TestContext) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "verify-snapshot-")));
@@ -78,19 +82,17 @@ function fixture(t: TestContext) {
     rmSync(dir, { recursive: true, force: true });
   });
   for (const d of [repo, join(locks, "harness"), stubs]) mkdirSync(d, { recursive: true });
-  const git = (...args: string[]) => {
-    const out = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
-    assert.equal(out.status, 0, out.stderr);
-    return out.stdout.trim();
-  };
+  let commits = 0;
+  /** Writes `files` into the checkout and commits the checkout as `h<n>`, which becomes HEAD; its commit. */
   const commit = (files: Record<string, string>) => {
     for (const [path, text] of Object.entries(files)) {
       mkdirSync(dirname(join(repo, path)), { recursive: true });
       writeFileSync(join(repo, path), text);
     }
-    git("add", "-A");
-    git("-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "c");
-    return git("rev-parse", "HEAD");
+    const head = `h${++commits}`;
+    cpSync(repo, join(dir, "commits", head), { recursive: true });
+    writeFileSync(join(dir, "HEAD"), `${head}\n`);
+    return head;
   };
   const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
     ...process.env,
@@ -122,14 +124,30 @@ function fixture(t: TestContext) {
   const go = () => writeFileSync(join(stubs, "go"), "");
   const stubEnv = (name: string) => readFileSync(join(stubs, `${name}-env`), "utf8").trim();
   const heavyRuns = () => readFileSync(join(locks, "slots", "heavy-runs.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { checkout: string });
-  const gone = () => !existsSync(snapshotPath(repo)) && !git("worktree", "list").includes(".baseline");
-  git("init", "--quiet", "-b", "main");
-  commit({ "file.txt": "one", ".gitignore": "tmp/\n" });
-  return { repo, git, commit, run, stub, probe, go, stubEnv, heavyRuns, gone };
+  const gone = () => !existsSync(snapshotPath(repo));
+  const first = commit({ "file.txt": "one" });
+  return { repo, first, commit, run, stub, probe, go, stubEnv, heavyRuns, gone };
 }
 
-/** The probe that runs snapshotBaseline, an `.mjs` file so tsx does not compile the probe itself; written once. */
+/**
+ * The probe that runs snapshotBaseline on a mocked git, an `.mjs` file so tsx does not compile the probe itself;
+ * written once. Its git answers what snapshotBaseline asks: HEAD from the fixture's `HEAD` file, a worktree of a
+ * commit as a copy of its `commits/` folder, and its removal.
+ */
 let PROBE = "";
+const PROBE_SOURCE = `import { cpSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { mockGit } from ${JSON.stringify(pathToFileURL(join(HERE, "git-mock.ts")).href)};
+import { snapshotBaseline } from ${JSON.stringify(pathToFileURL(join(HERE, "verify-snapshot.ts")).href)};
+const [root, needs] = process.argv.slice(2);
+const git = mockGit({
+  "rev-parse HEAD": () => readFileSync(join(root, "..", "HEAD"), "utf8"),
+  "worktree add": (args) => (cpSync(join(root, "..", "commits", args.at(-1)), args.at(-2), { recursive: true }), ""),
+  "worktree remove": (args) => (rmSync(args.at(-1), { recursive: true, force: true }), ""),
+  "worktree prune": "",
+});
+process.exit(await snapshotBaseline(root, () => JSON.parse(needs), git));
+`;
 const BUILD = `printf '{"saved":"s","fast":false,"keys":["%s"]}\\n' "$(cat file.txt)" > tmp/state/verify-baseline.json`;
 
 // Spawned on purpose, more than once: snapshotBaseline takes its locks by re-running its own process under flock and
@@ -140,13 +158,12 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
   before(() => {
     probeDir = mkdtempSync(join(tmpdir(), "verify-snapshot-probe-"));
     PROBE = join(probeDir, "probe.mjs");
-    writeFileSync(PROBE, `import { snapshotBaseline } from ${JSON.stringify(pathToFileURL(join(HERE, "verify-snapshot.ts")).href)};\nprocess.exit(await snapshotBaseline(process.argv[2], () => JSON.parse(process.argv[3])));\n`);
+    writeFileSync(PROBE, PROBE_SOURCE);
   });
   after(() => rmSync(probeDir, { recursive: true, force: true }));
 
   it("builds the commit read at the start, which the checkout's edits and commits do not reach, while --wait and --changed wait", { timeout: 120_000 }, async (t) => {
-    const { repo, git, commit, run, stub, probe, go, stubEnv, heavyRuns, gone } = fixture(t);
-    const first = git("rev-parse", "HEAD");
+    const { repo, first, commit, run, stub, probe, go, stubEnv, heavyRuns, gone } = fixture(t);
     const snap = probe({ build: true, save: false }, { VERIFY_SNAPSHOT_BUILD: stub("build", BUILD) });
     await snap.printed(/build started/);
     writeFileSync(join(repo, "file.txt"), "edited");
@@ -201,8 +218,7 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
   });
 
   it("--harness: runs the save first under the same slot, writes the checkout's record and run line, and engine-diff --wait waits for it", { timeout: 120_000 }, async (t) => {
-    const { repo, git, run, stub, probe, go, stubEnv, heavyRuns, gone } = fixture(t);
-    const head = git("rev-parse", "HEAD");
+    const { repo, first: head, run, stub, probe, go, stubEnv, heavyRuns, gone } = fixture(t);
     const runFile = join(repo, "tmp/state/engine-diff-run.json");
     const save = stub("save", `printf '{"version":1,"head":"x","clean":false,"kinds":{}}\\n' > tmp/state/engine-diff.json\nprintf '{"args":["--save"],"started":"s","ended":"e","code":0,"last":"engine-diff: saved stub"}\\n' > "$ENGINE_DIFF_RUN_PATH"`);
     const snap = probe({ build: true, save: true }, { VERIFY_SNAPSHOT_SAVE: save, VERIFY_SNAPSHOT_BUILD: `mkdir -p tmp/state && ${BUILD}` });
@@ -223,18 +239,45 @@ describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this syst
     assert.ok(gone());
   });
 
-  it("--harness: a record the shared store holds for the commit's engine-inputs key is written to the checkout without a run", (t) => {
-    const { repo, git, commit } = fixture(t);
-    const first = git("rev-parse", "HEAD");
-    const inputs = treeInputsKey(repo, first, PLAN_ONLY_PATHS)!;
-    const kinds = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
-    fileSharedRecord(repo, ENGINE_DIFF_STORE, inputs, { version: 1, head: first, clean: true, inputs, kinds } satisfies SavedRecords);
-    const head = commit({ "docs/meta/note.md": "plan-only\n" });
-    writeFileSync(join(repo, "file.txt"), "a tracked edit, which the snapshot's commit does not hold");
-    assert.match(reuseEngineRecord(repo, head) ?? "", /record reused from the clone's shared store/);
-    const record = JSON.parse(readFileSync(join(repo, "tmp/state/engine-diff.json"), "utf8")) as SavedRecords;
-    assert.deepEqual({ head: record.head, clean: record.clean, kinds: record.kinds }, { head, clean: true, kinds });
-    assert.equal(reuseEngineRecord(repo, commit({ "file.txt": "an engine input" })), null);
-    assert.ok(!existsSync(snapshotPath(repo)), "a reuse makes no snapshot");
+  it("--harness: a record the shared store holds for the commit's engine-inputs key is written to the checkout without a run", () => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-snapshot-reuse-"));
+    try {
+      const repo = join(dir, "checkout");
+      mkdirSync(repo);
+      // Commits h1 and h2 differ only under docs/meta/, a plan-only path; h3 changes file.txt, an engine input.
+      const blobs: Record<string, string> = { h1: "b1", h2: "b1", h3: "b3" };
+      const git = mockGit({
+        "rev-parse --git-common-dir": `${join(dir, "git")}\n`,
+        "ls-tree": (args) => {
+          const [rev, path] = args[1]!.split(":");
+          return path === "" ? `100644 blob ${blobs[rev!]}\tfile.txt\n040000 tree t-${rev}\tdocs\n` : `040000 tree m-${rev}\tmeta\n`;
+        },
+      });
+      const inputs = treeInputsKey(repo, "h1", PLAN_ONLY_PATHS, git)!;
+      const kinds = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
+      fileSharedRecord(repo, ENGINE_DIFF_STORE, inputs, { version: 1, head: "h1", clean: true, inputs, kinds } satisfies SavedRecords, git);
+      git.mock.resetCalls();
+      assert.equal(reuseEngineRecord(repo, "h2", git), "engine-diff: record reused from the clone's shared store for h2 (ran on h1)");
+      assert.deepEqual(gitCalls(git), ["ls-tree h2:", "ls-tree h2:docs/", "rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
+      const record = JSON.parse(readFileSync(join(repo, "tmp/state/engine-diff.json"), "utf8")) as SavedRecords;
+      assert.deepEqual(record, { version: 1, head: "h2", clean: true, inputs, kinds });
+      assert.equal(reuseEngineRecord(repo, "h3", git), null);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("makeSnapshot removes a left-over snapshot, then throws naming the commit when git cannot add the worktree; headOf throws when git cannot read HEAD", () => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-snapshot-make-"));
+    try {
+      const path = snapshotPath(dir);
+      const git = mockGit({ "worktree add": gitFail("fatal: invalid reference: h1"), worktree: "", "rev-parse HEAD": gitFail("fatal: not a git repository") });
+      assert.throws(() => makeSnapshot(dir, "h1", git), { message: `git worktree add ${path} h1 failed in ${dir}` });
+      assert.deepEqual(gitCalls(git), [`worktree remove --force --force ${path}`, "worktree prune", `worktree add --quiet --detach ${path} h1`]);
+      assert.throws(() => headOf(dir, git), { message: `git rev-parse HEAD failed in ${dir}` });
+      assert.equal(headOf(dir, mockGit({ "rev-parse HEAD": "h1\n" })), "h1");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

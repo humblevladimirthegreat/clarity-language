@@ -1,6 +1,5 @@
 // One story's run for `token-report --story`: its state, its session records and transcripts across every project
 // folder of this repo, which step each session belongs to, and the Steps and Phases sections priced in dollars.
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +7,7 @@ import path from "node:path";
 import type { StoryState } from "./backlog.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { readJsonl } from "./jsonl.ts";
 import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
@@ -61,17 +61,23 @@ const NO_STEP = "not in a spent step";
 // ── Finding the run ──
 
 /** The main checkout's root, from the checkout `cwd` (a run or unit worktree finds the main one). */
-export function mainCheckoutRoot(cwd = process.cwd()): string {
-  const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd, encoding: "utf8" }).trim();
-  return path.dirname(common);
+export function mainCheckoutRoot(cwd = process.cwd(), run: GitRun = git): string {
+  return path.dirname(gitOut(run, cwd, "rev-parse", "--path-format=absolute", "--git-common-dir"));
 }
 
 /**
  * The root of the checkout `cwd` is in: a run worktree's own root, where the runner keeps the run's session records
  * and phase reports until the fold carries them to main.
  */
-export function checkoutRoot(cwd = process.cwd()): string {
-  return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8" }).trim();
+export function checkoutRoot(cwd = process.cwd(), run: GitRun = git): string {
+  return gitOut(run, cwd, "rev-parse", "--show-toplevel");
+}
+
+/** A git command's stdout in `cwd`; a failure throws, with git's message. */
+function gitOut(run: GitRun, cwd: string, ...args: string[]): string {
+  const r = run(cwd, ...args);
+  if (!r.ok) throw new Error(`git ${args.join(" ")} in ${cwd}: ${r.out}`);
+  return r.out;
 }
 
 /**

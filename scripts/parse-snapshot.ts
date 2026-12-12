@@ -10,8 +10,8 @@
  * counted but never fail the run.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { buildSync } from "esbuild";
@@ -20,6 +20,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { docSpans, spanVariants } from "../src/grammar-check/corpus.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath } from "../src/tmp-paths.js";
 
 type Parse = (text: string) => unknown;
@@ -57,8 +58,15 @@ const dropOne = flags["drop-one"];
 const swap = flags.swap;
 const rawToo = flags.raw;
 
-async function refParser(ref: string): Promise<{ sha: string; parse: Parse }> {
-  const sha = execFileSync("git", ["rev-parse", "--short", ref], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+/** One git command in the repository: its stdout, or a throw with git's message. */
+function gitOrThrow(run: GitRun, ...args: string[]): string {
+  const r = run(REPO_ROOT, ...args);
+  if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
+  return r.out;
+}
+
+async function refParser(ref: string, run: GitRun = git, runRaw: GitRun = gitRaw): Promise<{ sha: string; parse: Parse }> {
+  const sha = gitOrThrow(run, "rev-parse", "--short", ref);
   const dir = tmpPath("cache", "parse-ref", sha);
   const bundle = join(dir, "parse.bundle.mjs");
   if (!existsSync(bundle)) {
@@ -67,10 +75,12 @@ async function refParser(ref: string): Promise<{ sha: string; parse: Parse }> {
     // data they import (an older ref has no reading-order.json, so each path is taken only when the ref has it).
     const order = ["reading-order.ts", "reading-order.json"].map((file) => `docs/grammar/.vitepress/lib/${file}`);
     const wanted = ["src", "data", "package.json", ...order];
-    const present = new Set(execFileSync("git", ["ls-tree", "--name-only", sha, "--", ...wanted], { cwd: REPO_ROOT, encoding: "utf8" }).split("\n"));
+    const present = new Set(gitOrThrow(runRaw, "ls-tree", "--name-only", sha, "--", ...wanted).split("\n"));
     const paths = wanted.filter((path) => present.has(path));
-    const tar = execFileSync("git", ["archive", sha, ...paths], { cwd: REPO_ROOT, maxBuffer: 1 << 30 });
-    execFileSync("tar", ["-x", "-C", dir], { input: tar });
+    const tar = join(dirname(dir), `${sha}.tar`);
+    gitOrThrow(runRaw, "archive", "-o", tar, sha, ...paths);
+    execFileSync("tar", ["-x", "-C", dir, "-f", tar]);
+    rmSync(tar);
     buildSync({
       entryPoints: [join(dir, "src", "parse", "index.ts")],
       bundle: true,

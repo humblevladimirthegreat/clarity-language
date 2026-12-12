@@ -20,6 +20,7 @@ import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockK
 import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
@@ -282,11 +283,17 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
 }
 
 /** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
+/** One git command as `exec` reports a command: code 0 and its untrimmed output, or code 1 and git's message. */
+function gitExec(run: GitRun, ...args: string[]): { code: number; out: string } {
+  const r = run(REPO_ROOT, ...args);
+  return { code: r.ok ? 0 : 1, out: r.out };
+}
+
 /** Paths that differ between HEAD and its merge base with `rev`; a rename gives both its paths. */
-function pathsSince(rev: string): string[] {
-  const base = exec("git", ["merge-base", rev, "HEAD"]);
+function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
+  const base = gitExec(run, "merge-base", rev, "HEAD");
   if (base.code !== 0) throw new Error(`--since ${rev}: no merge base with HEAD: ${base.out.trim()}`);
-  const diff = exec("git", ["diff", "--name-only", "--no-renames", "-z", base.out.trim(), "HEAD"]);
+  const diff = gitExec(run, "diff", "--name-only", "--no-renames", "-z", base.out.trim(), "HEAD");
   if (diff.code !== 0) throw new Error(`git diff failed: ${diff.out}`);
   return diff.out.split("\0").filter(Boolean);
 }
@@ -330,14 +337,14 @@ function folderTestsOf(): (dir: string, recursive: boolean) => string[] {
   };
 }
 
-function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] } {
-  const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
+function runChanged(since?: string, run: GitRun = gitRaw): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] } {
+  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasCheckpoint = (rel: string) => {
     const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
     return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
   };
-  const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since) : [])])];
+  const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since, run) : [])])];
   const unrecorded: string[] = [];
   // While this run's unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
@@ -366,10 +373,10 @@ function runJobs(jobs: readonly ScopedJob[], cwd = REPO_ROOT): string {
 }
 
 /** HEAD, and the tracked paths changed in the tree now. */
-function gitState(): { head: string; dirty: string[] } {
-  const head = exec("git", ["rev-parse", "HEAD"]);
+function gitState(run: GitRun = gitRaw): { head: string; dirty: string[] } {
+  const head = gitExec(run, "rev-parse", "HEAD");
   if (head.code !== 0) throw new Error(`git rev-parse HEAD failed: ${head.out}`);
-  const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=no"]);
+  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=no");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   return { head: head.out.trim(), dirty: porcelainPaths(status.out) };
 }
@@ -386,8 +393,8 @@ function writeJson(file: string, value: unknown): void {
  * with --snapshot, the commit read at the start, judged in place of the tree; the reruns then run in a snapshot of it
  * when the checkout has a change outside REUSABLE_ROOTS, which they could otherwise read.
  */
-function reuseLastFull(snapshotHead?: string): boolean {
-  const { head: now, dirty } = gitState();
+function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): boolean {
+  const { head: now, dirty } = gitState(run);
   const head = snapshotHead ?? now;
   const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), snapshotHead ? [] : dirty);
   if ("reason" in pick) {
@@ -395,7 +402,7 @@ function reuseLastFull(snapshotHead?: string): boolean {
     return false;
   }
   const started = Date.now();
-  const reruns = rerunReaders(pick, head, snapshotHead !== undefined, "--baseline --reuse");
+  const reruns = rerunReaders(pick, head, snapshotHead !== undefined, "--baseline --reuse", run);
   if ("unkeyed" in reruns) {
     console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the full baseline`);
     return false;
@@ -415,8 +422,8 @@ function reuseLastFull(snapshotHead?: string): boolean {
  * outside REUSABLE_ROOTS), logged to LAST_LOG under `flags`. Their keys and a line saying what reran, or the first key
  * of a job that failed with no error line, which a reuse cannot trust.
  */
-function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, snapshot: boolean, flags: string): { rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey } {
-  const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
+function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, snapshot: boolean, flags: string, run: GitRun = gitRaw): { rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey } {
+  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const local = porcelainPaths(status.out);
   const cwd = snapshot && local.some(outsideReusable) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;

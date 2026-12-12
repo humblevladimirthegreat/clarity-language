@@ -130,7 +130,7 @@ export function isStale(claimed: string, active: string | null, now: Date): bool
 export function claimView(root: Checkout, id: string, claim: SessionBuild, opts: ClaimReadOptions = {}): ClaimView {
   const now = opts.now ?? new Date();
   const git = opts.git ?? gitRun;
-  const active = claimActivity(mainCheckoutRoot(root), claim.sessions, opts.projects);
+  const active = claimActivity(mainCheckoutRoot(root, git), claim.sessions, opts.projects);
   const tip = git(root, "rev-parse", "--verify", "--quiet", "--short", `refs/heads/${runBranch(id)}`);
   const view: ClaimView = { id, sessions: claim.sessions, claimed: claim.claimed, worktree: claim.worktree, active, stale: isStale(claim.claimed, active, now), tip: tip.ok && tip.out.trim() ? tip.out.trim() : null };
   if (claim.forced) view.forced = claim.forced;

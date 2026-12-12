@@ -1,6 +1,6 @@
 /**
- * One git command and its result: `git`, `gitRaw` and `gitInput` run it, `classifyGit` says why it failed, and
- * `GitRun` is the type a fake takes in their place. Kept apart from the runner's processes so the store loads no more.
+ * One git command and its result: `git`, `gitRaw` and `gitInput` run it, `classifyGit` says why it failed,
+ * `gitWithEnv` and `cleanGit` run them with a changed environment, and `GitRun` is the type a fake takes in their place. Kept apart from the runner's processes so the store loads no more.
  */
 import { spawnSync } from "node:child_process";
 
@@ -62,9 +62,25 @@ export function classifyGit(exit: number | null, stderr: string, stdout = ""): G
  */
 export const GIT_MAX_BUFFER = 256 * 1024 * 1024;
 
-/** One git command in `cwd`, its stdout untrimmed: what the readers below parse. */
-export function gitRaw(cwd: string, ...args: string[]): GitResult {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8", maxBuffer: GIT_MAX_BUFFER });
+/** A runner of the commands that read their work from stdin: `gitInput`, or a fake in its place. */
+export type GitInputRun = (cwd: string, input: string, ...args: string[]) => GitResult;
+
+/** The variables that point git at another repository: a git hook sets them, and a command run from one must drop them. */
+export const GIT_LOCATION_VARS = ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"] as const;
+
+/** Changes to this process's environment for git: a string sets a variable, `undefined` drops it. */
+export type GitEnv = Readonly<Record<string, string | undefined>>;
+
+function spawnGit(cwd: string, args: string[], input: string | undefined, env: GitEnv | undefined): GitResult {
+  let childEnv: NodeJS.ProcessEnv | undefined;
+  if (env) {
+    childEnv = { ...process.env };
+    for (const [name, value] of Object.entries(env)) {
+      if (value === undefined) delete childEnv[name];
+      else childEnv[name] = value;
+    }
+  }
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", input, env: childEnv, maxBuffer: GIT_MAX_BUFFER });
   const stdout = r.stdout ?? "";
   const stderr = r.stderr ?? "";
   if (r.status === 0) return { ok: true, out: stdout };
@@ -72,14 +88,14 @@ export function gitRaw(cwd: string, ...args: string[]): GitResult {
   return { ok: false, out: (stderr.trim() || stdout.trim() || r.error?.message) ?? "", reason: classifyGit(exit, stderr, stdout) };
 }
 
+/** One git command in `cwd`, its stdout untrimmed: what the readers below parse. */
+export function gitRaw(cwd: string, ...args: string[]): GitResult {
+  return spawnGit(cwd, args, undefined, undefined);
+}
+
 /** `gitRaw` with `input` on git's stdin: for the commands that read their work from it (`hash-object --stdin-paths`, `mktree`). */
 export function gitInput(cwd: string, input: string, ...args: string[]): GitResult {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8", input, maxBuffer: GIT_MAX_BUFFER });
-  const stdout = r.stdout ?? "";
-  const stderr = r.stderr ?? "";
-  if (r.status === 0) return { ok: true, out: stdout };
-  const exit = r.error ? null : (r.status ?? 128);
-  return { ok: false, out: (stderr.trim() || stdout.trim() || r.error?.message) ?? "", reason: classifyGit(exit, stderr, stdout) };
+  return spawnGit(cwd, args, input, undefined);
 }
 
 /** One git command in `cwd`. */
@@ -87,3 +103,19 @@ export function git(cwd: string, ...args: string[]): GitResult {
   const r = gitRaw(cwd, ...args);
   return r.ok ? { ok: true, out: r.out.trim() } : r;
 }
+
+/** The three runners with `env` applied to git's environment: for a fixture's commit dates, or a command run from a git hook. */
+export function gitWithEnv(env: GitEnv): { git: GitRun; gitRaw: GitRun; gitInput: GitInputRun } {
+  const raw: GitRun = (cwd, ...args) => spawnGit(cwd, args, undefined, env);
+  return {
+    git: (cwd, ...args) => {
+      const r = raw(cwd, ...args);
+      return r.ok ? { ok: true, out: r.out.trim() } : r;
+    },
+    gitRaw: raw,
+    gitInput: (cwd, input, ...args) => spawnGit(cwd, args, input, env),
+  };
+}
+
+/** The runners with {@link GIT_LOCATION_VARS} dropped, so a command run from a git hook works on the checkout `cwd` names. */
+export const cleanGit = gitWithEnv(Object.fromEntries(GIT_LOCATION_VARS.map((name) => [name, undefined])));

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -12,6 +11,8 @@ import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { STORIES_DIR, phaseName, storyId, epicFile } from "./plan-paths.ts";
+import { git } from "./git-run.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -47,18 +48,16 @@ function put(s: Story): void {
 
 /** Makes the temp folder `at` a git checkout with no store. */
 function gitInit(at: string): void {
-  const init = spawnSync("git", ["init", "-q", at], { encoding: "utf8" });
-  assert.equal(init.status, 0, init.stderr);
+  const init = git(at, "init", "-q", "--template=");
+  assert.ok(init.ok, init.out);
 }
 
-/** Makes the temp folder `at` a git checkout whose clone has a store, with a record for each of `stories`. */
-function makeClone(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}): void {
-  gitInit(at);
+/** Gives the checkout `at` a store at `file` (by default in its clone's git folder), with a record for each of `stories`. */
+function makeStore(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}, file = storePath(at)): void {
   const seeded = seedRoot(at, stories, states);
   const dump = seeded.dump();
   seeded.close();
   forgetStore(at);
-  const file = storePath(at);
   mkdirSync(dirname(file), { recursive: true });
   createStore(file, backlogRules, dump).close();
 }
@@ -79,23 +78,23 @@ describe("storeFor", () => {
     store.close();
   });
 
-  it("has a provided store win over the clone's own, and over a store opened before it", () => {
-    makeClone(root, [story("alpha", { priority: 2 })]);
-    const built = storeFor(root);
-    assert.equal(built.story(storyId("alpha"))?.priority?.value, 2);
-    const store = memory();
-    provideStore(root, store);
-    assert.equal(storeFor(root), store);
-    assert.equal(storeFor(root).story(storyId("alpha")), null);
-    const other = memory();
-    provideStore(root, other);
-    assert.equal(storeFor(root), other);
-    store.close();
-    other.close();
-  });
+  it("opens the clone's store when none was provided, once, after the clone's one line while it had none, and a provided store wins over it", () => {
+    gitInit(root);
+    const problemOf = (): string => {
+      try {
+        storeFor(root);
+      } catch (e) {
+        assert.ok(e instanceof CloneStoreError, String(e));
+        return e.problem;
+      }
+      return "opened";
+    };
+    assert.equal(problemOf(), "empty");
+    // A story file that still holds its status makes the folder a clone to migrate.
+    put(story("gamma", { priority: 2 }));
+    assert.equal(problemOf(), "unmigrated");
 
-  it("opens the clone's store when none was provided, once", () => {
-    makeClone(root, [story("alpha", { priority: 2 }), story("beta", { status: "running" })], { beta: RUNNING });
+    makeStore(root, [story("alpha", { priority: 2 }), story("beta", { status: "running" })], { beta: RUNNING });
     const store = storeFor(root);
     assert.equal(storeFor(root), store);
     const { stories } = store.all();
@@ -106,43 +105,25 @@ describe("storeFor", () => {
         ["beta", "running", null, false],
       ],
     );
-    assert.deepEqual(stories[storyId("beta")]?.life, { status: "running", ...RUNNING });
+    assert.deepEqual(stateOf(root, storyId("beta")), RUNNING);
+
+    const provided = memory();
+    provideStore(root, provided);
+    assert.equal(storeFor(root), provided);
+    assert.equal(storeFor(root).story(storyId("alpha")), null);
+    provided.close();
   });
 
-  it("throws the clone's one line where it has no store, and keeps nothing for the root", () => {
-    gitInit(root);
-    const problemOf = (): string => {
-      try {
-        storeFor(root);
-      } catch (e) {
-        assert.ok(e instanceof CloneStoreError, String(e));
-        assert.ok(!e.message.includes("\n"), e.message);
-        return e.problem;
-      }
-      return "opened";
-    };
-    assert.equal(problemOf(), "empty");
-    // A story file that still holds its status makes the folder a clone to migrate.
-    put(story("alpha", { priority: 2 }));
-    assert.equal(problemOf(), "unmigrated");
-    const store = memory();
-    provideStore(root, store);
+  it("finds the clone's store through the git it is given", () => {
+    const common = join(root, "common");
+    makeStore(root, [story("alpha", { priority: 2 })], {}, join(common, "backlog", "store.db"));
+    const run = mockGit({ "rev-parse --git-common-dir": `${common}\n` });
+    const store = storeFor(root, { git: run });
+    assert.deepEqual(Object.keys(store.all().stories), ["alpha"]);
+    assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir"]);
+    // Opened once: a later call, with or without a git, is handed the same store.
     assert.equal(storeFor(root), store);
-    store.close();
-  });
-
-  it("keeps one store per root", () => {
-    const other = tempCheckout("backlog-store-for-other-");
-    try {
-      makeClone(root, [story("alpha")]);
-      makeClone(other);
-      assert.notEqual(storeFor(root), storeFor(other));
-      assert.equal(storeFor(root).story(storyId("alpha"))?.life.status, "todo");
-      assert.equal(storeFor(other).story(storyId("alpha")), null);
-    } finally {
-      forgetStore(other);
-      rmSync(other, { recursive: true, force: true });
-    }
+    assert.equal(run.mock.callCount(), 1);
   });
 
   it("throws when none was provided and the default is set to none", () => {
@@ -155,21 +136,22 @@ describe("storeFor", () => {
     store.close();
   });
 
-  it("forgets one root's store, or every root's", () => {
+  it("keeps one store per root, and forgets one root's store or every root's", () => {
     const other = tempCheckout("backlog-store-for-other-");
     try {
-      makeClone(root);
-      makeClone(other);
       const [a, b] = [memory(), memory()];
       provideStore(root, a);
       provideStore(other, b);
+      assert.deepEqual([storeFor(root), storeFor(other)], [a, b]);
+      // With no default store, a forgotten root's store is not found.
+      process.env[DEFAULT_ENV] = "none";
       forgetStore(root);
-      assert.notEqual(storeFor(root), a);
+      assert.throws(() => storeFor(root), /BACKLOG_STORE_DEFAULT=none/);
       assert.equal(storeFor(other), b);
       provideStore(root, a);
       forgetStore();
-      assert.notEqual(storeFor(root), a);
-      assert.notEqual(storeFor(other), b);
+      assert.throws(() => storeFor(root), /BACKLOG_STORE_DEFAULT=none/);
+      assert.throws(() => storeFor(other), /BACKLOG_STORE_DEFAULT=none/);
       // A provided store is its provider's: forgetting it does not close it.
       assert.deepEqual(a.all(), { stories: {}, epics: {}, settings: {} });
       a.close();
@@ -229,12 +211,6 @@ describe("stateOf", () => {
     assert.deepEqual(stateOf(root, storyId("alpha")), { phases: ["1", "2"], phase: "1", rest: false, small: true, finished: [], stop: { reason: "the window ran out", at: NOW.toISOString() }, stops: 1 });
     assert.deepEqual(stateOf(root, storyId("beta")), {});
     store.close();
-  });
-
-  it("reads the clone's store for a folder with no store provided", () => {
-    makeClone(root, [story("beta", { status: "running" })], { beta: RUNNING });
-    assert.deepEqual(stateOf(root, storyId("beta")), RUNNING);
-    assert.deepEqual(stateOf(root, storyId("missing")), {});
   });
 
   it("throws StoreRecordError for a record that does not parse", () => {

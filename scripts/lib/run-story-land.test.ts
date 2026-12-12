@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import type { StoryState } from "./backlog.ts";
 import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
@@ -15,6 +15,7 @@ import { seedCloud, seedSessionBuild, seedState } from "./backlog-store-seed.ts"
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
 import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { git as realGit, gitRaw as realGitRaw } from "./git-run.ts";
 import { parseSettingsValue } from "./run-queue-settings.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
@@ -66,8 +67,8 @@ describe("run-story landing", () => {
       if (record === undefined) return { ok: false, out: `fatal: path '${file}' does not exist in '${shown[1]}'`, reason: "other" };
       return { ok: true, out: typeof record === "string" ? record : branchFileText("w", record) };
     };
-    w.deps.git = answer(w.deps.git);
-    w.deps.gitRaw = answer(w.deps.gitRaw);
+    w.deps.git = mock.fn(answer(w.deps.git));
+    w.deps.gitRaw = mock.fn(answer(w.deps.gitRaw));
     return w;
   };
 
@@ -94,8 +95,8 @@ describe("run-story landing", () => {
       const head = ref === "refs/heads/main" ? origin.main : origin.run;
       return { ok: true, out: head === undefined ? "" : `${head}\t${ref}` };
     };
-    w.deps.git = answer(w.deps.git);
-    w.deps.gitRaw = answer(w.deps.gitRaw);
+    w.deps.git = mock.fn(answer(w.deps.git));
+    w.deps.gitRaw = mock.fn(answer(w.deps.gitRaw));
     return w;
   };
 
@@ -508,13 +509,22 @@ describe("run-story landing", () => {
       assert.equal(run(origin, "rev-parse", "main"), run(root, "rev-parse", "main"), "main pushed");
       assert.equal(realGit(origin, "rev-parse", "--verify", "--quiet", "refs/heads/run/w").ok, false, "the branch deleted on origin");
       assert.equal(cloudOf(root, "w"), null);
-      // The folder is gone from the branch: a landing run again commits nothing.
-      const head = run(wt, "rev-parse", "HEAD");
-      assert.deepEqual(removeRunState(runCheckout(wt), "w", realGit), { ok: true, out: "run/w holds no run-state folder" });
-      assert.equal(run(wt, "rev-parse", "HEAD"), head);
     } finally {
       rmSync(side, { recursive: true, force: true });
     }
+  });
+
+  it("removes the run-state folder from the branch in one commit of it alone, and commits nothing when none is tracked", () => {
+    const wt = runCheckout("/wt");
+    const dir = "docs/plans/run-state/w";
+    const tracked = mockGit({ "ls-files": `${dir}/record.json\n${dir}/cloud.log\n`, rm: "", commit: "" });
+    assert.deepEqual(removeRunState(wt, "w", tracked), { ok: true, out: `removed ${dir} from run/w` });
+    assert.deepEqual(gitCalls(tracked), [`ls-files -- ${dir}`, `rm -r -q -- ${dir}`, `commit -q -m w: the run's record and log removed before the merge -- ${dir}`]);
+    const none = mockGit({ "ls-files": "" });
+    assert.deepEqual(removeRunState(wt, "w", none), { ok: true, out: "run/w holds no run-state folder" });
+    assert.deepEqual(gitCalls(none), [`ls-files -- ${dir}`]);
+    const refused = mockGit({ "ls-files": `${dir}/record.json\n`, rm: gitFail("locked", "busy") });
+    assert.deepEqual(removeRunState(wt, "w", refused), { ok: false, out: `git rm of ${dir} on run/w refused: locked`, reason: "busy" });
   });
 
   describe("--land of a story a session build claimed", () => {

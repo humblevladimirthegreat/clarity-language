@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +11,7 @@ import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { git } from "./git-run.ts";
+import { gitCalls, type GitMock, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { storyId } from "./plan-paths.ts";
 
@@ -38,12 +38,20 @@ describe("withStatus", () => {
 
 describe("the epics' move", () => {
   let root: MainCheckout;
-  const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
+  /** Runs git in `root` and asserts it succeeds; its output, trimmed. */
+  const sh = (...args: string[]): string => {
+    const r = git(root, ...args);
+    assert.equal(r.ok, true, r.out);
+    return r.out;
+  };
+  /** A git on branch `branch` whose `status` of the moved paths answers `status`, and whose commit succeeds. */
+  const mocked = (branch = "main", status = ""): GitMock =>
+    mockGit({ "symbolic-ref": branch, status, "ls-files": "", add: "", commit: "", "rev-parse HEAD": "c0ffee", "update-index": "" });
+  const commitsOf = (run: GitMock): string[] => gitCalls(run).filter((c) => c.startsWith("commit "));
   const write = (rel: string, text: string, at: string = root): void => {
     mkdirSync(join(at, rel, ".."), { recursive: true });
     writeFileSync(join(at, rel), text);
   };
-  const commits = (): number => Number(sh("rev-list", "--count", "HEAD"));
   const explain = (at: Checkout = root): string => explainNext(next(loadBacklog(at, new Date())));
   const story = (id: string, epic: string, priority: number): Story => ({
     status: "todo",
@@ -71,12 +79,7 @@ describe("the epics' move", () => {
 
   beforeEach(() => {
     root = tempCheckout("backlog-epic-move-");
-    sh("init", "-q", "-b", "main");
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
-    writeFileSync(join(root, ".gitignore"), "tmp/\n");
     lay(root, (status) => (status === "READY" ? READY : REFINING));
-    sh("add", "-A");
-    sh("commit", "-q", "-m", "the old layout");
     current = tempCheckout("backlog-epic-move-current-");
     lay(current, () => ONE);
   });
@@ -91,6 +94,13 @@ describe("the epics' move", () => {
     // The live readers read the one folder alone, so the old layout's reading is taken from the same backlog built there.
     const before = explain(current);
     assert.match(before, /blocked epic refining/, "the fixture's refining epic blocks its story");
+    // The one real repository of this file, for the wiring of the move's commit.
+    sh("init", "-q", "-b", "main");
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
+    writeFileSync(join(root, ".gitignore"), "tmp/\n");
+    sh("add", "-A");
+    sh("commit", "-q", "-m", "the old layout");
+    const commits = (): number => Number(sh("rev-list", "--count", "HEAD"));
     const count = commits();
 
     const moved = moveEpics(git, root);
@@ -114,23 +124,23 @@ describe("the epics' move", () => {
 
   it("sets each epic's keyword from the folder it was in, in the same commit", () => {
     write(`${REFINING}/beta.md`, beta.replace("REFINING", "READY"));
-    sh("commit", "-q", "-am", "beta's keyword disagrees with its folder");
-    moveEpics(git, root);
+    const run = mocked();
+    moveEpics(run, root);
     assert.equal(readFileSync(join(root, ONE, "beta.md"), "utf8"), beta);
-    assert.equal(sh("status", "--porcelain"), "");
+    const paths = [...["alpha", "gamma", "beta"].map((e) => `${ONE}/${e}.md`), `${READY}/alpha.md`, `${READY}/gamma.md`, `${REFINING}/beta.md`].join(" ");
+    assert.deepEqual(commitsOf(run), [`commit --only --quiet -m ${EPIC_MOVE_SUBJECT} -- ${paths}`]);
   });
 
   it("refuses an epic file with a change git has not committed, and moves nothing", () => {
-    write(`${READY}/alpha.md`, `${alpha}More.\n`);
-    const count = commits();
-    assert.throws(() => moveEpics(git, root), /the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change git has not committed/);
-    assert.equal(commits(), count);
+    // git trims the first entry's leading space.
+    const run = mocked("main", `M ${READY}/alpha.md\0`);
+    assert.throws(() => moveEpics(run, root), /the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change git has not committed/);
+    assert.deepEqual(commitsOf(run), []);
     assert.ok(existsSync(join(root, READY, "gamma.md")) && !existsSync(join(root, ONE, "gamma.md")));
   });
 
   it("refuses off main", () => {
-    sh("checkout", "-q", "-b", "run/x");
-    assert.throws(() => moveEpics(git, root), /the epics move only on main, and .* is on run\/x/);
+    assert.throws(() => moveEpics(mocked("run/x"), root), /the epics move only on main, and .* is on run\/x/);
     assert.ok(existsSync(join(root, READY, "alpha.md")));
   });
 });

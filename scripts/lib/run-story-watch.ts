@@ -114,7 +114,7 @@ async function fireWhenClear(root: Checkout, id: string, deps: WatchDeps): Promi
       deps.log(`watch: ${id} held record STOPPED: ${cloud.stop}; npm run run-story -- ${id} --cloud --again launches it afresh`);
       return 3;
     }
-    const block = launchBlock(root, loadBacklog(root, new Date()), id, { ownHeld: true });
+    const block = launchBlock(root, loadBacklog(root, new Date()), id, { ownHeld: true }, deps.git);
     if (block !== null && "hold" in block) {
       if (heldChanged(held, block.hold)) {
         const refusal = send(root, { kind: "cloud-launched", id, held: { ...held, by: block.hold.by, why: block.hold.why } });

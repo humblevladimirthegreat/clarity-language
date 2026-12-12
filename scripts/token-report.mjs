@@ -71,6 +71,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { git as realGit, gitInput as realGitInput, gitRaw as realGitRaw } from "./lib/git-run.ts";
 import { agentType, analyse, hookFires, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
 import { sharedReadLines } from "./lib/token-report-closure.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
@@ -282,10 +283,11 @@ function options(flags) {
 
 /**
  * The report for command line `argv`, written through `io` (default: this process's working directory, environment,
- * stdout and stderr); resolves to the exit code. Tests call it in the process instead of spawning the script.
+ * stdout and stderr, and the real git: `git` trimmed, `gitRaw` untrimmed, `gitInput` with stdin); resolves to the exit
+ * code. Tests call it in the process instead of spawning the script, with a mocked git.
  */
 export async function tokenReport(argv, io = {}) {
-  const { cwd = process.cwd(), env = process.env, out = (line) => console.log(line), err = (line) => console.error(line) } = io;
+  const { cwd = process.cwd(), env = process.env, out = (line) => console.log(line), err = (line) => console.error(line), git = realGit, gitRaw = realGitRaw, gitInput = realGitInput } = io;
   const projects = env.TOKEN_REPORT_PROJECTS;
   let opts;
   try {
@@ -309,7 +311,7 @@ export async function tokenReport(argv, io = {}) {
   // a phase owner's transcript lies); otherwise, or when none is found, the one folder --dir names.
   function sessionDirs() {
     if (!opts.session || opts.explicitDir) return [opts.dir];
-    const dirs = repoProjectDirs(mainCheckoutRoot(cwd), projects);
+    const dirs = repoProjectDirs(mainCheckoutRoot(cwd, git), projects);
     return dirs.length ? dirs : [opts.dir];
   }
 
@@ -335,14 +337,14 @@ export async function tokenReport(argv, io = {}) {
   let readDirs = [opts.dir];
   try {
     if (opts.story) {
-      mainRoot = mainCheckoutRoot(cwd);
-      run = resolveStory(mainRoot, opts.story, projects, checkoutRoot(cwd));
+      mainRoot = mainCheckoutRoot(cwd, git);
+      run = resolveStory(mainRoot, opts.story, projects, checkoutRoot(cwd, git));
       inWindow = storyAnalyses(run).filter((x) => x.n > 0);
     } else {
       const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
       // --meta-reads names its pages against the main checkout, and with no folder, session or story given it reads
       // every folder of the repo.
-      if (opts.metaReads) mainRoot = mainCheckoutRoot(cwd);
+      if (opts.metaReads) mainRoot = mainCheckoutRoot(cwd, git);
       const everyFolder = opts.metaReads && !opts.explicitDir && !opts.session;
       const repoDirs = everyFolder ? repoProjectDirs(mainRoot, projects) : [];
       readDirs = repoDirs.length ? repoDirs : sessionDirs();
@@ -427,11 +429,11 @@ export async function tokenReport(argv, io = {}) {
   // --session: each session's dollars and the commits it landed on main. Loaded here, not at the top: no other view needs it.
   if (sessionTranscripts?.length) {
     const { allRunLines, mainCommits, sessionCostLines, sessionCosts } = await import("./lib/token-report-session-cost.ts");
-    const checkout = mainCheckoutRoot(cwd);
+    const checkout = mainCheckoutRoot(cwd, git);
     const since = new Date(sessionTranscripts.map((t) => t.start).sort()[0]);
     // A commit authored after the sessions' last line is none of theirs; a minute over covers git's whole seconds.
     const last = sessionTranscripts.map((t) => lastTimestamp(t.lines)).sort().at(-1);
-    const commits = mainCommits(checkout, since, { until: last ? new Date(Date.parse(last) + 60_000) : null });
+    const commits = mainCommits(checkout, since, { until: last ? new Date(Date.parse(last) + 60_000) : null, run: gitRaw, runInput: gitInput });
     print(sessionCostLines(sessionCosts(sessionTranscripts, allRunLines(checkout), commits ?? []), commits === null));
   }
 
@@ -461,6 +463,7 @@ export async function tokenReport(argv, io = {}) {
         skipped: skippedStories(mainRoot, run),
         root,
         mainRoot,
+        git: gitRaw,
       }),
     );
     return 0;
@@ -475,12 +478,12 @@ export async function tokenReport(argv, io = {}) {
   print(flagLines(all));
   print(subagentLines(all, { mainOnly }));
   if (opts.session || opts.story) {
-    const checkout = mainRoot ?? mainCheckoutRoot(cwd);
+    const checkout = mainRoot ?? mainCheckoutRoot(cwd, git);
     print(sharedReadLines(all, checkout));
     // Loaded here, not at the top: no other view needs it.
     const { clusterGrowthLines, gitTextAt, sessionGrowthSessions, storyGrowthSessions } = await import("./lib/token-report-clusters.ts");
     const growth = opts.story ? storyGrowthSessions(run, all) : sessionGrowthSessions(all);
-    print(clusterGrowthLines(growth, gitTextAt(checkout, growth), checkout));
+    print(clusterGrowthLines(growth, gitTextAt(checkout, growth, gitRaw), checkout));
   }
   print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
   if (opts.session) {

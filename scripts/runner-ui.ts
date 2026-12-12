@@ -119,10 +119,11 @@ export type SessionRelease = (root: string, id: string) => Promise<{ code: numbe
 /** Starts story `id`'s watcher, as `startWatcher` does. */
 export type StartWatcher = (root: string, id: string) => number | null;
 /**
- * What the server runs: the runner's launch, the cloud launch and its cancel, a claim's release, a watcher's start, and the git and the
- * clock a `decide` write commits and dates its answers with, and the doctor's lines (cached); tests pass stubs.
+ * What the server runs: the runner's launch, the cloud launch and its cancel, a claim's release, a watcher's start, the git
+ * the status reads and the `refill` and `decide` writes commit with (each callee's own real git when absent), the clock a
+ * `decide` write dates its answers with, and the doctor's lines (cached); tests pass stubs.
  */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun; now: () => Date; doctor: () => Promise<DoctorLine[]> };
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]> };
 
 /** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
@@ -210,7 +211,7 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return storyMark(root, "forceNext", request.body);
     case "refill": {
       const { epic } = request.body;
-      const wrote = writeRefill(root, epic, { via: "runner UI" });
+      const wrote = writeRefill(root, epic, { via: "runner UI", ...(deps.git ? { git: deps.git } : {}) });
       return wrote.ok ? replied({ ok: true, message: `wrote ${wrote.id} for ${epic}` }) : refused(409, wrote.reason);
     }
     case "decide":
@@ -352,7 +353,7 @@ function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBod
 function answerDecisions(root: Checkout, body: ActionBody<"decide">, deps: Deps): Answer {
   const { target } = body;
   const answer: DecideAnswer = body.answer;
-  const r = decide(root, { target, n: body.n, answer }, "ui", { git: deps.git, now: deps.now });
+  const r = decide(root, { target, n: body.n, answer }, "ui", { git: deps.git ?? git, now: deps.now });
   return replied(r.ok ? { ok: true, message: decidedMessage(target, r) } : { ok: false, message: r.reason });
 }
 
@@ -440,7 +441,7 @@ function cachedDoctor(run: () => Promise<DoctorLine[]>, now: () => Date, log: (l
 async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
-  const runner = runnerStatus(root);
+  const runner = runnerStatus(root, process.env, process.ppid, deps.git ? { git: deps.git } : {});
   return { ...runner, doctor: await deps.doctor() };
 }
 
@@ -619,7 +620,6 @@ export async function createRunnerUi(o: {
   const log = o.log ?? (() => {});
   const watch = requestWatch(log, o.verbose ?? false);
   const assets = await loadAssets();
-  const gitRun = o.git ?? git;
   const now = o.now ?? (() => new Date());
   const deps: Deps = {
     launch: o.launch ?? launchRunner,
@@ -627,7 +627,7 @@ export async function createRunnerUi(o: {
     cloudCancel: o.cloudCancel ?? runCloudCancel,
     release: o.release ?? runSessionRelease,
     startWatcher: o.startWatcher ?? ((at, id) => startWatcher(checkoutAt(at), id)),
-    git: gitRun,
+    git: o.git,
     now,
     doctor: cachedDoctor(() => (o.doctor ?? runDoctor)(root), now, log),
   };

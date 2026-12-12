@@ -3,10 +3,10 @@
  * backfill: the plan at a commit (`planAt`), its phases (`planPhases`, from `parsePlan`), a phase's unit ids, and
  * whether a worker's description names a unit. Nothing writes such a plan any more.
  */
-import { spawnSync } from "node:child_process";
 import { headingText } from "../../src/lint/grammar-anchors.ts";
 import { assertNever } from "../../src/assert.ts";
 import { type Heading, headings } from "./page-section.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { PLAN_DIRS } from "./plan-paths.ts";
 
 /**
@@ -266,11 +266,11 @@ export function findPhase(plan: Plan, arg: string): PlanPhase | undefined {
 }
 
 /** The plan `proposal` at commit `sha`, with its repo path, or null when neither plan folder holds it there. */
-export function planAt(root: string, sha: string, proposal: string): { path: string; text: string } | null {
+export function planAt(root: string, sha: string, proposal: string, run: GitRun = gitRaw): { path: string; text: string } | null {
   for (const dir of PLAN_DIRS) {
     const path = `${dir}/${proposal}`;
-    const r = spawnSync("git", ["show", `${sha}:${path}`], { cwd: root, encoding: "utf8" });
-    if (r.status === 0) return { path, text: r.stdout };
+    const r = run(root, "show", `${sha}:${path}`);
+    if (r.ok) return { path, text: r.out };
   }
   return null;
 }

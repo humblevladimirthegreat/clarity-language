@@ -11,13 +11,13 @@
  * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
  * only reads the logs, the story files and the plans in git, and formats.
  */
-import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
 import { formatPoints } from "./lib/calculated-points.ts";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { parseRunLine, phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
 import { phaseUnitIds, planAt, planPhases } from "./lib/old-plans.ts";
 import { backfill } from "./lib/run-stats-backfill.ts";
@@ -130,17 +130,16 @@ function storyEpic(root: string, story: string): string | null | undefined {
 }
 
 /** The phase names of the story's plan as its `<id>.md: planned` commit holds it; undefined when git has none. */
-function gitPlanPhases(root: string, story: string): string[] | undefined {
-  const git = (args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+export function gitPlanPhases(root: string, story: string, git: GitRun = gitRaw): string[] | undefined {
   const pattern = `^${story.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.md: planned`;
-  const log = git(["log", "--all", "--format=%h", "-1", `--grep=${pattern}`]);
-  const hash = log.status === 0 ? log.stdout.trim() : "";
+  const log = git(root, "log", "--all", "--format=%h", "-1", `--grep=${pattern}`);
+  const hash = log.ok ? log.out.trim() : "";
   if (!hash) return undefined;
-  const show = git(["show", `${hash}:docs/plans/ready/${story}.md`]);
-  if (show.status !== 0) return undefined;
+  const show = git(root, "show", `${hash}:docs/plans/ready/${story}.md`);
+  if (!show.ok) return undefined;
   let names: string[];
   try {
-    names = planPhases(show.stdout).map((p) => p.name);
+    names = planPhases(show.out).map((p) => p.name);
   } catch (error) {
     throw new Error(`${hash}:docs/plans/ready/${story}.md: ${(error as Error).message}`, { cause: error });
   }

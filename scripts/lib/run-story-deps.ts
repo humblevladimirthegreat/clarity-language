@@ -17,7 +17,7 @@ import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-fo
 import { lockDrift } from "./node-modules-sync.ts";
 import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps, ownSettings } from "./run-queue-deps.ts";
-import type { GitResult } from "./git-run.ts";
+import type { GitResult, GitRun } from "./git-run.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
@@ -50,15 +50,17 @@ export function catchSigterm(): void {
 /**
  * The runner's `Deps` (`queueDeps`) for the clone `root` running story `id` alone: the clone is the worktree, the
  * settings are `settings` and never written (`ownSettings`), no lock is told of merges or stories, and the runner's own code is not
- * watched, since nothing in the cloud reloads.
+ * watched, since nothing in the cloud reloads. `git` is the git the run uses, the runner's own when left out.
  */
-export function cloudDeps(clone: string, id: string, settings: RunnerSettings): Deps {
+export function cloudDeps(clone: string, id: string, settings: RunnerSettings, git?: GitRun): Deps {
   const { main: root, run } = cloneCheckouts(clone);
   const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
+  const runGit = git ?? deps.git;
   return {
     ...deps,
+    git: runGit,
     worktree: () => run,
-    makeWorktree: (story) => checkoutRun(root, story, deps.git),
+    makeWorktree: (story) => checkoutRun(root, story, runGit),
     ...ownSettings(settings),
     merged: () => {},
     stories: () => {},

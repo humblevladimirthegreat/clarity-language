@@ -25,11 +25,11 @@ import {
   type UpgradeSteps,
 } from "./backlog-store.ts";
 import type { Checkout } from "./checkouts.ts";
-import { git } from "./git-run.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { epicFile, storyId } from "./plan-paths.ts";
 
-/** For a test: the steps to run, the version this code speaks, the checkout steps to name, and the old settings file. */
-export type UpgradeDryRunOptions = { steps?: UpgradeSteps; version?: number; checkoutSteps?: CheckoutSteps; settingsFile?: string | null };
+/** For a test: the steps to run, the version this code speaks, the checkout steps to name, the old settings file, and git. */
+export type UpgradeDryRunOptions = { steps?: UpgradeSteps; version?: number; checkoutSteps?: CheckoutSteps; settingsFile?: string | null; git?: GitRun };
 
 /** What the dry run printed: its lines, those of them that go to stderr, and its exit code. */
 export type UpgradeDryRun = { lines: string[]; errors: string[]; code: number };
@@ -47,8 +47,9 @@ const KINDS = [
  * newer than it, gets one line.
  */
 export function upgradeDryRun(root: Checkout, opts: UpgradeDryRunOptions = {}): UpgradeDryRun | null {
-  if (!git(root, "rev-parse", "--git-common-dir").ok) return null;
-  const file = storePath(root);
+  const run = opts.git ?? git;
+  if (!run(root, "rev-parse", "--git-common-dir").ok) return null;
+  const file = storePath(root, run);
   if (!existsSync(file)) return null;
   const to = opts.version ?? STORE_VERSION;
   const from = storeVersion(file);

@@ -2,9 +2,9 @@
 // give, recovered from the lines themselves, the labeled usage readings, the plan, the git history and the transcripts. Nothing here
 // reads a file: the caller passes the readings, the story's epic and plan phases, a phase's units, and the git helpers (`lineKinds`, a
 // `rev-list --count`), which default to running git in `repo`.
-import { spawnSync } from "node:child_process";
 
 import { lineKinds as gitLineKinds } from "./git-line-stats.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { lineRole, lineStory, phaseLabel, RUN_LINE_SCHEMA, type KindLines, type RunLine } from "./full-runs-line.ts";
 import { concurrent, stepUsage, type SessionSpan } from "./run-line-join.ts";
 import type { HeavyRun } from "./token-report-story.ts";
@@ -34,10 +34,10 @@ export type BackfillContext = {
 export type BackfillResult = { lines: RunLine[]; filled: Record<string, number> };
 
 /** `git rev-list --count from..to` in `repo`; null when git fails (a commit no longer exists). */
-export function gitRevCount(repo: string, from: string, to: string): number | null {
-  const r = spawnSync("git", ["rev-list", "--count", `${from}..${to}`], { cwd: repo, encoding: "utf8" });
-  const n = Number(r.stdout.trim());
-  return r.status === 0 && Number.isInteger(n) ? n : null;
+export function gitRevCount(repo: string, from: string, to: string, run: GitRun = git): number | null {
+  const r = run(repo, "rev-list", "--count", `${from}..${to}`);
+  const n = Number(r.out);
+  return r.ok && Number.isInteger(n) ? n : null;
 }
 
 const ms = (iso: unknown): number | undefined => {

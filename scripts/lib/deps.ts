@@ -4,10 +4,11 @@
  * load-time reads, a move check, and the size list the size lint reads.
  * CLI: scripts/deps.ts (`npm run deps`).
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
+
+import { gitRaw, type GitRun } from "./git-run.ts";
 
 // ── Groups ──────────────────────────────────────────────────────────────────
 
@@ -486,8 +487,10 @@ export function checkMove(oldFile: string, oldText: string, newFiles: { file: st
 }
 
 /** `git show REV:FILE`. */
-export function gitShow(revFile: string): string {
-  return execFileSync("git", ["show", revFile], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+export function gitShow(revFile: string, run: GitRun = gitRaw): string {
+  const r = run(process.cwd(), "show", revFile);
+  if (!r.ok) throw new Error(`git show ${revFile} failed: ${r.out}`);
+  return r.out;
 }
 
 // ── Project ─────────────────────────────────────────────────────────────────

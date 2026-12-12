@@ -1,329 +1,223 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+import { join } from "node:path";
+import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord, Who } from "./backlog-record.ts";
-import { commitSnapshot, dumpToFiles, SNAPSHOT_REF } from "./backlog-snapshot.ts";
+import { dumpToFiles, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { backupBehind, backupStore, restoreStore, SNAPSHOT_ORIGIN_REF } from "./backlog-store-backup.ts";
-import { createStore, openStore, type Store, type StoreDump, storePath, STORE_VERSION } from "./backlog-store.ts";
+import { memoryStore, openStore, type Store, type StoreDump, STORE_VERSION } from "./backlog-store.ts";
+import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
+import { git as realGit, type GitInputRun, type GitResult } from "./git-run.ts";
 import { phaseName } from "./plan-paths.ts";
 
 // test-process: own
 
-// Backup and restore on real files: clones of one bare origin under a temp folder, each with its database in its own
-// git folder.
+// Backup and restore with git mocked, each restore building a real database file in a temp folder, and one round
+// trip through a real clone and its bare origin.
 
 type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
 const DAY = 24 * 60 * 60 * 1000;
-const EMPTY: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
+const REF_LIST = `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`;
+const BOTH_REFS = `${REF_LIST} ${SNAPSHOT_ORIGIN_REF}`;
+const REFSPEC = `${SNAPSHOT_REF}:${SNAPSHOT_REF}`;
 
-describe("a store's backup and restore", () => {
-  /** A folder holding a bare origin with one commit on `main`, built once and copied into each test's `dir`. */
-  let template: string;
+/** A clock that starts at `start` and gives a day more at each call, so the events fall in more than one month. */
+function daily(start: string): () => Date {
+  let calls = 0;
+  return () => new Date(Date.parse(start) + DAY * calls++);
+}
+
+function land(store: BacklogStore, command: Command, by: Who = "runner"): void {
+  const result = store.apply(command, by);
+  assert.ok(result.ok, result.ok ? "" : result.refusal);
+}
+
+/** An in-memory store with a few commands by several writers, on stories, an epic and the runner's settings, over more than one month. */
+function filled(): BacklogStore {
+  const store: BacklogStore = memoryStore(backlogRules, null, { now: daily("2026-11-27T09:00:00.000Z") });
+  land(store, { kind: "planned", id: "walk", phases: [phaseName("1"), phaseName("2")], small: false, carryover: "walk-rest" });
+  land(store, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui");
+  land(store, { kind: "taken-up", id: "walk", at: "2026-11-28T09:00:00.000Z" });
+  land(store, { kind: "run-started", id: "walk" });
+  land(store, { kind: "phase-started", id: "walk", session: "sess-1" });
+  land(store, { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 }, "agent");
+  land(store, { kind: "skip-retro-set", id: "tidy-up", on: true }, "user");
+  land(store, { kind: "stopped", id: "held-up", reason: "naïve — a decision is open" }, "watcher");
+  land(store, { kind: "settings-launch", flags: { ceiling: 90, parallel: 2 }, reloaded: false, resumed: false, now: "2026-12-01T09:00:00.000Z", standings: {}, stopAt: null, runCeiling: null }, "user");
+  return store;
+}
+
+/** A 40-digit object id for the `i`th blob. */
+const blobId = (i: number): string => i.toString(16).padStart(40, "0");
+
+/**
+ * Mocked git for the backup module: `run` answers from `answers`, and `input` writes blobs and trees and reads back
+ * the blobs of `snapshot`, whose files `ls-tree` lists unless `answers` says otherwise.
+ */
+function fakeGit(answers: Record<string, GitAnswer>, snapshot: StoreDump | null = null): SnapshotGit & { run: GitMock } {
+  const files = snapshot ? [...dumpToFiles(snapshot)] : [];
+  const ok = (out: string): GitResult => ({ ok: true, out });
+  return {
+    run: mockGit({ "ls-tree": files.map(([path], i) => `100644 blob ${blobId(i)}\t${path}\0`).join(""), "update-ref": "", ...answers }),
+    input: mock.fn<GitInputRun>((cwd, input, ...args) => {
+      if (args[0] === "hash-object") return ok(`${input.split("\n").filter(Boolean).map((_, i) => blobId(i)).join("\n")}\n`);
+      if (args[0] === "mktree") return ok("tree-new\n");
+      if (args[0] === "cat-file") return ok(files.map(([, text], i) => `${blobId(i)} blob ${Buffer.byteLength(text)}\n${text}\n`).join(""));
+      throw new Error(`no answer for git ${args.join(" ")} (in ${cwd})`);
+    }),
+  };
+}
+
+describe("a store's backup", () => {
+  /** Answers for a commit on parent `p1`, whose tree is `tree-old`, and a push that `push` answers. */
+  const committing = (push: GitAnswer, parentTree = "tree-old"): Record<string, GitAnswer> => ({ [REF_LIST]: `${SNAPSHOT_REF} p1\n`, "rev-parse --verify": `${parentTree}\n`, "commit-tree": "c1\n", push });
+
+  it("commits the dump on the snapshot before it, pushes the ref never forced, and records that origin holds it", () => {
+    const git = fakeGit(committing(""));
+    assert.deepEqual(backupStore("/repo", filled(), git), { ok: true, snapshot: "committed", commit: "c1", push: "pushed", out: "" });
+    assert.deepEqual(gitCalls(git.run), [
+      REF_LIST,
+      "rev-parse --verify p1^{tree}",
+      "commit-tree tree-new -p p1 -m backlog snapshot: stories 3, epics 1, events 9",
+      `update-ref ${SNAPSHOT_REF} c1 p1`,
+      `push origin ${REFSPEC}`,
+      `update-ref ${SNAPSHOT_ORIGIN_REF} c1`,
+    ]);
+    // A dump whose tree the ref already holds makes no commit and still pushes, since an earlier push may have failed.
+    const same = fakeGit(committing("", "tree-new"));
+    assert.deepEqual(backupStore("/repo", filled(), same), { ok: true, snapshot: "unchanged", commit: "p1", push: "pushed", out: "" });
+    assert.deepEqual(gitCalls(same.run).slice(2), [`push origin ${REFSPEC}`, `update-ref ${SNAPSHOT_ORIGIN_REF} p1`]);
+  });
+
+  it("says why origin does not hold the snapshot, and throws nothing", () => {
+    const rejected = gitFail(` ! [rejected]        ${REFSPEC} (fetch first)`);
+    assert.deepEqual(backupStore("/repo", filled(), fakeGit(committing(rejected))), { ok: false, snapshot: "committed", commit: "c1", push: "not-fast-forward", out: rejected.out });
+    assert.deepEqual(backupStore("/repo", filled(), fakeGit(committing(gitFail("fatal: no origin")))), { ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "fatal: no origin" });
+    const unmarked = fakeGit({ ...committing(""), [`update-ref ${SNAPSHOT_ORIGIN_REF}`]: gitFail("locked") });
+    assert.deepEqual(backupStore("/repo", filled(), unmarked), { ok: true, snapshot: "committed", commit: "c1", push: "pushed", out: "could not record that origin holds snapshot c1: locked" });
+    const noCommit = fakeGit({ ...committing(""), "commit-tree": gitFail("no identity") });
+    assert.deepEqual(backupStore("/repo", filled(), noCommit), { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "git commit-tree failed in /repo (other): no identity" });
+    const broken = backupStore("/repo", { dump: () => { throw new Error("the database is gone"); } }, fakeGit({}));
+    assert.deepEqual(broken, { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "the database is gone" });
+  });
+
+  it("counts the snapshots origin lacks from the clone's two refs, with no network", () => {
+    const behind = (refs: string | GitResult, count: GitAnswer = "2\n") => {
+      const git = fakeGit({ [BOTH_REFS]: refs, "rev-list": count });
+      return [backupBehind("/repo", git), gitCalls(git.run).slice(1)];
+    };
+    assert.deepEqual(behind(""), [null, []]);
+    assert.deepEqual(behind(`${SNAPSHOT_REF} s1\n`), [2, ["rev-list --count s1"]]);
+    assert.deepEqual(behind(`${SNAPSHOT_ORIGIN_REF} o1\n${SNAPSHOT_REF} s1\n`), [2, ["rev-list --count s1 --not o1"]]);
+    assert.deepEqual(behind(gitFail("broken")), [null, []]);
+    assert.deepEqual(behind(`${SNAPSHOT_REF} s1\n`, gitFail("bad object")), [null, ["rev-list --count s1"]]);
+  });
+});
+
+describe("a store's restore", () => {
   let dir: string;
-  let origin: string;
-  const open: BacklogStore[] = [];
+  let file: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "backlog-store-restore-"));
+    file = join(dir, "backlog", "store.db");
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  const must = (cwd: string, ...args: string[]): string => {
-    const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-    assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
-    return r.stdout.trim();
+  const dumpOf = (path: string): StoreDump => {
+    const store = openStore(path, backlogRules);
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
   };
 
-  /** A clone of `origin` under the test's folder, with a local identity and no hooks. */
-  function cloneOrigin(name: string): string {
-    const root = join(dir, name);
-    // `--config` writes each setting into the new clone's own config, as `git config` there would; no sample hooks to copy.
-    const config = [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]].flatMap(([k, v]) => ["--config", `${k}=${v}`]);
-    must(dir, "clone", "-q", "--template=", ...config, origin, root);
-    return root;
-  }
+  it("builds the database from the clone's snapshot, fetching nothing", () => {
+    const dump = filled().dump();
+    const git = fakeGit({ [REF_LIST]: `${SNAPSHOT_REF} s1\n` }, dump);
+    assert.deepEqual(restoreStore("/repo", file, git), { ok: true, fetched: false, stories: 3, epics: 1, events: 9 });
+    assert.deepEqual(gitCalls(git.run), [REF_LIST, "ls-tree -r -z --full-tree s1"]);
+    assert.deepEqual(dumpOf(file), dump);
+  });
 
-  /** The commit the snapshot ref names in `repo` (a clone or the bare origin). */
-  const tip = (repo: string): string => must(repo, "rev-parse", "--verify", SNAPSHOT_REF);
+  it("fetches origin's snapshot into a clone that has none, and records that origin holds it", () => {
+    let fetched = false;
+    const git = fakeGit(
+      {
+        [REF_LIST]: () => (fetched ? `${SNAPSHOT_REF} s1\n` : ""),
+        [BOTH_REFS]: `${SNAPSHOT_REF} s1\n`,
+        fetch: () => ((fetched = true), ""),
+      },
+      filled().dump(),
+    );
+    assert.deepEqual(restoreStore("/repo", file, git), { ok: true, fetched: true, stories: 3, epics: 1, events: 9 });
+    assert.deepEqual(gitCalls(git.run), [REF_LIST, `fetch --no-tags origin ${REFSPEC}`, BOTH_REFS, `update-ref ${SNAPSHOT_ORIGIN_REF} s1`, REF_LIST, "ls-tree -r -z --full-tree s1"]);
+  });
 
-  /** The database file of `clone`, which must lie in that clone's own git folder under the test's folder. */
-  function storeFile(clone: string): string {
-    const file = storePath(clone);
-    assert.equal(file, join(realpathSync(clone), ".git", "backlog", "store.db"));
-    return file;
-  }
+  it("refuses a restore over a database, with no snapshot, or when git fails, and builds nothing", () => {
+    const none = { [REF_LIST]: "", [BOTH_REFS]: "" };
+    const refused = (answers: Record<string, GitAnswer>) => {
+      const r = restoreStore("/repo", file, fakeGit({ ...none, ...answers }));
+      assert.equal(existsSync(file), false);
+      return r;
+    };
+    assert.deepEqual(refused({ fetch: gitFail("couldn't find remote ref", "no-such-ref") }), { ok: false, reason: "no-snapshot", message: `there is no snapshot at ${SNAPSHOT_REF}, in this clone or on origin` });
+    assert.deepEqual(refused({ fetch: gitFail("unreachable") }), { ok: false, reason: "failed", message: "could not fetch the snapshot from origin: unreachable" });
+    assert.deepEqual(refused({ fetch: "", [BOTH_REFS]: gitFail("broken refs") }), { ok: false, reason: "failed", message: "broken refs" });
+    assert.deepEqual(refused({ fetch: "", [BOTH_REFS]: `${SNAPSHOT_REF} s1\n`, "update-ref": gitFail("locked") }), { ok: false, reason: "failed", message: "could not record that origin holds snapshot s1: locked" });
+    assert.deepEqual(refused({ [REF_LIST]: gitFail("not a git repository") }), { ok: false, reason: "failed", message: "git for-each-ref failed in /repo (other): not a git repository" });
 
-  /** A clock that starts at `start` and gives a day more at each call, so the events fall in more than one month. */
-  function daily(start: string): () => Date {
-    let calls = 0;
-    return () => new Date(Date.parse(start) + DAY * calls++);
-  }
+    writeFileSync(join(dir, "store.db"), "");
+    assert.deepEqual(restoreStore("/repo", join(dir, "store.db"), fakeGit({})), { ok: false, reason: "exists", message: `there is already a store at ${join(dir, "store.db")}; a restore never replaces one` });
+  });
 
-  /** A new, empty database in `clone`'s git folder, closed after the test. */
-  function create(clone: string, start = "2026-11-27T09:00:00.000Z"): BacklogStore {
-    const store: BacklogStore = createStore(storeFile(clone), backlogRules, EMPTY, { now: daily(start) });
-    open.push(store);
-    return store;
-  }
+  it("builds nothing, and makes no folder, from a snapshot at another version", () => {
+    const later = { ...filled().dump(), version: STORE_VERSION + 1 };
+    const r = restoreStore("/repo", file, fakeGit({ [REF_LIST]: `${SNAPSHOT_REF} s1\n` }, later));
+    assert.equal(!r.ok && r.reason, "failed");
+    assert.match(r.ok ? "" : r.message, new RegExp(`the dump is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}`));
+    assert.deepEqual(readdirSync(dir), []);
+  });
+});
 
-  /** The database of `clone`, opened and closed after the test. */
-  function reopen(clone: string, start = "2026-12-20T09:00:00.000Z"): BacklogStore {
-    const store: BacklogStore = openStore(storeFile(clone), backlogRules, { now: daily(start) });
-    open.push(store);
-    return store;
-  }
-
-  function land(store: BacklogStore, command: Command, by: Who = "runner"): void {
-    const result = store.apply(command, by);
-    assert.ok(result.ok, result.ok ? "" : result.refusal);
-  }
-
-  /** A few commands by several writers, on stories and an epic, over more than one month. */
-  function fill(store: BacklogStore): void {
-    land(store, { kind: "planned", id: "walk", phases: [phaseName("1"), phaseName("2")], small: false, carryover: "walk-rest" });
-    land(store, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui");
-    land(store, { kind: "taken-up", id: "walk", at: "2026-11-28T09:00:00.000Z" });
-    land(store, { kind: "run-started", id: "walk" });
-    land(store, { kind: "phase-started", id: "walk", session: "sess-1" });
-    land(store, { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 }, "agent");
-    land(store, { kind: "skip-retro-set", id: "tidy-up", on: true }, "user");
-    land(store, { kind: "stopped", id: "held-up", reason: "naïve — a decision is open" }, "watcher");
-  }
-
-  /** Closes `store` and removes its clone's database, with the files SQLite keeps beside it. */
-  function deleteDatabase(clone: string, store: BacklogStore): void {
-    store.close();
-    open.splice(open.indexOf(store), 1);
-    const file = storeFile(clone);
-    for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
-    assert.equal(existsSync(file), false);
-  }
-
-  const clean = (clone: string): string => must(clone, "status", "--porcelain=v1", "--untracked-files=all");
-
+describe("a store's backup and restore in a real clone", () => {
+  let dir: string;
   before(() => {
-    dir = template = mkdtempSync(join(tmpdir(), "backlog-store-backup-template-"));
-    origin = join(dir, "origin.git");
-    must(dir, "init", "-q", "--bare", "-b", "main", "--template=", origin);
-    const seed = cloneOrigin("seed");
-    must(seed, "checkout", "-q", "-B", "main");
-    writeFileSync(join(seed, "a.txt"), "a\n");
-    must(seed, "add", "-A");
-    must(seed, "commit", "-q", "-m", "fixture");
-    must(seed, "push", "-q", "origin", "main");
-    // No test uses the seed: the copies need only the origin.
-    rmSync(seed, { recursive: true, force: true });
+    dir = mkdtempSync(join(tmpdir(), "backlog-store-backup-"));
   });
+  after(() => rmSync(dir, { recursive: true, force: true }));
 
-  after(() => rmSync(template, { recursive: true, force: true }));
+  const must = (cwd: string, ...args: string[]): string => {
+    const r = realGit(cwd, ...args);
+    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+    return r.out;
+  };
 
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "backlog-store-backup-test-"));
-    cpSync(template, dir, { recursive: true });
-    origin = join(dir, "origin.git");
-  });
+  it("pushes the backup to origin, counts nothing behind, and restores the same records and events", () => {
+    const origin = join(dir, "origin.git");
+    const clone = join(dir, "clone");
+    must(dir, "init", "-q", "--bare", "--template=", origin);
+    must(dir, "init", "-q", "--template=", clone);
+    must(clone, "remote", "add", "origin", origin);
+    const store = filled();
+    assert.equal(backupBehind(clone), null, "no snapshot yet");
+    const backup = backupStore(clone, store);
+    assert.deepEqual(backup, { ok: true, snapshot: "committed", commit: must(clone, "rev-parse", SNAPSHOT_REF), push: "pushed", out: "" });
+    assert.equal(must(origin, "rev-parse", SNAPSHOT_REF), backup.commit);
+    assert.equal(backupBehind(clone), 0);
+    assert.equal(must(clone, "status", "--porcelain=v1", "--untracked-files=all"), "", "the snapshot leaves the checkout clean");
 
-  afterEach(() => {
-    for (const store of open.splice(0)) store.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  it("restores the same records and events after the database is deleted", () => {
-    const one = cloneOrigin("one");
-    const store = create(one);
-    fill(store);
-    assert.equal(backupBehind(one), null, "no snapshot yet");
-
-    const backup = backupStore(one, store);
-    assert.deepEqual(backup, { ok: true, snapshot: "committed", commit: tip(one), push: "pushed", out: "" });
-    assert.equal(tip(origin), backup.commit);
-    assert.equal(backupBehind(one), 0);
-    assert.equal(clean(one), "", "the database and the snapshot leave the checkout clean");
-
-    const records = store.all();
-    const events = store.events();
-    const dump = store.dump();
-    assert.equal(events.length, 8);
-    deleteDatabase(one, store);
-
-    // The clone still has the snapshot, so nothing is fetched.
-    assert.deepEqual(restoreStore(one, storeFile(one)), { ok: true, fetched: false, stories: 3, epics: 1, events: 8 });
-    const restored = reopen(one);
-    assert.deepEqual(restored.all(), records);
-    assert.deepEqual(restored.events(), events);
-    assert.deepEqual(restored.dump(), dump);
-    assert.equal(clean(one), "");
-
-    // The restored database goes on from where the first stood.
-    const next = restored.apply({ kind: "phase-started", id: "walk", session: "sess-2" }, "runner");
-    assert.ok(next.ok, next.ok ? "" : next.refusal);
-    assert.equal(next.event.seq, events.at(-1)!.seq + 1);
-  });
-
-  it("carries the runner's settings and their events through a backup and a restore", () => {
-    const one = cloneOrigin("one");
-    const store = create(one);
-    fill(store);
-    land(store, { kind: "settings-launch", flags: { ceiling: 90, parallel: 2 }, reloaded: false, resumed: false, now: "2026-12-01T09:00:00.000Z", standings: {}, stopAt: null, runCeiling: null }, "user");
-    land(store, { kind: "settings-reload", on: true, reason: "story flag: walk" }, "watcher");
-    const settings = store.settings();
-    assert.equal(settings["parallel"], 2);
-    assert.equal(settings["reload"], true);
-    const events = store.events();
-    assert.ok(backupStore(one, store).ok);
-    deleteDatabase(one, store);
-
-    assert.ok(restoreStore(one, storeFile(one)).ok);
-    const restored = reopen(one);
-    assert.deepEqual(restored.settings(), settings, "every setting comes back");
-    assert.deepEqual(restored.events(), events, "and the settings' events, with their writers and reasons");
-    assert.deepEqual(restored.events({ kind: "settings", id: "runner" }).map((e) => e.by), ["user", "watcher"]);
-  });
-
-  it("pushes a second backup as a fast-forward, and makes no commit when nothing changed", () => {
-    const one = cloneOrigin("one");
-    const store = create(one);
-    fill(store);
-    const first = backupStore(one, store);
-    assert.equal(first.ok, true, first.out);
-
-    const same = backupStore(one, store);
-    assert.deepEqual(same, { ok: true, snapshot: "unchanged", commit: first.commit, push: "pushed", out: "" });
-    assert.equal(must(origin, "rev-list", "--count", SNAPSHOT_REF), "1");
-
-    land(store, { kind: "phase-started", id: "walk", session: "sess-2" });
-    const second = backupStore(one, store);
-    assert.deepEqual(second, { ok: true, snapshot: "committed", commit: tip(one), push: "pushed", out: "" });
-    assert.notEqual(second.commit, first.commit);
-    assert.equal(must(one, "rev-parse", `${SNAPSHOT_REF}^`), first.commit, "the second snapshot is built on the first");
-    assert.equal(tip(origin), second.commit);
-    assert.equal(must(origin, "rev-list", "--count", SNAPSHOT_REF), "2");
-    assert.equal(backupBehind(one), 0);
-    assert.equal(must(origin, "for-each-ref", "--format=%(refname)", "refs/backlog/"), SNAPSHOT_REF, "origin gets the snapshot ref and no other");
-  });
-
-  it("restores in a second clone from origin, and refuses the backup of a copy that has diverged", () => {
-    const one = cloneOrigin("one");
-    const first = create(one);
-    fill(first);
-    const base = backupStore(one, first);
-    assert.equal(base.ok, true, base.out);
-
-    // A second clone has no snapshot, so the restore fetches it.
-    const two = cloneOrigin("two");
-    assert.equal(backupBehind(two), null);
-    assert.deepEqual(restoreStore(two, storeFile(two)), { ok: true, fetched: true, stories: 3, epics: 1, events: 8 });
-    assert.equal(tip(two), base.commit);
-    assert.equal(backupBehind(two), 0, "a fetched snapshot is one origin holds");
-    const second = reopen(two);
-    assert.deepEqual(second.dump(), first.dump());
-
-    // Both clones write on; the second backs up first.
-    land(second, { kind: "phase-started", id: "walk", session: "sess-two" });
-    const ahead = backupStore(two, second);
-    assert.deepEqual(ahead, { ok: true, snapshot: "committed", commit: tip(two), push: "pushed", out: "" });
-    land(first, { kind: "phase-started", id: "walk", session: "sess-one" });
-    land(first, { kind: "skip-retro-set", id: "tidy-up", on: false }, "user");
-
-    const refused = backupStore(one, first);
-    assert.equal(refused.ok, false);
-    assert.equal(refused.snapshot, "committed");
-    assert.equal(refused.commit, tip(one));
-    assert.equal(refused.push, "not-fast-forward");
-    assert.match(refused.out, /rejected/);
-    assert.equal(tip(origin), ahead.commit, "origin keeps the other clone's snapshot");
-    assert.equal(backupBehind(one), 1);
-
-    // A later backup of the diverged copy is refused again, and each new snapshot counts.
-    land(first, { kind: "skip-retro-set", id: "tidy-up", on: true }, "user");
-    assert.equal(backupStore(one, first).push, "not-fast-forward");
-    assert.equal(tip(origin), ahead.commit);
-    assert.equal(backupBehind(one), 2);
-  });
-
-  it("reports a failed push, counts what origin lacks, and catches up at the next backup", () => {
-    const one = cloneOrigin("one");
-    const store = create(one);
-    fill(store);
-    must(one, "remote", "set-url", "origin", join(dir, "nowhere.git"));
-
-    const failed = backupStore(one, store);
-    assert.equal(failed.ok, false);
-    assert.equal(failed.snapshot, "committed");
-    assert.equal(failed.commit, tip(one));
-    assert.equal(failed.push, "failed");
-    assert.notEqual(failed.out, "");
-    assert.equal(backupBehind(one), 1);
-
-    land(store, { kind: "phase-started", id: "walk", session: "sess-2" });
-    assert.equal(backupStore(one, store).push, "failed");
-    assert.equal(backupBehind(one), 2);
-    assert.equal(must(origin, "for-each-ref", "refs/backlog/"), "", "nothing reached origin");
-
-    // With origin back, a backup with nothing new to commit still pushes what is waiting.
-    must(one, "remote", "set-url", "origin", origin);
-    const caught = backupStore(one, store);
-    assert.deepEqual(caught, { ok: true, snapshot: "unchanged", commit: tip(one), push: "pushed", out: "" });
-    assert.equal(must(origin, "rev-list", "--count", SNAPSHOT_REF), "2");
-    assert.equal(backupBehind(one), 0);
-    assert.equal(must(one, "rev-parse", "--verify", SNAPSHOT_ORIGIN_REF), tip(one));
-  });
-
-  it("refuses a restore over a database, with no snapshot, and of a snapshot at another version", () => {
-    const one = cloneOrigin("one");
-    const file = storeFile(one);
-
-    const none = restoreStore(one, file);
-    assert.equal(none.ok, false);
-    assert.equal(!none.ok && none.reason, "no-snapshot");
-    assert.equal(existsSync(file), false);
-
-    const store = create(one);
-    fill(store);
-    assert.equal(backupStore(one, store).ok, true);
-    const over = restoreStore(one, file);
-    assert.equal(!over.ok && over.reason, "exists");
-    assert.match(over.ok ? "" : over.message, /already a store/);
-    assert.deepEqual(reopen(one).dump(), store.dump(), "the database is left as it was");
-
-    // A clone whose origin cannot be reached and that has no snapshot of its own.
-    const cut = cloneOrigin("cut");
-    must(cut, "remote", "set-url", "origin", join(dir, "nowhere.git"));
-    const unreachable = restoreStore(cut, storeFile(cut));
-    assert.equal(!unreachable.ok && unreachable.reason, "failed");
-    assert.match(unreachable.ok ? "" : unreachable.message, /could not fetch the snapshot from origin/);
-    assert.equal(existsSync(storeFile(cut)), false);
-
-    // A snapshot written by code at a later version builds nothing.
-    const later = cloneOrigin("later");
-    const made = commitSnapshot(later, dumpToFiles({ ...store.dump(), version: STORE_VERSION + 1 }), "a later version");
-    assert.ok(made.ok, made.ok ? "" : made.out);
-    const version = restoreStore(later, storeFile(later));
-    assert.equal(!version.ok && version.reason, "failed");
-    assert.match(version.ok ? "" : version.message, new RegExp(`the dump is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}`));
-    assert.equal(existsSync(storeFile(later)), false);
-    assert.equal(readdirSync(dirname(dirname(storeFile(later)))).includes("backlog"), false,"no folder is made for a database that is not built");
-  });
-
-  it("returns a failure and throws nothing when the dump or git fails", () => {
-    const one = cloneOrigin("one");
-    const store = create(one);
-    fill(store);
-
-    const broken = backupStore(one, { dump: () => { throw new Error("the database is gone"); } });
-    assert.deepEqual(broken, { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "the database is gone" });
-    assert.equal(backupBehind(one), null);
-
-    const plain = join(dir, "plain");
-    mkdirSync(plain);
-    const outside = backupStore(plain, store);
-    assert.equal(outside.snapshot, "failed");
-    assert.equal(outside.push, "skipped");
-    assert.notEqual(outside.out, "");
-    assert.equal(backupBehind(plain), null);
-    const restore = restoreStore(plain, join(plain, "store.db"));
-    assert.equal(!restore.ok && restore.reason, "failed");
-    assert.equal(existsSync(join(plain, "store.db")), false);
+    const file = join(dir, "store.db");
+    assert.deepEqual(restoreStore(clone, file), { ok: true, fetched: false, stories: 3, epics: 1, events: 9 });
+    const restored = openStore(file, backlogRules);
+    try {
+      assert.deepEqual(restored.dump(), store.dump());
+    } finally {
+      restored.close();
+    }
   });
 });

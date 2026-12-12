@@ -32,6 +32,7 @@ import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 import { epicFile, formatPhase, storyId } from "./plan-paths.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
 import { declaredAreas } from "./backlog-areas.ts";
+import { type GitRun, gitInput } from "./git-run.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
@@ -135,9 +136,9 @@ export type StaleCode = { by: string; files: string[]; line: string };
  */
 export type RunnerLoad = { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null };
 
-/** The last load sample of the main checkout's load log (`root` itself outside git), or null with none. */
-function loadOf(root: string): RunnerLoad | null {
-  const sample = latestSample(machineLoadLog(mainCheckoutRoot(root) ?? root));
+/** The last load sample of the main checkout's load log (`root` itself outside git), or null with none; `run` runs its git. */
+function loadOf(root: string, run?: GitRun): RunnerLoad | null {
+  const sample = latestSample(machineLoadLog(mainCheckoutRoot(root, run) ?? root));
   if (!sample) return null;
   const unitKb = Object.entries(sample.checkoutKb ?? {}).reduce((sum, [label, kb]) => (label.startsWith("unit/") ? sum + kb : sum), 0);
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
@@ -279,9 +280,10 @@ export function decisionLines(park: Park, indent: string): string[] {
  * the stories from, loaded from `root` when absent, so a caller that has loaded it already does not load it again.
  * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
  * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test; `opts.claims` is how
- * the claims are read (the clock, the transcripts' folder), for a test.
+ * the claims are read (the clock, the transcripts' folder), for a test; `opts.git` runs the git of the main checkout's
+ * root, of the claims and of the backup count (each callee's own default when absent), for a test.
  */
-export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null; claims?: ClaimReadOptions } = {}): RunnerStatus {
+export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null; claims?: ClaimReadOptions; git?: GitRun } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
@@ -349,7 +351,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     return spec ? slotOf(spec, id, { step: null, stop: null, held: null, park: parkFor(id, spec.epic ?? null), since: sinceOf(id) }) : null;
   };
   const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id) }));
-  const sessionBuilds = claimViews(root, opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
+  const sessionBuilds = claimViews(root, opts.git ? { git: opts.git, ...opts.claims } : opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
   // A story in the cloud or claimed by a session build is taken elsewhere, so it is not idle.
   const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id), ...sessionBuilds.map((c) => c.id)]);
   const idle: RunnerSlot[] = backlog.stories
@@ -382,11 +384,11 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     canResume: stops.length > 0,
     cloud,
     sessionBuilds,
-    load: loadOf(root),
-    usage: latestUsage(mainCheckoutRoot(root) ?? root),
+    load: loadOf(root, opts.git),
+    usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
-    backupBehind: (opts.backupBehind ?? backupBehind)(root),
+    backupBehind: opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: gitInput } : undefined),
     reloadCommand: readReloadCommand(root),
   };
 }

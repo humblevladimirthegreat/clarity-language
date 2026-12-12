@@ -3,12 +3,12 @@
  * its config by absolute path, and a `.gitattributes` naming the files that use them.
  */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { git as runGit } from "../lib/git-run.ts";
 import { DRIVERS } from "./install.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -35,15 +35,18 @@ export const TEST_ATTRIBUTES = [
 
 /** Runs git in `cwd`, asserting it succeeds; its trimmed stdout. */
 export function git(cwd: string, ...args: string[]): string {
-  const run = spawnSync("git", args, { cwd, encoding: "utf8" });
-  assert.equal(run.status, 0, `git ${args.join(" ")}: ${run.stderr}`);
-  return run.stdout.trim();
+  const run = runGit(cwd, ...args);
+  assert.ok(run.ok, `git ${args.join(" ")}: ${run.out}`);
+  return run.out;
 }
 
-/** Runs git in `cwd`; its exit status and output, without asserting. */
+/**
+ * Runs git in `cwd`, without asserting: its status, 0 on success, -1 when git did not start, else 1 (a merge's or a
+ * cherry-pick's exit on a conflict), and its output, or its message when it failed.
+ */
 export function gitStatus(cwd: string, ...args: string[]): { status: number; out: string } {
-  const run = spawnSync("git", args, { cwd, encoding: "utf8" });
-  return { status: run.status ?? -1, out: run.stdout + run.stderr };
+  const run = runGit(cwd, ...args);
+  return { status: run.ok ? 0 : run.reason === "spawn" ? -1 : 1, out: run.out };
 }
 
 /** Writes `files` (path to text) in `cwd` and commits them. */

@@ -15,7 +15,7 @@ import { pathToFileURL } from "node:url";
 import { isSpentStep, OLD_STEPS } from "./backlog-schemas.ts";
 import { importSettingsFile } from "./runner-settings-import.ts";
 import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
-import { git } from "./git-run.ts";
+import { git, type GitRun } from "./git-run.ts";
 
 /** What a command was about: a story by its id, an epic by its file name, with `.md`. */
 export type Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile } | typeof SETTINGS_SUBJECT;
@@ -345,12 +345,14 @@ export class StoreRecordError extends Error {
 
 /**
  * Where the clone's store lives: `backlog/store.db` under the git folder every worktree of the clone shares, so each
- * of them names the same file and no working tree holds it. Throws when `cwd` is not in a git checkout.
+ * of them names the same file and no working tree holds it. Throws when `cwd` is not in a git checkout. `run` runs
+ * git, its output trimmed or not.
  */
-export function storePath(cwd: string): string {
-  const r = git(cwd, "rev-parse", "--git-common-dir");
+export function storePath(cwd: string, run: GitRun = git): string {
+  const r = run(cwd, "rev-parse", "--git-common-dir");
   if (!r.ok) throw new Error(`cannot find the git folder of ${cwd} (${r.reason}): ${r.out}`);
-  return join(isAbsolute(r.out) ? r.out : resolve(cwd, r.out), "backlog", "store.db");
+  const dir = r.out.trim();
+  return join(isAbsolute(dir) ? dir : resolve(cwd, dir), "backlog", "store.db");
 }
 
 // --- Rows ---

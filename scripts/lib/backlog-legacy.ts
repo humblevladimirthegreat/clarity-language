@@ -17,7 +17,7 @@ import { DONE_STORIES_DIR, EPICS_DIR, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } f
 /** Every folder an epic sat in before the store's upgrade to version 5: the one folder first, then the old ones. */
 const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
-import { git } from "./git-run.ts";
+import { git as realGit, type GitRun } from "./git-run.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The folder, from the checkout's root, where a cloud story's record was once a file: `<id>.json`. */
@@ -107,7 +107,7 @@ type PriorityCommit = { by: LegacyBy; at: string };
  * `moves` true a commit that only moved a file between the paths given is not one that changed the line, and the
  * result is keyed by file name, which a move keeps. A file with no such commit is left out. Throws when git fails.
  */
-function priorityCommits(root: Checkout, pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> {
+function priorityCommits(root: Checkout, pattern: string, rels: readonly string[], moves: boolean, git: GitRun): Map<string, PriorityCommit> {
   const out = new Map<string, PriorityCommit>();
   if (!rels.length) return out;
   const format = "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
@@ -126,7 +126,7 @@ function priorityCommits(root: Checkout, pattern: string, rels: readonly string[
 }
 
 /** The `origin/run/*` branches `git branch -r` lists, sorted. Throws when git fails. */
-function remoteRunBranches(root: Checkout): string[] {
+function remoteRunBranches(root: Checkout, git: GitRun): string[] {
   const branches = git(root, "branch", "-r");
   if (!branches.ok) throw new Error(`git branch -r failed in ${root} (${branches.reason}): ${branches.out}`);
   return branches.out
@@ -162,7 +162,7 @@ const NO_REPOSITORY = /not a git repository/i;
  * What git holds for the folder `root`: `none` when it is in no repository, `empty` when its repository has no commit
  * yet, else `commits`. Throws when git answers neither question (git did not start, a repository it cannot read).
  */
-function history(root: Checkout): "none" | "empty" | "commits" {
+function history(root: Checkout, git: GitRun): "none" | "empty" | "commits" {
   const inside = git(root, "rev-parse", "--is-inside-work-tree");
   if (!inside.ok) {
     if (inside.reason === "other" && NO_REPOSITORY.test(inside.out)) return "none";
@@ -212,9 +212,9 @@ function runOf(root: Checkout, id: string, path: string, spec: StorySpec, status
  * folders they moved between. A file whose name an earlier folder has is not read: it is a twin. Never throws on a
  * file's content. A folder in no repository, or in one with no commit yet, has no history to read: every priority
  * there is the user's and undated, and no file has a first commit. Throws when a git command fails for any other
- * reason.
+ * reason. `git` runs its git commands but the first commit's (`firstCommit`).
  */
-export function readLegacy(root: Checkout): Legacy {
+export function readLegacy(root: Checkout, git: GitRun = realGit): Legacy {
   const files = loadFiles(root, new Date());
   // The files' reader takes the first file of a story id and reports each later one in these words: here it is a twin.
   const storyTwins = listed(root, STORY_DIRS).twins;
@@ -223,8 +223,8 @@ export function readLegacy(root: Checkout): Legacy {
   const unparsed = [...files.unparsed];
   const twins = storyTwins.map((t): LegacyTwin => ({ kind: "story", id: t.name.slice(0, -3), file: `${t.dir}/${t.name}`, kept: `${t.kept}/${t.name}` }));
   const undated: LegacySubject[] = [];
-  const held = history(root);
-  const traced = (pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> => (held === "commits" ? priorityCommits(root, pattern, rels, moves) : new Map());
+  const held = history(root, git);
+  const traced = (pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> => (held === "commits" ? priorityCommits(root, pattern, rels, moves, git) : new Map());
 
   const placed: { story: StoryFile; old: OldValues; file: string; folder: string }[] = [];
   for (const story of files.stories) {
@@ -273,6 +273,6 @@ export function readLegacy(root: Checkout): Legacy {
   });
 
   // A repository with no commit can still have fetched a remote's branches, so only a folder in none is not asked.
-  const blocking = { cloud: legacyCloudIds(root), branches: held === "none" ? [] : remoteRunBranches(root) };
+  const blocking = { cloud: legacyCloudIds(root), branches: held === "none" ? [] : remoteRunBranches(root, git) };
   return { stories, epics, unparsed, problems, twins, undated, blocking };
 }

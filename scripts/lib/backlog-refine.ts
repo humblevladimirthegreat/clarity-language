@@ -4,7 +4,6 @@
  * epics' last edits, and the ideas' first commits (renames followed). Who set a priority, an epic's priority and what a
  * story spent come from the backlog's store. Read-only.
  */
-import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -12,6 +11,7 @@ import { opportunitySummary } from "../run-queue.ts";
 import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, hasDone, NO_DONE, readiness, type Story } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicPath, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
@@ -24,9 +24,10 @@ const DAY = 86400;
 /** How old an idea may get with no epic before refinement lists it. */
 export const IDEA_AGE_DAYS = 30;
 
-function git(root: string, args: string[]): string {
-  const run = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  return run.status === 0 ? run.stdout : "";
+/** `run`'s output of a `git log`, untrimmed; empty when git fails (no repository, or no commit yet). */
+function log(root: string, run: GitRun, args: string[]): string {
+  const r = run(root, ...args);
+  return r.ok ? r.out : "";
 }
 
 /** Each commit of `git log --format=%x00%ct` output: its time and its file lines. */
@@ -44,25 +45,29 @@ function commits(out: string): { time: number; lines: string[] }[] {
  * Each of `rels`' (repo-relative paths under `dirs`) last commit time, in seconds, from one `git log`; a file git has
  * no commit of is left out. The commit `migrate --write` made is passed over: it touched every story and epic at once,
  * so with it counted no epic would read as changed after its story, and the report would differ across the migration.
+ * `run` runs the `git log`, untrimmed.
  */
-export function lastEdits(root: string, dirs: readonly string[]): Map<string, number> {
+export function lastEdits(root: string, dirs: readonly string[], run: GitRun = gitRaw): Map<string, number> {
   const out = new Map<string, number>();
   if (!dirs.length) return out;
-  const log = ["log", "--relative", "--format=%x00%ct", "--name-only", "--fixed-strings", "--invert-grep", `--grep=${MIGRATION_SUBJECT}`, `--grep=${EPIC_MOVE_SUBJECT}`];
-  for (const c of commits(git(root, [...log, "--", ...dirs])))
+  const args = ["log", "--relative", "--format=%x00%ct", "--name-only", "--fixed-strings", "--invert-grep", `--grep=${MIGRATION_SUBJECT}`, `--grep=${EPIC_MOVE_SUBJECT}`];
+  for (const c of commits(log(root, run, [...args, "--", ...dirs])))
     for (const file of c.lines) if (!out.has(file)) out.set(file, c.time);
   return out;
 }
 
-/** Each of `rels`' first commit time, in seconds, following renames, from one `git log` of the whole history; null when git has none. */
-export function firstAdded(root: string, rels: string[]): Map<string, number | null> {
+/**
+ * Each of `rels`' first commit time, in seconds, following renames, from one `git log` of the whole history (`run`,
+ * untrimmed); null when git has none.
+ */
+export function firstAdded(root: string, rels: string[], run: GitRun = gitRaw): Map<string, number | null> {
   const out = new Map<string, number | null>(rels.map((r) => [r, null]));
   if (!rels.length) return out;
-  const log = commits(git(root, ["log", "--relative", "-M", "--diff-filter=AR", "--name-status", "--format=%x00%ct"]));
+  const history = commits(log(root, run, ["log", "--relative", "-M", "--diff-filter=AR", "--name-status", "--format=%x00%ct"]));
   for (const rel of rels) {
     let name = rel;
     let date: number | null = null;
-    walk: for (const c of log)
+    walk: for (const c of history)
       for (const line of c.lines) {
         const [status, a, b] = line.split("\t");
         if ((status === "A" ? a : b) !== name) continue;
@@ -178,16 +183,16 @@ function agentSetLines(records: BacklogRecords, open: Story[]): string[] {
     });
 }
 
-/** The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default). */
-export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
+/** The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default), and `run` runs its `git log`s. */
+export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun = gitRaw): string[] {
   const { root } = backlog;
   const open = backlog.stories.filter((s) => s.status !== "done");
   const epicFiles = listEpics(root).map((e) => ({ ...e, status: readEpicFile(root, e.name).status }));
   const epicAt = new Map<string, (typeof epicFiles)[number]>(epicFiles.map((e) => [e.name, e]));
-  const storyEdits = lastEdits(root, [STORIES_DIR]);
+  const storyEdits = lastEdits(root, [STORIES_DIR], run);
   // An epic's last edit in any epic folder, by its name: one that moved between folders keeps the edits made before.
   const epicEdits = new Map<string, number>();
-  for (const [file, time] of lastEdits(root, epicFiles.map((e) => epicRel(e.name)))) {
+  for (const [file, time] of lastEdits(root, epicFiles.map((e) => epicRel(e.name)), run)) {
     const name = file.split("/").pop()!;
     if ((epicEdits.get(name) ?? -1) < time) epicEdits.set(name, time);
   }
@@ -221,7 +226,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const emptyEpics = epicFiles.filter((e) => e.status === "READY" && !named.has(e.name)).map((e) => e.name);
   const finished = epicFiles.filter((e) => e.status === "READY" && finishedEpic(backlog, e.name)).map((e) => e.name);
   const ideas = mdFiles(root, IDEAS_DIR).filter((name) => !epicAt.has(name));
-  const added = firstAdded(root, ideas.map((name) => `${IDEAS_DIR}/${name}`));
+  const added = firstAdded(root, ideas.map((name) => `${IDEAS_DIR}/${name}`), run);
   const now = Date.parse(`${backlog.today}T00:00:00Z`) / 1000;
   const oldIdeas = ideas.flatMap((name) => {
     const t = added.get(`${IDEAS_DIR}/${name}`);

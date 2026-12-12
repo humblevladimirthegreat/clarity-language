@@ -1,17 +1,19 @@
-// Opening a clone's store, in git repos made under a temp folder: each line a clone with no database stops on, each
-// line a database at another version stops on (with the database left byte for byte), and a locked write tried again.
+// Opening a clone's store with git mocked, its database a real file under a temp folder: each line a clone with no
+// database stops on, each line a database at another version stops on (with the database left byte for byte), and a
+// locked write tried again. One test opens the database of a real repo from its main checkout and a worktree.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { commitSnapshot, dumpToFiles, pushSnapshot, SNAPSHOT_REF } from "./backlog-snapshot.ts";
+import { SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { CloneStoreError, type CloneStoreOptions, type CloneStoreProblem, openClone, retryLocked } from "./backlog-store-clone.ts";
-import { createStore, memoryStore, type Store, type StoreDump, StoreMissingError, storePath, STORE_VERSION, storeVersion, StoreVersionError } from "./backlog-store.ts";
+import { createStore, memoryStore, type Store, type StoreDump, StoreMissingError, STORE_VERSION, storeVersion, StoreVersionError } from "./backlog-store.ts";
+import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
+import { git as realGit, type GitInputRun } from "./git-run.ts";
 import { storyId } from "./plan-paths.ts";
 
 type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
@@ -19,76 +21,42 @@ type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 const MIGRATE = "`npm run backlog -- migrate --write`";
 const RESTORE = "`npm run backlog -- restore`";
 const SET: Command = { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 };
+const REF_LIST = `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`;
+const LS_STATE = "ls-files -z -- :(glob)docs/backlog/**/*.state.json";
+const FETCH = `fetch --no-tags origin ${SNAPSHOT_REF}:${SNAPSHOT_REF}`;
 
 const empty = (version = STORE_VERSION): StoreDump => ({ version, stories: {}, epics: {}, events: [] });
 
 describe("opening a clone's store", () => {
   let dir: string;
+  /** The checkout the tests open from, and the database file of its clone, in `dir/.git`. */
+  let root: string;
+  let file: string;
   const open: BacklogStore[] = [];
 
-  const must = (cwd: string, ...args: string[]): string => {
-    const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-    assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
-    return r.stdout.trim();
-  };
-
-  /** Gives the repo at `root` a local identity and no hooks. */
-  function configure(root: string): string {
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-    return root;
-  }
-
-  /** A new repo under the test's folder, with no remote. */
-  function repo(name: string): string {
-    const root = join(dir, name);
-    mkdirSync(root);
-    must(root, "init", "-q");
-    return configure(root);
-  }
-
-  /** A bare repo under the test's folder, and a way to clone it. */
-  function origin(): { path: string; clone: (name: string) => string } {
-    const path = join(dir, "origin.git");
-    must(dir, "init", "-q", "--bare", path);
+  /** Mocked git for the checkout at `root`: its git folder is `dir/.git`, and the clone has no snapshot and tracks no `.state.json` file unless `answers` say so. */
+  function fakeGit(answers: Record<string, GitAnswer> = {}): SnapshotGit & { run: GitMock } {
     return {
-      path,
-      clone(name) {
-        must(dir, "clone", "-q", path, join(dir, name));
-        return configure(join(dir, name));
-      },
+      run: mockGit({ "rev-parse --git-common-dir": `${join(dir, ".git")}\n`, "ls-files": "", [REF_LIST]: "", fetch: gitFail("couldn't find remote ref", "no-such-ref"), ...answers }),
+      input: mock.fn<GitInputRun>(() => assert.fail("no git with input")),
     };
   }
 
-  function write(root: string, rel: string, text: string): void {
+  function write(rel: string, text: string): void {
     mkdirSync(dirname(join(root, rel)), { recursive: true });
     writeFileSync(join(root, rel), text);
   }
 
-  /** The database file of `root`'s clone, which must lie in a git folder under the test's folder. */
-  function storeFile(root: string): string {
-    const file = storePath(root);
-    assert.ok(file.startsWith(realpathSync(dir)) && file.endsWith(join(".git", "backlog", "store.db")), file);
-    return file;
-  }
-
-  /** Makes an empty database at `version` in `root`'s clone and closes it. */
-  function makeStore(root: string, version = STORE_VERSION): string {
-    const file = storeFile(root);
+  /** Makes an empty database at `version` in the clone's git folder and closes it. */
+  function makeStore(version = STORE_VERSION): void {
     createStore(file, backlogRules, empty(version), { version }).close();
-    return file;
   }
 
-  /** A snapshot of an empty store, committed to the snapshot ref of `root`. */
-  function snapshot(root: string): void {
-    const made = commitSnapshot(root, dumpToFiles(empty()), "a snapshot");
-    assert.ok(made.ok && made.made, JSON.stringify(made));
-  }
-
-  /** The error `openClone` stops on in `root`: it is of kind `problem`, and its message is one line that starts by naming the missing file or the versions. */
-  function refused(root: string, problem: CloneStoreProblem, opts: CloneStoreOptions = {}): CloneStoreError {
+  /** The error `openClone` stops on: it is of kind `problem`, and its message is one line that starts by naming the missing file or the versions. */
+  function refused(problem: CloneStoreProblem, opts: CloneStoreOptions = {}): CloneStoreError {
     let thrown: unknown;
     try {
-      open.push(openClone(root, opts));
+      open.push(openClone(root, { git: fakeGit(), ...opts }));
     } catch (e) {
       thrown = e;
     }
@@ -99,13 +67,16 @@ describe("opening a clone's store", () => {
   }
 
   /** Every file beside the database, by name, with its bytes. */
-  function bytes(file: string): Record<string, string> {
+  function bytes(): Record<string, string> {
     const folder = dirname(file);
     return Object.fromEntries(readdirSync(folder).sort().map((name) => [name, readFileSync(join(folder, name)).toString("base64")]));
   }
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "backlog-store-clone-"));
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "backlog-store-clone-")));
+    root = join(dir, "checkout");
+    mkdirSync(root);
+    file = join(dir, ".git", "backlog", "store.db");
   });
   afterEach(() => {
     for (const store of open.splice(0)) store.close();
@@ -114,150 +85,132 @@ describe("opening a clone's store", () => {
 
   describe("with no database", () => {
     it("says in a cloud session's clone that its store is the record file on its branch, and names no migration", () => {
-      const root = repo("a");
       // Story files with state, which elsewhere would name the migration.
-      write(root, "docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ status: "todo", size: 1 }, null, 2)}\n---\n\nTidy up.\n`);
-      const e = refused(root, "cloud", { cloud: true });
+      write("docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ status: "todo", size: 1 }, null, 2)}\n---\n\nTidy up.\n`);
+      const git = fakeGit();
+      const e = refused("cloud", { cloud: true, git });
       assert.equal(
         e.message,
-        `there is no backlog store at ${storeFile(root)}: this is a cloud session's clone, whose store is the story's record file on its run branch, which only the runner (\`npm run run-story -- --in-cloud\`) reads and writes`,
+        `there is no backlog store at ${file}: this is a cloud session's clone, whose store is the story's record file on its run branch, which only the runner (\`npm run run-story -- --in-cloud\`) reads and writes`,
       );
-      assert.ok(!e.message.includes("migrate"));
-      assert.equal(existsSync(storeFile(root)), false);
+      assert.deepEqual(gitCalls(git.run), ["rev-parse --git-common-dir"]);
+      assert.equal(existsSync(file), false);
     });
 
-    it("names the migration when a story file has a status in its frontmatter", () => {
-      const root = repo("a");
-      // A snapshot too: the story files are looked at first.
-      snapshot(root);
-      write(root, "docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ status: "todo", size: 1 }, null, 2)}\n---\n\nTidy up.\n`);
-      const e = refused(root, "unmigrated");
-      assert.equal(e.message, `there is no backlog store at ${storeFile(root)}, and the story files still hold their state: run ${MIGRATE} to make the store from them`);
+    it("names the migration when a story file has a status in its frontmatter, before it asks git", () => {
+      write("docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ status: "todo", size: 1 }, null, 2)}\n---\n\nTidy up.\n`);
+      const git = fakeGit({ [REF_LIST]: `${SNAPSHOT_REF} s1\n` });
+      const e = refused("unmigrated", { git });
+      assert.equal(e.message, `there is no backlog store at ${file}, and the story files still hold their state: run ${MIGRATE} to make the store from them`);
       assert.ok(e.cause instanceof StoreMissingError);
-      assert.equal(existsSync(storeFile(root)), false);
+      assert.deepEqual(gitCalls(git.run), ["rev-parse --git-common-dir"]);
+      assert.equal(existsSync(file), false);
     });
 
-    it("names the migration when a state file is tracked, and not for one that is only on disk", () => {
-      const root = repo("a");
-      write(root, "docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ size: 1 })}\n---\n\nThe word "status": in the body is not a field.\n`);
-      write(root, "docs/backlog/done/old-story.state.json", "{}\n");
-      assert.match(refused(root, "empty").message, /no snapshot/);
-      must(root, "add", "docs/backlog/done/old-story.state.json");
-      assert.match(refused(root, "unmigrated").message, /run `npm run backlog -- migrate --write` to make the store from them$/);
+    it("names the migration when git lists a tracked state file, and throws when it cannot list them", () => {
+      write("docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ size: 1 })}\n---\n\nThe word "status": in the body is not a field.\n`);
+      const tracked = fakeGit({ "ls-files": "docs/backlog/done/old-story.state.json\0" });
+      assert.match(refused("unmigrated", { git: tracked }).message, /run `npm run backlog -- migrate --write` to make the store from them$/);
+      assert.deepEqual(gitCalls(tracked.run), ["rev-parse --git-common-dir", LS_STATE]);
+      assert.throws(() => openClone(root, { git: fakeGit({ "ls-files": gitFail("index broken") }) }), new RegExp(`git ls-files failed in ${root} \\(other\\): index broken`));
     });
 
-    it("names the restore when the clone has a snapshot", () => {
-      const root = repo("a");
-      snapshot(root);
-      const e = refused(root, "snapshot");
-      assert.equal(e.message, `there is no backlog store at ${storeFile(root)}, and this clone has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`);
-      assert.equal(existsSync(storeFile(root)), false);
+    it("names the restore when the clone has a snapshot, and when origin has one", () => {
+      const here = refused("snapshot", { git: fakeGit({ [REF_LIST]: `${SNAPSHOT_REF} s1\n` }) });
+      assert.equal(here.message, `there is no backlog store at ${file}, and this clone has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`);
+      const fetched = fakeGit({ fetch: "" });
+      const origin = `there is no backlog store at ${file}, and origin has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`;
+      assert.equal(refused("snapshot", { git: fetched }).message, origin);
+      assert.deepEqual(gitCalls(fetched.run), ["rev-parse --git-common-dir", LS_STATE, REF_LIST, FETCH]);
+      // A fetch refused as not a fast-forward found a snapshot on origin too.
+      assert.equal(refused("snapshot", { git: fakeGit({ fetch: gitFail(" ! [rejected] x (non-fast-forward)") }) }).message, origin);
+      assert.equal(existsSync(file), false);
     });
 
-    it("names the restore when only origin has a snapshot", () => {
-      const remote = origin();
-      const first = remote.clone("first");
-      snapshot(first);
-      assert.deepEqual(pushSnapshot(first), { ok: true });
-      const second = remote.clone("second");
-      const e = refused(second, "snapshot");
-      assert.equal(e.message, `there is no backlog store at ${storeFile(second)}, and origin has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`);
-      assert.equal(existsSync(storeFile(second)), false);
-    });
-
-    it("says there is no store and no snapshot, and what makes an empty store", () => {
-      const remote = origin();
-      const root = remote.clone("a");
-      write(root, "docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ size: 1 })}\n---\n\nTidy up.\n`);
-      const e = refused(root, "empty");
-      assert.equal(e.message, `there is no backlog store at ${storeFile(root)} and no snapshot at ${SNAPSHOT_REF} in this clone or on origin: ${MIGRATE} makes an empty store`);
-      assert.equal(existsSync(storeFile(root)), false);
-    });
-
-    it("says so when origin could not be asked for a snapshot", () => {
-      const root = repo("a");
-      const e = refused(root, "empty");
-      assert.equal(e.message, `there is no backlog store at ${storeFile(root)} and no snapshot at ${SNAPSHOT_REF} in this clone, and origin could not be asked for one: ${MIGRATE} makes an empty store`);
+    it("says there is no store and no snapshot, and what makes an empty store, or that origin could not be asked", () => {
+      assert.equal(refused("empty").message, `there is no backlog store at ${file} and no snapshot at ${SNAPSHOT_REF} in this clone or on origin: ${MIGRATE} makes an empty store`);
+      assert.equal(
+        refused("empty", { git: fakeGit({ fetch: gitFail("no such remote") }) }).message,
+        `there is no backlog store at ${file} and no snapshot at ${SNAPSHOT_REF} in this clone, and origin could not be asked for one: ${MIGRATE} makes an empty store`,
+      );
+      assert.equal(existsSync(file), false);
     });
   });
 
   describe("with a database at another version", () => {
     it("tells a checkout older than the store to rebase, and writes nothing", () => {
-      const root = repo("a");
-      const file = makeStore(root, STORE_VERSION + 1);
-      const before = bytes(file);
+      makeStore(STORE_VERSION + 1);
+      const before = bytes();
       // A runner alive changes nothing here: old code never waits for an upgrade.
-      const e = refused(root, "newer", { running: () => true });
+      const e = refused("newer", { running: () => true });
       assert.equal(e.message, `the backlog store is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`);
       assert.ok(e.cause instanceof StoreVersionError);
-      assert.deepEqual(bytes(file), before);
+      assert.deepEqual(bytes(), before);
       assert.equal(storeVersion(file), STORE_VERSION + 1);
     });
 
-    it("tells newer code that the runner upgrades the store, when one is alive in the main checkout", () => {
-      const root = repo("a");
-      const file = makeStore(root);
-      must(root, "commit", "-q", "--allow-empty", "-m", "first");
-      const worktree = join(dir, "worktree");
-      must(root, "worktree", "add", "-q", "-b", "side", worktree);
-      const before = bytes(file);
+    it("tells newer code that the runner upgrades the store, when one is alive in the main checkout that holds the git folder", () => {
+      makeStore();
+      const before = bytes();
       const asked: string[] = [];
       const running = (at: string): boolean => {
         asked.push(at);
         return true;
       };
-      for (const from of [root, worktree]) {
-        const e = refused(from, "older-runner", { version: STORE_VERSION + 1, running });
-        assert.equal(e.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: the runner upgrades the store at its next reload`);
-      }
-      assert.deepEqual(asked, [realpathSync(root), realpathSync(root)]);
-      assert.deepEqual(bytes(file), before);
+      const e = refused("older-runner", { version: STORE_VERSION + 1, running });
+      assert.equal(e.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: the runner upgrades the store at its next reload`);
+      assert.deepEqual(asked, [dir]);
+      assert.deepEqual(bytes(), before);
       assert.equal(storeVersion(file), STORE_VERSION);
     });
 
     it("names the migration to newer code when no runner is alive", () => {
-      const root = repo("a");
-      const file = makeStore(root);
-      const before = bytes(file);
-      // No `running` is given: the repo has no runner's lock, which reads as no runner.
-      const e = refused(root, "older", { version: STORE_VERSION + 1 });
+      makeStore();
+      const before = bytes();
+      // No `running` is given: the main checkout has no runner's lock, which reads as no runner.
+      const e = refused("older", { version: STORE_VERSION + 1 });
       assert.equal(e.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: run ${MIGRATE} to upgrade the store`);
-      assert.deepEqual(bytes(file), before);
+      assert.deepEqual(bytes(), before);
       assert.equal(storeVersion(file), STORE_VERSION);
     });
 
     it("opens a store one version older for reading, from an upgraded copy whose apply refuses, and leaves the file as it was", () => {
-      const root = repo("a");
-      const file = makeStore(root);
-      const before = bytes(file);
+      makeStore();
+      const before = bytes();
       let stepped = 0;
-      const opts: CloneStoreOptions = { version: STORE_VERSION + 1, readOnly: true, running: () => true, steps: { [STORE_VERSION]: () => void stepped++ } };
+      const opts: CloneStoreOptions = { git: fakeGit(), version: STORE_VERSION + 1, readOnly: true, running: () => true, steps: { [STORE_VERSION]: () => void stepped++ } };
       const store = openClone(root, opts);
       open.push(store);
       assert.equal(stepped, 1, "the copy was upgraded");
       assert.deepEqual(store.all(), { stories: {}, epics: {}, settings: {} });
       const applied = store.apply({ kind: "settings-merge-counted" }, "runner");
       assert.ok(!applied.ok && /opened for reading only/.test(applied.refusal), JSON.stringify(applied));
-      assert.deepEqual(bytes(file), before, "the store itself is only read");
+      assert.deepEqual(bytes(), before, "the store itself is only read");
       assert.equal(storeVersion(file), STORE_VERSION);
       // A store no step upgrades, or a store newer than the code, is refused as without the option.
-      refused(root, "older-runner", { version: STORE_VERSION + 1, readOnly: true, running: () => true });
-      makeStore(repo("b"), STORE_VERSION + 1);
-      refused(join(dir, "b"), "newer", { readOnly: true });
+      refused("older-runner", { version: STORE_VERSION + 1, readOnly: true, running: () => true });
+      rmSync(dirname(file), { recursive: true });
+      makeStore(STORE_VERSION + 1);
+      refused("newer", { readOnly: true });
     });
   });
 
-  it("opens the one database of a clone from its main checkout and from a worktree, with the caller's clock", () => {
-    const root = repo("a");
-    makeStore(root);
-    must(root, "commit", "-q", "--allow-empty", "-m", "first");
+  it("opens the one database of a real clone from its main checkout and from a worktree, with the caller's clock", () => {
+    const must = (cwd: string, ...args: string[]): void => {
+      const r = realGit(cwd, ...args);
+      assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+    };
+    const main = join(dir, "main");
+    must(dir, "init", "-q", "--template=", main);
+    must(main, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "first");
     const worktree = join(dir, "worktree");
-    must(root, "worktree", "add", "-q", "-b", "side", worktree);
-    const main = openClone(root, { now: () => new Date("2026-12-07T10:00:00.000Z") });
-    open.push(main);
+    must(main, "worktree", "add", "-q", "-b", "side", worktree);
+    createStore(join(main, ".git", "backlog", "store.db"), backlogRules, empty()).close();
+    const fromMain = openClone(main, { now: () => new Date("2026-12-07T10:00:00.000Z") });
+    open.push(fromMain);
     const side = openClone(worktree);
     open.push(side);
-    const applied = main.apply(SET, "user");
+    const applied = fromMain.apply(SET, "user");
     assert.ok(applied.ok);
     assert.equal(applied.event.at, "2026-12-07T10:00:00.000Z");
     assert.equal(side.story(storyId("tidy-up"))?.priority?.value, 2);

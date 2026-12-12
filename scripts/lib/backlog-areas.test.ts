@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { type Backlog, loadBacklog, type Story } from "./backlog.ts";
-import { doneAreasLines, measureAreas, overTagLines, setStoryAreas, storyAreasLines, undeclaredAreaLines } from "./backlog-areas.ts";
+import { doneAreasLines, measureAreas, OWN_LOG_ARGS, overTagLines, setStoryAreas, storyAreasLines, undeclaredAreaLines } from "./backlog-areas.ts";
 import { storyFileText, storyFileSchema, type StoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { git } from "./git-run.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 
 /** One commit of a `git log -p -U0 --format=%x1e%s`, as `readOwnChanges` reads it. */
 const commit = (subject: string, ...diffs: string[]): string => `\x1e${subject}\n\n${diffs.join("")}`;
@@ -98,10 +99,11 @@ function cleanup(): void {
   }
 }
 
-function git(cwd: string, ...args: string[]): string {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-  assert.equal(r.status, 0, r.stderr);
-  return r.stdout.trim();
+/** Runs git in `cwd` and asserts it succeeds; its output, trimmed. */
+function must(cwd: string, ...args: string[]): string {
+  const r = git(cwd, ...args);
+  assert.equal(r.ok, true, r.out);
+  return r.out;
 }
 
 function write(path: string, text: string): void {
@@ -110,12 +112,11 @@ function write(path: string, text: string): void {
 }
 
 /**
- * A git repo whose `main` holds epic `e.md` (**Areas:** `tooling`) and epic `n.md` (no **Areas:** line), and the merge
- * of done story `alpha` (areas `workflow`, `engine`): its own commits add a heading to a grammar page, 50 lines to a
- * workflow script and change 2 lines of a tooling script; its optimize commit, left out, rewrites an agent file. Todo
- * stories `beta` (in `e.md`, its own areas), `gamma` (lone) and `nu` (in `n.md`) and done story `delta` sit beside it.
+ * The fixture backlog, with no repository: epic `e.md` (**Areas:** `tooling`) and epic `n.md` (no **Areas:** line), done
+ * story `alpha` (areas `workflow`, `engine`), todo stories `beta` (in `e.md`, its own areas), `gamma` (lone) and `nu`
+ * (in `n.md`), and done story `delta`.
  */
-function repo(): Backlog {
+function checkout(): Backlog {
   root = tempCheckout("backlog-areas-");
   rmSync(join(root, ".git"), { recursive: true });
   write(join(EPICS_DIR, "e.md"), "# E\n\n**Status:** READY\n\n**Areas:** `tooling`\n");
@@ -132,25 +133,48 @@ function repo(): Backlog {
   ];
   mkdirSync(join(root, STORIES_DIR), { recursive: true });
   for (const s of stories) write(join(s.status === "done" ? DONE_STORIES_DIR : STORIES_DIR, `${s.id}.md`), storyFileText(fileOf(s)));
-  git(root, "init", "-q", "-b", "main");
-  for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) git(root, "config", k!, v!);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "fixture");
-  git(root, "checkout", "-q", "-b", "run/alpha");
-  write("docs/grammar/clause.md", "# Clause\n\nText.\n\n## New\n\nMore.\n");
-  write("scripts/lib/backlog-x.ts", Array.from({ length: 50 }, (_, i) => `const x${i} = ${i};\n`).join(""));
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "alpha C1: the work");
-  write("scripts/tool.ts", "export const a = 1;\nconst b = 3;\n");
-  git(root, "commit", "-q", "-am", "alpha C2: a fix");
-  write(".claude/agents/worker.md", "# Worker\n\n" + "line\n".repeat(60));
-  git(root, "commit", "-q", "-am", "optimization OPT-1: a tip");
-  git(root, "checkout", "-q", "main");
-  git(root, "merge", "-q", "--no-ff", "-m", "alpha: merge run/alpha", "run/alpha");
-  git(root, "branch", "-q", "-D", "run/alpha");
   seedRoot(root, stories);
   return loadBacklog(root, new Date());
 }
+
+/**
+ * `checkout()` as a git repo whose `main` holds the merge of `alpha`: its own commits add a heading to a grammar page, 50
+ * lines to a workflow script and change 2 lines of a tooling script; its optimize commit, left out, rewrites an agent
+ * file. The one real repository of this file, for the wiring of `storyAreasLines`.
+ */
+function repo(): Backlog {
+  const b = checkout();
+  const r = root!;
+  must(r, "init", "-q", "-b", "main");
+  for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(r, "config", k!, v!);
+  must(r, "add", "-A");
+  must(r, "commit", "-q", "-m", "fixture");
+  must(r, "checkout", "-q", "-b", "run/alpha");
+  write("docs/grammar/clause.md", "# Clause\n\nText.\n\n## New\n\nMore.\n");
+  write("scripts/lib/backlog-x.ts", Array.from({ length: 50 }, (_, i) => `const x${i} = ${i};\n`).join(""));
+  must(r, "add", "-A");
+  must(r, "commit", "-q", "-m", "alpha C1: the work");
+  write("scripts/tool.ts", "export const a = 1;\nconst b = 3;\n");
+  must(r, "commit", "-q", "-am", "alpha C2: a fix");
+  write(".claude/agents/worker.md", "# Worker\n\n" + "line\n".repeat(60));
+  must(r, "commit", "-q", "-am", "optimization OPT-1: a tip");
+  must(r, "checkout", "-q", "main");
+  must(r, "merge", "-q", "--no-ff", "-m", "alpha: merge run/alpha", "run/alpha");
+  must(r, "branch", "-q", "-D", "run/alpha");
+  return b;
+}
+
+/** `alpha`'s merge commit in the mocked git. */
+const MERGE = "a".repeat(40);
+
+/** The patch of `alpha`'s own commits as `repo()` makes them, for the mocked git (`OWN_LOG_ARGS`). */
+const ALPHA_LOG =
+  commit("optimization OPT-1: a tip", modified(".claude/agents/worker.md", added(60))) +
+  commit("alpha C2: a fix", modified("scripts/tool.ts", ["-const b = 2;", "+const b = 3;"])) +
+  commit("alpha C1: the work", modified("docs/grammar/clause.md", ["+", "+## New", "+", "+More."]), modified("scripts/lib/backlog-x.ts", added(50)));
+
+/** A git that answers `main`'s merges with `alpha`'s, and `alpha`'s own commits with `ALPHA_LOG`. */
+const alphaGit = () => mockGit({ "log main --first-parent --merges": `${MERGE} alpha: merge run/alpha\n`, "-c core.quotePath=false log": ALPHA_LOG });
 
 const storyOf = (b: Backlog, id: string): Story => b.stories.find((s) => s.id === id)!;
 
@@ -159,7 +183,7 @@ describe("areas", () => {
 
   it("prints a story's touched areas with their weights, its undeclared major areas and its declared minor ones", () => {
     const b = repo();
-    const merge = git(root!, "rev-parse", "main").slice(0, 12);
+    const merge = must(root!, "rev-parse", "main").slice(0, 12);
     assert.deepEqual(storyAreasLines(root!, b, "alpha"), [
       "alpha: declared workflow, engine",
       `  touched  language (1), workflow (1), tooling (1), from merge ${merge}`,
@@ -172,17 +196,20 @@ describe("areas", () => {
   });
 
   it("prints every done story's weights, and counts the stories by touched and by major areas", () => {
-    const b = repo();
-    assert.deepEqual(doneAreasLines(root!, b), [
+    const b = checkout();
+    const run = alphaGit();
+    assert.deepEqual(doneAreasLines(root!, b, false, run), [
       `${"alpha".padEnd(40)} language major, workflow major, tooling minor`,
       "measured 1 done stories (1 with no merge commit left out): no area 0, one 0 (0%), two 0 (0%), three or more 1 (100%)",
       "measured major: no area 0, one 0 (0%), two 1 (100%), three or more 0 (0%)",
     ]);
+    // One log of main's merges, and one of the merge's own commits; none for `delta`, which has no merge.
+    assert.deepEqual(gitCalls(run), ["log main --first-parent --merges --format=%H %s", `${OWN_LOG_ARGS.join(" ")} ${MERGE}^1..${MERGE}^2`]);
   });
 
   it("lists with --disagree the areas where the line limit and structure or shape disagree", () => {
-    const b = repo();
-    assert.deepEqual(doneAreasLines(root!, b, true).slice(0, 3), [
+    const b = checkout();
+    assert.deepEqual(doneAreasLines(root!, b, true, alphaGit()).slice(0, 3), [
       `${"alpha".padEnd(40)} language major: 1 heading line; structure or shape under the size limit (4 lines, 1 file)`,
       `${"alpha".padEnd(40)} workflow major: 50 lines; over the size limit with no structure or shape change`,
       "2 areas where size and structure or shape disagree",
@@ -190,8 +217,8 @@ describe("areas", () => {
   });
 
   it("notes an undeclared major area, not an undeclared minor touch, and names a declared minor area as a possible over-tag", () => {
-    const b = repo();
-    const { weights } = measureAreas(git(root!, "-c", "core.quotePath=false", "log", "--no-merges", "-M", "-p", "-U0", "--format=%x1e%s", "main^1..main^2"));
+    const b = checkout();
+    const { weights } = measureAreas(ALPHA_LOG);
     assert.deepEqual(undeclaredAreaLines(b, storyOf(b, "alpha"), weights), ["alpha changed area language in substance, which it did not declare (major: 1 heading line)"]);
     assert.deepEqual(overTagLines(b, storyOf(b, "alpha"), weights), ["alpha declared area engine, which measured minor (minor: not touched): a possible over-tag"]);
     const global = { ...storyOf(b, "alpha"), global: true };
@@ -205,7 +232,7 @@ describe("areas --set", () => {
   const front = (id: string): Record<string, unknown> => JSON.parse(readFileSync(join(root!, STORIES_DIR, `${id}.md`), "utf8").split("---\n")[1]!);
 
   it("writes a story's own areas, the file's one key changed", () => {
-    const b = repo();
+    const b = checkout();
     const before = readFileSync(join(root!, STORIES_DIR, "beta.md"), "utf8");
     assert.deepEqual(setStoryAreas(b, "beta", ["engine", "workflow"]), ["beta: areas language → engine, workflow"]);
     const after = readFileSync(join(root!, STORIES_DIR, "beta.md"), "utf8");
@@ -213,14 +240,14 @@ describe("areas --set", () => {
   });
 
   it("removes a story's own areas with an empty list, so its epic's line applies", () => {
-    const b = repo();
+    const b = checkout();
     assert.deepEqual(setStoryAreas(b, "beta", []), ["beta: areas language → none of its own (its epic's tooling)"]);
     assert.equal(front("beta")["areas"], undefined);
     assert.deepEqual(loadBacklog(root!, new Date()).stories.find((s) => s.id === "beta")!.areas, undefined);
   });
 
   it("refuses a done story, an empty list with no epic line to fall back on, and a story not found", () => {
-    const b = repo();
+    const b = checkout();
     assert.throws(() => setStoryAreas(b, "delta", ["engine"]), /story `delta` is done: its areas are not rewritten/);
     assert.throws(() => setStoryAreas(b, "gamma", []), /story `gamma` keeps its own areas: it has no epic to fall back on/);
     assert.throws(() => setStoryAreas(b, "nu", []), /story `nu` keeps its own areas: epic `n.md` has no \*\*Areas:\*\* line to fall back on/);

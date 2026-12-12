@@ -3,9 +3,9 @@
  * list of keyed elements, the conflict markers, git's text merge as the fallback, and the `%O %A %B` arguments git
  * passes a driver. A driver writes its result to `%A` and exits 0 on a clean merge, 1 on a conflict.
  */
-import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { defineCli } from "../../src/define-cli.mjs";
+import { gitRaw, type GitRun } from "../lib/git-run.ts";
 
 /** One entry of a merged list: an element both sides agree on, or a conflict between ours' and theirs' elements there. */
 export type Merged<T> = { ok: T } | { ours: T[]; theirs: T[] };
@@ -169,11 +169,14 @@ export function mergeScalar<T>(base: T | undefined, ours: T, theirs: T, same: (a
 /** Whether any entry of `merged` is a conflict. */
 export const hasConflict = <T>(merged: readonly Merged<T>[]): boolean => merged.some((m) => !("ok" in m));
 
-/** Git's own text merge of the three files: the merged text, and whether it has conflicts. */
-export function textMerge(basePath: string, oursPath: string, theirsPath: string): { text: string; conflict: boolean } {
-  const run = spawnSync("git", ["merge-file", "-p", "-L", OURS, "-L", "base", "-L", THEIRS, oursPath, basePath, theirsPath], { encoding: "utf8" });
-  if (run.status === null || run.status < 0 || run.error) throw new Error(`git merge-file failed: ${run.error?.message ?? run.stderr}`);
-  return { text: run.stdout, conflict: run.status > 0 };
+/**
+ * Git's own text merge of the three files, written to `oursPath` by `git merge-file`: the merged text, and whether it
+ * has conflicts. A failure to start git throws; git's other failures read as a conflict, as its exit does.
+ */
+export function textMerge(basePath: string, oursPath: string, theirsPath: string, run: GitRun = gitRaw): { text: string; conflict: boolean } {
+  const r = run(process.cwd(), "merge-file", "-L", OURS, "-L", "base", "-L", THEIRS, oursPath, basePath, theirsPath);
+  if (!r.ok && r.reason === "spawn") throw new Error(`git merge-file failed: ${r.out}`);
+  return { text: readFileSync(oursPath, "utf8"), conflict: !r.ok };
 }
 
 /**

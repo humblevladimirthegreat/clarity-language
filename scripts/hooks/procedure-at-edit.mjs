@@ -19,12 +19,12 @@
  * "Per session" is per context: the session's id, and the subagent's `agent_id` when there is one. What a context
  * was given is kept under tmp/cache/procedure-at-edit/. A crash blocks the call (`failClosed`).
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
+import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
 
@@ -189,41 +189,42 @@ export function bashEdits(command, root) {
   return [...new Set([...text.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
 }
 
-/** The git checkout holding `path` (a file or folder, which need not exist yet), or null. */
-function checkoutOf(path) {
+/**
+ * The git checkout holding `path` (a file or folder, which need not exist yet), or null when git finds none. Throws
+ * when git cannot be started. `run` runs git: the real one, or a fake in a test.
+ */
+function checkoutOf(path, run) {
   let dir = path;
   while (!existsSync(dir)) {
     const up = dirname(dir);
     if (up === dir) return null;
     dir = up;
   }
-  try {
-    const cwd = statSync(dir).isDirectory() ? dir : dirname(dir);
-    return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch (error) {
-    if (error?.status === 128) return null; // git's exit when the folder is not inside a work tree
-    throw error;
-  }
+  const cwd = statSync(dir).isDirectory() ? dir : dirname(dir);
+  const top = run(cwd, "rev-parse", "--show-toplevel");
+  if (top.ok) return top.out;
+  if (top.reason === "spawn") throw new Error(`git rev-parse --show-toplevel could not run in ${cwd}: ${top.out}`);
+  return null; // git's exit when the folder is not inside a work tree
 }
 
 /**
  * What hook input `input` edits and runs, in which checkout: `{ root, edits, runs }`, with `edits` repo-relative;
- * null for any other call, or one outside a checkout.
+ * null for any other call, or one outside a checkout. `run` runs git.
  */
-export function callOf(input) {
+export function callOf(input, run = git) {
   const tool = input?.tool_name;
   const args = input?.tool_input ?? {};
   if (tool === "Bash") {
     const runs = runNames(args.command);
     const cwd = typeof input?.cwd === "string" ? input.cwd : process.cwd();
     const named = typeof args.command === "string" && /\b(?:docs|src|data|scripts)\//.test(args.command);
-    const root = runs.length || named ? checkoutOf(cwd) : null;
+    const root = runs.length || named ? checkoutOf(cwd, run) : null;
     const edits = root ? bashEdits(args.command, root) : [];
     return root && (runs.length || edits.length) ? { root, edits, runs } : null;
   }
   if (!["Edit", "Write", "MultiEdit"].includes(tool) || typeof args.file_path !== "string") return null;
   const file = isAbsolute(args.file_path) ? args.file_path : resolve(typeof input?.cwd === "string" ? input.cwd : process.cwd(), args.file_path);
-  const root = checkoutOf(dirname(file));
+  const root = checkoutOf(dirname(file), run);
   if (!root) return null;
   const rel = relative(root, file).split("\\").join("/");
   return rel.startsWith("../") ? null : { root, edits: [rel], runs: [] };
@@ -308,9 +309,9 @@ async function loadLib() {
   return { loadMetaPages: pages.loadMetaPages, parsePage: sections.parsePage, matchSections: sections.matchSections, selectIds: sections.selectIds };
 }
 
-/** The answer for hook input `input`, or null; `dir` holds what each context was given. */
-export async function decide(input, dir, mode, lib = loadLib) {
-  const call = callOf(input);
+/** The answer for hook input `input`, or null; `dir` holds what each context was given, and `run` runs git. */
+export async function decide(input, dir, mode, lib = loadLib, run = git) {
+  const call = callOf(input, run);
   if (!call) return null;
   const file = stateFile(dir, input);
   const delivered = given(file);

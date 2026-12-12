@@ -16,8 +16,9 @@
 import { mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import type { GitRun } from "./git-run.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
-import { fileSharedRecord, gitIn, readSharedRecord, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
+import { fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
 import type { ErrorKey } from "./verify.ts";
 
 /** The record a full verify leaves: when it ran, the commit it checked, and its raw error keys; a shared copy adds the checkout it ran in. */
@@ -101,7 +102,7 @@ export function unkeyedFailure(key: ErrorKey): boolean {
  * under the inputs key of `run.head`, naming `checkout` (a snapshot names the checkout it builds for). A run that
  * crashed, or started with a tracked change outside `REUSABLE_ROOTS`, removes the checkout's record and files nothing.
  */
-export function recordFullRun(root: string, run: { head: string; dirty: readonly string[]; keys: ErrorKey[]; crashed: boolean }, checkout = root): void {
+export function recordFullRun(root: string, run: { head: string; dirty: readonly string[]; keys: ErrorKey[]; crashed: boolean }, checkout = root, git: GitRun = STORE_GIT): void {
   const file = join(root, LAST_FULL_REL);
   if (run.crashed || run.dirty.some(outsideReusable)) {
     rmSync(file, { force: true });
@@ -110,33 +111,33 @@ export function recordFullRun(root: string, run: { head: string; dirty: readonly
   const record: LastFull = { saved: new Date().toISOString(), head: run.head, keys: run.keys };
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
-  const key = treeInputsKey(root, run.head, REUSABLE_ROOTS);
-  if (key) fileSharedRecord(root, VERIFY_STORE, key, { ...record, checkout } satisfies LastFull);
+  const key = treeInputsKey(root, run.head, REUSABLE_ROOTS, git);
+  if (key) fileSharedRecord(root, VERIFY_STORE, key, { ...record, checkout } satisfies LastFull, git);
 }
 
 /** A record a reuse may take, and the paths `git diff` names between its commit and the commit judged (null when its commit is gone). */
 export type ReuseCandidate = { record: LastFull | undefined; changed: readonly string[] | null };
 
 /** The paths that differ between commits `from` and `to` in the checkout at `root`, or null when `from` no longer exists. */
-export function changedBetween(root: string, from: string, to: string): string[] | null {
-  if (!gitIn(root, ["cat-file", "-e", `${from}^{commit}`]).ok) return null;
-  const diff = gitIn(root, ["diff", "--name-only", "-z", from, to]);
+export function changedBetween(root: string, from: string, to: string, git: GitRun = STORE_GIT): string[] | null {
+  if (!git(root, "cat-file", "-e", `${from}^{commit}`).ok) return null;
+  const diff = git(root, "diff", "--name-only", "-z", from, to);
   if (!diff.ok) throw new Error(`git diff ${from} ${to} failed in ${root}`);
   return diff.out.split("\0").filter(Boolean);
 }
 
 /** The checkout's own record, judged against commit `head`. */
-export function ownCandidate(root: string, head: string): ReuseCandidate {
+export function ownCandidate(root: string, head: string, git: GitRun = STORE_GIT): ReuseCandidate {
   const file = join(root, LAST_FULL_REL);
   const record = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as LastFull) : undefined;
-  return { record, changed: record ? changedBetween(root, record.head, head) : null };
+  return { record, changed: record ? changedBetween(root, record.head, head, git) : null };
 }
 
 /** The shared store's record for the inputs key of commit `head`, or undefined when none is filed. */
-export function sharedCandidate(root: string, head: string): ReuseCandidate | undefined {
-  const key = treeInputsKey(root, head, REUSABLE_ROOTS);
-  const record = key ? readSharedRecord<LastFull>(root, VERIFY_STORE, key) : undefined;
-  return record ? { record, changed: changedBetween(root, record.head, head) } : undefined;
+export function sharedCandidate(root: string, head: string, git: GitRun = STORE_GIT): ReuseCandidate | undefined {
+  const key = treeInputsKey(root, head, REUSABLE_ROOTS, git);
+  const record = key ? readSharedRecord<LastFull>(root, VERIFY_STORE, key, git) : undefined;
+  return record ? { record, changed: changedBetween(root, record.head, head, git) } : undefined;
 }
 
 export type PickedRecord = { record: LastFull; changed: readonly string[]; from: "own" | "shared" } | { reason: string };

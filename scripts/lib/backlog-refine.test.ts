@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,11 +6,13 @@ import { afterEach, describe, it } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
-import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
+import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
+import { git, gitWithEnv } from "./git-run.ts";
+import { gitCalls, type GitMock, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
@@ -29,21 +30,33 @@ function write(rel: string, text: string): void {
   writeFileSync(join(root, rel), text);
 }
 
-function git(...args: string[]): void {
-  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args], { cwd: root, encoding: "utf8" });
-  assert.equal(run.status, 0, run.stderr);
+/** Runs git in `root`, at ISO date `date` when given, and asserts it succeeds. */
+function must(date: string | null, ...args: string[]): void {
+  const run = date ? gitWithEnv({ GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` }).git : git;
+  const r = run(root, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args);
+  assert.equal(r.ok, true, r.out);
 }
 
-/** Commits everything at ISO date `date`, with `subject` as the commit's (the date by default). */
-function commit(date: string, subject = date): void {
-  git("add", "-A");
-  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", subject], {
-    cwd: root,
-    encoding: "utf8",
-    env: { ...process.env, GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` },
-  });
-  assert.equal(run.status, 0, run.stderr);
+/** Commits everything at ISO date `date`. */
+function commit(date: string): void {
+  must(null, "add", "-A");
+  must(date, "commit", "-q", "-m", date);
 }
+
+/** A commit's time in `git log --format=%x00%ct` output: noon of ISO date `date`, in seconds. */
+const at = (date: string): number => Date.parse(`${date}T12:00:00Z`) / 1000;
+
+/** One commit of a `git log --format=%x00%ct --name-only` (or `--name-status`) answer, at ISO date `date`. */
+const logged = (date: string, ...lines: string[]): string => `\0${at(date)}\n\n${lines.join("\n")}\n`;
+
+/** Epic `name`'s file, relative to the root. */
+const inEpics = (name: string): string => `${EPICS_DIR}/${name}`;
+
+/** The `git log` the report's last edits run, before its `--` and paths. */
+const LAST_EDITS = `log --relative --format=%x00%ct --name-only --fixed-strings --invert-grep --grep=${MIGRATION_SUBJECT} --grep=${EPIC_MOVE_SUBJECT} --`;
+
+/** The `git log` the report's ideas' first commits run. */
+const FIRST_ADDED = "log --relative -M --diff-filter=AR --name-status --format=%x00%ct";
 
 /** What the store of `root` is seeded from: the stories put so far, their states, and the epics' priorities. */
 let stories = new Map<string, Story>();
@@ -52,10 +65,9 @@ let epics: Record<string, number | null> = {};
 
 const seed = (): void => void seedRoot(root, [...stories.values()], states, epics);
 
-/** An empty git repository with an empty store. */
+/** A checkout with an empty store; the report's git is mocked, and only the dates test inits a repository. */
 function repo(): void {
   root = tempCheckout("backlog-refine-");
-  git("init", "-q");
   stories = new Map();
   states = {};
   epics = {};
@@ -96,7 +108,8 @@ function sectionOf(lines: string[], title: string): string[] {
   return out;
 }
 
-const report = (): string[] => refineReport(load(), join(root, "no-ledger.md"));
+/** The report, its git answered by `run`: by default every `git log` is empty, as in a repository with no commit. */
+const report = (run: GitMock = mockGit({}, "")): string[] => refineReport(load(), join(root, "no-ledger.md"), run);
 
 function cleanup(): void {
   if (root) forgetStore(root);
@@ -108,11 +121,12 @@ describe("backlog-refine: git dates", () => {
 
   it("takes each file's last edit from one log, and an idea's first commit through its renames", () => {
     repo();
+    must(null, "init", "-q");
     write("old/i.md", "# i\n");
     write(`${STORIES_DIR}/a.md`, "one\n");
     commit("2026-09-01");
     mkdirSync(join(root, IDEAS_DIR), { recursive: true });
-    git("mv", "old/i.md", `${IDEAS_DIR}/i.md`);
+    must(null, "mv", "old/i.md", `${IDEAS_DIR}/i.md`);
     write(`${STORIES_DIR}/a.md`, "two\n");
     commit("2026-11-01");
     const edits = lastEdits(root, [STORIES_DIR]);
@@ -133,37 +147,14 @@ describe("backlog-refine: the report", () => {
     write(`${EPICS_DIR}/r.md`, "# r\n\n**Status:** REFINING\n");
     write(`${REJECTED_DIR}/x.md`, "# x\n");
     priorities({ "e.md": 1, "f.md": 2, "r.md": 3 });
-    commit("2026-11-01");
     for (const s of [story("a"), story("b", { epic: "f.md" }), story("c", { epic: "r.md" }), story("d", { epic: "x.md" })]) put(s);
-    commit("2026-11-10");
-    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\nChanged.\n");
-    commit("2026-11-20");
-    const recheck = sectionOf(report(), "stories to recheck");
+    // The stories were last edited on 2026-11-10; epic e.md on 2026-11-20, after them, and f.md before them.
+    const epicsLog = logged("2026-11-20", inEpics("e.md")) + logged("2026-11-01", ...["e.md", "f.md", "r.md"].map(inEpics));
+    const run = mockGit({ log: (args) => (args.at(-1) === STORIES_DIR ? logged("2026-11-10", ...["a", "b", "c", "d"].map((id) => `${STORIES_DIR}/${id}.md`)) : epicsLog) });
+    const recheck = sectionOf(report(run), "stories to recheck");
     assert.deepEqual(recheck, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "c: epic r.md refining", "d: epic x.md in rejected/"]);
-  });
-
-  it("reads the same dates once the migration's commit has touched every story and epic", () => {
-    repo();
-    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\n**Priority:** 1\n");
-    write(`${EPICS_DIR}/f.md`, "# f\n\n**Status:** READY\n");
-    priorities({ "e.md": 1, "f.md": 2 });
-    commit("2026-11-01");
-    for (const s of [story("a"), story("b", { epic: "f.md" })]) put(s);
-    commit("2026-11-10");
-    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\n**Priority:** 1\n\nChanged.\n");
-    write(`${EPICS_DIR}/f.md`, "# f\n\n**Status:** READY\n\nChanged.\n");
-    commit("2026-11-20");
-    const before = sectionOf(report(), "stories to recheck");
-    assert.deepEqual(before, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "b: epic f.md changed 2026-11-20, after the story (2026-11-10)"]);
-    // The migration's one commit: both stories and one of the two epics, later than every other commit.
-    write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n\nChanged.\n");
-    for (const id of ["a", "b"]) write(`${STORIES_DIR}/${id}.md`, `${readFileSync(join(root, STORIES_DIR, `${id}.md`), "utf8")}\n`);
-    commit("2026-12-01", MIGRATION_SUBJECT);
-    assert.deepEqual(sectionOf(report(), "stories to recheck"), before);
-    // A later edit of a story counts as before.
-    write(`${STORIES_DIR}/a.md`, `${readFileSync(join(root, STORIES_DIR, "a.md"), "utf8")}\n`);
-    commit("2026-12-02");
-    assert.deepEqual(sectionOf(report(), "stories to recheck"), [before[1]]);
+    // Two logs, each passing over the migration's and the epic move's commits, which touched every file at once.
+    assert.deepEqual(gitCalls(run), [`${LAST_EDITS} ${STORIES_DIR}`, `${LAST_EDITS} ${["e.md", "f.md", "r.md"].map(inEpics).join(" ")}`]);
   });
 
   it("lists each story not done that carries skipRetro, with its epic or lone", () => {
@@ -171,7 +162,6 @@ describe("backlog-refine: the report", () => {
     write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "e.md": 1 });
     for (const s of [story("a", { skipRetro: true }), story("b", { epic: null, skipRetro: true }), story("c", { status: "done", skipRetro: true }), story("d")]) put(s);
-    commit("2026-11-10");
     assert.deepEqual(sectionOf(report(), "no retro (skipRetro):"), ["a (e.md)", "b (lone)"]);
     put(story("a"));
     put(story("b", { epic: null }));
@@ -183,7 +173,6 @@ describe("backlog-refine: the report", () => {
     write(`${EPICS_DIR}/e.md`, "# e\n\n**Status:** READY\n");
     priorities({ "e.md": 1 });
     for (const s of [story("a", { body: "The part.\n\n**Definition of Done:** it holds.\n" }), story("b", { epic: null, body: "The spec.\n" }), story("c"), story("d", { status: "done", body: "The part.\n" })]) put(s);
-    commit("2026-11-10");
     assert.deepEqual(sectionOf(report(), "no Definition of Done, not ready until they get one:"), ["a (e.md)", "b (lone)"]);
   });
 
@@ -193,12 +182,11 @@ describe("backlog-refine: the report", () => {
     write(`${EPICS_DIR}/empty.md`, "# empty\n\n**Status:** READY\n");
     priorities({ "empty.md": 1 });
     write(`${IDEAS_DIR}/old.md`, "# old\n");
-    commit("2026-10-01");
     write(`${IDEAS_DIR}/new.md`, "# new\n");
-    commit("2026-11-30");
     put(story("s", { epic: "n.md" }));
     put(story("t", { epic: null, priority: null }));
-    const lines = report();
+    const run = mockGit({ [FIRST_ADDED]: logged("2026-11-30", `A\t${IDEAS_DIR}/new.md`) + logged("2026-10-01", `A\t${IDEAS_DIR}/old.md`) }, "");
+    const lines = report(run);
     assert.deepEqual(sectionOf(lines, "no priority"), ["epic n.md (READY)", "story t"]);
     assert.deepEqual(sectionOf(lines, "ready epics with no story"), ["empty.md"]);
     assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);

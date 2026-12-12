@@ -5,7 +5,14 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
-import { type GitRun, gitRaw } from "./git-run.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git, gitRaw } from "./git-run.ts";
+
+const A = "1111111111111111111111111111111111111111";
+const B = "2222222222222222222222222222222222222222";
+const C = "3333333333333333333333333333333333333333";
+/** `git ls-files -s -z`'s entries for `a.md`, `b.md` and `dir/c.md`. */
+const INDEX = `100644 ${A} 0\ta.md\x00100644 ${B} 0\tb.md\x00100644 ${C} 0\tdir/c.md\x00`;
 
 describe("run-queue-branch-files: commitChanges", () => {
   const roots: string[] = [];
@@ -13,140 +20,154 @@ describe("run-queue-branch-files: commitChanges", () => {
     for (const r of roots.splice(0)) rmSync(r, { recursive: true, force: true });
   });
 
-  /** One git command's output, or a throw: the fixture's and the assertions' git. */
-  function run(root: string, ...args: string[]): string {
-    const r = gitRaw(root, ...args);
-    if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.out}`);
-    return r.out.trim();
-  }
-
-  /** A temp repo with `a.md`, `b.md` and `dir/c.md` committed. */
-  function fixture(): string {
+  /** A temp folder holding `a.md`, `b.md` and `dir/c.md`: the worktree a mocked git stands beside. */
+  function tree(): string {
     const root = mkdtempSync(join(tmpdir(), "branch-files-"));
     roots.push(root);
-    run(root, "init", "-q", "-b", "main");
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) run(root, "config", k!, v!);
     mkdirSync(join(root, "dir"));
     writeFileSync(join(root, "a.md"), "a\n");
     writeFileSync(join(root, "b.md"), "b\n");
     writeFileSync(join(root, "dir/c.md"), "c\n");
-    run(root, "add", "-A");
-    run(root, "commit", "-q", "-m", "fixture");
     return root;
   }
 
-  const commits = (root: string): number => Number(run(root, "rev-list", "--count", "HEAD"));
-  const subject = (root: string): string => run(root, "log", "-1", "--format=%s");
-  const inCommit = (root: string): string[] => run(root, "show", "--format=", "--name-status", "--no-renames", "HEAD").split("\n").sort();
-  const status = (root: string): string => run(root, "status", "--porcelain=v1");
+  const read = (root: string, path: string): string | null => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
 
-  /** A git that fails every `commit` with `message` and runs the rest. */
-  const failingCommit = (message: string): GitRun => (cwd, ...args) => (args[0] === "commit" ? { ok: false, out: message, reason: "other" } : gitRaw(cwd, ...args));
-
-  it("writes a new file and an existing one, in one commit", () => {
-    const root = fixture();
+  it("commits a real repo's write, delete and move in one commit of those paths, and nothing on a second call", () => {
+    const root = tree();
+    const run = (...args: string[]): string => {
+      const r = git(root, ...args);
+      assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+      return r.out;
+    };
+    run("init", "-q", "-b", "main");
+    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) run("config", k!, v!);
+    run("add", "-A");
+    run("commit", "-q", "-m", "fixture");
+    writeFileSync(join(root, "stray.md"), "stray\n");
     const changes: BranchChange[] = [
       { kind: "write", path: "new/deep/n.md", content: "n\n" },
       { kind: "write", path: "a.md", content: "a2\n" },
-    ];
-    assert.equal(commitChanges(gitRaw, root, changes, "write two"), null);
-    assert.equal(commits(root), 2);
-    assert.equal(subject(root), "write two");
-    assert.deepEqual(inCommit(root), ["A\tnew/deep/n.md", "M\ta.md"]);
-    assert.equal(readFileSync(join(root, "a.md"), "utf8"), "a2\n");
-    assert.equal(status(root), "");
-  });
-
-  it("deletes a file", () => {
-    const root = fixture();
-    assert.equal(commitChanges(gitRaw, root, [{ kind: "delete", path: "b.md" }], "delete b"), null);
-    assert.deepEqual(inCommit(root), ["D\tb.md"]);
-    assert.equal(existsSync(join(root, "b.md")), false);
-    assert.equal(status(root), "");
-  });
-
-  it("moves a file, into a folder that does not exist yet", () => {
-    const root = fixture();
-    assert.equal(commitChanges(gitRaw, root, [{ kind: "move", from: "dir/c.md", to: "done/c.md" }], "move c"), null);
-    assert.deepEqual(inCommit(root), ["A\tdone/c.md", "D\tdir/c.md"]);
-    assert.equal(readFileSync(join(root, "done/c.md"), "utf8"), "c\n");
-    assert.equal(existsSync(join(root, "dir/c.md")), false);
-    assert.equal(status(root), "");
-  });
-
-  it("commits only the listed paths, leaving other work in the tree", () => {
-    const root = fixture();
-    writeFileSync(join(root, "b.md"), "b edited\n");
-    run(root, "add", "--", "b.md");
-    writeFileSync(join(root, "stray.md"), "stray\n");
-    assert.equal(commitChanges(gitRaw, root, [{ kind: "write", path: "a.md", content: "a2\n" }], "only a"), null);
-    assert.deepEqual(inCommit(root), ["M\ta.md"]);
-    assert.equal(status(root), "M  b.md\n?? stray.md");
-  });
-
-  it("commits nothing on a second call with the same list", () => {
-    const root = fixture();
-    const changes: BranchChange[] = [
-      { kind: "write", path: "n.md", content: "n\n" },
       { kind: "delete", path: "b.md" },
       { kind: "move", from: "dir/c.md", to: "done/c.md" },
     ];
-    assert.equal(commitChanges(gitRaw, root, changes, "all three"), null);
-    assert.equal(commits(root), 2);
-    assert.deepEqual(inCommit(root), ["A\tdone/c.md", "A\tn.md", "D\tb.md", "D\tdir/c.md"]);
-    assert.equal(commitChanges(gitRaw, root, changes, "all three"), null);
-    assert.equal(commits(root), 2);
-    assert.equal(status(root), "");
+    assert.equal(commitChanges(gitRaw, root, changes, "all four"), null);
+    assert.equal(run("log", "-1", "--format=%s"), "all four");
+    assert.deepEqual(run("show", "--format=", "--name-status", "--no-renames", "HEAD").split("\n").sort(), ["A\tdone/c.md", "A\tnew/deep/n.md", "D\tb.md", "D\tdir/c.md", "M\ta.md"]);
+    assert.equal(commitChanges(gitRaw, root, changes, "all four"), null);
+    assert.equal(run("rev-list", "--count", "HEAD"), "2");
+    assert.equal(run("status", "--porcelain=v1"), "?? stray.md");
   });
 
   it("commits nothing for an empty list", () => {
-    const root = fixture();
-    assert.equal(commitChanges(gitRaw, root, [], "none"), null);
-    assert.equal(commits(root), 1);
+    const run = mockGit();
+    assert.equal(commitChanges(run, "/r", [], "none"), null);
+    assert.deepEqual(gitCalls(run), []);
   });
 
-  it("leaves the tree as it was when the commit fails", () => {
-    const root = fixture();
+  it("writes a file, deletes a tracked one, deletes an untracked one from disk alone, and commits the staged paths", () => {
+    const root = tree();
+    writeFileSync(join(root, "loose.md"), "loose\n");
+    const run = mockGit({
+      "ls-files -s": INDEX,
+      "ls-files --error-unmatch -- b.md": "b.md\n",
+      "ls-files --error-unmatch -- loose.md": gitFail("error: pathspec 'loose.md' did not match any file(s) known to git"),
+      add: "",
+      rm: "",
+      diff: "new/n.md\0b.md\0",
+      commit: "",
+    });
+    const changes: BranchChange[] = [
+      { kind: "write", path: "new/n.md", content: "n\n" },
+      { kind: "delete", path: "b.md" },
+      { kind: "delete", path: "loose.md" },
+    ];
+    assert.equal(commitChanges(run, root, changes, "three"), null);
+    assert.deepEqual(gitCalls(run), [
+      "ls-files -s -z -- new/n.md b.md loose.md",
+      "add -- new/n.md",
+      "ls-files --error-unmatch -- b.md",
+      "rm -q -f -- b.md",
+      "ls-files --error-unmatch -- loose.md",
+      "diff --cached --name-only --no-renames -z HEAD -- new/n.md b.md loose.md",
+      "commit -m three -- new/n.md b.md",
+    ]);
+    assert.deepEqual([read(root, "new/n.md"), read(root, "loose.md")], ["n\n", null]);
+  });
+
+  it("moves a file into a folder that does not exist yet, and finishes a move an earlier call made but did not commit", () => {
+    const root = tree();
+    writeFileSync(join(root, "moved.md"), "a\n");
+    rmSync(join(root, "a.md"));
+    const run = mockGit({ "ls-files -s": INDEX, "ls-files --error-unmatch": "a.md\n", add: "", mv: "", rm: "", diff: "", commit: "" });
+    const changes: BranchChange[] = [
+      { kind: "move", from: "dir/c.md", to: "done/c.md" },
+      { kind: "move", from: "a.md", to: "moved.md" },
+    ];
+    assert.equal(commitChanges(run, root, changes, "moves"), null);
+    assert.deepEqual(gitCalls(run), [
+      "ls-files -s -z -- dir/c.md done/c.md a.md moved.md",
+      "mv -- dir/c.md done/c.md",
+      "add -- moved.md",
+      "ls-files --error-unmatch -- a.md",
+      "rm -q --cached -- a.md",
+      "diff --cached --name-only --no-renames -z HEAD -- dir/c.md done/c.md a.md moved.md",
+    ]);
+    assert.ok(existsSync(join(root, "done")), "the move's folder is made before git mv");
+  });
+
+  it("takes git's 'nothing to commit' as done", () => {
+    const root = tree();
+    const run = mockGit({ "ls-files": INDEX, add: "", diff: "a.md\0", commit: gitFail("nothing added to commit but untracked files present") });
+    assert.equal(commitChanges(run, root, [{ kind: "write", path: "a.md", content: "a2\n" }], "a"), null);
+  });
+
+  it("puts the paths back, in the index and on disk, when the commit fails", () => {
+    const root = tree();
     writeFileSync(join(root, "a.md"), "a unstaged\n");
-    const before = status(root);
+    const run = mockGit({ "ls-files -s": INDEX, "ls-files --error-unmatch": "", add: "", rm: "", mv: "", diff: "a.md\0", commit: gitFail("commit refused"), "update-index": "" });
     const changes: BranchChange[] = [
       { kind: "write", path: "a.md", content: "a2\n" },
       { kind: "write", path: "n.md", content: "n\n" },
       { kind: "delete", path: "b.md" },
       { kind: "move", from: "dir/c.md", to: "done/c.md" },
     ];
-    assert.equal(commitChanges(failingCommit("commit refused"), root, changes, "fails"), "commit refused");
-    assert.equal(commits(root), 1);
-    assert.equal(status(root), before);
-    assert.equal(readFileSync(join(root, "a.md"), "utf8"), "a unstaged\n");
-    assert.equal(readFileSync(join(root, "b.md"), "utf8"), "b\n");
-    assert.equal(readFileSync(join(root, "dir/c.md"), "utf8"), "c\n");
-    assert.equal(existsSync(join(root, "n.md")), false);
-    assert.equal(existsSync(join(root, "done/c.md")), false);
-    // The same list then commits with a git that works.
-    assert.equal(commitChanges(gitRaw, root, changes, "works"), null);
-    assert.equal(commits(root), 2);
-    assert.equal(status(root), "");
+    assert.equal(commitChanges(run, root, changes, "fails"), "commit refused");
+    assert.deepEqual(gitCalls(run).filter((c) => c.startsWith("update-index")), [
+      `update-index --add --cacheinfo 100644,${A},a.md`,
+      "update-index --force-remove -- n.md",
+      `update-index --add --cacheinfo 100644,${B},b.md`,
+      `update-index --add --cacheinfo 100644,${C},dir/c.md`,
+      "update-index --force-remove -- done/c.md",
+    ]);
+    assert.deepEqual(
+      ["a.md", "n.md", "b.md", "dir/c.md", "done/c.md"].map((p) => read(root, p)),
+      ["a unstaged\n", null, "b\n", "c\n", null],
+    );
   });
 
-  it("returns git's message and undoes the earlier changes when a later one fails", () => {
-    const root = fixture();
+  it("returns a step's message, with each failure to put a path back, and undoes the earlier changes", () => {
+    const root = tree();
+    const run = mockGit({ "ls-files -s": INDEX, "ls-files --error-unmatch": "", rm: "", "update-index --force-remove": gitFail("fatal: index busy", "busy"), "update-index": "" });
     const changes: BranchChange[] = [
       { kind: "delete", path: "b.md" },
       { kind: "move", from: "missing.md", to: "done/missing.md" },
     ];
-    const failed = commitChanges(gitRaw, root, changes, "fails");
-    assert.match(failed ?? "", /cannot move missing\.md/);
-    assert.equal(commits(root), 1);
-    assert.equal(status(root), "");
-    assert.equal(readFileSync(join(root, "b.md"), "utf8"), "b\n");
+    assert.equal(
+      commitChanges(run, root, changes, "fails"),
+      [
+        "cannot move missing.md to done/missing.md: neither file exists",
+        "putting the paths back failed: fatal: index busy",
+        "putting the paths back failed: fatal: index busy",
+      ].join("\n"),
+    );
+    assert.equal(read(root, "b.md"), "b\n");
   });
 
-  it("commits a change an earlier call applied but did not commit", () => {
-    const root = fixture();
-    run(root, "mv", "--", "a.md", "moved.md");
-    assert.equal(commitChanges(gitRaw, root, [{ kind: "move", from: "a.md", to: "moved.md" }], "finish the move"), null);
-    assert.deepEqual(inCommit(root), ["A\tmoved.md", "D\ta.md"]);
-    assert.equal(status(root), "");
+  it("returns git's message when it cannot read the index, and changes nothing", () => {
+    const root = tree();
+    const run = mockGit({ "ls-files": gitFail("fatal: index file corrupt\n") });
+    assert.equal(commitChanges(run, root, [{ kind: "delete", path: "b.md" }], "x"), "fatal: index file corrupt");
+    assert.equal(read(root, "b.md"), "b\n");
   });
 });

@@ -1,23 +1,23 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
-import { migrateToStore } from "../backlog.ts";
 import { backlogRules } from "./backlog-commands.ts";
 import type { MigrateOutcome } from "./backlog-migrate.ts";
-import { createStore, memoryStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
-import { backupStore } from "./backlog-store-backup.ts";
-import { forgetStore, storeFor } from "./backlog-store-for.ts";
+import { SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
+import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
-import { STORIES_DIR, storyId } from "./plan-paths.ts";
+import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
+import { git, gitInput, type GitInputRun, gitRaw } from "./git-run.ts";
+import { STORIES_DIR } from "./plan-paths.ts";
 import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import type { MainCheckout } from "./checkouts.ts";
+import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 
-// Every database here is in the git folder of a temp repository of its own.
+// Every database here is in the `.git` folder of a temp checkout of its own, which git is mocked to name; one test
+// runs the checkout step of a real repository.
 
 const NEXT = STORE_VERSION + 1;
 const TODO = { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} };
@@ -35,16 +35,13 @@ describe("prepareStore", () => {
   let root: MainCheckout;
   let logged: string[];
   let migrated: number;
-  let madeStore: boolean;
+  let fake: SnapshotGit & { run: GitMock };
 
-  const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
   const db = (): string => join(root, ".git", "backlog", "store.db");
-  /** Writes story `id`'s file and commits it. */
+  /** Writes story `id`'s file. */
   const story = (id: string, front: Record<string, unknown> = {}): void => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     writeFileSync(join(root, STORIES_DIR, `${id}.md`), storyText(front));
-    sh("add", "-A");
-    sh("commit", "-q", "-m", `${id}: a story`);
   };
   /** A database at `version` holding `stories`, closed. */
   const database = (version: number, stories: Record<string, unknown> = { a: TODO }): void => {
@@ -57,6 +54,7 @@ describe("prepareStore", () => {
       migrated++;
       return { did: "refused", lines: ["a runner is alive in /main", "migrate --write refused: no database was written and no file changed"], code: 1 };
     },
+    git: fake,
     ...more,
   });
   /** A step that marks the store it upgraded, and the code's version one above the store's. */
@@ -66,15 +64,14 @@ describe("prepareStore", () => {
     root = tempCheckout("backlog-startup-");
     logged = [];
     migrated = 0;
-    madeStore = false;
-    sh("init", "-q", "-b", "main");
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
-    writeFileSync(join(root, ".gitignore"), "tmp/\n");
+    // The clone has no snapshot here or on origin, and tracks no `.state.json` file.
+    fake = {
+      run: mockGit({ "rev-parse --git-common-dir": `${join(root, ".git")}\n`, "ls-files": "", [`for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`]: "", fetch: gitFail("couldn't find remote ref", "no-such-ref") }),
+      input: mock.fn<GitInputRun>(() => assert.fail("no git with input")),
+    };
     story("a");
   });
   afterEach(() => {
-    if (madeStore) storeFor(root).close();
-    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -163,6 +160,18 @@ describe("prepareStore", () => {
   });
 
   it("runs the epics' move as the checkout step from version 4, before the store's step, and a failed move leaves the store at 4", () => {
+    rmSync(root, { recursive: true, force: true });
+    const repo = mkdtempSync(join(tmpdir(), "backlog-startup-"));
+    const sh = (...args: string[]): string => {
+      const r = git(repo, ...args);
+      assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+      return r.out;
+    };
+    sh("init", "-q", "-b", "main", "--template=");
+    root = mainCheckout(repo);
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"]] as const) sh("config", key, value);
+    writeFileSync(join(root, ".gitignore"), "tmp/\n");
+    story("a");
     // The old layout, built on purpose: an epic in each old folder.
     const READY = "docs/backlog/epics/ready";
     const write = (rel: string, text: string): void => {
@@ -177,12 +186,13 @@ describe("prepareStore", () => {
     database(4);
 
     write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n\nMore.\n");
-    const failed = prepareStore(root, deps());
+    const real = { git: { run: gitRaw, input: gitInput } };
+    const failed = prepareStore(root, deps(real));
     assert.match(failed!, /^the backlog store is at version 4 and this code is at version 9, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([logged, storeVersion(db())], [[], 4]);
 
     sh("checkout", "--", `${READY}/alpha.md`);
-    assert.equal(prepareStore(root, deps()), null);
+    assert.equal(prepareStore(root, deps(real)), null);
     assert.equal(storeVersion(db()), 9);
     assert.equal(logged.length, 4);
     assert.match(logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
@@ -205,16 +215,11 @@ describe("prepareStore", () => {
     assert.deepEqual([logged, storeVersion(db())], [[], NEXT]);
   });
 
-  it("migrates a clone with no store whose story files still hold their state", () => {
+  it("migrates a clone with no store whose story files still hold their state, and logs the migration's lines", () => {
     story("old", { status: "todo", priority: 3 });
-    const line = prepareStore(root, deps({ migrate: migrateToStore }));
-    madeStore = existsSync(db());
-    assert.equal(line, null, logged.join("\n"));
-    assert.equal(storeFor(root).story(storyId("old"))?.priority?.value, 3);
-    assert.ok(!/"status"|"priority"/.test(readFileSync(join(root, STORIES_DIR, "old.md"), "utf8")));
-    assert.equal(sh("status", "--porcelain"), "");
-    assert.match(logged[0]!, /^there is no backlog store at .*, and the story files still hold their state: moving it into a store$/);
-    assert.match(logged.at(-1)!, /read the same before and after$/);
+    const done: MigrateOutcome = { did: "migrated", lines: ["moved 2 stories into the store", "every command read the same before and after"], code: 0 };
+    assert.equal(prepareStore(root, deps({ migrate: (at) => (assert.equal(at, root), done) })), null);
+    assert.deepEqual(logged, [`there is no backlog store at ${db()}, and the story files still hold their state: moving it into a store`, ...done.lines]);
   });
 
   it("returns a migration's refusal as one line, and logs its lines", () => {
@@ -232,18 +237,15 @@ describe("prepareStore", () => {
   });
 
   it("returns the line that names `restore` for a clone with no store and a snapshot", () => {
-    const store = memoryStore(backlogRules, null);
-    try {
-      assert.equal(backupStore(root, store).snapshot, "committed");
-    } finally {
-      store.close();
-    }
-    assert.match(prepareStore(root, deps())!, /^there is no backlog store at .* has a snapshot at .*: run `npm run backlog -- restore` to rebuild the store from it$/);
+    fake.run = mockGit({ "rev-parse --git-common-dir": `${join(root, ".git")}\n`, "ls-files": "", "for-each-ref": `${SNAPSHOT_REF} s1\n` });
+    assert.equal(prepareStore(root, deps()), `there is no backlog store at ${db()}, and this clone has a snapshot at ${SNAPSHOT_REF}: run \`npm run backlog -- restore\` to rebuild the store from it`);
     assert.deepEqual([logged, migrated, existsSync(db())], [[], 0, false]);
   });
 
   it("returns the line that names `migrate --write` for a clone with no store, no old-format file and no snapshot", () => {
     assert.match(prepareStore(root, deps())!, /^there is no backlog store at .*: `npm run backlog -- migrate --write` makes an empty store$/);
     assert.deepEqual([logged, migrated, existsSync(db())], [[], 0, false]);
+    // The store's place is asked once here and once by the clone's open.
+    assert.deepEqual(gitCalls(fake.run), ["rev-parse --git-common-dir", "rev-parse --git-common-dir", "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `fetch --no-tags origin ${SNAPSHOT_REF}:${SNAPSHOT_REF}`]);
   });
 });

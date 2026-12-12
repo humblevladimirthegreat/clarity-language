@@ -13,7 +13,8 @@ import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-stor
 import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedSessionBuild, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
-import { git as realGit } from "./lib/git-run.ts";
+import type { GitRun } from "./lib/git-run.ts";
+import { gitCalls, gitFail, mockGit, type GitMock } from "./lib/git-mock.ts";
 import { parallelRefusal, parseSettings, STOP_WHENS, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { storyFlagReason } from "./lib/runner-settings-commands.ts";
@@ -51,8 +52,21 @@ let cancelAnswer = { code: 0, out: "" };
 let releases: string[] = [];
 let releaseAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
-/** The message of each `git commit` the server's git was asked for (a `decide` write's). */
-let commits: string[] = [];
+/** The git the server runs: `mockedGit()`'s, unless a test sets another mock. */
+let gitRun: GitRun = mockGit();
+/** The commit a mocked `git rev-parse HEAD` answers. */
+const HEAD = "0123456789abcdef0123456789abcdef01234567";
+
+/** A mocked git with nothing staged and no backup: `rev-parse HEAD` answers `HEAD`, any other `rev-parse` fails. */
+function mockedGit(): GitMock {
+  return mockGit({ "rev-parse HEAD": HEAD, "rev-parse": gitFail("fatal: not a git repository"), "ls-files": "", add: "", commit: "", "for-each-ref": "" });
+}
+
+/** A mocked git that fails every command, as outside a repo: the doctor's. */
+const noRepo = (): GitMock => mockGit({}, gitFail("fatal: not a git repository"));
+
+/** The message of each `git commit` the server's mocked git was asked for (a write's). */
+const commits = (): string[] => gitCalls(gitRun as GitMock).flatMap((c) => (c.startsWith("commit ") ? [c.replace(/^commit --only --quiet -m (.*) -- .*$/, "$1")] : []));
 /** The server's terminal log lines. */
 let logged: string[] = [];
 
@@ -81,8 +95,8 @@ async function setUp(): Promise<void> {
   releases = [];
   releaseAnswer = { code: 0, out: "run-story: lone released: the runner carries it on from its handoff" };
   watchers = [];
-  commits = [];
   logged = [];
+  gitRun = mockedGit();
   ui = await createRunnerUi({
     root,
     port: 0,
@@ -108,12 +122,9 @@ async function setUp(): Promise<void> {
       writeWatcherPid(r, id, process.pid);
       return process.pid;
     },
-    git: (cwd, ...args) => {
-      if (args[0] === "commit") commits.push(args[args.indexOf("-m") + 1] ?? "");
-      return realGit(cwd, ...args);
-    },
+    git: (cwd, ...args) => gitRun(cwd, ...args),
     now: () => new Date("2026-12-10T09:00:00.000Z"),
-    doctor: async (r) => doctor(r, { git: realGit }),
+    doctor: async (r) => doctor(r, { git: noRepo() }),
   });
 }
 
@@ -126,20 +137,8 @@ async function tearDown(): Promise<void> {
   }
 }
 
-/** git's trimmed output in the test's root, or a throw when it fails. */
-function gitIn(...args: string[]): string {
-  const r = realGit(root, ...args);
-  if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.out}`);
-  return r.out;
-}
-
-/** Makes the test's root a git repo on `main`, with no hooks and no signing, and everything in it committed as `fixture`. */
-function gitRepo(): void {
-  gitIn("init", "-q", "-b", "main");
-  for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) gitIn("config", k!, v!);
-  gitIn("add", "-A");
-  gitIn("commit", "-q", "-m", "fixture");
-}
+/** The commands the server's mocked git was asked for that start with one of `verbs`. */
+const ran = (...verbs: string[]): string[] => gitCalls(gitRun as GitMock).filter((c) => verbs.some((v) => c.startsWith(`${v} `)));
 
 /** A request to the server with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
 function send(method: string, path: string, body?: string, headers: Record<string, string | undefined> = {}): Promise<Got> {
@@ -178,6 +177,8 @@ describe("runner-ui server", () => {
     const status = await send("GET", "/api/status");
     assert.equal(status.status, 200);
     assert.equal(JSON.parse(status.text).running, false);
+    // The status asks the server's git for the main checkout (for the load log and the usage), then for the backup refs.
+    assert.deepEqual(gitCalls(gitRun as GitMock), [...Array(2).fill("rev-parse --path-format=absolute --git-common-dir"), "for-each-ref --format=%(refname) %(objectname) refs/backlog/state refs/backlog/origin"]);
     // The test root is no git repo and has no backup, so the doctor's one line is the backup's note.
     assert.deepEqual((JSON.parse(status.text).doctor as { check: string }[]).filter((l) => l.check !== "backup"), []);
     const backlog = await send("GET", "/api/backlog");
@@ -501,7 +502,7 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
     assert.equal(events().length, 2);
     assert.equal(readFileSync(file, "utf8"), text);
-    assert.deepEqual(commits, []);
+    assert.deepEqual(commits(), []);
   });
 
   it("sets and clears a story's skipRetro as a command from ui, committing nothing, and refuses once its retro is recorded", async () => {
@@ -534,7 +535,7 @@ describe("runner-ui server", () => {
     assert.equal((await skip({ name: "lone", on: "yes" })).status, 400);
     assert.equal(store.events().length, 2);
     assert.equal(readFileSync(file, "utf8"), text);
-    assert.deepEqual(commits, []);
+    assert.deepEqual(commits(), []);
   });
 
   it("resumes a stopped story as a command from ui, as backlog resume does, and refuses one with no stop", async () => {
@@ -554,7 +555,7 @@ describe("runner-ui server", () => {
     assert.equal((await resume({ id: "missing" })).status, 404);
     assert.equal((await resume({ id: "../x" })).status, 400);
     assert.equal(store.events().length, before + 1);
-    assert.deepEqual(commits, []);
+    assert.deepEqual(commits(), []);
   });
 
   it("sets an epic's priority on its record, as a command from ui, leaving its file as it is", async () => {
@@ -575,7 +576,7 @@ describe("runner-ui server", () => {
     assert.equal(store.events().length, 3);
     assert.equal((await post(1, "missing.md")).status, 404);
     assert.equal(readFileSync(file, "utf8"), bare);
-    assert.deepEqual(commits, []);
+    assert.deepEqual(commits(), []);
   });
 
   it("writes a standing epic's refill story, commits it alone, and refuses a second while it is open", async () => {
@@ -583,7 +584,6 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_DIR, "opt.md"), "# Opt\n\n**Status:** READY\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
     writeFileSync(join(root, EPICS_DIR, "plain.md"), "# Plain\n\n**Status:** READY\n\n**Design authority:** none\n\n## Stories\n");
-    gitRepo();
     const refill = (epic: unknown): Promise<Got> => send("POST", "/api/control/refill", JSON.stringify({ epic }));
     const first = await refill("opt.md");
     assert.equal(first.status, 200);
@@ -592,16 +592,14 @@ describe("runner-ui server", () => {
     assert.ok(id, message);
     const rel = `${STORIES_DIR}/${id}.md`;
     assert.ok(existsSync(join(root, rel)));
-    assert.equal(gitIn("log", "-1", "--format=%s"), `refill ${id}: written for opt.md (runner UI)`);
-    assert.equal(gitIn("show", "--name-only", "--format=", "HEAD"), rel);
-    assert.equal(gitIn("status", "--porcelain"), "");
+    assert.deepEqual(ran("add", "commit"), [`add --all -- ${rel}`, `commit --only --quiet -m refill ${id}: written for opt.md (runner UI) -- ${rel}`]);
     const second = await refill("opt.md");
     assert.equal(second.status, 409);
     assert.deepEqual(JSON.parse(second.text), { ok: false, message: `open refill ${id}` });
     assert.deepEqual(JSON.parse((await refill("plain.md")).text), { ok: false, message: "not a standing epic" });
     assert.equal((await refill("../x")).status, 400);
     assert.equal((await refill(3)).status, 400);
-    assert.equal(gitIn("rev-list", "--count", "HEAD"), "2");
+    assert.equal(ran("commit").length, 1, "the refusals commit nothing");
     const items = JSON.parse((await send("GET", "/api/backlog")).text).items as { kind: string; name: string; priority: number | null; refill: { open: string | null; refusal: string | null } | null }[];
     const epic = items.find((item) => item.name === "opt.md");
     assert.equal(epic?.refill?.refusal, `open refill ${id}`);
@@ -627,14 +625,13 @@ describe("runner-ui server", () => {
     const decideBody = (body: Record<string, unknown>): Promise<Got> => send("POST", "/api/control/decide", JSON.stringify(body));
     const reply = (got: Got): { status: number; ok: boolean; message: string } => ({ status: got.status, ...(JSON.parse(got.text) as { ok: boolean; message: string }) });
 
-    /** Story `pick` and epic `e.md`, each parked, and story `free`, not parked, in a git repo; returns the store. */
+    /** Story `pick` and epic `e.md`, each parked, and story `free`, not parked; returns the store. */
     function parked(): BacklogStore {
       mkdirSync(join(root, EPICS_DIR), { recursive: true });
       writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** READY.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
       const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
       const story = (id: string, text: string): Story => ({ id: storyId(id), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
       const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });
-      gitRepo();
       for (const [kind, id, park] of [["story", ID, PARK], ["epic", "e.md", EPIC_PARK]] as const) {
         const r = store.apply({ kind: "parked", subject: { kind, id }, park }, "runner");
         assert.ok(r.ok, JSON.stringify(r));
@@ -648,24 +645,22 @@ describe("runner-ui server", () => {
         store.events().flatMap((e) => (e.command.kind === "decision-answered" ? [{ by: e.by, n: e.command.n }] : []));
       const first = reply(await decideBody({ target: ID, n: 1, answer: "B, for speed" }));
       assert.deepEqual({ ...first, message: "" }, { status: 200, ok: true, message: "" });
-      assert.match(first.message, /^runner-ui: pick: answered decision 1; committed [0-9a-f]{12}$/);
-      assert.deepEqual(commits, ["pick: user decision 1"]);
+      assert.equal(first.message, `runner-ui: pick: answered decision 1; committed ${HEAD.slice(0, 12)}`);
+      assert.deepEqual(commits(), ["pick: user decision 1"]);
       const again = reply(await decideBody({ target: ID, n: 1, answer: "C" }));
       assert.deepEqual(again, { status: 200, ok: true, message: "runner-ui: pick: decision 1 answered already; no commit: the file holds the answers" });
-      assert.equal(commits.length, 1);
+      assert.equal(commits().length, 1);
       const accepted = reply(await decideBody({ target: ID, n: 2, accept: true }));
-      assert.match(accepted.message, /^runner-ui: pick: answered decision 2; committed [0-9a-f]{12}; the park is lifted$/);
-      assert.deepEqual(commits, ["pick: user decision 1", "pick: user decision 2"]);
+      assert.equal(accepted.message, `runner-ui: pick: answered decision 2; committed ${HEAD.slice(0, 12)}; the park is lifted`);
+      assert.deepEqual(commits(), ["pick: user decision 1", "pick: user decision 2"]);
       const all = reply(await decideBody({ target: "e.md", all: true }));
-      assert.match(all.message, /^runner-ui: e\.md: answered decision 1; committed [0-9a-f]{12}; the park is lifted$/);
-      assert.deepEqual(commits, ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
+      assert.equal(all.message, `runner-ui: e.md: answered decision 1; committed ${HEAD.slice(0, 12)}; the park is lifted`);
+      assert.deepEqual(commits(), ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
       assert.deepEqual(answered(), [{ by: "ui", n: 1 }, { by: "ui", n: 2 }, { by: "ui", n: 1 }]);
       assert.equal(store.epic(epicFile("e.md"))?.park, undefined);
       const text = readFileSync(join(root, STORIES_DIR, `${ID}.md`), "utf8");
       assert.match(text, /\*\*User decision \(2026-12-10\):\*\* B, for speed/);
       assert.ok(!text.includes("C\n"), text);
-      assert.equal(gitIn("status", "--porcelain"), "");
-      assert.equal(gitIn("rev-list", "--count", "HEAD"), "4");
     });
 
     it("answers 409 for a decision number the park lacks or a target with no park, and 400 for a body of no shape, committing nothing", async () => {
@@ -678,7 +673,7 @@ describe("runner-ui server", () => {
       for (const body of [{ target: ID, n: "1", answer: "x" }, { target: ID, n: 1 }, { target: "../x", all: true }, { n: 1, answer: "x" }]) {
         assert.equal((await decideBody(body)).status, 400, JSON.stringify(body));
       }
-      assert.deepEqual(commits, []);
+      assert.deepEqual(commits(), []);
       assert.equal(store.events().filter((e) => e.command.kind === "decision-answered").length, 0);
     });
   });
@@ -762,7 +757,7 @@ describe("runner-ui server", () => {
 
   it("lists a claimed story in the status's sessionBuilds, with its fields", async () => {
     put([{ id: storyId("lone"), status: "running", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" }], { lone: { phases: ["1"], phase: "1" } });
-    gitRepo();
+    gitRun = mockGit({ "rev-parse --path-format=absolute --git-common-dir": join(root, ".git"), "rev-parse": gitFail("fatal: no such ref"), "for-each-ref": "" });
     seedSessionBuild(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
     const status = statusBodySchema.parse(JSON.parse((await send("GET", "/api/status")).text));
     assert.equal(status.sessionBuilds.length, 1);
@@ -848,7 +843,7 @@ describe("runner-ui server", () => {
 
   it("answers /api/status with the doctor's lines, run at most once a minute, cached between and refreshed behind the answer", async () => {
     let at = Date.parse("2026-12-10T09:00:00.000Z");
-    const own = await createRunnerUi({ root, port: 0, now: () => new Date(at), doctor: async (r) => doctor(r) });
+    const own = await createRunnerUi({ root, port: 0, git: mockedGit(), now: () => new Date(at), doctor: async (r) => doctor(r, { git: noRepo() }) });
     const first = ui;
     ui = own;
     try {

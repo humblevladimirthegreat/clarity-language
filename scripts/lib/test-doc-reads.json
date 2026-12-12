@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "2251cff65601",
+    "hash": "7cb0ba1714be",
     "reads": []
   },
   "scripts/cheat-sheet-blocks.test.ts": {
@@ -79,8 +79,12 @@
     "hash": "f29547fa2caa",
     "reads": []
   },
+  "scripts/engine-diff-run.test.ts": {
+    "hash": "a7e401516440",
+    "reads": []
+  },
   "scripts/engine-diff.test.ts": {
-    "hash": "94799efd40e2",
+    "hash": "8a8dafac6158",
     "reads": []
   },
   "scripts/fold-run-state.test.ts": {
@@ -120,7 +124,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "298b66802e35",
+    "hash": "d69077c3645d",
     "reads": []
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
@@ -174,7 +178,7 @@
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "1bbcf824cd59",
+    "hash": "a273f617c97d",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {
@@ -189,7 +193,7 @@
     ]
   },
   "scripts/lib/backlog-areas.test.ts": {
-    "hash": "68ca06ba3251",
+    "hash": "41546b59f577",
     "reads": []
   },
   "scripts/lib/backlog-blockers.test.ts": {
@@ -205,7 +209,7 @@
     "reads": []
   },
   "scripts/lib/backlog-decide.test.ts": {
-    "hash": "334a21965343",
+    "hash": "c46ca1f18b65",
     "reads": []
   },
   "scripts/lib/backlog-decisions.test.ts": {
@@ -217,7 +221,7 @@
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
-    "hash": "793d55c345dd",
+    "hash": "a9e18726339e",
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
@@ -232,11 +236,11 @@
     ]
   },
   "scripts/lib/backlog-legacy.test.ts": {
-    "hash": "5b4a2ef3a397",
+    "hash": "64fd73abd49f",
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "77ff4aaa3551",
+    "hash": "424ae8570814",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
@@ -289,15 +293,15 @@
     "reads": []
   },
   "scripts/lib/backlog-refill.test.ts": {
-    "hash": "259e2ce7cafd",
+    "hash": "4aaa2772e6c4",
     "reads": []
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "7c2b615020ec",
+    "hash": "3d4a3a0aeb30",
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
-    "hash": "5edd76471b30",
+    "hash": "e6f7ab0ab821",
     "reads": []
   },
   "scripts/lib/backlog-standing.test.ts": {
@@ -305,7 +309,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-backup.test.ts": {
-    "hash": "b75248113e5b",
+    "hash": "b3035d96183b",
     "reads": []
   },
   "scripts/lib/backlog-store-branch.test.ts": {
@@ -313,11 +317,11 @@
     "reads": []
   },
   "scripts/lib/backlog-store-cli.test.ts": {
-    "hash": "23b2d674bca2",
+    "hash": "8b4e8a0be81c",
     "reads": []
   },
   "scripts/lib/backlog-store-clone.test.ts": {
-    "hash": "f15a72c38653",
+    "hash": "5d295eeb261e",
     "reads": []
   },
   "scripts/lib/backlog-store-cloud.test.ts": {
@@ -329,7 +333,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-for.test.ts": {
-    "hash": "5bd3b53d7792",
+    "hash": "2aa0e2261137",
     "reads": []
   },
   "scripts/lib/backlog-store-procs.test.ts": {
@@ -345,15 +349,15 @@
     "reads": []
   },
   "scripts/lib/backlog-store-snapshot.test.ts": {
-    "hash": "79587e4fb53b",
+    "hash": "c82acdfc8238",
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "4aa65b939e30",
+    "hash": "15884786ef6b",
     "reads": []
   },
   "scripts/lib/backlog-store-upgrade-dry-run.test.ts": {
-    "hash": "fa48a860389f",
+    "hash": "d3ff607e874d",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
@@ -361,11 +365,11 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "a7993986d8d6",
+    "hash": "e19e95652962",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "6ccb6639b483",
+    "hash": "5a7bc17d1018",
     "reads": []
   },
   "scripts/lib/build-output.test.ts": {
@@ -428,7 +432,11 @@
     "reads": []
   },
   "scripts/lib/git-line-stats.test.ts": {
-    "hash": "347c40a6de6e",
+    "hash": "b0774d293fff",
+    "reads": []
+  },
+  "scripts/lib/git-mock.test.ts": {
+    "hash": "621356246f7a",
     "reads": []
   },
   "scripts/lib/handoff-check.test.ts": {
@@ -439,8 +447,12 @@
     "hash": "4dbc85c81060",
     "reads": []
   },
+  "scripts/lib/heavy-lock-repo.test.ts": {
+    "hash": "b5078af5e979",
+    "reads": []
+  },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "53a6598d1900",
+    "hash": "b6f95e7061a0",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -890,7 +902,7 @@
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
-    "hash": "94d005b3356c",
+    "hash": "9a66adc90973",
     "reads": []
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
@@ -1019,7 +1031,7 @@
     "reads": []
   },
   "scripts/lib/push-main.test.ts": {
-    "hash": "22e752c15d41",
+    "hash": "4d9d8a5921a3",
     "reads": []
   },
   "scripts/lib/reload-command.test.ts": {
@@ -1047,7 +1059,7 @@
     "reads": []
   },
   "scripts/lib/run-line.test.ts": {
-    "hash": "f7db07a7440f",
+    "hash": "49a8f84ca8ee",
     "reads": []
   },
   "scripts/lib/run-queue-args.test.ts": {
@@ -1059,11 +1071,11 @@
     "reads": []
   },
   "scripts/lib/run-queue-branch-files.test.ts": {
-    "hash": "92b6b8b68ef4",
+    "hash": "5827f7dcf7e3",
     "reads": []
   },
   "scripts/lib/run-queue-dirty.test.ts": {
-    "hash": "93d23e3e8dfc",
+    "hash": "87351f65f5c3",
     "reads": []
   },
   "scripts/lib/run-queue-events.test.ts": {
@@ -1098,7 +1110,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-procs.test.ts": {
-    "hash": "302beed0e067",
+    "hash": "b845a5d172a7",
     "reads": []
   },
   "scripts/lib/run-queue-prompts.test.ts": {
@@ -1158,7 +1170,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-version.test.ts": {
-    "hash": "15aeffd78175",
+    "hash": "e7990866b813",
     "reads": []
   },
   "scripts/lib/run-stats-backfill.test.ts": {
@@ -1170,7 +1182,7 @@
     "reads": []
   },
   "scripts/lib/run-story-branch.test.ts": {
-    "hash": "c8000bbcaf35",
+    "hash": "99ecac588f71",
     "reads": []
   },
   "scripts/lib/run-story-claim.test.ts": {
@@ -1186,7 +1198,7 @@
     "reads": []
   },
   "scripts/lib/run-story-deps.test.ts": {
-    "hash": "941788edea05",
+    "hash": "3947901c69b6",
     "reads": []
   },
   "scripts/lib/run-story-fire.test.ts": {
@@ -1194,7 +1206,7 @@
     "reads": []
   },
   "scripts/lib/run-story-land.test.ts": {
-    "hash": "c396c9a7be59",
+    "hash": "32eb5be1dfaf",
     "reads": []
   },
   "scripts/lib/run-story-launch-flow.test.ts": {
@@ -1202,7 +1214,7 @@
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "a4e81b700a0a",
+    "hash": "e8e75750b80f",
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
@@ -1210,7 +1222,7 @@
     "reads": []
   },
   "scripts/lib/run-story-session.test.ts": {
-    "hash": "3a71e0831734",
+    "hash": "6897252a5649",
     "reads": []
   },
   "scripts/lib/run-story-watch.test.ts": {
@@ -1234,7 +1246,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "73e514c5e74d",
+    "hash": "d4769cd3b55b",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1288,11 +1300,11 @@
     "reads": []
   },
   "scripts/lib/token-report-closure.test.ts": {
-    "hash": "72dde53dae11",
+    "hash": "c262057b648b",
     "reads": []
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "b0b5116ac5fe",
+    "hash": "0e509f2026f1",
     "reads": []
   },
   "scripts/lib/token-report-meta-reads.test.ts": {
@@ -1308,19 +1320,23 @@
     "reads": []
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "784a926eade2",
+    "hash": "f60cb4d42cd3",
+    "reads": []
+  },
+  "scripts/lib/token-report-script.test.ts": {
+    "hash": "c249bae271b5",
     "reads": []
   },
   "scripts/lib/token-report-session-cost.test.ts": {
-    "hash": "58e92dc212f7",
+    "hash": "db5d7b783391",
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "a969919e44ff",
+    "hash": "40f4746939fb",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "452cdebf31ef",
+    "hash": "551849eb6356",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -1328,7 +1344,7 @@
     "reads": []
   },
   "scripts/lib/unit-baseline.test.ts": {
-    "hash": "196f0a6a0096",
+    "hash": "6c74b7c119c6",
     "reads": []
   },
   "scripts/lib/unit-cap.test.ts": {
@@ -1344,11 +1360,15 @@
     "reads": []
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "862349bbd9ef",
+    "hash": "1261bc729258",
+    "reads": []
+  },
+  "scripts/lib/verify-snapshot-repo.test.ts": {
+    "hash": "a458fc24606f",
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "f419690a09fe",
+    "hash": "a7f80186ca2f",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1356,7 +1376,7 @@
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
-    "hash": "370dc5953632",
+    "hash": "6ef4469a02b4",
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {
@@ -1494,7 +1514,7 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "458d5d75258d",
+    "hash": "756d89abf906",
     "reads": [
       "AGENTS.md",
       "docs/meta",
@@ -1516,7 +1536,7 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "e5a10ec0a421",
+    "hash": "c3ef0a5f0b31",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
@@ -1536,7 +1556,7 @@
     "reads": []
   },
   "scripts/procedure.test.ts": {
-    "hash": "21dba5c78279",
+    "hash": "474d00c34811",
     "reads": []
   },
   "scripts/realizer-tables.test.ts": {
@@ -1580,7 +1600,7 @@
     "reads": []
   },
   "scripts/run-story.test.ts": {
-    "hash": "deff3227c563",
+    "hash": "33e76d1a0af2",
     "reads": []
   },
   "scripts/runner-ui-park.test.ts": {
@@ -1592,7 +1612,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "33fab6c5db2e",
+    "hash": "5a2712001b20",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
@@ -1600,7 +1620,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "43b2d52eacdd",
+    "hash": "7103a24e0fe4",
     "reads": []
   },
   "scripts/verify.test.ts": {

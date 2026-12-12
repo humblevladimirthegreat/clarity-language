@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
+import { cleanGit, type GitResult, type GitRun } from "./lib/git-run.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 
 const BRANCH_PREFIX = "unit/";
@@ -40,39 +41,32 @@ const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json"]);
 
 export class UnitWorktreeError extends Error {}
 
-interface GitResult {
-  status: number;
-  stdout: string;
-  stderr: string;
+/** The git every function runs by default: the location variables a hook or caller may set are dropped. */
+const realGit: GitRun = cleanGit.gitRaw;
+
+/** One git command in `cwd` through `gitRun`, its stdout untrimmed; a git that did not start throws. */
+function gitRaw(cwd: string, args: string[], gitRun: GitRun): GitResult {
+  const run = gitRun(cwd, ...args);
+  if (!run.ok && run.reason === "spawn") throw new Error(`git ${args.join(" ")} did not start: ${run.out}`);
+  return run;
 }
 
-// Git variables a hook or caller may set would point every command at another repository.
-const GIT_ENV_DROPPED = ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"];
-
-function gitRaw(cwd: string, args: string[]): GitResult {
-  const env = { ...process.env };
-  for (const name of GIT_ENV_DROPPED) delete env[name];
-  const run = spawnSync("git", args, { cwd, encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024 });
-  if (run.error) throw run.error;
-  return { status: run.status ?? 1, stdout: run.stdout, stderr: run.stderr };
-}
-
-function git(cwd: string, args: string[]): string {
-  const run = gitRaw(cwd, args);
-  if (run.status !== 0) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${cwd}:\n${run.stderr.trim()}`);
-  return run.stdout.trim();
+function git(cwd: string, args: string[], gitRun: GitRun): string {
+  const run = gitRaw(cwd, args, gitRun);
+  if (!run.ok) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${cwd}:\n${run.out}`);
+  return run.out.trim();
 }
 
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 
 /** The top of the checkout `cwd` is in (the main checkout or a worktree). */
-export function checkoutRoot(cwd: string): string {
-  return git(cwd, ["rev-parse", "--show-toplevel"]);
+export function checkoutRoot(cwd: string, gitRun: GitRun = realGit): string {
+  return git(cwd, ["rev-parse", "--show-toplevel"], gitRun);
 }
 
 /** The main checkout: the parent of the git common directory. */
-export function mainRoot(cwd: string): string {
-  return dirname(resolve(cwd, git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"])));
+export function mainRoot(cwd: string, gitRun: GitRun = realGit): string {
+  return dirname(resolve(cwd, git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"], gitRun)));
 }
 
 export const unitBranch = (key: string): string => BRANCH_PREFIX + key;
@@ -91,14 +85,14 @@ function ownerRoot(checkout: string): string {
  * What a unit ID gets in front of it in the checkout `cwd` is in: nothing for the main checkout's
  * units, `<run>.` for a run checkout's, where `<run>` is the folder name of the run checkout.
  */
-function keyPrefix(cwd: string): string {
-  const owner = ownerRoot(checkoutRoot(cwd));
-  return owner === resolve(mainRoot(cwd)) ? "" : `${basename(owner)}.`;
+function keyPrefix(cwd: string, gitRun: GitRun): string {
+  const owner = ownerRoot(checkoutRoot(cwd, gitRun));
+  return owner === resolve(mainRoot(cwd, gitRun)) ? "" : `${basename(owner)}.`;
 }
 
 /** The worktree and branch key of unit `id` made from the checkout `cwd` is in (see keyPrefix). */
-export function unitKey(cwd: string, id: string): string {
-  return keyPrefix(cwd) + id;
+export function unitKey(cwd: string, id: string, gitRun: GitRun = realGit): string {
+  return keyPrefix(cwd, gitRun) + id;
 }
 
 function checkIds(ids: string[]): void {
@@ -111,32 +105,32 @@ function checkIds(ids: string[]): void {
 }
 
 /** The absolute worktree path each unit ID gets (or has) from the checkout `cwd` is in; the worktree need not exist. */
-export function unitPaths(cwd: string, ids: string[]): string[] {
+export function unitPaths(cwd: string, ids: string[], gitRun: GitRun = realGit): string[] {
   checkIds(ids);
-  const main = mainRoot(cwd);
-  return ids.map((id) => worktreePath(main, unitKey(cwd, id)));
+  const main = mainRoot(cwd, gitRun);
+  return ids.map((id) => worktreePath(main, unitKey(cwd, id, gitRun)));
 }
 
-function branchExists(cwd: string, branch: string): boolean {
-  return gitRaw(cwd, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).status === 0;
+function branchExists(cwd: string, branch: string, gitRun: GitRun): boolean {
+  return gitRaw(cwd, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`], gitRun).ok;
 }
 
 /** `git status --porcelain` lines for the uncommitted changes to tracked files. */
-function trackedChanges(checkout: string): string[] {
+function trackedChanges(checkout: string, gitRun: GitRun): string[] {
   const args = ["status", "--porcelain", "--untracked-files=no"];
-  const run = gitRaw(checkout, args);
-  if (run.status !== 0) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${checkout}:\n${run.stderr.trim()}`);
+  const run = gitRaw(checkout, args, gitRun);
+  if (!run.ok) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${checkout}:\n${run.out}`);
   // Untrimmed, unlike git(), so each line keeps its two-letter status and the path starts at column 3.
-  return lines(run.stdout);
+  return lines(run.out);
 }
 
-function pendingOn(checkout: string, branch: string): string[] {
-  return lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${branch}`]));
+function pendingOn(checkout: string, branch: string, gitRun: GitRun): string[] {
+  return lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${branch}`], gitRun));
 }
 
 /** Commits on unit `id`'s branch with no equivalent on the current branch, oldest first. */
-export function pendingCommits(checkout: string, id: string): string[] {
-  return pendingOn(checkout, unitBranch(unitKey(checkout, id)));
+export function pendingCommits(checkout: string, id: string, gitRun: GitRun = realGit): string[] {
+  return pendingOn(checkout, unitBranch(unitKey(checkout, id, gitRun)), gitRun);
 }
 
 /**
@@ -165,26 +159,26 @@ function seedWorktree(source: string, path: string): void {
 }
 
 /** Make one worktree per ID from the current HEAD of the checkout `cwd` is in. Returns their absolute paths. */
-export function addUnits(cwd: string, ids: string[]): string[] {
+export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): string[] {
   checkIds(ids);
-  const checkout = checkoutRoot(cwd);
-  const main = mainRoot(cwd);
-  const dirty = trackedChanges(checkout);
+  const checkout = checkoutRoot(cwd, gitRun);
+  const main = mainRoot(cwd, gitRun);
+  const dirty = trackedChanges(checkout, gitRun);
   if (dirty.length) {
     throw new UnitWorktreeError(
       `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${dirty.join("\n")}`,
     );
   }
-  const keys = ids.map((id) => unitKey(cwd, id));
+  const keys = ids.map((id) => unitKey(cwd, id, gitRun));
   for (const key of keys) {
     if (existsSync(worktreePath(main, key))) throw new UnitWorktreeError(`${worktreePath(main, key)} already exists`);
-    if (branchExists(checkout, unitBranch(key))) throw new UnitWorktreeError(`branch ${unitBranch(key)} already exists`);
+    if (branchExists(checkout, unitBranch(key), gitRun)) throw new UnitWorktreeError(`branch ${unitBranch(key)} already exists`);
   }
-  const head = git(checkout, ["rev-parse", "HEAD"]);
+  const head = git(checkout, ["rev-parse", "HEAD"], gitRun);
   return keys.map((key) => {
     const path = worktreePath(main, key);
     mkdirSync(dirname(path), { recursive: true });
-    git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head]);
+    git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head], gitRun);
     recordUnitOwner(path, checkout);
     seedWorktree(checkout, path);
     mkdirSync(join(path, tmpRel("state")), { recursive: true });
@@ -198,34 +192,34 @@ export type MergeResult =
   | { ok: false; picked: { id: string; commits: number }[]; id: string; files: string[]; message: string };
 
 /** A `*.generated.ts` file each pending commit touches, as `<sha> <file>`: a unit never commits a generator's output. */
-export function generatedFiles(checkout: string, commits: readonly string[]): string[] {
+export function generatedFiles(checkout: string, commits: readonly string[], gitRun: GitRun = realGit): string[] {
   return commits.flatMap((sha) =>
-    touchedFiles(checkout, sha)
+    touchedFiles(checkout, sha, gitRun)
       .filter((file) => file.endsWith(".generated.ts"))
       .map((file) => `${sha.slice(0, 12)} ${file}`),
   );
 }
 
 /** The files commit `sha` adds, changes or deletes, relative to the checkout's top. */
-function touchedFiles(checkout: string, sha: string): string[] {
-  return lines(git(checkout, ["diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "--root", sha]));
+function touchedFiles(checkout: string, sha: string, gitRun: GitRun): string[] {
+  return lines(git(checkout, ["diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "--root", sha], gitRun));
 }
 
 /**
  * Cherry-pick each unit's pending commits onto the current branch of the checkout `cwd` is in, in order. Refuses,
  * before picking any, when a pending commit touches a `*.generated.ts` file: the merged branch regenerates those.
  */
-export function mergeUnits(cwd: string, ids: string[]): MergeResult {
+export function mergeUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): MergeResult {
   checkIds(ids);
-  const checkout = checkoutRoot(cwd);
-  const branch = new Map(ids.map((id) => [id, unitBranch(unitKey(cwd, id))]));
+  const checkout = checkoutRoot(cwd, gitRun);
+  const branch = new Map(ids.map((id) => [id, unitBranch(unitKey(cwd, id, gitRun))]));
   for (const id of ids) {
-    if (!branchExists(checkout, branch.get(id)!)) throw new UnitWorktreeError(`no branch ${branch.get(id)}`);
+    if (!branchExists(checkout, branch.get(id)!, gitRun)) throw new UnitWorktreeError(`no branch ${branch.get(id)}`);
   }
-  const dirty = trackedChanges(checkout);
+  const dirty = trackedChanges(checkout, gitRun);
   if (dirty.length) throw new UnitWorktreeError(`${checkout} has uncommitted changes to tracked files; commit or stash first:\n${dirty.join("\n")}`);
-  const pending = new Map(ids.map((id) => [id, pendingOn(checkout, branch.get(id)!)]));
-  const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!).map((hit) => `${branch.get(id)} ${hit}`));
+  const pending = new Map(ids.map((id) => [id, pendingOn(checkout, branch.get(id)!, gitRun)]));
+  const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!, gitRun).map((hit) => `${branch.get(id)} ${hit}`));
   if (generated.length) {
     throw new UnitWorktreeError(
       `a pending unit commit touches a generated file; drop it from the commit (the generator's output stays unstaged) and rerun:\n${generated.join("\n")}`,
@@ -235,10 +229,10 @@ export function mergeUnits(cwd: string, ids: string[]): MergeResult {
   for (const id of ids) {
     const commits = pending.get(id)!;
     if (commits.length) {
-      const run = gitRaw(checkout, ["cherry-pick", "--allow-empty", ...commits]);
-      if (run.status !== 0) {
-        const files = lines(git(checkout, ["diff", "--name-only", "--diff-filter=U"])).map((file) => join(checkout, file));
-        return { ok: false, picked, id, files, message: (run.stderr || run.stdout).trim() };
+      const run = gitRaw(checkout, ["cherry-pick", "--allow-empty", ...commits], gitRun);
+      if (!run.ok) {
+        const files = lines(git(checkout, ["diff", "--name-only", "--diff-filter=U"], gitRun)).map((file) => join(checkout, file));
+        return { ok: false, picked, id, files, message: run.out };
       }
     }
     picked.push({ id, commits: commits.length });
@@ -296,8 +290,8 @@ export type GeneratorStep =
   | { script: string; result: "failed"; status: number; output: string };
 
 /** Untracked files git does not ignore, outside `tmp/`. */
-function untrackedFiles(checkout: string): string[] {
-  return lines(git(checkout, ["ls-files", "--others", "--exclude-standard"])).filter((file) => !file.startsWith("tmp/"));
+function untrackedFiles(checkout: string, gitRun: GitRun): string[] {
+  return lines(git(checkout, ["ls-files", "--others", "--exclude-standard"], gitRun)).filter((file) => !file.startsWith("tmp/"));
 }
 
 /**
@@ -314,8 +308,9 @@ export function runGenerators(
   trailer: string | undefined,
   picked: readonly string[],
   run: GeneratorRunner = runNpmScript,
+  gitRun: GitRun = realGit,
 ): GeneratorStep[] {
-  const touched = new Set(picked.flatMap((sha) => touchedFiles(checkout, sha)));
+  const touched = new Set(picked.flatMap((sha) => touchedFiles(checkout, sha, gitRun)));
   const steps: GeneratorStep[] = [];
   for (const generator of POST_MERGE_GENERATORS) {
     const { script } = generator;
@@ -323,23 +318,23 @@ export function runGenerators(
       steps.push({ script, result: "skipped" });
       continue;
     }
-    const before = new Set(untrackedFiles(checkout));
+    const before = new Set(untrackedFiles(checkout, gitRun));
     const { status, output } = run(checkout, generator);
     if (status !== 0) {
       steps.push({ script, result: "failed", status, output });
       break;
     }
-    const changed = lines(git(checkout, ["diff", "--name-only", "--no-renames"]));
-    if (changed.length) git(checkout, ["add", "-u", "--", ...changed]);
-    const created = untrackedFiles(checkout).filter((file) => !before.has(file));
-    if (created.length) git(checkout, ["add", "--", ...created]);
-    if (gitRaw(checkout, ["diff", "--cached", "--quiet"]).status === 0) {
+    const changed = lines(git(checkout, ["diff", "--name-only", "--no-renames"], gitRun));
+    if (changed.length) git(checkout, ["add", "-u", "--", ...changed], gitRun);
+    const created = untrackedFiles(checkout, gitRun).filter((file) => !before.has(file));
+    if (created.length) git(checkout, ["add", "--", ...created], gitRun);
+    if (gitRaw(checkout, ["diff", "--cached", "--quiet"], gitRun).ok) {
       steps.push({ script, result: "nothing" });
       continue;
     }
     const message = `${basename(plan)}: ${generatorCommand(generator)}${trailer ? `\n\n${trailer}` : ""}`;
-    git(checkout, ["commit", "--quiet", "-m", message]);
-    steps.push({ script, result: "committed", sha: git(checkout, ["rev-parse", "--short", "HEAD"]) });
+    git(checkout, ["commit", "--quiet", "-m", message], gitRun);
+    steps.push({ script, result: "committed", sha: git(checkout, ["rev-parse", "--short", "HEAD"], gitRun) });
   }
   return steps;
 }
@@ -350,28 +345,28 @@ function outputTail(output: string, count = 30): string {
 }
 
 /** Remove each unit's worktree and branch. Refuses, before removing any, while a branch has pending commits, unless `force`. */
-export function removeUnits(cwd: string, ids: string[], force = false): string[] {
+export function removeUnits(cwd: string, ids: string[], force = false, gitRun: GitRun = realGit): string[] {
   checkIds(ids);
-  const checkout = checkoutRoot(cwd);
-  const main = mainRoot(cwd);
-  const key = new Map(ids.map((id) => [id, unitKey(cwd, id)]));
+  const checkout = checkoutRoot(cwd, gitRun);
+  const main = mainRoot(cwd, gitRun);
+  const key = new Map(ids.map((id) => [id, unitKey(cwd, id, gitRun)]));
   for (const id of ids) {
     const branch = unitBranch(key.get(id)!);
     if (resolve(checkout) === resolve(worktreePath(main, key.get(id)!))) throw new UnitWorktreeError(`run remove ${id} from another checkout than its own worktree`);
-    if (force || !branchExists(checkout, branch)) continue;
-    const pending = pendingOn(checkout, branch);
+    if (force || !branchExists(checkout, branch, gitRun)) continue;
+    const pending = pendingOn(checkout, branch, gitRun);
     if (pending.length) {
       throw new UnitWorktreeError(`${branch} has ${pending.length} commit(s) not on the current branch; run merge ${id} first, or remove --force to drop them`);
     }
   }
-  const registered = new Set(listWorktrees(main).map((entry) => resolve(entry.path)));
+  const registered = new Set(listWorktrees(main, gitRun).map((entry) => resolve(entry.path)));
   return ids.map((id) => {
     const path = worktreePath(main, key.get(id)!);
     const branch = unitBranch(key.get(id)!);
-    if (registered.has(resolve(path))) git(main, ["worktree", "remove", "--force", path]);
+    if (registered.has(resolve(path))) git(main, ["worktree", "remove", "--force", path], gitRun);
     else if (existsSync(path)) throw new UnitWorktreeError(`${path} exists but is not a registered worktree; remove it by hand`);
-    git(main, ["worktree", "prune"]);
-    if (branchExists(main, branch)) git(main, ["branch", "-D", branch]);
+    git(main, ["worktree", "prune"], gitRun);
+    if (branchExists(main, branch, gitRun)) git(main, ["branch", "-D", branch], gitRun);
     return path;
   });
 }
@@ -381,9 +376,9 @@ interface WorktreeEntry {
   branch?: string;
 }
 
-function listWorktrees(main: string): WorktreeEntry[] {
+function listWorktrees(main: string, gitRun: GitRun): WorktreeEntry[] {
   const entries: WorktreeEntry[] = [];
-  for (const line of git(main, ["worktree", "list", "--porcelain"]).split("\n")) {
+  for (const line of git(main, ["worktree", "list", "--porcelain"], gitRun).split("\n")) {
     if (line.startsWith("worktree ")) entries.push({ path: line.slice("worktree ".length) });
     else if (line.startsWith("branch refs/heads/")) {
       const last = entries.at(-1);
@@ -406,22 +401,24 @@ export interface UnitInfo {
  * of the current branch, and files changed since it forked (committed or not). Another run's units
  * are left out; a unit with no record counts as the main checkout's.
  */
-export function listUnits(cwd: string): UnitInfo[] {
-  const checkout = checkoutRoot(cwd);
-  const main = mainRoot(cwd);
+export function listUnits(cwd: string, gitRun: GitRun = realGit): UnitInfo[] {
+  const checkout = checkoutRoot(cwd, gitRun);
+  const main = mainRoot(cwd, gitRun);
   const owner = ownerRoot(checkout);
-  const prefix = keyPrefix(cwd);
-  return listWorktrees(main)
+  const prefix = keyPrefix(cwd, gitRun);
+  return listWorktrees(main, gitRun)
     .filter((entry): entry is Required<WorktreeEntry> => Boolean(entry.branch?.startsWith(BRANCH_PREFIX)))
     .filter((entry) => resolve(unitOwner(entry.path)?.owner ?? main) === owner)
     .map((entry) => {
       const key = entry.branch.slice(BRANCH_PREFIX.length);
       const id = key.startsWith(prefix) ? key.slice(prefix.length) : key;
-      const files = new Set(lines(git(checkout, ["diff", "--name-only", `HEAD...${entry.branch}`])));
+      const files = new Set(lines(git(checkout, ["diff", "--name-only", `HEAD...${entry.branch}`], gitRun)));
       if (existsSync(entry.path)) {
-        for (const line of lines(gitRaw(entry.path, ["status", "--porcelain"]).stdout)) files.add(line.slice(3));
+        const status = gitRaw(entry.path, ["status", "--porcelain"], gitRun);
+        // fallback: a worktree git cannot read counts no uncommitted files, as its empty stdout did
+        for (const line of lines(status.ok ? status.out : "")) files.add(line.slice(3));
       }
-      return { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch).length, changedFiles: files.size };
+      return { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, gitRun).length, changedFiles: files.size };
     });
 }
 
@@ -522,18 +519,18 @@ export const cli = defineCli({
  * The CLI: reads `argv` through `cli` (help and a bad argument end the run through `io`), runs the command from
  * the checkout `cwd` is in, printing to the console; resolves to the exit code.
  */
-export async function main(argv: readonly string[], cwd = process.cwd(), io: CliIo = {}): Promise<number> {
+export async function main(argv: readonly string[], cwd = process.cwd(), io: CliIo = {}, gitRun: GitRun = realGit): Promise<number> {
   const parsed = cli.parse(argv, io);
   try {
     if (parsed.command === "add") {
-      for (const path of addUnits(cwd, parsed.args.ID)) console.log(path);
+      for (const path of addUnits(cwd, parsed.args.ID, gitRun)) console.log(path);
     } else if (parsed.command === "merge") {
       const { generate, trailer } = parsed.flags;
       if (trailer !== undefined && generate === undefined) cli.refuse("--trailer goes with --generate", io);
-      const checkout = checkoutRoot(cwd);
+      const checkout = checkoutRoot(cwd, gitRun);
       await holdRecallLock(checkout, { shared: true });
-      const before = git(checkout, ["rev-parse", "HEAD"]);
-      const result = mergeUnits(cwd, parsed.args.ID);
+      const before = git(checkout, ["rev-parse", "HEAD"], gitRun);
+      const result = mergeUnits(cwd, parsed.args.ID, gitRun);
       for (const { id, commits } of result.picked) console.log(`${id}: ${commits} commit(s) picked`);
       if (!result.ok) {
         console.error(`${result.id}: cherry-pick stopped in ${checkout}\n${result.message}`);
@@ -542,8 +539,8 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
         return 1;
       }
       if (generate !== undefined) {
-        const picked = lines(git(checkout, ["rev-list", "--reverse", `${before}..HEAD`]));
-        for (const step of runGenerators(checkout, generate, trailer, picked)) {
+        const picked = lines(git(checkout, ["rev-list", "--reverse", `${before}..HEAD`], gitRun));
+        for (const step of runGenerators(checkout, generate, trailer, picked, undefined, gitRun)) {
           if (step.result === "committed") console.log(`${step.script}: committed ${step.sha}`);
           else if (step.result === "failed") {
             console.error(`${step.script}: failed (exit ${step.status}); its writes are left uncommitted\n${outputTail(step.output)}`);
@@ -552,13 +549,13 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
         }
       }
     } else if (parsed.command === "remove") {
-      for (const path of removeUnits(cwd, parsed.args.ID, parsed.flags.force)) console.log(`removed ${path}`);
+      for (const path of removeUnits(cwd, parsed.args.ID, parsed.flags.force, gitRun)) console.log(`removed ${path}`);
     } else if (parsed.command === "list") {
-      const units = listUnits(cwd);
+      const units = listUnits(cwd, gitRun);
       if (!units.length) console.log("no unit worktrees");
       for (const unit of units) console.log(`${unit.id}\t${unit.branch}\t${unit.ahead} ahead\t${unit.changedFiles} files\t${unit.path}`);
     } else {
-      for (const path of unitPaths(cwd, parsed.args.ID)) console.log(path);
+      for (const path of unitPaths(cwd, parsed.args.ID, gitRun)) console.log(path);
     }
     return 0;
   } catch (error) {

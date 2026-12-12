@@ -16,6 +16,7 @@ import { join, relative, resolve } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { areaLines, areaTimes, suiteSeconds } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import {
@@ -73,9 +74,9 @@ const cli = defineCli({
   },
 });
 
-function compare(file: string, rev: string, runs: number): void {
-  const shown = spawnSync("git", ["show", `${rev}:${file}`], { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
-  if (shown.status !== 0) cli.refuse(`git show ${rev}:${file}: ${shown.stderr.trim()}`);
+function compare(file: string, rev: string, runs: number, run: GitRun = gitRaw): void {
+  const shown = run(REPO_ROOT, "show", `${rev}:${file}`);
+  if (!shown.ok) cli.refuse(`git show ${rev}:${file}: ${shown.out}`);
   // A name no test pattern matches, so a full run never picks the copy up.
   const copy = file.replace(/(\.[cm]?[jt]s)$/, ".compare-old$1");
   const out = tmpPath("logs", "compare-times.json");
@@ -85,7 +86,7 @@ function compare(file: string, rev: string, runs: number): void {
     process.exit(130);
   });
   mkdirSync(tmpPath("logs"), { recursive: true });
-  writeFileSync(join(REPO_ROOT, copy), shown.stdout);
+  writeFileSync(join(REPO_ROOT, copy), shown.out);
   const sides: Record<"old" | "new", CompareSide> = { old: { file: [], tests: new Map() }, new: { file: [], tests: new Map() } };
   try {
     for (let run = 0; run < runs; run++) {

@@ -47,11 +47,11 @@
  * Prints a PreToolUse decision of "deny" on stdout, or "allow" with the `RUN_STORY_SESSION` rewrite above; prints
  * nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
 
@@ -221,12 +221,14 @@ export function claimAllows(claim, part, session) {
  * The `sessionBuild` part of story `id` in the backlog store of the clone `cwd` is in (`<git common dir>/backlog/store.db`),
  * read through a read-only connection, or null when the story has none, or there is no store, record or `cwd`.
  * Throws, naming the store, when the store cannot be opened or read or a record cannot be parsed, so that the hook
- * denies the claim with the error instead of reading it as no claim.
+ * denies the claim with the error instead of reading it as no claim; throws too when git cannot name the common dir.
+ * `run` runs git: the real one, or a fake in a test.
  */
-export function storedClaim(cwd, id) {
+export function storedClaim(cwd, id, run = git) {
   if (typeof cwd !== "string" || cwd === "") return null;
-  const dir = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-  const file = join(resolve(cwd, dir), "backlog", "store.db");
+  const common = run(cwd, "rev-parse", "--git-common-dir");
+  if (!common.ok) throw new Error(`git rev-parse --git-common-dir failed in ${cwd}: ${common.out}`);
+  const file = join(resolve(cwd, common.out), "backlog", "store.db");
   if (!existsSync(file)) return null;
   let db = null;
   try {

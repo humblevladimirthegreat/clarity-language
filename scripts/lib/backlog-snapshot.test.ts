@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+import { after, before, describe, it, mock, type Mock } from "node:test";
 
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, hasSnapshot, pushSnapshot, readSnapshot, readSnapshotEvents, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
-import { gitInput, gitRaw } from "./git-run.ts";
+import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
+import { gitInput, type GitInputRun, gitRaw, type GitResult } from "./git-run.ts";
 
 // test-process: own
 
@@ -94,289 +94,146 @@ describe("backlog-snapshot: the tree's files", () => {
 });
 
 describe("backlog-snapshot: the ref", () => {
-  const real: SnapshotGit = { run: gitRaw, input: gitInput };
-  /** A folder holding a bare origin and a clone of it with one commit pushed, built once and copied into each test's `dir`. */
-  let template: string;
-  let dir: string;
-  let origin: string;
-  let clone: string;
+  const REF_LIST = `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`;
+  const BLOB_A = "a".repeat(40);
+  const BLOB_B = "b".repeat(40);
 
-  const must = (cwd: string, ...args: string[]): string => {
-    const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-    assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
-    return r.stdout.trim();
-  };
-
-  /** A clone of `origin` under the test's folder, with a local identity and no hooks. */
-  function cloneOrigin(name: string): string {
-    const root = join(dir, name);
-    // `--config` writes each setting into the new clone's own config, as `git config` there would; no sample hooks to copy.
-    const config = [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]].flatMap(([k, v]) => ["--config", `${k}=${v}`]);
-    must(dir, "clone", "-q", "--template=", ...config, origin, root);
-    return root;
-  }
-
-  /** The commit the snapshot ref names in `repo` (a clone or the bare origin), or null. */
-  const tip = (repo: string): string | null => must(repo, "for-each-ref", "--format=%(objectname)", SNAPSHOT_REF) || null;
-
-  /** Everything a snapshot must leave alone in a checkout: HEAD, the branches, the index, the status and the files. */
-  const checkout = (repo: string): string[] => [
-    must(repo, "rev-parse", "HEAD"),
-    must(repo, "for-each-ref", "refs/heads", "refs/remotes"),
-    must(repo, "ls-files", "-s"),
-    must(repo, "status", "--porcelain=v1", "--untracked-files=all"),
-    readdirSync(repo).sort().join(" "),
-  ];
-
-  const snapshot = (repo: string, dump: SnapshotDump, message = "snapshot"): string => {
-    const r = commitSnapshot(repo, dumpToFiles(dump), message);
-    assert.ok(r.ok, r.ok ? "" : r.out);
-    return r.commit;
-  };
-
-  before(() => {
-    dir = template = mkdtempSync(join(tmpdir(), "backlog-snapshot-template-"));
-    origin = join(dir, "origin.git");
-    must(dir, "init", "-q", "--bare", "-b", "main", "--template=", origin);
-    clone = cloneOrigin("clone");
-    must(clone, "checkout", "-q", "-B", "main");
-    writeFileSync(join(clone, "a.txt"), "a\n");
-    must(clone, "add", "-A");
-    must(clone, "commit", "-q", "-m", "fixture");
-    must(clone, "push", "-q", "origin", "main");
-  });
-
-  after(() => rmSync(template, { recursive: true, force: true }));
-
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "backlog-snapshot-test-"));
-    cpSync(template, dir, { recursive: true });
-    origin = join(dir, "origin.git");
-    clone = join(dir, "clone");
-    // The copy's clone still names the template's origin.
-    must(clone, "remote", "set-url", "origin", origin);
-  });
-
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
-
-  it("commits a snapshot and leaves the status clean, the working tree and the index untouched", () => {
-    const clean = checkout(clone);
-    assert.equal(must(clone, "status", "--porcelain=v1"), "");
-    const first = commitSnapshot(clone, dumpToFiles(DUMP), "backlog snapshot 1");
-    assert.ok(first.ok && first.made);
-    assert.deepEqual(checkout(clone), clean);
-    assert.equal(must(clone, "status", "--porcelain=v1"), "");
-    assert.equal(tip(clone), first.commit);
-    assert.equal(must(clone, "log", "-1", "--format=%s|%P", SNAPSHOT_REF), "backlog snapshot 1|");
-    assert.equal(
-      must(clone, "ls-tree", "-r", "--name-only", SNAPSHOT_REF),
-      ["epics/some-epic.md.json", "events/2026-11.json", "events/2026-12.json", "stories/a-story.json", "stories/b-story.json", "version.json"].join("\n"),
-    );
-    assert.deepEqual(readSnapshot(clone), dumpToFiles(DUMP));
-    assert.equal(must(clone, "fsck", "--no-dangling", "--strict"), "");
-
-    // A checkout with a staged change, an unstaged one and an untracked file keeps all three.
-    writeFileSync(join(clone, "staged.txt"), "staged\n");
-    must(clone, "add", "staged.txt");
-    writeFileSync(join(clone, "a.txt"), "changed\n");
-    writeFileSync(join(clone, "untracked.txt"), "new\n");
-    const dirty = checkout(clone);
-    assert.ok(commitSnapshot(clone, dumpToFiles(LATER), "backlog snapshot 2").ok);
-    assert.deepEqual(checkout(clone), dirty);
-  });
-
-  it("stores text byte for byte, whatever line-ending rule the clone has", () => {
-    must(clone, "config", "core.autocrlf", "true");
-    const files = new Map([["notes/a b.json", '"one\\r\\n"\r\n'], ["notes/deep/é.json", "{}\n"], ["top.json", ""]]);
-    assert.ok(commitSnapshot(clone, files, "odd names").ok);
-    assert.deepEqual(readSnapshot(clone), files);
-  });
-
-  it("builds a second snapshot on the first, and pushes it as a fast-forward", () => {
-    const first = snapshot(clone, DUMP);
-    assert.deepEqual(pushSnapshot(clone), { ok: true });
-    assert.equal(tip(origin), first);
-    const second = snapshot(clone, LATER);
-    assert.notEqual(second, first);
-    assert.equal(must(clone, "rev-parse", `${SNAPSHOT_REF}^`), first);
-    assert.equal(must(clone, "rev-list", "--count", SNAPSHOT_REF), "2");
-    assert.deepEqual(pushSnapshot(clone), { ok: true });
-    assert.equal(tip(origin), second);
-    assert.deepEqual(pushSnapshot(clone), { ok: true }, "a push with nothing new");
-    assert.deepEqual(filesToDump(readSnapshot(clone)!), LATER);
-  });
-
-  it("makes no commit for an unchanged dump", () => {
-    const first = snapshot(clone, DUMP);
-    const again = commitSnapshot(clone, dumpToFiles(structuredClone(DUMP)), "again");
-    assert.deepEqual(again, { ok: true, commit: first, made: false });
-    assert.equal(tip(clone), first);
-    assert.equal(must(clone, "rev-list", "--count", SNAPSHOT_REF), "1");
-  });
-
-  it("says a clone and an origin have no snapshot before the first one", () => {
-    assert.equal(readSnapshot(clone), null);
-    assert.deepEqual(fetchSnapshot(clone), { ok: true, found: false });
-    assert.equal(tip(clone), null);
-    const push = pushSnapshot(clone);
-    assert.ok(!push.ok && push.reason === "other", JSON.stringify(push));
-  });
-
-  it("says whether a clone has a snapshot from its ref alone", () => {
-    const calls: string[] = [];
-    const counting: SnapshotGit = { run: (cwd, ...args) => (calls.push(args[0]!), gitRaw(cwd, ...args)), input: (cwd, input, ...args) => (calls.push(args[0]!), gitInput(cwd, input, ...args)) };
-    assert.equal(hasSnapshot(clone, counting), false);
-    snapshot(clone, DUMP);
-    assert.equal(hasSnapshot(clone, counting), true);
-    assert.deepEqual(calls, ["for-each-ref", "for-each-ref"], "no tree or blob is read");
-  });
-
-  it("reads the snapshot's events alone, from every month, in seq order", () => {
-    const blobs: string[] = [];
-    const counting: SnapshotGit = {
-      run: gitRaw,
-      input: (cwd, input, ...args) => (args[0] === "cat-file" && blobs.push(...input.trim().split("\n")), gitInput(cwd, input, ...args)),
-    };
-    assert.equal(readSnapshotEvents(clone, counting), null);
-    // A later event with an earlier month: its seq is the last, though its file is not the newest.
-    const late = { seq: 5, at: "2026-11-02T00:00:00.000Z", by: "user", subject: { kind: "story" as const, id: "a-story" }, command: { type: "late" } };
-    snapshot(clone, { ...LATER, events: [...LATER.events, late] });
-    const events = readSnapshotEvents(clone, counting)!;
-    assert.deepEqual(events.map((e) => e.seq), [1, 2, 3, 4, 5]);
-    assert.deepEqual(events.at(-1), late);
-    const ids = (path: string): string => must(clone, "rev-parse", `${SNAPSHOT_REF}:${path}`);
-    assert.deepEqual(blobs.sort(), [ids("events/2026-11.json"), ids("events/2026-12.json")].sort(), "only the events files' blobs are read");
-    snapshot(clone, { ...DUMP, events: [] });
-    assert.deepEqual(readSnapshotEvents(clone), [], "a snapshot with no events");
-  });
-
-  it("fetches the snapshot into a second clone that has none, and reads the same files", () => {
-    snapshot(clone, DUMP);
-    const pushed = snapshot(clone, LATER);
-    assert.deepEqual(pushSnapshot(clone), { ok: true });
-    const other = cloneOrigin("other");
-    assert.equal(tip(other), null, "a plain clone does not bring the ref");
-    assert.equal(readSnapshot(other), null);
-    assert.deepEqual(fetchSnapshot(other), { ok: true, found: true });
-    assert.equal(tip(other), pushed);
-    assert.deepEqual(readSnapshot(other), dumpToFiles(LATER));
-    assert.deepEqual(filesToDump(readSnapshot(other)!), LATER);
-    assert.deepEqual(fetchSnapshot(other), { ok: true, found: true }, "a fetch with nothing new");
-    assert.equal(must(other, "status", "--porcelain=v1"), "");
-  });
-
-  it("refuses the push of a clone that committed a snapshot without fetching, and leaves origin's ref", () => {
-    const pushed = snapshot(clone, DUMP);
-    assert.deepEqual(pushSnapshot(clone), { ok: true });
-    const other = cloneOrigin("other");
-    const own = snapshot(other, LATER);
-    assert.notEqual(own, pushed);
-    const push = pushSnapshot(other);
-    assert.ok(!push.ok, "the push is refused");
-    assert.equal(push.reason, "not-fast-forward", push.out);
-    assert.match(push.out, /rejected/);
-    assert.equal(tip(origin), pushed);
-    assert.equal(tip(other), own);
-
-    // A fetch does not replace the diverged snapshot either, and a push after it is still refused.
-    const fetch = fetchSnapshot(other);
-    assert.ok(!fetch.ok && fetch.reason === "not-fast-forward", JSON.stringify(fetch));
-    assert.equal(tip(other), own);
-    const again = pushSnapshot(other);
-    assert.ok(!again.ok && again.reason === "not-fast-forward", JSON.stringify(again));
-    assert.equal(tip(origin), pushed);
-  });
-
-  it("does not move the ref back when a clone is ahead of origin", () => {
-    snapshot(clone, DUMP);
-    assert.deepEqual(pushSnapshot(clone), { ok: true });
-    const ahead = snapshot(clone, LATER);
-    const fetch = fetchSnapshot(clone);
-    assert.ok(!fetch.ok && fetch.reason === "not-fast-forward", JSON.stringify(fetch));
-    assert.equal(tip(clone), ahead);
-  });
-
-  it("reports a push that fails for another reason as other", () => {
-    snapshot(clone, DUMP);
-    must(clone, "remote", "set-url", "origin", join(dir, "gone.git"));
-    const push = pushSnapshot(clone);
-    assert.ok(!push.ok && push.reason === "other" && push.out.length > 0, JSON.stringify(push));
-    const fetch = fetchSnapshot(clone);
-    assert.ok(!fetch.ok && fetch.reason === "other" && fetch.out.length > 0, JSON.stringify(fetch));
-  });
-
-  it("fails, keeping the other writer's commit, when the ref moves while a snapshot is built", () => {
-    const first = snapshot(clone, DUMP);
-    let theirs = "";
-    // Another writer commits its own snapshot after this one read the ref and before it moves it.
-    const racing: SnapshotGit = {
-      input: gitInput,
-      run: (cwd, ...args) => {
-        if (args[0] === "update-ref") theirs = snapshot(cwd, { ...LATER, version: 4 }, "theirs");
-        return gitRaw(cwd, ...args);
-      },
-    };
-    const r = commitSnapshot(clone, dumpToFiles(LATER), "mine", racing);
-    assert.ok(!r.ok, "the second writer fails");
-    assert.match(r.out, /git update-ref failed/);
-    assert.notEqual(theirs, first);
-    assert.equal(tip(clone), theirs);
-    assert.equal(must(clone, "log", "-1", "--format=%s", SNAPSHOT_REF), "theirs");
-  });
-
-  it("fails when the first snapshot finds a ref another writer just made", () => {
-    let theirs = "";
-    const racing: SnapshotGit = {
-      input: gitInput,
-      run: (cwd, ...args) => {
-        if (args[0] === "update-ref") theirs = snapshot(cwd, DUMP, "theirs");
-        return gitRaw(cwd, ...args);
-      },
-    };
-    const r = commitSnapshot(clone, dumpToFiles(LATER), "mine", racing);
-    assert.ok(!r.ok && /git update-ref failed/.test(r.out), JSON.stringify(r));
-    assert.equal(tip(clone), theirs);
-  });
-
-  it("reads every git result: a failed command is a failure, and the scratch folder is removed either way", () => {
-    const scratch: string[] = [];
-    const watching = (fail: string | null): SnapshotGit => ({
-      run: (cwd, ...args) => (args[0] === fail ? { ok: false, out: `no ${fail}`, reason: "other" } : gitRaw(cwd, ...args)),
-      input: (cwd, input, ...args) => {
-        if (args[0] === "hash-object") {
-          const first = input.split("\n")[0]!;
-          assert.ok(existsSync(first), "the files are on disk while git hashes them");
-          scratch.push(dirname(first));
-        }
-        return args[0] === fail ? { ok: false, out: `no ${fail}`, reason: "other" } : gitInput(cwd, input, ...args);
-      },
+  /** A mocked `input` call: each command's stdout from `answers` by its first word, given the text on its stdin. */
+  const mockInput = (answers: Record<string, (input: string) => string | GitResult>) =>
+    mock.fn<GitInputRun>((cwd, input, ...args) => {
+      const answer = answers[args[0]!];
+      if (!answer) throw new Error(`no answer for git ${args.join(" ")} (in ${cwd})`);
+      const given = answer(input);
+      return typeof given === "string" ? { ok: true, out: given } : given;
     });
-    for (const fail of ["for-each-ref", "hash-object", "mktree", "commit-tree", "update-ref"]) {
-      const r = commitSnapshot(clone, dumpToFiles(DUMP), "never", watching(fail));
-      assert.ok(!r.ok && r.out.includes(`git ${fail} failed`) && r.out.includes(`no ${fail}`), `${fail}: ${JSON.stringify(r)}`);
-      assert.equal(tip(clone), null, fail);
-    }
-    assert.ok(commitSnapshot(clone, dumpToFiles(DUMP), "first", watching(null)).ok);
-    const parentTree = commitSnapshot(clone, dumpToFiles(LATER), "never", watching("rev-parse"));
-    assert.ok(!parentTree.ok && parentTree.out.includes("git rev-parse failed"), JSON.stringify(parentTree));
-    assert.equal(scratch.length, 5, "every call that reached hash-object");
-    for (const folder of scratch) {
-      assert.ok(!folder.startsWith(clone), "the scratch folder is outside the checkout");
-      assert.ok(!existsSync(folder), `${folder} is removed`);
-    }
-    for (const fail of ["for-each-ref", "ls-tree", "cat-file"]) {
-      assert.throws(() => readSnapshot(clone, watching(fail)), new RegExp(`git ${fail} failed.*no ${fail}`), fail);
-      assert.throws(() => readSnapshotEvents(clone, watching(fail)), new RegExp(`git ${fail} failed.*no ${fail}`), fail);
-    }
-    assert.deepEqual(readSnapshot(clone, real), dumpToFiles(DUMP));
+
+  /** The scratch files each hash-object was given, read while they are on disk. */
+  let hashed: { path: string; text: string }[] = [];
+  /** Git for `commitSnapshot` of `version.json` and `stories/s.json`: blob ids by file, a tree id by folder, commit `c1`. */
+  const committing = (refList: string, over: Record<string, GitResult> = {}): SnapshotGit & { run: GitMock; input: Mock<GitInputRun> } => {
+    hashed = [];
+    return {
+      run: mockGit({ [REF_LIST]: refList, "rev-parse --verify": "tree-root\n", "commit-tree": "c1\n", "update-ref": "", ...over }),
+      input: mockInput({
+        "hash-object": (input) => {
+          hashed = input.split("\n").filter(Boolean).map((path) => ({ path, text: readFileSync(path, "utf8") }));
+          return over["hash-object"] ?? `${BLOB_A}\n${BLOB_B}\n`;
+        },
+        mktree: (input) => over["mktree"] ?? (input.includes("\tstories\0") ? "tree-root\n" : "tree-stories\n"),
+      }),
+    };
+  };
+  const FILES = new Map([["version.json", "{}\n"], ["stories/s.json", "naïve\r\n"]]);
+  const inputCalls = (git: { input: Mock<GitInputRun> }): [string, string][] => git.input.mock.calls.map((c) => [c.arguments.slice(2).join(" "), c.arguments[1]]);
+
+  it("writes the files as blobs and a tree per folder, commits it with no parent and moves the ref from nothing", () => {
+    const git = committing("");
+    // The tree holds `tree-root`, so the ref's own tree is changed by a commit with no parent.
+    assert.deepEqual(commitSnapshot("/repo", FILES, "backlog snapshot 1", git), { ok: true, commit: "c1", made: true });
+    assert.deepEqual(gitCalls(git.run), [REF_LIST, "commit-tree tree-root -m backlog snapshot 1", `update-ref ${SNAPSHOT_REF} c1 00`]);
+    assert.deepEqual(inputCalls(git), [
+      ["hash-object -w --no-filters --stdin-paths", hashed.map((f) => `${f.path}\n`).join("")],
+      ["mktree -z", `100644 blob ${BLOB_B}\ts.json\0`],
+      ["mktree -z", `040000 tree tree-stories\tstories\u0000100644 blob ${BLOB_A}\tversion.json\0`],
+    ]);
+    assert.deepEqual(hashed.map((f) => f.text), ["{}\n", "naïve\r\n"]);
+    assert.ok(hashed.every((f) => !f.path.startsWith("/repo") && !existsSync(dirname(f.path))), "the scratch folder is outside the checkout, and removed");
   });
 
-  it("throws on a path a tree cannot hold, and writes nothing", () => {
-    for (const path of ["../out.json", "/abs.json", "a//b.json", "stories/", ".git/config", "a/./b.json"]) {
-      assert.throws(() => commitSnapshot(clone, new Map([[path, "{}\n"]]), "bad"), /not a path a tree can hold/, path);
+  it("builds on the ref's commit, and makes no commit when the tree is the one it holds", () => {
+    const changed = committing(`${SNAPSHOT_REF} p1\n`, { "rev-parse --verify": { ok: true, out: "tree-old\n" } });
+    assert.deepEqual(commitSnapshot("/repo", FILES, "next", changed), { ok: true, commit: "c1", made: true });
+    assert.deepEqual(gitCalls(changed.run), [REF_LIST, "rev-parse --verify p1^{tree}", "commit-tree tree-root -p p1 -m next", `update-ref ${SNAPSHOT_REF} c1 p1`]);
+    const same = committing(`${SNAPSHOT_REF} p1\n`);
+    assert.deepEqual(commitSnapshot("/repo", FILES, "again", same), { ok: true, commit: "p1", made: false });
+    assert.deepEqual(gitCalls(same.run), [REF_LIST, "rev-parse --verify p1^{tree}"]);
+  });
+
+  it("fails on any failed command, the ref unmoved and the scratch folder removed", () => {
+    const no = (what: string): GitResult => gitFail(`no ${what}`);
+    for (const fail of [REF_LIST, "rev-parse --verify", "hash-object", "mktree", "commit-tree", "update-ref"]) {
+      const git = committing(`${SNAPSHOT_REF} p1\n`, { "rev-parse --verify": { ok: true, out: "tree-old\n" }, [fail]: no(fail) });
+      const r = commitSnapshot("/repo", FILES, "never", git);
+      const word = fail.split(" ")[0]!;
+      assert.deepEqual(r, { ok: false, out: `git ${word} failed in /repo (other): no ${fail}` });
+      assert.ok(hashed.every((f) => !existsSync(dirname(f.path))), fail);
     }
-    assert.throws(() => commitSnapshot(clone, new Map([["a", "1"], ["a/b", "2"]]), "bad"), /is under a file/);
-    assert.throws(() => commitSnapshot(clone, new Map([["a/b", "2"], ["a", "1"]]), "bad"), /is there twice/);
-    assert.equal(tip(clone), null);
+    const short = committing("", { "hash-object": { ok: true, out: `${BLOB_A}\n` } });
+    assert.deepEqual(commitSnapshot("/repo", FILES, "never", short), { ok: false, out: "git hash-object failed in /repo: 2 files gave 1 object ids" });
+  });
+
+  it("throws on a path a tree cannot hold, and runs no git", () => {
+    const git = { run: mockGit(), input: mockInput({}) };
+    for (const path of ["../out.json", "/abs.json", "a//b.json", "stories/", ".git/config", "a/./b.json"]) {
+      assert.throws(() => commitSnapshot("/repo", new Map([[path, "{}\n"]]), "bad", git), /not a path a tree can hold/, path);
+    }
+    assert.throws(() => commitSnapshot("/repo", new Map([["a", "1"], ["a/b", "2"]]), "bad", git), /is under a file/);
+    assert.throws(() => commitSnapshot("/repo", new Map([["a/b", "2"], ["a", "1"]]), "bad", git), /is there twice/);
+    assert.equal(git.run.mock.callCount() + git.input.mock.callCount(), 0);
+  });
+
+  it("pushes and fetches the ref never forced, reading a refusal that is not a fast-forward from git's message", () => {
+    const REFSPEC = `${SNAPSHOT_REF}:${SNAPSHOT_REF}`;
+    const rejected = gitFail(` ! [rejected]        ${REFSPEC} (fetch first)\nerror: failed to push`);
+    const outcomes = (answer: string | GitResult) => {
+      const run = mockGit({ push: answer, fetch: answer });
+      const out = [pushSnapshot("/repo", { run, input: mockInput({}) }), fetchSnapshot("/repo", { run, input: mockInput({}) })];
+      assert.deepEqual(gitCalls(run), [`push origin ${REFSPEC}`, `fetch --no-tags origin ${REFSPEC}`]);
+      return out;
+    };
+    assert.deepEqual(outcomes(""), [{ ok: true }, { ok: true, found: true }]);
+    assert.deepEqual(outcomes(rejected), [{ ok: false, reason: "not-fast-forward", out: rejected.out }, { ok: false, reason: "not-fast-forward", out: rejected.out }]);
+    assert.deepEqual(outcomes(gitFail("fatal: no such remote")), [{ ok: false, reason: "other", out: "fatal: no such remote" }, { ok: false, reason: "other", out: "fatal: no such remote" }]);
+    // A fetch of a ref origin does not have says origin has no snapshot.
+    assert.deepEqual(fetchSnapshot("/repo", { run: mockGit({ fetch: gitFail("couldn't find remote ref", "no-such-ref") }), input: mockInput({}) }), { ok: true, found: false });
+  });
+
+  it("reads the ref's tree with one cat-file for every blob, its events alone in seq order, and the ref alone for hasSnapshot", () => {
+    const event = (seq: number, at: string) => ({ seq, at, by: "user", subject: { kind: "story", id: "s" }, command: { n: seq } });
+    const nov = `${JSON.stringify([event(1, "2026-11-01T00:00:00Z"), event(3, "2026-11-02T00:00:00Z")])}\n`;
+    const dec = `${JSON.stringify([event(2, "2026-12-01T00:00:00Z")])}\n`;
+    const text = "naïve\r\n";
+    const tree = `100644 blob ${BLOB_A}\tevents/2026-11.json\u0000100644 blob ${BLOB_B}\tevents/2026-12.json\u0000100644 blob ${"c".repeat(40)}\tnotes/é.json\0`;
+    const batch = (blobs: [string, string][]): string => blobs.map(([id, body]) => `${id} blob ${Buffer.byteLength(body)}\n${body}\n`).join("");
+    const reading = (catFile: (input: string) => string | GitResult = () => batch([[BLOB_A, nov], [BLOB_B, dec], ["c".repeat(40), text]])) => ({
+      run: mockGit({ [REF_LIST]: `${SNAPSHOT_REF} c1\n`, "ls-tree": (args) => (args.includes("events/") ? tree.split("\0").slice(0, 2).join("\0") + "\0" : tree) }),
+      input: mockInput({ "cat-file": catFile }),
+    });
+    const all = reading();
+    assert.deepEqual(readSnapshot("/repo", all), new Map([["events/2026-11.json", nov], ["events/2026-12.json", dec], ["notes/é.json", text]]));
+    assert.deepEqual(gitCalls(all.run), [REF_LIST, "ls-tree -r -z --full-tree c1"]);
+    assert.deepEqual(inputCalls(all), [["cat-file --batch", `${BLOB_A}\n${BLOB_B}\n${"c".repeat(40)}\n`]]);
+
+    const events = reading(() => batch([[BLOB_A, nov], [BLOB_B, dec]]));
+    assert.deepEqual(readSnapshotEvents("/repo", events)?.map((e) => e.seq), [1, 2, 3]);
+    assert.deepEqual(gitCalls(events.run), [REF_LIST, "ls-tree -r -z --full-tree c1 -- events/"]);
+
+    assert.throws(() => readSnapshot("/repo", reading(() => `${BLOB_A} missing\n`)), /git cat-file in \/repo: unexpected header/);
+    assert.throws(() => readSnapshot("/repo", reading(() => gitFail("no cat-file"))), /git cat-file failed in \/repo \(other\): no cat-file/);
+
+    const none = { run: mockGit({ [REF_LIST]: "" }), input: mockInput({}) };
+    assert.deepEqual([readSnapshot("/repo", none), readSnapshotEvents("/repo", none), hasSnapshot("/repo", none)], [null, null, false]);
+    const one = { run: mockGit({ [REF_LIST]: `${SNAPSHOT_REF} c1\n` }), input: mockInput({}) };
+    assert.equal(hasSnapshot("/repo", one), true);
+    assert.deepEqual(gitCalls(one.run), [REF_LIST], "no tree or blob is read");
+  });
+
+  describe("in a real repository", () => {
+    let repo: string;
+    before(() => {
+      repo = mkdtempSync(join(tmpdir(), "backlog-snapshot-"));
+      const init = gitRaw(repo, "init", "-q", "--template=");
+      assert.ok(init.ok, init.out);
+    });
+    after(() => rmSync(repo, { recursive: true, force: true }));
+
+    it("commits a snapshot, reads back its files and its events, and leaves the checkout's status clean", () => {
+      const first = commitSnapshot(repo, dumpToFiles(DUMP), "backlog snapshot 1");
+      assert.ok(first.ok && first.made, JSON.stringify(first));
+      assert.deepEqual(commitSnapshot(repo, dumpToFiles(LATER), "backlog snapshot 2", { run: gitRaw, input: gitInput }), { ok: true, commit: gitRaw(repo, "rev-parse", SNAPSHOT_REF).out.trim(), made: true });
+      assert.deepEqual(readSnapshot(repo), dumpToFiles(LATER));
+      assert.deepEqual(readSnapshotEvents(repo), LATER.events);
+      assert.deepEqual(gitRaw(repo, "status", "--porcelain=v1"), { ok: true, out: "" });
+    });
   });
 });

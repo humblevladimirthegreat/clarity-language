@@ -18,9 +18,10 @@ import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
+import type { GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
 import { holdHarnessLock, holdHeavyLock, mainCheckoutRoot } from "./heavy-lock.mjs";
-import { ENGINE_DIFF_STORE, fileSharedRecord, gitIn, readSharedRecord, treeInputsKey } from "./shared-store.ts";
+import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
 import { SNAPSHOT_SUFFIX } from "./wave-active.ts";
 
 /** The command that builds the baseline in the snapshot; the default when unset. */
@@ -60,26 +61,28 @@ export function snapshotPath(root: string): string {
 }
 
 /** Removes the checkout's snapshot worktree, and git's entry for it, if either is there. */
-export function removeSnapshot(root: string): void {
+export function removeSnapshot(root: string, git: GitRun = STORE_GIT): void {
   const path = snapshotPath(root);
-  gitIn(root, ["worktree", "remove", "--force", "--force", path]);
+  // Fails when no snapshot is there; the rmSync and the prune below clear whatever is.
+  void git(root, "worktree", "remove", "--force", "--force", path);
   rmSync(path, { recursive: true, force: true });
-  gitIn(root, ["worktree", "prune"]);
+  // Best-effort cleanup: a stale entry left here is pruned by the next snapshot's removal.
+  void git(root, "worktree", "prune");
 }
 
 /** Makes the checkout's snapshot worktree of commit `head`, seeded; first removes one a killed run left behind. */
-export function makeSnapshot(root: string, head: string): string {
-  removeSnapshot(root);
+export function makeSnapshot(root: string, head: string, git: GitRun = STORE_GIT): string {
+  removeSnapshot(root, git);
   const path = snapshotPath(root);
   mkdirSync(dirname(path), { recursive: true });
-  if (!gitIn(root, ["worktree", "add", "--quiet", "--detach", path, head]).ok) throw new Error(`git worktree add ${path} ${head} failed in ${root}`);
+  if (!git(root, "worktree", "add", "--quiet", "--detach", path, head).ok) throw new Error(`git worktree add ${path} ${head} failed in ${root}`);
   seedWorktree(root, path);
   return path;
 }
 
 /** HEAD's sha in the checkout at `root`. */
-export function headOf(root: string): string {
-  const head = gitIn(root, ["rev-parse", "HEAD"]);
+export function headOf(root: string, git: GitRun = STORE_GIT): string {
+  const head = git(root, "rev-parse", "HEAD");
   if (!head.ok) throw new Error(`git rev-parse HEAD failed in ${root}`);
   return head.out.trim();
 }
@@ -90,18 +93,18 @@ export function headOf(root: string): string {
  * When one serves, it is written to the checkout's tmp/state/engine-diff.json named for `head`, filed in the store,
  * and the line to print is returned; otherwise null.
  */
-export function reuseEngineRecord(root: string, head: string): string | null {
-  const inputs = treeInputsKey(root, head, PLAN_ONLY_PATHS);
+export function reuseEngineRecord(root: string, head: string, git: GitRun = STORE_GIT): string | null {
+  const inputs = treeInputsKey(root, head, PLAN_ONLY_PATHS, git);
   const tree: TreeState = { head, clean: true, ...(inputs ? { inputs } : {}) };
   const file = join(root, ENGINE_RECORD_REL);
   const own = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as SavedRecords) : undefined;
   const local = reusable(own, tree, RECORD_KINDS) ? own : undefined;
-  const shared = local || !inputs ? undefined : readSharedRecord<SavedRecords>(root, ENGINE_DIFF_STORE, inputs);
+  const shared = local || !inputs ? undefined : readSharedRecord<SavedRecords>(root, ENGINE_DIFF_STORE, inputs, git);
   const found = local ?? (reusable(shared, tree, RECORD_KINDS) ? shared : undefined);
   if (!found) return null;
   const record: SavedRecords = { ...found, head, clean: true, ...(inputs ? { inputs } : {}) };
   writeJson(file, record);
-  if (inputs) fileSharedRecord(root, ENGINE_DIFF_STORE, inputs, record);
+  if (inputs) fileSharedRecord(root, ENGINE_DIFF_STORE, inputs, record, git);
   const where = local ? "" : " from the clone's shared store";
   return `engine-diff: record reused${where} for ${head.slice(0, 12)} (ran on ${found.head!.slice(0, 12)})`;
 }
@@ -131,15 +134,15 @@ function readJson<T>(file: string): T | undefined {
  * The whole `--snapshot` command for the checkout at `root`; resolves to its exit code. `decide(head)` runs once, in
  * the first pass: it makes every reuse it can and says what must still run. A re-run under a lock skips it.
  */
-export async function snapshotBaseline(root: string, decide: (head: string) => SnapshotNeeds | Promise<SnapshotNeeds>): Promise<number> {
-  const head = process.env[SNAPSHOT_HEAD_ENV] || headOf(root);
+export async function snapshotBaseline(root: string, decide: (head: string) => SnapshotNeeds | Promise<SnapshotNeeds>, git: GitRun = STORE_GIT): Promise<number> {
+  const head = process.env[SNAPSHOT_HEAD_ENV] || headOf(root, git);
   const passed = process.env[SNAPSHOT_NEEDS_ENV];
   const needs: SnapshotNeeds = passed ? (JSON.parse(passed) as SnapshotNeeds) : await decide(head);
   if (!needs.build && !needs.save) return 0;
   Object.assign(process.env, { [SNAPSHOT_HEAD_ENV]: head, [SNAPSHOT_NEEDS_ENV]: JSON.stringify(needs) });
   if (needs.save) await holdHarnessLock(root, "engine-diff");
   await holdHeavyLock(root);
-  return runSnapshot(root, head, needs);
+  return runSnapshot(root, head, needs, git);
 }
 
 /**
@@ -147,7 +150,7 @@ export async function snapshotBaseline(root: string, decide: (head: string) => S
  * records into the checkout, and removes the snapshot. Resolves to 0, the first failing exit code, or 128 + the
  * signal's number when a signal stopped it.
  */
-export async function runSnapshot(root: string, head: string, needs: SnapshotNeeds): Promise<number> {
+export async function runSnapshot(root: string, head: string, needs: SnapshotNeeds, git: GitRun = STORE_GIT): Promise<number> {
   let stopped: keyof typeof SIGNALS | undefined;
   let child: ReturnType<typeof spawn> | undefined;
   const onSignal = (signal: keyof typeof SIGNALS) => {
@@ -166,7 +169,7 @@ export async function runSnapshot(root: string, head: string, needs: SnapshotNee
   const shown = (path: string) => relative(root, path) || ".";
   let code = 0;
   try {
-    const path = makeSnapshot(root, head);
+    const path = makeSnapshot(root, head, git);
     mkdirSync(join(root, "tmp", "state"), { recursive: true });
     const what = [needs.save && "the engine-diff save", needs.build && "the baseline's build"].filter(Boolean).join(", then ");
     console.log(`verify --snapshot: ${what} of ${head.slice(0, 12)} in ${path}`);
@@ -201,7 +204,7 @@ export async function runSnapshot(root: string, head: string, needs: SnapshotNee
       }
     }
   } finally {
-    removeSnapshot(root);
+    removeSnapshot(root, git);
     for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.off(signal, onSignal);
   }
   return stopped ? 128 + SIGNALS[stopped] : code;

@@ -2,9 +2,8 @@
 // earlier phase's handoff listed under *Closed files*, with its calls and result tokens. A phase owner closes a file so
 // that no later phase reopens it (docs/meta/procedures/queues.md, *The phase owner*); each row is a read that rule was
 // meant to save. The handoff of a phase is read from git at the phase's last `head_end`.
-import { spawnSync } from "node:child_process";
-
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { PLANS_ACTIVE_DIR } from "./plan-paths.ts";
@@ -110,20 +109,20 @@ export function closureRows(phases: readonly ClosurePhase[], mainRoot: string): 
 }
 
 /** The paths under *Closed files* in story `id`'s handoff at commit `sha` of checkout `root`; [] when git has no handoff there. */
-export function closedAt(root: string, sha: string, id: string): string[] {
-  const r = spawnSync("git", ["show", `${sha}:${PLANS_ACTIVE_DIR}/${id}.md`], { cwd: root, encoding: "utf8" });
-  return r.status === 0 ? sectionPaths(h2Sections(r.stdout).get("Closed files") ?? []) : [];
+export function closedAt(root: string, sha: string, id: string, run: GitRun = gitRaw): string[] {
+  const r = run(root, "show", `${sha}:${PLANS_ACTIVE_DIR}/${id}.md`);
+  return r.ok ? sectionPaths(h2Sections(r.out).get("Closed files") ?? []) : [];
 }
 
 /** The run's phases in order of their first launch, each with its handoff's closed files (at its last `head_end`) and its transcripts. */
-export function runClosurePhases(run: StoryRun, analyses: readonly Analysis[], root: string): ClosurePhase[] {
+export function runClosurePhases(run: StoryRun, analyses: readonly Analysis[], root: string, gitRun: GitRun = gitRaw): ClosurePhase[] {
   const owners = run.sessions.filter((s) => s.role === PHASE_OWNER && phaseLabel(s.phase)).sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""));
   const labels = [...new Set(owners.map((s) => phaseLabel(s.phase)!))];
   return labels.map((label) => {
     const sessions = new Set(owners.filter((s) => phaseLabel(s.phase) === label).map((s) => s.id));
     const ends = run.fullRuns.filter((l) => phaseLabel(l.phase) === label && typeof l.head_end === "string" && l.end).sort((a, b) => String(a.end).localeCompare(String(b.end)));
     const sha = ends.at(-1)?.head_end;
-    return { label, closed: typeof sha === "string" ? closedAt(root, sha, run.id) : [], analyses: analyses.filter((a) => sessions.has(a.session)) };
+    return { label, closed: typeof sha === "string" ? closedAt(root, sha, run.id, gitRun) : [], analyses: analyses.filter((a) => sessions.has(a.session)) };
   });
 }
 

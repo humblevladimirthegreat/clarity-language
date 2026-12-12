@@ -24,8 +24,6 @@ import type { MainCheckout } from "./checkouts.ts";
 
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
 const MIGRATE = "`npm run backlog -- migrate --write`";
-const RESTORE = "`npm run backlog -- restore`";
-const SNAPSHOT_REF = "refs/backlog/state";
 
 let root: MainCheckout;
 let setting: string | undefined;
@@ -146,32 +144,6 @@ describe("the backlog command line in a clone with no database", () => {
     assert.deepEqual(storeFiles(), [], "and makes no database");
   });
 
-  it("stops next with the line that names the restore where this clone or origin has a snapshot", () => {
-    const stories = [story("a")];
-    checkout(stories);
-    makeStore(stories);
-    const origin = addOrigin();
-    assert.equal(cli("backup").code, 0);
-    deleteDatabase();
-    assert.deepEqual(cli("next"), stopped(`, and this clone has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`));
-    // With no snapshot ref of its own, as a fresh clone is, it asks origin for one.
-    const snapshot = must("rev-parse", SNAPSHOT_REF);
-    must("update-ref", "-d", SNAPSHOT_REF);
-    assert.deepEqual(cli("next"), stopped(`, and origin has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`));
-    assert.equal(git(origin, "rev-parse", SNAPSHOT_REF).out, snapshot);
-    assert.deepEqual(storeFiles(), [], "and makes no database");
-  });
-
-  it("stops next with the line that names an empty store where there is neither", () => {
-    checkout([story("a")]);
-    const empty = (where: string) => stopped(` and no snapshot at ${SNAPSHOT_REF} ${where}: ${MIGRATE} makes an empty store`);
-    assert.deepEqual(cli("next"), empty("in this clone, and origin could not be asked for one"));
-    addOrigin();
-    assert.deepEqual(cli("next"), empty("in this clone or on origin"));
-    assert.deepEqual(storeFiles(), [], "and makes no database");
-    assert.equal(must("for-each-ref", "refs/backlog/"), "", "and no snapshot");
-  });
-
   it("returns a migrate report that exits 1 in lines, with only the values not carried over in errors", () => {
     checkout([story("a")]);
     writeFileSync(join(root, STORIES_DIR, "bad.md"), "no frontmatter here\n");
@@ -224,12 +196,6 @@ describe("the backlog command line after a restore", () => {
     assert.equal(cli("next", "--explain").code, 2);
     assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot: stories 5, epics 2, events 2"], errors: [], code: 0 });
     assert.deepEqual(storeFiles().includes("store.db"), true);
-    assert.deepEqual(views(), before);
-
-    // The same from origin's snapshot alone, as on a machine that never held this clone's.
-    deleteDatabase();
-    must("update-ref", "-d", SNAPSHOT_REF);
-    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot, fetched from origin: stories 5, epics 2, events 2"], errors: [], code: 0 });
     assert.deepEqual(views(), before);
   });
 });
@@ -284,7 +250,6 @@ describe("the backlog command line on a store of a newer version", () => {
     checkout(stories);
     const newer = STORE_VERSION + 1;
     const dump = makeStore(stories, {}, newer);
-    addOrigin();
     const file = database();
     const bytes = readFileSync(file);
     const lines = [`backlog: the backlog store is at version ${newer} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`];

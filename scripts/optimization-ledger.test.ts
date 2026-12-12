@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,6 +21,8 @@ import {
   setOpportunityStatus,
   triageLines,
 } from "./optimization-ledger.ts";
+import { git } from "./lib/git-run.ts";
+import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
 import type { ProbeEvidence } from "./lib/ledger-probe.ts";
 
 const KNOWN = new Set(["abc1234", "def5678", "1234abc"]);
@@ -431,17 +432,37 @@ describe("setLedgerStatus", () => {
 });
 
 describe("gitHasCommit", () => {
-  it("knows HEAD and not a made-up commit", () => {
-    const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
-    assert.equal(gitHasCommit(head), true);
-    assert.equal(gitHasCommit("0000000deadbeef"), false);
+  it("asks git whether the commit is there, in the checkout it is given", () => {
+    const run = mockGit({ "cat-file -e abc1234^{commit}": "", "cat-file -e 0000000^{commit}": gitFail("Not a valid object name") });
+    assert.equal(gitHasCommit("abc1234", "/repo", run), true);
+    assert.equal(gitHasCommit("0000000", "/repo", run), false);
+    assert.deepEqual(gitCalls(run), ["cat-file -e abc1234^{commit}", "cat-file -e 0000000^{commit}"]);
+    assert.equal(run.mock.calls[0]?.arguments[0], "/repo");
   });
 });
 
 describe("gitIsShallow", () => {
-  it("agrees with git rev-parse --is-shallow-repository", () => {
-    const said = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { encoding: "utf8" }).stdout.trim();
-    assert.equal(gitIsShallow(), said === "true");
+  it("reads git's answer, and a failed command is not shallow", () => {
+    assert.equal(gitIsShallow("/repo", mockGit({ "rev-parse --is-shallow-repository": "true" })), true);
+    assert.equal(gitIsShallow("/repo", mockGit({ "rev-parse --is-shallow-repository": "false" })), false);
+    assert.equal(gitIsShallow("/repo", mockGit({ "rev-parse": gitFail("not a git repository") })), false);
+  });
+});
+
+describe("the git wiring", () => {
+  it("knows a commit of a real repository, and that it is not shallow", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ledger-git-"));
+    try {
+      assert.equal(git(dir, "init", "-q").ok, true);
+      const made = git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x");
+      assert.equal(made.ok, true);
+      const head = git(dir, "rev-parse", "HEAD");
+      assert.equal(head.ok && gitHasCommit(head.out, dir), true);
+      assert.equal(gitHasCommit("0000000deadbeef", dir), false);
+      assert.equal(gitIsShallow(dir), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -531,9 +552,10 @@ describe("main", () => {
     return { code, out };
   };
 
-  it("passes --check on the live ledger against real git", () => {
+  // The ledger's shape, not this checkout's history: git's answers are no test's state (testing.md#lean-tests).
+  it("passes --check on the live ledger, git knowing each commit it names", () => {
     const out: string[] = [];
-    const code = main(["--check"], { file: LEDGER_PATH, print: (line) => out.push(line) });
+    const code = main(["--check"], { file: LEDGER_PATH, print: (line) => out.push(line), commitExists: () => true, isShallow: () => false });
     assert.equal(code, 0, out.join("\n"));
   });
 

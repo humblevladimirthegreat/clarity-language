@@ -3,7 +3,6 @@
  * statuses, the agent rulings ledger and prose verdicts, and renders each heading's generated block with its section
  * stamp (src/grammar/stamp.ts), which `--confirm` writes anew. The build runs it as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -28,6 +27,7 @@ import { PAIR_ROWS } from "../src/parse/scope.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
 
@@ -493,17 +493,21 @@ function stampContext(): StampContext {
  * The lines of the block that held `stampLine` when it was written: the page at the last commit that added or removed
  * the line (`git log -S`), which wrote the block in step with its stamp. Undefined when git holds no such page.
  */
-function stampedBlock(rel: string, stampLine: string): string[] | undefined {
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+function stampedBlock(rel: string, stampLine: string, run: GitRun = gitRaw): string[] | undefined {
+  const git = (...args: string[]): string => {
+    const r = run(REPO_ROOT, ...args);
+    if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
+    return r.out;
+  };
   const sha = git("log", "-1", "--format=%H", "-S", stampLine, "--", rel).trim();
   if (!sha) return undefined;
   return blockWithStamp(git("show", `${sha}:${rel}`), stampLine);
 }
 
 /** A page's stamp findings: each stamp line that does not parse, and each block whose rows no longer match its stamp, with its comparison. */
-function stampFindings(rel: string, markdown: string, blocks: readonly Block[]): string[] {
+function stampFindings(rel: string, markdown: string, blocks: readonly Block[], run: GitRun = gitRaw): string[] {
   const out = badStampLines(markdown).map((l) => `${rel}: not a stamp line, which only the tool writes: ${l}`);
-  for (const stale of staleStamps(markdown, blocks)) out.push(...stampReport(rel, markdown, stale, stampedBlock(rel, stale.stampLine)), `  confirm: npm run grammar-rows -- --confirm ${basename(rel)}#${blockSite(stale.block.anchor).id}`);
+  for (const stale of staleStamps(markdown, blocks)) out.push(...stampReport(rel, markdown, stale, stampedBlock(rel, stale.stampLine, run)), `  confirm: npm run grammar-rows -- --confirm ${basename(rel)}#${blockSite(stale.block.anchor).id}`);
   return out;
 }
 

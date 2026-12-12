@@ -8,11 +8,11 @@
  * `null`: a lone story, and a story not ready yet. A story's status, priority and `skipRetro` and an epic's priority
  * are in the store; a missing story folder reads as holding no story.
  */
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import type { z } from "zod";
 import type { Checkout } from "./checkouts.ts";
+import { git, type GitRun } from "./git-run.ts";
 
 import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, findEpic, REJECTED_DIR, storyFile, type StoryId } from "./plan-paths.ts";
 import { awaitingReview, type Standing } from "./backlog-standing.ts";
@@ -507,15 +507,15 @@ export function unblocks(backlog: Backlog, id: string): string[] {
 /**
  * The time of a file's first commit, in seconds; null when git has none (an untracked file, or no repository).
  * `follow` follows renames, for an epic that moved between folders; an open story's file does not move (a done one
- * moves to `docs/backlog/done/`), and following a small file can mistake a similar story for its origin.
+ * moves to `docs/backlog/done/`), and following a small file can mistake a similar story for its origin. `run` runs
+ * the `git log`.
  */
-export function firstCommit(root: string, file: string, follow = false): number | null {
+export function firstCommit(root: string, file: string, follow = false, run: GitRun = git): number | null {
   const key = `${follow}\0${root}\0${file}`;
   const known = firstCommits.get(key);
   if (known !== undefined) return known;
-  const args = ["log", ...(follow ? ["--follow"] : []), "--format=%ct", "--", relative(root, file)];
-  const run = spawnSync("git", args, { cwd: root, encoding: "utf8" });
-  const lines = run.status === 0 ? run.stdout.trim().split("\n").filter(Boolean) : [];
+  const log = run(root, "log", ...(follow ? ["--follow"] : []), "--format=%ct", "--", relative(root, file));
+  const lines = log.ok ? log.out.split("\n").filter(Boolean) : [];
   const found = lines.length ? Number(lines[lines.length - 1]) : null;
   if (found !== null) firstCommits.set(key, found);
   return found;
@@ -562,9 +562,9 @@ export type NextResult = {
 
 /**
  * What `next` is told beyond the backlog: `exclude` gives the reason a story may not run now (as when another slot's
- * story holds it), or null.
+ * story holds it), or null; `git` runs the `git log` of an item's first commit (`firstCommit`), the real one by default.
  */
-export type NextOptions = { exclude?: (s: Story) => string | null };
+export type NextOptions = { exclude?: (s: Story) => string | null; git?: GitRun };
 
 function storyReport(backlog: Backlog, story: Story, exclude?: (s: Story) => string | null): StoryReport {
   const r = readiness(backlog, story);
@@ -629,7 +629,7 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
     items.push(item);
   }
   const firstOf = (file: string, follow: boolean): number | null => {
-    if (!commits.has(file)) commits.set(file, firstCommit(backlog.root, file, follow));
+    if (!commits.has(file)) commits.set(file, firstCommit(backlog.root, file, follow, options.git));
     return commits.get(file)!;
   };
   const age = (i: Item) => ageOf(i.created, () => (i.file ? firstOf(i.file, i.kind === "epic") : null));

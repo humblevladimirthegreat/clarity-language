@@ -6,8 +6,7 @@
 // full verify refuses to start: the orchestrator runs those in its own checkout, after the merge.
 // Any other git worktree does not count, nor a snapshot (`<checkout>.baseline`, scripts/lib/verify-snapshot.ts),
 // which builds a checkout's start baseline and so may run a heavy build.
-import { spawnSync } from "node:child_process";
-
+import { cleanGit, type GitRun } from "./git-run.ts";
 import { heavyLockPath } from "./heavy-lock.mjs";
 
 const UNIT_WORKTREE = /[\\/]tmp[\\/]worktrees[\\/][^\\/]+[\\/]?$/;
@@ -24,12 +23,15 @@ export function unitWorktreePaths(porcelain: string): string[] {
     .filter(isUnitWorktreePath);
 }
 
-/** Whether the checkout at `root` has a unit worktree of its own orchestrator (sharing its heavy lock); false outside git. */
-export function waveActive(root: string): boolean {
-  const git = spawnSync("git", ["worktree", "list", "--porcelain"], { cwd: root, encoding: "utf8" });
-  if (git.status !== 0) return false;
-  const lock = heavyLockPath(root);
-  return lock !== null && unitWorktreePaths(git.stdout).some((path) => heavyLockPath(path) === lock);
+/**
+ * Whether the checkout at `root` has a unit worktree of its own orchestrator (sharing its heavy lock); false outside
+ * git. `run` runs git, for the worktree list and each heavy lock path.
+ */
+export function waveActive(root: string, run: GitRun = cleanGit.git): boolean {
+  const list = run(root, "worktree", "list", "--porcelain");
+  if (!list.ok) return false;
+  const lock = heavyLockPath(root, process.env, run);
+  return lock !== null && unitWorktreePaths(list.out).some((path) => heavyLockPath(path, process.env, run) === lock);
 }
 
 /** Whether the checkout at `root` is itself a unit worktree. */

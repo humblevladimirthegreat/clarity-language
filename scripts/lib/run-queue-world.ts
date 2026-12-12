@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, relative } from "node:path";
+import { mock } from "node:test";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH } from "../optimization-ledger.ts";
 import type { Deps } from "../run-queue.ts";
@@ -16,7 +17,7 @@ import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, r
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
-import { type GitResult } from "./git-run.ts";
+import { type GitResult, type GitRun } from "./git-run.ts";
 import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingKeys, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
@@ -329,8 +330,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     provideStore(root, w.store);
   }
   const handoff = (cwd: string, id: string) => join(cwd, PLANS_ACTIVE_DIR, `${id}.md`);
-  /** The fake git, its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
-  const gitRaw = (cwd: string, ...args: string[]): GitResult => {
+  /** The fake git, a mocked `GitRun` with its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
+  const gitRaw = mock.fn<GitRun>((cwd: string, ...args: string[]): GitResult => {
     const hooked = w.gitHook?.(cwd, args);
     if (hooked) return hooked;
     w.git.push({ cwd, args });
@@ -357,7 +358,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     // Every path asked about is tracked, as a local story's files are.
     if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
     return { ok: true, out: "" };
-  };
+  });
   w.deps = {
     root,
     unitCap: opts.unitCap ?? 4,
@@ -406,10 +407,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     // Trimmed when it succeeds, as the real `git` is: a reader handed it in place of `gitRaw` loses a first field's space.
-    git: (cwd, ...args) => {
+    git: mock.fn<GitRun>((cwd, ...args) => {
       const r = gitRaw(cwd, ...args);
       return r.ok ? { ok: true, out: r.out.trim() } : r;
-    },
+    }),
     gitRaw,
     npm: async (cwd, script, ...args) => w.npmHook?.(cwd, script, args) ?? true,
     npmCi: async (checkout, log) => {

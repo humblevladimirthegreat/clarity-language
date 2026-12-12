@@ -136,9 +136,9 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
 /**
  * Runs one queue agent as a `claude -p` process and waits for it. The run merger keeps
  * AGENTS.md (they work as the session the user talks to would), and `claude -p` waits for any worker one starts. Its result is
- * the JSON file its prompt names, read only when written during this run.
+ * the JSON file its prompt names, read only when written during this run. `run` reads its HEAD and line counts; default: the real git.
  */
-export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
+export async function runAgent(launch: AgentLaunch, run?: GitRun): Promise<AgentRun> {
   const session = launch.resume ?? randomUUID();
   const log = agentLogPath(launch);
   const result = resultPath(launch.cwd, launch);
@@ -147,7 +147,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   const start = new Date();
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
-  const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd);
+  const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd, run);
   if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
   const fd = openSync(log, "w");
   // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
@@ -172,7 +172,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
       parsed = null;
     }
   }
-  const lineStats = sessionLineStats(launch.cwd, headStart);
+  const lineStats = sessionLineStats(launch.cwd, headStart, run);
   const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
   // A resumed session's `wall_ms` runs from its first launch's start, as its cost covers the whole session.
   const first = launch.resume ? Date.parse(sessionField(runs, session, "start") ?? "") : NaN;
@@ -183,7 +183,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
     exit,
     ...finishOutput(json, log),
     ...lineStats,
-    ...endFields({ cwd: launch.cwd, session, start: since, end, headStart, headEnd, mainRoot: mainCheckoutRoot(launch.cwd) }),
+    ...endFields({ cwd: launch.cwd, session, start: since, end, headStart, headEnd, mainRoot: mainCheckoutRoot(launch.cwd, run), ...(run ? { git: run } : {}) }),
   });
   return { session, exit, result: parsed, log };
 }
@@ -367,14 +367,14 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
  * (docs/meta/procedures/runs.md#running-in-a-worktree): branch `branch` (`run/<id>` by default),
  * node_modules and .venv linked, tmp/cache and tmp/state copied. The runner then checks the linked node_modules against
  * the worktree's own lockfile (`syncWorktree` of run-queue-phases.ts), which replaces the link with the worktree's own
- * when the lockfile needs it.
+ * when the lockfile needs it. `run` adds the worktree; default: the real git.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = "main"): GitResult {
+export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = "main", run: GitRun = git): GitResult {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`
   // refuses a branch not merged to its upstream even once it is merged into main.
-  const added = git(root, "worktree", "add", "--no-track", "-b", branch, path, start);
+  const added = run(root, "worktree", "add", "--no-track", "-b", branch, path, start);
   if (!added.ok) return added;
   seedWorktree(root, path);
   return added;

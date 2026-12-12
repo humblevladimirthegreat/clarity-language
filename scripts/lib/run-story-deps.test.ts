@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Deps } from "../run-queue.ts";
 import type { StoryRecord } from "./backlog-record.ts";
@@ -10,10 +10,12 @@ import { branchFileText, recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import { type Reading } from "./run-queue-procs.ts";
+import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { git } from "./git-run.ts";
 import { parseSettingsValue } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
 import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 /** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
 function addStory(root: string, id: string, cloud = true, kind?: string): void {
@@ -39,14 +41,12 @@ function addRecord(root: Checkout, id: string, text: string = branchFileText(id,
   return file;
 }
 
-/** `runInCloud`'s deps, recording each call; `git` is the given one, a fake on `run/s` by default. */
+/** `runInCloud`'s deps, recording each call; `git` is the given one, a mock already on `run/s` by default. */
 function recording(o: { git?: CloudRunDeps["git"]; reading?: Reading | null } = {}) {
-  const calls = { git: [] as string[][], install: 0, usage: 0, lines: [] as string[], runs: [] as { deps: Deps; options: { resume: true; single: string; defaultCeiling: number } }[] };
+  const calls = { install: 0, usage: 0, lines: [] as string[], runs: [] as { deps: Deps; options: { resume: true; single: string; defaultCeiling: number } }[] };
+  const git: GitMock = mockGit({ "symbolic-ref --quiet --short HEAD": "run/s" });
   const deps: CloudRunDeps = {
-    git: (cwd, ...args) => {
-      calls.git.push(args);
-      return o.git ? o.git(cwd, ...args) : { ok: true, out: "run/s" };
-    },
+    git: o.git ?? git,
     install: () => {
       calls.install++;
       return true;
@@ -61,7 +61,7 @@ function recording(o: { git?: CloudRunDeps["git"]; reading?: Reading | null } = 
       return 0;
     },
   };
-  return { calls, deps };
+  return { calls, deps, git };
 }
 
 /** Runs git in `cwd` and fails the test when it does. */
@@ -79,83 +79,52 @@ function commit(cwd: string, file: string, text: string): string {
   return must(cwd, "rev-parse", "HEAD");
 }
 
-describe("run-story cloud deps", () => {
-  let dir: string;
-  let origin: string;
-  let seed: string;
-  let clone: MainCheckout;
-  let mainSha: string;
-  /** The repos each test copies: an origin with one commit on `main`, the seed that pushed it, and a clone of it. */
-  let template: string;
-
-  // Git work is the cost here, so the repos are built once and each test gets its own copy of them.
-  before(() => {
-    template = mkdtempSync(join(tmpdir(), "run-story-deps-template-"));
-    const templateOrigin = join(template, "origin.git");
-    const templateSeed = join(template, "seed");
-    must(template, "init", "-q", "--bare", "-b", "main", templateOrigin);
-    must(template, "clone", "-q", templateOrigin, templateSeed);
-    must(templateSeed, "checkout", "-q", "-B", "main");
-    mainSha = commit(templateSeed, "a.txt", "a\n");
-    must(templateSeed, "push", "-q", "origin", "main");
-    must(template, "clone", "-q", templateOrigin, join(template, "clone"));
-  });
-
-  after(() => rmSync(template, { recursive: true, force: true }));
-
-  // The copy's checkouts are pointed at the copy's origin by editing their config files rather than by running
-  // `git remote set-url`: two git calls a test saved.
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "run-story-deps-"));
-    cpSync(template, dir, { recursive: true });
-    origin = join(dir, "origin.git");
-    seed = join(dir, "seed");
-    clone = mainCheckout(join(dir, "clone"));
-    for (const checkout of [seed, clone]) {
-      const config = join(checkout, ".git", "config");
-      const text = readFileSync(config, "utf8");
-      const url = `url = ${join(template, "origin.git")}\n`;
-      assert.equal(text.split(url).length, 2, `${config} names the template's origin once`);
-      writeFileSync(config, text.replace(url, `url = ${origin}\n`));
-    }
-  });
-
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+describe("checkoutRun", () => {
+  // A path no git runs in: the mocked git answers for it.
+  const clone = "/clone" as MainCheckout;
+  const onMain = { "symbolic-ref --quiet --short HEAD": "main", "fetch origin": "", "checkout -B run/s": "" };
 
   it("starts run/<id> from origin/main when origin has no such branch", () => {
-    assert.ok(checkoutRun(clone, "s", git).ok);
-    assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
-    assert.equal(must(clone, "rev-parse", "HEAD"), mainSha);
+    const run = mockGit({ ...onMain, "rev-parse --verify --quiet origin/run/s": gitFail("") });
+    assert.deepEqual(checkoutRun(clone, "s", run), { ok: true, out: "" });
+    assert.deepEqual(gitCalls(run), ["symbolic-ref --quiet --short HEAD", "fetch origin", "rev-parse --verify --quiet origin/run/s", "checkout -B run/s origin/main"]);
   });
 
-  it("takes an existing origin/run/<id> with its commits", () => {
-    must(seed, "checkout", "-q", "-b", "run/s");
-    const runSha = commit(seed, "b.txt", "b\n");
-    must(seed, "push", "-q", "origin", "run/s");
-    assert.ok(checkoutRun(clone, "s", git).ok);
-    assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
-    assert.equal(must(clone, "rev-parse", "HEAD"), runSha);
+  it("takes an existing origin/run/<id>", () => {
+    const run = mockGit({ ...onMain, "rev-parse --verify --quiet origin/run/s": "abc" });
+    assert.ok(checkoutRun(clone, "s", run).ok);
+    assert.equal(gitCalls(run).at(-1), "checkout -B run/s origin/run/s");
   });
 
-  it("changes nothing on a second call", () => {
-    assert.ok(checkoutRun(clone, "s", git).ok);
-    const local = commit(clone, "c.txt", "c\n");
-    const calls: string[][] = [];
-    const watched = (cwd: string, ...args: string[]) => {
-      calls.push(args);
-      return git(cwd, ...args);
-    };
-    assert.ok(checkoutRun(clone, "s", watched).ok);
-    assert.equal(must(clone, "rev-parse", "HEAD"), local);
-    assert.deepEqual(calls.map((c) => c[0]), ["symbolic-ref"]);
+  it("changes nothing when HEAD is already run/<id>", () => {
+    const run = mockGit({ "symbolic-ref --quiet --short HEAD": "run/s" });
+    assert.deepEqual(checkoutRun(clone, "s", run), { ok: true, out: "on run/s" });
+    assert.deepEqual(gitCalls(run), ["symbolic-ref --quiet --short HEAD"]);
   });
+
+  it("gives a failed fetch as its result, checking nothing out", () => {
+    const run = mockGit({ ...onMain, "fetch origin": gitFail("offline") });
+    assert.deepEqual(checkoutRun(clone, "s", run), { ok: false, out: "offline", reason: "other" });
+    assert.deepEqual(gitCalls(run), ["symbolic-ref --quiet --short HEAD", "fetch origin"]);
+  });
+});
+
+describe("run-story cloud deps", () => {
+  let clone: MainCheckout;
+
+  beforeEach(() => {
+    clone = tempCheckout("run-story-deps-");
+  });
+
+  afterEach(() => rmSync(clone, { recursive: true, force: true }));
 
   it("uses the clone as the worktree and checks out the run there", () => {
-    const deps = cloudDeps(clone, "s", cloudLimits(90));
+    const run = mockGit({ "symbolic-ref --quiet --short HEAD": "run/s" });
+    const deps = cloudDeps(clone, "s", cloudLimits(90), run);
     assert.equal(deps.worktree("s"), clone);
     assert.equal(deps.root, clone);
-    assert.ok(deps.makeWorktree("s").ok);
-    assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
+    assert.deepEqual(deps.makeWorktree("s"), { ok: true, out: "on run/s" });
+    assert.deepEqual(gitCalls(run), ["symbolic-ref --quiet --short HEAD"]);
     assert.deepEqual(deps.settings(), cloudLimits(90));
     assert.equal(deps.setSettings({ kind: "settings-merge-counted" }).ok, false, "a cloud run's settings are its own, never the store's");
     assert.deepEqual(deps.runnerCode(), []);
@@ -216,9 +185,9 @@ describe("run-story cloud deps", () => {
   it("refuses a payload off the pattern or naming no story, with no git call", async () => {
     addStory(clone, "S");
     for (const args of [{ id: "S", ceiling: null }, { id: "s", ceiling: null }, { id: "s", ceiling: 100 }]) {
-      const { calls, deps } = recording();
+      const { calls, deps, git } = recording();
       assert.equal(await runInCloud(clone, args, deps), 2);
-      assert.deepEqual(calls.git, []);
+      assert.deepEqual(gitCalls(git), []);
       assert.equal(calls.install + calls.usage + calls.runs.length, 0);
       assert.match(calls.lines.join("\n"), /payload rejected/);
     }
@@ -226,9 +195,9 @@ describe("run-story cloud deps", () => {
 
   it("refuses a story not marked cloud-safe, with no git call and no install", async () => {
     addStory(clone, "s", false);
-    const { calls, deps } = recording();
+    const { calls, deps, git } = recording();
     assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, deps), 2);
-    assert.deepEqual(calls.git, []);
+    assert.deepEqual(gitCalls(git), []);
     assert.equal(calls.install + calls.usage + calls.runs.length, 0);
     assert.match(calls.lines.join("\n"), /s is not marked cloud-safe \("cloud": true in its frontmatter\); not run/);
   });
@@ -236,9 +205,9 @@ describe("run-story cloud deps", () => {
   it("refuses a refill, marked cloud-safe or not, with no git call and no install", async () => {
     for (const cloud of [true, false]) {
       addStory(clone, "s", cloud, "refill");
-      const { calls, deps } = recording();
+      const { calls, deps, git } = recording();
       assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, deps), 2);
-      assert.deepEqual(calls.git, []);
+      assert.deepEqual(gitCalls(git), []);
       assert.equal(calls.install + calls.usage + calls.runs.length, 0);
       assert.match(calls.lines.join("\n"), /run-story: s: a refill never runs in the cloud; not run/);
     }
@@ -293,19 +262,6 @@ describe("run-story cloud deps", () => {
     assert.deepEqual(run.deps.runnerCode(), []);
   });
 
-  it("checks out an existing origin/run/<id> on a re-run", async () => {
-    must(seed, "checkout", "-q", "-b", "run/s");
-    addRecord(mainCheckout(seed), "s");
-    const runSha = commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
-    must(seed, "push", "-q", "origin", "run/s");
-    addStory(clone, "s");
-    mkdirSync(join(clone, "node_modules"));
-    const { calls, deps } = recording({ git });
-    assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);
-    assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
-    assert.equal(must(clone, "rev-parse", "HEAD"), runSha);
-    assert.equal(calls.runs.length, 1);
-  });
   describe("the session's store", () => {
     let had: string | undefined;
 
@@ -341,20 +297,36 @@ describe("run-story cloud deps", () => {
       assert.deepEqual(events.map((e) => e.command.kind), ["run-started"]);
     });
 
-    it("opens the file the checkout brought from origin/run/<id>", async () => {
-      must(seed, "checkout", "-q", "-b", "run/s");
-      addRecord(mainCheckout(seed), "s");
-      commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
-      must(seed, "push", "-q", "origin", "run/s");
-      assert.equal(existsSync(runRecordFile(clone, "s")), false);
-      const { calls, deps } = recording({ git });
-      deps.run = async (d, options) => {
-        calls.runs.push({ deps: d, options });
-        assert.equal(storeFor(d.root).story(storyId("s"))?.life.status, "planned");
-        return 0;
-      };
-      assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);
-      assert.equal(calls.runs.length, 1);
+    it("checks out origin/run/<id> in a real clone and opens the record file it brought", async () => {
+      const dir = mkdtempSync(join(tmpdir(), "run-story-deps-repo-"));
+      try {
+        const origin = join(dir, "origin.git");
+        must(dir, "init", "-q", "--bare", "-b", "main", origin);
+        must(dir, "init", "-q", "-b", "main", "seed");
+        const seed = mainCheckout(join(dir, "seed"));
+        commit(seed, "a.txt", "a\n");
+        must(seed, "push", "-q", origin, "main");
+        must(seed, "checkout", "-q", "-b", "run/s");
+        addRecord(seed, "s");
+        const runSha = commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
+        must(seed, "push", "-q", origin, "run/s");
+        must(dir, "clone", "-q", origin, "clone");
+        const real = mainCheckout(join(dir, "clone"));
+        addStory(real, "s");
+        mkdirSync(join(real, "node_modules"));
+        const { calls, deps } = recording({ git });
+        deps.run = async (d, options) => {
+          calls.runs.push({ deps: d, options });
+          assert.equal(storeFor(d.root).story(storyId("s"))?.life.status, "planned");
+          return 0;
+        };
+        assert.equal(await runInCloud(real, { id: "s", ceiling: 60 }, deps), 0);
+        assert.equal(calls.runs.length, 1);
+        assert.equal(must(real, "symbolic-ref", "--short", "HEAD"), "run/s");
+        assert.equal(must(real, "rev-parse", "HEAD"), runSha);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     });
 
     it("exits 2 on a branch with no record file, before any reading or run", async () => {

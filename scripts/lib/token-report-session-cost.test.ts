@@ -1,11 +1,12 @@
 // The Dollars and commits section of --session on synthetic transcripts: commit calls, matching them to main, and
 // each session's dollars.
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 
 import type { RunLine } from "./full-runs-line.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git, type GitInputRun } from "./git-run.ts";
 import type { Transcript } from "./token-report-parse.ts";
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -77,31 +78,42 @@ describe("matchCommits", () => {
 });
 
 describe("mainCommits", () => {
+  const LOG = "bbbbbbbbbb\x002026-01-01T11:30:00Z\x00late: after the sessions\naaaaaaaaaa\x002026-01-01T10:00:00Z\x00early: rebased later\n";
+  const numstat = () => mock.fn<GitInputRun>(() => ({ ok: true, out: "\x01aaaaaaaaaa\n\n2\t1\ta.txt\n" }));
+
   it("keeps a commit authored by `until` though rebased after it, drops one authored later, and diffs sizes only when asked", () => {
-    const root = mkdtempSync(join(tmpdir(), "main-commits-"));
-    try {
-      const git = (args: string[], author: string, committer: string) =>
-        execFileSync("git", ["-C", root, ...args], { env: { ...process.env, GIT_AUTHOR_DATE: author, GIT_COMMITTER_DATE: committer, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } });
-      execFileSync("git", ["init", "-q", "-b", "main", root]);
-      writeFileSync(join(root, "a.txt"), "1\n2\n3\n");
-      git(["add", "a.txt"], at("10:00:00"), at("12:00:00"));
-      git(["commit", "-q", "-m", "early: rebased later"], at("10:00:00"), at("12:00:00"));
-      writeFileSync(join(root, "a.txt"), "1\n");
-      git(["commit", "-q", "-am", "late: after the sessions"], at("11:30:00"), at("12:00:01"));
-      const until = new Date(at("11:00:00"));
-      assert.deepEqual(mainCommits(root, new Date(at("09:00:00")), { until })?.map((c) => [c.subject, c.lines]), [["early: rebased later", 3]]);
-      assert.deepEqual(mainCommits(root, null, { sizes: false })?.map((c) => [c.subject, c.lines]), [["late: after the sessions", 0], ["early: rebased later", 0]]);
-      assert.equal(mainCommits(root, null, { ref: "nope" }), null);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    const run = mockGit({ "rev-parse --verify --quiet main^{commit}": "aaaaaaaaaa\n", "log main": LOG });
+    const runInput = numstat();
+    const until = new Date(at("11:00:00"));
+    assert.deepEqual(mainCommits("/repo", new Date(at("09:00:00")), { until, run, runInput }), [{ hash: "aaaaaaaaaa", at: "2026-01-01T10:00:00Z", subject: "early: rebased later", lines: 3 }]);
+    assert.deepEqual(runInput.mock.calls.map((c) => c.arguments), [["/repo", "aaaaaaaaaa\n", "log", "--stdin", "--no-walk=unsorted", "--abbrev=10", "--format=%x01%h", "--numstat"]]);
+    assert.deepEqual(mainCommits("/repo", null, { sizes: false, run, runInput })?.map((c) => [c.subject, c.lines]), [["late: after the sessions", 0], ["early: rebased later", 0]]);
+    assert.equal(runInput.mock.callCount(), 1);
+    assert.deepEqual(gitCalls(run), [
+      "rev-parse --verify --quiet main^{commit}",
+      `log main --abbrev=10 --format=%h%x00%aI%x00%s --since=${at("09:00:00")}`,
+      "rev-parse --verify --quiet main^{commit}",
+      "log main --abbrev=10 --format=%h%x00%aI%x00%s",
+    ]);
   });
 
-  it("throws on a git failure other than a missing ref, rather than reading it as no commits", () => {
-    const root = mkdtempSync(join(tmpdir(), "main-commits-none-"));
+  it("is null for a missing ref, probes no `-` option, and throws on any other git failure rather than reading it as no commits", () => {
+    assert.equal(mainCommits("/repo", null, { ref: "nope", run: mockGit({ "rev-parse": gitFail("") }) }), null);
+    assert.throws(() => mainCommits("/repo", null, { run: mockGit({ "rev-parse": gitFail("fatal: not a git repository") }) }), /not a git repository/);
+    const all = mockGit({ log: gitFail("fatal: not a git repository") });
+    assert.throws(() => mainCommits("/repo", null, { ref: "--all", run: all }), /not a git repository/);
+    assert.deepEqual(gitCalls(all), ["log --all --abbrev=10 --format=%h%x00%aI%x00%s"]);
+  });
+
+  it("reads a real repository's commits and their sizes", () => {
+    const root = mkdtempSync(join(tmpdir(), "main-commits-"));
     try {
-      assert.throws(() => mainCommits(join(root, "not-a-checkout"), null));
-      assert.throws(() => mainCommits(join(root, "not-a-checkout"), null, { ref: "--all" }));
+      const run = (...args: string[]) => assert.ok(git(root, ...args).ok, args.join(" "));
+      run("init", "-q", "-b", "main");
+      writeFileSync(join(root, "a.txt"), "1\n2\n3\n");
+      run("add", "a.txt");
+      run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first");
+      assert.deepEqual(mainCommits(root, null)?.map((c) => [c.subject, c.lines]), [["first", 3]]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

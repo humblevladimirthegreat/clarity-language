@@ -1,8 +1,7 @@
-// Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts): in this
-// process, through its tokenReport export, and spawned once, for what a spawn alone shows (the loader the script
-// registers under plain node, and the exit code it passes on).
+// Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts), in this
+// process, through its tokenReport export with a mocked git. Its one spawn, in a real `git init` repo, is
+// token-report-script.test.ts.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +10,7 @@ import { after, before, describe, it } from "node:test";
 import { CliRefusal } from "../../src/define-cli.mjs";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { cli, tokenReport } from "../token-report.mjs";
+import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
 
 type Call = { name: string; input: Record<string, unknown>; result: string };
 
@@ -48,23 +48,33 @@ function mainTranscript(): string {
 }
 
 /**
- * An empty repo to run the report in: with --session it reads its checkout's commits, run lines and files, and this
- * repo's history costs it seconds a run.
+ * A folder to run the report in: with --session it reads its checkout's commits, run lines and files, and this
+ * repo's history costs it seconds a run. Its git is mocked (`checkoutGit`).
  */
 function throwawayCheckout(): string {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "ageben-token-report-checkout-")));
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  return root;
+  return realpathSync(mkdtempSync(join(tmpdir(), "ageben-token-report-checkout-")));
 }
 
-type Report = { status: number; stdout: string; stderr: string };
+/**
+ * Git mocked as for a repo with no commits whose main checkout is `root`: `git` (trimmed) answers the checkout roots,
+ * `gitRaw` finds no branch main and lists no commit on any ref.
+ */
+function checkoutGit(root: string): { git: GitMock; gitRaw: GitMock } {
+  return {
+    git: mockGit({ "rev-parse --path-format=absolute --git-common-dir": join(root, ".git"), "rev-parse --show-toplevel": root }),
+    gitRaw: mockGit({ "rev-parse --verify --quiet": gitFail(""), "log --all": "" }),
+  };
+}
 
-/** The report for `args` in checkout `cwd`, with `env` over this process's environment. */
+type Report = { status: number; stdout: string; stderr: string; git: GitMock; gitRaw: GitMock };
+
+/** The report for `args` in checkout `cwd`, with `env` over this process's environment and git mocked by `checkoutGit`. */
 async function report(args: string[], cwd: string, env: Record<string, string> = {}): Promise<Report> {
   const out: string[] = [];
   const err: string[] = [];
-  const status = await tokenReport(args, { cwd, env: { ...process.env, ...env }, out: (l) => out.push(`${l}\n`), err: (l) => err.push(`${l}\n`) });
-  return { status, stdout: out.join(""), stderr: err.join("") };
+  const gits = checkoutGit(cwd);
+  const status = await tokenReport(args, { cwd, env: { ...process.env, ...env }, out: (l) => out.push(`${l}\n`), err: (l) => err.push(`${l}\n`), ...gits });
+  return { status, stdout: out.join(""), stderr: err.join(""), ...gits };
 }
 
 /** A report's stdout, after checking that it exited 0. */
@@ -378,7 +388,6 @@ describe("token-report --story and --retro", () => {
   before(() => {
     root = realpathSync(mkdtempSync(join(tmpdir(), "story-cli-root-")));
     projects = mkdtempSync(join(tmpdir(), "story-cli-projects-"));
-    execFileSync("git", ["init", "-q"], { cwd: root });
     const done = join(root, "docs", "backlog", "done");
     mkdirSync(done, { recursive: true });
     writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ status: "done", epic: null })}\n---\n\nBody.\n`);
@@ -403,15 +412,10 @@ describe("token-report --story and --retro", () => {
     assert.match(out.stderr, /--retro needs --story/);
   });
 
-  it("runs as a script under plain node, registering the loader the backlog store's modules need, and exits with the report's code", async () => {
-    const script = (...args: string[]) => spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...env() } });
-    const out = script("--story", "demo");
-    assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stdout, /^Token report for story demo\n1 sessions, 0 subagents/);
-  });
-
   it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", async () => {
-    const out = await story("--story", "demo");
+    const r = await report(["--story", "demo"], root, env());
+    const out = ok(r);
+    assert.deepEqual(gitCalls(r.git).slice(0, 2), ["rev-parse --path-format=absolute --git-common-dir", "rev-parse --show-toplevel"]);
     assert.match(out, /^Token report for story demo\n1 sessions, 0 subagents/);
     assert.match(out, /## Steps\n\nphase 1: 2 pts\n {2}c1000000 phase-owner 1: \$\S+ \(recorded \$1\.00\)/);
     assert.match(out, /No transcript: gone0000-1/);
@@ -432,7 +436,6 @@ describe("token-report --session without --dir", () => {
   before(() => {
     root = realpathSync(mkdtempSync(join(tmpdir(), "session-cli-root-")));
     projects = mkdtempSync(join(tmpdir(), "session-cli-projects-"));
-    execFileSync("git", ["init", "-q"], { cwd: root });
     const slug = root.replace(/[^A-Za-z0-9]/g, "-");
     for (const [folder, session] of [[slug, "r1000000-1"], [`${slug}--claude-worktrees-demo`, "c1000000-1"]] as const) {
       mkdirSync(join(projects, folder), { recursive: true });
@@ -451,6 +454,13 @@ describe("token-report --session without --dir", () => {
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^Token report[^\n]*\n2 sessions, 0 subagents/);
     assert.doesNotMatch(out.stderr, /warning/);
+    // io's git finds the main checkout, io's gitRaw the commits: none on main, none on any ref for Cluster growth.
+    assert.ok(gitCalls(out.git).length > 0 && gitCalls(out.git).every((c) => c === "rev-parse --path-format=absolute --git-common-dir"), String(gitCalls(out.git)));
+    const raw = gitCalls(out.gitRaw);
+    assert.deepEqual(raw.map((c) => c.split(" ").slice(0, 2).join(" ")), ["rev-parse --verify", "log --all"]);
+    assert.equal(raw[0], "rev-parse --verify --quiet main^{commit}");
+    assert.match(out.stdout, /\(no branch main in the main checkout: commits not counted\)/);
+    assert.match(out.stdout, /## Cluster growth[^\n]*\n {2}no cluster commits\n/);
   });
 
   it("fails, naming it on stderr, for an id it finds no transcript for", async () => {

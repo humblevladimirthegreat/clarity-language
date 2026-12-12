@@ -11,6 +11,7 @@ import { forgetStore, stateOf } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedSessionBuild, seedRoot } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { git as realGit } from "./git-run.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { makeWorktree, worktreePath } from "./run-queue-procs.ts";
 import { claimOf } from "./run-story-claim.ts";
@@ -47,7 +48,8 @@ function fakes(root: MainCheckout, over: Partial<SessionBuildDeps> = {}): World 
   const made: string[] = [];
   const costs: string[] = [];
   const deps: SessionBuildDeps = {
-    git: realGit,
+    // No local run branch and no handoff on one, for the launch checks and the footprint.
+    git: mockGit({ "for-each-ref": "", show: gitFail("fatal: invalid object name", "no-such-ref") }),
     makeWorktree: (id) => {
       made.push(id);
       mkdirSync(worktreePath(id, root), { recursive: true });
@@ -169,14 +171,18 @@ describe("run-story --session", () => {
   });
 
   it("--footprint prints each overlap with a story under way, and exits 0 with or without one", async () => {
-    put(root, [lone("a"), lone("o", { status: "running" })]);
+    put(root, [lone("a"), lone("o", { status: "running" }), lone("p", { status: "running" })]);
     const handoff = join(worktreePath("o", root), "docs", "plans", "active", "o.md");
     mkdirSync(join(handoff, ".."), { recursive: true });
     writeFileSync(handoff, "# o\n\n## Work map\n\n- `scripts/x.ts`\n\n## Clusters left\n\n1. `docs/meta/y.md`\n");
-    const w = fakes(root);
-    assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/x.ts", "scripts/z.ts"] }), w.deps), 0);
+    // `p` has no run worktree: its handoff is read from `origin/run/p`, as its local branch has none.
+    const pHandoff = "show origin/run/p:docs/plans/active/p.md";
+    const git = mockGit({ [pHandoff]: "# p\n\n## Work map\n\n- `scripts/w.ts`\n", show: gitFail("fatal: invalid object name", "no-such-ref") });
+    const w = fakes(root, { git });
+    assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/x.ts", "scripts/w.ts", "scripts/z.ts"] }), w.deps), 0);
     assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/z.ts"] }), w.deps), 0);
-    assert.deepEqual(w.lines, ["run-story: a footprint overlaps o: scripts/x.ts", "run-story: a footprint overlaps no story under way"]);
+    assert.deepEqual(w.lines, ["run-story: a footprint overlaps o: scripts/x.ts", "run-story: a footprint overlaps p: scripts/w.ts", "run-story: a footprint overlaps no story under way"]);
+    assert.deepEqual(gitCalls(git), Array(2).fill(["show run/p:docs/plans/active/p.md", pHandoff]).flat());
   });
 
   it("--stop keeps the claim and records the cost, --again adds a session, --release drops the claim at its phase", async () => {

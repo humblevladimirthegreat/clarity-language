@@ -2,12 +2,13 @@
 // own tests are in `lib/run-story-launch-flow.test.ts`, the watcher's in `lib/run-story-watch.test.ts` and the
 // landing's in `lib/run-story-land.test.ts`.
 import assert from "node:assert/strict";
-import { type spawn, spawnSync } from "node:child_process";
+import type { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { forgetStore } from "./lib/backlog-store-for.ts";
+import { git } from "./lib/git-run.ts";
 import { CliRefusal } from "../src/define-cli.mjs";
 import { cloudOf } from "./lib/run-story-cloud.ts";
 import type { FireResult, Routine } from "./lib/run-story-fire.ts";
@@ -64,37 +65,43 @@ describe("run-story launch", () => {
 
 /** Runs git in `cwd` and fails the test when git does. */
 function mustGit(cwd: string, ...args: string[]): string {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-  assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
-  return r.stdout.trim();
+  const r = git(cwd, ...args);
+  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+  return r.out;
 }
 
 describe("run-story --cloud", () => {
   let root: MainCheckout;
   let origin = "";
 
-  // A temp repo with stories `a`, cloud-safe, and `b`, not, committed on `main` and pushed to a bare `origin`.
+  // Stories `a`, cloud-safe, and `b`, not, in a temp checkout with no repo yet.
   beforeEach(() => {
     root = tempCheckout("run-story-cloud-");
+    putEpic(root);
+    const known: Known = new Map();
+    put(root, known, [lone("a"), lone("b", { cloud: false })]);
+  });
+
+  /** Makes `root` a repo with the stories committed on `main`, pushed to a bare `origin`. */
+  const repo = (): void => {
     origin = mkdtempSync(join(tmpdir(), "run-story-origin-"));
     mustGit(origin, "init", "--bare", "-b", "main");
     mustGit(root, "init", "-b", "main");
     for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) mustGit(root, "config", key!, value!);
-    putEpic(root);
-    const known: Known = new Map();
-    put(root, known, [lone("a"), lone("b", { cloud: false })]);
     mustGit(root, "add", "-A");
     mustGit(root, "commit", "-m", "stories");
     mustGit(root, "remote", "add", "origin", origin);
     mustGit(root, "push", "origin", "main");
-  });
+  };
 
   afterEach(() => {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
-    rmSync(origin, { recursive: true, force: true });
+    if (origin) rmSync(origin, { recursive: true, force: true });
+    origin = "";
   });
 
+  // No git runs: the launch checks refuse first.
   it("refuses a story that is not cloud-safe with launchBlock's line, exit 2, firing nothing", async () => {
     const lines: string[] = [];
     const fires: string[] = [];
@@ -109,7 +116,9 @@ describe("run-story --cloud", () => {
     assert.deepEqual(fires, []);
   });
 
+  // The CLI's real deps (`launchDeps`) against a real repo and `origin`: their wiring.
   it("with a fake routine, pushes run/<id> to origin, fires once and records the session", async () => {
+    repo();
     const lines: string[] = [];
     const fires: string[] = [];
     const spawns: string[][] = [];
