@@ -7,7 +7,16 @@ import { bracketLabel, foldedBelow, layoutMap, linkView, pathTo, type Size } fro
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
 
-const props = defineProps<{ tree: MapNode }>()
+const props = defineProps<{
+  tree: MapNode
+  /** Whether nodes offer an inspect card: the page that holds the parse shows it on `inspect`. */
+  canInspect?: boolean
+}>()
+
+const emit = defineEmits<{
+  /** A node's ⓘ or I: show its inspect card by `element`, the node's treeitem. */
+  inspect: [node: MapNode, element: HTMLElement]
+}>()
 
 const DEPTH_KEY = 'mind-map-depth'
 const DEFAULT_DEPTH = 2
@@ -31,6 +40,7 @@ const { focusId, focusNode, onKey } = useMapKeys({
   toggle,
   zoom: (id) => zoomTo(id),
   zoomOut: () => zoomTo(zoomPath.value.at(-2)?.id ?? null),
+  inspect: (id) => inspect(id),
   element: (id) => items.get(id),
 })
 
@@ -88,6 +98,12 @@ function zoomTo(id: string | null) {
   folded.value = foldedAt(depth.value)
   outlined.value = new Set()
   if (wide.value) focusNode(target ?? props.tree.id)
+}
+
+/** Asks the page for a node's inspect card, anchored on its treeitem. */
+function inspect(id: string, element = items.get(id)) {
+  const node = pathTo(shown.value, id)?.at(-1)
+  if (props.canInspect && node && element) emit('inspect', node, element)
 }
 
 function toggle(id: string) {
@@ -273,7 +289,9 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
             :outlined="outlined.has(p.id)"
             :link-view="viewOf"
             :can-zoom="p.id !== shown.id"
+            :can-inspect="canInspect"
             @toggle="toggle(p.id)"
+            @inspect="inspect(p.id)"
             @zoom="zoomTo(p.id)"
             @point="point"
             @reveal="reveal"
@@ -290,6 +308,8 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
       :outlined="outlined"
       @toggle="toggle"
       @zoom="zoomTo"
+      @inspect="inspect"
+      :can-inspect="canInspect"
       @point="point"
       @reveal="reveal"
     />
@@ -351,9 +371,12 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
 .mm-sep {
   color: var(--vp-c-text-3);
 }
+/* Drag the bottom-right corner to make the map taller or shorter; the map scrolls inside. */
 .mm-scroll {
   overflow: auto;
   max-width: 100%;
+  min-height: 8rem;
+  resize: vertical;
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
   background: var(--vp-c-bg);

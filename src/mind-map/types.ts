@@ -24,6 +24,8 @@ export type MapNode = {
   label: string; // the Ageben word or phrase; the raw text on an unparsed leaf
   /** The label's English gloss, shown beside it. */
   gloss: string;
+  /** The indexes (`LexWord.at`) of the words the label is made of, in text order; empty on a root, a wordless topic or an unparsed leaf. */
+  words: number[];
   role?: string; // role letter on the link from the parent
   emoji?: string; // topic nodes only
   /** The frames on this node, by their labels. */

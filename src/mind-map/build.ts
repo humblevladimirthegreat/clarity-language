@@ -173,12 +173,13 @@ class Builder {
     private readonly contexts: MorphGlossContext[] = [],
   ) {}
 
-  node(kind: MapNode["kind"], label: string, gloss: string, role?: string): MapNode {
+  node(kind: MapNode["kind"], label: string, gloss: string, role?: string, words: number[] = []): MapNode {
     const node: MapNode = {
       id: `n${this.next++}`,
       kind,
       label,
       gloss,
+      words,
       ...(role ? { role } : {}),
       badges: [],
       unordered: [],
@@ -197,8 +198,9 @@ class Builder {
     return this.sinks.get(node)!;
   }
 
-  wording(words: LexWord[]): { label: string; gloss: string } {
+  wording(words: LexWord[]): { label: string; gloss: string; words: number[] } {
     return {
+      words: words.flatMap((w) => (w.at === undefined ? [] : [w.at])),
       label: words.map((w) => w.raw).join(" "),
       gloss: words.map((w) => glossOf(w, this.tables, w.at === undefined ? undefined : this.contexts[w.at])).filter(Boolean).join(" "),
     };
@@ -209,7 +211,7 @@ class Builder {
     if (!stretch.topic) return this.node("topic", PASSAGE, "");
     const { link, root, label } = stretch.topic;
     const wording = this.wording(link.words);
-    const node = this.node("topic", wording.label, wording.gloss || (label ?? ""));
+    const node = this.node("topic", wording.label, wording.gloss || (label ?? ""), undefined, wording.words);
     const emoji = root ? this.tables?.published.get(root)?.emoji : undefined;
     if (emoji) node.emoji = emoji;
     for (const word of link.words) this.nodeOf.set(word, node.id);
@@ -229,7 +231,7 @@ class Builder {
     }
     const labelTerms = claim.verb ? [claim.verb] : claim.predicate;
     const wording = this.wording(labelTerms.length ? labelTerms.flatMap(termWords) : sharedWords(reading));
-    const node = this.node("clause", wording.label, wording.gloss, role);
+    const node = this.node("clause", wording.label, wording.gloss, role, wording.words);
     this.readingNode.set(reading, node);
     this.nodeOf.set(reading.id, node.id);
     sink.items.push({ node, at });
@@ -341,7 +343,7 @@ class Builder {
       return nodes;
     }
     const wording = this.wording(termWords(term));
-    const node = this.node("role", wording.label, wording.gloss, role);
+    const node = this.node("role", wording.label, wording.gloss, role, wording.words);
     sink.items.push({ node, at: termAt(term) });
     this.absorb(node, term);
     const own = this.sink(node);
@@ -382,7 +384,7 @@ class Builder {
     if (this.drawnDetails.has(detail)) return undefined;
     this.drawnDetails.add(detail);
     const wording = this.wording([...detail.words].sort((a, b) => wordAt(a) - wordAt(b)));
-    const node = this.node("detail", wording.label, wording.gloss);
+    const node = this.node("detail", wording.label, wording.gloss, undefined, wording.words);
     if (onBracket) onBracket.push(node);
     else sink.items.push({ node, at: detailAt(detail) });
     this.nodeOf.set(detail, node.id);

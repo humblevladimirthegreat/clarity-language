@@ -28,6 +28,6 @@ The **mind map** draws a passage as a collapsible tree: the topic at the root, o
 
 A linking construction the map should show gets its row in the classification table first, then a drawing rule here.
 
-Zooming into a branch is a view, never a rebuild: the page lays out the chosen node's subtree as it stands, folds it by layers counted from that node, and gives a link to a node outside the branch the same *also in* path a fold gives (`docs/grammar/.vitepress/lib/mind-map-layout.test.ts`).
+Zooming is a view, never a rebuild: the page lays out one node's subtree, counts layers from it, and gives a link leaving it the *also in* path a fold gives (`docs/grammar/.vitepress/lib/mind-map-layout.test.ts`).
 
-The Vue components under `docs/grammar/.vitepress/` read only `MapNode` and hold no grammar logic. Nothing reachable from `src/mind-map/map.ts` may import a `node:` module or a `load*()` helper, so the caller passes the tables ([browser entries](code-layout.md#browser-entries)).
+The Vue components under `docs/grammar/.vitepress/` read only `MapNode` and hold no grammar logic. A node's card is the gloss view's inspect card, shown by the page holding the parse; `MapNode.words` names its tokens. Nothing reachable from `src/mind-map/map.ts` may import a `node:` module or a `load*()` helper, so the caller passes the tables ([browser entries](code-layout.md#browser-entries)).

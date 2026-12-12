@@ -9,7 +9,8 @@ import { visibleNodes } from '../lib/mind-map-layout.ts'
  * Up and Down move through the visible nodes in text order; Right unfolds a folded node or enters
  * its first child; Left folds an open node or goes to its parent; Enter or Space folds and
  * unfolds; Home and End go to the first and last visible node; Z shows only the branch under the
- * node and Escape goes back up one branch, when the view offers zooming. Focus stays on the node
+ * node and Escape goes back up one branch, when the view offers zooming; I opens the node's
+ * inspect card, when the view offers one. Focus stays on the node
  * that was folded, revealed or zoomed into.
  */
 
@@ -21,6 +22,8 @@ export type MapKeysOptions = {
   zoom?: (id: string) => void
   /** Goes back up one branch from the one shown; left out, Escape does nothing. */
   zoomOut?: () => void
+  /** Opens a node's inspect card; left out, I does nothing. */
+  inspect?: (id: string) => void
   /** The treeitem element drawn for a node id, if it is rendered. */
   element: (id: string) => HTMLElement | undefined
 }
@@ -118,6 +121,11 @@ export function useMapKeys(opts: MapKeysOptions): MapKeys {
       case 'Z':
         if (!opts.zoom || !hasChildren) return
         opts.zoom(id)
+        break
+      case 'i':
+      case 'I':
+        if (!opts.inspect) return
+        opts.inspect(id)
         break
       case 'Escape':
         if (!opts.zoomOut || opts.root().depth === 0) return

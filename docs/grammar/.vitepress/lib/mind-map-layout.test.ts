@@ -10,6 +10,7 @@ function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}
     kind: 'role',
     label: id,
     gloss: id,
+    words: [],
     badges: [],
     unordered: [],
     children,

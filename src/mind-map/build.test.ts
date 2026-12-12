@@ -67,6 +67,14 @@ describe("buildMap", () => {
     assert.equal(clause.gloss, "see");
   });
 
+  it("records the word indexes of each node's label", () => {
+    const root = build("dodozel zazozon vayebel.").root;
+    const clause = root.children[0]!;
+    assert.deepEqual(root.words, []);
+    assert.deepEqual(clause.words, [2]);
+    assert.deepEqual(clause.children.map((c) => c.words), [[0], [1]]);
+  });
+
   it("puts an although badge on the clause at depth 1 and folds the dependent's content", () => {
     const { root, nodeOf } = build("zazozon vozuyel thezem blarl zalazun vowurol.");
     const clause = root.children[0]!;

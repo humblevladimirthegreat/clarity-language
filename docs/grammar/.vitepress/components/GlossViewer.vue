@@ -12,6 +12,7 @@ import { useInspectorText } from '../composables/useInspectorText'
 import { previewPhonemes } from '@tts-browser'
 import { mindMap, type MapNode } from '@mind-map'
 import GlossOverlay from './GlossOverlay.vue'
+import MapPeek from './MapPeek.vue'
 import MindMap from './MindMap.vue'
 
 const ERROR_IDLE_MS = 1000
@@ -62,6 +63,23 @@ const morphLine = computed(() => {
 
 /** Which view shows the passage; not stored, so each visit opens on the gloss. */
 const view = ref<'gloss' | 'map'>('gloss')
+
+/** The map node whose inspect card is open, with the treeitem it floats by. */
+const inspected = shallowRef<{ node: MapNode; element: HTMLElement } | null>(null)
+/** The token the Gloss view opens on, selected and pinned, after a map card's *Show in Gloss*. */
+const glossFocus = ref<number | null>(null)
+
+watch([view, result], () => {
+  inspected.value = null
+})
+watch(view, (shown) => {
+  if (shown === 'map') glossFocus.value = null
+})
+
+function showInGloss(tokenIndex: number) {
+  glossFocus.value = tokenIndex
+  view.value = 'gloss'
+}
 
 /** The mind map of the parse `inspectText` already made (built only while the Map view shows). */
 const tree = computed<MapNode | null>(() => {
@@ -168,8 +186,7 @@ onBeforeUnmount(() => {
         {{ promptCopied ? 'Copied' : 'Copy Translation Prompt' }}
       </button>
       <span class="prompt-note">
-        An English-translation prompt for an LLM, one numbered line per input line. Use a model at
-        least as capable as Claude Opus 5.5; smaller models misread the gloss.
+        An English-translation AI prompt for the above passage. Use a model at least as intelligent as Claude Opus 5.5.
       </span>
     </div>
     <p v-if="promptError" class="warn" role="status">{{ promptError }}</p>
@@ -179,9 +196,17 @@ onBeforeUnmount(() => {
       <button type="button" :aria-pressed="view === 'gloss'" @click="view = 'gloss'">Gloss</button>
       <button type="button" :aria-pressed="view === 'map'" @click="view = 'map'">Map</button>
     </div>
-    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" />
+    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" :focus-token="glossFocus" />
     <ClientOnly v-if="status === 'ready' && view === 'map' && tree">
-      <MindMap :tree="tree" />
+      <MindMap :tree="tree" can-inspect @inspect="(node, element) => (inspected = { node, element })" />
+      <MapPeek
+        v-if="inspected"
+        :result="result"
+        :node="inspected.node"
+        :anchor="inspected.element"
+        @close="inspected = null"
+        @show-in-gloss="showInGloss"
+      />
     </ClientOnly>
     <p v-if="view === 'gloss'" class="hint">
       Hover for a short gloss. The morph gloss above shows phrase structure: <code>[ … ]</code> groups a unit, and labels such as <code>NAME[…]</code> or <code>CITE[…]</code> mark packages. Click or highlight a word for a floating inspect card. Highlight a

@@ -2,8 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { InspectConstruction, InspectResult, InspectToken } from '@parse-browser'
 import { inspectNotes, notesForToken, type FrameNote, type InspectNotes } from '@interpret-browser'
-import { withBase } from 'vitepress'
 import { useClassifyTables } from '../composables/useClassifyTables'
+import { frameWords as frameWordsOf, siteHref, wordList as wordListOf } from '../lib/frame-notes'
+import FrameNotes from './FrameNotes.vue'
 import InspectCard from './InspectCard.vue'
 import { computePopoverPlacement } from './popoverPlacement'
 import { getInspectAnchorRect, tokenElement } from './selectionAnchorRect'
@@ -17,6 +18,8 @@ import {
 const props = defineProps<{
   result: InspectResult
   initialPinned?: boolean
+  /** A token to open on, selected and pinned (the mind map card's *Show in Gloss*). */
+  focusToken?: number | null
 }>()
 
 
@@ -146,25 +149,8 @@ function hoverTerm(index: number): string {
   return [...new Set(terms)].join(', ')
 }
 
-/** `page.md#heading` → the site's `/page#heading`. */
-function siteHref(anchor: string): string {
-  const [page = '', hash] = anchor.split('#')
-  return withBase(`/${page.replace(/\.md$/, '.html')}${hash ? `#${hash}` : ''}`)
-}
-
-/** The quoted text of the frame whose first word is `first` (all its words). */
-function frameWords(first: number): string {
-  const frame = notes.value?.frames.find((note) => note.tokenIndex === first)
-  const carried = sentenceNotes.value
-    .flatMap((sentence) => sentence.carried)
-    .find((note) => note.tokenIndex === first)
-  const indices = frame?.tokenIndices ?? carried?.tokenIndices ?? [first]
-  return `"${indices.map((i) => tokens.value[i]?.raw ?? '').join(' ')}"`
-}
-
-function wordList(firsts: number[]): string {
-  return firsts.map(frameWords).join(', ')
-}
+const frameWords = (first: number): string => frameWordsOf(notes.value, tokens.value, first)
+const wordList = (firsts: number[]): string => wordListOf(notes.value, tokens.value, firsts)
 
 let selectionTimer: number | undefined
 let positionFrame: number | undefined
@@ -184,6 +170,15 @@ watch(
     hovered.value = null
     highlightedChipIndex.value = null
     domSelectionActive.value = false
+  },
+  { immediate: true },
+)
+
+// After the reset above, so a token the page asks for wins over the first word.
+watch(
+  () => props.focusToken,
+  (index) => {
+    if (index !== null && index !== undefined) select(index, true)
   },
   { immediate: true },
 )
@@ -610,15 +605,7 @@ onBeforeUnmount(() => {
         :expanded="true"
         @jump="jump"
       />
-      <div v-if="selectedFrames.length" class="gloss-frame-notes">
-        <p v-for="note in selectedFrames" :key="`${note.reading}:${note.tokenIndex}`">
-          <a v-if="note.term" :href="siteHref(note.termAnchor ?? note.anchor)">{{ note.term }}</a>
-          <template v-if="note.reachLine">{{ note.term ? ': reaches ' : 'Reaches ' }}{{ note.reachLine }}</template>
-          <template v-if="note.covers.length"><br />Covers {{ wordList(note.covers) }}</template>
-          <template v-if="note.coveredBy.length"><br />Under {{ wordList(note.coveredBy) }}</template>
-          <br /><a class="more" :href="siteHref(note.anchor)">Section</a>
-        </p>
-      </div>
+      <FrameNotes :frames="selectedFrames" :notes="notes" :tokens="tokens" />
       <div class="actions pin-actions">
                 <button type="button" class="btn" @click="copyRaw">
           {{ copied ? 'Copied' : 'Copy romanized' }}
@@ -657,15 +644,7 @@ onBeforeUnmount(() => {
           :expanded="false"
           @jump="jump"
         />
-        <div v-if="selectedFrames.length" class="gloss-frame-notes">
-          <p v-for="note in selectedFrames" :key="`${note.reading}:${note.tokenIndex}`">
-            <a v-if="note.term" :href="siteHref(note.termAnchor ?? note.anchor)">{{ note.term }}</a>
-            <template v-if="note.reachLine">{{ note.term ? ': reaches ' : 'Reaches ' }}{{ note.reachLine }}</template>
-            <template v-if="note.covers.length"><br />Covers {{ wordList(note.covers) }}</template>
-            <template v-if="note.coveredBy.length"><br />Under {{ wordList(note.coveredBy) }}</template>
-            <br /><a class="more" :href="siteHref(note.anchor)">Section</a>
-          </p>
-        </div>
+        <FrameNotes :frames="selectedFrames" :notes="notes" :tokens="tokens" />
         <div class="actions">
           <button type="button" class="btn" @click="select(selected, true)">Pin</button>
                     <button type="button" class="btn" :disabled="!copyText()" @click="copyRaw">
@@ -838,21 +817,6 @@ onBeforeUnmount(() => {
   line-height: 1.35;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   pointer-events: none;
-}
-
-.gloss-frame-notes {
-  margin: 0.5rem 0.75rem 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: var(--vp-c-text-2);
-}
-
-.gloss-frame-notes p {
-  margin: 0 0 0.4rem;
-}
-
-.gloss-frame-notes .more {
-  font-size: 0.8rem;
 }
 
 .floating-peek {

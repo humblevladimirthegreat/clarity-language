@@ -12,11 +12,14 @@ const props = defineProps<{
   linkView?: (link: CrossLink) => LinkView
   /** Whether the node offers to become the root of the view: a node with children, other than the one shown as root. */
   canZoom?: boolean
+  /** Whether the node offers its inspect card (the page shows one only when it has the parse). */
+  canInspect?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: []
   zoom: []
+  inspect: []
   point: [target: { node: string } | { pair: number } | null]
   reveal: [path: string[]]
 }>()
@@ -27,6 +30,11 @@ const emoji = computed(() => (props.node.kind === 'topic' ? props.node.emoji : u
 function pairGlyph(n: number): string {
   return n >= 1 && n <= 20 ? String.fromCodePoint(0x2460 + n - 1) : `(${n})`
 }
+/** Whether the node has words of its own, or below it for a clause, for its inspect card to show. */
+const hasWords = computed(() => {
+  const any = (n: MapNode): boolean => n.words.length > 0 || (n.kind === 'clause' && n.children.some(any))
+  return props.node.kind !== 'unparsed' && any(props.node)
+})
 const pairMark = computed(() => (props.node.pairMarker === undefined ? '' : pairGlyph(props.node.pairMarker)))
 
 type BadgeItem = { order: false; family: string; text: string; inner: Badge[] } | { order: true; text: string; name: string }
@@ -118,6 +126,17 @@ function linkName(link: CrossLink, label: string, where: string): string {
         @click.stop="emit('point', { pair: node.pairMarker! })"
       >
         {{ pairMark }}
+      </button>
+      <button
+        v-if="canInspect && hasWords"
+        type="button"
+        class="info"
+        tabindex="-1"
+        title="More about this node (I)"
+        aria-label="more about this node"
+        @click.stop="emit('inspect')"
+      >
+        ⓘ
       </button>
       <button
         v-if="canZoom && node.children.length"
@@ -316,6 +335,10 @@ button {
   font-size: 0.72rem;
   font-weight: 400;
 }
+.info + .zoom {
+  margin-left: 0;
+}
+.info,
 .zoom {
   flex: none;
   margin-left: auto;
@@ -326,6 +349,8 @@ button {
   font-size: 0.75rem;
   line-height: 1;
 }
+.info:hover,
+.info:focus-visible,
 .zoom:hover,
 .zoom:focus-visible {
   color: var(--vp-c-brand-1);

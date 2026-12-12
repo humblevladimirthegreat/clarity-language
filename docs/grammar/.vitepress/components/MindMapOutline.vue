@@ -14,11 +14,13 @@ const props = defineProps<{
   whole?: MapNode
   folded: Set<string>
   outlined: Set<string>
+  canInspect?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: [id: string]
   zoom: [id: string | null]
+  inspect: [id: string, element: HTMLElement]
   point: [target: { node: string } | { pair: number } | null]
   reveal: [path: string[]]
 }>()
@@ -44,6 +46,7 @@ const {
     emit('zoom', id)
     focusNode(id)
   },
+  inspect: (id) => inspect(id),
   zoomOut: () => emit('zoom', props.tree.id === props.whole?.id ? null : (parentOf(props.tree.id) ?? null)),
   element: (id) => items.get(id),
 })
@@ -79,6 +82,11 @@ const inBracket = computed(() => {
 })
 
 const viewOf = (link: CrossLink) => linkView(props.whole ?? props.tree, props.folded, link, props.tree.id)
+
+function inspect(id: string) {
+  const el = items.get(id)
+  if (el) emit('inspect', id, el)
+}
 
 /** The id of the parent of `id` in the whole map. */
 function parentOf(id: string): string | undefined {
@@ -126,7 +134,9 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
           :outlined="outlined.has(node.id)"
           :link-view="viewOf"
           :can-zoom="node.id !== tree.id"
+          :can-inspect="canInspect"
           @toggle="emit('toggle', node.id)"
+          @inspect="inspect(node.id)"
           @zoom="emit('zoom', node.id)"
           @point="(target) => emit('point', target)"
           @reveal="reveal"
