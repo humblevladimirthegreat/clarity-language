@@ -1,6 +1,7 @@
 /**
- * The runner's gate after a phase that hands off (docs/meta/procedures/queues.md#the-handoff-check): the full
- * `npm test` passes, and `npm run verify -- --since main` has no new error in a file the handoff lists under
+ * The runner's gate after a phase that hands off (docs/meta/procedures/queues.md#the-gate): the full `npm test`
+ * passes (or the owner's full run that verify reused had no `test` key), and `npm run verify -- --since main --reuse`
+ * has no new error in a file the handoff lists under
  * *Closed files*. A new error in a file a cluster left still names, or under *Open files*, does not count; a new
  * error that names no file counts, since it may be any file's. Its `test` keys are left to `npm test`.
  */
