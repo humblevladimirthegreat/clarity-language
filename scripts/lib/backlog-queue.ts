@@ -8,7 +8,7 @@
 // The stories under way (`underWayNow`) are counted here for them and for a cloud launch's and an interactive claim's
 // slot checks.
 import { assertNever } from "../../src/assert.ts";
-import { type Backlog, type NextResult, readiness, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import { type Backlog, next, type NextResult, readiness, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -196,6 +196,8 @@ export type PickContext = {
   /** The standing keys `parallel` and `prioritize` (`queues.md#standing-keys`). */
   parallel: number;
   prioritize: Prioritize | null;
+  /** The run key `forceNext` (`queues.md#run-keys`): the story a new start takes first, once it is ready and passes the slot checks. None when left out. */
+  forceNext?: string | null;
   /** Whether this pick may clear story `s`'s stop: the runner's `--resume`, for a stop recorded before this launch. None when left out. */
   resumable?: (s: Story) => boolean;
   /** The runner's `--resume`: a story parked before it was taken up comes back once its park is lifted, as one parked mid-run does. */
@@ -220,7 +222,8 @@ export type PickRead = { pick: StoryPick; waiting: Map<string, string>; stopped:
  * The story the runner takes up at its next pick (`queues.md`): first one under way (past `todo`, or stopped) and not
  * in a slot, so a stop or a reload carries on where it was, one with no hold before a held one; then a story parked
  * mid-run whose park is lifted (each decision answered), and with `resume` also one parked before it was taken up;
- * else `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
+ * else `forceNext`'s story when it is ready and nothing holds it (`forcedPick`), ahead of priority order, `prioritize`
+ * and the area preference; else `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
  * carried on nor started. A held story that
  * waits (`waitingStories`) is never taken up, and counts as under way for the slot checks, as do the stories in the
  * cloud or claimed by an interactive session and every story under way outside the slots but a parked one. A story in
@@ -257,17 +260,47 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   if (back) return { pick: { kind: "back", story: back }, waiting, stopped };
   // A story whose areas are free beside the stories under way first, then any.
   const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => rankedNext(backlog, ex, ctx.prioritize));
+  const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
+  if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, waiting, stopped };
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, waiting, stopped };
 }
 
 /**
- * The standing keys `pickStory` reads, from the settings file of `root`: `parallel` (its default with no file, or one
- * that does not parse) and `prioritize` (plain priority order then).
+ * The start `forceNext` names, as `next` gives it with every other story passed over, when the story is ready and
+ * `held` gives no reason against it; its `why` names the story `plain`, the pick without it, that it goes before. Null
+ * with no `forceNext`, when it is `plain`'s own pick, or when its story is not ready or is held: `plain` stands then,
+ * and `next --explain` says why under the `forceNext` line (`forceNextWaits`).
  */
-export function pickSettings(root: string): { parallel: number; prioritize: Prioritize | null } {
+function forcedPick(backlog: Backlog, forceNext: string | null, held: (s: Story) => string | null, plain: RankedNext): RankedNext | null {
+  if (forceNext === null || plain.story?.id === forceNext) return null;
+  const forced = next(backlog, { exclude: (s) => (s.id === forceNext ? held(s) : FORCE_NEXT_OTHER) });
+  if (forced.story?.id !== forceNext) return null;
+  return { ...forced, passedOver: [], why: `force next: taking ${forceNext}${plain.story ? ` before ${plain.story.id}` : ""}` };
+}
+
+/** The block of every other story in `forcedPick`'s walk, which only that story may pass. */
+const FORCE_NEXT_OTHER = "not the force next story";
+
+/**
+ * Why story `forceNext` is not what a start takes now: its readiness blocks and the reason `held` gives, or `no open
+ * story` when no open story has that id. Null when it is ready and nothing holds it.
+ */
+export function forceNextWaits(backlog: Backlog, forceNext: string, held: (s: Story) => string | null = () => null): string | null {
+  const story = backlog.stories.find((s) => s.id === forceNext && s.status !== "done");
+  if (!story) return "no open story";
+  const r = readiness(backlog, story);
+  const blocks = [...(r.ready ? [] : r.blocks), ...[held(story)].filter((b): b is string => b !== null)];
+  return blocks.length ? blocks.join("; ") : null;
+}
+
+/**
+ * The settings `pickStory` reads, from the settings file of `root`: the standing keys `parallel` (its default with no
+ * file, or one that does not parse) and `prioritize` (plain priority order then), and the run key `forceNext`.
+ */
+export function pickSettings(root: string): { parallel: number; prioritize: Prioritize | null; forceNext: string | null } {
   const read = readSettings(settingsPath(root));
   const settings = read === null || typeof read === "string" ? null : read;
-  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null };
+  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null, forceNext: settings?.forceNext ?? null };
 }
 
 /**

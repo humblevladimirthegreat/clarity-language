@@ -17,7 +17,7 @@ import type { PostAction } from "./post-action.ts";
 import { type CloudCard, type HereCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
 import { storyFactRows, storyCardView, stageAge } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
-import { type StoryMark, reloadMark, globalMark, areasMark, stopAfterPressed, stopAfterBody } from "./story-marks.ts";
+import { type StoryMark, reloadMark, globalMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed } from "./story-marks.ts";
 
 /**
  * A card for one story in the cloud, drawn as a slot's card (`storyCardOf`) under a `cloud` badge: its stage from its
@@ -315,6 +315,20 @@ export function stopAfterButton(id: string, status: string | null): HTMLButtonEl
     : `Stop after ${id}: once it is under way no new story starts, and the runner exits when the slots are empty`;
   // The status poll draws the backlog again when the mark moved.
   return postButton({ text: "Stop after", title, path: "stop-after", body: stopAfterBody(id, pressed) }, { cls: "stop-after", pressed, poll: pollStatus });
+}
+
+/**
+ * Story `id`'s **Next** button, for a `todo` story not in the cloud or claimed (none for any other): pressed while the
+ * settings file's `forceNext` names it, so the runner's next start takes it ahead of every other once it is ready. A
+ * press posts `force-next`, which marks the story (moving the mark off any other) or, on the pressed button, clears it.
+ */
+export function forceNextButton(id: string, status: string | null, elsewhere: boolean): HTMLButtonElement | null {
+  if (status !== "todo" || elsewhere) return null;
+  const pressed = forceNextPressed(id, lastStatus?.settings ?? null);
+  const title = pressed
+    ? `The runner starts ${id} next, once it is ready; press to clear the mark`
+    : `Start ${id} next: the runner's next start takes it ahead of priority order once it is ready, replacing any other story marked next`;
+  return postButton({ text: "Next", title, path: "force-next", body: stopAfterBody(id, pressed) }, { cls: "force-next", pressed, poll: pollStatus });
 }
 
 /** A story id as the button that opens the story in the viewer, on one line, cut with `…` when it does not fit. */

@@ -35,7 +35,8 @@
 // request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
 // writing the file. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
 // and `stopAfter` (a story) end no slot: from the time, or once the marked story is under way, no new story starts
-// (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired. With the
+// (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired. The
+// settings' `forceNext` (a story) is the story the next start takes first once it is ready, cleared once taken up. With the
 // standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
@@ -117,7 +118,7 @@ import {
   type RunnerSettings,
 } from "./lib/run-queue-settings.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
-import { Mutex, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
+import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy } from "./lib/run-story-cloud.ts";
 import { elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
@@ -650,6 +651,7 @@ export class QueueRun {
         // A story parked before it was taken up has no run branch to carry the decisions onto.
         if (!unblocked) this.apply({ kind: "park-cleared", id });
       }
+      forceNextTaken(this, id);
       this.start(id, resumed, unblocked);
     }
   }
@@ -687,8 +689,8 @@ export class QueueRun {
   }
 
   /**
-   * The story to run, as `pickStory` picks it with the stories in this runner's slots busy, the settings' `parallel`
-   * and `prioritize`, and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
+   * The story to run, as `pickStory` picks it with the stories in this runner's slots busy, the settings' `parallel`,
+   * `prioritize` and `forceNext` (`forceNextOf`), and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
    * Besides the pick, it keeps each held story that waits ahead of any story taken up after it (`seqOf`), logs each
    * stopped story passed over once, and logs the items `rankedNext` passed over and why `prioritize` took a story ahead of
    * priority order. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken up; any other, a refill
@@ -701,6 +703,7 @@ export class QueueRun {
       stateOf: (s) => this.stateOf(s.id),
       parallel: this.settings.parallel,
       prioritize: this.settings.prioritize,
+      forceNext: forceNextOf(this, backlog),
       resumable: (s) => this.resumable(s.id),
       resume: this.resume,
     });

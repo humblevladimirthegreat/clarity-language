@@ -272,7 +272,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel", "release"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -349,6 +349,7 @@ const ACTION_SCHEMAS = {
   priority: z.discriminatedUnion("kind", [priorityOf("story"), priorityOf("epic")], { error: "kind must be story or epic" }),
   "skip-retro": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "stop-after": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
+  "force-next": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   refill: z.object({ epic: fileName("epic must be an epic's file name") }),
   decide: decideSchema,
   cloud: z.object({ id: fileName("id must be a story's id"), again: flag("again").optional() }),

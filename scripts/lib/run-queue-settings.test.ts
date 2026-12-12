@@ -76,7 +76,7 @@ describe("run-queue settings file", () => {
     assert.match(parseSettings('{"stories": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ owner: { model: "opus", effort: "max" }, parallel: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["owner", "checker", "parallel", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "prioritize", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter"]);
+    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["owner", "checker", "parallel", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "prioritize", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter", "forceNext"]);
     // The schema parses every key the file holds, and only those.
     assert.deepEqual(Object.keys(settingsFileSchema.shape), Object.keys(JSON.parse(formatSettings(all))));
   });
@@ -301,6 +301,9 @@ describe("run-queue settings file", () => {
     assert.deepEqual(clear({ stopAfter: "alpha" }, false, "missing"), { limits: settingsOf({}), notes: ["stop after alpha names no story; this launch cleared it"] });
     assert.deepEqual(clear({ stopAfter: "alpha" }, true, "missing"), { limits: settingsOf({}), notes: ["stop after alpha names no story; this launch cleared it"] }, "a reload clears a missing one too");
     assert.deepEqual(clear({ stopAfter: "alpha" }, false, "open"), { limits: settingsOf({ stopAfter: "alpha" }), notes: [] });
+    assert.deepEqual(clear({ forceNext: "alpha" }, true, "done"), { limits: settingsOf({}), notes: ["force next alpha: the story is done; this launch cleared it"] }, "any launch clears a done forceNext");
+    assert.deepEqual(clear({ forceNext: "alpha" }, false, "missing"), { limits: settingsOf({}), notes: ["force next alpha names no story; this launch cleared it"] });
+    assert.deepEqual(clear({ forceNext: "alpha" }, false, "open"), { limits: settingsOf({ forceNext: "alpha" }), notes: [] });
   });
 
   it("--stories keeps both stops, and --stop clear takes off stopAfter and leaves stopAt", () => {

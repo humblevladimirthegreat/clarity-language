@@ -11,7 +11,7 @@
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel,release}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
@@ -23,7 +23,7 @@
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
 // both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
-// when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
+// when it names that story, and `force-next` (`{ name, on }`) sets or clears `forceNext` the same way; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
 // (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
 // (`{ target, n, answer }`, `{ target, n, accept: true }` or `{ target, all: true }`) answers a parked story's or
 // epic's decisions as the writer `ui` (scripts/lib/backlog-decide.ts), committing the file alone, with 409 for its refusal; `cloud` (`{ id, again? }`) runs
@@ -224,7 +224,9 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
     case "skip-retro":
       return skipRetro(root, request.body);
     case "stop-after":
-      return stopAfter(root, request.body);
+      return storyMark(root, "stopAfter", request.body);
+    case "force-next":
+      return storyMark(root, "forceNext", request.body);
     case "refill": {
       const { epic } = request.body;
       const wrote = writeRefill(root, epic, { via: "runner UI" });
@@ -347,25 +349,29 @@ function skipRetro(root: Checkout, body: ActionBody<"skip-retro">): Answer {
   }
 }
 
+/** The words each story mark of the settings file goes by in the page's messages. */
+const MARK_WORDS = { stopAfter: "stop after", forceNext: "force next" } as const;
+
 /**
- * Sets (`on` true) or clears the settings file's `stopAfter` for story `name` (`{ name, on }`), as
- * `docs/meta/procedures/queues.md#the-settings-file` says: a set writes `name`, moving the mark off any other story; a clear
+ * Sets (`on` true) or clears the settings file's `stopAfter` or `forceNext` (`key`) for story `name` (`{ name, on }`), as
+ * `docs/meta/procedures/queues.md#run-keys` says: a set writes `name`, moving the mark off any other story; a clear
  * writes `null` only while the mark names `name`, so a press on a story another press already unmarked changes nothing.
  * Refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it.
  */
-function stopAfter(root: Checkout, body: ActionBody<"stop-after">): Answer {
+function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBody<"stop-after" | "force-next">): Answer {
   const { name, on } = body;
+  const words = MARK_WORDS[key];
   if (storyStanding(loadBacklog(root, new Date()), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
   const file = relative(root, settingsPath(root));
   if (on) {
-    const set = markStopAfter(root, name, true);
-    return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: set stop after ${name} in ${file}: ${limitsLine(set)}` });
+    const set = key === "stopAfter" ? markStopAfter(root, name, true) : setRunKeys(root, { forceNext: name });
+    return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: set ${words} ${name} in ${file}: ${limitsLine(set)}` });
   }
   const existing = readSettings(settingsPath(root));
   if (typeof existing === "string") return replied({ ok: false, message: `run-queue: ${file} is not usable: ${existing}` });
-  if (existing?.stopAfter !== name) return replied({ ok: true, message: `runner-ui: stop after is not set on ${name} in ${file}; nothing to clear` });
-  const set = setRunKeys(root, { stopAfter: null });
-  return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: cleared stop after ${name} in ${file}: ${limitsLine(set)}` });
+  if (existing?.[key] !== name) return replied({ ok: true, message: `runner-ui: ${words} is not set on ${name} in ${file}; nothing to clear` });
+  const set = setRunKeys(root, { [key]: null });
+  return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: cleared ${words} ${name} in ${file}: ${limitsLine(set)}` });
 }
 
 /**

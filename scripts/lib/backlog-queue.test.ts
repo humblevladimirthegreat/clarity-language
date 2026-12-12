@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, firstToEnd, forecast, type NextCase, pickStory, queueAhead, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, firstToEnd, forceNextWaits, forecast, type NextCase, pickStory, queueAhead, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -197,6 +197,27 @@ describe("pickStory", () => {
     const b = of(sized("small", 1, 1), sized("big", 2, 3));
     assert.equal(picked(b, ctx()), "start small");
     assert.equal(picked(b, ctx(1, "largest")), "start big");
+  });
+
+  it("starts the `forceNext` story ahead of priority order and `prioritize` once it is ready, and the plain pick while it is not", () => {
+    const b = of(sized("first", 1, 1), sized("big", 2, 3), sized("forced", 3, 1), sized("waits", 4, 1, ["big"]));
+    const { pick } = pickStory(b, { ...ctx(1, "largest"), forceNext: "forced" });
+    assert.equal(pick.kind === "start" && pick.story.id, "forced");
+    assert.equal(pick.kind === "start" && pick.result.why, "force next: taking forced before big");
+    assert.deepEqual(pick.kind === "start" && pick.result.passedOver, []);
+    assert.equal(picked(b, { ...ctx(), forceNext: "first" }), "start first", "the plain pick itself");
+    assert.equal(picked(b, { ...ctx(), forceNext: "waits" }), "start first", "a story not ready waits");
+    assert.equal(picked(b, { ...ctx(), forceNext: "gone" }), "start first", "a story that does not exist");
+    assert.equal(picked(b, { ...ctx(1, null, { forced: stopped() }), forceNext: "forced" }), "start first", "a stopped story waits for resume");
+    const r = ready("r", 9, true);
+    assert.equal(picked(of(ready("a", 1), r), { ...ctx(), busy: [ready("x", 5)], forceNext: "r" }), "start a", "the slot checks still hold it");
+  });
+
+  it("forceNextWaits names a forced story's blocks, or none when it is ready", () => {
+    const b = of(ready("a", 1), { ...ready("b", 2), after: [storyId("a")] });
+    assert.equal(forceNextWaits(b, "a"), null);
+    assert.equal(forceNextWaits(b, "b"), "after a (todo)");
+    assert.equal(forceNextWaits(b, "zz"), "no open story");
   });
 });
 

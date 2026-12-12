@@ -1,4 +1,5 @@
-// The start check: `stopAt` (a time) and `stopAfter` (a story) hold new stories, never one taken up, and end no slot.
+// The start check: `stopAt` (a time) and `stopAfter` (a story) hold new stories, never one taken up, and end no slot;
+// `forceNext` (a story) is the story the next start takes first.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -185,5 +186,35 @@ describe("stop after a story", () => {
     assert.deepEqual(w.merges, []);
     assert.ok(w.lines.includes("run-queue: stop after gamma; alpha is next"), w.lines.join("\n"));
     assert.equal(settingsIn(w).stopAfter, null);
+  });
+});
+
+describe("force next", () => {
+  it("starts the marked story first, ahead of priority order, and clears the mark once it is taken up", async () => {
+    const w = world(["alpha", "beta", "gamma"]);
+    w.limits = limitsOf({ ceiling: 98, forceNext: "gamma" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["gamma", "alpha", "beta"]);
+    assert.equal(settingsIn(w).forceNext, null);
+    assert.ok(w.lines.includes("run-queue: force next: taking gamma before alpha"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: force next gamma is taken up; cleared it in the settings file"), w.lines.join("\n"));
+  });
+
+  it("a mark on a story not ready keeps priority order, and stays set", async () => {
+    const w = world(["alpha", "beta"]);
+    addLone(w, "zeta", null);
+    w.limits = limitsOf({ ceiling: 98, forceNext: "zeta" });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.deepEqual(w.merges, ["alpha", "beta"]);
+    assert.equal(settingsIn(w).forceNext, "zeta");
+  });
+
+  it("a forceNext naming no story is cleared at the next pick", async () => {
+    const w = world(["alpha"]);
+    w.limits = limitsOf({ ceiling: 98, forceNext: "ghost" });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.equal(settingsIn(w).forceNext, null);
+    assert.ok(w.lines.includes("run-queue: force next ghost names no story; cleared it"), w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
   });
 });

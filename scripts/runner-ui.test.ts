@@ -381,37 +381,39 @@ describe("runner-ui server", () => {
     assert.deepEqual(read(), asked, "null clears stopAt");
   });
 
-  it("marks a story to stop after, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
-    mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
-    put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
-    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
-    const mark = (body: unknown): Promise<Got> => send("POST", "/api/control/stop-after", JSON.stringify(body));
-    const read = () => {
-      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
-      assert.ok(typeof written !== "string");
-      return written;
-    };
-    const asked = read();
-    assert.equal((await mark({ name: "one", on: true })).status, 200);
-    assert.deepEqual(read(), { ...asked, stopAfter: "one" }, "the mark leaves the other keys");
-    assert.equal((await mark({ name: "two", on: true })).status, 200);
-    assert.equal(read().stopAfter, "two", "marking another story moves the mark");
-    const stray = await mark({ name: "one", on: false });
-    assert.equal(stray.status, 200);
-    assert.equal(read().stopAfter, "two", "a clear for a story not marked changes nothing");
-    assert.equal((await mark({ name: "two", on: false })).status, 200);
-    assert.deepEqual(read(), asked, "a clear on the marked story clears it");
-    for (const name of ["old", "missing"]) {
-      const got = await mark({ name, on: true });
-      assert.equal(got.status, 409, name);
-      assert.deepEqual(JSON.parse(got.text), { ok: false, message: `run-queue: no open story ${name}` });
-    }
-    assert.equal(read().stopAfter, null);
-    assert.equal((await mark({ name: "../x", on: true })).status, 400);
-    assert.equal((await mark({ name: "one", on: "yes" })).status, 400);
-    assert.equal(read().stopAfter, null);
-  });
+  for (const [path, key] of [["stop-after", "stopAfter"], ["force-next", "forceNext"]] as const) {
+    it(`marks a story for ${key}, moves the mark, clears it on the marked story only, and refuses an unknown or done story`, async () => {
+      mkdirSync(join(root, STORIES_DIR), { recursive: true });
+      const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
+      put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
+      writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+      const mark = (body: unknown): Promise<Got> => send("POST", `/api/control/${path}`, JSON.stringify(body));
+      const read = () => {
+        const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+        assert.ok(typeof written !== "string");
+        return written;
+      };
+      const asked = read();
+      assert.equal((await mark({ name: "one", on: true })).status, 200);
+      assert.deepEqual(read(), { ...asked, [key]: "one" }, "the mark leaves the other keys");
+      assert.equal((await mark({ name: "two", on: true })).status, 200);
+      assert.equal(read()[key], "two", "marking another story moves the mark");
+      const stray = await mark({ name: "one", on: false });
+      assert.equal(stray.status, 200);
+      assert.equal(read()[key], "two", "a clear for a story not marked changes nothing");
+      assert.equal((await mark({ name: "two", on: false })).status, 200);
+      assert.deepEqual(read(), asked, "a clear on the marked story clears it");
+      for (const name of ["old", "missing"]) {
+        const got = await mark({ name, on: true });
+        assert.equal(got.status, 409, name);
+        assert.deepEqual(JSON.parse(got.text), { ok: false, message: `run-queue: no open story ${name}` });
+      }
+      assert.equal(read()[key], null);
+      assert.equal((await mark({ name: "../x", on: true })).status, 400);
+      assert.equal((await mark({ name: "one", on: "yes" })).status, 400);
+      assert.equal(read()[key], null);
+    });
+  }
 
   it("refuses a stop or a reload when the runner is not running", async () => {
     for (const [path, body] of [["/api/control/stop", { when: "now" }], ["/api/control/reload", {}]] as const) {

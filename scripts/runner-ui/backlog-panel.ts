@@ -4,7 +4,7 @@
  * (`lastBacklog`) the other parts read.
  */
 import type { BacklogItemView, BacklogView } from "../lib/runner-api.ts";
-import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge, cloudButton, buildHereButton, resumeStoryButton, skipRetroButton, stopAfterButton } from "./cards.ts";
+import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge, cloudButton, buildHereButton, resumeStoryButton, skipRetroButton, stopAfterButton, forceNextButton } from "./cards.ts";
 import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
@@ -266,7 +266,7 @@ export function renderBacklog(view: BacklogView): void {
         nameRow,
         line(
           "story-data-row",
-          el("td", undefined, el("span", "story-actions-cell", cloudButton(story), buildHereButton(story, live !== null), resumeStoryButton(story.id, story.stop !== null, story.cloud), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
+          el("td", undefined, el("span", "story-actions-cell", forceNextButton(story.id, story.status, live !== null || story.cloud !== null), cloudButton(story), buildHereButton(story, live !== null), resumeStoryButton(story.id, story.stop !== null, story.cloud), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
         ),

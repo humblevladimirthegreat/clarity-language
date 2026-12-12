@@ -27,7 +27,7 @@ import { CLOUD_OWNED, type Command, HERE_OWNED } from "./lib/backlog-commands.ts
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
-import { allUnderWay, fillSlots, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
+import { allUnderWay, fillSlots, forceNextWaits, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
@@ -554,14 +554,21 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
  * the runner's own pick (`pickStory`) for that moment: a free slot's pick first (`now:`), then `when <id> ends:` for
  * each story in a slot, with the area it falls back to and the `prioritize` line when they apply. With no story in a
  * slot, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
- * `after` on a story still under way.
+ * `after` on a story still under way. A `forceNext` that no case takes adds a last line that says why (`forceNextLine`).
  */
 function nextLines(backlog: Backlog, explain: boolean): string[] {
   const now = underWayAt(backlog);
-  const cases = whenEachEnds(backlog, now, pickContext(backlog));
+  const ctx = pickContext(backlog);
+  const cases = whenEachEnds(backlog, now, ctx);
   const only = cases[0];
-  if (!now.inSlot.length && only?.kind === "now") return bareLines(backlog, only, explain, now.all.length > 0);
-  return cases.flatMap((c) => caseLines(c, explain));
+  const lines = !now.inSlot.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
+  return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases)];
+}
+
+/** The line `next` ends with when the settings file's `forceNext` names a story no case takes: why it waits. */
+function forceNextLine(backlog: Backlog, forceNext: string | null, cases: readonly NextCase[]): string[] {
+  if (forceNext === null || cases.some((c) => c.kind !== "stopped" && c.pick.kind !== "none" && c.pick.story.id === forceNext)) return [];
+  return [`force next ${forceNext} waits: ${forceNextWaits(backlog, forceNext) ?? "held beside the stories under way"}`];
 }
 
 /** A story a case skips for an `after` on a story still under way, as `next --explain` prints it. */
@@ -604,7 +611,7 @@ function caseLines(c: NextCase, explain: boolean): string[] {
 /** The area a pick the area preference fell back to shares, as `next` and `next --slots` print it after the pick; empty for any other. */
 const sharedText = (pick: SlotPick): string => (pick.kind === "story" && pick.fallback ? `, sharing area ${pick.fallback.shares.area} with ${pick.fallback.shares.with}` : "");
 
-/** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the settings file's `parallel` and `prioritize`. */
+/** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the settings file's `parallel`, `prioritize` and `forceNext`. */
 function pickContext(backlog: Backlog): Omit<PickContext, "busy"> {
   return { stateOf: (s) => stateOf(backlog.root, s.id), ...pickSettings(backlog.root) };
 }

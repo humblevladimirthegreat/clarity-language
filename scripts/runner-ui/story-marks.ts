@@ -55,3 +55,11 @@ export function stopAfterPressed(id: string, settings: Record<string, unknown> |
 export function stopAfterBody(id: string, pressed: boolean): { name: string; on: boolean } {
   return { name: id, on: !pressed };
 }
+
+/**
+ * Whether story `id`'s **Next** button shows as pressed: while the settings file's `forceNext` names it (null settings,
+ * a missing or refused file, press nothing). A press posts `stopAfterBody`'s shape to `/api/control/force-next`.
+ */
+export function forceNextPressed(id: string, settings: Record<string, unknown> | null): boolean {
+  return settings?.["forceNext"] === id;
+}

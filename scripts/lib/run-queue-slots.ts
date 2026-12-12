@@ -492,14 +492,40 @@ export function stopsEnd(run: QueueRun, hold: string, next: string): number {
 }
 
 /**
- * Sets the settings file's `stopAfter` to null and keeps its other keys, as `setRunKeys` does, through the run's
- * `deps` so a test's settings see it; a missing file or one that does not parse is left alone. The settings read again.
+ * Sets the settings file's `key` to null and keeps its other keys, as `setRunKeys` does, through the run's `deps` so a
+ * test's settings see it; a missing file or one that does not parse is left alone. The settings read again.
  */
-function clearStopAfter(run: QueueRun): RunnerSettings {
+function clearRunKey(run: QueueRun, key: "stopAfter" | "forceNext"): RunnerSettings {
   const text = run.deps.limits();
   const parsed = text === null ? null : parseSettings(text);
-  if (parsed !== null && typeof parsed !== "string") run.deps.writeLimits(formatSettings({ ...parsed, stopAfter: null }));
+  if (parsed !== null && typeof parsed !== "string") run.deps.writeLimits(formatSettings({ ...parsed, [key]: null }));
   return run.refreshLimits();
+}
+
+const clearStopAfter = (run: QueueRun): RunnerSettings => clearRunKey(run, "stopAfter");
+
+/**
+ * Clears the settings file's `forceNext` once the runner takes up story `id`, the story it names, and logs it; a
+ * `forceNext` that names another story is left (docs/meta/procedures/queues.md#run-keys).
+ */
+export function forceNextTaken(run: QueueRun, id: string): void {
+  if (run.refreshLimits().forceNext !== id) return;
+  clearRunKey(run, "forceNext");
+  run.deps.log(`run-queue: force next ${id} is taken up; cleared it in the settings file`);
+}
+
+/**
+ * The settings file's `forceNext` for a pick, read again: one that names a story `backlog` holds as `done` or has no
+ * file for is cleared and logged, and null comes back.
+ */
+export function forceNextOf(run: QueueRun, backlog: Backlog): string | null {
+  const { forceNext } = run.refreshLimits();
+  if (forceNext === null) return null;
+  const standing = storyStanding(backlog, forceNext);
+  if (standing === "open") return forceNext;
+  clearRunKey(run, "forceNext");
+  run.deps.log(`run-queue: force next ${forceNext} ${standing === "done" ? "is done" : "names no story"}; cleared it`);
+  return null;
 }
 
 /** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
