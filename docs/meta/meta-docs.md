@@ -124,7 +124,7 @@ An exception is for a false positive only: an entry with its reason in the rule'
 
 `npm run lint:meta-docs -- --report` lists every finding, per page and group, and fails nothing.
 
-The `tasks` group checks the tags that [sections by task](#sections-by-task) describes, and the `procedure` calls of every page. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` prints, for each tagged page, its core's size and each task's load.
+The `tasks` group checks the tags that [sections by task](#sections-by-task) describes, and the `procedure` calls of every page. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` the size of each page's core and task loads.
 
 ### The rules
 
@@ -132,7 +132,7 @@ The `tasks` group checks the tags that [sections by task](#sections-by-task) des
 |------|-------|-------|
 | `paths` | references | A backticked or linked repo path that does not exist. Skipped: a path with a placeholder (angle brackets, a glob, an ellipsis), and a backlog or plan file named by its bare filename. Under the `tmp` folder, only the tier folder must exist |
 | `commands` | references | An `npm run` command whose script `package.json` does not define |
-| `flags` | references | A flag, in the same code span as a command, that the command's spec does not have: the spec of the subcommand its first word names, or the spec's own when that word names none. A word that stands for any command (`<command>`) admits any command's flags. It reads the command's `--help=json` ([script arguments](code-layout.md#script-arguments)) and checks that a flag exists, not what it means. A command that reads its arguments without `defineCli` is a finding, and is never run |
+| `flags` | references | A flag, in the same code span as a command, that the command's spec does not have: the spec of the subcommand its first word names, or the spec's own when that word names none. A word that stands for any command (`<command>`) admits any command's flags. A command that reads its arguments without `defineCli` ([script arguments](code-layout.md#script-arguments)) is a finding, and is never run |
 | `identifiers` | references | A backticked span shaped like code (a camel-case name before a parenthesis, an upper-case name with underscores, a dotted name) that nothing under `src/` or `scripts/` declares |
 | `code-cites` | references | A meta page, or an id on one, that a comment, string or test name under `src/` or `scripts/` names and that does not exist |
 | `cite-number` | references | A cite of a meta page in code whose sentence names a step, principle, item, part or section by a number that the section does not give as a label. Row numbers are ids and pass |

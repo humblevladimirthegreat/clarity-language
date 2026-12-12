@@ -3,9 +3,9 @@
     "docs/meta/code-layout.md": {
       "(core)": 50,
       "add-browser-entry": 350,
-      "split-file": 1250,
+      "split-file": 1150,
       "split-grammar": 250,
-      "write-script": 1300
+      "write-script": 900
     },
     "docs/meta/grammar-docs.md": {
       "(core)": 450,
@@ -22,15 +22,15 @@
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 700,
-      "ask-next": 3350,
-      "audit-story": 3350,
+      "ask-next": 1950,
+      "audit-story": 3250,
       "close-epic": 950,
-      "mark-done": 650,
-      "plan-story": 3350,
-      "refine": 6750,
+      "mark-done": 500,
+      "plan-story": 3250,
+      "refine": 5500,
       "set-priority": 1100,
-      "turn-down": 500,
-      "write-story": 3900
+      "turn-down": 550,
+      "write-story": 3800
     },
     "docs/meta/procedures/cheat-sheets.md": {
       "(core)": 100,
@@ -49,16 +49,16 @@
     "docs/meta/procedures/conducting.md": {
       "(core)": 750,
       "apply-user-decision": 2250,
-      "audited-epic": 3650,
+      "audited-epic": 3550,
       "commit": 1750,
       "hand-off": 2150,
-      "in-session": 1800,
-      "land-story": 1750,
+      "in-session": 1650,
+      "land-story": 1700,
       "log-decision": 2000,
-      "own-phase": 5150,
-      "rebase": 1500,
+      "own-phase": 4800,
+      "rebase": 1650,
       "resume": 2300,
-      "run-leaf": 4300,
+      "run-leaf": 4150,
       "settle-decision": 4100
     },
     "docs/meta/procedures/drill-generation.md": {
@@ -82,8 +82,8 @@
     },
     "docs/meta/procedures/ideas.md": {
       "(core)": 100,
-      "move-document": 950,
-      "write-idea": 600
+      "move-document": 650,
+      "write-idea": 550
     },
     "docs/meta/procedures/lexicon.md": {
       "(core)": 100,
@@ -109,9 +109,9 @@
     },
     "docs/meta/procedures/planning.md": {
       "(core)": 200,
-      "check-ready": 1050,
-      "size-story": 2250,
-      "write-epic": 1850,
+      "check-ready": 700,
+      "size-story": 2050,
+      "write-epic": 1700,
       "write-story": 950
     },
     "docs/meta/procedures/queues.md": {
@@ -180,7 +180,7 @@
     },
     "docs/meta/testing.md": {
       "(core)": 50,
-      "write-test": 2000
+      "write-test": 1850
     },
     "docs/meta/translation-exercises.md": {
       "(core)": 500,

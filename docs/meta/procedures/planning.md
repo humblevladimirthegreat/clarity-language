@@ -1,6 +1,6 @@
 # Planning (editors)
 
-How an idea becomes an epic, an epic splits into stories, and phase owners build each story: what an epic and a story hold, when each is ready and when it is done, and how a story's cost is forecast in phases. Ideas and the folders each document sits in are [ideas.md](ideas.md). Stories, and the product backlog that ranks them for the runner, are [the backlog](backlog.md). The rule against linking to an epic, a story or a handoff is [folder and links](conducting.md#folder-and-links). Owning a phase (the work map, clusters, leaves, checks, commits, the handoff) is [conducting.md](conducting.md).
+How an idea becomes an epic, an epic splits into stories, and phase owners build each story: what an epic and a story hold, when each is ready and when it is done, and how a story's cost is forecast in phases. Ideas are [ideas.md](ideas.md). Stories, and the product backlog that ranks them for the runner, are [the backlog](backlog.md). The folders each document sits in, and the rule against linking to one, are [folder and links](conducting.md#folder-and-links). Owning a phase (the work map, clusters, leaves, checks, commits, the handoff) is [conducting.md](conducting.md).
 
 | Task | Load it with `npm run -s procedure -- planning <task>` when you |
 |------|------|
@@ -29,13 +29,13 @@ In this order:
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
 | **Decisions:** | Optional, and only at the user's word: *audited* makes it an [audited epic](conducting.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
 
-The epic's **priority** is no header line: it is its record's in the [store](backlog.md#story-state-files), a number set with `npm run backlog -- priority <epic file> <n>` (`1` before `2`, and `1.5` between them). It places the epic among the other epics and the lone stories at the top of the product backlog. While the epic is next, every one of its stories runs before anything outside it, so a story's own priority ranks it only among the epic's stories. An epic with no priority is not an error: its stories can be written, and refinement lists it, but none of them is ready to run until it has one.
+The epic's **priority** is no header line: it is its record's in the [store](backlog.md#story-state-files), set with `npm run backlog -- priority <epic file> <n>`, and ranks it at [the top level](backlog.md#the-top-level). An epic with no priority is [not ready, and no error](backlog.md#no-priority-not-ready).
 
 ### Body and status
 
 The **body sections** are Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). An epic whose design authority changes a form gives, in its design, the number of doc examples the change breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` command that rewrites them ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)). It holds no work map, clusters, checks or commit plan: the phase owners of its stories work those out.
 
-An epic's **Status:** keyword is `REFINING` while any of its open decisions is unsettled, and `READY` when none is. When the user settles the last one, change the keyword to `READY` with the date, with no `git mv`. An epic whose Status has neither keyword blocks its stories. A decision the user must settle that a run's phase meets later parks the story in the [store](backlog.md#story-state-files); the epic stays `READY`, and none of its stories is ready while its park has an open decision. A park writes no file: the user's answer goes into the epic or the story, with its **User decision** line, through `npm run backlog -- decide` ([a parked story](queues.md#a-parked-story), [lifting a park](queues.md#lifting-a-park)). A story's cites still resolve, because they name the file and not the folder.
+An epic's **Status:** keyword is `REFINING` while any of its open decisions is unsettled, and `READY` when none is. When the user settles the last one, change the keyword to `READY` with the date, with no `git mv`. An epic whose Status has neither keyword blocks its stories. A decision the user must settle that a run's phase meets later parks the story, and the epic stays `READY` ([parks](backlog.md#story-state-files)). A story's cites still resolve, because they name the file and not the folder.
 
 When a story lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will build is cut back to an idea per [ideas.md](ideas.md#dropping-and-cutting-back); an epic with no part left outside a story is deleted once it is [done](#definition-of-done).
 
@@ -84,19 +84,9 @@ The agent writes the epic and its missing header lines; the user settles its dec
 <a id="a-ready-story"></a>
 <!-- when: task=check-ready -->
 
-A **story** is ready to run when all of these hold:
+A **story** is ready to run when every condition of [ready and next](backlog.md#ready-and-next) holds: among them a priority, which is the user's word that it is to be built, and a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)). A [lone story](#a-plan-for-a-lone-story) also needs a **Design authority:** line and no open decision the user must settle in its body.
 
-- Its status is `todo`, and it has a priority, both its record's in the [store](backlog.md#story-state-files); only the user, the runner or the auditor sets a priority ([who sets a priority](backlog.md#who-sets-a-priority)).
-- Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
-- No park in the store, on the story or on its epic, waits on an answer ([a parked story](queues.md#a-parked-story)).
-- For a story in an epic: the epic is `READY` and has a priority, and every epic on the epic's **Depends on:** line has landed.
-- For a [lone story](#a-plan-for-a-lone-story): its body has a **Design authority:** line and no open decision the user must settle.
-- Its body has a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)); a refill story's list is its standing epic's `### Definition of Done` under `## Refill` ([ready and next](backlog.md#ready-and-next)).
-
-
-The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A story's priority there is the user's word that it is to be built. The runner writes no plan for it: each phase of the story is one [phase owner](queues.md#the-phase-owner) session, and phase 1's owner maps the story in its handoff; a standing epic's refill story takes its work from the epic's `## Refill` section ([standing epics](standing-epics.md)). A story that reaches the [phase cap](queues.md#the-loop) parks.
-
-A phase owner that meets a decision the user must settle reports it, and the runner parks the story in the [store](backlog.md#story-state-files) ([a parked story](queues.md#a-parked-story)); nothing is committed on `main`. The story is not ready while the park has an open decision. The user answers with `npm run backlog -- decide` ([lifting a park](queues.md#lifting-a-park)).
+A standing epic's refill story takes its work from the epic's `## Refill` section ([standing epics](standing-epics.md)).
 
 ## Definition of Done
 <a id="definition-of-done"></a>
@@ -128,11 +118,11 @@ Splitting one cluster between agents costs more than it saves: each agent reads 
 <a id="the-unit-cap"></a>
 <!-- when: task=size-story; edits=scripts/lib/unit-cap.ts; runs=unit-cap -->
 
-A phase owner runs at most the machine's **leaf cap** of leaves at once ([leaves and specialists](conducting.md#running-with-subagents)): the `MAX_WORKERS` environment variable, or the tools' default when it is unset or empty. `npm run -s unit-cap` prints the cap the tools will use, so check it with that, not by reading the variable. The cap is set by memory. A full `verify` takes several times the memory of a scoped check (`verify --changed`), and the heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of one full verify and its leaves' scoped checks. Heavy builds (a full verify, a build, a full `npm test`, an `engine-diff` run that does not reuse its record, and the `npm ci` the [queue runner](queues.md#the-loop) runs when a checkout's packages are out of step) also share `HEAVY_SLOTS` slots (default 1) across every checkout of the clone, so however many [run worktrees](runs.md#running-in-a-worktree) are at work, the machine runs at most that many heavy builds at once, plus each phase's scoped checks; a further one waits for a slot to free. The default is one, because two full verifies beside several stories' phases ran the machine nearly out of memory.
+A phase owner runs at most the machine's **leaf cap** of leaves at once ([leaves and specialists](conducting.md#running-with-subagents)): `MAX_WORKERS`, which `npm run -s unit-cap` resolves and prints, so check it with that, not by reading the variable. The cap is set by memory: the heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of one full verify and its leaves' scoped checks. Its default fits one full verify and that many scoped checks in the cloud's memory; a machine with more memory raises it in the main checkout's `.env`, which a run or unit worktree reads too. Nothing plans to the cap: it only bounds how many leaves run side by side.
 
-A runner with `parallel` above `1` ([the settings](queues.md#the-settings)) runs up to 5 stories at once and gives each the whole cap, so the machine may run that many phases' scoped checks at once, but still no more than `HEAVY_SLOTS` full verifies. It logs that worst case; lowering `MAX_WORKERS` in `.env` is the lever when memory is short, and the `HEAVY_SLOTS` environment variable caps the full verifies.
+Heavy builds (a full verify, a build, a full `npm test`, an `engine-diff` run that does not reuse its record, and the `npm ci` the [queue runner](queues.md#the-loop) runs when a checkout's packages are out of step) also share `HEAVY_SLOTS` slots across every checkout of the clone, so however many [run worktrees](runs.md#running-in-a-worktree) are at work, the machine runs at most that many heavy builds at once; a further one waits for a slot. It defaults to one, because two full verifies beside several stories' phases ran the machine nearly out of memory.
 
-The default is 4: one full verify and four scoped checks at once fit the cloud's memory. A machine with more memory raises it. Set it in the main checkout's `.env` (`.env.example` shows the line), or in the environment, which wins. The tools read the main checkout's `.env` from a run or unit worktree too, since a worktree has none of its own. Nothing plans to the cap: it only bounds how many leaves run side by side.
+A runner with `parallel` above `1` ([the settings](queues.md#the-settings)) gives each story the whole cap, so the machine may run that many phases' scoped checks at once. Lowering `MAX_WORKERS` is the lever when memory is short, and `HEAVY_SLOTS` caps the full verifies.
 
 ## Where the tokens go
 <a id="where-the-tokens-go"></a>
@@ -144,4 +134,4 @@ The default is 4: one full verify and four scoped checks at once fit the cloud's
 - **Bulk output is the biggest waste.** Raw build output, whole-page reads, and per-link hand edits each add thousands of tokens that every later call pays for again. The tools in [quiet verification](conducting.md#quiet-verification) and [script bulk work](conducting.md#script-bulk-work) keep them out of the context.
 - **Parallel leaves save time, not tokens.** Each one pays its own cold start.
 - **Break-even for delegating a read.** What a long context reads is paid again, at the cache-read rate, on every later call, while a short subagent pays only its own cold start. So a large search whose conclusion is all that is needed is cheaper in an `Explore` subagent.
-- **Measure it.** `npm run token-report` reports the spend of this project's transcripts, and narrows to one session or story's run down to its single tool calls; `npm run -s token-report -- --help` states its flags. It writes nothing but a long `--calls` listing, to `tmp/logs/token-report-calls.txt`.
+- **Measure it.** `npm run token-report` reports the spend of this project's transcripts, down to one session's or story's single tool calls.
