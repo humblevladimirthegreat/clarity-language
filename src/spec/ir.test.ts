@@ -50,6 +50,12 @@ describe("specRecords", () => {
     for (const r of records.slice(at)) assert.deepEqual(r.topic, { root: "odoze", ending: "l", gloss: "dog" }, r.id);
   });
 
+  it("glosses a compound topic root by root, and a named one as the name, as the morph gloss does", () => {
+    const [named, compound] = specRecords(parseSpec("xanaxageran zanaxageran genal.\nxaruxuderem zanalohahan daruxuderem gadurom.\n", "x.ab", tables));
+    assert.deepEqual(named?.topic, { root: "anaxagera", ending: "n", gloss: "Ana-x-Ageran" });
+    assert.deepEqual(compound?.topic, { root: "aruxudere", ending: "m", gloss: "deadline-x-cost" });
+  });
+
   it("carries the English, the morph gloss and a meaning view of each reading", () => {
     assert.equal(record("f1").english, "I see Ahelan walk.");
     assert.equal(record("f1").gloss, "z-Ahelan | th-LIVE | v-walk");
