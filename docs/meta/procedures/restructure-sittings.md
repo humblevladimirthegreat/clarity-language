@@ -21,7 +21,7 @@ Each tool below prints a dry run by default and applies it with `--write`; its `
 ## Peel a band onto a new file {#peel-band}
 <!-- when: task=peel-band; runs=peel-band -->
 
-`npm run peel-band` copies one band of a grammar page onto a new sitting, and its `--write` adds `movedFrom` entries on the new page ([site redirects](../site-redirects.md)), its sidebar row in `docs/grammar/.vitepress/lib/reading-order.json`, link rewrites, and its `checkpoint` front matter with status **generate** ([drill allowlist](drill-generation.md#allowlist)) (the build fails until the sitting has a Practice or a **skip** reason).
+`npm run peel-band` copies one band of a grammar page onto a new sitting, with its redirects ([site redirects](../site-redirects.md)), sidebar row and links, and `checkpoint` front matter with status **generate** ([drill allowlist](drill-generation.md#allowlist)) (the build fails until the sitting has a Practice or a **skip** reason).
 
 ## Peel named H3s onto a new sitting {#peel-headings}
 <!-- when: task=peel-h3s; runs=peel-headings -->
@@ -36,7 +36,7 @@ The new sidebar row of either peel (`peel-band` or `peel-headings`) goes directl
 ## Move an H3 between sittings {#move-heading}
 <!-- when: task=move-h3; runs=move-heading -->
 
-`npm run move-heading` moves H3 clusters into another existing sitting, rewrites links to them, and adds `movedFrom` entries on the target page; `--record-only` writes only those entries for a move already made by hand, and `--emptying` lets a merge whose next step removes the source page move its last taught section. Practice, the `checkpoint` front matter, the sidebar and reviews stay hand work.
+`npm run move-heading` moves H3 clusters into another existing sitting with their links and redirects, or records a move already made by hand. Practice, the `checkpoint` front matter, the sidebar and reviews stay hand work.
 
 ## Split an H3 on its page {#split-heading}
 <!-- when: task=split-h3; runs=retarget-id -->

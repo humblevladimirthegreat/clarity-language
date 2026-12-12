@@ -76,7 +76,7 @@ Every **morph** (role letter, ending, closed special, join vowel, speech act, �
 
 Every **content** root (published lexicon or compound lemma, house names included) must be a row in this checkpoint’s **New words** or **Review**, and its English in the item must match that row. A root in this stage’s worked examples still needs a row. Overlay words need a row only when the drill English is that word.
 
-Count content roots against the [core vocabulary](../translation-exercises.md#core-vocabulary): at most **5** whose `core` cell names this checkpoint (**New words**), at least **3** introduced earlier (**Review**). House names, `SELF`, specials, the nine sake roots, and overlay words do not count. Take new roots from the core list in order. To pull a later core root forward, or to bring in a root with an empty `core` cell, set its `core` cell to this checkpoint's anchor; it then counts as new. A core root that this checkpoint no longer uses but still names in `core` moves to the next checkpoint that uses it. A new root must also be at least 3 checkpoints of its level from any core root that differs from it only in the middle vowel ([look-alikes](../translation-exercises.md#look-alikes)); `npm run core-vocabulary -- --look-alikes` suggests fixes. A swapped word must still make sense in each item, so rewrite any item it turns false or odd.
+Count content roots against the [core vocabulary](../translation-exercises.md#core-vocabulary): at most **5** whose `core` cell names this checkpoint (**New words**), at least **3** introduced earlier (**Review**). House names, `SELF`, specials, the nine sake roots, and overlay words do not count. Take new roots from the core list in order. To pull a later core root forward, or to bring in a root with an empty `core` cell, set its `core` cell to this checkpoint's anchor; it then counts as new. A core root that this checkpoint no longer uses but still names in `core` moves to the next checkpoint that uses it. Keep [look-alikes](../translation-exercises.md#look-alikes) apart.
 
 Every bank row must be used by at least one item. `build` checks both directions by root, not spelling: a row covers other roles, full-root resumes, role compounds, and viewpoint-lateral anchors on the same root, and a short resume counts through its antecedent.
 
@@ -112,12 +112,12 @@ When replacing a legacy checkpoint, retarget its `core` cells and any links to `
 #### Sitting length
 <a id="sitting-length"></a>
 
-A sitting past **10** taught sections is too long. Split that **job** onto a sibling grammar page, each a full sitting with its own checkpoint. One band per file (peel with `npm run peel-band`); sibling splits by job when *S* > 10 still apply. Do not add an allowlist **split** row (a second checkpoint on the same sitting) unless one page must stay together. Do not add an H3 to a sitting already at 10 without splitting first. Which headings may share a sitting at all: [what one sitting holds](../grammar-docs.md#one-sitting). `npm run page-lines` counts a page's lines and each taught H3's span: headings are the split rule; line counts show whether a few long H3s are carrying the sitting.
+A sitting past **10** taught sections is too long. Split that **job** onto a sibling grammar page, each a full sitting with its own checkpoint. One band per file (peel with `npm run peel-band`); sibling splits by job when *S* > 10 still apply. Do not add an allowlist **split** row (a second checkpoint on the same sitting) unless one page must stay together. Do not add an H3 to a sitting already at 10 without splitting first. Which headings may share a sitting at all: [what one sitting holds](../grammar-docs.md#one-sitting). Headings are the split rule; `npm run page-lines` shows whether a few long H3s are carrying the sitting.
 
 ### 6. Self-check, then lint
 <!-- when: task=write-checkpoint, write-level-review -->
 
-Run the [review checklist](#review) on your own spoilers, and `npm run core-vocabulary` for this checkpoint's new and review counts. Parse each **Pick one** form, **Fix it** correction, **What changes** sentence, and **Also correct:** variant with `node scripts/parse.mjs --at PAGE#ID` at this checkpoint's section, so a [leak](#leak-index) fails the call, and compare each variant's morph reading to the main answer. Then run `npm test` (it checks `core` cells) and `npm run build`. The build fails when a family taught in a page band (parser-built or data) is not used by that band’s checkpoint. If it fails, fix it in the same file (usually slash-joined emphasis: write `*a* / *b*`, not `*a*/*b*`).
+Run the [review checklist](#review) on your own spoilers, and `npm run core-vocabulary` for this checkpoint's new and review counts. Parse each **Pick one** form, **Fix it** correction, **What changes** sentence, and **Also correct:** variant with `node scripts/parse.mjs --at PAGE#ID` at this checkpoint's section, so a [leak](#leak-index) fails the call, and compare each variant's morph reading to the main answer. Then run `npm test` (it checks `core` cells) and `npm run build`. If it fails, fix it in the same file (usually slash-joined emphasis: write `*a* / *b*`, not `*a*/*b*`).
 
 Reply with: which checkpoints you added, replaced, or skipped, the new and review root counts, and any item you dropped because a form was not in recycle.
 
@@ -131,7 +131,7 @@ One level per agent, once every stage checkpoint of that level is a `### Practic
 2. **Read.** Each stage checkpoint of the level in path order (`npm run core-vocabulary` lists them), its [allowlist](#allowlist) `introduces` (``npm run allowlist -- --band <band>`` prints the band's rows), and the teaching section that owns its main decision. Do not open later levels.
 3. **Vocabulary.** `npm run core-vocabulary -- --for review.md:beginner` (or `review-intermediate.md:intermediate` / `review-advanced.md:advanced`); prefer the roots unused longest. Every root goes under **Review**.
 4. **Write.** One item per checkpoint, in path order within each H4, aimed at the page's main decision with words and packaging its checkpoint did not use. Choose the item type per page to meet the mix; end every answer with its **Rule:** link.
-5. **Check.** Parse every form as in [step 6](#6-self-check-then-lint), then `npm test` and `npm run build`. The build fails on a missing or wrong **Rule:** link, an uncovered page, the counts, a **New words** row, and any form taught after the level.
+5. **Check.** Parse every form as in [step 6](#6-self-check-then-lint), then `npm test` and `npm run build`.
 
 ## Recycle
 <a id="recycle"></a>
@@ -167,9 +167,9 @@ Later path numbers **may** recycle both siblings (e.g. joins Beginner may use pr
 <a id="settings"></a>
 <!-- when: task=write-checkpoint, edit-allowlist, review-drills -->
 
-Every stage checkpoint's **Setting:** phrase is the `setting` of its page's [allowlist](#allowlist) entry. Uniqueness is **global**: no two checkpoints may share a named setting (same occasion under a different article or synonym counts). A **skip** entry has no `setting` and does not occupy a name.
+Every stage checkpoint's **Setting:** phrase is the `setting` of its page's [allowlist](#allowlist) entry. Uniqueness is **global** ([unique setting](../translation-exercises.md#checkpoint-setting)); a **skip** entry has no `setting`.
 
-When you **replace** a checkpoint, pick a phrase no other checkpoint uses, put it on the grammar page, and update the page's `checkpoint.setting`. House names are not a setting.
+When you **replace** a checkpoint, pick a phrase no other checkpoint uses, put it on the grammar page, and update the page's `checkpoint.setting`.
 
 [Level reviews](../translation-exercises.md#level-reviews) have no setting and no allowlist entry. Practice blocks on the recipe track hold settings too: before you pick a new phrase, check it against their table (`npm run -s procedure -- drill-generation#recipe-track-settings`).
 
@@ -255,7 +255,7 @@ checkpoint:
 - `introduces`: what this checkpoint may *test*. [Recycle](#recycle) is computed from path + [slots](#slots), plus the sibling notes.
 - `notes`: sibling-OK notes, what not to test, and a **skip** reason. Write a long one as a folded block (`>-`).
 
-`npm run allowlist` prints every entry as one table per band group, Beginner (with the orientation pages) and then Intermediate and Advanced, in reading order; `--band` and `--status` filter it. Every reader of the allowlist (the lint, `verify`, `scripts/checkpoint-pack.mjs`, `npm run peel-band`) goes through its one loader, `src/lint/allowlist.ts`.
+`npm run allowlist` prints every entry as one table per band group, Beginner (with the orientation pages) and then Intermediate and Advanced,.
 
 ## Leak index
 <a id="leak-index"></a>
@@ -332,5 +332,5 @@ Converted (`### Practice`) checkpoints only:
 | [learning-levels.md](../learning-levels.md) | Bands and cross-doc path |
 | [grammar-docs.md](../grammar-docs.md) | Learner prose, house cast |
 | [glosses.md](../glosses.md) | Morph / free English (teaching lines, not spoilers) |
-| [unassigned-reserved.md](../unassigned-reserved.md) | Unused-slot inventory — do not drill; `npm run unassigned-rows -- --taken FORM` checks a form against the reservation rows |
+| [unassigned-reserved.md](../unassigned-reserved.md) | Unused-slot inventory — do not drill |
 | `grammar-gaps.md` | Untaught helper jobs — do not drill open rows as if taught |

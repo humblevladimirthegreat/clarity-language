@@ -8,7 +8,7 @@ Claritish is the same voice aimed at a reader who has not opened the grammar and
 
 ## Claritish track {#claritish-track}
 
-**Claritish** (`docs/grammar/claritish/`) is an on-ramp for English speakers: an intro page, eleven lessons, a bonus tone-marks lesson, a closing page, a cheat sheet, a flashcards page, and a journal editor that teach closed Ageben words to drop into ordinary English, so the psychological payoff starts on day one and every word learned is already Ageben. It adds no forms and is not design authority. Each lesson's owning grammar section is named in an editor-only `<!-- Source … -->` comment at the foot of the page; when that section changes a form or meaning, update the lesson.
+**Claritish** (`docs/grammar/claritish/`) is an on-ramp for English speakers: an intro page, the lessons, a bonus tone-marks lesson, a closing page, a cheat sheet, a flashcards page, and a journal editor that teach closed Ageben words to drop into ordinary English, so the psychological payoff starts on day one and every word learned is already Ageben. It adds no forms and is not design authority. Each lesson's owning grammar section is named in an editor-only `<!-- Source … -->` comment at the foot of the page; when that section changes a form or meaning, update the lesson.
 
 ### Drop-ins {#drop-ins}
 
@@ -39,7 +39,7 @@ The cheat sheet, flashcards page and journal editor are tools, not lessons: each
 
 **Flashcards:** `flashcards.md` comes after the cheat sheet: a download page for the Claritish Anki pack, one recognition flashcard per drop-in on the sheet, in one subdeck per lesson. Nothing on it is hand-written, and lesson pages never mention the pack. How the pack is built and published: [flashcards](flashcards.md).
 
-**Journal editor:** `editor.md`, the last page, is a journaling editor (`ClaritishEditor.vue`) that marks the English cues a lesson's gap names and builds the drop-in from a card's questions. Its forms come from the cheat sheet's tables through `data/claritish-flows.json`, so a sheet edit reaches it with no editor change, and `scripts/lint-claritish-editor.ts` checks them. When a lesson's gap is reworded, update `data/claritish-triggers.csv` in the same change. Cue and card copy: [editor cues and cards](#editor-cards).
+**Journal editor:** `editor.md`, the last page, is a journaling editor (`ClaritishEditor.vue`) that marks the English cues a lesson's gap names and builds the drop-in from a card's questions. Its forms come from the cheat sheet's tables ([editor data](claritish-editor-data.md#flows)), so a sheet edit reaches it with no editor change. When a lesson's gap is reworded, update `data/claritish-triggers.csv` in the same change. Cue and card copy: [editor cues and cards](#editor-cards).
 
 ## Checklist
 <a id="checklist"></a>

@@ -63,10 +63,10 @@
     },
     "docs/meta/procedures/drill-generation.md": {
       "(core)": 400,
-      "edit-allowlist": 1100,
-      "review-drills": 4100,
-      "write-checkpoint": 6100,
-      "write-level-review": 2100
+      "edit-allowlist": 1050,
+      "review-drills": 4050,
+      "write-checkpoint": 5950,
+      "write-level-review": 2000
     },
     "docs/meta/procedures/english-helper-eval.md": {
       "(core)": 100,
@@ -76,7 +76,7 @@
       "(core)": 300,
       "fix-helper": 2450,
       "plan-round": 1850,
-      "revisit-decision": 1150,
+      "revisit-decision": 1100,
       "score-helper": 2100,
       "suggest": 400
     },
@@ -87,15 +87,15 @@
     },
     "docs/meta/procedures/lexicon.md": {
       "(core)": 100,
-      "add-compound": 2950,
-      "add-root": 4150,
+      "add-compound": 2900,
+      "add-root": 4100,
       "edit-core": 450,
-      "edit-senses": 800,
+      "edit-senses": 900,
       "move-overlay": 1650,
-      "respell-root": 2550,
+      "respell-root": 2450,
       "retitle-root": 4250,
       "set-number-pegs": 150,
-      "set-root-tail": 3350,
+      "set-root-tail": 3250,
       "write-placeholder": 200
     },
     "docs/meta/procedures/optimizations.md": {
@@ -152,8 +152,8 @@
     },
     "docs/meta/procedures/retie.md": {
       "(core)": 100,
-      "retie": 2750,
-      "write-lexicon-test": 600
+      "retie": 2550,
+      "write-lexicon-test": 550
     },
     "docs/meta/procedures/runs.md": {
       "(core)": 200,
@@ -187,8 +187,8 @@
       "build-bank": 2100,
       "pick-setting": 1300,
       "place-checkpoint": 1950,
-      "write-checkpoint": 3950,
-      "write-level-review": 4350
+      "write-checkpoint": 3850,
+      "write-level-review": 4250
     }
   }
 }
