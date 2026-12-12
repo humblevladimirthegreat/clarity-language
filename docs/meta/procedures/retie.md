@@ -12,7 +12,7 @@ Editors only. What a lexicon retie still leaves to a person, and how to find eac
 ## Before the retie {#before}
 <!-- when: task=retie; runs=retie-docs -->
 
-- **Seams the new spellings open.** After `convert-word --lexicon` and before the retie, run `npm test`: it runs the holder check (`src/root-tails.test.ts`), listed compounds (`check-compounds`), and `glossCollisions` over the whole lexicon (`lexicon-published-lint.test.ts`). A seam no rule names yet shows there as two forms with one gloss label. Fix it in placement, then rerun `convert-word --lexicon`.
+- **Seams the new spellings open.** After `convert-word --lexicon` and before the retie, run `npm test`: it runs the holder, compound and gloss-collision checks over the whole lexicon. A seam no rule names yet shows there as two forms with one gloss label. Fix it in placement, then rerun `convert-word --lexicon`.
 - **Spelling-rule passes** (`j` → `y`) go before `convert-word --lexicon` or after the retie, never between: the map's old spellings must still parse.
 - **Run the dry run first** and read every line marked `blocking`, `warning` and `review` before `--write`.
 - **Commit around each `--write`.** Commit hand work before `convert-word --lexicon`, `retie-docs --write` and `rename-language --write`, and commit each tool's output on its own before the hand pass, so the mechanical diff stays reviewable and revertable, [fence automated rewrites](conducting.md#fence-automated-rewrites).
@@ -21,7 +21,7 @@ Editors only. What a lexicon retie still leaves to a person, and how to find eac
 ## The language name {#language-name}
 <!-- when: task=retie; runs=rename-language -->
 
-The name is the 👓 root + **-n**. `retie-docs` never respells it: not `ageben`, not *Ageben*, not the `ageben` fence tag, `lint:ageben`, file names or URLs. When 👓 moves, the dry run prints a language-name line. Then run **`npm run rename-language`** (dry run), then **`npm run rename-language -- --write`**, in the same change as the retie: `introduction.md` names the root beside the name, so until then it shows the new root beside the old name. The script respells the name in every tracked text file, the old root only in [language-name.md](../language-name.md), and moves every tracked path that carries the name except published grammar pages, whose slugs stay name-stable; `--help` gives the casings, the paths and each flag, including the one that catches stragglers after the rename.
+The name is the 👓 root + **-n**. `retie-docs` never respells it: not `ageben`, not *Ageben*, not the `ageben` fence tag, `lint:ageben`, file names or URLs. When 👓 moves, the dry run prints a language-name line. Then run **`npm run rename-language`** (dry run), then **`npm run rename-language -- --write`**, in the same change as the retie: `introduction.md` names the root beside the name, so until then it shows the new root beside the old name. Its `--help` gives what it respells and moves, and the flag that catches stragglers after the rename.
 
 Published grammar pages keep their slugs, and the script leaves each page's `movedFrom` block as written ([site redirects](../site-redirects.md)).
 
@@ -59,7 +59,7 @@ A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe wr
 ## Tests {#tests}
 <!-- when: task=retie, write-lexicon-test -->
 
-`retie-docs` rewrites string literals, template pieces and regex literals in code, and tests that read the real lexicon move as a whole (fixture rows with their uses). It reties the solver and Spec fixtures like doc examples, each Ageben line a code span. A source file with `// retie: skip` on a line of its own is left out. A test takes it when it reads no lexicon and its spellings test closed grammar or word shapes, not roots: IPA (`src/tts/phonemes.test.ts`, `src/tts/plan.test.ts`), whose expectations are derived from the spelling; digit and number speech (`src/tts/numbers.test.ts`, `src/lint/number-speech-docs.test.ts`), which is closed grammar; span expansion (`src/tts/spans.test.ts`); and the word grammar (`src/parse/word.test.ts`). A test that parses or classifies against the lexicon never takes it. Tests whose case rests on the lexicon (an unpublished spelling, a possible compound split) pick their roots from it, so they pass after a retie. Only the retie tool's own tests on real roots (`src/retie/drift.test.ts`, parts of `src/retie/retie-tokens.test.ts`) still need a hand pass after `npm test`: `src/retie/` is never retied, so their fixtures stay put.
+`retie-docs` rewrites string literals, template pieces and regex literals in code, and tests that read the real lexicon move as a whole (fixture rows with their uses). It reties the solver and Spec fixtures like doc examples, each Ageben line a code span. A source file with `// retie: skip` on a line of its own is left out. A test takes it when it reads no lexicon and its spellings test closed grammar or word shapes, not roots (IPA, digit and number speech, span expansion, the word grammar). A test that parses or classifies against the lexicon never takes it. Tests whose case rests on the lexicon (an unpublished spelling, a possible compound split) pick their roots from it, so they pass after a retie. Only the retie tool's own tests on real roots (`src/retie/drift.test.ts`, parts of `src/retie/retie-tokens.test.ts`) still need a hand pass after `npm test`: `src/retie/` is never retied, so their fixtures stay put.
 
 The `--write` run also lists test literals that spell an old root and that it only reports: a bare root in a test is read as that file's own fixture, so words on it stay as written. When the file means the real root, name it through `CLOSED` (`assert.equal(root, CLOSED.walk)`); then the next retie moves it.
 
@@ -68,6 +68,6 @@ A new test that rests on the lexicon should pick its roots and build its expecta
 ## After the retie {#after}
 <!-- when: task=retie; runs=retie-docs -->
 
-1. `npm run build`, `npm test`, `npm run grammar-check`. `--write` already respelled the agent summaries with their pages and regenerated the generated blocks.
+1. `npm run build`, `npm test`, `npm run grammar-check`.
 2. Read the review list and warnings from the `--write` run.
 3. Run `npm run rename-language` if 👓 moved ([language name](#language-name)), and do the [tests](#tests) pass.

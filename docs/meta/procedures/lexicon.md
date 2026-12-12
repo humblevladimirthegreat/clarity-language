@@ -24,7 +24,7 @@ Never make up a root spelling by hand, whether for a new row, a respelling, or a
 npm run convert-word -- --lexicon --only LITERAL
 ```
 
-`--lexicon --all` re-places the whole lexicon; `--help` gives each flag. Under `--all` a five-letter row keeps its root unless moving meets its size or first consonant or saves a confusing pair, so a rerun respells nothing ([onset](#onset)). Overlay uniqueness is the first two letters, so a last-vowel swap does not re-anneal short roots.
+`--lexicon --all` re-places the whole lexicon; `--help` gives each flag. Under `--all` a five-letter row keeps its root unless moving meets its size or first consonant or saves a confusing pair, so a rerun respells nothing ([onset](#onset)).
 
 A hand-picked spelling bypasses the checks that placement runs. Placement:
 
@@ -33,7 +33,6 @@ A hand-picked spelling bypasses the checks that placement runs. Placement:
 - skips roots already held by other rows and stems used in [`lexicon-compounds.csv`](../../../data/lexicon-compounds.csv), and any root that would give a listed or hook compound a second split ([seams](#seams)). A new three-letter root also clears the holder check against the five-letter roots that stay put; five-letter rows placed in the same run are checked against the new three-letter spellings.
 - never spells a root with an English word the doc lint reads as English in code (*are*), since the retie refuses one
 - rewrites the overlay and compound rows that spell the old root, and writes `tmp/state/lexicon-retie-map.json` for `retie-docs`
-- prints the root-tails report
 
 `npm run convert-word -- <english>` (no `--lexicon`) only prints a candidate. Use it to explore, not as a source for a hand edit.
 
@@ -114,7 +113,7 @@ A placed row keeps its length. So a row that gains its first overlay keeps its f
 
 A root ends in a **tail**: its last consonant names the **kind** of thing its concrete sense is, and its final vowel the thing's **job**. A five-letter root is `V C V | C V`; a three-letter root is `V | C V`. The learner-facing letter map, with each letter's anchor in the grammar, is in [root-tails.md § root tails](/root-tails#root-tails).
 
-The `kind` and `shape` columns of [`lexicon-published.csv`](../../../data/lexicon-published.csv) record the call for each three- or five-letter row, as a word (`creature`, `takes-away`), never as a letter; the letter map lives once in [`src/root-tails.ts`](../../../src/root-tails.ts). `shape` is empty on a `named` row, whose final vowel is free. The `size` column steers a five-letter row's middle vowel ([size](#size)) and stays empty on a three-letter row. `npm test` fails on a row with no kind or shape, a missing or misplaced size, or a root that doesn't end in its tail. **Changing a row's kind, shape or size is a respelling:** rerun `convert-word --lexicon --only` on it, then the retie ([respelling a row](#respelling-a-row)).
+The `kind` and `shape` columns of [`lexicon-published.csv`](../../../data/lexicon-published.csv) record the call for each three- or five-letter row, as a word (`creature`, `takes-away`), never as a letter; the letter map lives once in [`src/root-tails.ts`](../../../src/root-tails.ts). `shape` is empty on a `named` row, whose final vowel is free. The `size` column steers a five-letter row's middle vowel ([size](#size)) and stays empty on a three-letter row. **Changing a row's kind, shape or size is a respelling:** rerun `convert-word --lexicon --only` on it, then the retie ([respelling a row](#respelling-a-row)).
 
 ### Kind {#kind}
 <!-- when: task=add-root, retitle-root, set-root-tail -->
@@ -152,14 +151,14 @@ It's a placement preference, not a check, but it outranks everything else the pl
 ### Onset {#onset}
 <!-- when: task=retitle-root, set-root-tail, respell-root -->
 
-The first consonant echoes the English label, the middle vowel follows the [size](#size), and the **first vowel** keeps roots apart. A **confusing pair** is two roots of the same kind whose first two letters match; [placement](#root-spellings-come-from-convert-word) adds 1 for each. Roots of different kinds cost nothing, since the tail tells them apart, and learning order plays no part. A first consonant that is not the English label's first consonant (p/b, t/d, k/g, s/z, f/v merged) costs 100 (150 on a [core](#core-vocabulary-column) row) and a middle vowel that isn't the size's costs 200, so distinctness moves only the first vowel. A cell (kind, shape, size, first consonant) holds four roots, one per first vowel; a fifth row gives up its English first consonant, never its size vowel, and a non-core row gives it up before a core one. When a cell is over-full, prefer retitling one of its rows to a synonym whose first consonant has room (*stadium* → *arena*), keeping the old label as an alias; a compound head keeps its label, since it names the category. Leaving a row's current root costs 0.5, so a row moves only to meet its size or first consonant or to save a pair. Ties go to the closer full English echo, then to fewer stops (`b d g`). A label CMU doesn't know only loses the English cost and the tie-breaks.
+The first consonant echoes the English label, the middle vowel follows the [size](#size), and the **first vowel** keeps roots apart. A **confusing pair** is two roots of the same kind whose first two letters match, and [placement](#root-spellings-come-from-convert-word) avoids them. Roots of different kinds never confuse, since the tail tells them apart, and learning order plays no part. The size vowel outranks the English label's first consonant (p/b, t/d, k/g, s/z, f/v merged), which outranks distinctness, so distinctness moves only the first vowel; the weights are in `src/root-tails-place.ts`. A cell (kind, shape, size, first consonant) holds four roots, one per first vowel; a fifth row gives up its English first consonant, never its size vowel, and a non-core row gives it up before a [core](#core-vocabulary-column) one. When a cell is over-full, prefer retitling one of its rows to a synonym whose first consonant has room (*stadium* → *arena*), keeping the old label as an alias; a compound head keeps its label, since it names the category. A row moves only to meet its size or first consonant or to save a pair. Ties go to the closer full English echo, then to fewer stops (`b d g`). A label CMU doesn't know only loses the English cost and the tie-breaks.
 
 **The `onset` column** records the English first consonant the placer aims for, as an Ageben letter (`g` for *glasses*, `n` for *knife*): the label's first consonant from CMU, with the merges above. It is filled only on five-letter tail rows, and stays empty when the label starts with a vowel (*eye*); `npm test` rejects it anywhere else, or as anything but one of `b d g h y l m n r v w z`. The placer reads the cell, not CMU, so the cell is the decision and flashcards read it without CMU ([letters](../flashcards.md#letters)). A root whose second letter differs from its onset gave the echo up in a full cell. Fill it with `convert-word -- --onsets` (`--lexicon` also fills the rows it places):
 
 - A cell that differs from CMU is kept, since it may correct CMU. A label CMU lacks stays empty and is listed: fill it by hand from the English sound.
 - **Retitling a row** changes its English echo: clear the cell, then run `convert-word --lexicon --only` on the row, which refills it and may move the root to meet it (then the retie, [respelling a row](#respelling-a-row)).
 
-Rows start on their current roots, new rows are placed greedily in CSV order, then all are annealed; the run is seeded, so the same data gives the same roots. Each kind has 48 first-two-letter prefixes, so past 48 rows some confusing pairs are unavoidable; the report prints each kind beside that floor.
+Placement is seeded, so the same data gives the same roots. Each kind has 48 first-two-letter prefixes, so past 48 rows some confusing pairs are unavoidable.
 
 ### Seams {#seams}
 <!-- when: task=respell-root -->
@@ -240,13 +239,13 @@ When a needed head is missing, add it before writing its compounds, since moving
 4. Write a draft CSV and run `draft <file>` on it. The mnemonic opens *"<left> specifying <head> is …"*.
 5. `draft <file> --write` appends the rows. `compound-fill` drafts two-root rows only; write a tail-suffix row by hand. Then run `npm run check-compounds` and `npm test`.
 
-`check-compounds` rejects a stem that is not left + boundary + head, a bad boundary letter, a 3 + join + 3 stem (which would read as five letters + a suffix), a tail suffix that is not a legal kind + job or sits on a three-letter left, an unpublished or non-content root, a stem that is already a root or splits into published roots more than one way, the same root on both sides, a gloss that is already a published or compound sense, and a missing gloss or mnemonic. It does not catch an ending-plus-stem form that also reads as an overlay plus a root; the morph-gloss lint in `npm test` does. If a stem splits two ways, pick a different left root; never respell a root to make the split unique.
+`check-compounds` does not catch an ending-plus-stem form that also reads as an overlay plus a root; the morph-gloss lint in `npm test` does. If a stem splits two ways, pick a different left root; never respell a root to make the split unique.
 
 ## Core vocabulary column
 <!-- when: task=edit-core; runs=core-vocabulary -->
 
 The `core` column in [`lexicon-published.csv`](../../../data/lexicon-published.csv) and [`lexicon-compounds.csv`](../../../data/lexicon-compounds.csv) names the stage checkpoint that introduces a core learner root, as `page.md#id` of its checkpoint heading: `### Practice` (`clause.md#beginner-practice`), or a legacy `### Translation practice` (`clause.md#beginner-translation-practice`). Replacing a legacy checkpoint retargets its cells by hand; `retie-docs` does not see a hand-renamed heading. An empty cell means the root is not core. The order of the core list is the path order of those checkpoints. House names, the `SELF` root, discourse-role specials, topic and generic pronouns, the nine [sake](/sakes#sake-inventory) roots, and closed overlay words are never core.
 
-- `npm run core-vocabulary` reports the column per checkpoint, against its cap of new roots; `--for` spaces one checkpoint and `--look-alikes` gives fix options for each [look-alike](../translation-exercises.md#look-alikes) pair (`--help` gives the flags).
+- `npm run core-vocabulary` reports the column per checkpoint, against its cap of new roots, and suggests fixes for [look-alike](../translation-exercises.md#look-alikes) pairs (`--help` gives the flags).
 - The column is edited by hand; `core-vocabulary -- --write` only seeds an empty column from the stage banks.
 - `retie-docs` retargets `core` anchors when a heading id changes, as it does for overlay `anchor` cells. `npm test` fails when a `core` cell names no stage checkpoint.
