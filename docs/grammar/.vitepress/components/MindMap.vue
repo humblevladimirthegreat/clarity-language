@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 
 import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
-import { bracketLabel, layoutMap, linkView, type Size } from '../lib/mind-map-layout.ts'
+import { bracketLabel, foldedBelow, layoutMap, linkView, pathTo, type Size } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
 
@@ -20,10 +20,18 @@ const english = ref(false)
 const folded = shallowRef(new Set<string>())
 const outlined = shallowRef(new Set<string>())
 const wide = ref(true)
+/** The node the view is zoomed into, or `null` for the whole map. */
+const zoomId = ref<string | null>(null)
+/** The whole map's root down to the zoomed node; just the root when not zoomed. */
+const zoomPath = computed(() => (zoomId.value === null ? null : pathTo(props.tree, zoomId.value)) ?? [props.tree])
+/** The branch shown: the zoomed node, or the whole map. */
+const shown = computed(() => zoomPath.value[zoomPath.value.length - 1]!)
 const { focusId, focusNode, onKey } = useMapKeys({
-  root: () => props.tree,
+  root: () => shown.value,
   folded: () => folded.value,
   toggle,
+  zoom: (id) => zoomTo(id),
+  zoomOut: () => zoomTo(zoomPath.value.at(-2)?.id ?? null),
   element: (id) => items.get(id),
 })
 
@@ -45,11 +53,15 @@ function setDepth(n: number) {
   }
 }
 
-/** The ids a collapsed view at depth `n` folds: at 2 the builder's own choice, otherwise every node with children at depth `n` or deeper. */
+/**
+ * The ids a collapsed view at depth `n` folds: on the whole map at 2 the builder's own choice, otherwise every node
+ * with children `n` or more layers below the node the view starts at.
+ */
 function foldedAt(n: number): Set<string> {
+  if (zoomId.value !== null || n !== DEFAULT_DEPTH) return foldedBelow(shown.value, n)
   const out = new Set<string>()
   const walk = (node: MapNode) => {
-    if (n === DEFAULT_DEPTH ? node.foldedByDefault : node.depth >= n && node.count > 0) out.add(node.id)
+    if (node.foldedByDefault) out.add(node.id)
     node.children.forEach(walk)
   }
   walk(props.tree)
@@ -58,12 +70,26 @@ function foldedAt(n: number): Set<string> {
 
 watch(
   [() => props.tree, depth],
-  () => {
+  ([tree], [oldTree]) => {
+    if (tree !== oldTree) zoomId.value = null
     folded.value = foldedAt(depth.value)
     outlined.value = new Set()
   },
   { immediate: true },
 )
+
+/**
+ * Shows only the branch under `id` (`null`: the whole map again), folded to the chosen layers counted from it, and
+ * keeps focus on that node. Nodes outside the branch drop out; links to them name where they sit.
+ */
+function zoomTo(id: string | null) {
+  const target = id === props.tree.id ? null : id
+  if (target !== null && !pathTo(props.tree, target)?.at(-1)?.children.length) return
+  zoomId.value = target
+  folded.value = foldedAt(depth.value)
+  outlined.value = new Set()
+  if (wide.value) focusNode(target ?? props.tree.id)
+}
 
 function toggle(id: string) {
   const next = new Set(folded.value)
@@ -90,6 +116,8 @@ function point(target: { node: string } | { pair: number } | null) {
 function reveal(path: string[]) {
   const target = path[path.length - 1]
   if (target === undefined) return
+  // A target outside the zoomed branch: back to the whole map first.
+  if (zoomId.value !== null && !path.includes(zoomId.value)) zoomTo(null)
   const next = new Set(folded.value)
   for (const id of path.slice(0, -1)) next.delete(id)
   folded.value = next
@@ -151,12 +179,13 @@ onBeforeUnmount(() => {
 })
 
 const layout = computed(() =>
-  layoutMap(props.tree, folded.value, sizes.value, { bracketLabelHeight: BRACKET_LABEL }),
+  layoutMap(shown.value, folded.value, sizes.value, { bracketLabelHeight: BRACKET_LABEL }),
 )
 
-const viewOf = (link: CrossLink) => linkView(props.tree, folded.value, link, english.value)
+const viewOf = (link: CrossLink) => linkView(props.tree, folded.value, link, english.value, shown.value.id)
 
-const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss : props.tree.label}`)
+const nameOf = (node: MapNode) => (english.value && node.gloss ? node.gloss : node.label)
+const treeLabel = computed(() => `Mind map: ${nameOf(shown.value)}`)
 </script>
 
 <template>
@@ -178,6 +207,16 @@ const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss :
         English labels
       </button>
     </div>
+
+    <nav v-if="zoomId !== null" class="mm-crumbs" aria-label="Branch shown">
+      <template v-for="(node, i) in zoomPath" :key="node.id">
+        <span v-if="i > 0" class="mm-sep" aria-hidden="true">›</span>
+        <button v-if="i < zoomPath.length - 1" type="button" @click="zoomTo(node.id)">
+          {{ i === 0 ? 'Whole map' : nameOf(node) }}
+        </button>
+        <span v-else aria-current="location">{{ nameOf(node) }}</span>
+      </template>
+    </nav>
 
     <div v-if="wide" class="mm-scroll">
       <div
@@ -239,7 +278,9 @@ const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss :
             :folded="folded.has(p.id)"
             :outlined="outlined.has(p.id)"
             :link-view="viewOf"
+            :can-zoom="p.id !== shown.id"
             @toggle="toggle(p.id)"
+            @zoom="zoomTo(p.id)"
             @point="point"
             @reveal="reveal"
           />
@@ -249,11 +290,13 @@ const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss :
 
     <MindMapOutline
       v-else
-      :tree="tree"
+      :tree="shown"
+      :whole="tree"
       :folded="folded"
       :english="english"
       :outlined="outlined"
       @toggle="toggle"
+      @zoom="zoomTo"
       @point="point"
       @reveal="reveal"
     />
@@ -292,6 +335,28 @@ const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss :
 .mm-bar button[aria-pressed='true'] {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
+}
+.mm-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+}
+.mm-crumbs button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--vp-c-brand-1);
+  font: inherit;
+  cursor: pointer;
+}
+.mm-crumbs button:hover {
+  text-decoration: underline;
+}
+.mm-sep {
+  color: var(--vp-c-text-3);
 }
 .mm-scroll {
   overflow: auto;

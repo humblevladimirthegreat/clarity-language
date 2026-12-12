@@ -3,12 +3,15 @@ import { computed } from 'vue'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
-import { bracketLabel, linkView } from '../lib/mind-map-layout.ts'
+import { bracketLabel, linkView, pathTo } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 
-/** The phone view: the same tree as an indented outline, with the same folding, badges and markers, and no layout. */
+/** The phone view: the same tree as an indented outline, with the same folding, zooming, badges and markers, and no layout. */
 const props = defineProps<{
+  /** The branch shown: the whole map, or the node it is zoomed into. */
   tree: MapNode
+  /** The whole map, when `tree` is a branch of it: links name where a target outside the branch sits. */
+  whole?: MapNode
   folded: Set<string>
   english: boolean
   outlined: Set<string>
@@ -16,6 +19,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   toggle: [id: string]
+  zoom: [id: string | null]
   point: [target: { node: string } | { pair: number } | null]
   reveal: [path: string[]]
 }>()
@@ -37,6 +41,11 @@ const {
   root: () => props.tree,
   folded: () => props.folded,
   toggle: (id) => emit('toggle', id),
+  zoom: (id) => {
+    emit('zoom', id)
+    focusNode(id)
+  },
+  zoomOut: () => emit('zoom', props.tree.id === props.whole?.id ? null : (parentOf(props.tree.id) ?? null)),
   element: (id) => items.get(id),
 })
 
@@ -70,7 +79,13 @@ const inBracket = computed(() => {
   return out
 })
 
-const viewOf = (link: CrossLink) => linkView(props.tree, props.folded, link, props.english)
+const viewOf = (link: CrossLink) => linkView(props.whole ?? props.tree, props.folded, link, props.english, props.tree.id)
+
+/** The id of the parent of `id` in the whole map. */
+function parentOf(id: string): string | undefined {
+  const path = props.whole ? pathTo(props.whole, id) : null
+  return path?.at(-2)?.id
+}
 
 const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss : props.tree.label}`)
 </script>
@@ -112,7 +127,9 @@ const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss :
           :folded="folded.has(node.id)"
           :outlined="outlined.has(node.id)"
           :link-view="viewOf"
+          :can-zoom="node.id !== tree.id"
           @toggle="emit('toggle', node.id)"
+          @zoom="emit('zoom', node.id)"
           @point="(target) => emit('point', target)"
           @reveal="reveal"
         />

@@ -22,6 +22,7 @@ The **Map View** shows the passage drawn as a tree of nodes, starting from the p
 | A marker (→) on a pronoun, an answer, or a stand-in (a word that stands for a clause) | Names the node that the word points to. When that node is inside a folded branch, the marker says *also in* and gives the path to it. |
 | A numbered marker (①, ②) | Pairs a member of one list with the member of another list that goes with it. Both carry the same number. |
 | Raw text in a node | Holds a sentence that doesn't parse, in its place in the tree. |
+| A ⤢ button on a node | Shows only that node's branch, with the node as the new root. The path above it lets you go back up. A marker that points outside the branch says *also in* and gives the path to it. |
 
 </GlossViewer>
 

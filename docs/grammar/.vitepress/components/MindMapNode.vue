@@ -11,10 +11,13 @@ const props = defineProps<{
   outlined: boolean
   /** How each link reads (`linkView` in the layout library): its label, and where its target sits when a fold hides it. */
   linkView?: (link: CrossLink) => LinkView
+  /** Whether the node offers to become the root of the view: a node with children, other than the one shown as root. */
+  canZoom?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: []
+  zoom: []
   point: [target: { node: string } | { pair: number } | null]
   reveal: [path: string[]]
 }>()
@@ -122,6 +125,17 @@ function linkName(link: CrossLink, label: string, where: string): string {
         @click.stop="emit('point', { pair: node.pairMarker! })"
       >
         {{ pairMark }}
+      </button>
+      <button
+        v-if="canZoom && node.children.length"
+        type="button"
+        class="zoom"
+        tabindex="-1"
+        title="Show only this branch (Z)"
+        aria-label="show only this branch"
+        @click.stop="emit('zoom')"
+      >
+        ⤢
       </button>
     </div>
     <div v-if="below && below !== main" class="gloss">{{ below }}</div>
@@ -308,6 +322,20 @@ button {
   color: var(--vp-c-brand-1);
   font-size: 0.72rem;
   font-weight: 400;
+}
+.zoom {
+  flex: none;
+  margin-left: auto;
+  padding: 0 0.2rem;
+  border: none;
+  background: none;
+  color: var(--vp-c-text-3);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.zoom:hover,
+.zoom:focus-visible {
+  color: var(--vp-c-brand-1);
 }
 .link.folded-away {
   border-style: dashed;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
-import { alsoIn, layoutMap, linkView, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
+import { alsoIn, foldedBelow, layoutMap, linkView, pathTo, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
 
 function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}): MapNode {
   return {
@@ -131,6 +131,15 @@ describe('layoutMap', () => {
     assert.deepEqual(shut.map((l) => [l.from, l.to, l.folded]), [['b', 'd', true]])
   })
 
+  it('draws a cross-link inside a zoomed branch, and none to a target outside it', () => {
+    const c1 = root.children[0]!
+    const inside: CrossLink = { kind: 'anaphor', to: 'd1', label: 'it', path: ['root', 'c1', 'd', 'd1'] }
+    const zoomed = { ...c1, children: c1.children.map((c) => (c.id === 'a' ? { ...c, crossLinks: [inside] } : c)) }
+    assert.deepEqual(layoutMap(zoomed, new Set(), sizes).crossLines.map((l) => [l.from, l.to]), [['a', 'd1']])
+    const c2 = root.children[1]!
+    assert.deepEqual(layoutMap(c2, new Set(), sizes).crossLines, [])
+  })
+
   it("ends a cross-link that names a bracket at the middle of the bracket's line", () => {
     // zazozon zahelan zal vowurol. zwuzer vehohel. — the second clause's pronoun points at the first clause's list.
     const list: Bracket = { from: 0, to: 1, join: 'zal', badges: ['set'], shared: [] }
@@ -206,6 +215,12 @@ describe('alsoIn', () => {
     assert.deepEqual(alsoIn(root, new Set(['c1']), link, false), ['c1', 'd'])
   })
 
+  it('names the path to a target outside the branch shown', () => {
+    assert.deepEqual(alsoIn(root, new Set(), link, false, 'c2'), ['c1', 'd'])
+    assert.equal(alsoIn(root, new Set(), link, false, 'c1'), null)
+    assert.deepEqual(alsoIn(root, new Set(['d']), link, false, 'c1'), ['c1', 'd'])
+  })
+
   it('uses glosses in English mode', () => {
     const glossed = sample()
     glossed.children[0]!.gloss = 'first'
@@ -220,5 +235,24 @@ describe('linkView', () => {
     const link = root.children[1]!.children[0]!.crossLinks[0]!
     assert.deepEqual(linkView(root, new Set(), link, false), { label: 'it', alsoIn: null })
     assert.deepEqual(linkView(root, new Set(['d']), link, true), { label: 'second', alsoIn: ['c1', 'd'] })
+  })
+})
+
+describe('pathTo', () => {
+  it('runs from the root to the node, or is null for an id not in the tree', () => {
+    const root = sample()
+    assert.deepEqual(pathTo(root, 'd3a')?.map((n) => n.id), ['root', 'c1', 'd', 'd3', 'd3a'])
+    assert.deepEqual(pathTo(root, 'root')?.map((n) => n.id), ['root'])
+    assert.equal(pathTo(root, 'nope'), null)
+  })
+})
+
+describe('foldedBelow', () => {
+  it('counts layers from the node the view starts at', () => {
+    const root = sample()
+    assert.deepEqual([...foldedBelow(root, 2)].sort(), ['d', 'd3'])
+    const c1 = root.children[0]!
+    assert.deepEqual([...foldedBelow(c1, 1)].sort(), ['d', 'd3'])
+    assert.deepEqual([...foldedBelow(c1, 2)].sort(), ['d3'])
   })
 })
