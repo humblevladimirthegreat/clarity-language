@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { commonCommands, guardJob, JOB_ENV, jobMb, limitsFrom, newJob, parseMeminfo, parseStat, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
+import { commonCommands, guardJob, JOB_ENV, jobMb, limitsFrom, newJob, parseMeminfo, parseStat, peakNote, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
 
 type FakeProcess = { ppid: number; start?: string; state?: string; env?: string[]; anonKb?: number; cmd?: string; unreadable?: boolean };
 
@@ -133,6 +133,17 @@ describe("the memory guard's verdict", () => {
 
   it("leaves a small job alone on a machine under its floor: the runaway is someone else's", () => {
     assert.equal(verdict({ procs: 7, heldMb: 1023, availableMb: 100 }, limits), null);
+  });
+});
+
+describe("a job that ended", () => {
+  const limits = { maxProcs: 250, maxMb: 19000, floorMb: 2500 };
+
+  it("leaves a line with its most processes and memory when either came over half its limit, or when asked for always", () => {
+    assert.equal(peakNote("npm test -- a.test.ts", { procs: 125, heldMb: 9500 }, limits), null);
+    assert.equal(peakNote("npm run verify", { procs: 90, heldMb: 12800 }, limits), "mem-guard: npm run verify ended; it had at most 90 processes (limit 250) and held at most 12.5 GB (limit 18.6 GB)");
+    assert.match(peakNote("npm test", { procs: 126, heldMb: 100 }, limits) ?? "", /at most 126 processes/);
+    assert.match(peakNote("npm test -- a.test.ts", { procs: 6, heldMb: 150 }, limits, true) ?? "", /at most 6 processes \(limit 250\) and held at most 0\.1 GB/);
   });
 });
 

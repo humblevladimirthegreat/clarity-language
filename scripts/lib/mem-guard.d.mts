@@ -45,5 +45,6 @@ export function verdict(now: { procs: number; heldMb: number; availableMb: numbe
 export function commonCommands(job: GuardedJob, proc: ProcReader, most?: number): string[];
 export function stopJob(job: GuardedJob, proc: ProcReader, sys: StopSys): Stopped;
 export function report(name: string, root: number, reason: string, stopped: Stopped): string;
+export function peakNote(name: string, most: { procs: number; heldMb: number }, limits: GuardLimits, always?: boolean): string | null;
 export const realProc: ProcReader;
 export function guardJob(name: string, log: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<GuardSys> }): string | null;

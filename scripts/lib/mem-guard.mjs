@@ -18,7 +18,9 @@
 //   holds 1 GB or more, so a small run beside someone else's runaway is left alone.
 // To stop it, the guard sends SIGSTOP to every process of the job until no new one appears, so nothing can start
 // another, then SIGKILL to them all. It prints one report on the job's stderr and appends it to its log
-// (`tmp/logs/mem-guard.log`). It ends when the job has no process left. MEM_GUARD=0 turns it off.
+// (`tmp/logs/mem-guard.log`). It ends when the job has no process left; a job that came over half of a limit, and
+// every job under MEM_GUARD_PEAKS=1, then leaves one line in the log with the most processes and memory it had, so
+// the limits can be checked against real runs. MEM_GUARD=0 turns the guard off.
 // Outside Linux (no /proc) there is no guard.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -158,6 +160,12 @@ export function report(name, root, reason, { count, commands }) {
   ].join("\n");
 }
 
+/** The log line of a job that ended: its most processes and memory, when either came over half its limit, or `always`. */
+export function peakNote(name, { procs, heldMb }, { maxProcs, maxMb }, always = false) {
+  if (!always && procs <= maxProcs / 2 && heldMb <= maxMb / 2) return null;
+  return `mem-guard: ${name} ended; it had at most ${procs} processes (limit ${maxProcs}) and held at most ${gb(heldMb)} (limit ${gb(maxMb)})`;
+}
+
 /** /proc, read by pid and file; a file that is gone or not ours to read is null. */
 export const realProc = {
   pids: () => readdirSync("/proc").filter((name) => /^\d+$/.test(name)).map(Number),
@@ -207,19 +215,30 @@ if (process.argv[1] === GUARD) {
   const every = Number(process.env["MEM_GUARD_TICK_MS"]) > 0 ? Number(process.env["MEM_GUARD_TICK_MS"]) : TICK_MS;
   let tick = 0;
   let rootGone = false;
+  const most = { procs: 0, heldMb: 0 };
+  const logged = (text) => {
+    mkdirSync(dirname(log), { recursive: true });
+    appendFileSync(log, text);
+  };
   const check = () => {
     const stat = rootGone ? null : realProc.read(root, "stat");
     const gone = !rootGone && (stat === null || parseStat(stat).state === "Z");
     if (gone) rootGone = true;
     // Between two readings only the root is watched, so a job that ends is noticed at once.
     if (tick++ % SCAN_EVERY && !gone) return;
-    if (!scan(job, realProc).size) process.exit(0);
+    if (!scan(job, realProc).size) {
+      const note = peakNote(name, most, limits, process.env["MEM_GUARD_PEAKS"] === "1");
+      if (note) logged(`${new Date().toISOString()} ${note}\n`);
+      process.exit(0);
+    }
+    const heldMb = jobMb(job, realProc);
+    most.procs = Math.max(most.procs, job.members.size);
+    most.heldMb = Math.max(most.heldMb, heldMb);
     const { availableMb } = parseMeminfo(readFileSync("/proc/meminfo", "utf8"));
-    const reason = verdict({ procs: job.members.size, heldMb: jobMb(job, realProc), availableMb }, limits);
+    const reason = verdict({ procs: job.members.size, heldMb, availableMb }, limits);
     if (!reason) return;
     const text = report(name, root, reason, stopJob(job, realProc, realSys));
-    mkdirSync(dirname(log), { recursive: true });
-    appendFileSync(log, `${new Date().toISOString()}\n${text}\n`);
+    logged(`${new Date().toISOString()}\n${text}\n`);
     try {
       process.stderr.write(`${text}\n`);
     } catch (error) {
