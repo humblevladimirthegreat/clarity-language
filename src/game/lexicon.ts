@@ -11,6 +11,8 @@ export type GameLexicon = {
   row(root: string): PublishedRow | undefined;
   /** Root of the row whose concrete sense is `concrete`; throws when no row has it. */
   root(concrete: string): string;
+  /** Whether a published row has the concrete sense `concrete`. */
+  has(concrete: string): boolean;
   /** Concrete sense of a root (the root itself when unpublished). */
   concrete(root: string): string;
   /** Roots whose concrete sense, abstract sense, or role English reads `label` (`see` → the eye root). */
@@ -49,6 +51,7 @@ export function gameLexicon(tables: ClassifyTables): GameLexicon {
       if (!root) throw new Error(`no published row has the concrete sense "${concrete}"`);
       return root;
     },
+    has: (concrete) => byConcrete.has(concrete),
     concrete: (root) => tables.published.get(root)?.concrete ?? tables.compounds.get(root)?.concrete ?? root,
     rootsLabelled: (text) => [...(byLabel.get(text) ?? [])],
   };

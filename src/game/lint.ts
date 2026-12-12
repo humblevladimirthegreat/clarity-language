@@ -54,11 +54,7 @@ export function lintGame(tables: ClassifyTables, gate: GateData): GameFinding[] 
     ...SANDBOX.things.flatMap((t) => [t.thing, ...(t.name ? [t.name] : []), ...(t.props ?? [])].map((c) => [c, `scene.ts ${t.id}`] as const)),
   ]);
   for (const [concrete, where] of concretes) {
-    try {
-      lex.root(concrete);
-    } catch { // fallback: a concrete sense no published row has is reported as a finding, which fails the lint
-      findings.push({ where, detail: `no published row has the concrete sense "${concrete}"` });
-    }
+    if (!lex.has(concrete)) findings.push({ where, detail: `no published row has the concrete sense "${concrete}"` });
   }
 
   try {

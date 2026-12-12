@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { echo, loadPron } from "./echo-metric.ts";
+import { echo, loadPron, pronCacheExists } from "./echo-metric.ts";
 import { buildPronunciationCache } from "./echo-pronunciation.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { potentialCompoundSplits, type CompoundRow } from "./lexicon-compounds.ts";
@@ -453,10 +453,9 @@ export function annealShortRoots(
  */
 export async function pronunciationsFor(rows: readonly Pick<PlaceRow, "concrete">[]): Promise<Map<string, string>> {
   const covers = (pron: Map<string, string>) => rows.every((row) => !row.concrete.trim() || pron.has(row.concrete));
-  try {
+  if (pronCacheExists()) {
     const pron = loadPron();
     if (covers(pron)) return pron;
-  } catch { // fallback: optional data, a missing or unreadable cache is rebuilt, and the reload below throws if that fails
   }
   await buildPronunciationCache();
   return loadPron();

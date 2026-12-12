@@ -9,7 +9,8 @@
  * | `zar` join `-r` | `z-something` | unspecified member |
  * | `zur` fill-ask | `z-wh-else` | |
  * | `thar` / `thur` / `thuor` fill-ask | `th-why` / `th-why-else` / `th-what-objection` | stance grounds, one label per series (`STANCE_FILL_ASK`) |
- * | `yol` / `yom` / `yam` / `yem` / `yum` | `y-command` / `y-request` / `y-soft-statement` / `y-soft-question` / `y-soft-prohibition` | `-m` act words |
+ * | `yol` | `y-command` | `-l` act word |
+ * | `yom` / `yam` / `yem` / `yum` | `y-request` / `y-soft-statement` / `y-soft-question` / `y-soft-prohibition` | `-m` act words |
  * | `yar` / `yor` / `yer` / `yur` | `y-provisional-statement` / `y-command-for-now` / `y-working-question` / `y-hold-off` | `-r` act words |
  * | `zam` / `zal` | `z-and.open` / `z-and` | open vs closed |
  * | `al` left-edge | `additionally` | isolated word too |
@@ -24,7 +25,7 @@
  * | mid-word `x` | always `-x-` segments | never a fused English name |
  * | named `-n` (house cast included) | the root capitalised + `n` | |
  * | mention `{…}` / spoken TYPE **o** interior | pass through the surface (`z-odogo`, `odogol`) | not the English lemma |
- * | `zeman` / `zehan` / `zohan` | `speaker` / `listener` / `interlocutors` | |
+ * | `zuwen` / `zawan` / `zayan` | `z-speaker` / `z-listener` / `z-interlocutors` | [glosses.md](../../docs/meta/glosses.md) special pronouns |
  * | ordinary lexicon (`vejel`, `vajul`, …) | packed `english_by_pos` when present for this role + sense, else literal / metaphor | [glosses.md](../../docs/meta/glosses.md#role-english) |
  */
 

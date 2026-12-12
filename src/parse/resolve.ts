@@ -67,8 +67,10 @@ type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Filler>> }
 /** An open clause: its own anchor (absent with no predicate) and how many anchors came before it. */
 type OpenClause = { anchor?: Anchor | undefined; before: number };
 
-/** What a tag names: the phrase it was assigned to (or the tag word itself for a new referent), its referent key, and whether the phrase is a name (**-n**), which a tag **-n** needs. */
-/** A tag's holder (tag-pronouns.md#naming-with-a-tag). */
+/**
+ * A tag's holder (tag-pronouns.md#naming-with-a-tag): `word`, the phrase it was assigned to (or the tag word itself for a
+ * new referent), and `key`, its referent key.
+ */
 type TagBinding = { word: LexWord; key: string };
 
 /**
@@ -1297,7 +1299,7 @@ export function fillAnswers(
       const isNumber = head.package.head.family.kind === "number";
       const counted = head.package.adjs.some((adj) => adj.word.family.kind === "number");
       if (only === "number" ? isNumber || counted : !isNumber) {
-        answers.push({ utteranceIndex: i, askIndex: i - 1, form: "citation", blanks });
+        answers.push({ utteranceIndex: i, askIndex: asks.indexOf(ask), form: "citation", blanks });
       }
       return;
     }
