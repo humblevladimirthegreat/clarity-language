@@ -33,6 +33,8 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "scripts/lib/run-story-branch.ts": "throwaway worktree",
   // A temp repo made under the system's temp folder: the legacy backlog's fixture.
   "scripts/lib/backlog-legacy-fixture.ts": "temp repo",
+  // A temp repo made under the system's temp folder: the tests' real repos (`testRepo`).
+  "scripts/lib/test-repo.ts": "temp repo",
   // A temp repo made under the system's temp folder: the merge drivers' test fixtures.
   "scripts/merge-drivers/test-repo.ts": "temp repo",
   // The conductor's checkout: `runGenerators`, the generators' output after a unit's merge.
