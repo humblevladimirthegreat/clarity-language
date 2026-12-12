@@ -24,7 +24,7 @@
 
 ## Closed files
 
-`src/parse/resolve.ts`, `src/parse/enforce-binding.ts`, `src/parse/resolve.test.ts`, `src/parse/invalid-forms.test.ts`, `src/grammar/pronouns/{resume,pointers}.ts`, `src/grammar/topic.ts`, `src/grammar/dependents/stand-in-vowels.ts`, `src/grammar/hooks/in-clause.ts`, `docs/grammar/beginner/pronouns.md`, `docs/grammar/intermediate/{topic,stand-in-vowels,in-clause-hooks}.md`, `docs/grammar/cheat-sheets/people-pointing.md`, `docs/grammar/terminology.md`.
+`src/parse/resolve.ts`, `src/parse/enforce-binding.ts`, `src/parse/resolve.test.ts`, `src/parse/invalid-forms.test.ts`, `src/parse/parse.test.ts`, `src/retie/retie-tokens.test.ts`, `src/grammar/pronouns/{resume,pointers}.ts`, `src/grammar/topic.ts`, `src/grammar/dependents/stand-in-vowels.ts`, `src/grammar/hooks/in-clause.ts`, `docs/grammar/beginner/pronouns.md`, `docs/grammar/intermediate/{topic,stand-in-vowels,in-clause-hooks}.md`, `docs/grammar/cheat-sheets/people-pointing.md`, `docs/grammar/terminology.md`.
 
 ## Clusters left
 
@@ -42,6 +42,7 @@ None.
 - New `SlotId`s (after `topic` in `SLOT_IDS`): `resume` (links `anaphor anaphor:content`), `rolePointer` (`anaphor anaphor:pointer`), `tag` (`anaphor anaphor:tag`, bound tags too); a new value and a goodbye end each (plain `ends`), quote blocks, aside passes, shared.
 - A new conversation after a goodbye clears `ctx.antecedents`, `ctx.anchors` and `ctx.turns` in `enterMove`; a cite already resolves on its own, so the quote windows held before.
 - `src/retie/verify.ts:119` names a dead rejection id `shortResumeUnbound` (pre-existing; a follow-up).
+- A resume left on an old root after a retie now parses and fails as binding drift (`resume … binds nothing, expected …`, blocking), not as a parse rejection.
 
 ## Decisions settled
 
