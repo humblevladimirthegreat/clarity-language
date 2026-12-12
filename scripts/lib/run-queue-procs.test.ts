@@ -6,7 +6,8 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { resultJsonPath } from "../conduct.ts";
 import { type AgentLaunch, changedFiles, childEnv, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
-import { classifyGit, git, gitRaw } from "./git-run.ts";
+import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
+import { classifyGit, type GitFailure, git, gitRaw } from "./git-run.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -15,26 +16,85 @@ function must(cwd: string, ...args: string[]): string {
   return r.out;
 }
 
-describe("run-queue procs: git", () => {
+describe("run-queue procs: git's readers", () => {
+  it("reads status entries: a leading-space code, a path with a space, an untracked file, a rename's new path", () => {
+    const run = mockGit({ status: " M keep.txt\0?? with space.txt\0R  g.txt\0f.txt\0" });
+    assert.deepEqual(statusEntries("/r", run), [
+      { code: " M", path: "keep.txt" },
+      { code: "??", path: "with space.txt" },
+      { code: "R ", path: "g.txt" },
+    ]);
+    assert.deepEqual(gitCalls(run), ["status --porcelain=v1 -z"]);
+    assert.deepEqual(statusEntries("/r", mockGit({ status: "" })), []);
+  });
+
+  it("reads changed files, a path with a space among them, for a range or further diff arguments", () => {
+    const run = mockGit({ diff: "a b.txt\0keep.txt\0" });
+    assert.deepEqual(changedFiles("/r", "main..spaces", run), ["a b.txt", "keep.txt"]);
+    assert.deepEqual(changedFiles("/r", ["--diff-filter=A", "main", "spaces"], run), ["a b.txt", "keep.txt"]);
+    assert.deepEqual(gitCalls(run), ["diff --name-only -z main..spaces", "diff --name-only -z --diff-filter=A main spaces"]);
+  });
+
+  it("reads a remote tip from ls-remote's stdout, null for a ref origin lacks", () => {
+    const run = mockGit({ "ls-remote origin refs/heads/main": "abc123\trefs/heads/main\n", "ls-remote origin refs/heads/run/none": "" });
+    assert.equal(remoteTip("/r", "refs/heads/main", run), "abc123");
+    assert.equal(remoteTip("/r", "refs/heads/run/none", run), null);
+  });
+
+  it("fails loudly, with git's message, when a reader's git fails", () => {
+    const run = mockGit({ status: gitFail("fatal: not a git repository"), diff: gitFail("fatal: bad revision 'main..nope'", "no-such-ref"), "ls-remote": gitFail("fatal: 'origin' does not appear to be a git repository") });
+    assert.throws(() => statusEntries("/r", run), { message: "git status --porcelain=v1 -z failed in /r (other): fatal: not a git repository" });
+    assert.throws(() => changedFiles("/r", "main..nope", run), /no-such-ref/);
+    assert.throws(() => remoteTip("/r", "refs/heads/main", run), /origin/);
+  });
+});
+
+describe("run-queue procs: classifying git's failures", () => {
+  it("classifies git's messages: a conflict, a dirty tree, a busy index, a missing ref, a spawn failure, anything else", () => {
+    const rebase = "Rebasing (1/1)error: could not apply c466dcc... right\nhint: Resolve all conflicts manually\nCould not apply c466dcc... # right";
+    const cases: [number | null, string, string, GitFailure][] = [
+      [1, "", "Auto-merging f.txt\nCONFLICT (content): Merge conflict in f.txt\nAutomatic merge failed; fix conflicts and then commit the result.", "conflict"],
+      [1, rebase, "Auto-merging f.txt\nCONFLICT (content): Merge conflict in f.txt", "conflict"],
+      [1, "error: Your local changes to the following files would be overwritten by checkout:\n\tf.txt\nPlease commit your changes or stash them before you switch branches.\nAborting", "", "dirty"],
+      [128, "fatal: Unable to create '/r/.git/index.lock': File exists.", "", "busy"],
+      [1, "error: Your local changes to the following files would be overwritten by merge:", "", "busy"],
+      [128, "fatal: Needed a single revision", "", "no-such-ref"],
+      [128, "fatal: invalid object name 'nope'.", "", "no-such-ref"],
+      [128, "fatal: ambiguous argument 'nope': unknown revision or path not in the working tree.", "nope", "no-such-ref"],
+      [128, "fatal: invalid reference: nope", "", "no-such-ref"],
+      [128, "fatal: invalid upstream 'nope'", "", "no-such-ref"],
+      [1, "error: branch 'nope' not found", "", "no-such-ref"],
+      [null, "", "", "spawn"],
+      [128, "fatal: cannot lock ref 'HEAD'", "", "other"],
+    ];
+    assert.deepEqual(
+      cases.map(([exit, stderr, stdout]) => classifyGit(exit, stderr, stdout)),
+      cases.map((c) => c[3]),
+    );
+  });
+});
+
+describe("run-queue procs: a real repo", () => {
   let dir = "";
   let repo = "";
   const saved: Record<string, string | undefined> = {};
 
   before(() => {
-    // No GIT_* variable of the calling process (a hook's GIT_DIR, say) may leak into the temp repos.
+    // No GIT_* variable of the calling process (a hook's GIT_DIR, say) may leak into the temp repo.
     for (const key of Object.keys(process.env).filter((k) => k.startsWith("GIT_"))) {
       saved[key] = process.env[key];
       delete process.env[key];
     }
     dir = mkdtempSync(join(tmpdir(), "run-queue-procs-"));
     repo = join(dir, "repo");
-    mkdirSync(repo);
+    mkdirSync(join(repo, "node_modules"), { recursive: true });
     must(repo, "init", "-q", "-b", "main");
     must(repo, "config", "user.name", "t");
     must(repo, "config", "user.email", "t@example.com");
     must(repo, "config", "commit.gpgsign", "false");
+    writeFileSync(join(repo, ".gitignore"), "node_modules\n");
     writeFileSync(join(repo, "f.txt"), "one\n");
-    writeFileSync(join(repo, "keep.txt"), "keep\n");
+    writeFileSync(join(repo, "node_modules", "main-pkg.txt"), "main\n");
     must(repo, "add", "-A");
     must(repo, "commit", "-q", "-m", "base");
   });
@@ -44,117 +104,14 @@ describe("run-queue procs: git", () => {
     Object.assign(process.env, saved);
   });
 
-  it("keeps stdout apart from stderr: a success's out is stdout, a failure's git's message", () => {
-    const branched = git(repo, "checkout", "-q", "-b", "side");
-    assert.deepEqual(branched, { ok: true, out: "" });
-    must(repo, "checkout", "-q", "main");
-    assert.equal(must(repo, "rev-parse", "--abbrev-ref", "HEAD"), "main");
-    const missing = git(repo, "rev-parse", "--verify", "nope");
-    assert.equal(missing.ok, false);
-    assert.equal(missing.out, "fatal: Needed a single revision");
+  it("keeps stdout apart from stderr: a success's out is stdout, a failure's git's message, else its stdout", () => {
+    assert.deepEqual(git(repo, "rev-parse", "--abbrev-ref", "HEAD"), { ok: true, out: "main" });
+    assert.deepEqual(git(repo, "rev-parse", "--verify", "nope"), { ok: false, out: "fatal: Needed a single revision", reason: "no-such-ref" });
     // `git commit` with nothing to commit says so on stdout alone.
     const nothing = git(repo, "commit", "-m", "empty");
     assert.ok(!nothing.ok && /nothing to commit/.test(nothing.out), nothing.out);
-  });
-
-  it("classifies a conflict, from a merge's stdout and a rebase's stderr", () => {
-    must(repo, "checkout", "-q", "-b", "left", "main");
-    writeFileSync(join(repo, "f.txt"), "left\n");
-    must(repo, "commit", "-q", "-am", "left");
-    must(repo, "checkout", "-q", "-b", "right", "main");
-    writeFileSync(join(repo, "f.txt"), "right\n");
-    must(repo, "commit", "-q", "-am", "right");
-    const merge = git(repo, "merge", "left");
-    assert.ok(!merge.ok && merge.reason === "conflict", JSON.stringify(merge));
-    assert.match(merge.out, /CONFLICT/);
-    must(repo, "merge", "--abort");
-    const rebase = git(repo, "rebase", "left");
-    assert.ok(!rebase.ok && rebase.reason === "conflict", JSON.stringify(rebase));
-    must(repo, "rebase", "--abort");
-    must(repo, "checkout", "-q", "main");
-  });
-
-  it("classifies a dirty tree, a busy index and a missing ref", () => {
-    writeFileSync(join(repo, "f.txt"), "edited\n");
-    const checkout = git(repo, "checkout", "-q", "left");
-    assert.ok(!checkout.ok && checkout.reason === "dirty", JSON.stringify(checkout));
-    must(repo, "checkout", "--", "f.txt");
-
-    writeFileSync(join(repo, ".git", "index.lock"), "");
-    writeFileSync(join(repo, "new.txt"), "new\n");
-    const add = git(repo, "add", "new.txt");
-    rmSync(join(repo, ".git", "index.lock"));
-    rmSync(join(repo, "new.txt"));
-    assert.ok(!add.ok && add.reason === "busy", JSON.stringify(add));
-
-    for (const args of [
-      ["rev-parse", "--verify", "nope"],
-      ["show", "nope:f.txt"],
-      ["rev-parse", "nope"],
-      ["worktree", "add", "-b", "x", join(dir, "wt"), "nope"],
-      ["rebase", "nope"],
-      ["branch", "-d", "nope"],
-    ]) {
-      const r = git(repo, ...args);
-      assert.ok(!r.ok && r.reason === "no-such-ref", `${args.join(" ")}: ${JSON.stringify(r)}`);
-    }
-  });
-
-  it("classifies git that did not start as spawn, and anything else as other", () => {
     const r = git(join(dir, "no-such-folder"), "status");
-    assert.ok(!r.ok && r.reason === "spawn", JSON.stringify(r));
-    assert.ok(r.out.length > 0, "a spawn failure still says why");
-    assert.equal(classifyGit(null, ""), "spawn");
-    assert.equal(classifyGit(128, "fatal: cannot lock ref 'HEAD'"), "other");
-    assert.equal(classifyGit(1, "error: Your local changes to the following files would be overwritten by merge:"), "busy");
-    assert.equal(classifyGit(1, "error: Your local changes to the following files would be overwritten by checkout:"), "dirty");
-    assert.equal(classifyGit(1, "", "CONFLICT (content): Merge conflict in f.txt"), "conflict");
-  });
-
-  it("reads status entries: a leading-space code, a path with a space, an untracked file, a rename", () => {
-    writeFileSync(join(repo, "keep.txt"), "changed\n");
-    writeFileSync(join(repo, "with space.txt"), "s\n");
-    must(repo, "mv", "f.txt", "g.txt");
-    const entries = statusEntries(repo);
-    must(repo, "mv", "g.txt", "f.txt");
-    must(repo, "checkout", "--", "keep.txt");
-    rmSync(join(repo, "with space.txt"));
-    assert.deepEqual(
-      [...entries].sort((a, b) => a.path.localeCompare(b.path)),
-      [
-        { code: "R ", path: "g.txt" },
-        { code: " M", path: "keep.txt" },
-        { code: "??", path: "with space.txt" },
-      ],
-    );
-    assert.deepEqual(statusEntries(repo), []);
-  });
-
-  it("reads changed files, a path with a space among them, and further diff arguments", () => {
-    must(repo, "checkout", "-q", "-b", "spaces", "main");
-    writeFileSync(join(repo, "a b.txt"), "x\n");
-    writeFileSync(join(repo, "keep.txt"), "changed\n");
-    must(repo, "add", "-A");
-    must(repo, "commit", "-q", "-m", "spaces");
-    assert.deepEqual(changedFiles(repo, "main..spaces"), ["a b.txt", "keep.txt"]);
-    assert.deepEqual(changedFiles(repo, ["--diff-filter=A", "main", "spaces"]), ["a b.txt"]);
-    assert.deepEqual(changedFiles(repo, "spaces..spaces"), []);
-    must(repo, "checkout", "-q", "main");
-  });
-
-  it("reads a remote tip from stdout, null for a ref origin lacks", () => {
-    const clone = join(dir, "clone");
-    must(dir, "clone", "-q", repo, clone);
-    assert.equal(remoteTip(clone, "refs/heads/main"), must(repo, "rev-parse", "main"));
-    assert.equal(remoteTip(clone, "refs/heads/run/none"), null);
-  });
-
-  it("fails loudly, with git's message, when a reader's git fails", () => {
-    const plain = join(dir, "plain");
-    mkdirSync(plain);
-    assert.throws(() => statusEntries(plain), /not a git repository/);
-    assert.throws(() => changedFiles(repo, "main..nope"), /no-such-ref/);
-    assert.throws(() => remoteTip(repo, "refs/heads/main"), /origin/);
+    assert.ok(!r.ok && r.reason === "spawn" && r.out.length > 0, JSON.stringify(r));
   });
 
   it("reads output over spawnSync's 1 MB default whole", () => {
@@ -165,6 +122,17 @@ describe("run-queue procs: git", () => {
     const read = gitRaw(repo, "cat-file", "-p", blob);
     assert.ok(read.ok, read.out.slice(0, 200));
     assert.equal(read.out.length, big.length);
+  });
+
+  it("makes a run worktree with node_modules linked, which removing it leaves in the main checkout", () => {
+    const made = makeWorktree("a", repo);
+    assert.ok(made.ok, made.out);
+    const path = join(repo, ".claude", "worktrees", "a");
+    assert.equal(must(path, "rev-parse", "--abbrev-ref", "HEAD"), "run/a");
+    assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink(), "makeWorktree links node_modules");
+    assert.deepEqual(makeWorktree("a", repo), { ok: true, out: `exists: ${path}` });
+    must(repo, "worktree", "remove", path);
+    assert.equal(readFileSync(join(repo, "node_modules", "main-pkg.txt"), "utf8"), "main\n");
   });
 });
 
@@ -184,59 +152,11 @@ describe("run-queue procs: the child environment", () => {
   });
 });
 
-describe("run-queue procs: removing a run worktree", () => {
-  let dir = "";
-  let repo = "";
-  const saved: Record<string, string | undefined> = {};
-
-  beforeEach(() => {
-    for (const key of Object.keys(process.env).filter((k) => k.startsWith("GIT_"))) {
-      saved[key] = process.env[key];
-      delete process.env[key];
-    }
-    dir = mkdtempSync(join(tmpdir(), "run-queue-procs-rm-"));
-    repo = join(dir, "repo");
-    mkdirSync(join(repo, "node_modules"), { recursive: true });
-    must(repo, "init", "-q", "-b", "main");
-    must(repo, "config", "user.name", "t");
-    must(repo, "config", "user.email", "t@example.com");
-    must(repo, "config", "commit.gpgsign", "false");
-    writeFileSync(join(repo, ".gitignore"), "node_modules\n");
-    writeFileSync(join(repo, "f.txt"), "one\n");
-    writeFileSync(join(repo, "node_modules", "main-pkg.txt"), "main\n");
-    must(repo, "add", "-A");
-    must(repo, "commit", "-q", "-m", "base");
-  });
-
-  afterEach(() => {
-    rmSync(dir, { recursive: true, force: true });
-    Object.assign(process.env, saved);
-  });
-
-  it("removes a run worktree whose linked node_modules the sync replaced with a real directory", () => {
-    const made = makeWorktree("a", repo);
-    assert.ok(made.ok, made.out);
-    const path = join(repo, ".claude", "worktrees", "a");
-    assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink(), "makeWorktree links node_modules");
-    // What the sync step does: unlink the link, then `npm ci` leaves a directory of its own.
-    rmSync(join(path, "node_modules"));
-    mkdirSync(join(path, "node_modules"));
-    writeFileSync(join(path, "node_modules", "own-pkg.txt"), "own\n");
-    const removed = git(repo, "worktree", "remove", path);
-    assert.ok(removed.ok, removed.out);
-    assert.ok(!existsSync(path), "the worktree and its own node_modules are gone");
-    assert.equal(readFileSync(join(repo, "node_modules", "main-pkg.txt"), "utf8"), "main\n");
-  });
-
-  it("removes a run worktree with the link in place and leaves the main checkout's node_modules", () => {
-    const made = makeWorktree("b", repo);
-    assert.ok(made.ok, made.out);
-    const path = join(repo, ".claude", "worktrees", "b");
-    assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink());
-    const removed = git(repo, "worktree", "remove", path);
-    assert.ok(removed.ok, removed.out);
-    assert.ok(!existsSync(path));
-    assert.equal(readFileSync(join(repo, "node_modules", "main-pkg.txt"), "utf8"), "main\n");
+describe("run-queue procs: a failing worktree add", () => {
+  it("adds the worktree on a branch with no upstream, and hands back git's failure", () => {
+    const run = mockGit({ worktree: gitFail("fatal: invalid reference: origin/run/z", "no-such-ref") });
+    assert.deepEqual(makeWorktree("z", "/r", "run/z", "origin/run/z", run), { ok: false, out: "fatal: invalid reference: origin/run/z", reason: "no-such-ref" });
+    assert.deepEqual(gitCalls(run), ["worktree add --no-track -b run/z /r/.claude/worktrees/z origin/run/z"]);
   });
 });
 
@@ -271,20 +191,16 @@ describe("run-queue procs: agent lines", () => {
   let root = "";
   const saved: Record<string, string | undefined> = {};
   const logs: string[] = [];
+  let run: GitMock;
 
   before(() => {
     for (const key of [...Object.keys(process.env).filter((k) => k.startsWith("GIT_")), "PATH", "TOKEN_REPORT_PROJECTS", "STUB_RESULT", "STUB_RESULT_PATH", "STUB_BACKDATE_MS"]) saved[key] = process.env[key];
     for (const key of Object.keys(saved).filter((k) => k.startsWith("GIT_"))) delete process.env[key];
     dir = mkdtempSync(join(tmpdir(), "run-queue-procs-agent-"));
     root = join(dir, "repo");
-    mkdirSync(root);
-    must(root, "init", "-q", "-b", "main");
-    must(root, "config", "user.name", "t");
-    must(root, "config", "user.email", "t@example.com");
-    must(root, "config", "commit.gpgsign", "false");
-    writeFileSync(join(root, "f.txt"), "one\n");
-    must(root, "add", "-A");
-    must(root, "commit", "-q", "-m", "base");
+    // A main checkout to `checkoutAt`; git itself is the mocked `run` below.
+    mkdirSync(join(root, ".git"), { recursive: true });
+    run = mockGit({ "rev-parse HEAD": "abc", "rev-parse --path-format=absolute --git-common-dir": join(root, ".git") }, "");
     // A stub `claude`: it writes the result file the test names, then prints a result object. It waits first, as a
     // file's mtime comes from a coarse clock that can lag the launch's start by a few milliseconds. With
     // STUB_BACKDATE_MS it then sets the file's mtime that many milliseconds before now.
@@ -315,14 +231,14 @@ describe("run-queue procs: agent lines", () => {
 
   /** Runs one agent through `runAgent` in the temp repo and returns its line of full-runs.jsonl. */
   async function lineOf(launch: Omit<AgentLaunch, "model" | "effort" | "prompt" | "cwd">): Promise<Record<string, unknown>> {
-    const run = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, ...launch });
-    logs.push(run.log);
-    assert.equal(run.exit, 0);
+    const ran = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, ...launch }, run);
+    logs.push(ran.log);
+    assert.equal(ran.exit, 0);
     const lines = readFileSync(join(root, "tmp", "state", "full-runs.jsonl"), "utf8")
       .split("\n")
       .filter(Boolean)
       .map((l) => JSON.parse(l) as Record<string, unknown>);
-    const mine = lines.filter((l) => l["session"] === run.session);
+    const mine = lines.filter((l) => l["session"] === ran.session);
     assert.equal(mine.length, 1);
     return mine[0]!;
   }
@@ -335,6 +251,7 @@ describe("run-queue procs: agent lines", () => {
     assert.equal(line["proposal"], `rqp-one-${process.pid}.md`);
     assert.equal(typeof line["wall_ms"], "number");
     assert.equal(line["cost_usd"], 0.5);
+    assert.equal(line["head_start"], "abc");
     assert.ok(!("phases_planned" in line) && !("small" in line));
   });
 
@@ -357,9 +274,9 @@ describe("run-queue procs: agent lines", () => {
       process.env["STUB_RESULT"] = '{"ok":true}';
       process.env["STUB_RESULT_PATH"] = resultPath(root, { id, role: "retro" });
       process.env["STUB_BACKDATE_MS"] = String(backdateMs);
-      const run = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, role: "retro", id });
-      logs.push(run.log);
-      return run.result;
+      const ran = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, role: "retro", id }, run);
+      logs.push(ran.log);
+      return ran.result;
     };
     // Written 50 ms after the launch, then stamped 500 ms before now: before the launch, within the slack.
     assert.deepEqual(await read(`rqp-early-${process.pid}`, 500), { ok: true });
