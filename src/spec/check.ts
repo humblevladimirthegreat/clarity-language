@@ -1,6 +1,6 @@
 /**
  * The check runner (ageben-spec.md#checks): every check of `check-form.ts`, `check-solve.ts`, `check-evidence.ts` and
- * `check-frames.ts`, run over one spec's IR records in the order of the checks table, with the findings sorted by level
+ * `check-frames.ts`, run over one spec's IR records in `CHECKS` order, with the findings sorted by level
  * (fail, warn, note) and then by the line of the first sentence each names. A spec is ready to implement when no check
  * fails.
  */
@@ -39,7 +39,7 @@ function lineOf(lines: Map<string, number>, finding: Finding): number {
   return found.length ? Math.min(...found) : Infinity;
 }
 
-/** Runs every check on the spec; within one level and line, findings keep the order of the checks table. */
+/** Runs every check on the spec; within one level and line, findings keep `CHECKS` order. */
 export async function runChecks(spec: SpecFile, records: SpecRecord[] = specRecords(spec)): Promise<CheckResult> {
   const found: Finding[] = [];
   for (const check of Object.values(CHECKS)) found.push(...(await check(spec, records)));
