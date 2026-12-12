@@ -26,7 +26,7 @@ import {
 import { CLOUD_OWNED, type Command, SESSION_OWNED } from "./lib/backlog-commands.ts";
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
-import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
+import { migrateDryRun } from "./lib/backlog-migrate.ts";
 import { upgradeDryRun } from "./lib/backlog-store-upgrade-dry-run.ts";
 import { allUnderWay, fillSlots, forceNextWaits, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
@@ -51,13 +51,12 @@ import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from ".
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
-import { statusLines } from "./lib/run-queue-status.ts";
 import { isParallel, parallelWord, type Parallel } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
-import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { inCloud } from "./lib/run-story-cloud.ts";
 import { claimOf } from "./lib/run-story-claim.ts";
+import { migrateToStore } from "./lib/backlog-migration-views.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -596,7 +595,7 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
  * slot, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
  * `after` on a story still under way. A `forceNext` that no case takes adds a last line that says why (`forceNextLine`).
  */
-function nextLines(backlog: Backlog, explain: boolean): string[] {
+export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const now = underWayAt(backlog);
   const ctx = pickContext(backlog);
   const cases = whenEachEnds(backlog, now, ctx);
@@ -703,7 +702,7 @@ function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
  * merged before the next. With no `--slots`, the list starts from `next`'s cases (`forecast`): each free slot's pick,
  * then the pick of the case of the story in a slot it expects to end first, which a line above the list names.
  */
-function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
+export function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
   const out: string[] = [];
   const now = underWayAt(backlog);
   const ctx = pickContext(backlog);
@@ -1339,35 +1338,6 @@ function restore(root: Checkout, git: GitRun): { lines: string[]; code: number }
   const r = restoreStore(root, storePath(root, git), snapshotGit(git));
   if (!r.ok) return { lines: [`backlog: ${r.message}`], code: 1 };
   return { lines: [`restored the store from the snapshot${r.fetched ? ", fetched from origin" : ""}: stories ${r.stories}, epics ${r.epics}, events ${r.events}`], code: 0 };
-}
-
-/**
- * What `migrate --write` compares before and after: the lines of `next --explain`, `next --count 10`, `refine` and the
- * runner's `--status` for the checkout at `root`, read through its store with `at` as the clock. The status is the
- * backlog's lines and the runner's line without the machine load, which another process samples meanwhile. Throws
- * the store's error when a record does not parse. A `git` that is not the real one also runs the status's own git,
- * which with the real one keeps each reader's default.
- */
-export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Record<string, string[]> {
-  const root = checkoutAt(path);
-  storeFor(root, { git }).all();
-  const backlog = loadBacklog(root, new Date());
-  const status = runnerStatus(root, env, process.ppid, { backlog, claims: { git }, ...(git === realGit ? {} : { git }) });
-  return {
-    "next --explain": nextLines(backlog, true),
-    "next --count 10": queueLines(backlog, { explain: false, count: 10, slots: false, parallel: null }),
-    refine: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git),
-    "the runner's --status": [...statusLines(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), ...runnerLine({ ...status, load: null }, at).split("\n")],
-  };
-}
-
-/**
- * `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}, read with
- * `opts.git` and `opts.env` (this process's when absent).
- */
-export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "views"> & { views?: MigrateWriteOptions["views"]; env?: NodeJS.ProcessEnv } = {}): MigrateOutcome {
-  const { env = process.env, ...rest } = opts;
-  return migrateWrite(checkoutAt(root), { views: (checkout, at) => migrationViews(checkout, at, env, rest.git ?? realGit), ...rest });
 }
 
 /** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`, whose lines are the errors. */

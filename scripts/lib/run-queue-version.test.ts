@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { migrateToStore } from "../backlog.ts";
+import { migrateToStore } from "./backlog-migration-views.ts";
 import { QueueRun } from "../run-queue.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import { type BacklogStore, forgetStore, provideStore, storeFor } from "./backlog-store-for.ts";

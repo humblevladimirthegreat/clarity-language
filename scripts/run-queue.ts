@@ -58,7 +58,7 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "../src/assert.ts";
-import { migrateToStore } from "./backlog.ts";
+import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { pickStory } from "./lib/backlog-queue.ts";

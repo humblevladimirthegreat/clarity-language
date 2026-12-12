@@ -297,7 +297,10 @@ const COMMIT_TIMES: Readonly<Record<string, string>> = {
 };
 
 /** The commit times of the file a `git log -- <file>` names last; git prints nothing for a file it has no commit of. */
-const commitTimes = (args: string[]): string => COMMIT_TIMES[args.at(-1)!] ?? "";
+function commitTimes(args: string[]): string {
+  const file = args.at(-1)!;
+  return file in COMMIT_TIMES ? COMMIT_TIMES[file]! : "";
+}
 
 /**
  * The answer to each git command `readLegacy` runs on the fixture built with `opts`, as a table for `mockGit`: spread
