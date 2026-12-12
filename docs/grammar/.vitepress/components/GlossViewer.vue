@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import {
   inspectText,
   morphGlossLine,
@@ -10,10 +10,8 @@ import {
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
 import { previewPhonemes } from '@tts-browser'
-import { mindMap, type MapNode } from '@mind-map'
+import type { MapNode } from '@mind-map'
 import GlossOverlay from './GlossOverlay.vue'
-import MapPeek from './MapPeek.vue'
-import MindMap from './MindMap.vue'
 
 const ERROR_IDLE_MS = 1000
 const COPIED_MS = 1200
@@ -76,6 +74,18 @@ watch(view, (shown) => {
   if (shown === 'map') glossFocus.value = null
 })
 
+// The map's builder and components load the first time the Map view opens.
+const MindMap = defineAsyncComponent(() => import('./MindMap.vue'))
+const MapPeek = defineAsyncComponent(() => import('./MapPeek.vue'))
+const mapModule = shallowRef<typeof import('@mind-map') | null>(null)
+const mapLoadError = ref('')
+watch(view, (shown) => {
+  if (shown !== 'map' || mapModule.value) return
+  import('@mind-map')
+    .then((mod) => (mapModule.value = mod))
+    .catch((err) => (mapLoadError.value = err instanceof Error ? err.message : String(err)))
+})
+
 function showInGloss(tokenIndex: number) {
   glossFocus.value = tokenIndex
   view.value = 'gloss'
@@ -83,9 +93,10 @@ function showInGloss(tokenIndex: number) {
 
 /** The mind map of the parse `inspectText` already made (built only while the Map view shows). */
 const tree = computed<MapNode | null>(() => {
-  if (!tables.value || !text.value.trim()) return null
+  const build = mapModule.value?.mindMap
+  if (!build || !tables.value || !text.value.trim()) return null
   try {
-    return mindMap(text.value, result.value.parsed, { tables: tables.value })
+    return build(text.value, result.value.parsed, { tables: tables.value })
   } catch {
     return null
   }
@@ -212,6 +223,7 @@ onBeforeUnmount(() => {
         @show-in-gloss="showInGloss"
       />
     </ClientOnly>
+    <p v-if="view === 'map' && mapLoadError" class="warn">Could not load the map. {{ mapLoadError }}</p>
     <p v-if="view === 'gloss'" class="hint">
       In the morph gloss, <code>[ … ]</code> groups a unit, and labels such as <code>NAME[…]</code> or <code>CITE[…]</code> mark packages. Click or highlight a word for its card; highlight a
       join or span fence, or click a <code>SCOPE</code> label, for the construction's. Arrow keys walk words;

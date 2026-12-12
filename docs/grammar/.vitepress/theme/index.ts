@@ -1,21 +1,10 @@
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, type AsyncComponentLoader } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './custom.css'
 import Layout from './Layout.vue'
-import LexiconSearch from '../components/LexiconSearch.vue'
-import NameRespell from '../components/NameRespell.vue'
-import DigitPegs from '../components/DigitPegs.vue'
-import FingerCode from '../components/FingerCode.vue'
-import GlossViewer from '../components/GlossViewer.vue'
-import EnglishHelper from '../components/EnglishHelper.vue'
-import AgebenInspect from '../components/AgebenInspect.vue'
-import ClaritishEditor from '../components/ClaritishEditor.vue'
-import AgebenFlashcards from '../components/AgebenFlashcards.vue'
-import ClaritishFlashcards from '../components/ClaritishFlashcards.vue'
 import IpaPlay from '../components/IpaPlay.vue'
 import NameHelper from '../components/NameHelper.vue'
-import PitchDrill from '../components/PitchDrill.vue'
 import PageBreak from '../components/PageBreak.vue'
 import PrintButton from '../components/PrintButton.vue'
 import SelfCode from '../components/SelfCode.vue'
@@ -25,24 +14,27 @@ export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
-    app.component('LexiconSearch', LexiconSearch)
-    app.component('NameRespell', NameRespell)
-    app.component('DigitPegs', DigitPegs)
-    app.component('FingerCode', FingerCode)
-    app.component('GlossViewer', GlossViewer)
-    app.component('EnglishHelper', EnglishHelper)
-    app.component('AgebenInspect', AgebenInspect)
-    app.component('ClaritishEditor', ClaritishEditor)
-    app.component('AgebenFlashcards', AgebenFlashcards)
-    app.component('ClaritishFlashcards', ClaritishFlashcards)
     app.component('IpaPlay', IpaPlay)
     app.component('NameHelper', NameHelper)
-    app.component('PitchDrill', PitchDrill)
     app.component('PageBreak', PageBreak)
     app.component('PrintButton', PrintButton)
     app.component('SelfCode', SelfCode)
     app.component('SelfGloss', SelfGloss)
-    // Only its own page needs the game engine and its data, so it loads as a separate chunk.
-    app.component('WizardSandbox', defineAsyncComponent(() => import('../components/WizardSandbox.vue')))
+    // The tools load as separate chunks, so a page fetches only the engines and data its own tools need.
+    const tools: Record<string, AsyncComponentLoader> = {
+      AgebenFlashcards: () => import('../components/AgebenFlashcards.vue'),
+      AgebenInspect: () => import('../components/AgebenInspect.vue'),
+      ClaritishEditor: () => import('../components/ClaritishEditor.vue'),
+      ClaritishFlashcards: () => import('../components/ClaritishFlashcards.vue'),
+      DigitPegs: () => import('../components/DigitPegs.vue'),
+      EnglishHelper: () => import('../components/EnglishHelper.vue'),
+      FingerCode: () => import('../components/FingerCode.vue'),
+      GlossViewer: () => import('../components/GlossViewer.vue'),
+      LexiconSearch: () => import('../components/LexiconSearch.vue'),
+      NameRespell: () => import('../components/NameRespell.vue'),
+      PitchDrill: () => import('../components/PitchDrill.vue'),
+      WizardSandbox: () => import('../components/WizardSandbox.vue'),
+    }
+    for (const [name, load] of Object.entries(tools)) app.component(name, defineAsyncComponent(load))
   },
 } satisfies Theme

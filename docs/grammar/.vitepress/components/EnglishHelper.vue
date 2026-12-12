@@ -117,7 +117,7 @@ async function copy(form: string) {
   }
 }
 
-/** The helper prompt's doc examples are the inspector's (one shared chunk), started on mount so a click rarely waits. */
+/** The helper prompt's doc examples are the inspector's (one shared chunk), started with the helper's own load so a click rarely waits. */
 const promptContext = shallowRef<PromptContext | null>(null)
 const promptCopied = ref(false)
 const promptError = ref('')
@@ -166,7 +166,8 @@ async function sendToInspector() {
   input?.focus({ preventScroll: true })
 }
 
-onMounted(() => {
+/** Fetches the helper, its data (about 10 MB) and the prompt examples. */
+function load() {
   Promise.all([import('@english-helper-browser'), import('../lib/english-helper.data')])
     .then(([mod, { data: loaded }]) => {
       helper.value = mod
@@ -178,9 +179,28 @@ onMounted(() => {
   loadPromptContext().catch((err) => {
     promptError.value = `Could not load the prompt examples. ${err instanceof Error ? err.message : String(err)}`
   })
+}
+
+/** The helper sits below the inspector, so it loads only once it comes near the screen. */
+const root = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
+
+onMounted(() => {
+  if (!root.value || typeof IntersectionObserver === 'undefined') return load()
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer?.disconnect()
+      observer = null
+      load()
+    },
+    { rootMargin: '400px 0px' },
+  )
+  observer.observe(root.value)
 })
 
 onBeforeUnmount(() => {
+  observer?.disconnect()
   window.clearTimeout(analyzeTimer)
   window.clearTimeout(copiedTimer)
   window.clearTimeout(promptCopiedTimer)
@@ -188,7 +208,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="helper">
+  <div ref="root" class="helper">
     <textarea
       v-model="english"
       rows="3"
