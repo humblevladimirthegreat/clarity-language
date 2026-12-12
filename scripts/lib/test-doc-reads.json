@@ -431,6 +431,10 @@
     "hash": "347c40a6de6e",
     "reads": []
   },
+  "scripts/lib/git-mock.test.ts": {
+    "hash": "621356246f7a",
+    "reads": []
+  },
   "scripts/lib/handoff-check.test.ts": {
     "hash": "5cddc414f8c8",
     "reads": []
