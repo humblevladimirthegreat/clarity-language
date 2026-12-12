@@ -45,7 +45,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h` i
 **Compare with:** a [sake](sakes.md) names what a claim is *for*. A restrictor on `/h/` says *when* it counts.
 
 ### Only when / never (`hal`)
-<!-- Agent summary: *only when X* = occasion words (times or cases, each a content word on `/h/`), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of occasion words on `/h/` right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
+<!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #only-when-never-hal | rows 371b483c5bb6 | prose 8728d18e8aca | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/restrictors/core.ts)
@@ -95,7 +95,7 @@ What makes an `/h/` word an occasion is the restrictor after it. [Adverbs](claus
 >
 > "Azozon walks quickly and quietly."
 
-Put `hal` after those two and they'd be its occasions, because a restrictor's list is the whole run of occasion words on `/h/` right before it.
+Put `hal` after those two and they'd be its occasions. A restrictor's list is the whole run of `/h/` words right before it that are made from a lexicon root, such as `herulal` *rain* or `hadurom` *haste*, rather than grammar words such as `hal` itself.
 
 English *only* has another use that isn't about time. *Only Azozon walks* limits who walks, and for that you put a join after the one name, where closed `-l` says that this one item is the whole list ([how many items](joins.md#standalone-phrase)):
 
@@ -163,7 +163,7 @@ A [command](speech-moves.md#speech-act-statement-question-command) can take `hua
 >
 > "Always walk."
 
-With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times except when it rains*), the order stands in the same way and doesn't cover the rainy times. To end a standing order, forbid the same act later. After `yol vowurol hual.`, the prohibition `yul vowurol.` (*don't walk*) ends the order to walk:
+With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times except when it rains*), the order stands in the same way and doesn't cover the rainy times. To end a standing order, forbid the same act later. After `yol vowurol hual.`, the prohibition `yul vowurol.` (*don't walk*) ends the order to walk, and it also forbids walking from then on:
 
 > `yul vowurol.`
 >
@@ -382,7 +382,7 @@ Listed occasions make a command a standing order too, as `hual` does. The listen
 >
 > "Walk only when it rains."
 
-A later `yul vowurol.` (*don't walk*) ends this order too.
+A later `yul vowurol.` (*don't walk*) ends this order too, and forbids walking from then on as well.
 
 ### Practice {#beginner-practice}
 
