@@ -871,8 +871,10 @@ knowing.md dd0c24ebbc zahelan wohevem thomam vagamul.
 knowing.md eec3b42fcd zalazun dahelan vudurul.
 knowing.md ef85dbf6f0 zazozon thugem vowurol.
 knowing.md fe30e88a8f zazozon thomam vudurul.
+label-reach.md 1910179b6c danal gorem
 label-reach.md 1d090eb515 zazozon waburom godozel.
 label-reach.md 29e63f221e zalazun gorel blazozon gul.
+label-reach.md 3a3a3e870c zahelan danal gorem varuyol.
 label-reach.md 4fd228e8f0 zeyel gorel blazozon vehohel.
 label-reach.md 7175c3cb6e zalazun gorem blazozon.
 label-reach.md 7efdf48977 zazozon godozel gul.
@@ -1028,18 +1030,14 @@ more-occasions.md e1501c1858 yel hor zayan vowurol.
 more-turn-words.md 13f47e042b welazem glugomam yuburol.
 more-turn-words.md 1499c88a8e yul yol dubogal vabuvul.
 more-turn-words.md 191f71a84f yol yal vowurol zawan.
-more-turn-words.md 1d96f3a3b1 yul yol
 more-turn-words.md 1f76a9f49a yel yel zazozon vowurol.
 more-turn-words.md 21f9905c6b yam yel
 more-turn-words.md 25b8b05a43 yel yul ? zawan vudurul.
-more-turn-words.md 26bb6eebca yel yul
 more-turn-words.md 302f4495a6 yol yel vabuvul dubogal zawan.
 more-turn-words.md 31bba47908 yom yol
-more-turn-words.md 39f0b6d8f1 yol yel
 more-turn-words.md 47836fb734 welazem yemem.
 more-turn-words.md 4a850e1c57 yom yol vehohel.
 more-turn-words.md 4b2b6917e3 yul yul
-more-turn-words.md 4de9743db9 yel yal
 more-turn-words.md 528484d52e yom yel vabuvul dubogal zawan.
 more-turn-words.md 52ee8bc8d3 yul yul vozuyul.
 more-turn-words.md 58466714e2 yal yel ?zar vegemal.
@@ -1050,7 +1048,6 @@ more-turn-words.md 7fa2135dd6 yul gonumul.
 more-turn-words.md 7fe8742387 glugomam yuburol.
 more-turn-words.md 8ad00bf2b8 yul yal zayan dubogal vabuvul.
 more-turn-words.md bb869929ce yol yem vabuvul dubogal zawan.
-more-turn-words.md c2e75dd2b0 yul yal
 more-turn-words.md c9e10d370f yel zar vegemal.
 more-turn-words.md ccd53c9528 yol yol vabuvul dubogal.
 more-turn-words.md d939623449 yul vozuyul.
@@ -1058,11 +1055,7 @@ more-turn-words.md d9677004e8 yel yal ?zar dubogal vabuvul.
 more-turn-words.md e07806d55f yul yel ? zawan vudurul.
 more-turn-words.md e18c0e5c4c yel yol ? zawan vudurul.
 more-turn-words.md e534ca6ab5 yol guyulom.
-more-turn-words.md ee4fc6fb7d yal yel ? zazozon vowurol.
-more-turn-words.md f4b6e704f8 yal yel
-more-turn-words.md f543690fb6 yel ? zawan vudurul.
 more-turn-words.md f57408fdb7 yam yel ?zar vegemal.
-more-turn-words.md f6c44c9075 yel yal ? zazozon vowurol.
 more-turn-words.md ffcb1b4582 glolamam yalazun.
 nested-dependents.md 01a0fe033a zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
 nested-dependents.md 4ebad043dc zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
@@ -1844,10 +1837,12 @@ say-tense.md eb19694bf0 zazozon theyom blazurom gramol vowurol.
 say-tense.md ec6242e168 zuwen thagom vowurol thenam bl_#22,7.
 say-tense.md f9ecc4c62e zalazun thebamalazun thalom vowurol.
 scope-islands.md 4393ba1217 zazozon hogugem dodozel vayebel.
+scope-islands.md 4fd05ccd5e zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
 scope-islands.md 6dcdeee5d0 zazozon { hogugem dodozel } vayebel.
 scope-islands.md 7fa9b92c56 zazozon { hogugem balazun } vezuyol.
 scope-islands.md c018d99757 zodozel gerulol { gamezem gul } gal vowurol.
 scope-islands.md cc8ae1bdd7 zazozon { zalazun zal } zam vowurol.
+scope-islands.md e4f3a691f5 zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
 sentence-linkers.md 0e0f2e715a xodozel. zazozon vowurol.
 sentence-linkers.md 1554ad6aaa zalazun vezuvel. xugorom zazozon veruvol.
 sentence-linkers.md 1dc273ba98 yalazun. zazozon veruvol.
@@ -2001,6 +1996,7 @@ speech-manner.md 5db4880568 zazozon vowurol hagebem.
 speech-manner.md b1a4025b3e thavewom zalazun vezuvel.
 speech-manner.md d0386d9dc8 thagebem zazozon vowurol.
 speech-moves.md 15b7dabebb yel zazozon vabuvul dubogal.
+speech-moves.md 19a1cf5e9d yalazun yemel yol vowurol.
 speech-moves.md 1b924a0aa6 yul dubogal vabuvul.
 speech-moves.md 23b8f42055 yel dubogal vabuvul.
 speech-moves.md 34bb6fb7b9 yalazun.
@@ -2074,7 +2070,7 @@ stand-in-vowels.md 4f855afc7d zazozon vowurol. zarth gunugem.
 stand-in-vowels.md 5174c42867 zazozon vezuyol balazun dorm vehohel.
 stand-in-vowels.md 56440c6227 zazozon vowurol. zalazun vowurol hewem blarth.
 stand-in-vowels.md 642c7f9fbf zodozel veruvol. zazozon dodozer vayebel.
-stand-in-vowels.md 84469f25bb zazozon vayebel derl zalazun vowurol. xel zahelan veruvol.
+stand-in-vowels.md 7cf8b30dce zalazun vezuyol. thagom zazozon vowurol thahum blarth.
 stand-in-vowels.md 88cc5d0b77 zazozon vayebel derl zalazun vowurol xel zahelan veruvol.
 stand-in-vowels.md 9abb36f5e6 zazozon vayebel derl zalazun vowurol. zahelan vayebel derth.
 stand-in-vowels.md a09c9a5a12 zalazun vezuyol. thahum blarth thagom zazozon vowurol.
@@ -2087,6 +2083,7 @@ stand-in-vowels.md b99888480c zazozon vezuyol balazun dorl zahelan vehohel.
 stand-in-vowels.md ba9ed63b75 yul vehohel.
 stand-in-vowels.md c024924158 zazozon valom dorl zazozon vehohel.
 stand-in-vowels.md cbeb2e451a zazozon vezuyol darl zalazun vehohel.
+stand-in-vowels.md cfa50e16a5 zahelan veruvol xel zazozon vayebel derl zalazun vowurol.
 stand-in-vowels.md cfc0cf59f8 zazozon vezuyol darth.
 stand-in-vowels.md dcacf6d83a zazozon vowurol xal zalazun vehohel.
 stand-in-vowels.md e4784cf339 zazozon vezuyol balazun dorl vehohel. zalazun valom dorth.
@@ -2138,6 +2135,7 @@ talking.md dde5f196ca yor yal
 talking.md e7a375835b yel yaol.
 talking.md f4cd1b7b80 yel yol
 talking.md f51f501913 yel yaor.
+talking.md f9f06a9e08 yem yal
 talking.md fdd698cccb yal yem
 thanks-and-sorry.md 088bb5b4b2 thawethum blawan.
 thanks-and-sorry.md 0f3864fc16 thuwatham.
