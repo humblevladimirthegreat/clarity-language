@@ -105,7 +105,7 @@ function every(name: string, ms: number, poll: () => Promise<void>): void {
   const tick = async (): Promise<void> => {
     try {
       await poll();
-    } catch (error) {
+    } catch (error) { // fallback: a page showing a user what it lacks: logged with its stack, and the poll runs again on time
       console.error(`${stamp()} the ${name} poll threw; it runs again in ${ms / 1000}s`, error);
     }
     setTimeout(() => void tick(), ms);

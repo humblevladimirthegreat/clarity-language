@@ -1,6 +1,6 @@
 /**
  * The runner UI page's server: the API's shapes as the page reads them, the banner shown while the server does not
- * answer, the console log of each path's failures, the JSON reads (`getJson`) and the writes (`post`), whose refusals it
+ * answer or answers `/api/status` with an error, the console log of each path's failures, the JSON reads (`getJson`) and the writes (`post`), whose refusals it
  * shows.
  */
 import type { StatusSlot, Park, StatusBody, ReplyBody as Answer } from "../lib/runner-api.ts";
@@ -45,12 +45,30 @@ export function errorText(error: unknown): string {
 /** Whether the last request reached the server, as the banner shows it. */
 let answering = true;
 
+/** Why the last `/api/status` poll failed while the server answers, null when it read; the banner shows it. */
+let statusProblem: string | null = null;
+
+/** The banner: that the server does not answer, else that `/api/status` fails and the status shown is old; hidden with neither. */
+function drawBanner(): void {
+  banner.hidden = answering && statusProblem === null;
+  banner.textContent = !answering
+    ? "The server does not answer; retrying."
+    : `The server answers /api/status with ${statusProblem}; the status shown is from before; retrying.`;
+}
+
 function serverAnswers(ok: boolean): void {
-  banner.hidden = ok;
-  if (ok === answering) return;
-  answering = ok;
-  if (ok) console.info(`${stamp()} the server answers again`);
-  else console.error(`${stamp()} the server does not answer; the banner shows until it does`);
+  if (ok !== answering) {
+    answering = ok;
+    if (ok) console.info(`${stamp()} the server answers again`);
+    else console.error(`${stamp()} the server does not answer; the banner shows until it does`);
+  }
+  drawBanner();
+}
+
+/** Shows on the banner why the `/api/status` poll failed (`problem`), or hides that when it read (null). */
+export function showStatusProblem(problem: string | null): void {
+  statusProblem = problem;
+  drawBanner();
 }
 
 /** The last failure logged for each API path, without its query. */
@@ -70,30 +88,50 @@ function report(path: string, problem: string | null): void {
   if (problem !== before) console.warn(`${stamp()} ${key}: ${problem}`);
 }
 
-/** Reads `path` as JSON, or null when it fails; logs a failure once until the path answers again (`report`). */
-export async function getJson<T>(path: string): Promise<T | null> {
-  let response: Response;
+/**
+ * A read's result: its body, or why it failed, `answered` false when the server did not answer (the banner then shows)
+ * and true when it answered with an error status or a body that is not JSON.
+ */
+export type Fetched<T> = { ok: true; body: T } | { ok: false; answered: boolean; problem: string };
+
+/** `fetch`, or the error when the server does not answer (a `TypeError`, as `fetch` rejects then); any other error throws. */
+async function request(path: string, init: RequestInit): Promise<Response | TypeError> {
   try {
-    response = await fetch(path, { cache: "no-store" });
+    return await fetch(path, init);
   } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    return error;
+  }
+}
+
+/**
+ * Reads `path` as JSON. A failure, the server not answering, an error status or a body that is not JSON, is returned
+ * for the caller to show, and logged once until the path answers again (`report`).
+ */
+export async function getJson<T>(path: string): Promise<Fetched<T>> {
+  const response = await request(path, { cache: "no-store" });
+  if (response instanceof TypeError) {
     serverAnswers(false);
-    report(path, `the request failed: ${errorText(error)}`);
-    return null;
+    const problem = `the request failed: ${errorText(response)}`;
+    report(path, problem);
+    return { ok: false, answered: false, problem };
   }
   serverAnswers(true);
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
-    report(path, `HTTP ${response.status}${typeof data?.message === "string" ? `: ${data.message}` : ""}`);
-    return null;
+    const problem = `HTTP ${response.status}${typeof data?.message === "string" ? `: ${data.message}` : ""}`;
+    report(path, problem);
+    return { ok: false, answered: true, problem };
   }
   try {
     const body = (await response.json()) as T;
     report(path, null);
-    return body;
+    return { ok: true, body };
   } catch (error) {
-    serverAnswers(false);
-    report(path, `HTTP ${response.status}, but the body did not read as JSON: ${errorText(error)}`);
-    return null;
+    if (!(error instanceof SyntaxError)) throw error;
+    const problem = `HTTP ${response.status}, but the body did not read as JSON: ${errorText(error)}`;
+    report(path, problem);
+    return { ok: false, answered: true, problem };
   }
 }
 
@@ -129,12 +167,16 @@ export async function post(path: string, body: unknown): Promise<Answer> {
   const started = performance.now();
   const took = (): string => `${Math.round(performance.now() - started)}ms`;
   console.info(`${stamp()} ${what} sent: ${text}`);
-  try {
-    const response = await fetch(`/api/control/${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: text,
-    });
+  const response = await request(`/api/control/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: text,
+  });
+  if (response instanceof TypeError) {
+    serverAnswers(false);
+    answer = { ok: false, message: `the server does not answer: ${response.message}` };
+    console.error(`${stamp()} ${what} failed after ${took()}: ${errorText(response)}`);
+  } else {
     serverAnswers(true);
     const data = (await response.json().catch((error: unknown) => {
       console.warn(`${stamp()} ${what}: HTTP ${response.status}, but the body did not read as JSON: ${errorText(error)}`);
@@ -144,10 +186,6 @@ export async function post(path: string, body: unknown): Promise<Answer> {
     answer = { ok: response.ok && data?.ok !== false, message };
     if (answer.ok) console.info(`${stamp()} ${what} done (HTTP ${response.status}, ${took()}): ${message}`);
     else console.warn(`${stamp()} ${what} refused (HTTP ${response.status}, ${took()}): ${message}`);
-  } catch (error) {
-    serverAnswers(false);
-    answer = { ok: false, message: `the server does not answer: ${error instanceof Error ? error.message : String(error)}` };
-    console.error(`${stamp()} ${what} failed after ${took()}: ${errorText(error)}`);
   }
   showRefusal(answer);
   pollStatus().catch((error: unknown) => console.error(`${stamp()} the status poll after ${what} threw`, error));

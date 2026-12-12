@@ -1358,7 +1358,9 @@ describe("runner-ui page", () => {
     assert.equal(hereStage({ ...claim, stop: "its worktree is missing" }, story).title, "status: todo; stop: its worktree is missing");
     assert.deepEqual([hereStage(claim, { ...story, park: {} }).word, hereStage(claim, { ...story, park: {} }).tone], ["parked", "warn"]);
     assert.equal(hereStage(claim, { ...story, park: { lifted: "2026-12-10T11:00:00Z" } }).word, "building", "a lifted park no longer holds it");
-    assert.equal(hereStage(claim, null).title, "status: unreadable");
+    // A claimed story whose file the status could not read shows an error naming the file, never `building`.
+    assert.deepEqual(hereStage(claim, null), { word: "cannot read lone.md", tone: "bad", title: "the status could not read docs/backlog/stories/lone.md" });
+    assert.deepEqual([hereStage({ ...claim, stale: true }, null).word, hereStage({ ...claim, landing: "merged" }, null).tone], ["cannot read lone.md", "bad"]);
     const [live] = liveStories({ running: false, stories: [], cloud: [], here: [{ ...claim, story }] });
     assert.ok(live);
     assert.deepEqual([live.id, live.where], ["lone", "here"]);

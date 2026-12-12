@@ -55,7 +55,9 @@ function readCollapsed(): string[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
     return Array.isArray(saved) ? saved.filter((name): name is string => typeof name === "string") : [];
-  } catch {
+  } catch (error) {
+    // Storage refused (a `DOMException`) or a saved value that is not JSON: no epic starts folded.
+    if (!(error instanceof DOMException || error instanceof SyntaxError)) throw error;
     return [];
   }
 }
@@ -63,8 +65,9 @@ function readCollapsed(): string[] {
 function saveCollapsed(): void {
   try {
     localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
-  } catch {
+  } catch (error) {
     // Storage refused (private mode, quota): the state lasts only for this page.
+    if (!(error instanceof DOMException)) throw error;
   }
 }
 
@@ -91,7 +94,9 @@ let noPriorityShut = readNoPriorityShut();
 function readNoPriorityShut(): boolean {
   try {
     return localStorage.getItem(NO_PRIORITY_KEY) === "true";
-  } catch {
+  } catch (error) {
+    // Storage refused: the items with no priority start shown.
+    if (!(error instanceof DOMException)) throw error;
     return false;
   }
 }
@@ -111,8 +116,9 @@ function noPriorityDivider(count: number): HTMLElement {
     noPriorityShut = !noPriorityShut;
     try {
       localStorage.setItem(NO_PRIORITY_KEY, String(noPriorityShut));
-    } catch {
+    } catch (error) {
       // Storage refused: the state lasts only for this page.
+      if (!(error instanceof DOMException)) throw error;
     }
     if (lastBacklog) renderBacklog(lastBacklog);
   });
@@ -161,10 +167,11 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: each item's head (badges, priority, summary, park), then its stories, each a status and id line and a line of buttons, priority and size, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line and a line of buttons, priority and size, then its stop or blocks and park; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
+  if (backlogProblem !== null) parts.push(el("p", "error", `Cannot read /api/backlog: ${backlogProblem}; the backlog shown is from before.`));
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
   const slots = liveStories(lastStatus);
   // The items with no priority come last (the server sorts them there), under a divider that collapses them.
@@ -290,10 +297,21 @@ export function renderBacklog(view: BacklogView): void {
   renderStoryActions();
 }
 
-/** Polls `/api/backlog` and draws it, keeping the last backlog. */
+/**
+ * Polls `/api/backlog` and draws it, keeping the last backlog. A failure while the server answers (an error status)
+ * shows above the last backlog until a poll reads; with no answer the banner says so.
+ */
 export async function pollBacklog(): Promise<void> {
-  const view = await getJson<BacklogView>("/api/backlog");
-  if (!view) return;
+  const got = await getJson<BacklogView>("/api/backlog");
+  if (!got.ok) {
+    if (!got.answered) return;
+    backlogProblem = got.problem;
+    if (lastBacklog) renderBacklog(lastBacklog);
+    else if (!editingIn(backlogBox)) backlogBox.replaceChildren(el("p", "error", `Cannot read /api/backlog: ${got.problem}.`));
+    return;
+  }
+  const view = got.body;
+  backlogProblem = null;
   lastBacklog = view;
   renderBacklog(view);
   // A stopped cloud card's button comes from the backlog: draw the status again so it shows without waiting a poll.
@@ -302,3 +320,6 @@ export async function pollBacklog(): Promise<void> {
 
 /** The last backlog polled, null before the first answer; the cards and the story viewer read it. */
 export let lastBacklog: BacklogView | null = null;
+
+/** Why the last `/api/backlog` poll failed while the server answered, null when it read. */
+let backlogProblem: string | null = null;

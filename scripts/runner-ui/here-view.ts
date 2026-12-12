@@ -30,18 +30,20 @@ export function hereActivity(view: Pick<HereView, "active" | "stale">, now: Date
 export type HereFacts = { status: string | null; phase: string | null; park?: { lifted?: string | undefined } | null | undefined };
 
 /**
- * A claimed story's stage, in the words and tones a slot's stage uses (`storyStage`), by the first that holds: a claim
- * its session stopped, or the doctor's `stop`, `stopped` (red); a park not yet lifted `parked` (orange), each `at` the
+ * A claimed story's stage, in the words and tones a slot's stage uses (`storyStage`), by the first that holds: a story
+ * whose file the status could not read, `cannot read <id>.md` (red), its title naming the file; a claim its session stopped, or the doctor's `stop`, `stopped` (red); a park not yet lifted `parked` (orange), each `at` the
  * phase the store holds, when it holds one; a landing under way `landing` (green); a stale claim `building, stale`
  * (orange); else `building` (green). The claim leaves the story file's status as it was, so the stage comes from the
  * claim, and the title gives the file's status as a slot's does, then the landing step and the doctor's stop.
  */
-export function hereStage(view: Pick<HereView, "stale" | "stopped" | "stop" | "landing">, story: HereFacts | null): Stage {
+export function hereStage(view: Pick<HereView, "id" | "stale" | "stopped" | "stop" | "landing">, story: HereFacts | null): Stage {
   const extra = [view.landing !== undefined && `landing: ${view.landing}`, view.stop !== undefined && `stop: ${view.stop}`].filter(Boolean);
-  const title = [`status: ${story?.status ?? "unreadable"}`, ...extra].join("; ");
-  const at = story?.phase ? ` at ${phaseWord(story.phase)}` : "";
+  // A claimed story is open, so its file is the stories folder's (`STORIES_DIR`, which the page cannot import).
+  if (story === null) return { word: `cannot read ${view.id}.md`, tone: "bad", title: [`the status could not read docs/backlog/stories/${view.id}.md`, ...extra].join("; ") };
+  const title = [`status: ${story.status ?? "none"}`, ...extra].join("; ");
+  const at = story.phase ? ` at ${phaseWord(story.phase)}` : "";
   if (view.stopped !== undefined || view.stop !== undefined) return { word: `stopped${at}`, tone: "bad", title };
-  if (story?.park && story.park.lifted === undefined) return { word: `parked${at}`, tone: "warn", title };
+  if (story.park && story.park.lifted === undefined) return { word: `parked${at}`, tone: "warn", title };
   if (view.landing !== undefined) return { word: "landing", tone: "ok", title };
   if (view.stale) return { word: "building, stale", tone: "warn", title };
   return { word: "building", tone: "ok", title };

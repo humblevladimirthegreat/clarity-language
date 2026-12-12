@@ -2,7 +2,7 @@
  * The runner UI page's **Live log** part: each slot's open session and its last turns, polled from `/api/live` only
  * while the part is open.
  */
-import { byId } from "./dom.ts";
+import { byId, el } from "./dom.ts";
 import { type LiveSession, liveHead, turnLine } from "./live-log-view.ts";
 import { getJson } from "./server.ts";
 
@@ -49,6 +49,8 @@ function renderLive(sessions: LiveSession[]): void {
 /** Polls `/api/live` and draws it while the **Live log** part is open; nothing while it is shut. */
 export async function pollLive(): Promise<void> {
   if (!liveLog.open) return;
-  const sessions = await getJson<LiveSession[]>("/api/live");
-  if (sessions) renderLive(sessions);
+  const got = await getJson<LiveSession[]>("/api/live");
+  // With no answer the banner says so and the last sessions stay; an error status shows here instead of them.
+  if (got.ok) renderLive(got.body);
+  else if (got.answered) liveBox.replaceChildren(el("p", "error", `Cannot read /api/live: ${got.problem}.`));
 }

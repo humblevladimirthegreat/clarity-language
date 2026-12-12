@@ -10,7 +10,7 @@ import { slotCards, cloudCard, hereCard } from "./cards.ts";
 import { renderControls } from "./controls.ts";
 import { byId, type Child, el, fields } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
-import { type RunnerStatus, type RunnerSlot, getJson } from "./server.ts";
+import { type RunnerStatus, type RunnerSlot, getJson, showStatusProblem } from "./server.ts";
 import { unitsText } from "./stage-view.ts";
 import { when } from "./times.ts";
 
@@ -125,11 +125,15 @@ function statusOf(api: StatusBody): RunnerStatus {
   return { ...api, stories: api.stories.map(slot), held: api.held.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), here: api.here.map(withStory) };
 }
 
-/** Polls `/api/status`, draws the panel and the controls, and the backlog again when the stories under way or the stop-after mark changed. */
+/**
+ * Polls `/api/status`, draws the panel and the controls, and the backlog again when the stories under way or the
+ * stop-after mark changed. A failure keeps the last status, and the banner says why: no answer, or the error status.
+ */
 export async function pollStatus(): Promise<void> {
-  const api = await getJson<StatusBody>("/api/status");
-  if (!api) return;
-  const status = statusOf(api);
+  const got = await getJson<StatusBody>("/api/status");
+  showStatusProblem(got.ok || !got.answered ? null : got.problem);
+  if (!got.ok) return;
+  const status = statusOf(got.body);
   const runningBefore = runningKey(lastStatus);
   const markBefore = lastStatus?.settings?.["stopAfter"] ?? null;
   lastStatus = status;
