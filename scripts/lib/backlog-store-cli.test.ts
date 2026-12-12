@@ -8,7 +8,7 @@
  * commit on `main`.
  */
 import assert from "node:assert/strict";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
@@ -23,7 +23,8 @@ import { EPICS_DIR, STORIES_DIR, storyDir, storyId } from "./plan-paths.ts";
 import { type GitAnswer, gitCalls, type GitMock, mockGit } from "./git-mock.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import type { MainCheckout } from "./checkouts.ts";
+import { type MainCheckout, mainCheckout } from "./checkouts.ts";
+import { testClone, testRepo, writeFiles as writeTexts } from "./test-repo.ts";
 
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
 const MIGRATE = "`npm run backlog -- migrate --write`";
@@ -73,24 +74,32 @@ function fileOf(s: Story): StoryFile {
 
 const EPICS: Record<string, number | null> = { "e.md": 1, "f.md": 2 };
 
-/** Writes the backlog's files in the temp folder: epics `e.md` and `f.md`, READY, and each story's file in the folder for its status, holding no state. */
+/** The backlog's files by path: epics `e.md` and `f.md`, READY, and each story's file in the folder for its status, holding no state. */
+function backlogTexts(stories: Story[]): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const name of Object.keys(EPICS)) texts[join(EPICS_DIR, name)] = `# ${name}\n\n**Status:** READY\n\n## Problem\n`;
+  for (const s of stories) texts[join(storyDir(s.status === "done"), `${s.id}.md`)] = storyFileText(fileOf(s));
+  return texts;
+}
+
+/** Writes the backlog's files (`backlogTexts`) in the temp folder, with both story folders made. */
 function writeFiles(stories: Story[]): void {
-  mkdirSync(join(root, EPICS_DIR), { recursive: true });
-  for (const name of Object.keys(EPICS)) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
   for (const done of [false, true]) mkdirSync(join(root, storyDir(done)), { recursive: true });
-  for (const s of stories) writeFileSync(join(root, storyDir(s.status === "done"), `${s.id}.md`), storyFileText(fileOf(s)));
+  writeTexts(root, backlogTexts(stories));
 }
 
 /**
- * Makes the temp folder a git repository of its own with a local identity and no hooks, the backlog's files
- * (`writeFiles`) all committed on `main`. No database.
+ * Makes the temp checkout a git repository of its own in place of the plain folder, the backlog's files
+ * (`backlogTexts`) all committed on `main`, with both story folders made; with `origin`, a bare `origin` it tracks,
+ * holding its `main`, whose path it returns. No database.
  */
-function checkout(stories: Story[]): void {
-  must("init", "-q", "-b", "main");
-  appendFileSync(join(root, ".git", "config"), "[user]\n\tname = Test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n[core]\n\thooksPath = /dev/null\n");
-  writeFiles(stories);
-  must("add", "-A");
-  must("commit", "-q", "-m", "fixture");
+function checkout(stories: Story[], origin = false): string | null {
+  rmSync(root, { recursive: true, force: true });
+  const opts = { files: backlogTexts(stories), message: "fixture" };
+  const clone = origin ? testClone(opts) : { root: testRepo(opts), origin: null };
+  root = mainCheckout(clone.root);
+  for (const done of [false, true]) mkdirSync(join(root, storyDir(done)), { recursive: true });
+  return clone.origin;
 }
 
 /**
@@ -144,16 +153,6 @@ function deleteDatabase(): void {
   forgetStore(root);
   const file = database();
   for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
-}
-
-/** A bare repository in the temp folder as the checkout's `origin`, holding its `main`; the checkout does not see it as a file of its own. */
-function addOrigin(): string {
-  const origin = join(root, "origin.git");
-  must("init", "-q", "--bare", "-b", "main", origin);
-  appendFileSync(join(root, ".git", "info", "exclude"), "origin.git/\n");
-  must("remote", "add", "origin", origin);
-  must("push", "-q", "origin", "main");
-  return origin;
 }
 
 /** The files beside the database, none where its folder was never made. */
@@ -219,9 +218,8 @@ describe("the backlog command line after a restore", () => {
   const views = () => ({ next: cli("next", "--explain"), refine: cli("refine"), log: cli("state-log") });
 
   it("prints next --explain and refine as before the database was deleted", () => {
-    checkout(STORIES);
+    checkout(STORIES, true);
     makeStore(STORIES, { c: { phases: ["P1", "P2"], phase: "P2", rest: true, finished: ["P1"] } });
-    addOrigin();
     // Two writes through the command line, so the store holds events and a state its seed did not.
     assert.equal(cli("priority", "u", "3").code, 0);
     assert.equal(cli("skip-retro", "b", "on").code, 0);
