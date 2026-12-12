@@ -53,6 +53,7 @@ const cli = defineCli({
     "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit)" },
     "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
+    budgets: { type: "boolean", help: "a full run: also warn on each test over the per-test budget and on a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
     times: { type: "boolean", help: "with FILE: then print each test's milliseconds, slowest first (not passed to node); to compare old and new, npm run test-times -- --compare FILE" },
   },
   args: [
@@ -85,7 +86,7 @@ const raw = process.env.TEST_REPORT === "raw";
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
-const flags = [...given.filter(({ name }) => name !== "times").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
+const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
 if (opts.times && (!named.length || opts["test-reporter"].length)) cli.refuse("--times goes with FILE and no --test-reporter; a full run's slowest tests: npm run test-times -- --tests");
 // The build's own test job runs under the build's lock, in a checkout the build already accepted.
@@ -193,7 +194,8 @@ if (record && !failed.length) {
       return undefined;
     }
   };
-  const cost = testCostReport(root, tmpPath("logs"), tmpRel("logs", "test-cost.txt"), aloneSeconds);
+  const budgets = opts.budgets || process.env.TEST_BUDGETS === "1";
+  const cost = testCostReport(root, tmpPath("logs"), tmpRel("logs", "test-cost.txt"), aloneSeconds, budgets);
   rmSync(alone, { force: true });
   for (const line of cost.shown) console.log(line);
   if (cost.all.length) writeFileSync(list, `${cost.all.join("\n")}\n`);

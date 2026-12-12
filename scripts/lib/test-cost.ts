@@ -1,8 +1,9 @@
 /**
  * The test cost budget (docs/meta/code-layout.md#test-cost). After a full `npm test` that passes, scripts/test.mjs
- * prints a `warning: test cost:` line for each test file over {@link TEST_FILE_BUDGET} and each test over
- * {@link TEST_BUDGET} whose file has no row in scripts/lib/test-cost-allow.tsv, for each row its file no longer needs,
- * and for a run more than {@link SUITE_SLACK} over the suite record in scripts/lib/test-times.tsv. It warns and never
+ * prints a `warning: test cost:` line for each test file over {@link TEST_FILE_BUDGET} with no row in
+ * scripts/lib/test-cost-allow.tsv and for each row its file no longer needs; with `--budgets`, also for each test over
+ * {@link TEST_BUDGET} whose file has no row, and for a run more than {@link SUITE_SLACK} over the suite record in
+ * scripts/lib/test-times.tsv. It warns and never
  * fails: each head line asks whoever made a file or test slow to fix it now, and anyone else to see that a follow-up
  * names it. A full run on a busy machine can take twice its quiet time, so a likely new file finding, the kind a change
  * is asked to fix, is timed again alone and dropped when it is within the budget there. A test finding is not: the
@@ -160,16 +161,25 @@ export function shownWarnings(warnings: readonly string[], pass: boolean, listRe
 
 /**
  * The warnings for the last full run in checkout `root`, whose times are in `logsDir`, each likely new finding confirmed
- * with `aloneSeconds`; none when no run left times.
+ * with `aloneSeconds`; none when no run left times. The per-test budget and the suite record warn only with `budgets`
+ * (`npm test -- --budgets`, or `TEST_BUDGETS=1` through the build and verify), for the work that is cutting the suite's
+ * time: every other run would get lines it is not asked to act on.
  */
-export function testCostReport(root: string, logsDir: string, listRel: string, aloneSeconds: (path: string) => number | undefined): { shown: string[]; all: string[] } {
+export function testCostReport(
+  root: string,
+  logsDir: string,
+  listRel: string,
+  aloneSeconds: (path: string) => number | undefined,
+  budgets = false,
+): { shown: string[]; all: string[] } {
   const run = readRunTimes(logsDir);
   // fallback: optional data: a checkout with no recorded times or no allow file has no rows to hold the run to.
   const read = (rel: string) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : "");
   const times = read(TIMES_FILE);
   const { allow, unreasoned } = parseAllow(read(ALLOW_FILE));
-  const findings = confirmAlone(costFindings(run.files, run.tests, parseTimes(times), allow), aloneSeconds);
-  return costWarnings(findings, unreasoned, listRel, suiteWarning(suiteSeconds(run.files), parseSuiteRecord(times)));
+  const found = costFindings(run.files, run.tests, parseTimes(times), allow).filter((f) => budgets || f.kind !== "test");
+  const suite = budgets ? suiteWarning(suiteSeconds(run.files), parseSuiteRecord(times)) : [];
+  return costWarnings(confirmAlone(found, aloneSeconds), unreasoned, listRel, suite);
 }
 
 /** A full run's total test-seconds: the sum of its files' seconds, which the suite record holds. */

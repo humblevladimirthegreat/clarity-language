@@ -22,7 +22,7 @@ By area (`areaOf`), test files and seconds: workflow 157 files, 166 s; engine 16
 
 - A full `npm test`'s test-seconds and its slowest shard's wall time are each at most half of the measure above (228 s and 75 s), on the same machine.
 - Every area's tests meet [lean tests](../../meta/code-layout.md#lean-tests): redundant tests and assertions deleted, known libraries mocked, one spawn a script, one pass over each corpus.
-- The per-test budget is checked, so a new slow test shows in the next full run.
+- The per-test budget is checked, so a new slow test shows in the next full run: with `--budgets` while the epic's stories run, and in every full run once no test is over it with no allow row, when the story that clears the last one drops the flag ([budgets](#budgets)).
 
 ## Non-goals
 
@@ -53,7 +53,7 @@ total       540   8333    368.0       217.1
 ### Budgets
 <a id="budgets"></a>
 
-The test cost check (`scripts/lib/test-cost.ts`) also warns on a test over half a second in a full run whose file has no row in `test-cost-allow.tsv`, listed as files are now, likely new ones first. It also keeps a suite record, the full run's total test-seconds, in `test-times.tsv`, and warns when a full run is more than 15% over it; `test-times -- --write` lowers the record and never raises it, and raising it takes `--raise-record`. Both are warnings, as the file budget is, since a busy machine can double a run's times.
+The test cost check (`scripts/lib/test-cost.ts`) also warns on a test over half a second in a full run whose file has no row in `test-cost-allow.tsv`, listed as files are now, likely new ones first. It also keeps a suite record, the full run's total test-seconds, in `test-times.tsv`, and warns when a full run is more than 15% over it; `test-times -- --write` lowers the record and never raises it, and raising it takes `--raise-record`. Both are warnings, as the file budget is, since a busy machine can double a run's times. Both print only with `npm test -- --budgets` (or `TEST_BUDGETS=1` before `npm run build` or `verify`), so runs outside this epic get no lines they are not asked to act on: every story of this epic sets it for its full runs. The story whose change leaves no test over the per-test budget with no allow row also makes the per-test and suite checks run on every full run and drops the flag, so the budget then guards every change as the file budget does ([epic-only checks](../../meta/procedures/planning.md#epic-only-checks)).
 
 ### `--help` and usage tests
 <a id="help-tests"></a>
@@ -102,7 +102,7 @@ The last passing key of each test file is kept under `tmp/`, by `tmpPath()`, wit
 
 The shards are packed from the files that run, so a run whose skipped files include every parser-building file never builds the parser (`lean-tests.md#shard-load`).
 
-**Guards.** `--no-cache` runs every file; `npm run release` and `verify --baseline` pass it. Any environment variable passed through to the tests (`UPDATE_GOLDEN=1`) turns the cache off for that run. A test that reads what no key holds (git history, `tmp/`, the network, the clock as data) is already barred by the no-live-state rule ([test cost](../../meta/code-layout.md#test-cost)); a test found to depend on one is fixed, never given a key part of its own.
+**Guards.** `--no-cache` runs every file; `npm run release` and `verify --baseline` pass it. Any environment variable passed through to the tests (`UPDATE_GOLDEN=1`, `TEST_BUDGETS=1`) turns the cache off for that run, and so does `--budgets`: the suite record and the per-test budget need every file's times. A test that reads what no key holds (git history, `tmp/`, the network, the clock as data) is already barred by the no-live-state rule ([test cost](../../meta/code-layout.md#test-cost)); a test found to depend on one is fixed, never given a key part of its own.
 
 ## Open decisions
 
