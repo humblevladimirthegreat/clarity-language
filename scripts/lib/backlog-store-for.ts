@@ -11,6 +11,7 @@ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { type Store, StoreRecordError, type StoredSubject } from "./backlog-store.ts";
 import type { EpicFile, StoryId } from "./plan-paths.ts";
 import { openClone } from "./backlog-store-clone.ts";
+import { type GitRun, gitInput } from "./git-run.ts";
 import { saveParts, type StorySpec } from "./run-queue-life.ts";
 
 /** The error a record that does not parse throws, for modules the importers rule keeps from the store module. */
@@ -20,7 +21,8 @@ export { StoreRecordError };
 export type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
 /** Builds the store of a root nothing was provided for: the store of the clone the root is a checkout of. */
-const defaultProvider: (root: string, readOnly: boolean) => BacklogStore = (root, readOnly) => openClone(root, { readOnly });
+const defaultProvider = (root: string, readOnly: boolean, run?: GitRun): BacklogStore =>
+  openClone(root, run ? { readOnly, git: { run, input: gitInput } } : { readOnly });
 
 /** The environment variable that, set to `none`, has `storeFor` throw where it would build a store by default. */
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -43,16 +45,17 @@ function drop(key: string): void {
  * opened on the first call and handed to every later one. Throws when none was provided and `BACKLOG_STORE_DEFAULT` is
  * `none`, which is how a test run finds a test that seeded no store, and throws the one line of a `CloneStoreError`
  * when the clone's store is missing or at another version than this code. `readOnly`, for a process that only reads,
- * opens a store older than the code for reading (`openClone`); it counts only on the call that opens the store.
+ * opens a store older than the code for reading (`openClone`); it counts only on the call that opens the store, as
+ * does `git`, the git that finds the clone's store (the real one when not given).
  */
-export function storeFor(root: string, opts: { readOnly?: boolean } = {}): BacklogStore {
+export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun } = {}): BacklogStore {
   const key = resolve(root);
   const have = kept.get(key);
   if (have) return have.store;
   if (process.env[DEFAULT_ENV] === "none") {
     throw new Error(`no backlog store was provided for ${key}, and ${DEFAULT_ENV}=none forbids the default one: seed the folder with seedRoot or provideStore`);
   }
-  const store = defaultProvider(key, opts.readOnly ?? false);
+  const store = defaultProvider(key, opts.readOnly ?? false, opts.git);
   kept.set(key, { store, built: true });
   return store;
 }

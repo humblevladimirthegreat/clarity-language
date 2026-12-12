@@ -402,6 +402,12 @@ describe("runner-status", () => {
       assert.equal(runnerLine({ ...s, backupBehind: 1 }).split("\n")[1], "backlog backup: origin is 1 snapshot behind");
     });
 
+    it("counts the snapshots origin lacks with the git it is given", () => {
+      const run = mockGit({ "rev-parse": gitFail("fatal: not a git repository"), "for-each-ref": "refs/backlog/state c2\nrefs/backlog/origin c1\n", "rev-list": "3\n" });
+      assert.equal(runnerStatus(root, {}, 0, { git: run }).backupBehind, 3);
+      assert.ok(gitCalls(run).includes("rev-list --count c2 --not c1"), gitCalls(run).join("; "));
+    });
+
     it("gives no backup line when origin lacks no snapshot, or the clone has none", () => {
       const s = status();
       for (const backupBehind of [null, 0]) assert.doesNotMatch(runnerLine({ ...s, backupBehind }), /backlog backup/);

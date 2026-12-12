@@ -894,7 +894,7 @@ describe("backlog: migrate", () => {
     oldFiles();
     const fake = mockGit({}, gitFail("fatal: not a git repository (or any of the parent directories): .git"));
     const out = run(["migrate"], root, {}, fake);
-    assert.deepEqual(gitCalls(fake), ["rev-parse --is-inside-work-tree"]);
+    assert.deepEqual(gitCalls(fake), ["rev-parse --git-common-dir", "rev-parse --is-inside-work-tree"]);
     assert.deepEqual(out.lines, [
       "stories: 3 (todo 2, planned 1)",
       "stories in docs/backlog/stories/: 3",
@@ -1220,53 +1220,48 @@ describe("backlog: backup and restore", () => {
   /** The database a restore builds: in the checkout's own git folder, which no other clone shares. */
   const database = () => join(root, ".git", "backlog", "store.db");
 
-  it("backs the store up to origin, and restores it into a clone with no database", () => {
+  it("backs the store up, pushed once origin takes it, and restores it into a clone with no database", () => {
     checkout([story("a")]);
     commitCheckout();
+    assert.equal(cli("priority", "a", "2").code, 0);
+    const head = must("rev-parse", "HEAD");
+    const first = gitCli("backup");
+    assert.equal(first.code, 1);
+    assert.match(first.lines[0]!, /^backlog: snapshot committed \([0-9a-f]{12}\), not pushed: the push failed$/);
+    assert.ok(first.lines.length > 1, "git's message follows");
+    const snapshot = must("rev-parse", "refs/backlog/state");
     const origin = join(root, "origin.git");
     must("init", "-q", "--bare", "-b", "main", origin);
     must("remote", "add", "origin", origin);
-    assert.equal(cli("priority", "a", "2").code, 0);
-    const head = must("rev-parse", "HEAD");
-    const first = cli("backup");
-    assert.match(first.lines.join("\n"), /^snapshot committed \([0-9a-f]{12}\), pushed to origin$/);
-    assert.equal(first.code, 0);
-    const snapshot = must("rev-parse", "refs/backlog/state");
+    assert.deepEqual(gitCli("backup"), { lines: [`snapshot unchanged (${snapshot.slice(0, 12)}), pushed to origin`], errors: [], code: 0 });
     assert.equal(git(origin, "rev-parse", "refs/backlog/state").out, snapshot);
-    assert.deepEqual(cli("backup"), { lines: [`snapshot unchanged (${snapshot.slice(0, 12)}), pushed to origin`], errors: [], code: 0 });
     assert.equal(must("rev-parse", "HEAD"), head, "a backup commits nothing on the branch");
     assert.equal(written().length, 1, "and adds no event");
 
     assert.equal(existsSync(database()), false);
-    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot: stories 1, epics 3, events 1"], errors: [], code: 0 });
+    assert.deepEqual(gitCli("restore"), { lines: ["restored the store from the snapshot: stories 1, epics 3, events 1"], errors: [], code: 0 });
     assert.equal(existsSync(database()), true);
-    const again = cli("restore");
+    const again = gitCli("restore");
     assert.equal(again.code, 1);
     assert.match(again.lines.join("\n"), /^backlog: there is already a store at .*store\.db; a restore never replaces one$/);
   });
 
-  it("reports a backup origin did not take, and a restore with no snapshot, and exits 1", () => {
+  it("reports a restore with no snapshot here and none fetched from origin, and exits 1", () => {
     checkout([story("a")]);
-    commitCheckout();
-    const out = cli("backup");
-    assert.equal(out.code, 1);
-    assert.match(out.lines[0]!, /^backlog: snapshot committed \([0-9a-f]{12}\), not pushed: the push failed$/);
-    assert.ok(out.lines.length > 1, "git's message follows");
-    must("update-ref", "-d", "refs/backlog/state");
-    const none = cli("restore");
-    assert.equal(none.code, 1);
-    assert.match(none.lines.join("\n"), /^backlog: could not fetch the snapshot from origin: /);
+    const fake = mockGit({ "rev-parse --git-common-dir": join(root, ".git"), "for-each-ref": "", fetch: gitFail("fatal: 'origin' does not appear to be a git repository") });
+    const none = run(["restore"], root, {}, fake);
+    assert.deepEqual(none, { lines: ["backlog: could not fetch the snapshot from origin: fatal: 'origin' does not appear to be a git repository"], errors: ["backlog: could not fetch the snapshot from origin: fatal: 'origin' does not appear to be a git repository"], code: 1 });
+    assert.deepEqual(gitCalls(fake), ["rev-parse --git-common-dir", "for-each-ref --format=%(refname) %(objectname) refs/backlog/state", "fetch --no-tags origin refs/backlog/state:refs/backlog/state"]);
     assert.equal(existsSync(database()), false);
   });
 
   it("backs nothing up from a checkout with no store of its own", () => {
     root = tempCheckout("backlog-cli-");
-    writeFileSync(join(root, "a.txt"), "a\n");
-    commitCheckout();
-    const { lines, code } = cli("backup");
+    const fake = mockGit({ "rev-parse --git-common-dir": join(root, ".git"), "ls-files": "", "for-each-ref": "", fetch: gitFail("fatal: couldn't find remote ref", "no-such-ref") });
+    const { lines, code } = run(["backup"], root, {}, fake);
     assert.equal(code, 2);
     assert.match(lines.join("\n"), /^backlog: (there is no backlog store at |no backlog store was provided for )/);
-    assert.equal(must("for-each-ref", "refs/backlog/"), "");
+    assert.deepEqual(gitCalls(fake).filter((c) => /^(push|update-ref|commit-tree)/.test(c)), [], "and writes no snapshot");
   });
 });
 

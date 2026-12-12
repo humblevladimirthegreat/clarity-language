@@ -57,9 +57,9 @@ let gitRun: GitRun = realGit;
 /** The commit a mocked `git rev-parse HEAD` answers. */
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
 
-/** A mocked git with nothing staged: `rev-parse HEAD` answers `HEAD`, any other `rev-parse` fails as outside a repo. */
+/** A mocked git with nothing staged and no backup: `rev-parse HEAD` answers `HEAD`, any other `rev-parse` fails. */
 function mockedGit(): GitMock {
-  return mockGit({ "rev-parse HEAD": HEAD, "rev-parse": gitFail("fatal: not a git repository"), "ls-files": "", add: "", commit: "" });
+  return mockGit({ "rev-parse HEAD": HEAD, "rev-parse": gitFail("fatal: not a git repository"), "ls-files": "", add: "", commit: "", "for-each-ref": "" });
 }
 
 /** A mocked git that fails every command, as outside a repo: the doctor's. */
@@ -189,8 +189,8 @@ describe("runner-ui server", () => {
     const status = await send("GET", "/api/status");
     assert.equal(status.status, 200);
     assert.equal(JSON.parse(status.text).running, false);
-    // The status asks the server's git for the main checkout, for the load log and for the usage.
-    assert.deepEqual(gitCalls(gitRun as GitMock), Array(2).fill("rev-parse --path-format=absolute --git-common-dir"));
+    // The status asks the server's git for the main checkout (for the load log and the usage), then for the backup refs.
+    assert.deepEqual(gitCalls(gitRun as GitMock), [...Array(2).fill("rev-parse --path-format=absolute --git-common-dir"), "for-each-ref --format=%(refname) %(objectname) refs/backlog/state refs/backlog/origin"]);
     // The test root is no git repo and has no backup, so the doctor's one line is the backup's note.
     assert.deepEqual((JSON.parse(status.text).doctor as { check: string }[]).filter((l) => l.check !== "backup"), []);
     const backlog = await send("GET", "/api/backlog");
@@ -774,7 +774,7 @@ describe("runner-ui server", () => {
 
   it("lists a claimed story in the status's sessionBuilds, with its fields", async () => {
     put([{ id: storyId("lone"), status: "running", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" }], { lone: { phases: ["1"], phase: "1" } });
-    gitRepo();
+    gitRun = mockGit({ "rev-parse --path-format=absolute --git-common-dir": join(root, ".git"), "rev-parse": gitFail("fatal: no such ref"), "for-each-ref": "" });
     seedSessionBuild(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
     const status = statusBodySchema.parse(JSON.parse((await send("GET", "/api/status")).text));
     assert.equal(status.sessionBuilds.length, 1);

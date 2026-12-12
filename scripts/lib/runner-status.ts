@@ -32,7 +32,7 @@ import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 import { epicFile, formatPhase, storyId } from "./plan-paths.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
 import { declaredAreas } from "./backlog-areas.ts";
-import type { GitRun } from "./git-run.ts";
+import { type GitRun, gitInput } from "./git-run.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
@@ -281,7 +281,7 @@ export function decisionLines(park: Park, indent: string): string[] {
  * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
  * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test; `opts.claims` is how
  * the claims are read (the clock, the transcripts' folder), for a test; `opts.git` runs the git of the main checkout's
- * root and of the claims (each callee's own default when absent), for a test.
+ * root, of the claims and of the backup count (each callee's own default when absent), for a test.
  */
 export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null; claims?: ClaimReadOptions; git?: GitRun } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
@@ -388,7 +388,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
-    backupBehind: (opts.backupBehind ?? backupBehind)(root),
+    backupBehind: opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: gitInput } : undefined),
     reloadCommand: readReloadCommand(root),
   };
 }

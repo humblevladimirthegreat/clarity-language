@@ -12,6 +12,7 @@ import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, store
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { STORIES_DIR, phaseName, storyId, epicFile } from "./plan-paths.ts";
 import { git } from "./git-run.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -51,13 +52,12 @@ function gitInit(at: string): void {
   assert.ok(init.ok, init.out);
 }
 
-/** Gives the git checkout `at` a store in its clone's git folder, with a record for each of `stories`. */
-function makeStore(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}): void {
+/** Gives the checkout `at` a store at `file` (by default in its clone's git folder), with a record for each of `stories`. */
+function makeStore(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}, file = storePath(at)): void {
   const seeded = seedRoot(at, stories, states);
   const dump = seeded.dump();
   seeded.close();
   forgetStore(at);
-  const file = storePath(at);
   mkdirSync(dirname(file), { recursive: true });
   createStore(file, backlogRules, dump).close();
 }
@@ -112,6 +112,18 @@ describe("storeFor", () => {
     assert.equal(storeFor(root), provided);
     assert.equal(storeFor(root).story(storyId("alpha")), null);
     provided.close();
+  });
+
+  it("finds the clone's store through the git it is given", () => {
+    const common = join(root, "common");
+    makeStore(root, [story("alpha", { priority: 2 })], {}, join(common, "backlog", "store.db"));
+    const run = mockGit({ "rev-parse --git-common-dir": `${common}\n` });
+    const store = storeFor(root, { git: run });
+    assert.deepEqual(Object.keys(store.all().stories), ["alpha"]);
+    assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir"]);
+    // Opened once: a later call, with or without a git, is handed the same store.
+    assert.equal(storeFor(root), store);
+    assert.equal(run.mock.callCount(), 1);
   });
 
   it("throws when none was provided and the default is set to none", () => {

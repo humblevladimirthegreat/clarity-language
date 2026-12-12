@@ -46,7 +46,7 @@ import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACT
 import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
-import { git as realGit, type GitRun } from "./lib/git-run.ts";
+import { git as realGit, gitInput, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from "./lib/backlog-areas.ts";
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
@@ -1306,8 +1306,8 @@ function eventLine(e: { seq: number; at: string; by: string; subject: Key; comma
 }
 
 /** The store's events, or those about `of`, oldest first and each line clipped. A long log is cut to its newest lines, with every line whole in a file under `root`'s `tmp/logs/`. */
-function stateLog(root: Checkout, of: Key | null): string[] {
-  const lines = storeFor(root).events(of ?? undefined).map(eventLine);
+function stateLog(root: Checkout, of: Key | null, git: GitRun): string[] {
+  const lines = storeFor(root, { git }).events(of ?? undefined).map(eventLine);
   const about = of ? ` about ${of.kind} ${of.id}` : "";
   if (!lines.length) return [`no events${about}`];
   if (lines.length <= STATE_LOG_LIMIT) return lines.map(clip);
@@ -1324,19 +1324,19 @@ const PUSH_WORDS: Record<BackupOutcome["push"], string> = {
   skipped: "not pushed",
 };
 
-/**
- * Backs the store of the checkout at `root` up and says what happened; exits 1 when `origin` does not hold the
- * snapshot afterwards.
- */
-function backup(root: Checkout): { lines: string[]; code: number } {
-  const r = backupStore(root, storeFor(root));
+/** A snapshot's git from the CLI's: the real one reads git's output untrimmed, as a blob's bytes need. */
+const snapshotGit = (git: GitRun) => ({ run: git === realGit ? gitRaw : git, input: gitInput });
+
+/** Backs the store of the checkout at `root` up and says what happened; exits 1 when `origin` lacks the snapshot then. */
+function backup(root: Checkout, git: GitRun): { lines: string[]; code: number } {
+  const r = backupStore(root, storeFor(root, { git }), snapshotGit(git));
   const head = `snapshot ${r.snapshot}${r.commit ? ` (${r.commit.slice(0, 12)})` : ""}, ${PUSH_WORDS[r.push]}`;
   return { lines: [r.ok ? head : `backlog: ${head}`, ...(r.out ? [r.out] : [])], code: r.ok ? 0 : 1 };
 }
 
 /** Builds the clone's store from its snapshot and says what it holds; exits 1 with the reason when none was built. */
-function restore(root: Checkout): { lines: string[]; code: number } {
-  const r = restoreStore(root, storePath(root));
+function restore(root: Checkout, git: GitRun): { lines: string[]; code: number } {
+  const r = restoreStore(root, storePath(root, git), snapshotGit(git));
   if (!r.ok) return { lines: [`backlog: ${r.message}`], code: 1 };
   return { lines: [`restored the store from the snapshot${r.fetched ? ", fetched from origin" : ""}: stories ${r.stories}, epics ${r.epics}, events ${r.events}`], code: 0 };
 }
@@ -1349,7 +1349,7 @@ function restore(root: Checkout): { lines: string[]; code: number } {
  */
 export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Record<string, string[]> {
   const root = checkoutAt(path);
-  storeFor(root).all();
+  storeFor(root, { git }).all();
   const backlog = loadBacklog(root, new Date());
   const status = runnerStatus(root, env, process.ppid, { backlog, claims: { git } });
   return {
@@ -1376,8 +1376,8 @@ function doctorRun(root: Checkout, git: GitRun): Outcome {
  * Stops a command whose answer every record bears on: throws the store's error, naming the record, when one does not
  * parse.
  */
-function checkRecords(root: Checkout): void {
-  storeFor(root).all();
+function checkRecords(root: Checkout, git: GitRun): void {
+  storeFor(root, { git }).all();
 }
 
 /**
@@ -1424,7 +1424,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
       return { lines, code };
     }
     if (args.command === "migrate") {
-      const upgrade = upgradeDryRun(root);
+      const upgrade = upgradeDryRun(root, { git });
       if (upgrade) return upgrade;
       // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
       const { store, lines, errors, code } = migrateDryRun(root, { git });
@@ -1432,15 +1432,15 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
       return { lines, errors, code };
     }
     // These load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
-    if (args.command === "backup") return backup(root);
-    if (args.command === "restore") return restore(root);
+    if (args.command === "backup") return backup(root, git);
+    if (args.command === "restore") return restore(root, git);
     if (args.command === "doctor") return doctorRun(root, git);
     if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env, git), code: 0 };
-    if (args.command === "state-log") return { lines: stateLog(root, args.of), code: 0 };
-    if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root);
+    if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
+    if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
     const backlog = loadBacklog(root, new Date());
     switch (args.command) {
       case "next":
