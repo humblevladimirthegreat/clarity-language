@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { LINT_JOBS } from "./changed-scope.ts";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
-import { git as realGit } from "./git-run.ts";
 import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "./plan-paths.ts";
 import { readSharedRecord, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
+import { commitFiles, testRepo } from "./test-repo.ts";
 import {
   changedBetween,
   LAST_FULL_REL,
@@ -230,26 +230,13 @@ describe("the shared store of full runs", () => {
 
   // The wiring: the real runner against a real repository, whose common git directory holds the store.
   it("with no own record, reuses the shared store's record for HEAD's inputs key, and the baseline's head is HEAD", () => {
-    const repo = realpathSync(root);
-    const run = (...args: string[]) => {
-      const r = realGit(repo, ...args);
-      assert.ok(r.ok, r.out);
-      return r.out;
-    };
-    const commit = (files: Record<string, string>) => {
-      for (const [path, text] of Object.entries(files)) {
-        mkdirSync(dirname(join(repo, path)), { recursive: true });
-        writeFileSync(join(repo, path), text);
-      }
-      run("add", "-A");
-      run("-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "c");
-      return run("rev-parse", "HEAD");
-    };
-    run("init", "--quiet", "-b", "main");
-    const first = commit({ "src/a.ts": "a\n", [`${STORIES_DIR}/s.md`]: "s\n" });
+    const repo = testRepo({ files: { "src/a.ts": "a\n", [`${STORIES_DIR}/s.md`]: "s\n" }, prefix: "verify-reuse-" });
+    const headOf = () => readFileSync(join(repo, ".git", "refs", "heads", "main"), "utf8").trim();
+    const first = headOf();
     recordFullRun(repo, { head: first, dirty: [], keys: ["tsc | x"], crashed: false });
     rmSync(join(repo, LAST_FULL_REL));
-    const head = commit({ [`${STORIES_DIR}/s.md`]: "changed\n", [`${PLANS_ACTIVE_DIR}/p.md`]: "p\n" });
+    commitFiles(repo, { [`${STORIES_DIR}/s.md`]: "changed\n", [`${PLANS_ACTIVE_DIR}/p.md`]: "p\n" });
+    const head = headOf();
     const pick = pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []);
     assert.ok(!("reason" in pick) && pick.from === "shared" && pick.record.head === first);
     if ("reason" in pick) return;
