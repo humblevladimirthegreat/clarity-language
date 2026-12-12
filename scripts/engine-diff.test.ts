@@ -1,7 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -33,7 +32,8 @@ import {
   unitRecordPath,
   type EngineRecords,
 } from "./lib/engine-diff-record.js";
-import { harnessRunLine, heavyLockPath, type HeavyLockSys, holdHeavyLock, recordUnitOwner } from "./lib/heavy-lock.mjs";
+import { busyFlock, flockFlags } from "./lib/heavy-lock-fake.ts";
+import { harnessRunLine, heavyLockPath, holdHeavyLock, recordUnitOwner } from "./lib/heavy-lock.mjs";
 
 const records = (kind: "parse" | "read", entries: Record<string, string>): EngineRecords => ({ [kind]: new Map(Object.entries(entries)) });
 
@@ -379,42 +379,21 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     it("waits for a save holding the parent's lock, then reads the record it wrote", async (t) => {
       const lock = parentLock();
       const errors = t.mock.method(console, "error", () => {});
-      const runs: { args: string[]; env: NodeJS.ProcessEnv }[] = [];
-      const exits: number[] = [];
-      const sys: Partial<HeavyLockSys> = {
-        spawnSync: (() => ({})) as unknown as HeavyLockSys["spawnSync"],
-        // The first flock (`-n`) finds the lock busy and exits 75 before the script starts; the second waits, and
-        // starts the script once the save has written its record and let the lock go.
-        spawn: ((_command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => {
-          runs.push({ args, env: options.env });
-          const fd3 = new EventEmitter();
-          const child = Object.assign(new EventEmitter(), { pid: 0, stdio: [null, null, null, fd3] });
-          const busy = runs.length === 1;
-          setImmediate(() => {
-            if (!busy) {
-              writeRecordIn(run, fork);
-              fd3.emit("data", "x");
-            }
-            child.emit("close", busy ? 75 : 0, null);
-          });
-          return child;
-        }) as unknown as HeavyLockSys["spawn"],
-        // Never the real kill: a signal that reached this process would be forwarded to the fake child's group.
-        kill: () => {},
-        exit: (code) => void exits.push(code),
-      };
+      // The second flock waits, and starts the script once the save has written its record and let the lock go.
+      const flock = busyFlock(() => writeRecordIn(run, fork));
       const record = unitRecord(unit);
       assert.deepEqual(record, { path: recordIn(run), parent: true });
       assert.equal(existsSync(record.path), false, "no record before the lock: the read waits for it");
-      await holdHeavyLock(unit, { env: {}, sys });
+      await holdHeavyLock(unit, { env: {}, sys: flock.sys });
       assert.deepEqual(
-        runs.map(({ args }) => args.slice(0, args.indexOf(lock) + 1)),
+        flock.runs.map((flockRun) => flockFlags(flockRun, lock)),
         [["-n", "-E", "75", lock], [lock]],
         "the unit takes its parent's lock: a try, then a blocking wait",
       );
       assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build or checks on this lock to finish (${lock})`]);
-      assert.ok(runs[1]!.env["HEAVY_LOCK_HELD"] === "1" || runs[1]!.env["HEAVY_CHECKOUT_HELD"] === "1", "the re-run under the lock is marked as holding it");
-      assert.deepEqual(exits, [0], "the run exits with the re-run's code");
+      const held = flock.runs[1]!.env;
+      assert.ok(held["HEAVY_LOCK_HELD"] === "1" || held["HEAVY_CHECKOUT_HELD"] === "1", "the re-run under the lock is marked as holding it");
+      assert.deepEqual(flock.exits, [0], "the run exits with the re-run's code");
       assert.equal((JSON.parse(readFileSync(record.path, "utf8")) as { head: string }).head, fork);
       rmSync(recordIn(run));
     });
