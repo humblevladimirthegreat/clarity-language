@@ -118,9 +118,9 @@
     "docs/meta/procedures/planning.md": {
       "(core)": 200,
       "check-ready": 1050,
-      "size-story": 2300,
-      "write-epic": 1550,
-      "write-story": 850
+      "size-story": 2250,
+      "write-epic": 1750,
+      "write-story": 950
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 200,
