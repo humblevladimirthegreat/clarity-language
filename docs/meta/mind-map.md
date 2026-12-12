@@ -2,7 +2,7 @@
 
 The code is `src/mind-map/`; the Map view on the [Inspect](../grammar/inspect.md) page draws the map, and `npm run mind-map` prints it.
 
-The interpreter's readings are the authority: the reader's classes are owned by the [classification table](interpreter.md#classification-table) and badge wording by `frameLabel` in [`labels.ts`](../../src/interpret/labels.ts). This page owns only the drawing rules, how each part of a reading becomes a node, a badge, a bracket or a marker; it decides no reading and holds no wording.
+The interpreter's readings are the authority: the reader's classes are owned by the [classification table](interpreter.md#classification-table) and the wording by the interpreter ([what the map never does](#what-the-map-never-does)). This page owns only the drawing rules, how each part of a reading becomes a node, a badge, a bracket or a marker; it decides no reading and holds no wording.
 
 The **mind map** draws a passage as a collapsible tree whose frame badges stay visible on a folded branch, so it still shows whose claim it is and how sure. Words that point elsewhere (pronouns, answers, stand-ins) become cross-link markers, never a second parent, so the map is always a tree (`src/mind-map/place.test.ts`).
 

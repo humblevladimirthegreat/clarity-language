@@ -79,7 +79,7 @@ Every row uses a form the grammar teaches; the owning section is the authority f
 
 ## Spec documents
 
-A spec is a `*.spec.ab` file in the solver fixture's line format, so `parseProbe` (`src/interpret/probe.ts`) reads it as one case, and `readSpec` (`src/spec/file.ts`) builds its log:
+A spec is a `*.spec.ab` file in the solver fixture's line format, read as one case into one log:
 
 - **A sentence:** an optional `@ id` line, then one Ageben sentence on its own line, then an optional `= English` line. A sentence with no `@ id` is named by its line number (`L12`). `#` starts a comment. A `---` or `?` line is an error.
 - **The English line** is the author's own, shown beside the morph gloss, so a reviewer who doesn't speak Ageben can check one against the other. It never feeds the meaning.
@@ -88,7 +88,7 @@ A spec is a `*.spec.ab` file in the solver fixture's line format, so `parseProbe
 
 ## Statement kinds
 
-Each sentence's kinds are what `statementKind` (`src/interpret/kinds.ts`) gives for its readings, one or more; its `KIND_ROWS` is the authority for which frames make which kind ([statement kinds](interpreter.md#statement-kinds)). The spec tooling adds no kind of its own.
+Each sentence's kinds are the [statement kinds](interpreter.md#statement-kinds) of its readings, one or more; the interpreter is the authority for which frames make which kind. The spec tooling adds no kind of its own.
 
 A requirement can be stated two ways, and they are two kinds, shown side by side: a say word makes a *requirement*, and a stacked act (`yol yal`) makes a *norm*. A reading with both gets both (`yol yal … hwovol` is a norm and a requirement). Both are allowed. The say word is house style in examples because it carries a source and a reach that the stacked act does not.
 
@@ -96,9 +96,9 @@ How to write SHOULD is open.
 
 ## The IR
 
-The IR is a view over the shared interpreter's readings, one record per sentence (`specRecords` in `src/spec/ir.ts`).
+The IR is a view over the shared interpreter's readings, one record per sentence (`src/spec/ir.ts`).
 
-`src/spec/` reads every field from a reading or a shared answer (`evidenceOf`, `standingOf`, `statementKind`, the solver's jobs) and never walks the parse tree ([parse or reading](interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a fix for the interpreter's classification table, so that every tool gets it at once.
+`src/spec/` reads every field from a reading or a shared answer (the interpreter's, or the solver's jobs) and never walks the parse tree ([parse or reading](interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a fix for the interpreter's classification table, so that every tool gets it at once.
 
 ## Checks
 
@@ -108,7 +108,7 @@ Every check is a query over the spec's log of readings or a solver job on it, na
 
 `npm run spec` checks a spec, writes the implementation prompt from it, renders it as glossed HTML for reviewers, and holds the implementer's own Ageben summary of what it built (a file in the same format) against it.
 
-The read-back (`src/spec/readback.ts`) pairs the summary's sentences with the spec's by their claims, using the matcher's `match` ([matching](interpreter.md#matching)). For each pair, `diffCanonical` (`src/interpret/equal.ts`) names the frames missing, extra or changed and the fields outside the frames that differ, under the rules of [equal readings](interpreter.md#equal-readings). A spec sentence with no pair is *missing*, and a summary sentence with no pair is *extra*. Then the solver's `clashes` runs over the two logs together: a clash with readings from both sides is a conflict between what was asked and what was built.
+The read-back (`src/spec/readback.ts`) pairs the summary's sentences with the spec's by their claims, using the matcher's `match` ([matching](interpreter.md#matching)). For each pair, the comparison names the frames missing, extra or changed and the fields outside the frames that differ, under the rules of [equal readings](interpreter.md#equal-readings). A spec sentence with no pair is *missing*, and a summary sentence with no pair is *extra*. Then the solver's `clashes` runs over the two logs together: a clash with readings from both sides is a conflict between what was asked and what was built.
 
 ## Vocabulary
 

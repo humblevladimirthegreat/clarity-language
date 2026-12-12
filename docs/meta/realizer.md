@@ -23,7 +23,7 @@ The realizer never reads a reading directly. It reads the **meaning view**: a co
 
 ## Canonical choices
 
-Where the grammar allows several forms with the same meaning, the realizer writes one. Each choice is stated on its grammar row's `prefer` ([what a row holds](grammar-tables.md#rows)), and the realizer reads the row when it writes the part ([code](#code)). `npm run round-trip -- --prefer` checks that the row's preferred form is the one the round trip writes back (`src/round-trip/prefer-witnesses.test.ts`). A choice must give a text that [equal readings](interpreter.md#equal-readings) finds the same as the original; when none does, the part is a gap.
+Where the grammar allows several forms with the same meaning, the realizer writes one. Each choice is stated on its grammar row's `prefer` ([what a row holds](grammar-tables.md#rows)), and the realizer reads the row when it writes the part ([code](#code)). `npm run round-trip -- --prefer` checks against the row's own witnesses that its preferred form is the one the round trip writes back (`src/round-trip/prefer-witnesses.test.ts`). A choice must give a text that [equal readings](interpreter.md#equal-readings) finds the same as the original; when none does, the part is a gap.
 
 Some choices stay code:
 
@@ -34,20 +34,20 @@ Some choices stay code:
 
 ## Round trip
 
-`realize(view, tables)` in `src/realize/realize.ts` takes one reading of the meaning view and returns its morph gloss with the Ageben that `spell` writes for it, or a **gap**: a kind, the key it is filed under and a detail. The kinds:
+`realize` in `src/realize/realize.ts` takes one reading of the meaning view and returns its morph gloss with the Ageben that `spell` writes for it, or a **gap**: a kind, the key it is filed under and a detail. The kinds:
 
 - `noRule`: the realizer has no rule for this key yet.
 - `missingValue`: the view lacks what the realizer needs to choose a word, a gap in the reader.
 - `noSpell`: the gloss does not spell.
 - `noParse`: the spelled line does not parse to one tree.
 
-A word's leaf gloss comes from the gloss index for its root, role letter and ending (`src/realize/words.ts`), so the realizer never writes an English label or a spelling itself.
+A word's leaf gloss comes from the gloss index (`src/realize/words.ts`), so the realizer never writes an English label or a spelling itself.
 
-`src/round-trip/round-trip.ts` reads each doc example as one turn of a log (`buildLog`), so links and pronouns cross its sentences. Each example gets one verdict: `ok`, `different`, `unsettled`, `gap:<kind>` or `skipped:<reason>`.
+The round trip reads each doc example as one turn of a log, so links and pronouns cross its sentences. Each example gets one verdict: `ok`, `different`, `unsettled`, `gap:<kind>` or `skipped:<reason>`.
 
 A gap is filed under the key of the reading's first part: its first frame's key, else its first claim detail's, its first stance list's or its first link's; a reading with none of these is the bare clause, filed as `claim` (`src/round-trip/round-trip.test.ts`). A trip that is not a gap is filed under the key of its first reading, or of the first reading that differs.
 
-A new frame family's rules go in a `src/realize/frames-<family>.ts` file that exports a `frameEntry`, and a new kind of claim detail in a `details-<family>.ts` file that exports a `detailEntry`; `npm run realizer-tables -- --write` then lists the entry for its table ([code](#code)).
+A new frame family or kind of claim detail gets a family file of its own ([adding a family](#code)).
 
 **The ratchet.** The ratchet holds an ok list (one line per `ok` trip), a count of failed trips per key, and the accepted notes. Its rules (`src/round-trip/round-trip.test.ts`; rule 2 over the whole corpus, `src/round-trip/round-trip-ratchet.test.ts`):
 
@@ -69,7 +69,7 @@ A trip stops at its first gap, so a key's count in the default run is only a low
 
 ### Probes
 
-Before opening a realizer file, run `npm run -s outline -- src/realize --exports` (`src/round-trip` likewise). `npm run realize -- view TEXT` shows a text's meaning view with what the realizer writes for it, `npm run realize -- spell GLOSS` spells a gloss as the realizer does, and `npm run spell-docs` lists the doc glosses that do not spell. Triage of a key starts with `npm run round-trip -- --tally KEY`; then `--detail KEY … --per-key 1` shows one trip in full from each key, and `npm run realize -- view --key KEY --has FIELD` finds the readings that carry a field. Before work that depends on spelling or on a reader field, run one probe over a few samples: a gloss that does not spell, or a field missing from the view, is a blocker to plan around, not to find mid-unit.
+Before opening a realizer file, run `npm run -s outline -- src/realize --exports` (`src/round-trip` likewise). `npm run realize` shows a text's meaning view and realization or spells a gloss as the realizer does, and `npm run spell-docs` lists the doc glosses that do not spell. Triage of a key starts with `npm run round-trip -- --tally KEY`, then `--detail`. Before work that depends on spelling or on a reader field, run one probe over a few samples: a gloss that does not spell, or a field missing from the view, is a blocker to plan around, not to find mid-unit.
 
 ### Reader fields
 
@@ -79,14 +79,13 @@ Before opening a realizer file, run `npm run -s outline -- src/realize --exports
 
 The realizer's rules live in family files, one file per family, so the files that dispatch to a family do not grow when one is added. A family joins its table by exporting an entry, a constant built by the table's helper.
 
-- An entry is one line, `export const NAME = <table>Entry(…`, in `src/realize/*.ts` or `src/parse/gloss-leaf*.ts`, not a test file. `npm run realizer-tables -- --write` lists each entry in a generated file, which holds exactly the entries (`src/realize/tables.test.ts`), and `--check`, which the build runs, writes nothing and fails when a generated file is out of date.
+- An entry is one line, `export const NAME = <table>Entry(…`, in `src/realize/*.ts` or `src/parse/gloss-leaf*.ts`, not a test file. `npm run realizer-tables -- --write` lists each entry in a generated file, which holds exactly the entries (`src/realize/tables.test.ts`); the build fails when a generated file is out of date.
 - A key that no entry claims is a `noRule` gap, as is a part whose family returns false (`src/round-trip/round-trip.test.ts`).
-- Each consumer builds its table from the generated list with `tableOf` the first time it is called, never while its module loads, since a table built at load would read an entry that is not set yet. `tableOf` throws when two entries claim one key, naming both files, so a clash fails a test instead of giving a wrong reading (`src/realize/tables.test.ts`).
+- Each consumer builds its table the first time it is called, never while its module loads, since a table built at load would read an entry that is not set yet. Two entries that claim one key fail a test instead of giving a wrong reading (`src/realize/tables.test.ts`).
 - A piece is a function of the `BodyContext` that returns its position's words, and a position holds one piece. A new piece goes in a new `body-<name>.ts` file; one that needs something the context lacks also adds the field to `BodyContext` and fills it in `bodyPieces`.
 - A new position is a hand edit to `body-order.ts`: the position with its anchor, and its place in both orders. That changes the clause order, which the grammar rarely does, so the plan names the one unit of a phase allowed to make it.
 - A site reads its row's `prefer` each time it writes, so a row edit changes the text with no code edit (`src/realize/rows.test.ts`).
-- A choice with a condition, a rewrite or a label names its function in `prefer.realize`. `REALIZE_FNS` ([`realize-fns.ts`](../../src/realize/realize-fns.ts)), shaped as the parser's [`PREDICATE_FNS`](grammar-tables.md#functions-that-stay), ties each name to its function by import, so renaming or removing one fails `tsc`, and gives a reason and a `why`, one line on why it stays code. Nothing calls a function through the table: the realizer calls its code directly. The test fails a `prefer.realize` of the expanded rows that is no key, a key no row names, and an entry with no function or no `why` (`src/realize/realize-fns.test.ts`).
-- `npm run round-trip -- --prefer` checks each row's `prefer` against the row's own witnesses, and a row with no accept witness that the round trip writes back as itself fails (`src/round-trip/prefer-witnesses.test.ts`).
+- A choice with a condition, a rewrite or a label names its function in `prefer.realize`, which `REALIZE_FNS` ([`realize-fns.ts`](../../src/realize/realize-fns.ts)) ties to its function and to a `why`, one line on why it stays code, as the parser's [`PREDICATE_FNS`](grammar-tables.md#functions-that-stay) does (`src/realize/realize-fns.test.ts`).
 - The reader puts `wohevem` ([knowing.md#when-unsure](../grammar/beginner/knowing.md#when-unsure)) on the frame of the word it marks, as an `unpicked` detail. A word writer passes the frame through `unpickedPieces` in `src/realize/unpicked.ts`, so the marker's word goes right before the marked word, in the same unit; before the tie `zoem` or a hooked join on `-m`, the marker is in the list part's `details` and goes right before the join word (`src/realize/unpicked.test.ts`). A writer that does not do this leaves the frame as a `noRule` gap.
 - A leaf's candidate forms keep the leaf families' order, and a family that marks its forms `last` stops the families after it, so the order changes what a leaf spells as. A new family takes a free order number between its neighbors, and `tableOf` sorts the families by number and throws when two share one (`src/realize/tables.test.ts`).
 - Only the tool writes a `*.generated.ts` file: a unit runs `--write` in its worktree so that its own checks see its entries, and never stages the output ([commits](procedures/conducting.md#commits)).

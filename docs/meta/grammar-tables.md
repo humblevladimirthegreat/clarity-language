@@ -2,7 +2,7 @@
 
 **Design authority:** the grammar pages under `docs/grammar/`. A row records what the engines do today, and where a page and an engine differ, the row follows the engine until the difference is ruled on.
 
-The grammar tables are typed rows under `src/grammar/` that state, for one family of forms, what the parser accepts and rejects, how words combine, and what a combination means. Each row cites the page sentence it rests on and carries example sentences the build runs, so a page cannot reword a rule away and an engine cannot drift from its rows without a failure. How each engine works stays in its own note: [interpreter](interpreter.md), [solver](solver.md), [realizer](realizer.md). `npm run class-row` and `npm run solve-rows` print the reader's classification keys and the solver's translation table from the rows, and a rule still in code is a key of `PREDICATE_FNS` or `SOLVE_FNS`.
+The grammar tables are typed rows under `src/grammar/` that state, for one family of forms, what the parser accepts and rejects, how words combine, and what a combination means. Each row cites the page sentence it rests on and carries example sentences the build runs, so a page cannot reword a rule away and an engine cannot drift from its rows without a failure. How each engine works stays in its own note: [interpreter](interpreter.md), [solver](solver.md), [realizer](realizer.md).
 
 ## What a row holds
 <a id="rows"></a>
@@ -13,7 +13,7 @@ A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
 
-The registry of construction and rejection ids is derived from the rows (`src/grammar/registry.ts`), and an entry's anchor is its `taughtAt` or `messageAt`, else the row's first cite, else its `site` (`src/grammar/registry.test.ts`). A summary, a message or a reader note is output text (`ConstructionError`'s message, the reading prompt), so it moves between rows character for character. A rejection id the parser raises before any row carries it takes its entry from the file's `unruledMessages` until a ruling gives it a row.
+The registry of construction and rejection ids is derived from the rows (`src/grammar/registry.ts`). A summary, a message or a reader note is output text (`ConstructionError`'s message, the reading prompt), so it moves between rows character for character. A rejection id the parser raises before any row carries it takes its entry from the file's `unruledMessages` until a ruling gives it a row.
 
 The reader's classification keys live on the rows: a construction row names the key its reading gives in `reads.classKey`, else the key its id maps to in `idKey`, and a frame key is a form of its family row (`forms`). A key no row states fails, and so do two different notes for one key (`src/grammar/check.test.ts`).
 
@@ -21,7 +21,7 @@ The reader's classification keys live on the rows: a construction row names the 
 
 Every family row, and every member row by its effective traits, agrees with the fields that state the same rule, and where they disagree the fix is the trait (`src/grammar/traits.test.ts`). Nothing derives from the traits yet, since the engine and the row blocks read the fields; deriving them is the idea `trait-tables.md`.
 
-A row's `solve` entry is a template or a function by name (`{ fn }`), and a `fn` entry carries the rule texts and head terms its function writes, so the function keeps only the guard and what it computes. A `fn` is a key of `SOLVE_FNS` (`src/interpret/solve-fns.ts`), so renaming or removing one fails `tsc`, and the test fails a `fn` that is no key (`src/interpret/solve-fns.test.ts`). An entry's `table` line makes it one row of the translation table, and the rows are the table's only copy.
+A row's `solve` entry is a template or a function by name (`{ fn }`), and a `fn` entry carries the rule texts and head terms its function writes, so the function keeps only the guard and what it computes. A `fn` is a key of `SOLVE_FNS` (`src/interpret/solve-fns.ts`), held as [functions that stay](#functions-that-stay) are. An entry's `table` line makes it one row of the translation table, and the rows are the table's only copy.
 
 A construction row's `prefer` states the form the realizer writes where several forms mean the same, one [canonical choice](realizer.md#canonical-choices).
 
@@ -77,9 +77,9 @@ Each generated row block on a grammar page carries one **stamp** line, right aft
 - **prose** is a hash of the section's prose and agent summary when the stamp was written: the heading's lines up to the next heading, with every generated block and badge left out.
 - **The rest** says how the stamp was written: `first stamp by WHO DATE`, or `confirmed by WHO DATE` with `prose changed` or `prose unchanged`, against the prose hash of the stamp it replaced. WHO is `agent` in a Claude Code session and `user` otherwise.
 
-`npm run grammar-rows -- --render` fails a block whose rows no longer hash to its stamp, with or without `--write`. Its message names the page and section, each row that changed with the fields that differ (against the block as git holds it at its stamp), the sentences those rows quote, and the section's agent summary. `--render --write` keeps a stamp line as it finds it and rewrites the rest of the block. It gives a new block its first stamp, since the new block's rows quote the section already.
+`npm run grammar-rows -- --render` fails a block whose rows no longer hash to its stamp, with or without `--write`, and shows what changed. `--render --write` keeps a stamp line as it finds it and rewrites the rest of the block. It gives a new block its first stamp, since the new block's rows quote the section already.
 
-**Confirming.** `npm run grammar-rows -- --confirm PAGE#ID` prints the same comparison for each block of the section the id is in, then writes a new stamp on each. Run it after editing the section's prose and agent summary, or after reading them and finding them still right. The stamp forces that look; it does not judge the sentence. A confirm with no prose change is the case to audit: `--bare-confirms` lists each block whose last confirm changed no prose or summary, with who confirmed it. A row cited only on a meta page has no block and no stamp.
+**Confirming.** `npm run grammar-rows -- --confirm PAGE#ID` prints the same comparison for each block of the section the id is in, then writes a new stamp on each. Run it after editing the section's prose and agent summary, or after reading them and finding them still right. The stamp forces that look; it does not judge the sentence. A confirm with no prose change is the case to audit, which `--bare-confirms` lists.
 
 ## Positions and scopes
 <a id="positions"></a>
@@ -89,10 +89,10 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 ## Tools
 <a id="tools"></a>
 
-- `npm run grammar-rows`: the rows' jobs: check, page coverage, lint, statuses, rulings, prose and render, the [section stamps](#stamps)' `--confirm` and `--bare-confirms`; `--help` lists its modes.
-- `npm run unassigned-rows`: renders, writes or checks the generated entries of the unassigned page, and finds the reservation rows that take a form.
+- `npm run grammar-rows`: the rows' jobs, the [section stamps](#stamps)' included; `--help` lists its modes.
+- `npm run unassigned-rows`: the generated entries of the unassigned page.
 - `npm run grammar-sets`: writes the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`) and fails when they are stale.
-- `npm run class-row`: prints a classification key's row, and the construction ids mapped to it.
+- `npm run class-row`: prints a classification key's row.
 - `npm run solve-rows`: prints the translation table from the rows.
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.
 - `npm run -s rejection-of`: prints, for each sentence, the value `engine-diff` records, with the matching reservation row's id after a failed word.

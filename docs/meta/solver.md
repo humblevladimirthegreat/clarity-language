@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-The solver answers questions that take more than one step over a log: *does this follow*, *could this be*, *what clashes*, *what to give up*, *why not*, *what stands*. It translates the log's [readings](interpreter.md#terms) to a Clingo program and runs it with `clingo-wasm`; `src/interpret/solve-clingo.ts` is the only file that imports `clingo-wasm`, and it keeps the last 512 solved calls in memory, keyed by program, models and arguments, since Clingo gives one program the same answer every time and a job often asks the same program again. The one-step matcher and its switches are the [interpreter's](interpreter.md#matching).
+The solver answers questions that take more than one step over a log: *does this follow*, *could this be*, *what clashes*, *what to give up*, *why not*, *what stands*. It translates the log's [readings](interpreter.md#terms) to a Clingo program and runs it with `clingo-wasm`; `src/interpret/solve-clingo.ts` is the only file that imports `clingo-wasm`, and it caches solved calls, since Clingo gives one program the same answer every time and a job often asks the same program again. The one-step matcher and its switches are the [interpreter's](interpreter.md#matching).
 
 The grammar pages decide every reading, through the [classification table](interpreter.md#classification-table). A row copies what a grammar anchor and its classification row already say; it never decides a reading.
 
@@ -94,7 +94,7 @@ MAY and *or* make several worlds, so MAY alone never makes anything follow (`src
 
 Arguments are the log's readings, and a nested reading (a hinge's clause, a quote) belongs to its reading. For each clash, the readings whose `fired` gives its two sides attack each other, both ways. A clash's premises are not attacked. An open universal never fires against a stated denial, so it neither attacks nor is attacked.
 
-`stands(log, {semantics})` labels each translated reading `in`, `out` (attacked by a reading that is in) or `undec`; the semantics are `grounded` (the default), `stable` or `preferred`. `in` is skeptical (in every extension), and `credulous` is brave (in some). With every attack mutual, grounded is exactly the unattacked readings (`src/interpret/solve.test.ts`), so the semantics differ only once a one-way attack exists.
+`stands` labels each translated reading `in`, `out` (attacked by a reading that is in) or `undec`; the semantics are `grounded` (the default), `stable` or `preferred`. `in` is skeptical (in every extension), and `credulous` is brave (in some). With every attack mutual, grounded is exactly the unattacked readings (`src/interpret/solve.test.ts`), so the semantics differ only once a one-way attack exists.
 
 ## Jobs
 
@@ -102,14 +102,14 @@ Arguments are the log's readings, and a nested reading (a hinge's clause, a quot
 
 | Job | Promises |
 |-----|----------|
-| `follows(log, question)` | An `Answer`, cautious: what holds in every world |
-| `couldBe(log, question)` | An `Answer`, brave: what holds in some world |
-| `clashes(log)` | The log's clashes, each with its atom and its readings in log order |
-| `giveUp(log)` | A smallest set of readings whose removal leaves a world with no clash |
-| `stands(log, {semantics})` | Each reading's label, the attacks and the extensions ([What stands](#what-stands)) |
-| `sayStands(log, act)` | The say words that fit the act, which were withdrawn and which hold, and a verdict on the act ([holders and say words](#holders-and-say-words)) |
-| `whyNot(log, claim)` | The smallest clash the claim joins, the claim itself left out |
-| `fill(log, question)` | What fills each blank of a fill question |
+| `follows` | An `Answer`, cautious: what holds in every world |
+| `couldBe` | An `Answer`, brave: what holds in some world |
+| `clashes` | The log's clashes, each with its atom and its readings in log order |
+| `giveUp` | A smallest set of readings whose removal leaves a world with no clash |
+| `stands` | Each reading's label, the attacks and the extensions ([What stands](#what-stands)) |
+| `sayStands` | The say words that fit the act, which were withdrawn and which hold, and a verdict on the act ([holders and say words](#holders-and-say-words)) |
+| `whyNot` | The smallest clash the claim joins, the claim itself left out |
+| `fill` | What fills each blank of a fill question |
 
 An `Answer`'s `verdict` is `yes`, `no`, `unknown`, `both` (the claim and its denial both follow), `beyond` (the question has a frame or part with no row, or is a fill question) or `refused` (the program is too large, or Clingo failed).
 
@@ -121,6 +121,6 @@ The [loop](interpreter.md#the-host) may await a job through a host's verdict: `H
 
 ## CLI
 
-`node scripts/reading.mjs` runs the jobs over a log file, with the subcommands `solve`, `clashes`, `stands`, `probe`, `ask` and `view`; `node scripts/reading.mjs <command> --help` lists each one's flags.
+`node scripts/reading.mjs` runs the jobs over a log file; its `--help` lists the commands.
 
-`npm run sweep` is the translation accounting sweep: it prints the readings left by reason and key and the unused parts by part key, and `npm run sweep -- --save` writes the counts to `tmp/state/sweep-accounting.json`. `npm run class-row -- KEY` prints a part key's classification row with the grammar file and line that state it.
+`npm run sweep` is the translation accounting sweep, and `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`. A part key's classification row: [classification table](interpreter.md#classification-table).

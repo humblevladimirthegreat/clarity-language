@@ -12,7 +12,7 @@ Built in Node by [`src/game/build.ts`](../../src/game/build.ts), for the page's 
 - **Error table**: one row per **Fix it** drill whose slip reduces to a role-letter swap, an ending swap, one word for another, or a turn word moved to the front, keyed by the parser's error for the wrong form ([`recast.ts`](../../src/game/recast.ts)).
 - **Fixed lines**: the glosses in `FIXED` ([`generate.ts`](../../src/game/generate.ts)), spelled with the bare gloss index; a gloss the index cannot spell is a content lint error.
 
-The engine is a host of the interpreter's loop ([`src/game/host.ts`](../../src/game/host.ts), [the host](interpreter.md#the-host)): every turn goes through `run`, so `Engine.turn(input)` returns a promise and the sandbox awaits each turn behind the one before. Composed commands and standing orders run by the interpreter's rules ([`standing-orders.ts`](../../src/interpret/standing-orders.ts)); the game adds no rule of its own and only narrates each step and firing. Tests: [`compose.test.ts`](../../src/game/compose.test.ts), [`engine.test.ts`](../../src/game/engine.test.ts).
+The engine is a host of the interpreter's loop ([`src/game/host.ts`](../../src/game/host.ts), [the host](interpreter.md#the-host)): every turn goes through `run`, so a turn is async and the sandbox awaits each turn behind the one before. Composed commands and standing orders run by the interpreter's rules ([`standing-orders.ts`](../../src/interpret/standing-orders.ts)); the game adds no rule of its own and only narrates each step and firing. Tests: [`compose.test.ts`](../../src/game/compose.test.ts), [`engine.test.ts`](../../src/game/engine.test.ts).
 
 ## Writing game content
 
