@@ -1,8 +1,7 @@
 # Test files allowed past the test cost budget (docs/meta/testing.md#test-cost), one `path<TAB>reason` row each.
 # The reason names what the file covers that a cheaper test could not. `npm test` warns on a row with no reason, and on
 # one whose file now runs well under the budget.
-scripts/lib/heavy-lock.test.ts	runs holders under real flock locks and slots in temp folders: lock order, waiting, signals and the slot cap are only shown by real processes contending
-scripts/lib/verify-snapshot.test.ts	runs the snapshot baseline in a throwaway checkout on a mocked git, with the real verify --wait and --changed waiting on its locks: that they wait is only shown by running them
+scripts/lib/heavy-lock.test.ts	its one real-process test runs npm-ci.mjs and a second heavy run under real flock locks and slots: that a lock is held by re-running the script under flock is only shown by real processes; every other test runs on a fake flock in process
 src/round-trip/round-trip-ratchet.test.ts	round-trips every doc example in docs/grammar against the stored ratchet: that no listed ok trip fails and no key at 0 gains a failure is only shown by realizing and rereading the whole corpus
 src/interpret/accounting.test.ts	runs every grammar example the find pass reads through translate() and walks each kept reading's parts: that no reading drops a part silently is only shown over the whole corpus, and reading it is most of the time
 src/interpret/solve.test.ts	asks the real clingo solver each row's question over its fixture log (some 500 distinct programs): what the solver concludes, and why, is only shown by solving
@@ -14,3 +13,5 @@ scripts/grammar-rows.test.ts	its one spawn of grammar-rows --render is the scrip
 scripts/hooks/procedure-at-edit.test.ts	its one spawn runs the hook as Claude Code does, stdin to stdout in a git checkout, which only running the hook shows; every other test calls decide in process
 scripts/lib/token-report-script.test.ts	its one spawn runs token-report.mjs under plain node, which shows the loader the backlog store's modules need is registered; only running the script shows that
 scripts/engine-diff-run.test.ts	builds the record's engines in child processes, with two jobs and with one: the sharded run's wiring is only shown by its spawns
+scripts/lib/backlog-store-procs.test.ts	its one test races two real processes writing one SQLite store, which one process with two connections would not show: the children's start is its cost, and the rules the race relies on are tested in process
+scripts/engine-diff.test.ts	its one spawn of engine-diff --wait is the script's wiring: --wait re-runs the script under flock, which only a real process holding the lock blocks; the unit lock waits run in process on a fake flock

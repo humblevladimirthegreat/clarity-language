@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { EventEmitter } from "node:events";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 
 import { resultJsonPath } from "../conduct.ts";
-import { type AgentLaunch, changedFiles, childEnv, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { type AgentLaunch, type AgentSys, changedFiles, childEnv, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
 import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { classifyGit, type GitFailure, git, gitRaw } from "./git-run.ts";
 
@@ -186,6 +187,9 @@ describe("run-queue procs: subagent spans", () => {
   });
 });
 
+/** What `claude --output-format json` prints at its end, as far as runAgent reads it. */
+const RESULT_OBJECT = '{"type":"result","result":"done","total_cost_usd":0.5}';
+
 describe("run-queue procs: agent lines", () => {
   let dir = "";
   let root = "";
@@ -194,30 +198,21 @@ describe("run-queue procs: agent lines", () => {
   let run: GitMock;
 
   before(() => {
-    for (const key of [...Object.keys(process.env).filter((k) => k.startsWith("GIT_")), "PATH", "TOKEN_REPORT_PROJECTS", "STUB_RESULT", "STUB_RESULT_PATH", "STUB_BACKDATE_MS"]) saved[key] = process.env[key];
+    for (const key of [...Object.keys(process.env).filter((k) => k.startsWith("GIT_")), "PATH", "TOKEN_REPORT_PROJECTS"]) saved[key] = process.env[key];
     for (const key of Object.keys(saved).filter((k) => k.startsWith("GIT_"))) delete process.env[key];
     dir = mkdtempSync(join(tmpdir(), "run-queue-procs-agent-"));
     root = join(dir, "repo");
     // A main checkout to `checkoutAt`; git itself is the mocked `run` below.
     mkdirSync(join(root, ".git"), { recursive: true });
     run = mockGit({ "rev-parse HEAD": "abc", "rev-parse --path-format=absolute --git-common-dir": join(root, ".git") }, "");
-    // A stub `claude`: it writes the result file the test names, then prints a result object. It waits first, as a
-    // file's mtime comes from a coarse clock that can lag the launch's start by a few milliseconds. With
-    // STUB_BACKDATE_MS it then sets the file's mtime that many milliseconds before now.
+    // A stub `claude` for the one test on a real process: a single `sh` that prints a result object and ends.
     const bin = join(dir, "bin");
     mkdirSync(bin);
-    const backdate = `if [ -n "$STUB_BACKDATE_MS" ]; then node -e "const t = (Date.now() - Number(process.env.STUB_BACKDATE_MS)) / 1000; require('fs').utimesSync(process.env.STUB_RESULT_PATH, t, t)"; fi`;
-    const stub = ["#!/bin/sh", 'if [ -n "$STUB_RESULT_PATH" ]; then sleep 0.05; printf \'%s\' "$STUB_RESULT" > "$STUB_RESULT_PATH"; fi', backdate, "printf '%s' '{\"type\":\"result\",\"result\":\"done\",\"total_cost_usd\":0.5}'", ""];
+    const stub = ["#!/bin/sh", `printf '%s' '${RESULT_OBJECT}'`, ""];
     writeFileSync(join(bin, "claude"), stub.join("\n"), { mode: 0o755 });
     mkdirSync(join(dir, "projects"));
     process.env["PATH"] = `${bin}:${saved["PATH"] ?? ""}`;
     process.env["TOKEN_REPORT_PROJECTS"] = join(dir, "projects");
-  });
-
-  afterEach(() => {
-    delete process.env["STUB_RESULT"];
-    delete process.env["STUB_RESULT_PATH"];
-    delete process.env["STUB_BACKDATE_MS"];
   });
 
   after(() => {
@@ -229,9 +224,35 @@ describe("run-queue procs: agent lines", () => {
     }
   });
 
+  const T0 = Date.parse("2026-12-05T01:00:00.000Z");
+  /**
+   * A fake `sys` for one launch or more: `claude` is a child that writes the result object to its stdout's file,
+   * runs `work` (what the agent does while it runs), and closes with 0; the clock gives `times` in turn, a launch's
+   * start and then its end, as milliseconds after T0.
+   */
+  function fakeSys(times: number[], work: () => void = () => {}): { sys: AgentSys; spawned: { command: string; cwd: string }[] } {
+    const spawned: { command: string; cwd: string }[] = [];
+    const left = [...times];
+    const start = ((command: string, _args: string[], options: { cwd: string; stdio: [string, number, number] }) => {
+      spawned.push({ command, cwd: options.cwd });
+      const child = new EventEmitter();
+      setImmediate(() => {
+        writeSync(options.stdio[1], RESULT_OBJECT);
+        work();
+        child.emit("close", 0, null);
+      });
+      return child;
+    }) as unknown as AgentSys["spawn"];
+    const now = () => {
+      assert.ok(left.length > 0, "the clock is read once at a launch's start and once at its end");
+      return new Date(T0 + left.shift()!);
+    };
+    return { sys: { spawn: start, now }, spawned };
+  }
+
   /** Runs one agent through `runAgent` in the temp repo and returns its line of full-runs.jsonl. */
-  async function lineOf(launch: Omit<AgentLaunch, "model" | "effort" | "prompt" | "cwd">): Promise<Record<string, unknown>> {
-    const ran = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, ...launch }, run);
+  async function lineOf(launch: Omit<AgentLaunch, "model" | "effort" | "prompt" | "cwd">, sys?: AgentSys): Promise<Record<string, unknown>> {
+    const ran = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, ...launch }, run, sys);
     logs.push(ran.log);
     assert.equal(ran.exit, 0);
     const lines = readFileSync(join(root, "tmp", "state", "full-runs.jsonl"), "utf8")
@@ -243,6 +264,8 @@ describe("run-queue procs: agent lines", () => {
     return mine[0]!;
   }
 
+  // Spawned on purpose, the one real process of runAgent's tests: the stub `claude` on PATH, whose stdout and exit
+  // show the spawn's wiring (the command, its output files, the exit code).
   it("writes a schema 2 line: role, story and wall_ms beside the cost", async () => {
     const line = await lineOf({ role: "retro", id: `rqp-one-${process.pid}` });
     assert.equal(line["schema"], 2);
@@ -255,30 +278,39 @@ describe("run-queue procs: agent lines", () => {
     assert.ok(!("phases_planned" in line) && !("small" in line));
   });
 
-  it("names an opt- id's story without the prefix, its proposal with it", async () => {
-    const line = await lineOf({ role: "optimization-applier", id: `opt-rqp-two-${process.pid}` });
-    assert.equal(line["story"], `rqp-two-${process.pid}`);
-    assert.equal(line["proposal"], `opt-rqp-two-${process.pid}.md`);
+  it("names an opt- id's story without the prefix, its proposal with it, and times the run by the clock", async () => {
+    const fake = fakeSys([0, 90_000]);
+    const line = await lineOf({ role: "optimization-applier", id: `opt-rqp-two-${process.pid}` }, fake.sys);
+    assert.deepEqual(fake.spawned, [{ command: "claude", cwd: root }]);
+    assert.deepEqual(
+      { story: line["story"], proposal: line["proposal"], start: line["start"], end: line["end"], wall_ms: line["wall_ms"], cost_usd: line["cost_usd"] },
+      { story: `rqp-two-${process.pid}`, proposal: `opt-rqp-two-${process.pid}.md`, start: "2026-12-05T01:00:00.000Z", end: "2026-12-05T01:01:30.000Z", wall_ms: 90_000, cost_usd: 0.5 },
+    );
   });
 
   it("keeps a resumed session's one line, its start the first launch's", async () => {
     const id = `rqp-three-${process.pid}`;
-    const line = await lineOf({ role: "retro", id });
-    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line["session"] as string });
-    assert.equal(resumed["start"], line["start"]);
-    assert.equal(resumed["wall_ms"], Date.parse(resumed["end"] as string) - Date.parse(line["start"] as string));
+    // The first launch runs a minute; the resumed one starts an hour later and runs two minutes.
+    const { sys } = fakeSys([0, 60_000, 3_600_000, 3_720_000]);
+    const line = await lineOf({ role: "retro", id }, sys);
+    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line["session"] as string }, sys);
+    assert.deepEqual([line["start"], line["wall_ms"]], ["2026-12-05T01:00:00.000Z", 60_000]);
+    assert.deepEqual([resumed["start"], resumed["end"], resumed["wall_ms"]], ["2026-12-05T01:00:00.000Z", "2026-12-05T02:02:00.000Z", 3_720_000]);
   });
 
   it("reads a result file stamped a little before the launch, and not one stamped well before it", async () => {
-    const read = async (id: string, backdateMs: number): Promise<unknown> => {
-      process.env["STUB_RESULT"] = '{"ok":true}';
-      process.env["STUB_RESULT_PATH"] = resultPath(root, { id, role: "retro" });
-      process.env["STUB_BACKDATE_MS"] = String(backdateMs);
-      const ran = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, role: "retro", id }, run);
+    // The agent writes its result file; the file's mtime is set `beforeMs` before the launch's start.
+    const read = async (id: string, beforeMs: number): Promise<unknown> => {
+      const path = resultPath(root, { id, role: "retro" });
+      const { sys } = fakeSys([0, 1000], () => {
+        writeFileSync(path, '{"ok":true}');
+        utimesSync(path, new Date(T0 - beforeMs), new Date(T0 - beforeMs));
+      });
+      const ran = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, role: "retro", id }, run, sys);
       logs.push(ran.log);
       return ran.result;
     };
-    // Written 50 ms after the launch, then stamped 500 ms before now: before the launch, within the slack.
+    // A file's mtime comes from a coarse clock that can lag the launch's start: within the slack it is this run's.
     assert.deepEqual(await read(`rqp-early-${process.pid}`, 500), { ok: true });
     assert.equal(await read(`rqp-stale-${process.pid}`, 5000), null, "an earlier run's file is not read");
   });

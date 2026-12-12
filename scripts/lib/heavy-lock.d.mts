@@ -5,6 +5,24 @@ export interface UnitOwnerRecord {
   owner: string;
   lock: string;
 }
+/** What a hold function reaches outside its own logic; a test swaps any of them. */
+export interface HeavyLockSys {
+  /** The clock, in milliseconds. */
+  now: () => number;
+  /** The wait between slot rounds. */
+  sleep: (ms: number) => Promise<void>;
+  spawn: typeof import("node:child_process").spawn;
+  spawnSync: typeof import("node:child_process").spawnSync;
+  kill: (pid: number, signal: NodeJS.Signals | number) => void;
+  /** The exit with the run's code; the real one never returns. */
+  exit: (code: number) => void;
+}
+/** The options of a hold function: shared, the environment read and passed on, and the parts of `sys` to swap. */
+export interface HoldOptions {
+  shared?: boolean;
+  env?: NodeJS.ProcessEnv;
+  sys?: Partial<HeavyLockSys>;
+}
 export const UNIT_OWNER_FILE: string;
 /** The exit code of a heavy run stopped at HEAVY_RUN_TIMEOUT_MS. */
 export const TIMED_OUT: number;
@@ -16,9 +34,9 @@ export function heavySlotCount(env?: NodeJS.ProcessEnv): number;
 export function heavySlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
-export function holdHeavyLock(root: string, options?: { shared?: boolean }): Promise<void>;
+export function holdHeavyLock(root: string, options?: HoldOptions): Promise<void>;
 export function recallLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
-export function holdRecallLock(root: string, options?: { shared?: boolean }): Promise<void>;
+export function holdRecallLock(root: string, options?: HoldOptions): Promise<void>;
 export function harnessLockPath(root: string, name: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function holdHarnessLock(root: string, name: string, options?: { shared?: boolean }): Promise<void>;
 export function recordHarnessRun(file: string, args?: string[]): void;

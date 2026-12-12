@@ -389,15 +389,18 @@ const underHeavyLock = (): boolean => Boolean(process.env["HEAVY_LOCK_HELD"] || 
  * save, or a build): takes the lock shared and lets it go at once. Not `holdHeavyLock`'s shared hold, which
  * keeps the lock for the whole re-run: a full save after a failed reuse takes that lock exclusive, and would
  * wait on the shared hold it runs under. `lock` is the checkout's heavy lock (`heavyLockPath`). Without flock
- * or a lock it returns at once.
+ * or a lock it returns at once. `run` starts each flock (a test passes a fake).
  */
-export function waitForParentLock(lock: string | null): void {
+export function waitForParentLock(lock: string | null, run: FlockRun = spawnSync): void {
   if (!lock) return;
-  const free = spawnSync("flock", ["-s", "-n", "-E", "75", lock, "true"], { stdio: "ignore" });
+  const free = run("flock", ["-s", "-n", "-E", "75", lock, "true"], { stdio: "ignore" });
   if (free.error || free.status !== 75) return;
   console.error(`waiting for a build or checks in the parent checkout to finish (${lock})`);
-  spawnSync("flock", ["-s", lock, "true"], { stdio: "ignore" });
+  run("flock", ["-s", lock, "true"], { stdio: "ignore" });
 }
+
+/** What waitForParentLock needs of `spawnSync`. */
+export type FlockRun = (command: string, args: string[], options: { stdio: "ignore" }) => { error?: Error; status: number | null };
 
 /** The default job count: 6, and 2 during a wave or inside a unit worktree, where other runs share the machine. */
 function defaultJobs(): number {
