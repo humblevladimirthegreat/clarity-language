@@ -203,19 +203,23 @@ onBeforeUnmount(() => {
         type="button"
         :class="{ active: stage === level.value }"
         :aria-pressed="stage === level.value"
+        :title="level.value ? `Show only grammar taught up to ${level.label}` : 'Show grammar from every level'"
         @click="stage = level.value"
       >
         {{ level.label }}
       </button>
     </div>
     <div class="prompt-row">
-      <button type="button" class="prompt-button" :disabled="!canCopyPrompt" @click="copyPrompt">
+      <button
+        type="button"
+        class="prompt-button"
+        title="Copy a prompt that asks an LLM to write the Ageben: these suggestions, the writing rules and matching doc examples, one numbered line per English line"
+        :disabled="!canCopyPrompt"
+        @click="copyPrompt"
+      >
         {{ promptCopied ? 'Copied' : 'Copy Helper Prompt' }}
       </button>
-      <span class="prompt-note">
-        An Ageben-writing prompt for an LLM: these suggestions, the writing rules, and matching doc
-        examples, one numbered line per English line. Paste its answer in the draft box below.
-      </span>
+      <span class="prompt-note">Paste the LLM's answer in the draft box below.</span>
     </div>
     <p v-if="promptError" class="warn" role="status">{{ promptError }}</p>
     <p v-if="loadError" class="warn">Could not load the English helper. {{ loadError }}</p>
@@ -328,7 +332,7 @@ onBeforeUnmount(() => {
           placeholder="Write the sentence from the suggestions…"
         />
       </label>
-      <button type="button" class="send" :disabled="!draft.trim()" @click="sendToInspector">
+      <button type="button" class="send" title="Check the draft in the inspector above" :disabled="!draft.trim()" @click="sendToInspector">
         Send to inspector
       </button>
     </div>

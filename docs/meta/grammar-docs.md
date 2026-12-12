@@ -234,6 +234,12 @@ The page is the source of truth, so explaining never changes the language:
 
 Orientation pages, [terminology.md](../grammar/terminology.md), tool pages and cheat sheets teach no forms, so they take the [tone](doc-style.md#tone) guidelines without these tests.
 
+## Tool pages
+<a id="tool-pages"></a>
+<!-- when: task=write-prose -->
+
+A tool page ([Inspect](../grammar/inspect.md), and any page built around a component) says only what its controls cannot: what the tool is for, how it reads its input, and keys or input syntax no control shows. What a control does goes in its label and its hover text (`title`), never in page prose, a table row or a note beside it; a control whose label is not enough gets hover text, not a sentence. Cut a sentence that restates a label, a placeholder or hover text, or that says what using the tool shows at once.
+
 ## Agent summaries
 <a id="agent-summaries"></a>
 <!-- when: task=write-agent-summary; runs=lint:agent-summaries -->

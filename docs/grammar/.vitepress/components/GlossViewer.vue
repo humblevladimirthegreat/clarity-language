@@ -182,12 +182,16 @@ onBeforeUnmount(() => {
     </p>
     <p v-if="ipaPreview" class="ipa" lang="und-Latn-fonipa">IPA: {{ ipaPreview }}</p>
     <div class="prompt-row">
-      <button type="button" class="prompt-button" :disabled="!canCopyPrompt" @click="copyPrompt">
+      <button
+        type="button"
+        class="prompt-button"
+        title="Copy a prompt that asks an LLM to translate the passage above into English"
+        :disabled="!canCopyPrompt"
+        @click="copyPrompt"
+      >
         {{ promptCopied ? 'Copied' : 'Copy Translation Prompt' }}
       </button>
-      <span class="prompt-note">
-        An English-translation AI prompt for the above passage. Use a model at least as intelligent as Claude Opus 5.5.
-      </span>
+      <span class="prompt-note">Use a model at least as capable as Claude Opus 5.5.</span>
     </div>
     <p v-if="promptError" class="warn" role="status">{{ promptError }}</p>
     <p v-if="status === 'error'" class="warn">Could not load lexicon. {{ errorMessage }}</p>
@@ -209,16 +213,12 @@ onBeforeUnmount(() => {
       />
     </ClientOnly>
     <p v-if="view === 'gloss'" class="hint">
-      Hover for a short gloss. The morph gloss above shows phrase structure: <code>[ … ]</code> groups a unit, and labels such as <code>NAME[…]</code> or <code>CITE[…]</code> mark packages. Click or highlight a word for a floating inspect card. Highlight a
-      join or span fence, or click a <code>SCOPE</code> label, to inspect the construction. Pin or press Enter for the
-      full breakdown beside the stream. Copy uses the romanized surface form (not English). Arrow
-      keys walk words; <kbd>g</kbd> opens Why; <kbd>Esc</kbd>
-      closes the card. IPA expands number shorthand and span brackets. Foreign
-      <code>&lt;&gt;</code> interiors and compact loans are skipped.
+      In the morph gloss, <code>[ … ]</code> groups a unit, and labels such as <code>NAME[…]</code> or <code>CITE[…]</code> mark packages. Click or highlight a word for its card; highlight a
+      join or span fence, or click a <code>SCOPE</code> label, for the construction's. Arrow keys walk words;
+      <kbd>Enter</kbd> pins the card beside the stream; <kbd>g</kbd> opens Why; <kbd>Esc</kbd>
+      closes the card. IPA expands number shorthand and span brackets, and skips foreign
+      <code>&lt;&gt;</code> interiors and compact loans.
     </p>
-    <div v-if="view === 'map'" class="map-help">
-      <slot />
-    </div>
   </div>
 </template>
 
@@ -320,9 +320,6 @@ textarea:focus {
   font-size: 0.9rem;
 }
 
-.map-help {
-  margin-top: 1rem;
-}
 
 .morph {
   margin: 0.85rem 0 0;
