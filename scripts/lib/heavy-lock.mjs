@@ -328,15 +328,15 @@ function lockHolders(file) {
  * Otherwise it re-runs the script under the checkout lock and then under the first free slot, and
  * exits with the re-run's exit code. `shared` takes the checkout lock beside other shared holders,
  * excludes only a heavy run, and takes no slot. `env` is the environment read and passed on; `sys` swaps
- * what REAL_SYS holds.
+ * what REAL_SYS holds; `run` runs git, for the lock and slot paths.
  */
-export async function holdHeavyLock(root, { shared = false, env = process.env, sys = {} } = {}) {
+export async function holdHeavyLock(root, { shared = false, env = process.env, sys = {}, run = cleanGit.git } = {}) {
   const s = { ...REAL_SYS, ...sys };
   if (env.HEAVY_LOCK_HELD) return;
-  if (shared) return holdLock(heavyLockPath(root, env), "HEAVY_LOCK_HELD", true, "a build", env, s);
-  if (env[CHECKOUT_HELD]) return holdHeavySlot(root, env, s);
-  const held = heavySlotsDir(root, env) ? CHECKOUT_HELD : "HEAVY_LOCK_HELD";
-  await holdLock(heavyLockPath(root, env), held, false, "a build or checks", env, s);
+  if (shared) return holdLock(heavyLockPath(root, env, run), "HEAVY_LOCK_HELD", true, "a build", env, s);
+  if (env[CHECKOUT_HELD]) return holdHeavySlot(root, env, s, run);
+  const held = heavySlotsDir(root, env, run) ? CHECKOUT_HELD : "HEAVY_LOCK_HELD";
+  await holdLock(heavyLockPath(root, env, run), held, false, "a build or checks", env, s);
 }
 
 /**
@@ -433,10 +433,10 @@ async function holdLock(lock, held, shared, waitingFor, baseEnv = process.env, s
 /**
  * Under the checkout lock, re-runs the calling script under the first slot that frees, with
  * HEAVY_LOCK_HELD=1, logs the run, and exits with its code. Each round tries every free slot with
- * `flock -n`, so it never waits on one slot while another frees; between rounds it sleeps.
+ * `flock -n`, so it never waits on one slot while another frees; between rounds it sleeps. `git` runs git.
  */
-async function holdHeavySlot(root, baseEnv, sys) {
-  const dir = heavySlotsDir(root, baseEnv);
+async function holdHeavySlot(root, baseEnv, sys, git) {
+  const dir = heavySlotsDir(root, baseEnv, git);
   const env = { ...baseEnv, HEAVY_LOCK_HELD: "1" };
   delete env[CHECKOUT_HELD];
   if (!dir) {
@@ -476,7 +476,7 @@ async function holdHeavySlot(root, baseEnv, sys) {
         continue;
       }
       clearHolder(holderFile);
-      logHeavyRun(root, baseEnv, { asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut });
+      logHeavyRun(root, baseEnv, { asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut }, git);
       return sys.exit(code);
     }
     if (sys.now() - reported >= WAIT_REPORT_MS) {
@@ -555,9 +555,9 @@ function slotPollMs(env) {
   return /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : DEFAULT_POLL_MS;
 }
 
-/** Appends the ended heavy run's line to the heavy-run log; a log that cannot be written costs only a warning. */
-function logHeavyRun(root, env, run) {
-  const file = heavyRunLogPath(root, env);
+/** Appends the ended heavy run's line to the heavy-run log, found through `git`; a log that cannot be written costs only a warning. */
+function logHeavyRun(root, env, run, git) {
+  const file = heavyRunLogPath(root, env, git);
   if (!file) return;
   const record = {
     ...runIdentity(root),

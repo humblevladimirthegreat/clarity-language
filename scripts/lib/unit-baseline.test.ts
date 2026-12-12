@@ -1,17 +1,17 @@
-// Runs on a mocked git over a temp folder, and in one test on a temp git repo with a unit worktree made the way
-// `unit-worktree add` makes one (git worktree add, recordUnitOwner, unit-fork.json), never on this checkout. The wait test takes
-// the heavy lock on a fake flock (heavy-lock-fake.ts) and a mocked git, in process: it starts no process and holds no
-// real lock. The module's real processes are the one real repository's git; the wait on a real flock is heavy-lock.test.ts's.
+// Runs on a mocked git over a temp folder, and in one test on a temp git repo for the HEAD lookup, never on this
+// checkout. The wait test takes the heavy lock on a fake flock (heavy-lock-fake.ts) and a mocked git, in process: it
+// starts no process and holds no real lock. The module's real process is that one test's git; the wait on a real flock
+// is heavy-lock.test.ts's.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git as realGit } from "./git-run.ts";
 import { busyFlock, flockFlags } from "./heavy-lock-fake.ts";
 import { heavyLockPath, holdHeavyLock, recordUnitOwner } from "./heavy-lock.mjs";
+import { testRepo } from "./test-repo.ts";
 import { forkCommit, readUnitBaseline, unitBaselinePath } from "./unit-baseline.ts";
 
 const BASELINE = join("tmp", "state", "verify-baseline.json");
@@ -83,6 +83,18 @@ describe("unit baseline", () => {
     assert.deepEqual(readUnitBaseline(repo, run), { path: join(repo, BASELINE), text: null, warning: null });
   });
 
+  it("warns when the parent's baseline is not from the unit's fork, and never outside a unit", () => {
+    const run = mockRun();
+    const other = "0123456789abcdef0123456789abcdef01234567";
+    writeBaseline(repo, baselineText(other, "parent"));
+    assert.deepEqual(readUnitBaseline(unit, run), {
+      path: join(repo, BASELINE),
+      text: baselineText(other, "parent"),
+      warning: `baseline from ${other.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`,
+    });
+    assert.equal(readUnitBaseline(repo, run).warning, null);
+  });
+
   it("warns that the parent checkout reruns a baseline with no head", () => {
     writeBaseline(repo, JSON.stringify({ result: "parent" }));
     assert.equal(readUnitBaseline(unit, mockRun()).warning, "baseline has no head: the parent checkout runs verify -- --baseline --reuse");
@@ -99,7 +111,7 @@ describe("unit baseline", () => {
 
   // What verify.ts does in a scoped run, in process: the heavy lock shared, then the baseline. The lock is the
   // parent's, busy at the first try as while its baseline runs; the baseline is written before the lock comes free.
-  // `holdHeavyLock` takes no git runner, so the lock the unit's record names is handed to it as HEAVY_LOCK_PATH.
+  // `holdHeavyLock` finds it through the unit's record, on the mocked git.
   it("a scoped read in the unit waits for the parent's baseline and reads the finished file", async (t) => {
     const run = mockRun();
     const text = baselineText(fork, "finished");
@@ -108,7 +120,7 @@ describe("unit baseline", () => {
     const errors = t.mock.method(console, "error", () => {});
     const flock = busyFlock(() => writeBaseline(repo, text));
     assert.equal(readUnitBaseline(unit, run).text, null, "no baseline while the parent's runs");
-    await holdHeavyLock(unit, { shared: true, env: { HEAVY_LOCK_PATH: lock }, sys: flock.sys });
+    await holdHeavyLock(unit, { shared: true, env: {}, sys: flock.sys, run });
     assert.deepEqual(
       flock.runs.map((held) => flockFlags(held, lock)),
       [["-s", "-n", "-E", "75", lock], ["-s", lock]],
@@ -120,37 +132,9 @@ describe("unit baseline", () => {
   });
 });
 
-// The wiring: a real temp git repo with a unit worktree made the way `unit-worktree add` makes one. The file's one test that runs git.
-it("in a real repository, a unit reads its parent's baseline and lock, and warns when the baseline is not from the fork", (t) => {
-  const git = (cwd: string, ...args: string[]): string => {
-    const r = realGit(cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args);
-    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-    return r.out;
-  };
-  const repo = realpathSync(mkdtempSync(join(tmpdir(), "unit-baseline-")));
-  t.after(() => rmSync(repo, { recursive: true, force: true }));
-  git(repo, "init", "--quiet", "-b", "main");
-  git(repo, "commit", "--quiet", "--allow-empty", "-m", "init");
-  const fork = git(repo, "rev-parse", "HEAD");
-  const unit = join(repo, "tmp", "worktrees", "U1");
-  git(repo, "worktree", "add", "--quiet", "-b", "unit/U1", unit);
-  recordUnitOwner(unit, repo);
-  mkdirSync(join(unit, "tmp", "state"), { recursive: true });
-  writeFileSync(join(unit, UNIT_FORK), `${JSON.stringify({ head: fork })}\n`);
-  // The worker's commit: the unit's HEAD is no longer the fork.
-  git(unit, "commit", "--quiet", "--allow-empty", "-m", "work");
-
-  // The lock a scoped read in the unit waits on is the parent's.
-  assert.equal(heavyLockPath(unit, {}), join(repo, ".git", "heavy.lock"));
-  const other = "0123456789abcdef0123456789abcdef01234567";
-  writeBaseline(repo, baselineText(other, "parent"));
-  assert.deepEqual(readUnitBaseline(unit), {
-    path: join(repo, BASELINE),
-    text: baselineText(other, "parent"),
-    warning: `baseline from ${other.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`,
-  });
-  // Outside a unit nothing changes: no warning.
-  assert.equal(readUnitBaseline(repo).warning, null);
-  writeBaseline(repo, baselineText(fork, "parent"));
-  assert.equal(readUnitBaseline(unit).warning, null);
+// The one lookup unit-baseline.ts makes itself, HEAD, on a real repo (the unit's lock and owner record are heavy-lock's,
+// tested on a real repo in heavy-lock-repo.test.ts and unit-worktree.test.ts).
+it("in a real repository, takes the fork from HEAD when there is no unit-fork.json", () => {
+  const repo = testRepo({ message: "init", prefix: "unit-baseline-" });
+  assert.equal(forkCommit(repo), readFileSync(join(repo, ".git", "refs", "heads", "main"), "utf8").trim());
 });
