@@ -1,4 +1,4 @@
-// When the runner reloads after a story (`queues.md#starting-stopping-resuming`): the runner's own code, as the closure
+// When the runner reloads after a story (`queues.md#reload`): the runner's own code, as the closure
 // of relative imports from `scripts/run-queue.ts`, the reload a flagged story asks for in the settings on its merge,
 // the reload a merge forces when it raises the backlog store's version above the runner's own, and the code change a
 // story without the flag skips instead: a code change alone never reloads the runner.
@@ -17,7 +17,7 @@ import { readRequired } from "../../src/fs-required.ts";
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
  * as the `.ts` file beside it when that exists. Paths are relative to `root`, with `/`, sorted. Packages and `node:`
  * modules are left out, and so are targets that do not exist. The launcher block at the end of `main()` reads the same
- * files, but a merge that changes it still reloads only the child (`queues.md#starting-stopping-resuming`).
+ * files, but a merge that changes it still reloads only the child (`queues.md#reload`).
  */
 export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string[] {
   const seen = new Set<string>();
@@ -109,7 +109,7 @@ export function staleLine(by: string, files: string[]): string {
 
 /**
  * Asks for a reload in the settings when the story just merged asks the runner to reload on its new code
- * (`queues.md#starting-stopping-resuming`): its `"reload": true` only, sent by the process that merged it (`tr.writer`:
+ * (`queues.md#reload`): its `"reload": true` only, sent by the process that merged it (`tr.writer`:
  * the runner, the cloud watcher or a `--session` landing) with the reason `story flag: <id>`. The store holds no settings
  * before the runner's first launch, so there is no runner to reload then: the refusal is logged. A merge commit whose
  * diff touches the runner's code does not reload by itself, at any `parallel`: it is logged and noted in the lock as

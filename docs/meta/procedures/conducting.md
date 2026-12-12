@@ -212,6 +212,8 @@ The user keeps what the audit cannot see or cannot undo. These stay **blocking**
 
 [Stop and alert](#stop-and-alert) is unchanged. An option that makes a parse ambiguous is never taken, so it is not a decision.
 
+#### Ruling rules
+
 Every other blocking or review-later decision is settled by the phase owner and logged under one of these rules:
 
 | Rule | The decision | How it is settled |
@@ -228,7 +230,9 @@ The two [tie-break rules](#decision-classes) change:
 - When the class is unclear, take the looser one and mark the ruling *flagged*.
 - When later clusters or phases would build on the decision, mark it *load-bearing*. It does not move up a class.
 
-**Low confidence.** No decision waits until its confidence reaches medium: the confidence is the agent's own report, and a question of taste never gets there. What the owner does follows from what the write-up names as settling the decision:
+#### Low confidence
+
+No decision waits until its confidence reaches medium: the confidence is the agent's own report, and a question of taste never gets there. What the owner does follows from what the write-up names as settling the decision:
 
 | What would settle it | What the phase owner does |
 |----------------------|-------------------------|
@@ -242,7 +246,9 @@ Every ruling settled at low confidence is marked *flagged*.
 - **When a tripwire fires,** the item is reverted, and the owner takes the other option or leaves the decision open. The ruling's ledger line goes with the revert.
 - **A low-confidence load-bearing ruling** has the clusters that build on it taken last, so a tripwire that fires reverts one cluster. When it fires after a later phase has built on the ruling, that is a [stop-and-alert](#stop-and-alert) finding.
 
-**The ledger.** Each logged decision is one line of [`src/grammar/agent-rulings.tsv`](../../../src/grammar/agent-rulings.tsv), in place of its own commit and its *Decided by agent* entry. The line lands in the commit of the cluster that carries the decision out; a leaf's prompt gives it the line to append. The cells, tab-separated:
+#### The rulings ledger
+
+Each logged decision is one line of [`src/grammar/agent-rulings.tsv`](../../../src/grammar/agent-rulings.tsv), in place of its own commit and its *Decided by agent* entry. The line lands in the commit of the cluster that carries the decision out; a leaf's prompt gives it the line to append. The cells, tab-separated:
 
 | Cell | Holds |
 |------|-------|

@@ -9,7 +9,7 @@ import type { GrammarFile } from "./types.js";
 /** The ledger's path from the repo root. */
 export const RULINGS_FILE = "src/grammar/agent-rulings.tsv";
 
-/** The default rule or the kind of decision a ruling applied, the closed list of conducting.md#audited-runs. */
+/** The default rule or the kind of decision a ruling applied, the closed list of conducting.md#ruling-rules. */
 export const RULING_RULES = [
   "page-wins",
   "rule-covers",
