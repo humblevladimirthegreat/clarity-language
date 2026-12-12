@@ -4,8 +4,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 import { format } from "node:util";
+
+import clingo from "clingo-wasm";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask } from "./ask.js";
@@ -296,6 +298,21 @@ describe("reading CLI: solve, clashes and stands", () => {
 
     it("exits 1 on an unreadable file", async () => {
       assert.equal((await run("probe", join(dir, "missing.txt"))).status, 1);
+    });
+
+    it("prints every case and exits 1 when one crashed", async () => {
+      // A solver result of a shape the code was not written for crashes each case; the first does not stop the second.
+      const crashFile = join(dir, "probe-crash.txt");
+      writeFileSync(crashFile, ["zahelan thomam vudurul vul.", "--- second", "zahelan vewobol vul."].join("\n"));
+      const solver = mock.method(clingo, "run", async () => ({ Result: "SATISFIABLE", Call: [{ Witnesses: [{ Value: 0 }] }] }));
+      try {
+        const out = await run("probe", crashFile);
+        assert.equal(out.status, 1);
+        assert.equal(out.stdout.match(/^===/gm)?.length, 2);
+        assert.equal(out.stdout.match(/^error /gm)?.length, 2);
+      } finally {
+        solver.mock.restore();
+      }
     });
   });
 });
