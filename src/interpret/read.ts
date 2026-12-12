@@ -12,7 +12,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { titledPhrases } from "../parse/scope.js";
-import { SKIP, visitUnit } from "../parse/ast-walk.js";
+import { clauseIslandGroup, SKIP, visitUnit } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
 import { isGenericPronoun } from "../parse/resolve.js";
@@ -545,7 +545,9 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const readings = members.map((member, i) => readClause(member, here.utterance, here.body, `${here.reading.id}/m${i}`, here.ctx));
       const joins = coord.links.map((l) => l.join);
       const join = joins[joins.length - 1];
-      const terms: Term[] = readings.map((reading) => ({ kind: "clause", reading }));
+      // A clause that is an island of clauses (`A xol { B xel C }`) is that group, a list term, as a left group is
+      // (scope-islands.md#clause-groups): its reading holds only the island.
+      const terms: Term[] = readings.map((reading, i) => (clauseIslandGroup(members[i]!) ? islandGroupTerm(reading) : { kind: "clause", reading }));
       // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
       readings.forEach((r, i) => {
         if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
@@ -564,6 +566,14 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       return;
     }
   }
+}
+
+/** The clause list a clause-group island's reading holds: the reading of its island's clause join. */
+function islandGroupTerm(reading: Reading): Term {
+  const [detail, ...rest] = reading.claim.details;
+  const group = detail?.kind === "island" && rest.length === 0 ? detail.content?.[0]?.claim.clauses : undefined;
+  invariant(group, `a clause-group island reads as one island with a clause list (${reading.id})`);
+  return group;
 }
 
 // ── Readings ────────────────────────────────────────────────────────────────

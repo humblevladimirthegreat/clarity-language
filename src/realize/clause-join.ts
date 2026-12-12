@@ -60,7 +60,8 @@ function checkOuter(view: MeaningReading, slots: FrameSlots, late: readonly stri
 /**
  * A clause join's gloss unit (joins.md#clause-joins): its clauses with its join word between each two; a group a
  * different join word closed is a member list of its own, one unit on the left (`[[A | x-or-exactly-one | B] | x-and
- * | C]`: "a group always sits on the left"). `write` writes one member clause.
+ * | C]`: "a group always sits on the left"); a group after it is an island of clauses, `SCOPE[…]`. `write` writes one
+ * member clause.
  */
 export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReading) => string): string {
   if (term.kind !== "list") throw noRule(`clause-join members that are a ${term.kind}`);
@@ -68,10 +69,13 @@ export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReadi
   if (term.parts.some((part) => part.values || part.shared?.length || part.details?.length)) throw noRule("a clause join with a join of its own on a part");
   if (!term.members.length) return clauseOfItsOwn(term.values);
   const join = clauseJoinLeaf(term.values);
-  const items = term.members.map((member) => {
+  const items = term.members.map((member, i) => {
     if (member.kind === "clause") return write(member.reading);
-    if (member.kind === "list") return member.members.length ? clauseJoinGloss(member, write) : clauseOfItsOwn(member.values);
-    throw noRule(`a clause-join member that is a ${member.kind}`);
+    if (member.kind !== "list") throw noRule(`a clause-join member that is a ${member.kind}`);
+    if (!member.members.length) return clauseOfItsOwn(member.values);
+    // A group after the first clause is an island of clauses (scope-islands.md#clause-groups): `SCOPE[B | x-or-exactly-one | C]`.
+    const group = clauseJoinGloss(member, write);
+    return i ? `SCOPE[${group.slice(1, -1)}]` : group;
   });
   return `[${items.flatMap((item, j) => (j ? [join, item] : [item])).join(" | ")}]`;
 }

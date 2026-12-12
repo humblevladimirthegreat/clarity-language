@@ -45,6 +45,10 @@ describe("clauseJoinGloss", () => {
     const group = join([clause("A"), clause("B")], "e", "l");
     assert.equal(clauseJoinGloss(join([group, clause("C")], "a", "l"), write), "[[z-A | v-walk | x-or-exactly-one | z-B | v-walk] | x-and | z-C | v-walk]");
   });
+  it("writes a group after the first clause as an island of clauses (scope-islands.md#clause-groups)", () => {
+    const group = join([clause("B"), clause("C")], "e", "l");
+    assert.equal(clauseJoinGloss(join([clause("A"), group], "a", "n"), write), "[z-A | v-walk | x-and-then | SCOPE[z-B | v-walk | x-or-exactly-one | z-C | v-walk]]");
+  });
   it("writes a join word with no clause before it as a clause of its own", () => {
     assert.equal(clauseJoinGloss(join([clause("A"), join([], "a", "r")], "a", "m"), write), "[z-A | v-walk | x-and.open | x-something]");
     assert.equal(clauseJoinGloss(join([clause("A"), join([], "a", "l")], "e", "l"), write), "[z-A | v-walk | x-or-exactly-one | x-none]");

@@ -47,7 +47,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
-  also cites: sentence-linkers.md#continue-x-overview
+  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xen zazozor veruvol.
   reject: zazozon vowurol. xel zalazun veruvol.
 -->

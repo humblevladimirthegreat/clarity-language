@@ -171,6 +171,21 @@ export function isSharedHUnit(item: CoordShared): item is HUnit {
   return item.word.pos === "h" || item.word.pos === "th";
 }
 
+/**
+ * The clause group an island holds (`{ zalazun veruvol xel zahelan vezuvel }`, scope-islands.md#clause-groups): its one
+ * unit, a clause join whose first clause is the island's opening chain. A phrase island never holds a clause join.
+ */
+export function islandClauseGroup(units: readonly Unit[]): ClauseCoord | undefined {
+  const [unit, ...rest] = units;
+  return unit?.kind === "clauseCoord" && unit.coord.first && rest.length === 0 ? unit.coord : undefined;
+}
+
+/** The clause group a clause is, when its one unit is an island that holds one (`… xol { B xel C }`): a right group. */
+export function clauseIslandGroup(clause: Clause): ClauseCoord | undefined {
+  const [unit, ...rest] = clause.units;
+  return unit?.kind === "island" && rest.length === 0 && !clause.dependent ? islandClauseGroup(unit.island.units) : undefined;
+}
+
 /** Walks every utterance of a parse in surface order. */
 export function visitResult(result: ParseResult, v: Visitor): void {
   result.utterances.forEach((utterance, index) => visitUtterance(utterance, index, v));

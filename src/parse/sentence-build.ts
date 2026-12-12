@@ -464,7 +464,24 @@ function joinFromClose(close: CstNode | undefined): {
   };
 }
 
+/**
+ * An island's units. A clause group (`{ zalazun veruvol xel zahelan vezuvel }`, scope-islands.md#clause-groups) is one
+ * clause join unit: its first clause is the island's unit chain, and the rest are read as a clause's joins.
+ */
 function buildIsland(cst: CstNode): IslandUnit {
+  const tail = childNodes(cst, "clauseRest")[0];
+  if (tail) {
+    const items: CstNode[] = [];
+    const joins: IToken[] = [];
+    for (let node: CstNode | undefined = tail; node; node = childNodes(node, "clauseRest")[0]) {
+      items.push(...childNodes(node, "clauseItem"));
+      joins.push(...childTokens(node, "midJoin"));
+    }
+    // Flat, not `joinClauseItems`: a stand-in's dependent in the group keeps its clause, and `islandClauseStandIn` rejects it.
+    const [first, ...rest] = [finalizeClause(chainUnits(cst).flatMap(expandUnits)), ...items.map(buildClauseItem)];
+    const links = joins.map((join, i) => ({ join: lexWordFromToken(join), clause: rest[i] }));
+    return { units: [{ kind: "clauseCoord", coord: { first, links } }] };
+  }
   return scopeIsland({ units: mergeFloatingJoins(chainUnits(cst).flatMap(expandUnits)) });
 }
 

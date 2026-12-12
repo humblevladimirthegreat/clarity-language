@@ -75,6 +75,8 @@ export const grammar = {
       cite: [
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence." },
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
+        { anchor: "joins.md#clause-joins", quote: "An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options." },
+        { anchor: "joins.md#clause-joins", quote: "With an `e` join, move the group to the front instead." },
       ],
       accept: ["zazozon vowurol xen zazozor veruvol.", "zazozon vehohel. xan zazozor vowurol.", "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
       reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],

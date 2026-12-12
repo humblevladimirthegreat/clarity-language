@@ -2734,7 +2734,7 @@
     "reads": []
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "aaf9e43c853b",
+    "hash": "822ad1adfe3d",
     "reads": []
   },
   "src/interpret/read-degree.test.ts": {
@@ -3301,7 +3301,7 @@
     "reads": []
   },
   "src/realize/clause-join.test.ts": {
-    "hash": "d98bfa03a30b",
+    "hash": "7d106adeabce",
     "reads": []
   },
   "src/realize/details-adverb.test.ts": {

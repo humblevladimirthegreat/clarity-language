@@ -107,9 +107,16 @@ export function defineUnitRules(p: GrammarParser): void {
   /** A unit chain that starts with a hook (read by {@link chainUnits} like any `unit` rule). */
   p.hookChain = unitChainRule(p, "hookChain", "start", "closed", "only");
 
+  /**
+   * A scope island (scope-islands.md#scope-islands): a unit chain, or a clause group, the chain then clause joins
+   * (`{ zalazun veruvol xel zahelan vezuvel }`, read back by `buildIsland`).
+   */
   p.islandUnit = p.RULE("islandUnit", () => {
     p.CONSUME(IslandOpen);
-    p.OPTION(() => p.SUBRULE(p.unit));
+    p.OPTION(() => {
+      p.SUBRULE(p.unit);
+      p.OPTION2(() => p.SUBRULE(p.clauseRest));
+    });
     p.CONSUME(IslandClose);
   });
 

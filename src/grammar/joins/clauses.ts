@@ -244,7 +244,7 @@ export const grammar = {
       at: ["sentenceStart"],
       status: "allowed",
       cite: [
-        { anchor: "joins.md#clause-joins", quote: "Then end the sentence and start the next one with the join." },
+        { anchor: "joins.md#clause-joins", quote: "To put a group last, end the sentence and start the next one with the join." },
         { anchor: "joins.md#clause-joins", quote: "The join takes the whole next sentence:" },
       ],
       accept: ["zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", "xul zazozon vowurol."],
@@ -331,7 +331,7 @@ export const grammar = {
       { anchor: "clause-sequence.md#clause-sequence", quote: "The later clause applies only if the one before it fails, so exactly one of them holds, and the first is the one you prefer.", why: "It gives the reading of `xen`; no form is ruled out." },
     ],
     pending: [
-      { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
+      { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too, or, with an `e` join, goes first.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
       { anchor: "clause-sequence.md#clause-sequence", quote: "An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
     ],
   },

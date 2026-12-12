@@ -8,12 +8,12 @@ import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
 import type { AtPosition, ConstructionRow, Count, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
-import { visitUnit } from "./ast-walk.js";
+import { islandClauseGroup, visitClause, visitUnit } from "./ast-walk.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
-import type { AnaphorBind, LexWord, Unit } from "./types.js";
+import type { AnaphorBind, Clause, ClauseCoord, LexWord, Unit } from "./types.js";
 import { checkSlot, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
@@ -805,10 +805,45 @@ export function islandHasBinder(units: readonly Unit[]): boolean {
   });
 }
 
+/** A clause group's clauses, in order. */
+function groupClauses(coord: ClauseCoord): Clause[] {
+  return [coord.first, ...coord.links.map((link) => link.clause)].filter((clause): clause is Clause => clause !== undefined);
+}
+
+/** The clause holds a clause-group island only as its one unit: the island is the whole clause. */
+function islandGroupIsWholeClause(units: readonly Unit[]): boolean {
+  return units.length === 1 || !units.some((unit) => unit.kind === "island" && islandClauseGroup(unit.island.units));
+}
+
+/** No clause of an island's clause group opens a stand-in's dependent, which would end at the brace. */
+function islandGroupHasNoDependent(units: readonly Unit[]): boolean {
+  const group = islandClauseGroup(units);
+  return !group || groupClauses(group).every((clause) => !clause.dependent);
+}
+
+/** No clause of an island's clause group holds an island of its own. */
+function islandGroupHasNoIsland(units: readonly Unit[]): boolean {
+  const group = islandClauseGroup(units);
+  if (!group) return true;
+  let nested = false;
+  for (const clause of groupClauses(group)) {
+    visitClause(clause, {
+      enter: (node) => {
+        if (node.kind === "island") nested = true;
+      },
+    });
+  }
+  return !nested;
+}
+
 /** The named predicates over a scope's units, by the id a row's `predicate` gives: each says what the scope needs. */
 const UNITS_PREDICATES: Record<string, UnitsPredicate> = {
   // An island needs a binder inside it (scope-islands.md#scope-islands).
   islandHasBinder,
+  // An island that holds a clause group is a whole clause, closes no dependent and holds no island (scope-islands.md#clause-groups).
+  islandGroupIsWholeClause,
+  islandGroupHasNoDependent,
+  islandGroupHasNoIsland,
 };
 
 /**
