@@ -203,6 +203,7 @@ export function renderBacklog(view: BacklogView): void {
       "span",
       "badges",
       badge(item.kind, epic ? "kind-epic" : "kind-story"),
+      item.parallel && badge("parallel", "kind-epic", "Parallel epic: its stories may run in slots at once"),
       readinessBadge(itemReadiness(item)),
       underWay && badge("under way", "ok"),
       stopped && badge("stopped", "bad"),

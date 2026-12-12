@@ -171,6 +171,26 @@ describe("run-queue status", () => {
     );
   });
 
+  it("marks a parallel epic in the view and on its `--status` head", () => {
+    root = tempCheckout("run-queue-status-");
+    putEpic("p.md", 1, "**Parallel:** yes\n");
+    putEpic("q.md", 2);
+    put(story("p1", { epic: "p.md" }));
+    put(story("q1", { epic: "q.md" }));
+    const backlog = loadBacklog(root, new Date());
+    assert.deepEqual(
+      backlogView(backlog, noLedger()).items.map((i) => [i.name, i.parallel]),
+      [
+        ["p.md", true],
+        ["q.md", false],
+      ],
+    );
+    assert.deepEqual(
+      statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
+      ["epic p.md (p1, parallel): 1 open", "epic q.md (p2): 1 open"],
+    );
+  });
+
   it("orders items of one priority by the older `created`, then the name, one with none last", () => {
     root = tempCheckout("run-queue-status-");
     for (const id of ["m", "n", "o", "q"]) put(lone(id));

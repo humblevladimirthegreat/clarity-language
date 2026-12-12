@@ -186,9 +186,9 @@ describe("backlog files: a story file", () => {
       [epic("e.md", "**Priority:** 2\n**Depends on:** `ref.md`\n"), epic("ref.md", "", "REFINING"), epic("opt.md", "**Standing:** stories 5\n"), epic("unnamed.md")],
     );
     assert.deepEqual([...files.epics.keys()], ["e.md", "ref.md", "landed.md", "opt.md"]);
-    assert.deepEqual(files.epics.get(epicFile("e.md")), { name: "e.md", found: true, status: "READY", dependsOn: ["ref.md"], standing: null, areas: ["tooling"] });
-    assert.deepEqual(files.epics.get(epicFile("ref.md")), { name: "ref.md", found: true, status: "REFINING", dependsOn: [], standing: null, areas: ["tooling"] });
-    assert.deepEqual(files.epics.get(epicFile("landed.md")), { name: "landed.md", found: false, status: null, dependsOn: [], standing: null, areas: null });
+    assert.deepEqual(files.epics.get(epicFile("e.md")), { name: "e.md", found: true, status: "READY", dependsOn: ["ref.md"], standing: null, areas: ["tooling"], parallel: null });
+    assert.deepEqual(files.epics.get(epicFile("ref.md")), { name: "ref.md", found: true, status: "REFINING", dependsOn: [], standing: null, areas: ["tooling"], parallel: null });
+    assert.deepEqual(files.epics.get(epicFile("landed.md")), { name: "landed.md", found: false, status: null, dependsOn: [], standing: null, areas: null, parallel: null });
     assert.equal(files.epics.get(epicFile("opt.md"))?.standing?.stories, 5);
     assert.match(files.today, /^\d{4}-\d{2}-\d{2}$/);
   });
@@ -208,7 +208,7 @@ describe("backlog files: the join", () => {
     const files = checkout([file("a", { kind: "fix" })]);
     const b = joinBacklog(files, NO_RECORDS);
     assert.deepEqual(b.stories, [{ status: "todo", epic: "e.md", priority: null, after: [], related: [], size: 1, defer_until: null, kind: "fix", created: null, id: "a", body: "The part.\n" }]);
-    assert.deepEqual(b.epics.get(epicFile("e.md")), { name: "e.md", found: true, status: "READY", priority: null, dependsOn: [], standing: null, areas: ["tooling"], created: null });
+    assert.deepEqual(b.epics.get(epicFile("e.md")), { name: "e.md", found: true, status: "READY", priority: null, dependsOn: [], standing: null, areas: ["tooling"], parallel: null, created: null });
     assert.deepEqual([b.root, b.problems, b.unparsed, b.today], [root, [], [], files.today]);
   });
 
@@ -311,6 +311,15 @@ describe("backlog files: validateFiles", () => {
       "story `c`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#stories`)",
       "epic `odd.md`: **Areas:** names `grammar`, no area (language, engine, learner, workflow, tooling)",
     ]);
+  });
+
+  it("reads an epic's **Parallel:** line, and reports a word other than yes", () => {
+    const par: [string, string] = [`${EPICS_DIR}/par.md`, "# par.md\n\n**Status:** READY\n**Parallel:** yes\n**Areas:** `tooling`\n\n## Problem\n"];
+    const odd: [string, string] = [`${EPICS_DIR}/odd.md`, "# odd.md\n\n**Status:** READY\n**Parallel:** true\n**Areas:** `tooling`\n\n## Problem\n"];
+    const files = checkout([file("a", { epic: "par.md" }), file("b", { epic: "odd.md" }), file("c")], [epic("e.md"), par, odd]);
+    assert.equal(files.epics.get(epicFile("par.md"))?.parallel, "yes");
+    assert.equal(files.epics.get(epicFile("e.md"))?.parallel, null);
+    assert.deepEqual(validateFiles(files), ["epic `odd.md`: **Parallel:** says `true`; write `yes`, or leave the line out (`planning.md#what-an-epic-holds`)"]);
   });
 
   it("reports a cycle of after links", () => {

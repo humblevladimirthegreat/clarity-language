@@ -23,6 +23,7 @@ An **epic** is the settled design for a change too large to make in one edit. It
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
 | **Depends on:** / **Order:** | Other epics that must land first, as backtick filenames. |
 | **Areas:** | The areas of the repo its stories change, each in backticks, such as `` `language`, `engine` `` ([`areas`](backlog.md#areas)); a story's own `areas` replaces it. An epic whose stories differ, such as a standing epic, leaves it out and gives each story its own. |
+| **Parallel:** | Optional: `yes` lets the runner run its stories in slots at once ([slots](queues.md#slots)), as it does stories of different epics; `after` links and [footprints](queues.md#footprints) still hold. Left out, one story of the epic runs at a time. The runner UI marks the epic with a **parallel** badge, and `--status` with `, parallel`. |
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
 | **Decisions:** | Optional, and only at the user's word: *audited* makes it an [audited epic](conducting.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
 

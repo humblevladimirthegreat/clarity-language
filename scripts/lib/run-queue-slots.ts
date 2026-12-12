@@ -9,6 +9,7 @@ import { declaredAreas, slotAreas } from "./backlog-areas.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { epicFile } from "./plan-paths.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { Life } from "./run-queue-life.ts";
 import { formatSettings, parseSettings, type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
@@ -194,17 +195,23 @@ function epicOf(backlog: Backlog, story: Story): string | null {
   return null;
 }
 
+/** Whether epic `epic` (a file name) says `**Parallel:** yes`, so its stories may share the slots (`planning.md`). */
+export function parallelEpic(backlog: Backlog, epic: string): boolean {
+  return backlog.epics.get(epicFile(epic))?.parallel === "yes";
+}
+
 /**
  * What holds `candidate` back from a free slot while the stories `underWay` run, or null when it may start. `why` is
  * the first check that holds it, checked against each of them, in the shape of a `next --explain` reason: the same
- * epic as one under way, an `after` path either way (through other stories too), the candidate a refill or global, or
+ * epic as one under way (unless the epic is `parallelEpic`), an `after` path either way (through other stories too), the candidate a refill or global, or
  * a refill or a global story under way. `by` is the ids of every story under way that holds it back for any of those
  * reasons, in `underWay`'s order: each of the same epic, each with an `after` path either way, each refill or global
  * story, and for a candidate that is itself a refill or global, every one.
  */
 export function slotBlockers(backlog: Backlog, candidate: Story, underWay: readonly Story[]): { why: string; by: string[] } | null {
   if (!underWay.length) return null;
-  const epic = epicOf(backlog, candidate);
+  const own = epicOf(backlog, candidate);
+  const epic = own !== null && parallelEpic(backlog, own) ? null : own;
   const after = unblocks(backlog, candidate.id);
   const isRefill = candidate.kind === REFILL_KIND;
   const alone = (s: Story): boolean => s.kind === REFILL_KIND || s.global === true;
