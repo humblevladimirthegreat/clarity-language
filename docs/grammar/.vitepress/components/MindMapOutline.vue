@@ -13,7 +13,6 @@ const props = defineProps<{
   /** The whole map, when `tree` is a branch of it: links name where a target outside the branch sits. */
   whole?: MapNode
   folded: Set<string>
-  english: boolean
   outlined: Set<string>
 }>()
 
@@ -79,7 +78,7 @@ const inBracket = computed(() => {
   return out
 })
 
-const viewOf = (link: CrossLink) => linkView(props.whole ?? props.tree, props.folded, link, props.english, props.tree.id)
+const viewOf = (link: CrossLink) => linkView(props.whole ?? props.tree, props.folded, link, props.tree.id)
 
 /** The id of the parent of `id` in the whole map. */
 function parentOf(id: string): string | undefined {
@@ -87,7 +86,7 @@ function parentOf(id: string): string | undefined {
   return path?.at(-2)?.id
 }
 
-const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss : props.tree.label}`)
+const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
 </script>
 
 <template>
@@ -108,7 +107,7 @@ const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss :
       @focus="focusId = node.id"
       @keydown="onKey($event, node.id)"
     >
-      <p v-if="bracketAt.get(node.id)" class="bracket">{{ bracketLabel(bracketAt.get(node.id)!, english) }}</p>
+      <p v-if="bracketAt.get(node.id)" class="bracket">{{ bracketLabel(bracketAt.get(node.id)!) }}</p>
       <div class="row" :class="{ 'in-bracket': inBracket.has(node.id) }">
         <button
           v-if="node.children.length"
@@ -123,7 +122,6 @@ const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss :
         <span v-else class="twist" aria-hidden="true"></span>
         <MindMapNode
           :node="node"
-          :english="english"
           :folded="folded.has(node.id)"
           :outlined="outlined.has(node.id)"
           :link-view="viewOf"

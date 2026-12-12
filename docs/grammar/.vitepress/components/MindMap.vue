@@ -16,7 +16,6 @@ const DEPTHS = [1, 2, 3]
 const BRACKET_LABEL = 18
 
 const depth = ref(DEFAULT_DEPTH)
-const english = ref(false)
 const folded = shallowRef(new Set<string>())
 const outlined = shallowRef(new Set<string>())
 const wide = ref(true)
@@ -182,10 +181,9 @@ const layout = computed(() =>
   layoutMap(shown.value, folded.value, sizes.value, { bracketLabelHeight: BRACKET_LABEL }),
 )
 
-const viewOf = (link: CrossLink) => linkView(props.tree, folded.value, link, english.value, shown.value.id)
+const viewOf = (link: CrossLink) => linkView(props.tree, folded.value, link, shown.value.id)
 
-const nameOf = (node: MapNode) => (english.value && node.gloss ? node.gloss : node.label)
-const treeLabel = computed(() => `Mind map: ${nameOf(shown.value)}`)
+const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
 </script>
 
 <template>
@@ -203,18 +201,15 @@ const treeLabel = computed(() => `Mind map: ${nameOf(shown.value)}`)
           {{ n }}
         </button>
       </span>
-      <button type="button" class="mm-english" :aria-pressed="english" @click="english = !english">
-        English labels
-      </button>
     </div>
 
     <nav v-if="zoomId !== null" class="mm-crumbs" aria-label="Branch shown">
       <template v-for="(node, i) in zoomPath" :key="node.id">
         <span v-if="i > 0" class="mm-sep" aria-hidden="true">›</span>
         <button v-if="i < zoomPath.length - 1" type="button" @click="zoomTo(node.id)">
-          {{ i === 0 ? 'Whole map' : nameOf(node) }}
+          {{ i === 0 ? 'Whole map' : node.label }}
         </button>
-        <span v-else aria-current="location">{{ nameOf(node) }}</span>
+        <span v-else aria-current="location">{{ node.label }}</span>
       </template>
     </nav>
 
@@ -250,7 +245,7 @@ const treeLabel = computed(() => `Mind map: ${nameOf(shown.value)}`)
           class="mm-bracket-label"
           :style="{ left: `${b.labelX}px`, top: `${b.labelY}px`, height: `${BRACKET_LABEL}px` }"
         >
-          {{ bracketLabel(b.bracket, english) }}
+          {{ bracketLabel(b.bracket) }}
         </div>
         <div
           v-for="p in layout.nodes"
@@ -274,7 +269,6 @@ const treeLabel = computed(() => `Mind map: ${nameOf(shown.value)}`)
         >
           <MindMapNode
             :node="p.node"
-            :english="english"
             :folded="folded.has(p.id)"
             :outlined="outlined.has(p.id)"
             :link-view="viewOf"
@@ -293,7 +287,6 @@ const treeLabel = computed(() => `Mind map: ${nameOf(shown.value)}`)
       :tree="shown"
       :whole="tree"
       :folded="folded"
-      :english="english"
       :outlined="outlined"
       @toggle="toggle"
       @zoom="zoomTo"

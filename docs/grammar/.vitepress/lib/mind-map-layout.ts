@@ -261,9 +261,9 @@ function edgePoint(box: PlacedNode, to: [number, number]): [number, number] {
 }
 
 /** A bracket's label: its join, its badges, then its shared items. */
-export function bracketLabel(bracket: Bracket, english: boolean): string {
+export function bracketLabel(bracket: Bracket): string {
   const parts = [bracket.join, ...bracket.badges].filter(Boolean)
-  const shared = bracket.shared.map((s) => (english ? s.gloss : s.label)).filter(Boolean)
+  const shared = bracket.shared.map((s) => s.label).filter(Boolean)
   if (shared.length) parts.push(`shared: ${shared.join(', ')}`)
   return parts.join(' · ')
 }
@@ -274,7 +274,7 @@ export function bracketLabel(bracket: Bracket, english: boolean): string {
  * (the root's own label when there are none), or `null` while the target shows. The CLI's *also in: A > B* reads the
  * same way.
  */
-export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean, view = root.id): string[] | null {
+export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, view = root.id): string[] | null {
   const start = link.path.indexOf(view)
   if (start >= 0 && !link.path.slice(start, -1).some((id) => folded.has(id))) return null
   const byId = new Map<string, MapNode>()
@@ -283,7 +283,7 @@ export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLi
     node.children.forEach(walk)
   }
   walk(root)
-  const name = (node: MapNode) => (english && node.gloss ? node.gloss : node.label)
+  const name = (node: MapNode) => node.label
   const where = link.path.slice(1, -1).map((id) => {
     const node = byId.get(id)
     return node ? name(node) : id
@@ -291,17 +291,11 @@ export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLi
   return where.length ? where : [name(root)]
 }
 
-/** A cross-link as a card shows it: its label (the target's gloss in English mode) and `alsoIn` while a fold hides the target. */
+/** A cross-link as a card shows it: its label, and `alsoIn` while a fold or the branch shown hides the target. */
 export type LinkView = { label: string; alsoIn: string[] | null }
 
-export function linkView(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean, view = root.id): LinkView {
-  let label = link.label
-  if (english) {
-    const find = (node: MapNode): MapNode | undefined =>
-      node.id === link.to ? node : node.children.reduce<MapNode | undefined>((hit, c) => hit ?? find(c), undefined)
-    label = find(root)?.gloss || label
-  }
-  return { label, alsoIn: alsoIn(root, folded, link, english, view) }
+export function linkView(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, view = root.id): LinkView {
+  return { label: link.label, alsoIn: alsoIn(root, folded, link, view) }
 }
 
 /**

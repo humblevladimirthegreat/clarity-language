@@ -209,32 +209,25 @@ describe('alsoIn', () => {
   const link = root.children[1]!.children[0]!.crossLinks[0]!
 
   it('names the path to a folded-away target, and nothing while it shows', () => {
-    assert.equal(alsoIn(root, new Set(), link, false), null)
-    assert.equal(alsoIn(root, new Set(['c2']), link, false), null)
-    assert.deepEqual(alsoIn(root, new Set(['d']), link, false), ['c1', 'd'])
-    assert.deepEqual(alsoIn(root, new Set(['c1']), link, false), ['c1', 'd'])
+    assert.equal(alsoIn(root, new Set(), link), null)
+    assert.equal(alsoIn(root, new Set(['c2']), link), null)
+    assert.deepEqual(alsoIn(root, new Set(['d']), link), ['c1', 'd'])
+    assert.deepEqual(alsoIn(root, new Set(['c1']), link), ['c1', 'd'])
   })
 
   it('names the path to a target outside the branch shown', () => {
-    assert.deepEqual(alsoIn(root, new Set(), link, false, 'c2'), ['c1', 'd'])
-    assert.equal(alsoIn(root, new Set(), link, false, 'c1'), null)
-    assert.deepEqual(alsoIn(root, new Set(['d']), link, false, 'c1'), ['c1', 'd'])
-  })
-
-  it('uses glosses in English mode', () => {
-    const glossed = sample()
-    glossed.children[0]!.gloss = 'first'
-    assert.deepEqual(alsoIn(glossed, new Set(['d']), link, true), ['first', 'd'])
+    assert.deepEqual(alsoIn(root, new Set(), link, 'c2'), ['c1', 'd'])
+    assert.equal(alsoIn(root, new Set(), link, 'c1'), null)
+    assert.deepEqual(alsoIn(root, new Set(['d']), link, 'c1'), ['c1', 'd'])
   })
 })
 
 describe('linkView', () => {
-  it("labels a link with its target's gloss in English mode", () => {
+  it('labels a link with its own label, and names where a fold hides the target', () => {
     const root = sample()
-    root.children[0]!.children[3]!.children[1]!.gloss = 'second'
     const link = root.children[1]!.children[0]!.crossLinks[0]!
-    assert.deepEqual(linkView(root, new Set(), link, false), { label: 'it', alsoIn: null })
-    assert.deepEqual(linkView(root, new Set(['d']), link, true), { label: 'second', alsoIn: ['c1', 'd'] })
+    assert.deepEqual(linkView(root, new Set(), link), { label: 'it', alsoIn: null })
+    assert.deepEqual(linkView(root, new Set(['d']), link), { label: 'it', alsoIn: ['c1', 'd'] })
   })
 })
 

@@ -6,7 +6,6 @@ import type { LinkView } from '../lib/mind-map-layout.ts'
 
 const props = defineProps<{
   node: MapNode
-  english: boolean
   folded: boolean
   outlined: boolean
   /** How each link reads (`linkView` in the layout library): its label, and where its target sits when a fold hides it. */
@@ -22,11 +21,6 @@ const emit = defineEmits<{
   reveal: [path: string[]]
 }>()
 
-/** The label shown large: the Ageben word, or in `english` mode its gloss (the word itself when it has none). */
-const main = computed(() => (props.english && props.node.gloss ? props.node.gloss : props.node.label))
-/** The line below: the gloss under the Ageben word; nothing in `english` mode, where the word goes to the title. */
-const below = computed(() => (props.english ? '' : props.node.gloss))
-const ageben = computed(() => (props.english && main.value !== props.node.label ? props.node.label : ''))
 const emoji = computed(() => (props.node.kind === 'topic' ? props.node.emoji : undefined))
 
 /** ① for 1, up to ⑳; past that the number in parentheses. */
@@ -106,12 +100,11 @@ function linkName(link: CrossLink, label: string, where: string): string {
 </script>
 
 <template>
-  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]" :title="ageben || undefined">
+  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]">
     <div class="head">
       <span v-if="node.role" class="role" :title="`role ${node.role}`">{{ node.role }}</span>
       <span v-if="emoji" class="emoji" aria-hidden="true">{{ emoji }}</span>
-      <span class="label">{{ main }}</span>
-      <span v-if="ageben" class="sr-only">, Ageben {{ ageben }}</span>
+      <span class="label">{{ node.label }}</span>
       <button
         v-if="pairMark"
         type="button"
@@ -138,7 +131,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
         ⤢
       </button>
     </div>
-    <div v-if="below && below !== main" class="gloss">{{ below }}</div>
+    <div v-if="node.gloss && node.gloss !== node.label" class="gloss">{{ node.gloss }}</div>
     <ul v-if="badgeItems.length" class="badges" aria-label="frames">
       <li
         v-for="(item, i) in badgeItems"
