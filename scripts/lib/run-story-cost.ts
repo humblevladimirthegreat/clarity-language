@@ -1,10 +1,10 @@
-// What an interactive build (`run-story --here`) cost, recorded when it stops, is released or lands: one `spent`
-// entry on the story's record (`here-spent`), its dollars read from the claim's sessions' transcripts as
-// `token-report` prices them, and one `full-runs.jsonl` line per session with role `interactive`.
+// What a session build (`run-story --session`) cost, recorded when it stops, is released or lands: one `spent`
+// entry on the story's record (`session-spent`), its dollars read from the claim's sessions' transcripts as
+// `token-report` prices them, and one `full-runs.jsonl` line per session with role `sessionBuild`.
 import { appendFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import type { Interactive } from "./backlog-record.ts";
+import type { SessionBuild } from "./backlog-record.ts";
 import type { stepCostSchema } from "./backlog-schemas.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { lineRole, readRunLines, RUN_LINE_SCHEMA, type RunLine } from "./full-runs-line.ts";
@@ -15,29 +15,29 @@ import { readUsage } from "./run-queue-procs.ts";
 import { stepReading, type StepReading } from "./run-queue-state.ts";
 import type { z } from "zod";
 
-/** A `spent` entry as `here-spent` takes it. */
+/** A `spent` entry as `session-spent` takes it. */
 export type StepCost = z.infer<typeof stepCostSchema>;
 
 /** A `spent` entry as the record holds it, the fields read here. */
-type HeldEntry = { usd?: number | undefined; interactive?: true | undefined };
+type HeldEntry = { usd?: number | undefined; sessionBuild?: true | undefined };
 
-/** The line role of an interactive build's sessions in `full-runs.jsonl`. */
-export const INTERACTIVE_ROLE = "interactive";
+/** The line role of a session build's sessions in `full-runs.jsonl`. */
+export const SESSION_BUILD_ROLE = "session-build";
 
 /**
- * The `spent` entry of an interactive build at this stop: step `phase <k>`, `k` one above the interactive entries
+ * The `spent` entry of a session build at this stop: step `phase <k>`, `k` one above the session-build entries
  * already in `spent`; `before` the claim's `reading` and `after` the fresh one, each left out when null; `usd` the
- * sessions' total less the interactive entries' `usd` so far, floored at 0, left out when null.
+ * sessions' total less the session-build entries' `usd` so far, floored at 0, left out when null.
  */
-export function hereSpentEntry(spent: readonly HeldEntry[], claim: Pick<Interactive, "reading">, after: StepReading | null, usd: number | null): StepCost {
-  const earlier = spent.filter((e) => e.interactive === true);
+export function sessionBuildSpentEntry(spent: readonly HeldEntry[], claim: Pick<SessionBuild, "reading">, after: StepReading | null, usd: number | null): StepCost {
+  const earlier = spent.filter((e) => e.sessionBuild === true);
   const paid = earlier.reduce((sum, e) => sum + (typeof e.usd === "number" ? e.usd : 0), 0);
   return {
     step: `phase ${earlier.length + 1}` as StepCost["step"],
     ...(claim.reading ? { before: claim.reading } : {}),
     ...(after ? { after } : {}),
     ...(usd === null ? {} : { usd: Math.max(0, usd - paid) }),
-    interactive: true,
+    sessionBuild: true,
   };
 }
 
@@ -57,25 +57,25 @@ export function sessionUsd(dirs: readonly string[], session: string): { usd: num
   return { usd, start: transcripts.find((t) => !t.sub)?.start ?? null };
 }
 
-/** The run an interactive build's lines belong to, as the runner's `<id>@<taken up>`: the story and its claim's time. */
-export const hereRunId = (id: string, claim: Pick<Interactive, "claimed">): string => `${id}@${claim.claimed}`;
+/** The run a session build's lines belong to, as the runner's `<id>@<taken up>`: the story and its claim's time. */
+export const sessionBuildRunId = (id: string, claim: Pick<SessionBuild, "claimed">): string => `${id}@${claim.claimed}`;
 
 /**
- * The `full-runs.jsonl` lines of story `id`'s claim at `now`, one per session: its cost since its last interactive
+ * The `full-runs.jsonl` lines of story `id`'s claim at `now`, one per session: its cost since its last session-build
  * line of the story in `prior` (so a session's lines sum to its cost), floored at 0 and left out when unpriced; it
  * spans from that line's end (else the session's first transcript, else the claim) to `now`.
  */
-export function hereLines(prior: readonly RunLine[], id: string, claim: Pick<Interactive, "sessions" | "claimed">, step: string, costs: ReadonlyMap<string, { usd: number | null; start: string | null }>, now: Date): RunLine[] {
+export function sessionBuildLines(prior: readonly RunLine[], id: string, claim: Pick<SessionBuild, "sessions" | "claimed">, step: string, costs: ReadonlyMap<string, { usd: number | null; start: string | null }>, now: Date): RunLine[] {
   return claim.sessions.map((session) => {
-    const own = prior.filter((l) => lineRole(l) === INTERACTIVE_ROLE && l.story === id && l.session === session);
+    const own = prior.filter((l) => lineRole(l) === SESSION_BUILD_ROLE && l.story === id && l.session === session);
     const counted = own.reduce((sum, l) => sum + (typeof l.cost_usd === "number" ? l.cost_usd : 0), 0);
     const cost = costs.get(session) ?? { usd: 0, start: null };
     const start = own.at(-1)?.end ?? cost.start ?? claim.claimed;
     return {
       schema: RUN_LINE_SCHEMA,
-      role: INTERACTIVE_ROLE,
+      role: SESSION_BUILD_ROLE,
       story: id,
-      run_id: hereRunId(id, claim),
+      run_id: sessionBuildRunId(id, claim),
       step,
       proposal: `${id}.md`,
       session,
@@ -86,8 +86,8 @@ export function hereLines(prior: readonly RunLine[], id: string, claim: Pick<Int
   });
 }
 
-/** What `recordHereCost` reads and writes outside the store, each replaceable in a test. */
-export type HereCostDeps = {
+/** What `recordSessionBuildCost` reads and writes outside the store, each replaceable in a test. */
+export type SessionBuildCostDeps = {
   /** The main checkout's root. */
   mainRoot: string;
   /** The folder of the project folders (`repoProjectDirs`'s `projects`); undefined for its default. */
@@ -106,27 +106,27 @@ function runnerReading(root: string, label: string): StepReading | null {
 }
 
 /**
- * Records what story `id`'s interactive build cost since its last entry: sends `here-spent` with `hereSpentEntry`'s
- * entry (writer `here`), appends `hereLines`' lines to `full-runs.jsonl`, and returns the entry. Throws when the story
- * has no `interactive` part, or the store refuses the command.
+ * Records what story `id`'s session build cost since its last entry: sends `session-spent` with `sessionBuildSpentEntry`'s
+ * entry (writer `session`), appends `sessionBuildLines`' lines to `full-runs.jsonl`, and returns the entry. Throws when the story
+ * has no `sessionBuild` part, or the store refuses the command.
  */
-export function recordHereCost(root: string, id: StoryId, deps: Partial<HereCostDeps> = {}): StepCost {
-  const claim = storeFor(root).story(storyId(id))?.interactive;
-  if (!claim) throw new Error(`${id}: the story is not claimed by an interactive session`);
+export function recordSessionBuildCost(root: string, id: StoryId, deps: Partial<SessionBuildCostDeps> = {}): StepCost {
+  const claim = storeFor(root).story(storyId(id))?.sessionBuild;
+  if (!claim) throw new Error(`${id}: the story is not claimed by a session build`);
   const spent = stateOf(root, id).spent ?? [];
   const mainRoot = deps.mainRoot ?? mainCheckoutRoot(root);
   const dirs = repoProjectDirs(mainRoot, deps.projects);
   const costs = new Map(claim.sessions.map((s) => [s, sessionUsd(dirs, s)] as const));
   const values = [...costs.values()].map((c) => c.usd);
   const total = values.includes(null) ? null : values.reduce<number>((sum, u) => sum + (u ?? 0), 0);
-  const step = hereSpentEntry(spent, claim, null, null).step;
+  const step = sessionBuildSpentEntry(spent, claim, null, null).step;
   const label = `after ${id}.md ${step}`;
   const after = deps.reading ? deps.reading(label) : runnerReading(root, label);
-  const entry = hereSpentEntry(spent, claim, after, total);
-  const sent = storeFor(root).apply({ kind: "here-spent", id, spent: entry }, "here");
+  const entry = sessionBuildSpentEntry(spent, claim, after, total);
+  const sent = storeFor(root).apply({ kind: "session-spent", id, spent: entry }, "session");
   if (!sent.ok) throw new Error(sent.refusal);
   const file = deps.linesFile ?? join(mainRoot, "tmp", "state", "full-runs.jsonl");
-  const lines = hereLines(readRunLines(file), id, claim, step, costs, (deps.now ?? (() => new Date()))());
+  const lines = sessionBuildLines(readRunLines(file), id, claim, step, costs, (deps.now ?? (() => new Date()))());
   mkdirSync(dirname(file), { recursive: true });
   appendFileSync(file, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
   return entry;

@@ -14,13 +14,13 @@
  * `run-story` (`scripts/run-story.ts`) is guarded the same way: a launch (`<id> --cloud`, with or without `--again`),
  * `--watch` and `--cancel` are denied, since each spends the window unattended or ends a held launch and its watcher;
  * the user starts or cancels a cloud run from a terminal or with the runner UI's buttons. Passes: `--status`, and
- * `--in-cloud` only when `CLAUDE_CODE_REMOTE` is set (the cloud session's own run). A session's own interactive claim
- * passes too, judged by the story's `interactive` part in the clone's backlog store (`<git common dir>/backlog/store.db`,
+ * `--in-cloud` only when `CLAUDE_CODE_REMOTE` is set (the cloud session's own run). A session's own claim
+ * passes too, judged by the story's `sessionBuild` part in the clone's backlog store (`<git common dir>/backlog/store.db`,
  * opened read-only from the call's `cwd`), where the claim "names the session" when the hook input's `session_id` is in
- * the part's `sessions`: `<id> --here` and `<id> --here --force <reason>` when the story has no part or its part names
- * the session; `<id> --here --again` when it has no part, a stopped one (`stopped` set, re-claimed from a new session),
- * or one naming the session; and `<id> --here` with `--footprint`, `--stop` or `--release`, and `<id> --land`, only
- * when the part names the session. Any other flag beside `--here` or `--land` keeps the call denied. An absent store
+ * the part's `sessions`: `<id> --session` and `<id> --session --force <reason>` when the story has no part or its part names
+ * the session; `<id> --session --again` when it has no part, a stopped one (`stopped` set, re-claimed from a new session),
+ * or one naming the session; and `<id> --session` with `--footprint`, `--stop` or `--release`, and `<id> --land`, only
+ * when the part names the session. Any other flag beside `--session` or `--land` keeps the call denied. An absent store
  * or record counts as no claim; a store that cannot be read or parsed blocks the call with the error (`failClosed`).
  * When such a call is the command's lone segment, the hook allows it with an `updatedInput` that runs it as `RUN_STORY_SESSION='<session_id>' <command>`, so `run-story` knows the
  * session. A first claim or `--again`, which record the session, is denied unless it is the whole command (no `cd`,
@@ -174,18 +174,18 @@ export function runsQueue(command) {
   });
 }
 
-/** The flags an interactive claim (`run-story <id> --here`) may carry beside `--here`. */
-const HERE_FLAGS = new Set(["--here", "--force", "--footprint", "--stop", "--release", "--again"]);
+/** The flags a session's claim (`run-story <id> --session`) may carry beside `--session`. */
+const SESSION_FLAGS = new Set(["--session", "--force", "--footprint", "--stop", "--release", "--again"]);
 
-/** The `--here` flags that act on a claim the story already has, so only its own session may pass them. */
+/** The `--session` flags that act on a claim the story already has, so only its own session may pass them. */
 const OWN_CLAIM_FLAGS = ["--footprint", "--stop", "--release"];
 
 /**
  * What a `run-story` call (`rest`, its words after the script, unquoted) needs to pass from a Claude Code session, or
  * null when it is guarded with no way through: `"none"` for `--status`, `--help`, and `--in-cloud` inside a cloud
- * session (`CLAUDE_CODE_REMOTE` set); `{ id, claim }` for an interactive call on story `id`, where `claim` is `"own"`
- * (`--here` with `--footprint`, `--stop` or `--release`, and `--land`: the story's claim must name the session),
- * `"first"` (`--here`, with or without `--force`: no claim, or one naming the session) or `"again"` (`--here --again`:
+ * session (`CLAUDE_CODE_REMOTE` set); `{ id, claim }` for a session-build call on story `id`, where `claim` is `"own"`
+ * (`--session` with `--footprint`, `--stop` or `--release`, and `--land`: the story's claim must name the session),
+ * `"first"` (`--session`, with or without `--force`: no claim, or one naming the session) or `"again"` (`--session --again`:
  * no claim, a stopped one, or one naming the session). The story id is the first word after a leading `--`; any flag
  * outside these (`--cloud`, `--watch`, `--cancel`) keeps the call guarded.
  */
@@ -196,8 +196,8 @@ export function storyCall(rest) {
   const id = args[0];
   if (!id || id.startsWith("-")) return null;
   const flags = args.filter((w) => w.startsWith("-"));
-  if (flags.includes("--here")) {
-    if (!flags.every((f) => HERE_FLAGS.has(f))) return null;
+  if (flags.includes("--session")) {
+    if (!flags.every((f) => SESSION_FLAGS.has(f))) return null;
     if (flags.some((f) => OWN_CLAIM_FLAGS.includes(f))) return { id, claim: "own" };
     return { id, claim: flags.includes("--again") ? "again" : "first" };
   }
@@ -207,7 +207,7 @@ export function storyCall(rest) {
 
 /**
  * True when story `id`'s claim lets a call of kind `claim` (`storyCall`) through from `session`: `part` is the story's
- * `interactive` part, or null when it has none.
+ * `sessionBuild` part, or null when it has none.
  */
 export function claimAllows(claim, part, session) {
   const own = part !== null && typeof session === "string" && session !== "" && Array.isArray(part.sessions) && part.sessions.includes(session);
@@ -218,7 +218,7 @@ export function claimAllows(claim, part, session) {
 }
 
 /**
- * The `interactive` part of story `id` in the backlog store of the clone `cwd` is in (`<git common dir>/backlog/store.db`),
+ * The `sessionBuild` part of story `id` in the backlog store of the clone `cwd` is in (`<git common dir>/backlog/store.db`),
  * read through a read-only connection, or null when the story has none, or there is no store, record or `cwd`.
  * Throws, naming the store, when the store cannot be opened or read or a record cannot be parsed, so that the hook
  * denies the claim with the error instead of reading it as no claim.
@@ -233,7 +233,7 @@ export function storedClaim(cwd, id) {
     const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
     db = new DatabaseSync(file, { readOnly: true });
     const row = db.prepare("SELECT json FROM records WHERE kind = 'story' AND id = ?").get(id);
-    const part = row ? JSON.parse(String(row.json)).interactive : null;
+    const part = row ? JSON.parse(String(row.json)).sessionBuild : null;
     return part && typeof part === "object" ? part : null;
   } catch (error) {
     throw new Error(`cannot read the backlog store ${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
@@ -262,9 +262,9 @@ export function claimNotAlone(command) {
 
 /**
  * True when a shell command runs `run-story` anywhere in it in a way the session may not: a launch, `--watch`,
- * `--cancel`, `--in-cloud` outside the cloud, and an interactive call (`storyCall`) the story's claim does not let
- * through. `session` is the calling session's id and `claimOf(id)` the story's `interactive` part or null; with the
- * defaults (no session, no claim) a first claim and `--again` pass and every other interactive call is guarded.
+ * `--cancel`, `--in-cloud` outside the cloud, and a session-build call (`storyCall`) the story's claim does not let
+ * through. `session` is the calling session's id and `claimOf(id)` the story's `sessionBuild` part or null; with the
+ * defaults (no session, no claim) a first claim and `--again` pass and every other session-build call is guarded.
  */
 export function runsStory(command, session = null, claimOf = () => null) {
   return segments(command).some((words) => {
@@ -277,7 +277,7 @@ export function runsStory(command, session = null, claimOf = () => null) {
   });
 }
 
-/** True when a shell command runs `run-story` with an interactive call (`storyCall`) in any segment. */
+/** True when a shell command runs `run-story` with a session-build call (`storyCall`) in any segment. */
 const claimsStory = (command) =>
   segments(command).some((words) => {
     const at = scriptWordIndex(words, "run-story");
@@ -331,7 +331,7 @@ export const REASON =
   "is allowed.";
 
 export const LONE_CLAIM_REASON =
-  "A claim (npm run run-story -- <id> --here, with or without --force or --again) must be the whole command: no cd, pipe, " +
+  "A claim (npm run run-story -- <id> --session, with or without --force or --again) must be the whole command: no cd, pipe, " +
   "2>&1 or other command beside it, and no RUN_STORY_SESSION of its own. Run it again on its own; the hook then sets " +
   "RUN_STORY_SESSION to this session's id, which run-story records on the claim.";
 
@@ -339,7 +339,7 @@ export const STORY_REASON =
   "Running a story in the cloud (npm run run-story -- <id> --cloud, --again, --watch, --land, --cancel) is the user's " +
   "to do: each spends the window unattended, writes main or ends a held launch, so the user starts it from a " +
   "terminal or with the runner UI's Run in cloud button. Give the user the command to run instead. `npm run run-story -- --status` is allowed, " +
-  "and so is this session's own claim: `<id> --here` (or with --force) when the story has no claim, `--here --again` also on a stopped one, and `--here` with " +
+  "and so is this session's own claim: `<id> --session` (or with --force) when the story has no claim, `--session --again` also on a stopped one, and `--session` with " +
   "--footprint, --stop or --release, or `<id> --land`, when the story's claim names this session.";
 
 export const UI_REASON =
@@ -357,7 +357,7 @@ export const COMMAND_REASON =
   "command to set there instead. Reading it (Read, cat, jq) is allowed.";
 
 /**
- * The deny reason for a tool call, or null to let it run. `claimOf(id)` reads story `id`'s `interactive` part (null
+ * The deny reason for a tool call, or null to let it run. `claimOf(id)` reads story `id`'s `sessionBuild` part (null
  * for none); by default from the store of the clone `input.cwd` is in (`storedClaim`).
  */
 export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
@@ -382,9 +382,9 @@ const shellQuote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
 
 /**
  * The hook's PreToolUse decision for a tool call, or null to print nothing: a deny with `denial`'s reason, or, for an
- * interactive `run-story` call (`storyCall`) that passes and is the command's lone segment, an allow whose
+ * session-build `run-story` call (`storyCall`) that passes and is the command's lone segment, an allow whose
  * `updatedInput` runs the same command with `RUN_STORY_SESSION` set to the calling session's id. A claim in a command
- * of several segments never gets here (`claimNotAlone`); an `--land` or `--here --stop` there gets no decision.
+ * of several segments never gets here (`claimNotAlone`); an `--land` or `--session --stop` there gets no decision.
  */
 export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   const reason = denial(input, claimOf);

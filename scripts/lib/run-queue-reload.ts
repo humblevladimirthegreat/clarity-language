@@ -110,7 +110,7 @@ export function staleLine(by: string, files: string[]): string {
 /**
  * Asks for a reload in the settings when the story just merged asks the runner to reload on its new code
  * (`queues.md#starting-stopping-resuming`): its `"reload": true` only, sent by the process that merged it (`tr.writer`:
- * the runner, the cloud watcher or a `--here` landing) with the reason `story flag: <id>`. The store holds no settings
+ * the runner, the cloud watcher or a `--session` landing) with the reason `story flag: <id>`. The store holds no settings
  * before the runner's first launch, so there is no runner to reload then: the refusal is logged. A merge commit whose
  * diff touches the runner's code does not reload by itself, at any `parallel`: it is logged and noted in the lock as
  * stale code. Read right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the

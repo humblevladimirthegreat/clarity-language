@@ -7,7 +7,7 @@ import type { StatusSlot, Park, StatusBody, ReplyBody as Answer } from "../lib/r
 import { pollStatus } from "./status-panel.ts";
 import type { CloudView } from "./cloud-view.ts";
 import { byId } from "./dom.ts";
-import type { HereView } from "./here-view.ts";
+import type { SessionBuildView } from "./session-build-view.ts";
 
 /** A slot as the page reads it: the API's slot, its park split by `statusOf` into the park and whose it is. */
 export type RunnerSlot = Omit<StatusSlot, "park"> & {
@@ -20,10 +20,10 @@ export type RunnerSlot = Omit<StatusSlot, "park"> & {
 export type CloudCard = CloudView & { story: RunnerSlot | null };
 
 /** A claimed story as the page reads it: its claim, and its story's facts as a `RunnerSlot`. */
-export type HereCard = HereView & { story: RunnerSlot | null };
+export type SessionBuildCard = SessionBuildView & { story: RunnerSlot | null };
 
 /** The runner's status as the page reads it, its slots, and the stories of its cloud records and claims, `RunnerSlot`s. */
-export type RunnerStatus = Omit<StatusBody, "stories" | "held" | "idle" | "cloud" | "here"> & { stories: RunnerSlot[]; held: RunnerSlot[]; idle: RunnerSlot[]; cloud: CloudCard[]; here: HereCard[] };
+export type RunnerStatus = Omit<StatusBody, "stories" | "held" | "idle" | "cloud" | "sessionBuilds"> & { stories: RunnerSlot[]; held: RunnerSlot[]; idle: RunnerSlot[]; cloud: CloudCard[]; sessionBuilds: SessionBuildCard[] };
 
 // ---- The server ----
 

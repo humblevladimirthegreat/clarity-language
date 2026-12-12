@@ -102,7 +102,7 @@ Notified is none until the first notice.
 
 ### heavy-lock-outside-queue
 
-- **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper`; and the other way round, in `runner-and-cloud-fixes.md` the interactive session's start baseline waited 10.4 minutes, and a later full verify 2.7, behind the queue runs `simplify-clause-words-attachment` and `drift-guards`, while the no-edits-before-baseline rule held the session (low confidence on a fix)
+- **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper`; and the other way round, in `runner-and-cloud-fixes.md` the session build's start baseline waited 10.4 minutes, and a later full verify 2.7, behind the queue runs `simplify-clause-words-attachment` and `drift-guards`, while the no-edits-before-baseline rule held the session (low confidence on a fix)
 - **Estimate:** about 7 to 23 critical-path minutes per run, 3 retros, about 43 critical-path minutes in total (backlog-store-types 7, runner-and-cloud-fixes 13, interactive-claims 23)
 - **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name, or `verify -- --baseline --snapshot` runs a session's start baseline in a detached worktree of `HEAD` so it can edit while the baseline waits (medium-low confidence: generated files must land in the snapshot); the first two touch the heavy lock and the runner's machinery, so it is for the user
 - **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`, `tips-from_interactive-claims.md`
@@ -930,15 +930,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-types 2026-12-10: not exercised, a queue run has no runner session; the six phase owners loaded only `conducting` and `queues` sections by id
   - registry-leaf-entries 2026-12-11: not exercised, the story's sessions are the two phase owners and their leaves; no runner transcript was in the pack
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, a `run-queue` run has no runner session; the phase owner made no whole-page procedure read (all its procedure reads were slices)
-  - runner-and-cloud-fixes 2026-12-11: not exercised, an interactive build has no runner session
+  - runner-and-cloud-fixes 2026-12-11: not exercised, a session build has no runner session
   - interactive-claims 2026-12-11: not exercised, a queue run: no runner session among the story's 4 sessions
-  - simplify-hooks-relations-merges 2026-12-11: not exercised, no runner session in this run (one interactive session and a run-merger)
+  - simplify-hooks-relations-merges 2026-12-11: not exercised, no runner session in this run (one session build and a run-merger)
   - simplify-joins-endings-arity 2026-12-11: not exercised, a queue run with no runner session
-  - cli-spec-lint 2026-12-11: not exercised, an interactive build with no runner session
-  - test-cost-tool-tests 2026-12-11: not exercised, no runner session; the interactive session read procedure slices only (call 6, 8k)
+  - cli-spec-lint 2026-12-11: not exercised, a session build with no runner session
+  - test-cost-tool-tests 2026-12-11: not exercised, no runner session; the session build read procedure slices only (call 6, 8k)
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, a queue run with no runner session
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, a queue run has no runner session
-  - fail-loudly-find-realize 2026-12-12: not exercised, interactive build with no runner session
+  - fail-loudly-find-realize 2026-12-12: not exercised, a session build with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1774,11 +1774,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-types 2026-12-10: helped, P1 sized the 10 clusters it handed off with `grep`, `wc` and one exploratory `tsc`, and read only about 2k of their bodies (`backlog-schemas.ts` 1-60, two tsconfigs); P2 to P4 read only their own clusters' slices before editing; P5's reread was by a leaf, outside this entry's rule (finding 2)
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
-  - runner-and-cloud-fixes 2026-12-11: not exercised, an interactive session sizes no cluster for a hand-off; L1 was chosen from greps (call 18) with no body read
+  - runner-and-cloud-fixes 2026-12-11: not exercised, a session build sizes no cluster for a hand-off; L1 was chosen from greps (call 18) with no body read
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
-  - cli-spec-lint 2026-12-11: not exercised, no handoff in an interactive build
+  - cli-spec-lint 2026-12-11: not exercised, no handoff in a session build
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: no effect, P1 read slices of C3's `src/parse/hook-jobs.ts` while mapping (call 8, 3k, carry 21k) and was at 107k before C1's first edit, then handed off C2 and C3; P3 read `hook-jobs.ts` again whole (call 7, carry 66k)
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
@@ -1838,15 +1838,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - phase-owners 2026-12-10: no verdict, mean ratio 4.69 over 8 spans in 5 phases (`token-report --session` on its six owner sessions; the store holds no run for it), against 2.5
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
-  - runner-and-cloud-fixes 2026-12-11: no verdict, mean ratio 3.45 over 6 spans in 1 phase (C1 1.9, C2 3.2, C3 4.6, C4 7.3, C5 2.2, C6 1.5) against 2.5; one interactive session with no context threshold
+  - runner-and-cloud-fixes 2026-12-11: no verdict, mean ratio 3.45 over 6 spans in 1 phase (C1 1.9, C2 3.2, C3 4.6, C4 7.3, C5 2.2, C6 1.5) against 2.5; one session build with no context threshold
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
-  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's *Cluster growth* (mean ratio 7.51 over 3 spans in 1 session, against CLUSTER_FACTOR 2.5) includes the user conversation and is left out of the factor
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session build's *Cluster growth* (mean ratio 7.51 over 3 spans in 1 session, against CLUSTER_FACTOR 2.5) includes the user conversation and is left out of the factor
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: no verdict, mean ratio 8.40 over 4 spans in 3 phases (C1 2.0, C3 6.4, C5 1.2, C4 24.0 on a 0k read) against 2.5; 3 of the 4 spans are under half or over twice the mean, so the spread is the **Harm:** shape; runs recorded now hold 9 phases, span-weighted mean about 5.1 (about 4.0 without C4); see *Open questions*
   - simplify-speech-spans-turn-words 2026-12-11: no verdict, mean ratio 6.14 over 5 spans in 2 phases (P1 C1 4.8, C2 5.3, C5 4.0; P2 C4 7.3, C6 9.3) against 2.5, no span under half or over twice the mean; with this run the ledger's runs hold 11 phases, span-weighted mean about 5.3, which supports the raise to 3.75 already proposed in `tips-from_simplify-joins-grammar-changes.md` #2
-  - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner; the interactive session's *Cluster growth* (`token-report --session`: mean ratio 14.73 over 2 spans, C1 7.9 and C6 21.5, in 1 session) includes the user conversation and is left out of the factor
+  - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner; the session build's *Cluster growth* (`token-report --session`: mean ratio 14.73 over 2 spans, C1 7.9 and C6 21.5, in 1 session) includes the user conversation and is left out of the factor
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1864,11 +1864,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: no effect. The pack's *Hook fires* said none, but the run worktree's `tmp/state/hook-fires.jsonl` logged `lookup-chain` for both owners (P1 18:36:09 near call 7, P2 19:07:10 near call 8). This is the triage gap already listed in `follow-ups.md`. P1 still made chains of 3 turns at calls 24 to 26 and 33 to 35 (60k); P2 made none after its fire.
-  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the one `lookup-chain` fire was in the interactive session (judged under OPT-067)
-  - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session's fire is judged under OPT-067
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the one `lookup-chain` fire was in the session build (judged under OPT-067)
+  - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the session build's fire is judged under OPT-067
   - simplify-hooks-relations-landmarks 2026-12-11: no effect, `lookup-chain` fired once in each owner (P1 20:54, P2 21:18, P3 21:57, P4 22:45; the pack missed them, as `follow-ups.md` notes); later one-lookup chains still cost P3 159k (calls 65 to 69, 107 to 109, 144 to 146), P1 35k (calls 20 to 22) and P4 19k (calls 22 to 24); P2 made none
   - simplify-speech-spans-turn-words 2026-12-11: no effect, `lookup-chain` fired in P1 at 03:30:54 (after the calls 9 to 11 chain) and P1 then made two more flagged chains (calls 29 to 31, 42k; 57 to 59, 44k); P2's fire (03:55:02) was followed by no flagged chain; three exercised runs in a row with no effect, but its revert of `b6335c93f` conflicted in `scripts/hooks/context-threshold.mjs` and its test with OPT-067's `e723b3be1` and the fail-closed change, so it stays, for the user
-  - fail-loudly-find-realize 2026-12-12: not exercised, `lookup-chain` fired only in the interactive session (11:56:44) and the run-merger (13:00:41), no phase owner
+  - fail-loudly-find-realize 2026-12-12: not exercised, `lookup-chain` fired only in the session build (11:56:44) and the run-merger (13:00:41), no phase owner
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1891,25 +1891,25 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, the landing's full verify shards ran 8 to 18 s, no wait on the `token-report` shard
 
-### OPT-067 Let lookup-chain reach an interactive session
+### OPT-067 Let lookup-chain reach a session build
 
 - **Tier:** unattended
 - **Applied:** 2026-12-11, `ff26a7380`, `tips-from_runner-and-cloud-fixes.md` #4 (promoted by `tips-from_simplify-hooks-relations-merges.md`)
-- **Cause:** OPT-065's `lookup-chain` nudge cannot fire in an interactive session: `chainDue` in `scripts/hooks/context-threshold.mjs` returns null unless the runner's threshold variable is set; in `runner-and-cloud-fixes` the session's four one-grep turns (calls 108 to 111, at a context of 235k) cost about 76k where two turns would have cost about 26k
+- **Cause:** OPT-065's `lookup-chain` nudge cannot fire in a session build: `chainDue` in `scripts/hooks/context-threshold.mjs` returns null unless the runner's threshold variable is set; in `runner-and-cloud-fixes` the session's four one-grep turns (calls 108 to 111, at a context of 235k) cost about 76k where two turns would have cost about 26k
 - **Change:** `scripts/hooks/context-threshold.mjs` `chainDue`: drop the `threshold(env) === null` gate (and its `env` parameter) for a main session (no `agent_id`); the nudge stays once per session and advisory; `scripts/hooks/context-threshold.test.ts` checks that a session with no threshold is nudged
-- **Expected:** about 50k weighted tokens per interactive build whose session maps its work in chains
-- **Watch:** interactive builds: whether the session makes a chain of three or more one-lookup turns, and, once applied, whether its later lookups come in parallel calls
+- **Expected:** about 50k weighted tokens per session build whose session maps its work in chains
+- **Watch:** session builds: whether the session makes a chain of three or more one-lookup turns, and, once applied, whether its later lookups come in parallel calls
 - **Harm:** a session that batches lookups that depend on each other and redoes them, or a nudge that fires in a runner session it should not
 - **Probe:** `hook lookup-chain`
 - **Status:** kept
 - **Runs:**
-  - interactive-claims 2026-12-11: not exercised, no interactive session in this queue run
-  - simplify-hooks-relations-merges 2026-12-11: promote, the interactive session made a 5-turn lookup chain (calls 33 to 37, 53k at a context of 101k to 104k) and a 4-turn one (calls 17 to 20, 47k), with no nudge
-  - simplify-joins-endings-arity 2026-12-11: not exercised, no interactive session; the chains were in a queue phase owner and a subagent
+  - interactive-claims 2026-12-11: not exercised, no session build in this queue run
+  - simplify-hooks-relations-merges 2026-12-11: promote, the session build made a 5-turn lookup chain (calls 33 to 37, 53k at a context of 101k to 104k) and a 4-turn one (calls 17 to 20, 47k), with no nudge
+  - simplify-joins-endings-arity 2026-12-11: not exercised, no session build; the chains were in a queue phase owner and a subagent
   - cli-spec-lint 2026-12-11: no effect, `lookup-chain` fired at 20:14:40 after the session's 3 one-lookup turns (calls 1 to 3); calls 10 to 25 then grouped several lookups per call, but a 4-turn chain (calls 56 to 59, 74k at 185k to 190k context, partly dependent) came later
-  - test-cost-tool-tests 2026-12-11: helped, 1 `lookup-chain` fire in the interactive session after its 3-turn chain (calls 10 to 12, 20k); the report flags no later chain in it over its 72 later calls
-  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, no interactive session; all its `lookup-chain` fires were in phase owners and the run-merger
-  - simplify-speech-spans-turn-words 2026-12-11: not exercised, no interactive session in this queue run
+  - test-cost-tool-tests 2026-12-11: helped, 1 `lookup-chain` fire in the session build after its 3-turn chain (calls 10 to 12, 20k); the report flags no later chain in it over its 72 later calls
+  - simplify-hooks-relations-landmarks 2026-12-11: not exercised, no session build; all its `lookup-chain` fires were in phase owners and the run-merger
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, no session build in this queue run
   - fail-loudly-find-realize 2026-12-12: no effect, `lookup-chain` fired at 11:56:44 after the session's first one-lookup turns (calls 3 to 5); calls 6 to 19 then grouped several lookups per call, but a 3-turn chain came later (calls 48 to 50, 43k at 157k to 160k context)
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
@@ -1980,8 +1980,8 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook lookup-chain`
 - **Status:** deferred: a later retro finds a phase owner's one-lookup chains of 50k weighted tokens or more after its lookup-chain fire
 - **Runs:**
-  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
-  - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session had no flagged chain after its fire
+  - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session build's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
+  - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the session build had no flagged chain after its fire
   - simplify-hooks-relations-landmarks 2026-12-11: promote, P3's one-lookup chains after its 21:57 `lookup-chain` fire cost 159k weighted (calls 65 to 69, 107 to 109, 144 to 146), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - simplify-speech-spans-turn-words 2026-12-11: promote, P1's one-lookup chains after its 03:30:54 `lookup-chain` fire cost 86k weighted (calls 29 to 31, 57 to 59), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner

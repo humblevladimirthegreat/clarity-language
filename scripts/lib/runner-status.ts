@@ -84,7 +84,7 @@ export type RunnerSlot = {
  * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings' `parallel` (1 when unset); `workers` is the unit cap's line for it.
  * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive.
- * `here` holds each story an interactive session has claimed (`claimViews`), sorted by id, with its last activity. `load` is the machine
+ * `session` holds each story a session build has claimed (`claimViews`), sorted by id, with its last activity. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `usage` is the newest usage reading already on disk (`latestUsage`; no probe), null with none. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
  * slot, a reload): its file says `running` or `finishing`, yet no slot or hold has it and it is neither in the cloud nor claimed, so it goes on only
@@ -115,7 +115,7 @@ export type RunnerStatus = {
   parked: ({ id: string } & ParkView)[];
   canResume: boolean;
   cloud: (CloudView & { story: RunnerSlot | null })[];
-  here: (ClaimView & { story: RunnerSlot | null })[];
+  sessionBuilds: (ClaimView & { story: RunnerSlot | null })[];
   load: RunnerLoad | null;
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
@@ -342,16 +342,16 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   for (const { file, park } of reads.epicParks()) parked.push({ id: file, on: "epic", park });
   const parallel = read?.parallel ?? 1;
   const skipRetro = !!read?.skipRetro;
-  // A story in the cloud or claimed here carries its file's and the store's facts too, so its card shows the badges a
+  // A story in the cloud or claimed by a session build carries its file's and the store's facts too, so its card shows the badges a
   // slot's does. Its stop and hold are its record's or its claim's, which its card reads instead.
   const storyOf = (id: string): RunnerSlot | null => {
     const spec = specOf(id);
     return spec ? slotOf(spec, id, { step: null, stop: null, held: null, park: parkFor(id, spec.epic ?? null), since: sinceOf(id) }) : null;
   };
   const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id) }));
-  const here = claimViews(root, opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
-  // A story in the cloud or claimed here is taken elsewhere, so it is not idle.
-  const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id), ...here.map((c) => c.id)]);
+  const sessionBuilds = claimViews(root, opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
+  // A story in the cloud or claimed by a session build is taken elsewhere, so it is not idle.
+  const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id), ...sessionBuilds.map((c) => c.id)]);
   const idle: RunnerSlot[] = backlog.stories
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
@@ -381,7 +381,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     parked,
     canResume: stops.length > 0,
     cloud,
-    here,
+    sessionBuilds,
     load: loadOf(root),
     usage: latestUsage(mainCheckoutRoot(root) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
@@ -442,7 +442,7 @@ function cap(env: NodeJS.ProcessEnv): number {
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the backup's line when `origin` lacks snapshots of the backlog's store (`backlog backup: origin is 2 snapshots behind`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
- * one line for each (`cloudLines`), then, when interactive sessions have claimed stories, the Here block, one line for
+ * one line for each (`cloudLines`), then, when session builds have claimed stories, the Session block, one line for
  * each claim (`claimLines`).
  */
 export function runnerLine(status: RunnerStatus, now: Date = new Date()): string {
@@ -454,9 +454,9 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const backup = backupBehindText(status.backupBehind);
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  const here = status.here.length ? claimLines(status.here, now).map((l) => `\n${l}`).join("") : "";
+  const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
-  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${here}`;
+  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;
 }
 
 /**

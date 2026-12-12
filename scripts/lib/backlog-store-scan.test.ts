@@ -40,7 +40,7 @@ function mayImportStore(path: string): boolean {
 /** One line per file that imports SQLite and is not the store module, or imports the store module and may not. */
 /**
  * The one other file that may import SQLite: the run-queue hook, which runs under plain `node` on every Bash call and
- * reads one story's `interactive` part read-only to let its claiming session's `run-story --here` through.
+ * reads one story's `sessionBuild` part read-only to let its claiming session's `run-story --session` through.
  */
 const HOOK_READER = "scripts/hooks/deny-run-queue.mjs";
 

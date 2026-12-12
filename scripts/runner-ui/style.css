@@ -614,7 +614,7 @@ button.toggle:hover .item-name {
   border-color: var(--accent);
 }
 
-/* Where a story runs off the local runner (`cloud`, `here`, `cloud, held`): heading its card in a slot's label's place, and after its backlog status. */
+/* Where a story runs off the local runner (`cloud`, `session`, `cloud, held`): heading its card in a slot's label's place, and after its backlog status. */
 .badge.where {
   color: var(--accent);
   border-color: var(--accent);

@@ -43,8 +43,8 @@ describe("run-story-claim", () => {
   });
 
   it("prints one line per claim, or none", () => {
-    assert.deepEqual(claimLines([], NOW), ["here: none"]);
+    assert.deepEqual(claimLines([], NOW), ["session: none"]);
     const view: ClaimView = { id: "a", sessions: ["s1"], claimed: at(STALE_MS * 2), worktree: ".claude/worktrees/a", active: null, stale: true, tip: null, forced: { by: ["b"], why: "b is idle" }, stop: "verify failed" };
-    assert.deepEqual(claimLines([view], NOW), [`here: a sessions s1, claimed ${view.claimed}, no activity seen, stale, branch missing, forced beside b (b is idle), stop: verify failed`]);
+    assert.deepEqual(claimLines([view], NOW), [`session: a sessions s1, claimed ${view.claimed}, no activity seen, stale, branch missing, forced beside b (b is idle), stop: verify failed`]);
   });
 });

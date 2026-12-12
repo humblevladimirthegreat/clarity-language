@@ -26,6 +26,7 @@ import {
 import { git } from "./git-run.ts";
 import { NO_RUN_KEYS, NO_STANDING, SETTING_KEYS } from "./run-queue-settings.ts";
 import { storyId, epicFile } from "./plan-paths.ts";
+import { parseStory } from "./backlog-record.ts";
 
 // --- Toy rules: every record is a counter, and the counters of the whole set may not sum past a ceiling. ---
 
@@ -733,5 +734,53 @@ describe("the upgrade from version 7 to 8", () => {
     assert.ok(Object.values(after.stories).every((r) => !("reloadOwed" in (r as { life: object }).life)));
     assert.equal(after.settings?.["ceiling"], 90);
     assert.ok(existsSync(settingsFile), "a copy's upgrade removes nothing outside it");
+  });
+});
+
+describe("the upgrade from version 8 to 9", () => {
+  afterEach(cleanup);
+
+  const AT = "2026-01-02T00:00:00.000Z";
+  const story = (life: Record<string, unknown>, more: Record<string, unknown> = {}): Record<string, unknown> => ({ life, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {}, ...more });
+  const claim = { sessions: ["s1", "s2"], claimed: AT, reading: { used: 40, resets_at: AT }, worktree: ".claude/worktrees/c" };
+  /** A life with one runner entry and two a session build wrote, under the names `spent` and `id` give them. */
+  const life = (flag: string, prefix: string): Record<string, unknown> => ({
+    status: "todo",
+    spent: [
+      { id: "runner-1", step: "planning", usd: 1 },
+      { id: `${prefix}-1`, step: "phase 1", usd: 4, [flag]: true },
+      { id: `${prefix}-2`, step: "phase 2", usd: 2, [flag]: true },
+    ],
+  });
+  const event = (seq: number, by: string, command: Record<string, unknown>) => ({ seq, at: AT, by, subject: { kind: "story" as const, id: "c" }, command });
+  const oldEvents = [
+    event(1, "here", { kind: "here-claimed", id: "c", session: "s1", worktree: ".claude/worktrees/c", reading: null }),
+    event(2, "here", { kind: "here-spent", id: "c", spent: { step: "phase 1", usd: 4, interactive: true } }),
+    event(3, "here", { kind: "here-session-added", id: "c", session: "s2", reading: null }),
+    event(4, "runner", { kind: "session-added", id: "c", session: "r1" }),
+    event(5, "user", { kind: "marked-done", id: "c", reason: "built here, interactively" }),
+  ];
+  const newEvents = [
+    event(1, "session", { kind: "session-claimed", id: "c", session: "s1", worktree: ".claude/worktrees/c", reading: null }),
+    event(2, "session", { kind: "session-spent", id: "c", spent: { step: "phase 1", usd: 4, sessionBuild: true } }),
+    event(3, "session", { kind: "session-joined", id: "c", session: "s2", reading: null }),
+    event(4, "runner", { kind: "session-added", id: "c", session: "r1" }),
+    event(5, "user", { kind: "marked-done", id: "c", reason: "built here, interactively" }),
+  ];
+
+  it("renames a claim, its spent entries, its commands and its writer, keeping its sessions, spend and free text", () => {
+    const dump: StoreDump = { ...sampleDump(), version: 8, stories: { c: story(life("interactive", "here"), { interactive: claim }), plain: story({ status: "todo" }) }, events: oldEvents };
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 8 }).close();
+    assert.deepEqual(upgradeStore(file, { version: 9 }), { from: 8, to: 9, lines: ["session build names: 3 event(s) rewritten"] });
+    const store = openStore(file, laxRules, { version: 9 });
+    try {
+      const after = store.dump();
+      assert.deepEqual(after, { ...dump, version: 9, stories: { c: story(life("sessionBuild", "session"), { sessionBuild: claim }), plain: story({ status: "todo" }) }, events: newEvents });
+      const parsed = parseStory("c", after.stories["c"]);
+      assert.deepEqual([parsed.sessionBuild?.sessions, parsed.life.spent?.filter((e) => e.sessionBuild).map((e) => e.usd)], [["s1", "s2"], [4, 2]], "the claim reads under the record's rules");
+    } finally {
+      store.close();
+    }
   });
 });

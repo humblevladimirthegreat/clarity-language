@@ -26,22 +26,22 @@ describe("run-story launch", () => {
     assert.deepEqual(storyArgs(["a", "--cancel"]), { mode: "cancel", id: "a" });
     assert.deepEqual(storyArgs(["--status"]), { mode: "status", id: null });
     assert.deepEqual(storyArgs(["--status", "a"]), { mode: "status", id: "a" });
-    const here = { mode: "here", id: "a", force: null, paths: [] };
-    assert.deepEqual(storyArgs(["a", "--here"]), { ...here, action: "claim" });
-    assert.deepEqual(storyArgs(["a", "--here", "--force", "the user says b is idle"]), { ...here, action: "claim", force: "the user says b is idle" });
-    assert.deepEqual(storyArgs(["a", "--here", "--again"]), { ...here, action: "again" });
-    assert.deepEqual(storyArgs(["a", "--here", "--stop"]), { ...here, action: "stop" });
-    assert.deepEqual(storyArgs(["a", "--here", "--release"]), { ...here, action: "release" });
-    assert.deepEqual(storyArgs(["a", "--here", "--footprint", "scripts/x.ts", "docs/meta/y.md"]), { ...here, action: "footprint", paths: ["scripts/x.ts", "docs/meta/y.md"] });
+    const claim = { mode: "session", id: "a", force: null, paths: [] };
+    assert.deepEqual(storyArgs(["a", "--session"]), { ...claim, action: "claim" });
+    assert.deepEqual(storyArgs(["a", "--session", "--force", "the user says b is idle"]), { ...claim, action: "claim", force: "the user says b is idle" });
+    assert.deepEqual(storyArgs(["a", "--session", "--again"]), { ...claim, action: "again" });
+    assert.deepEqual(storyArgs(["a", "--session", "--stop"]), { ...claim, action: "stop" });
+    assert.deepEqual(storyArgs(["a", "--session", "--release"]), { ...claim, action: "release" });
+    assert.deepEqual(storyArgs(["a", "--session", "--footprint", "scripts/x.ts", "docs/meta/y.md"]), { ...claim, action: "footprint", paths: ["scripts/x.ts", "docs/meta/y.md"] });
     for (const bad of [
-      ["a", "--here", "--force"],
-      ["a", "--here", "--force", " "],
-      ["a", "--here", "--footprint"],
-      ["a", "--here", "--stop", "--release"],
-      ["a", "--here", "--stop", "--force", "why"],
-      ["a", "--here", "--again", "--release"],
+      ["a", "--session", "--force"],
+      ["a", "--session", "--force", " "],
+      ["a", "--session", "--footprint"],
+      ["a", "--session", "--stop", "--release"],
+      ["a", "--session", "--stop", "--force", "why"],
+      ["a", "--session", "--again", "--release"],
       ["a", "--cloud", "--stop"],
-      ["a", "--here", "--cloud"],
+      ["a", "--session", "--cloud"],
       ["a", "--cloud", "--ceiling", "100"],
       ["a", "--cloud", "--ceiling", "0"],
       ["a", "--cloud", "--ceiling", "4.5"],
@@ -144,8 +144,9 @@ describe("run-story --help", () => {
   it("refuses with the reason in one line", () => {
     assert.throws(() => storyArgs(["a", "--cloud", "--ceiling", "100"]), { message: '--ceiling wants an integer from 1 to 99, not "100"' });
     assert.throws(() => storyArgs(["A", "--cloud"]), { message: '<id> wants a story id (lowercase letters, digits and hyphens), not "A"' });
-    assert.throws(() => storyArgs(["a", "--here", "--stop", "--release"]), { message: "one of --footprint, --stop and --release, not --release as well" });
+    assert.throws(() => storyArgs(["a", "--session", "--stop", "--release"]), { message: "one of --footprint, --stop and --release, not --release as well" });
     assert.throws(() => storyArgs(["a", "--cloud", "--cloud"]), { message: "--cloud given twice" });
+    assert.throws(() => storyArgs(["a", "--here"]), { message: "unknown flag --here" }, "the old claim flag has no alias");
     assert.throws(() => storyArgs(["--cloud"]), { message: "a story id is needed" });
   });
 });

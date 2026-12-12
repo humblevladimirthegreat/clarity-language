@@ -11,7 +11,7 @@ import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { doctor } from "./lib/backlog-doctor.ts";
-import { seedCloud, seedDump, seedHere, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
+import { seedCloud, seedDump, seedSessionBuild, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/git-run.ts";
 import { parallelRefusal, parseSettings, STOP_WHENS, type RunnerSettings } from "./lib/run-queue-settings.ts";
@@ -28,7 +28,7 @@ import { stopOf } from "./lib/run-queue-life.ts";
 import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudStory, type CloudView } from "./runner-ui/cloud-view.ts";
-import { buildHerePrompt, buildHereShown, hereActivity, hereRows, hereStage, type HereView, releaseAction } from "./runner-ui/here-view.ts";
+import { BUILD_IN_SESSION, buildInSessionPrompt, buildInSessionShown, SESSION_BADGE, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
@@ -760,13 +760,13 @@ describe("runner-ui server", () => {
     assert.deepEqual(cloudLaunches, []);
   });
 
-  it("lists a claimed story in the status's here, with its fields", async () => {
+  it("lists a claimed story in the status's sessionBuilds, with its fields", async () => {
     put([{ id: storyId("lone"), status: "running", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" }], { lone: { phases: ["1"], phase: "1" } });
     gitRepo();
-    seedHere(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
+    seedSessionBuild(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
     const status = statusBodySchema.parse(JSON.parse((await send("GET", "/api/status")).text));
-    assert.equal(status.here.length, 1);
-    const [view] = status.here;
+    assert.equal(status.sessionBuilds.length, 1);
+    const [view] = status.sessionBuilds;
     assert.deepEqual([view!.id, view!.sessions, view!.worktree, view!.active, view!.tip], ["lone", ["session_lone"], ".claude/worktrees/lone", null, null]);
     assert.deepEqual([view!.forced, view!.stopped], [{ by: ["sib"], why: "the user asked" }, "2026-12-10T08:00:00Z"]);
     assert.deepEqual(status.idle, [], "a claimed story is not idle");
@@ -1205,7 +1205,7 @@ describe("runner-ui page", () => {
     assert.equal(backlogWhere(null, "held"), "cloud, held");
     assert.equal(backlogWhere(null, null), null);
     assert.equal(backlogWhere({ where: "cloud" }, "running"), "cloud");
-    assert.equal(backlogWhere({ where: "here" }, null), "here");
+    assert.equal(backlogWhere({ where: "session" }, null), "session");
     assert.equal(backlogWhere({ where: "slot" }, null), null);
   });
 
@@ -1338,10 +1338,10 @@ describe("runner-ui page", () => {
   });
 
   const now = new Date("2026-12-10T12:00:00Z");
-  const claim: HereView = { id: "lone", sessions: ["s1", "s2"], claimed: "2026-12-10T09:00:00Z", worktree: ".claude/worktrees/lone", active: "2026-12-10T11:56:00Z", stale: false, tip: "abc1234" };
+  const claim: SessionBuildView = { id: "lone", sessions: ["s1", "s2"], claimed: "2026-12-10T09:00:00Z", worktree: ".claude/worktrees/lone", active: "2026-12-10T11:56:00Z", stale: false, tip: "abc1234" };
 
-  it("shows a Here card's sessions, claimed, activity, branch, forced and stop", () => {
-    const rows = hereRows(claim, now);
+  it("shows a Session card's sessions, claimed, activity, branch, forced and stop", () => {
+    const rows = sessionBuildRows(claim, now);
     assert.deepEqual(
       rows.map(([name]) => name),
       ["sessions", "claimed", "activity", "branch"],
@@ -1350,7 +1350,7 @@ describe("runner-ui page", () => {
     assert.equal(text(rows, "sessions"), "s1, s2");
     assert.equal(text(rows, "activity"), "active 4m ago");
     assert.equal(text(rows, "branch"), "abc1234");
-    const stale = hereRows({ ...claim, active: null, stale: true, tip: null, forced: { by: ["sib"], why: "asked" }, stopped: "2026-12-10T10:00:00Z", stop: "its worktree is missing" }, now);
+    const stale = sessionBuildRows({ ...claim, active: null, stale: true, tip: null, forced: { by: ["sib"], why: "asked" }, stopped: "2026-12-10T10:00:00Z", stop: "its worktree is missing" }, now);
     assert.deepEqual(
       stale.map(([name]) => name),
       ["sessions", "claimed", "activity", "branch", "forced", "stopped", "stop"],
@@ -1361,26 +1361,27 @@ describe("runner-ui page", () => {
     assert.equal(text(stale, "stop"), "its worktree is missing");
     const tone = (name: string): string | undefined => stale.find(([n]) => n === name)?.[1].tone;
     assert.deepEqual([tone("stopped"), tone("stop")], ["bad", "bad"], "red, as a slot's and a cloud card's stop");
-    assert.equal(hereActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3h 00m ago", "as a card's stage age");
+    assert.equal(sessionBuildActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3h 00m ago", "as a card's stage age");
   });
 
-  it("reads a claim's stage in a slot's words and tones, and shows the claimed story under way, here, in the backlog", () => {
+  it("reads a claim's stage in a slot's words and tones, and shows the claimed story under way, in session, in the backlog", () => {
     const story = { status: "todo", phase: null };
-    assert.deepEqual(hereStage(claim, story), { word: "building", tone: "ok", title: "status: todo" });
-    assert.deepEqual([hereStage({ ...claim, stale: true }, story).word, hereStage({ ...claim, stale: true }, story).tone], ["building, stale", "warn"]);
-    assert.deepEqual([hereStage({ ...claim, landing: "merged" }, story).word, hereStage({ ...claim, landing: "merged" }, story).title], ["landing", "status: todo; landing: merged"]);
-    const stopped = hereStage({ ...claim, stale: true, stopped: "2026-12-10T10:00:00Z" }, { status: "running", phase: "2" });
+    assert.deepEqual(sessionBuildStage(claim, story), { word: "building", tone: "ok", title: "status: todo" });
+    assert.deepEqual([sessionBuildStage({ ...claim, stale: true }, story).word, sessionBuildStage({ ...claim, stale: true }, story).tone], ["building, stale", "warn"]);
+    assert.deepEqual([sessionBuildStage({ ...claim, landing: "merged" }, story).word, sessionBuildStage({ ...claim, landing: "merged" }, story).title], ["landing", "status: todo; landing: merged"]);
+    const stopped = sessionBuildStage({ ...claim, stale: true, stopped: "2026-12-10T10:00:00Z" }, { status: "running", phase: "2" });
     assert.deepEqual([stopped.word, stopped.tone], ["stopped at P2", "bad"], "red, as a slot's stop");
-    assert.equal(hereStage({ ...claim, stop: "its worktree is missing" }, story).title, "status: todo; stop: its worktree is missing");
-    assert.deepEqual([hereStage(claim, { ...story, park: {} }).word, hereStage(claim, { ...story, park: {} }).tone], ["parked", "warn"]);
-    assert.equal(hereStage(claim, { ...story, park: { lifted: "2026-12-10T11:00:00Z" } }).word, "building", "a lifted park no longer holds it");
+    assert.equal(sessionBuildStage({ ...claim, stop: "its worktree is missing" }, story).title, "status: todo; stop: its worktree is missing");
+    assert.deepEqual([sessionBuildStage(claim, { ...story, park: {} }).word, sessionBuildStage(claim, { ...story, park: {} }).tone], ["parked", "warn"]);
+    assert.equal(sessionBuildStage(claim, { ...story, park: { lifted: "2026-12-10T11:00:00Z" } }).word, "building", "a lifted park no longer holds it");
     // A claimed story whose file the status could not read shows an error naming the file, never `building`.
-    assert.deepEqual(hereStage(claim, null), { word: "cannot read lone.md", tone: "bad", title: "the status could not read docs/backlog/stories/lone.md" });
-    assert.deepEqual([hereStage({ ...claim, stale: true }, null).word, hereStage({ ...claim, landing: "merged" }, null).tone], ["cannot read lone.md", "bad"]);
-    const [live] = liveStories({ running: false, stories: [], cloud: [], here: [{ ...claim, story }] });
+    assert.deepEqual(sessionBuildStage(claim, null), { word: "cannot read lone.md", tone: "bad", title: "the status could not read docs/backlog/stories/lone.md" });
+    assert.deepEqual([sessionBuildStage({ ...claim, stale: true }, null).word, sessionBuildStage({ ...claim, landing: "merged" }, null).tone], ["cannot read lone.md", "bad"]);
+    const [live] = liveStories({ running: false, stories: [], cloud: [], sessionBuilds: [{ ...claim, story }] });
     assert.ok(live);
-    assert.deepEqual([live.id, live.where], ["lone", "here"]);
-    assert.equal(statusCellText(statusCell({ status: "todo" }, live, null)), "building (here)");
+    assert.deepEqual([live.id, live.where], ["lone", "session"]);
+    assert.equal(statusCellText(statusCell({ status: "todo" }, live, null)), "building (session)");
+    assert.equal(SESSION_BADGE, "session", "the badge a claimed story's card carries");
   });
 
   it("offers Release on a stale and on a stopped claim, not on a live one, posting release with the id", () => {
@@ -1390,12 +1391,13 @@ describe("runner-ui page", () => {
     assert.equal(releaseAction({ ...claim, stopped: "2026-12-10T10:00:00Z" })?.text, "Release");
   });
 
-  it("offers Build here on a ready story not claimed and not in the cloud, with the prompt", () => {
-    assert.equal(buildHereShown(story, []), true);
-    assert.equal(buildHereShown(story, ["lone"]), false);
-    assert.equal(buildHereShown({ ...story, cloud: "running" }, []), false);
-    assert.equal(buildHereShown({ ...story, cloudReady: false }, []), false);
-    assert.equal(buildHerePrompt("lone"), "Implement story `lone` here");
+  it("offers Build in session on a ready story not claimed and not in the cloud, with the prompt", () => {
+    assert.equal(buildInSessionShown(story, []), true);
+    assert.equal(buildInSessionShown(story, ["lone"]), false);
+    assert.equal(buildInSessionShown({ ...story, cloud: "running" }, []), false);
+    assert.equal(buildInSessionShown({ ...story, cloudReady: false }, []), false);
+    assert.equal(buildInSessionPrompt("lone"), "Build story `lone` in session");
+    assert.equal(BUILD_IN_SESSION, "Build in session", "the button's label");
   });
 
   /** An input holding `value`, checked or not. */

@@ -10,7 +10,7 @@ import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./back
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud, seedDump, seedHere, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedSessionBuild, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { worktreePath } from "./run-queue-procs.ts";
@@ -181,25 +181,25 @@ describe("runner-status", () => {
       assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch P1 mapping");
     });
 
-    it("lists a claimed story in the Here block after the cloud lines, and not as idle", () => {
-      put(story("s-here", "running", "e.md"), PLAN);
-      seedHere(root, "s-here", { stop: "its worktree is missing" });
+    it("lists a claimed story in the Session block after the cloud lines, and not as idle", () => {
+      put(story("s-session", "running", "e.md"), PLAN);
+      seedSessionBuild(root, "s-session", { stop: "its worktree is missing" });
       seedCloud(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z" });
       // A claim's view reads its transcripts by the repo's main checkout, so the checkout is a repo.
       execFileSync("git", ["init", "-q"], { cwd: root });
       const projects = mkdtempSync(join(tmpdir(), "runner-status-projects-"));
       const s = runnerStatus(root, {}, 0, { claims: { projects } });
       rmSync(projects, { recursive: true, force: true });
-      assert.deepEqual(s.here.map((v) => v.id), ["s-here"]);
+      assert.deepEqual(s.sessionBuilds.map((v) => v.id), ["s-session"]);
       // A claimed story carries its file's facts, as a slot does, for its card's badges.
-      assert.deepEqual([s.here[0]!.story?.id, s.here[0]!.story?.status], ["s-here", "running"]);
+      assert.deepEqual([s.sessionBuilds[0]!.story?.id, s.sessionBuilds[0]!.story?.status], ["s-session", "running"]);
       assert.deepEqual(s.idle, []);
       const lines = runnerLine(s).split("\n");
       assert.match(lines.at(-2)!, /^cloud: s-cloud /);
-      assert.match(lines.at(-1)!, /^here: s-here sessions session_s-here, claimed .+, stop: its worktree is missing$/);
+      assert.match(lines.at(-1)!, /^session: s-session sessions session_s-session, claimed .+, stop: its worktree is missing$/);
     });
 
-    it("prints no Here line with no claim", () => {
+    it("prints no Session line with no claim", () => {
       assert.doesNotMatch(runnerLine(runnerStatus(root, {}, 0)), /\nhere: /);
     });
 

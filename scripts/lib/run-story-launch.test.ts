@@ -10,7 +10,7 @@ import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { seedCloud, seedHere, seedRoot } from "./backlog-store-seed.ts";
+import { seedCloud, seedSessionBuild, seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { type GitResult, git as realGit } from "./git-run.ts";
 import { cloudOf } from "./run-story-cloud.ts";
@@ -149,9 +149,9 @@ describe("run-story launch checks", () => {
 
   it("refuses a claimed story, and holds a same-epic sibling's launch while the claim stands", () => {
     stories(inEpic("a", { status: "running" }), inEpic("b"));
-    seedHere(root, "a");
+    seedSessionBuild(root, "a");
     const backlog = loadBacklog(root, new Date());
-    assert.deepEqual(launchBlock(root, backlog, "a"), { refuse: "a is claimed by an interactive session already" });
+    assert.deepEqual(launchBlock(root, backlog, "a"), { refuse: "a is claimed by a session build already" });
     assert.deepEqual(launchBlock(root, backlog, "b"), { hold: { why: "same epic as a", by: ["a"] } });
   });
 

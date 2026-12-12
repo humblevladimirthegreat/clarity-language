@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { backlogRules } from "../lib/backlog-commands.ts";
-import type { Interactive } from "../lib/backlog-record.ts";
+import type { SessionBuild } from "../lib/backlog-record.ts";
 import { createStore, storePath } from "../lib/backlog-store.ts";
 import { forgetStore, storeFor } from "../lib/backlog-store-for.ts";
-import { seedHere, seedRoot } from "../lib/backlog-store-seed.ts";
+import { seedSessionBuild, seedRoot } from "../lib/backlog-store-seed.ts";
 import type { MainCheckout } from "../lib/checkouts.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
@@ -207,7 +207,7 @@ describe("deny-run-queue", () => {
   });
 });
 
-describe("deny-run-queue: interactive claims", () => {
+describe("deny-run-queue: session build's claims", () => {
   let at: MainCheckout;
   beforeEach(() => {
     at = tempCheckout("deny-run-queue-");
@@ -218,31 +218,31 @@ describe("deny-run-queue: interactive claims", () => {
     rmSync(at, { recursive: true, force: true });
   });
 
-  /** The story's `interactive` part in the seeded store, as the hook's reader gives it. */
-  const claimOf = (id: string): Interactive | null => storeFor(at).story(storyId(id))?.interactive ?? null;
+  /** The story's `sessionBuild` part in the seeded store, as the hook's reader gives it. */
+  const claimOf = (id: string): SessionBuild | null => storeFor(at).story(storyId(id))?.sessionBuild ?? null;
   /** The hook's deny reason for `command` from session `session`, read against the seeded store. */
   const denied = (command: string, session = "session_me"): string | null => denial({ session_id: session, tool_input: { command } }, claimOf);
 
   it("lets a first claim through when the story has no claim", () => {
     for (const command of [
-      "npm run run-story -- foo --here",
-      'npm run run-story -- foo --here --force "the other session is gone"',
-      "npm run run-story -- foo --here --again",
-      "npx --no-install tsx scripts/run-story.ts foo --here",
+      "npm run run-story -- foo --session",
+      'npm run run-story -- foo --session --force "the other session is gone"',
+      "npm run run-story -- foo --session --again",
+      "npx --no-install tsx scripts/run-story.ts foo --session",
     ]) {
       assert.equal(denied(command), null, command);
     }
   });
 
   it("lets the session the claim names through, and denies another session", () => {
-    seedHere(at, "foo", { sessions: ["session_old", "session_me"] });
+    seedSessionBuild(at, "foo", { sessions: ["session_old", "session_me"] });
     const own = [
-      "npm run run-story -- foo --here",
-      "npm run run-story -- foo --here --force 'taking it back'",
-      "npm run run-story -- foo --here --footprint scripts/a.ts docs/b.md",
-      "npm run run-story -- foo --here --stop",
-      "npm run run-story -- foo --here --release",
-      "npm run run-story -- foo --here --again",
+      "npm run run-story -- foo --session",
+      "npm run run-story -- foo --session --force 'taking it back'",
+      "npm run run-story -- foo --session --footprint scripts/a.ts docs/b.md",
+      "npm run run-story -- foo --session --stop",
+      "npm run run-story -- foo --session --release",
+      "npm run run-story -- foo --session --again",
       "npm run run-story -- foo --land",
     ];
     for (const command of own) assert.equal(denied(command), null, command);
@@ -251,9 +251,9 @@ describe("deny-run-queue: interactive claims", () => {
 
   it("denies --footprint, --stop, --release and --land with no claim", () => {
     for (const command of [
-      "npm run run-story -- foo --here --footprint scripts/a.ts",
-      "npm run run-story -- foo --here --stop",
-      "npm run run-story -- foo --here --release",
+      "npm run run-story -- foo --session --footprint scripts/a.ts",
+      "npm run run-story -- foo --session --stop",
+      "npm run run-story -- foo --session --release",
       "npm run run-story -- foo --land",
     ]) {
       assert.equal(denied(command), STORY_REASON, command);
@@ -261,15 +261,15 @@ describe("deny-run-queue: interactive claims", () => {
   });
 
   it("lets --again re-claim a stopped claim from a new session, not a live one", () => {
-    seedHere(at, "foo", { stopped: "2026-01-02T04:00:00.000Z" });
-    seedHere(at, "bar");
-    assert.equal(denied("npm run run-story -- foo --here --again"), null);
-    assert.equal(denied("npm run run-story -- foo --here"), STORY_REASON, "a stopped claim is re-claimed with --again");
-    assert.equal(denied("npm run run-story -- bar --here --again"), STORY_REASON);
+    seedSessionBuild(at, "foo", { stopped: "2026-01-02T04:00:00.000Z" });
+    seedSessionBuild(at, "bar");
+    assert.equal(denied("npm run run-story -- foo --session --again"), null);
+    assert.equal(denied("npm run run-story -- foo --session"), STORY_REASON, "a stopped claim is re-claimed with --again");
+    assert.equal(denied("npm run run-story -- bar --session --again"), STORY_REASON);
   });
 
-  it("still denies the runner, a cloud launch, --watch and --cancel, and --here beside them", () => {
-    seedHere(at, "foo", { sessions: ["session_me"] });
+  it("still denies the runner, a cloud launch, --watch and --cancel, and --session beside them", () => {
+    seedSessionBuild(at, "foo", { sessions: ["session_me"] });
     for (const [command, reason] of [
       ["npm run run-queue -- --resume", REASON],
       ["npm run run-story -- foo --cloud", STORY_REASON],
@@ -277,20 +277,20 @@ describe("deny-run-queue: interactive claims", () => {
       ["npm run run-story -- --watch foo", STORY_REASON],
       ["npm run run-story -- foo --watch", STORY_REASON],
       ["npm run run-story -- foo --cancel", STORY_REASON],
-      ["npm run run-story -- foo --here --cloud", STORY_REASON],
+      ["npm run run-story -- foo --session --cloud", STORY_REASON],
       ["npm run run-story -- foo --land --cancel", STORY_REASON],
-      ["npm run run-story -- foo --here && npm run run-story -- foo --cloud", STORY_REASON],
+      ["npm run run-story -- foo --session && npm run run-story -- foo --cloud", STORY_REASON],
     ]) {
       assert.equal(denied(command), reason, command);
     }
   });
 
-  it("allows a lone interactive call with RUN_STORY_SESSION set, and leaves a multi-segment own call unchanged", () => {
-    const lone = decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --here", description: "d" } }, claimOf);
+  it("allows a lone session-build call with RUN_STORY_SESSION set, and leaves a multi-segment own call unchanged", () => {
+    const lone = decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --session", description: "d" } }, claimOf);
     assert.equal(lone.permissionDecision, "allow");
-    assert.deepEqual(lone.updatedInput, { command: `${SESSION_ENV}='session_me' npm run run-story -- foo --here`, description: "d" });
-    const quoted = decision({ session_id: "it's", tool_input: { command: "npm run run-story -- foo --here" } }, claimOf);
-    assert.equal(quoted.updatedInput.command, `${SESSION_ENV}='it'\\''s' npm run run-story -- foo --here`);
+    assert.deepEqual(lone.updatedInput, { command: `${SESSION_ENV}='session_me' npm run run-story -- foo --session`, description: "d" });
+    const quoted = decision({ session_id: "it's", tool_input: { command: "npm run run-story -- foo --session" } }, claimOf);
+    assert.equal(quoted.updatedInput.command, `${SESSION_ENV}='it'\\''s' npm run run-story -- foo --session`);
     assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --land 2>&1 | tail -5" } }, () => ({ sessions: ["session_me"] })), null);
     assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- --status" } }, claimOf), null);
     assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --cloud" } }, claimOf).permissionDecision, "deny");
@@ -299,21 +299,21 @@ describe("deny-run-queue: interactive claims", () => {
   it("denies a first claim or --again that is not the whole command, or that sets RUN_STORY_SESSION itself", () => {
     const deny = (command: string) => decision({ session_id: "session_me", tool_input: { command } }, claimOf);
     for (const command of [
-      "npm run run-story -- foo --here 2>&1 | tail -5",
-      "cd /x && npm run run-story -- foo --here",
-      "npm run -s run-story -- foo --here --again; echo done",
-      "npm run run-story -- foo --here --force 'the user said so' && true",
-      "export RUN_STORY_SESSION=other; npm run run-story -- foo --here",
-      "RUN_STORY_SESSION=other npm run run-story -- foo --here",
-      "env RUN_STORY_SESSION=other npm run run-story -- foo --here --again",
+      "npm run run-story -- foo --session 2>&1 | tail -5",
+      "cd /x && npm run run-story -- foo --session",
+      "npm run -s run-story -- foo --session --again; echo done",
+      "npm run run-story -- foo --session --force 'the user said so' && true",
+      "export RUN_STORY_SESSION=other; npm run run-story -- foo --session",
+      "RUN_STORY_SESSION=other npm run run-story -- foo --session",
+      "env RUN_STORY_SESSION=other npm run run-story -- foo --session --again",
     ]) {
       const out = deny(command);
       assert.equal(out?.permissionDecision, "deny", command);
       assert.equal(out?.permissionDecisionReason, LONE_CLAIM_REASON, command);
     }
-    assert.equal(claimNotAlone("npm run run-story -- foo --here"), false);
+    assert.equal(claimNotAlone("npm run run-story -- foo --session"), false);
     assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --land"), false);
-    assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --here --stop"), false);
+    assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --session --stop"), false);
     assert.equal(claimNotAlone("npm run run-story -- --status | head"), false);
   });
 
@@ -323,18 +323,18 @@ describe("deny-run-queue: interactive claims", () => {
       const init = spawnSync("git", ["init", "-q", clone], { encoding: "utf8" });
       assert.equal(init.status, 0, init.stderr);
       const seeded = seedRoot(clone as MainCheckout, []);
-      seedHere(clone as MainCheckout, "foo", { sessions: ["session_me"] });
+      seedSessionBuild(clone as MainCheckout, "foo", { sessions: ["session_me"] });
       const dump = seeded.dump();
       forgetStore(clone);
       const file = storePath(clone);
       mkdirSync(dirname(file), { recursive: true });
       createStore(file, backlogRules, dump).close();
       const run = (command: string, session: string) => decision({ session_id: session, cwd: clone, tool_input: { command } });
-      const own = run("npm run run-story -- foo --here --stop", "session_me");
+      const own = run("npm run run-story -- foo --session --stop", "session_me");
       assert.equal(own.permissionDecision, "allow");
-      assert.equal(own.updatedInput.command, `${SESSION_ENV}='session_me' npm run run-story -- foo --here --stop`);
-      assert.equal(run("npm run run-story -- foo --here --stop", "session_other").permissionDecision, "deny");
-      assert.equal(run("npm run run-story -- bar --here", "session_other").permissionDecision, "allow");
+      assert.equal(own.updatedInput.command, `${SESSION_ENV}='session_me' npm run run-story -- foo --session --stop`);
+      assert.equal(run("npm run run-story -- foo --session --stop", "session_other").permissionDecision, "deny");
+      assert.equal(run("npm run run-story -- bar --session", "session_other").permissionDecision, "allow");
     } finally {
       forgetStore(clone);
       rmSync(clone, { recursive: true, force: true });
@@ -346,7 +346,7 @@ describe("deny-run-queue: interactive claims", () => {
     try {
       const init = spawnSync("git", ["init", "-q", clone], { encoding: "utf8" });
       assert.equal(init.status, 0, init.stderr);
-      const input = { session_id: "session_me", cwd: clone, tool_input: { command: "npm run run-story -- foo --here" } };
+      const input = { session_id: "session_me", cwd: clone, tool_input: { command: "npm run run-story -- foo --session" } };
       assert.equal(storedClaim(clone, "foo"), null);
       assert.equal(decision(input).permissionDecision, "allow");
       const file = storePath(clone);

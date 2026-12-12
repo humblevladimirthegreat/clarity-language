@@ -1,11 +1,11 @@
-// An interactive session's claim on a story (docs/meta/procedures/interactive-implementation.md,
-// docs/meta/procedures/cloud-runs.md#a-claim-in-an-interactive-session): `npm run run-story -- <id> --here` with
+// A session build's claim on a story (docs/meta/procedures/session-builds.md,
+// docs/meta/procedures/cloud-runs.md#a-session-build-claim): `npm run run-story -- <id> --session` with
 // `--force "<reason>"`, `--again`, `--footprint <paths…>`, `--stop` or `--release`. The claim checks the story as the
 // cloud launch does, runs the doctor, runs the slot checks against every story under way and refuses on a block
 // (exit 2, the blocking stories grouped by kind) unless the user's `--force` passes it, makes and seeds the run
-// worktree, does a refill's take-up commit, and writes the record's `interactive` part (`here-claimed`, writer `here`).
+// worktree, does a refill's take-up commit, and writes the record's `sessionBuild` part (`session-claimed`, writer `session`).
 // The other modes read or write that part: `--again` adds a session to a stopped claim, `--footprint` warns of overlaps
-// with the stories under way, `--stop` and `--release` record the build's cost (`recordHereCost`) and then mark the
+// with the stories under way, `--stop` and `--release` record the build's cost (`recordSessionBuildCost`) and then mark the
 // claim stopped or drop it. The landing (`<id> --land`) is run-story-land.ts's.
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -13,7 +13,7 @@ import { join, relative } from "node:path";
 import { type Backlog, loadBacklog, type Story } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
 import { doctor, type DoctorLine } from "./backlog-doctor.ts";
-import type { Forced, Interactive } from "./backlog-record.ts";
+import type { Forced, SessionBuild } from "./backlog-record.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import type { Checkout } from "./checkouts.ts";
@@ -28,22 +28,22 @@ import { footprint, mergeSafePatterns, overlapPaths, slotBlockers } from "./run-
 import { stepReading, type StepReading } from "./run-queue-state.ts";
 import { activityText, ago, claimOf, claimView, type ClaimReadOptions } from "./run-story-claim.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
-import { recordHereCost } from "./run-story-cost.ts";
+import { recordSessionBuildCost } from "./run-story-cost.ts";
 import { launchBlock, underWayBeside } from "./run-story-launch.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import { repoProjectDirs } from "./token-report-story.ts";
 
-/** What `run-story <id> --here` does: claim, `--again`, `--footprint`, `--stop` or `--release`. */
-export type HereAction = "claim" | "again" | "footprint" | "stop" | "release";
+/** What `run-story <id> --session` does: claim, `--again`, `--footprint`, `--stop` or `--release`. */
+export type SessionBuildAction = "claim" | "again" | "footprint" | "stop" | "release";
 
-/** One `run-story <id> --here …` call: `force` the user's reason (claim and `--again` only), `paths` the footprint's. */
-export type HereArgs = { mode: "here"; id: string; action: HereAction; force: string | null; paths: string[] };
+/** One `run-story <id> --session …` call: `force` the user's reason (claim and `--again` only), `paths` the footprint's. */
+export type SessionBuildArgs = { mode: "session"; id: string; action: SessionBuildAction; force: string | null; paths: string[] };
 
-/** The environment variable through which the run-queue hook hands `run-story --here` the calling session's id. */
+/** The environment variable through which the run-queue hook hands `run-story --session` the calling session's id. */
 export const SESSION_ENV = "RUN_STORY_SESSION";
 
 /** What the claim's commands read and run outside the store, each replaceable in a test. */
-export type HereDeps = {
+export type SessionBuildDeps = {
   git: GitRun;
   /** Makes and seeds story `id`'s run worktree on `run/<id>` (`makeWorktree`); a worktree already there is kept. */
   makeWorktree(id: string): GitResult;
@@ -55,7 +55,7 @@ export type HereDeps = {
   reading(label: string): StepReading | null;
   /** The calling session's id, or why it cannot be told (`sessionId`). */
   session(): string | { why: string };
-  /** Records the build's cost since its last entry (`recordHereCost`). */
+  /** Records the build's cost since its last entry (`recordSessionBuildCost`). */
   cost(id: string): void;
   now(): Date;
   log(line: string): void;
@@ -83,7 +83,7 @@ export function sessionId(mainRoot: string, env: NodeJS.ProcessEnv = process.env
 }
 
 /** The real deps for the main checkout `root`. */
-export function hereDeps(root: Checkout): HereDeps {
+export function sessionBuildDeps(root: Checkout): SessionBuildDeps {
   const log = (line: string) => console.log(line);
   return {
     git: gitRun,
@@ -98,15 +98,15 @@ export function hereDeps(root: Checkout): HereDeps {
       return r ? stepReading(r) : null;
     },
     session: () => sessionId(mainCheckoutRoot(root) ?? root),
-    cost: (id) => void recordHereCost(root, storyId(id)),
+    cost: (id) => void recordSessionBuildCost(root, storyId(id)),
     now: () => new Date(),
     log,
   };
 }
 
-/** Sends `command` to the store of `root` as the claim's writer, `here`. A refusal throws its line. */
+/** Sends `command` to the store of `root` as the claim's writer, `session`. A refusal throws its line. */
 function send(root: Checkout, command: Command): void {
-  const result = storeFor(root).apply(command, "here");
+  const result = storeFor(root).apply(command, "session");
   if (!result.ok) throw new Error(result.refusal);
 }
 
@@ -137,7 +137,7 @@ const aloneName = (s: Story): string => (s.kind === REFILL_KIND ? `refill ${s.id
  * session, or another session's claim seen active within the stale threshold), a held cloud launch, or a stopped or
  * idle story (a stop, a stale or stopped claim, or past `todo` with nothing working on it).
  */
-function blockState(root: Checkout, other: Story, deps: HereDeps): { kind: BlockKind; state: string } {
+function blockState(root: Checkout, other: Story, deps: SessionBuildDeps): { kind: BlockKind; state: string } {
   const now = deps.now();
   const id = storyId(other.id);
   const state = stateOf(root, id);
@@ -151,8 +151,8 @@ function blockState(root: Checkout, other: Story, deps: HereDeps): { kind: Block
   const claim = claimOf(root, other.id);
   if (claim) {
     const view = claimView(root, other.id, claim, { ...deps.claimRead, now });
-    if (claim.stopped) return { kind: "idle", state: `claimed here, stopped ${ago(claim.stopped, now)}` };
-    return { kind: view.stale ? "idle" : "live", state: `claimed here, ${activityText(view, now)}` };
+    if (claim.stopped) return { kind: "idle", state: `claimed by a session build, stopped ${ago(claim.stopped, now)}` };
+    return { kind: view.stale ? "idle" : "live", state: `claimed by a session build, ${activityText(view, now)}` };
   }
   const stop = state.stop ?? (cloud?.stop === undefined ? undefined : { reason: cloud.stop, at: "" });
   if (stop) return { kind: "idle", state: `stopped${stop.at ? ` ${ago(stop.at, now)}` : ""} (${stop.reason.split("\n")[0]})` };
@@ -163,7 +163,7 @@ function blockState(root: Checkout, other: Story, deps: HereDeps): { kind: Block
  * The stories that block claiming `candidate` (`by`, the slot checks' blockers among `underWay`), each with its kind
  * and text, grouped by kind in `BLOCK_KINDS` order. A refill or global story, on either side, is of kind `alone`.
  */
-export function claimBlocks(root: Checkout, backlog: Backlog, candidate: Story, by: readonly string[], deps: HereDeps): Block[] {
+export function claimBlocks(root: Checkout, backlog: Backlog, candidate: Story, by: readonly string[], deps: SessionBuildDeps): Block[] {
   const blocks = by.flatMap((id): Block[] => {
     const other = backlog.stories.find((s) => s.id === id);
     if (!other) return [];
@@ -185,7 +185,7 @@ export function refusalLines(id: string, blocks: readonly Block[]): string[] {
 // ── The claim ──
 
 /** Logs `run-story: <id> not claimed: <why>` and returns exit code 2. */
-function refuse(deps: HereDeps, id: string, why: string): number {
+function refuse(deps: SessionBuildDeps, id: string, why: string): number {
   deps.log(`run-story: ${id} not claimed: ${why}`);
   return 2;
 }
@@ -195,7 +195,7 @@ function refuse(deps: HereDeps, id: string, why: string): number {
  * **Source:** file of each quoted item and commits that file alone on the run branch, as the runner's take-up does.
  * Null, or why it failed.
  */
-async function worktreeFor(root: Checkout, story: Story, deps: HereDeps): Promise<string | null> {
+async function worktreeFor(root: Checkout, story: Story, deps: SessionBuildDeps): Promise<string | null> {
   const made = deps.makeWorktree(story.id);
   if (!made.ok) return `could not make the run worktree: ${made.out}`;
   const wt = runCheckout(worktreePath(story.id, root));
@@ -217,15 +217,15 @@ async function worktreeFor(root: Checkout, story: Story, deps: HereDeps): Promis
 }
 
 /**
- * `<id> --here [--force "<reason>"]`, and `--again` on a story with no claim (§2): the launch checks
- * (`launchBlock` with `here`), the doctor's stops about the story, the slot checks (refused with `refusalLines`, exit 2,
+ * `<id> --session [--force "<reason>"]`, and `--again` on a story with no claim (§2): the launch checks
+ * (`launchBlock` with `session`), the doctor's stops about the story, the slot checks (refused with `refusalLines`, exit 2,
  * unless `force` passes every block but a refill or global one), the run worktree, a refill's take-up, the reading,
- * and `here-claimed`. Prints the worktree's path and returns the exit code.
+ * and `session-claimed`. Prints the worktree's path and returns the exit code.
  */
-async function claim(root: Checkout, args: HereArgs, session: string, deps: HereDeps): Promise<number> {
+async function claim(root: Checkout, args: SessionBuildArgs, session: string, deps: SessionBuildDeps): Promise<number> {
   const { id } = args;
   const backlog = loadBacklog(root, deps.now());
-  const block = launchBlock(root, backlog, id, { here: true });
+  const block = launchBlock(root, backlog, id, { session: true });
   if (block !== null && "refuse" in block) return refuse(deps, id, block.refuse);
   const stops = deps.doctor().filter((l) => l.subject === id && l.severity === "stop");
   if (stops.length) return refuse(deps, id, `the doctor: ${stops.map((l) => `${l.problem} (${l.fix})`).join("; ")}`);
@@ -242,28 +242,28 @@ async function claim(root: Checkout, args: HereArgs, session: string, deps: Here
   const failed = await worktreeFor(root, story, deps);
   if (failed !== null) return refuse(deps, id, failed);
   const wt = relative(root, worktreePath(id, root));
-  send(root, { kind: "here-claimed", id, session, worktree: wt, reading: deps.reading(`before ${id}.md here`), ...(forced ? { forced } : {}) });
+  send(root, { kind: "session-claimed", id, session, worktree: wt, reading: deps.reading(`before ${id}.md session`), ...(forced ? { forced } : {}) });
   if (forced) deps.log(`run-story: ${id} claimed by force beside ${forced.by.join(", ")} (${forced.why})`);
   deps.log(`run-story: ${id} claimed by session ${session}; run worktree ${worktreePath(id, root)}`);
   return 0;
 }
 
 /**
- * `<id> --here --again`: a claim with no part is a new claim (`claim`); a stopped one, or one that names `session`,
- * takes the session on (`here-session-added`, a fresh reading), keeping or remaking the worktree. A live claim of
+ * `<id> --session --again`: a claim with no part is a new claim (`claim`); a stopped one, or one that names `session`,
+ * takes the session on (`session-joined`, a fresh reading), keeping or remaking the worktree. A live claim of
  * other sessions is refused (exit 2).
  */
-async function again(root: Checkout, args: HereArgs, session: string, deps: HereDeps): Promise<number> {
+async function again(root: Checkout, args: SessionBuildArgs, session: string, deps: SessionBuildDeps): Promise<number> {
   const { id } = args;
   const part = claimOf(root, id);
   if (part === null) return claim(root, args, session, deps);
-  if (!part.stopped && !part.sessions.includes(session)) return refuse(deps, id, `claimed by session ${part.sessions.at(-1)}, which has not stopped (--here --stop)`);
+  if (!part.stopped && !part.sessions.includes(session)) return refuse(deps, id, `claimed by session ${part.sessions.at(-1)}, which has not stopped (--session --stop)`);
   const backlog = loadBacklog(root, deps.now());
   const story = backlog.stories.find((s) => s.id === id);
   if (!story) return refuse(deps, id, `no story ${id}`);
   const failed = await worktreeFor(root, story, deps);
   if (failed !== null) return refuse(deps, id, failed);
-  send(root, { kind: "here-session-added", id, session, reading: deps.reading(`before ${id}.md here`) });
+  send(root, { kind: "session-joined", id, session, reading: deps.reading(`before ${id}.md session`) });
   deps.log(`run-story: ${id} claimed again by session ${session}; run worktree ${worktreePath(id, root)}`);
   return 0;
 }
@@ -286,10 +286,10 @@ function handoffOf(root: Checkout, id: string, git: GitRun): string | null {
 }
 
 /**
- * `<id> --here --footprint <paths…>` (§4): each story under way beside `id` whose handoff's footprint overlaps
+ * `<id> --session --footprint <paths…>` (§4): each story under way beside `id` whose handoff's footprint overlaps
  * `paths`, less the merge-safe paths, one line each with the overlap. A warning only: exit 0 either way.
  */
-export function footprintWarning(root: Checkout, args: HereArgs, deps: HereDeps): number {
+export function footprintWarning(root: Checkout, args: SessionBuildArgs, deps: SessionBuildDeps): number {
   const { id } = args;
   const backlog = loadBacklog(root, deps.now());
   const story = backlog.stories.find((s) => s.id === id);
@@ -311,29 +311,29 @@ export function footprintWarning(root: Checkout, args: HereArgs, deps: HereDeps)
 
 /**
  * `--stop` and `--release` (§6): the build's cost so far (`deps.cost`), then the claim kept and marked stopped
- * (`here-stopped`), or dropped (`here-ended`, the lifecycle left at its phase for the runner). Refuses (exit 2) a
+ * (`session-stopped`), or dropped (`session-ended`, the lifecycle left at its phase for the runner). Refuses (exit 2) a
  * story with no claim.
  */
-function stopOrRelease(root: Checkout, args: HereArgs, deps: HereDeps): number {
+function stopOrRelease(root: Checkout, args: SessionBuildArgs, deps: SessionBuildDeps): number {
   const { id } = args;
-  const part: Interactive | null = claimOf(root, id);
+  const part: SessionBuild | null = claimOf(root, id);
   if (part === null) {
-    deps.log(`run-story: ${id} not ${args.action === "stop" ? "stopped" : "released"}: it is not claimed by an interactive session`);
+    deps.log(`run-story: ${id} not ${args.action === "stop" ? "stopped" : "released"}: it is not claimed by a session build`);
     return 2;
   }
   deps.cost(id);
   if (args.action === "stop") {
-    send(root, { kind: "here-stopped", id });
+    send(root, { kind: "session-stopped", id });
     deps.log(`run-story: ${id} stopped; the claim stays, and the runner passes the story over`);
   } else {
-    send(root, { kind: "here-ended", id });
+    send(root, { kind: "session-ended", id });
     deps.log(`run-story: ${id} released at ${stateOf(root, storyId(id)).phase ? `phase ${stateOf(root, storyId(id)).phase}` : "its phase"}; the runner carries it on from its handoff`);
   }
   return 0;
 }
 
-/** Runs one `run-story <id> --here …` call in the main checkout `root`; returns the exit code. */
-export async function here(root: Checkout, args: HereArgs, deps: HereDeps): Promise<number> {
+/** Runs one `run-story <id> --session …` call in the main checkout `root`; returns the exit code. */
+export async function sessionBuild(root: Checkout, args: SessionBuildArgs, deps: SessionBuildDeps): Promise<number> {
   switch (args.action) {
     case "footprint":
       return footprintWarning(root, args, deps);

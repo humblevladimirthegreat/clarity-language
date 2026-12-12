@@ -228,13 +228,13 @@ describe("a reload set from another process", () => {
     const w = world(["alpha", "beta"], { phases: 1 });
     // A landing merges a flagged story in its own process while alpha's phase runs, and sets the reload.
     w.afterPhase = (count) => {
-      if (count === 1) assert.ok(sendSettings(w.root, { kind: "settings-reload", on: true, reason: storyFlagReason("landed") }, "here").ok);
+      if (count === 1) assert.ok(sendSettings(w.root, { kind: "settings-reload", on: true, reason: storyFlagReason("landed") }, "session").ok);
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
     assert.deepEqual(w.started, ["alpha:1"], "beta never started");
     assert.equal(w.story("beta").status, "todo");
-    assert.ok(w.lines.some((line) => /^run-queue: reload asked by here \(story flag: landed\) at .*; starting again before beta$/.test(line)), w.lines.join("\n"));
+    assert.ok(w.lines.some((line) => /^run-queue: reload asked by session \(story flag: landed\) at .*; starting again before beta$/.test(line)), w.lines.join("\n"));
     assert.equal(storedSettings(w.root)?.reload, true, "reload stays set until the new child clears it at launch");
   });
 });

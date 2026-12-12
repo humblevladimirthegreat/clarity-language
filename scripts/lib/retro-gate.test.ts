@@ -65,15 +65,15 @@ describe("retroGate", () => {
     it(`runs a one-phase story on ${name}`, () => assert.deepEqual(retroGate(story(over), SETTINGS), { kind: "run", why }));
   }
 
-  it("skips an interactive build landed in one go: its entry needs no phase report", () => {
-    assert.deepEqual(retroGate(story({ spent: [{ step: "phase 1", usd: 3, interactive: true }], reports: [] }), SETTINGS), SKIP);
+  it("skips a session build landed in one go: its entry needs no phase report", () => {
+    assert.deepEqual(retroGate(story({ spent: [{ step: "phase 1", usd: 3, sessionBuild: true }], reports: [] }), SETTINGS), SKIP);
   });
-  it("runs an interactive build stopped and resumed", () => {
+  it("runs a session build stopped and resumed", () => {
     const spent = [
-      { step: "phase 1", usd: 3, interactive: true as const },
-      { step: "phase 2", usd: 1, interactive: true as const },
+      { step: "phase 1", usd: 3, sessionBuild: true as const },
+      { step: "phase 2", usd: 1, sessionBuild: true as const },
     ];
-    assert.deepEqual(retroGate(story({ spent, reports: [] }), SETTINGS), { kind: "run", why: "the interactive build was stopped and resumed" });
+    assert.deepEqual(retroGate(story({ spent, reports: [] }), SETTINGS), { kind: "run", why: "the session build was stopped and resumed" });
   });
 
   it("reads Incidents none whatever its case and spaces", () => {

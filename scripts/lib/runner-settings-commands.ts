@@ -92,13 +92,13 @@ export function isSettingsKind(kind: string): kind is SettingsKind {
 /**
  * Who may send each settings command: `user` (the `run-queue` launch, `--stop` and `--reload`), `ui` (the runner UI),
  * `runner` (its count of merges, its clearing of a mark, a reload's launch, and a flagged merge's reload), and the
- * `watcher` and `here` (a flagged merge's reload alone). `agent` is never one: a Claude Code session changes no setting.
+ * `watcher` and `session` (a flagged merge's reload alone). `agent` is never one: a Claude Code session changes no setting.
  */
 export const SETTINGS_WRITERS: { readonly [K in SettingsKind]: readonly Who[] } = {
   "settings-set": ["ui"],
   "settings-stop": ["user", "ui"],
   "settings-mark": ["user", "ui", "runner"],
-  "settings-reload": ["user", "ui", "runner", "watcher", "here"],
+  "settings-reload": ["user", "ui", "runner", "watcher", "session"],
   "settings-merge-counted": ["runner"],
   "settings-launch": ["user", "runner"],
 };
@@ -153,7 +153,7 @@ function withKeys(base: RunnerSettings, keys: Readonly<Record<string, unknown>>)
 
 /**
  * The settings after `c`, sent by `by`, over the settings `current` (null for none). Throws an `Error` naming why it is
- * refused: a writer `SETTINGS_WRITERS` does not list for it (a runner, watcher or `here` reload that is not a story's
+ * refused: a writer `SETTINGS_WRITERS` does not list for it (a runner, watcher or `session` reload that is not a story's
  * flag, a runner mark that sets one), a command on no settings but `settings-set` and `settings-launch`, a key that is
  * none, and a value the settings' schema refuses.
  */
@@ -177,7 +177,7 @@ export function applySettings(current: RunnerSettings | null, c: SettingsCommand
       break;
     case "settings-reload":
       if (c.on === (c.reason === undefined)) throw new Error(c.on ? "a reload is asked for with its reason" : "a reload is taken back with no reason");
-      if ((by === "runner" || by === "watcher" || by === "here") && !(c.on && STORY_FLAG.test(c.reason ?? ""))) throw new Error(`${by} asks for a reload only for a merged story's flag (story flag: <id>)`);
+      if ((by === "runner" || by === "watcher" || by === "session") && !(c.on && STORY_FLAG.test(c.reason ?? ""))) throw new Error(`${by} asks for a reload only for a merged story's flag (story flag: <id>)`);
       if ((by === "user" || by === "ui") && c.on && c.reason !== MANUAL_RELOAD) throw new Error(`${by} asks for a reload with the reason ${MANUAL_RELOAD}`);
       next = { ...(current ?? none()), reload: c.on };
       break;

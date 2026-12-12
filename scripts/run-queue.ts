@@ -731,7 +731,7 @@ export class QueueRun {
     const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.get(s.id)).filter((r) => openPark(r.life));
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${parkLine(r.life)!}`);
     if (parked.length) this.deps.log('run-queue: a parked story goes on once each decision is answered with npm run backlog -- decide <id> <n> "<answer>"; launch again then (no --resume needed)');
-    // As in `pick`: a story in the cloud or claimed here, and one the slot checks hold back beside it, is passed over with its reason.
+    // As in `pick`: a story in the cloud or claimed by a session build, and one the slot checks hold back beside it, is passed over with its reason.
     const cloud = elsewhere(backlog);
     // A stopped story in the cloud is its session's, and its landing reads the stop: only a local one waits here.
     const stopped = backlog.stories.filter((s) => s.status !== "done" && cloud(s) === null).map((s) => this.get(s.id)).filter((r) => stopOf(r.life) !== undefined && !openPark(r.life));

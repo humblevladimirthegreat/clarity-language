@@ -17,7 +17,7 @@ import {
   cloudHeldSchema,
   type EpicRecord,
   forcedSchema,
-  type Interactive,
+  type SessionBuild,
   LANDING_STEPS,
   newEpicRecord,
   newStoryRecord,
@@ -174,26 +174,26 @@ export const commandSchema = z.discriminatedUnion("kind", [
    */
   z.strictObject({ kind: z.literal("cloud-copied"), id, tip: z.string().min(1), life: lifeSchema }),
   /**
-   * A story claimed by an interactive session (`run-story --here`), at the time the command is applied: its record gets
-   * an `interactive` part with the session, the run worktree, the window reading (null when it failed) and a forced
+   * A story claimed by a session build (`run-story --session`), at the time the command is applied: its record gets
+   * a `sessionBuild` part with the session, the run worktree, the window reading (null when it failed) and a forced
    * claim's `forced`. The life moves to the one phase the session runs, started: a todo story is planned as phase `1`
    * and taken up, a planned one starts, and a running one keeps its phase. Refused on a story in the cloud or claimed.
    */
-  z.strictObject({ kind: z.literal("here-claimed"), id, session: z.string().min(1), worktree: z.string().min(1), reading: stepReadingSchema.nullable(), forced: forcedSchema.optional() }),
-  /** A stopped claim taken on by a new session (`--here --again`): the session is added, `reading` is the fresh one, and `stopped` goes. */
-  z.strictObject({ kind: z.literal("here-session-added"), id, session: z.string().min(1), reading: stepReadingSchema.nullable() }),
+  z.strictObject({ kind: z.literal("session-claimed"), id, session: z.string().min(1), worktree: z.string().min(1), reading: stepReadingSchema.nullable(), forced: forcedSchema.optional() }),
+  /** A stopped claim taken on by a new session (`--session --again`): the session is added, `reading` is the fresh one, and `stopped` goes. */
+  z.strictObject({ kind: z.literal("session-joined"), id, session: z.string().min(1), reading: stepReadingSchema.nullable() }),
   /** A claimed build's spend since its last entry (§9): the entry goes into `spent`, and its `after` becomes the claim's `reading`. */
-  z.strictObject({ kind: z.literal("here-spent"), id, spent: stepCostSchema }),
-  /** A claimed story's session stopped with work left (`--here --stop`): the claim stays, with `stopped` set. */
-  z.strictObject({ kind: z.literal("here-stopped"), id }),
+  z.strictObject({ kind: z.literal("session-spent"), id, spent: stepCostSchema }),
+  /** A claimed story's session stopped with work left (`--session --stop`): the claim stays, with `stopped` set. */
+  z.strictObject({ kind: z.literal("session-stopped"), id }),
   /** A stop the landing of a claimed story met. */
-  z.strictObject({ kind: z.literal("here-landing-failed"), id, reason: z.string() }),
+  z.strictObject({ kind: z.literal("session-landing-failed"), id, reason: z.string() }),
   /** A step of the landing of a claimed story ended. */
-  z.strictObject({ kind: z.literal("here-landing"), id, step: z.enum(LANDING_STEPS) }),
+  z.strictObject({ kind: z.literal("session-landing"), id, step: z.enum(LANDING_STEPS) }),
   /** A step of the landing of a claimed story about to run: the landing's journal entry, as `cloud-landing-begun`. */
-  z.strictObject({ kind: z.literal("here-landing-begun"), id, step: z.enum(LANDING_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
-  /** A claim over (`--here --release`, or a landing's end): the `interactive` part goes, the life stays at its phase. One not claimed stays so. */
-  z.strictObject({ kind: z.literal("here-ended"), id }),
+  z.strictObject({ kind: z.literal("session-landing-begun"), id, step: z.enum(LANDING_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
+  /** A claim over (`--session --release`, or a landing's end): the `sessionBuild` part goes, the life stays at its phase. One not claimed stays so. */
+  z.strictObject({ kind: z.literal("session-ended"), id }),
   ...SETTINGS_COMMANDS,
 ]);
 export type Command = z.infer<typeof commandSchema>;
@@ -274,7 +274,7 @@ function without<K extends string, T>(of: Record<K, T>, key: string): Record<K, 
 /**
  * Whether each kind changes a story's run fields (its `life`) or removes its record. While a story is in the cloud its
  * session owns those, so such a command is taken only from the watcher, which carries the session's changes over; while
- * an interactive session has claimed it, only from the claim's own commands (`here`).
+ * a session build has claimed it, only from the claim's own commands (`session`).
  */
 const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   planned: true,
@@ -309,14 +309,14 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "cloud-landing-begun": false,
   "cloud-ended": false,
   "cloud-copied": false,
-  "here-claimed": false,
-  "here-session-added": false,
-  "here-spent": false,
-  "here-stopped": false,
-  "here-landing-failed": false,
-  "here-landing": false,
-  "here-landing-begun": false,
-  "here-ended": false,
+  "session-claimed": false,
+  "session-joined": false,
+  "session-spent": false,
+  "session-stopped": false,
+  "session-landing-failed": false,
+  "session-landing": false,
+  "session-landing-begun": false,
+  "session-ended": false,
   "settings-set": false,
   "settings-stop": false,
   "settings-mark": false,
@@ -379,19 +379,19 @@ function withStoreEnd(copied: Life, kept: Life): Life {
 export const CLOUD_OWNED = "the story is in the cloud, and its session owns its run";
 
 /** Why a command that changes a claimed story's run fields is refused from anyone but the claim's own commands. */
-export const HERE_OWNED = "the story is claimed by an interactive session, and that session owns its run";
+export const SESSION_OWNED = "the story is claimed by a session build, and that session owns its run";
 
-/** Story `id`'s record with its `interactive` part. Throws when no interactive session has claimed it. */
-function claimed(records: BacklogRecords, id: string): StoryRecord & { interactive: Interactive } {
+/** Story `id`'s record with its `sessionBuild` part. Throws when no sessionBuild session has claimed it. */
+function claimed(records: BacklogRecords, id: string): StoryRecord & { sessionBuild: SessionBuild } {
   const record = Object.hasOwn(records.stories, id) ? records.stories[storyId(id)] : undefined;
-  if (record?.interactive === undefined) throw new Error("the story is not claimed by an interactive session");
-  return { ...record, interactive: record.interactive };
+  if (record?.sessionBuild === undefined) throw new Error("the story is not claimed by a session build");
+  return { ...record, sessionBuild: record.sessionBuild };
 }
 
-/** `records` with the `interactive` part of story `id`, which must be claimed, changed by `change`; the rest of its record stays. */
-function withClaim(records: BacklogRecords, id: string, change: (part: Interactive) => Interactive): BacklogRecords {
+/** `records` with the `sessionBuild` part of story `id`, which must be claimed, changed by `change`; the rest of its record stays. */
+function withClaim(records: BacklogRecords, id: string, change: (part: SessionBuild) => SessionBuild): BacklogRecords {
   const record = claimed(records, id);
-  return withStory(records, id, { ...record, interactive: change(record.interactive) });
+  return withStory(records, id, { ...record, sessionBuild: change(record.sessionBuild) });
 }
 
 /** A claimed story's run: moved to the one phase the session runs, started, taken up at `at` unless it was before, with `session`. */
@@ -522,33 +522,33 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       life = withStoreEnd(life, record.life);
       return withStory(records, c.id, { ...record, life, cloud: { ...record.cloud, tip: c.tip, copied: ctx.at } });
     }
-    case "here-claimed": {
+    case "session-claimed": {
       const record = storyOf(records, c.id, ctx.at);
       if (record.cloud !== undefined) throw new Error("the story is in the cloud");
-      if (record.interactive !== undefined) throw new Error(`the story is claimed already, by session ${record.interactive.sessions.at(-1)}`);
-      const part: Interactive = { sessions: [c.session], claimed: ctx.at, reading: c.reading, worktree: c.worktree, ...(c.forced ? { forced: c.forced } : {}) };
+      if (record.sessionBuild !== undefined) throw new Error(`the story is claimed already, by session ${record.sessionBuild.sessions.at(-1)}`);
+      const part: SessionBuild = { sessions: [c.session], claimed: ctx.at, reading: c.reading, worktree: c.worktree, ...(c.forced ? { forced: c.forced } : {}) };
       const after = withLife(records, c.id, ctx.at, (r) => claimRun(r, c.session, ctx.at));
-      return withStory(after, c.id, { ...after.stories[storyId(c.id)]!, interactive: part });
+      return withStory(after, c.id, { ...after.stories[storyId(c.id)]!, sessionBuild: part });
     }
-    case "here-session-added": {
+    case "session-joined": {
       const after = withLife(records, c.id, ctx.at, (r) => addSession(r, c.session));
       return withClaim(after, c.id, ({ stopped: _stopped, ...part }) => ({ ...part, sessions: part.sessions.includes(c.session) ? part.sessions : [...part.sessions, c.session], reading: c.reading }));
     }
-    case "here-spent": {
+    case "session-spent": {
       claimed(records, c.id);
-      const after = withLife(records, c.id, ctx.at, (r) => addSpent(r, { ...c.spent, interactive: true }, ctx.by));
+      const after = withLife(records, c.id, ctx.at, (r) => addSpent(r, { ...c.spent, sessionBuild: true }, ctx.by));
       return withClaim(after, c.id, (part) => ({ ...part, reading: c.spent.after ?? null }));
     }
-    case "here-stopped":
+    case "session-stopped":
       return withClaim(records, c.id, (part) => ({ ...part, stopped: ctx.at }));
-    case "here-landing-failed":
+    case "session-landing-failed":
       return withClaim(records, c.id, (part) => ({ ...part, stop: c.reason }));
-    case "here-landing":
+    case "session-landing":
       return withClaim(records, c.id, (part) => ({ ...part, landing: c.step }));
-    case "here-landing-begun":
+    case "session-landing-begun":
       return withClaim(records, c.id, (part) => ({ ...part, landingBegun: { step: c.step, main: c.main, tip: c.tip, at: c.at } }));
-    case "here-ended": {
-      const { interactive: _interactive, ...record } = storyOf(records, c.id, ctx.at);
+    case "session-ended": {
+      const { sessionBuild: _claim, ...record } = storyOf(records, c.id, ctx.at);
       return withStory(records, c.id, record);
     }
     case "settings-set":
@@ -612,8 +612,8 @@ export function applyCommand(records: BacklogRecords, command: Command, ctx: { b
   if (!z.iso.datetime().safeParse(ctx.at).success) return refuse(`at ${JSON.stringify(ctx.at)} is not an ISO time`);
   const cloud = subject.kind === "story" && Object.hasOwn(records.stories, subject.id) && records.stories[subject.id]!.cloud !== undefined;
   if (cloud && OWNED_BY_SESSION[c.kind] && by.data !== "watcher") return refuse(CLOUD_OWNED);
-  const here = subject.kind === "story" && Object.hasOwn(records.stories, subject.id) && records.stories[subject.id]!.interactive !== undefined;
-  if (here && OWNED_BY_SESSION[c.kind] && by.data !== "here") return refuse(HERE_OWNED);
+  const inSession = subject.kind === "story" && Object.hasOwn(records.stories, subject.id) && records.stories[subject.id]!.sessionBuild !== undefined;
+  if (inSession && OWNED_BY_SESSION[c.kind] && by.data !== "session") return refuse(SESSION_OWNED);
   let after: BacklogRecords;
   try {
     after = parsed(records, changed(records, c, { by: by.data, at: ctx.at }));

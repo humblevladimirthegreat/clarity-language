@@ -1,5 +1,5 @@
 // Runs one story of the product backlog in a cloud session instead of the local runner (docs/meta/procedures/cloud-runs.md),
-// or claims one for the interactive session that builds it (docs/meta/procedures/interactive-implementation.md): the
+// or claims one for the session that builds it (docs/meta/procedures/session-builds.md): the
 // cloud launch, the cloud run itself, the story's watcher and its landing, a held launch's cancel, the claim with its
 // stop, release and landing, and the status of both. The command line's spec, which the help prints, is `cli` below.
 import { spawn, spawnSync } from "node:child_process";
@@ -24,11 +24,11 @@ import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-cloud.ts";
 import { claimLines, claimViews } from "./lib/run-story-claim.ts";
-import { type HereAction, here, hereDeps } from "./lib/run-story-here.ts";
+import { type SessionBuildAction, sessionBuild, sessionBuildDeps } from "./lib/run-story-session.ts";
 import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { HELD_POLL_MS, WATCH_POLL_MS, watchStory } from "./lib/run-story-watch.ts";
 import { landByHand, type WatchDeps } from "./lib/run-story-land.ts";
-import { recordHereCost } from "./lib/run-story-cost.ts";
+import { recordSessionBuildCost } from "./lib/run-story-cost.ts";
 import { retroPack } from "./lib/retro-pack.ts";
 import { backupLine, backupMain } from "./lib/push-main.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
@@ -37,10 +37,10 @@ import { QueueRun } from "./run-queue.ts";
 import { runBranch, storyId } from "./lib/plan-paths.ts";
 
 /** The flag that picks each mode. */
-const MODES = { cloud: "launch", "in-cloud": "in-cloud", watch: "watch", land: "land", cancel: "cancel", status: "status", here: "here" } as const;
+const MODES = { cloud: "launch", "in-cloud": "in-cloud", watch: "watch", land: "land", cancel: "cancel", status: "status", session: "session" } as const;
 
-/** The flags that pick what `--here` does, besides a plain claim. */
-const HERE_ACTIONS = { footprint: "footprint", stop: "stop", release: "release" } as const;
+/** The flags that pick what `--session` does, besides a plain claim. */
+const SESSION_ACTIONS = { footprint: "footprint", stop: "stop", release: "release" } as const;
 
 /** A story id, as the routine's payload accepts one. */
 const STORY_ID = /^[a-z0-9-]+$/;
@@ -48,9 +48,9 @@ const STORY_ID = /^[a-z0-9-]+$/;
 export const cli = defineCli({
   summary:
     "Runs one story of the product backlog in a cloud session instead of the local runner\n" +
-    "(docs/meta/procedures/cloud-runs.md), or claims one for the interactive session that builds it\n" +
-    "(docs/meta/procedures/interactive-implementation.md). Give one mode: --cloud, --in-cloud, --watch, --land,\n" +
-    "--cancel, --here or --status; each but --status needs the story id. A story in the cloud or claimed counts as under\n" +
+    "(docs/meta/procedures/cloud-runs.md), or claims one for the session that builds it\n" +
+    "(docs/meta/procedures/session-builds.md). Give one mode: --cloud, --in-cloud, --watch, --land,\n" +
+    "--cancel, --session or --status; each but --status needs the story id. A story in the cloud or claimed counts as under\n" +
     "way: `next` and the runner's pick pass it over, and the launch's slot checks count it as the runner's do.",
   flags: {
     cloud: {
@@ -90,7 +90,7 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "land once with the watcher's code, without polling: copy the branch's tip into the story's record, then land\n" +
-        "from the record; refuses unless it says `finishing` with no stop. On a story an interactive session claimed,\n" +
+        "from the record; refuses unless it says `finishing` with no stop. On a story a session build claimed,\n" +
         "land the claim from its run worktree: record the build's cost, run the retro gate with the build as one phase\n" +
         "and write the retro pack when it runs the retro, then, under the landing and merge locks, rebase, verify and\n" +
         "merge as the runner does, close the story (its file to docs/backlog/done/, `done`, the run state folded,\n" +
@@ -104,16 +104,16 @@ export const cli = defineCli({
         "remove a cloud record that never fired (a held launch) and end its watcher's process group; refuses a record\n" +
         "that fired, since a session is running",
     },
-    here: {
+    session: {
       type: "boolean",
       help:
-        "an interactive session's claim, in any checkout of the clone (it works on the main checkout's): refuse with\n" +
+        "a session build's claim, in any checkout of the clone (it works on the main checkout's): refuse with\n" +
         "exit 2 a story the launch checks refuse (no such story, done, in the cloud, claimed already, not ready but for\n" +
         "its priority; neither cloud-safe nor refill is checked), one the doctor has a stop about, and one the slot\n" +
         "checks block beside a story under way, printing each blocking story grouped by kind (a live run, a stopped or\n" +
         "idle story, a held cloud launch, a refill or global story under way) with its state and the step that clears\n" +
         "it. Then make or keep the run worktree on `run/<id>`, sync its packages, do a refill's take-up commit, take a\n" +
-        "window reading, write the record's `interactive` part with the session's id (`RUN_STORY_SESSION`, which the\n" +
+        "window reading, write the record's `sessionBuild` part with the session's id (`RUN_STORY_SESSION`, which the\n" +
         "run-queue hook sets; refused when it is unset or names no transcript of this repo), move the story to its phase,\n" +
         "and print the worktree's path",
     },
@@ -122,15 +122,15 @@ export const cli = defineCli({
       help:
         "print each story in the cloud, from the backlog's store (one story's with an id): its session URL, when it was\n" +
         "fired, whether its watcher is alive, and the branch's status, phase and any stop as its watcher last copied\n" +
-        "them; then the **Here** block, each claim's story, sessions, when claimed, last activity (stale past 6 h),\n" +
+        "them; then the **Session** block, each claim's story, sessions, when claimed, last activity (stale past 6 h),\n" +
         "branch tip, `forced` and stop",
     },
     again: {
       type: "boolean",
       help:
         "with --cloud: fire a new session on a story whose session was lost or whose held launch stopped, and start a\n" +
-        "watcher only when none is alive. With --here: take a stopped claim on from a new session (its id added, a fresh\n" +
-        "reading); with no claim, a new claim as --here makes",
+        "watcher only when none is alive. With --session: take a stopped claim on from a new session (its id added, a fresh\n" +
+        "reading); with no claim, a new claim as --session makes",
     },
     ceiling: {
       type: "string",
@@ -144,24 +144,24 @@ export const cli = defineCli({
       type: "string",
       value: "REASON",
       check: (value) => value.trim() !== "" || "the user's reason",
-      help: "with --here or --here --again: claim past every block but a refill or global one, recording `forced` with the user's reason (required)",
+      help: "with --session or --session --again: claim past every block but a refill or global one, recording `forced` with the user's reason (required)",
     },
     footprint: {
       type: "string",
       value: "PATH",
       gathers: true,
-      help: "with --here: print each story under way whose handoff's footprint overlaps the paths (repo-relative), with the paths; exit 0 with or without overlaps",
+      help: "with --session: print each story under way whose handoff's footprint overlaps the paths (repo-relative), with the paths; exit 0 with or without overlaps",
     },
     stop: {
       type: "boolean",
       help:
-        "with --here: record the build's cost so far (a `spent` entry and the sessions' full-runs.jsonl lines) and mark\n" +
+        "with --session: record the build's cost so far (a `spent` entry and the sessions' full-runs.jsonl lines) and mark\n" +
         "the claim stopped; the claim stays and the runner passes the story over",
     },
     release: {
       type: "boolean",
       help:
-        "with --here: record the cost as --stop does and drop the claim, leaving the story at its phase with its handoff\n" +
+        "with --session: record the cost as --stop does and drop the claim, leaving the story at its phase with its handoff\n" +
         "on `run/<id>`, so the runner's next pick carries it on",
     },
   },
@@ -207,26 +207,26 @@ export function storyArgs(argv: readonly string[], io?: CliIo): StoryArgs {
   if (twice) fail(`--${twice.name} given twice`);
   const modes = given.filter((g) => Object.hasOwn(MODES, g.name));
   if (modes.length > 1) fail(`one mode at a time, not --${modes[1]!.name} as well`);
-  const actions = given.filter((g) => Object.hasOwn(HERE_ACTIONS, g.name));
+  const actions = given.filter((g) => Object.hasOwn(SESSION_ACTIONS, g.name));
   if (actions.length > 1) fail(`one of --footprint, --stop and --release, not --${actions[1]!.name} as well`);
   const paths = flags.footprint ?? [];
   if (flags.footprint !== undefined && !paths.length) fail("--footprint takes the paths the work map plans to change");
   const mode = modes.length ? MODES[modes[0]!.name as keyof typeof MODES] : fail("no mode given");
-  const action: HereAction | null = actions.length ? HERE_ACTIONS[actions[0]!.name as keyof typeof HERE_ACTIONS] : null;
+  const action: SessionBuildAction | null = actions.length ? SESSION_ACTIONS[actions[0]!.name as keyof typeof SESSION_ACTIONS] : null;
   const { again } = flags;
   const ceiling = flags.ceiling === undefined ? null : Number(flags.ceiling);
   const force = flags.force === undefined ? null : flags.force.trim();
   const id = args.id ?? null;
-  if (again && mode !== "launch" && mode !== "here") fail("--again goes with --cloud or --here only");
-  if (action !== null && mode !== "here") fail(`--${action} goes with --here only`);
-  if (force !== null && (mode !== "here" || action !== null)) fail("--force goes with a --here claim or --again only");
+  if (again && mode !== "launch" && mode !== "session") fail("--again goes with --cloud or --session only");
+  if (action !== null && mode !== "session") fail(`--${action} goes with --session only`);
+  if (force !== null && (mode !== "session" || action !== null)) fail("--force goes with a --session claim or --again only");
   if (again && action !== null) fail(`--again and --${action} go apart`);
   if (ceiling !== null && mode !== "launch" && mode !== "in-cloud") fail("--ceiling goes with --cloud or --in-cloud only");
   if (mode === "status") return { mode, id };
   if (id === null) return fail("a story id is needed");
   if (mode === "launch") return { mode, id, again, ceiling };
   if (mode === "in-cloud") return { mode, id, ceiling };
-  if (mode === "here") return { mode, id, action: action ?? (again ? "again" : "claim"), force, paths };
+  if (mode === "session") return { mode, id, action: action ?? (again ? "again" : "claim"), force, paths };
   return { mode, id };
 }
 
@@ -259,15 +259,15 @@ export function launchDeps(root: string): LaunchDeps {
  * (`LANDING_SETTINGS`, `ownSettings`) that neither stop nor reload: the runner's settings in the store are the
  * runner's, but for the reload a flagged story's merge asks for there (`reloadCheck`). The merge reads the
  * story's run from the backlog's store, where the watcher's copy of the branch put it, and writes its own steps there
- * as `watcher`, the one writer a cloud story's run takes outside its session; a claimed story's as `here`. The
- * landing of a claimed story also records its cost (`recordHereCost`), reads the runner's settings in the store for
+ * as `watcher`, the one writer a cloud story's run takes outside its session; a claimed story's as `session`. The
+ * landing of a claimed story also records its cost (`recordSessionBuildCost`), reads the runner's settings in the store for
  * the retro gate's `skipRetro` (false while the store holds none), writes the retro pack with the runner's `retroPack`, and backs the
  * store up (`backupMain`).
  */
 function watchDeps(root: MainCheckout): WatchDeps {
   const settings = LANDING_SETTINGS;
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
-  const queueRun = (writer: "watcher" | "here") => new QueueRun({ ...base, ...ownSettings(settings), runnerCode: () => [] }, { resume: false, writer });
+  const queueRun = (writer: "watcher" | "session") => new QueueRun({ ...base, ...ownSettings(settings), runnerCode: () => [] }, { resume: false, writer });
   return {
     git,
     gitRaw,
@@ -292,10 +292,10 @@ function watchDeps(root: MainCheckout): WatchDeps {
     fire: (payload, routine) => fireRoutine(payload, routine),
     routine: () => routineEnv(root),
     heldPollMs: HELD_POLL_MS,
-    here: {
-      cost: (at, id) => void recordHereCost(at, storyId(id)),
+    session: {
+      cost: (at, id) => void recordSessionBuildCost(at, storyId(id)),
       skipRetro: () => storedSettings(root)?.skipRetro ?? false,
-      retroPack: (id, cwd) => retroPack(queueRun("here"), id, cwd),
+      retroPack: (id, cwd) => retroPack(queueRun("session"), id, cwd),
       backup: (at) => backupLine(backupMain(at)),
     },
   };
@@ -378,10 +378,10 @@ async function main(): Promise<number> {
       }
       return 0;
     }
-    case "here": {
+    case "session": {
       // Any checkout of the clone: the claim, its worktree and the store are the main checkout's.
       const root = mainCheckout(mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT);
-      return here(root, args, hereDeps(root));
+      return sessionBuild(root, args, sessionBuildDeps(root));
     }
     case "watch":
       return watchStory(mainCheckout(REPO_ROOT), args.id, watchDeps(mainCheckout(REPO_ROOT)));

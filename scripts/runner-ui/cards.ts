@@ -11,10 +11,10 @@ import { parkPanel, epicTarget } from "./parks.ts";
 import type { CardRow } from "./card-row.ts";
 import { cloudRows, cloudCardAction, cancelAction, cloudStep, cloudAction, type CloudAction } from "./cloud-view.ts";
 import { type Child, cardText, el, toneClass, fields, stageBadge, badge, press } from "./dom.ts";
-import { hereRows, releaseAction, hereStage, buildHereShown, buildHerePrompt } from "./here-view.ts";
+import { sessionBuildRows, releaseAction, sessionBuildStage, buildInSessionShown, buildInSessionPrompt, BUILD_IN_SESSION, SESSION_BADGE } from "./session-build-view.ts";
 import type { LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
-import { type CloudCard, type HereCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
+import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
 import { storyFactRows, storyCardView, stageAge } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
 import { type StoryMark, reloadMark, globalMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed } from "./story-marks.ts";
@@ -35,23 +35,23 @@ export function cloudCard(record: CloudCard): HTMLElement {
 }
 
 /**
- * A card for one story an interactive session has claimed, drawn as a slot's card (`storyCardOf`) under a `here`
- * badge: its stage from its claim (`hereStage`), then the rows `hereRows` gives: its sessions, when it was claimed,
+ * A card for one story a session build has claimed, drawn as a slot's card (`storyCardOf`) under a `session`
+ * badge: its stage from its claim (`sessionBuildStage`), then the rows `sessionBuildRows` gives: its sessions, when it was claimed,
  * its last activity (`stale` past the threshold), its branch's tip, `forced`, `stopped` and the doctor's `stop`. A
  * stale or stopped claim carries **Release** (`releaseAction`), which confirms first; the card goes with the next poll.
  */
-export function hereCard(view: HereCard): HTMLElement {
-  const rows = hereRows(view, new Date());
+export function sessionBuildCard(view: SessionBuildCard): HTMLElement {
+  const rows = sessionBuildRows(view, new Date());
   const action = releaseAction(view);
-  return storyCardOf({ head: whereBadge("here"), id: view.id, stage: hereStage(view, view.story), story: view.story, buttons: [action && postButton(action)], rows });
+  return storyCardOf({ head: whereBadge(SESSION_BADGE), id: view.id, stage: sessionBuildStage(view, view.story), story: view.story, buttons: [action && postButton(action)], rows });
 }
 
 /** What `storyCardOf` draws: the card's head before the id, its stage, its story's facts, its buttons and its own rows. */
 type CardParts = { head: HTMLElement; id: string; stage: Stage; story: RunnerSlot | null; buttons: Child[]; rows: CardRow[] };
 
 /**
- * Every story card, in a slot, off one, with none, in the cloud or claimed here: `head` (a slot's label, or the
- * `cloud` or `here` badge) and its id, which opens it, on one line; under them its buttons, its `reload` and `global`
+ * Every story card, in a slot, off one, with none, in the cloud or claimed by a session build: `head` (a slot's label, or the
+ * `cloud` or `session` badge) and its id, which opens it, on one line; under them its buttons, its `reload` and `global`
  * marks and its areas; then its epic and Done items (`storyFactRows`), its stage badge as the `status` row with how
  * long it has been at that stage, and its own rows. Its edge takes its stage's tone, so a card reads the same wherever
  * its story runs.
@@ -69,9 +69,9 @@ function storyCardOf(parts: CardParts): HTMLElement {
   return card;
 }
 
-/** The badge a card or a backlog row carries for a story that runs off the local runner: `cloud`, `here`, `cloud, held`. */
+/** The badge a card or a backlog row carries for a story that runs off the local runner: `cloud`, `session`, `cloud, held`. */
 export function whereBadge(where: Exclude<LiveWhere, "slot"> | string): HTMLSpanElement {
-  const title = where === "here" ? "Claimed by an interactive session" : where === "cloud" ? "Runs in a cloud session" : "Held until the stories it waits for merge, then fired in a cloud session";
+  const title = where === "session" ? "Claimed by a session build" : where === "cloud" ? "Runs in a cloud session" : "Held until the stories it waits for merge, then fired in a cloud session";
   return badge(where, "where", title);
 }
 
@@ -117,20 +117,20 @@ export function postButton(action: PostAction, opts: PostOptions = {}): HTMLButt
 }
 
 /**
- * **Build here** on a ready backlog story's row (`buildHereShown`): it copies the prompt that builds the story in an
- * editor session (`buildHerePrompt`) to the clipboard, since the page cannot open one; no write.
+ * **Build in session** on a ready backlog story's row (`buildInSessionShown`): it copies the prompt that builds the story in an
+ * editor session (`buildInSessionPrompt`) to the clipboard, since the page cannot open one; no write.
  */
-export function buildHereButton(story: BacklogStoryView, live: boolean): HTMLButtonElement | null {
-  if (live || !buildHereShown(story, (lastStatus?.here ?? []).map((v) => v.id))) return null;
-  const prompt = buildHerePrompt(story.id);
-  const button = el("button", "small", "Build here");
+export function buildInSessionButton(story: BacklogStoryView, live: boolean): HTMLButtonElement | null {
+  if (live || !buildInSessionShown(story, (lastStatus?.sessionBuilds ?? []).map((v) => v.id))) return null;
+  const prompt = buildInSessionPrompt(story.id);
+  const button = el("button", "small", BUILD_IN_SESSION);
   button.type = "button";
   button.title = `Copy “${prompt}” to the clipboard, for a new editor session`;
   button.addEventListener("click", () => {
     navigator.clipboard.writeText(prompt).then(
       () => {
         button.textContent = "Copied";
-        setTimeout(() => (button.textContent = "Build here"), 2000);
+        setTimeout(() => (button.textContent = BUILD_IN_SESSION), 2000);
       },
       (error: unknown) => showRefusal({ ok: false, message: `the clipboard refused the prompt: ${errorText(error)}` }),
     );
@@ -146,9 +146,9 @@ export function runnerCarded(status: RunnerStatus | null): RunnerSlot[] {
   return [...(status?.running ? status.stories : []), ...(status?.held ?? []), ...(status?.idle ?? [])];
 }
 
-/** The id of every story with a card: the runner's (`runnerCarded`), then each in the cloud and each claimed here. */
+/** The id of every story with a card: the runner's (`runnerCarded`), then each in the cloud and each claimed by a session build. */
 function cardedIds(status: RunnerStatus | null): Set<string> {
-  return new Set([...runnerCarded(status), ...(status?.cloud ?? []), ...(status?.here ?? [])].map((card) => card.id));
+  return new Set([...runnerCarded(status), ...(status?.cloud ?? []), ...(status?.sessionBuilds ?? [])].map((card) => card.id));
 }
 
 /**

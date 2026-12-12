@@ -1,5 +1,5 @@
 // The retro pack (docs/meta/procedures/queues.md#the-retro-pack): a story's measurement, ledger triage and area
-// verdicts in one file, which the runner's retro and `run-story --land` of an interactive build write for the retro.
+// verdicts in one file, which the runner's retro and `run-story --land` of a session build write for the retro.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";

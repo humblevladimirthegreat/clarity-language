@@ -8,13 +8,13 @@ import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { forgetStore, stateOf } from "./backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedHere, seedRoot } from "./backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedSessionBuild, seedRoot } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { git as realGit } from "./git-run.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { makeWorktree, worktreePath } from "./run-queue-procs.ts";
 import { claimOf } from "./run-story-claim.ts";
-import { here, type HereArgs, type HereDeps, sessionId } from "./run-story-here.ts";
+import { sessionBuild, type SessionBuildArgs, type SessionBuildDeps, sessionId } from "./run-story-session.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
@@ -39,14 +39,14 @@ function put(root: MainCheckout, list: Story[], states: Record<string, StoryStat
   seedRoot(root, list, Object.fromEntries(list.map((s) => [s.id, fill(s)])), Object.fromEntries(readdirSync(join(root, EPICS_DIR)).map((n) => [n, 1])));
 }
 
-type World = { deps: HereDeps; lines: string[]; made: string[]; costs: string[] };
+type World = { deps: SessionBuildDeps; lines: string[]; made: string[]; costs: string[] };
 
 /** Fakes: a worktree made by making its folder, packages in step, no doctor line, a reading of 40, session `s1`. */
-function fakes(root: MainCheckout, over: Partial<HereDeps> = {}): World {
+function fakes(root: MainCheckout, over: Partial<SessionBuildDeps> = {}): World {
   const lines: string[] = [];
   const made: string[] = [];
   const costs: string[] = [];
-  const deps: HereDeps = {
+  const deps: SessionBuildDeps = {
     git: realGit,
     makeWorktree: (id) => {
       made.push(id);
@@ -67,13 +67,13 @@ function fakes(root: MainCheckout, over: Partial<HereDeps> = {}): World {
   return { deps, lines, made, costs };
 }
 
-const args = (id: string, spec: Partial<HereArgs> = {}): HereArgs => ({ mode: "here", id, action: "claim", force: null, paths: [], ...spec });
+const args = (id: string, spec: Partial<SessionBuildArgs> = {}): SessionBuildArgs => ({ mode: "session", id, action: "claim", force: null, paths: [], ...spec });
 
-describe("run-story --here", () => {
+describe("run-story --session", () => {
   let root: MainCheckout;
 
   beforeEach(() => {
-    root = tempCheckout("run-story-here-");
+    root = tempCheckout("run-story-session-");
     mkdirSync(join(root, EPICS_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_DIR, "e.md"), "# e.md\n\n**Status:** READY\n\n## Problem\n");
   });
@@ -86,7 +86,7 @@ describe("run-story --here", () => {
   it("claims a ready story: the worktree, the reading, the part with the session, and the story at its phase", async () => {
     put(root, [lone("a", { priority: null })]);
     const w = fakes(root);
-    assert.equal(await here(root, args("a"), w.deps), 0, w.lines.join("\n"));
+    assert.equal(await sessionBuild(root, args("a"), w.deps), 0, w.lines.join("\n"));
     assert.deepEqual(w.made, ["a"]);
     const claim = claimOf(root, "a")!;
     assert.deepEqual([claim.sessions, claim.worktree, claim.reading, claim.forced], [["s1"], ".claude/worktrees/a", { used: 40, resets_at: null }, undefined]);
@@ -97,12 +97,12 @@ describe("run-story --here", () => {
 
   it("refuses a story that is not ready, one claimed already, and one the doctor stops on, making nothing", async () => {
     put(root, [lone("a", { after: ["b"] }), lone("b"), lone("c"), lone("d")]);
-    seedHere(root, "c");
+    seedSessionBuild(root, "c");
     const doctorStop = { check: "worktree" as const, subject: "d", problem: "d's worktree is missing", fix: "git worktree add", severity: "stop" as const };
     const w = fakes(root, { doctor: () => [doctorStop] });
-    for (const id of ["a", "c", "d"]) assert.equal(await here(root, args(id), w.deps), 2, id);
+    for (const id of ["a", "c", "d"]) assert.equal(await sessionBuild(root, args(id), w.deps), 2, id);
     assert.match(w.lines[0]!, /^run-story: a not claimed: .*after b/);
-    assert.equal(w.lines[1], "run-story: c not claimed: c is claimed by an interactive session already");
+    assert.equal(w.lines[1], "run-story: c not claimed: c is claimed by a session build already");
     assert.match(w.lines[2]!, /^run-story: d not claimed: the doctor: d's worktree is missing \(git worktree add\)$/);
     assert.deepEqual([w.made, claimOf(root, "a"), claimOf(root, "d")], [[], null, null]);
   });
@@ -110,8 +110,8 @@ describe("run-story --here", () => {
   it("refuses a claim and --again with no session id, with the reason, making nothing", async () => {
     put(root, [lone("a")]);
     const w = fakes(root, { session: () => ({ why: "RUN_STORY_SESSION is unset: test" }) });
-    assert.equal(await here(root, args("a"), w.deps), 2);
-    assert.equal(await here(root, args("a", { action: "again" }), w.deps), 2);
+    assert.equal(await sessionBuild(root, args("a"), w.deps), 2);
+    assert.equal(await sessionBuild(root, args("a", { action: "again" }), w.deps), 2);
     assert.deepEqual([w.made, claimOf(root, "a")], [[], null]);
     assert.deepEqual(w.lines, ["run-story: a not claimed: RUN_STORY_SESSION is unset: test", "run-story: a not claimed: RUN_STORY_SESSION is unset: test"]);
   });
@@ -124,7 +124,7 @@ describe("run-story --here", () => {
     writeFileSync(join(wt, "work.txt"), "kept\n");
     for (const a of [["add", "work.txt"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "work"]]) assert.ok(realGit(wt, ...a).ok);
     const w = fakes(root, { makeWorktree: (id) => makeWorktree(id, root) });
-    assert.equal(await here(root, args("k"), w.deps), 0, w.lines.join("\n"));
+    assert.equal(await sessionBuild(root, args("k"), w.deps), 0, w.lines.join("\n"));
     assert.ok(existsSync(join(wt, "work.txt")));
     assert.equal(realGit(root, "log", "-1", "--format=%s", "run/k").out.trim(), "work");
   });
@@ -142,7 +142,7 @@ describe("run-story --here", () => {
   it("refuses a claim the slot checks block, exit 2, each blocking story grouped by kind with its state and what clears it", async () => {
     blockers(true);
     const w = fakes(root);
-    assert.equal(await here(root, args("c"), w.deps), 2);
+    assert.equal(await sessionBuild(root, args("c"), w.deps), 2);
     assert.equal(w.lines[0], "run-story: claim refused for c");
     const rows = w.lines.slice(1).map((l) => l.trim().replace(/\s{2,}/, " | "));
     assert.equal(rows.length, 4, w.lines.join("\n"));
@@ -156,14 +156,14 @@ describe("run-story --here", () => {
   it("claims by force past every block but a refill, recording forced", async () => {
     blockers(true);
     const refused = fakes(root);
-    assert.equal(await here(root, args("c", { force: "the user says b is idle" }), refused.deps), 2);
+    assert.equal(await sessionBuild(root, args("c", { force: "the user says b is idle" }), refused.deps), 2);
     assert.equal(refused.lines[0], "run-story: claim refused for c");
     assert.equal(claimOf(root, "c"), null);
     forgetStore(root);
     rmSync(join(root, STORIES_DIR, "r.md"));
     blockers(false);
     const w = fakes(root);
-    assert.equal(await here(root, args("c", { force: "the user says b is idle" }), w.deps), 0, w.lines.join("\n"));
+    assert.equal(await sessionBuild(root, args("c", { force: "the user says b is idle" }), w.deps), 0, w.lines.join("\n"));
     assert.deepEqual(claimOf(root, "c")!.forced, { by: ["a", "b", "d"], why: "the user says b is idle" });
     assert.match(w.lines[0]!, /c claimed by force beside a, b, d \(the user says b is idle\)/);
   });
@@ -174,32 +174,32 @@ describe("run-story --here", () => {
     mkdirSync(join(handoff, ".."), { recursive: true });
     writeFileSync(handoff, "# o\n\n## Work map\n\n- `scripts/x.ts`\n\n## Clusters left\n\n1. `docs/meta/y.md`\n");
     const w = fakes(root);
-    assert.equal(await here(root, args("a", { action: "footprint", paths: ["scripts/x.ts", "scripts/z.ts"] }), w.deps), 0);
-    assert.equal(await here(root, args("a", { action: "footprint", paths: ["scripts/z.ts"] }), w.deps), 0);
+    assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/x.ts", "scripts/z.ts"] }), w.deps), 0);
+    assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/z.ts"] }), w.deps), 0);
     assert.deepEqual(w.lines, ["run-story: a footprint overlaps o: scripts/x.ts", "run-story: a footprint overlaps no story under way"]);
   });
 
   it("--stop keeps the claim and records the cost, --again adds a session, --release drops the claim at its phase", async () => {
     put(root, [lone("a", { status: "running" })], { a: { phases: ["1"], phase: "1", rest: true } });
-    seedHere(root, "a", { sessions: ["s1"] });
+    seedSessionBuild(root, "a", { sessions: ["s1"] });
     const other = fakes(root, { session: () => "s2" });
-    assert.equal(await here(root, args("a", { action: "again" }), other.deps), 2, "a live claim of another session");
+    assert.equal(await sessionBuild(root, args("a", { action: "again" }), other.deps), 2, "a live claim of another session");
     const w = fakes(root);
-    assert.equal(await here(root, args("a", { action: "stop" }), w.deps), 0);
+    assert.equal(await sessionBuild(root, args("a", { action: "stop" }), w.deps), 0);
     assert.ok(claimOf(root, "a")!.stopped);
-    assert.equal(await here(root, args("a", { action: "again" }), other.deps), 0, other.lines.join("\n"));
+    assert.equal(await sessionBuild(root, args("a", { action: "again" }), other.deps), 0, other.lines.join("\n"));
     assert.deepEqual([claimOf(root, "a")!.sessions, claimOf(root, "a")!.stopped], [["s1", "s2"], undefined]);
-    assert.equal(await here(root, args("a", { action: "release" }), w.deps), 0);
+    assert.equal(await sessionBuild(root, args("a", { action: "release" }), w.deps), 0);
     assert.equal(claimOf(root, "a"), null);
     assert.deepEqual([loadBacklog(root, new Date()).stories[0]!.status, stateOf(root, storyId("a")).phase], ["running", "1"]);
     assert.deepEqual(w.costs, ["a", "a"]);
-    assert.equal(await here(root, args("a", { action: "stop" }), w.deps), 2, "no claim to stop");
+    assert.equal(await sessionBuild(root, args("a", { action: "stop" }), w.deps), 2, "no claim to stop");
   });
 });
 
-describe("run-story --here's session id", () => {
+describe("run-story --session's session id", () => {
   it("is RUN_STORY_SESSION alone, when it names a transcript of the repo's main checkout or one of its worktrees", () => {
-    const projects = mkdtempSync(join(tmpdir(), "here-projects-"));
+    const projects = mkdtempSync(join(tmpdir(), "session-projects-"));
     try {
       const main = "/work/repo";
       mkdirSync(join(projects, "-work-repo"));
@@ -214,7 +214,7 @@ describe("run-story --here's session id", () => {
   });
 
   it("never guesses: unset or naming no transcript is a reason, not an id", () => {
-    const projects = mkdtempSync(join(tmpdir(), "here-projects-"));
+    const projects = mkdtempSync(join(tmpdir(), "session-projects-"));
     try {
       mkdirSync(join(projects, "-work-repo"));
       writeFileSync(join(projects, "-work-repo", "newest.jsonl"), "");
