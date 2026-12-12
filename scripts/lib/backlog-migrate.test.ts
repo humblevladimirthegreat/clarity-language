@@ -14,7 +14,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId, epicFile } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { type GitMock, gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { git, type GitRun } from "./git-run.ts";
 
 // test-process: own
@@ -307,6 +307,7 @@ describe("migrateWrite on the fixture backlog", () => {
     sh(fixture.root, "add", "-A");
     sh(fixture.root, "commit", "-q", "-m", "fresh: a new story");
     headBefore = sh(fixture.root, "rev-parse", "HEAD");
+    writeFileSync(join(fixture.root, UNTRACKED), "{}\n");
     textsBefore = backlogTexts(fixture.root);
     outcome = migrateWrite(fixture.root, { now, views: storyView });
     textsAfter = backlogTexts(fixture.root);
@@ -320,7 +321,7 @@ describe("migrateWrite on the fixture backlog", () => {
     assert.equal(storeVersion(dbOf(fixture.root)), STORE_VERSION);
     assert.ok(outcome.lines.includes("records: 7 stories, 1 epics"), outcome.lines.join("\n"));
     assert.ok(outcome.lines.includes(`made the store at ${dbOf(fixture.root)}: 7 stories, 1 epics`), outcome.lines.join("\n"));
-    assert.match(outcome.lines.at(-2)!, /^cut the moved values from 6 story file\(s\) and 1 epic\(s\) and deleted 2 state file\(s\), in commit [0-9a-f]{12}$/);
+    assert.match(outcome.lines.at(-2)!, /^cut the moved values from 6 story file\(s\) and 1 epic\(s\) and deleted 3 state file\(s\), in commit [0-9a-f]{12}$/);
     assert.equal(outcome.lines.at(-1), "`stories`, `epics` read the same before and after");
   });
 
@@ -368,7 +369,7 @@ describe("migrateWrite on the fixture backlog", () => {
   it("cuts the Priority line from every epic and deletes every state file", () => {
     assert.equal(textsAfter[`${EPICS_READY_DIR}/paced.md`], textsBefore[`${EPICS_READY_DIR}/paced.md`]!.replace("**Priority:** 1.5\n", ""));
     assert.equal(textsAfter[`${EPICS_REFINING_DIR}/open.md`], textsBefore[`${EPICS_REFINING_DIR}/open.md`]);
-    assert.deepEqual(Object.keys(textsBefore).filter((path) => path.endsWith(".state.json")).sort(), [`${DONE_STORIES_DIR}/finished.state.json`, `${STORIES_DIR}/planned.state.json`]);
+    assert.deepEqual(Object.keys(textsBefore).filter((path) => path.endsWith(".state.json")).sort(), [`${DONE_STORIES_DIR}/finished.state.json`, UNTRACKED, `${STORIES_DIR}/planned.state.json`]);
     assert.deepEqual(Object.keys(textsAfter).filter((path) => path.endsWith(".state.json")), []);
   });
 
@@ -376,10 +377,16 @@ describe("migrateWrite on the fixture backlog", () => {
     assert.equal(sh(fixture.root, "rev-list", "--count", `${headBefore}..HEAD`), "1");
     assert.equal(sh(fixture.root, "rev-parse", "HEAD~1"), headBefore);
     assert.equal(sh(fixture.root, "symbolic-ref", "--short", "HEAD"), "main");
-    const changed = Object.keys(textsBefore).filter((path) => textsAfter[path] !== textsBefore[path]).sort();
+    // The state file git does not track is deleted on disk only.
+    const changed = Object.keys(textsBefore).filter((path) => path !== UNTRACKED && textsAfter[path] !== textsBefore[path]).sort();
     assert.deepEqual(sh(fixture.root, "diff", "--name-only", "--no-renames", headBefore, "HEAD").split("\n").sort(), changed);
     assert.equal(changed.length, 9);
     assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+  });
+
+  it("deletes a state file git does not track on disk, and leaves it out of the commit", () => {
+    assert.equal(existsSync(join(fixture.root, UNTRACKED)), false);
+    assert.ok(!sh(fixture.root, "diff", "--name-only", headBefore, "HEAD").split("\n").includes(UNTRACKED));
   });
 
   it("says a second run finds the store at the code's version, and changes nothing", () => {
@@ -452,22 +459,45 @@ describe("migrateWrite refuses, changing nothing", () => {
 });
 
 describe("migrateWrite undoes a move that went wrong", () => {
-  /** Runs `migrateWrite` with `views` on the fixture and checks that the database is gone and git and the files are as they were. */
-  function undone(views: MigrateViews, run: GitRun = git, prepare: (root: string) => void = () => {}): MigrateOutcome {
+  const HEAD = "1".repeat(40);
+  /** The fixture's two state files git tracks, as `ls-files -z` lists them. */
+  const TRACKED = [`${DONE_STORIES_DIR}/finished.state.json`, `${STORIES_DIR}/planned.state.json`].join("\0");
+
+  /**
+   * A git for the fixture: a history with no priority commit, the checkout on `main` at `HEAD`, the two tracked state
+   * files, and a commit that moves HEAD; `answers` replaces any of it.
+   */
+  function movingGit(answers: Parameters<typeof mockGit>[0] = {}): GitMock {
+    let head = HEAD;
+    return mockGit({
+      "rev-parse --git-common-dir": ".git",
+      "rev-parse --is-inside-work-tree": "true",
+      "rev-parse": () => head,
+      log: "",
+      "branch -r": "",
+      "ls-files": TRACKED,
+      "ls-files -s": "",
+      "symbolic-ref": "main",
+      add: "",
+      commit: () => ((head = "2".repeat(40)), ""),
+      reset: "",
+      "update-index": "",
+      ...answers,
+    });
+  }
+
+  /** Runs `migrateWrite` with `views` and `run` on the fixture, checks that the database is gone and the files are as they were, and returns the outcome with the git commands that put the commit and the index back. */
+  function undone(views: MigrateViews, run: GitMock, prepare: (root: string) => void = () => {}): { outcome: MigrateOutcome; resets: string[] } {
     const fixture = legacyFixture({ misfit: false, blocking: false });
     try {
       prepare(fixture.root);
-      const head = sh(fixture.root, "rev-parse", "HEAD");
-      const status = sh(fixture.root, "status", "--porcelain");
       const before = backlogTexts(fixture.root);
       const outcome = migrateWrite(fixture.root, { now, views, git: run });
       assert.deepEqual([outcome.did, outcome.code], ["failed", 1], outcome.lines.join("\n"));
       assert.equal(outcome.lines.at(-1), "migrate --write failed: the database was deleted and every file put back as it was");
       assert.deepEqual(dbFiles(fixture.root), []);
-      assert.equal(sh(fixture.root, "rev-parse", "HEAD"), head);
-      assert.equal(sh(fixture.root, "status", "--porcelain"), status);
       assert.deepEqual(backlogTexts(fixture.root), before);
-      return outcome;
+      return { outcome, resets: gitCalls(run).filter((call) => call.startsWith("reset ")).map((call) => call.split(" -- ")[0]!) };
     } finally {
       drop(fixture.root, false);
     }
@@ -475,50 +505,33 @@ describe("migrateWrite undoes a move that went wrong", () => {
 
   it("when a view reads differently after the move, naming the difference", () => {
     let calls = 0;
-    const outcome = undone((root) => ({ ...storyView(root, new Date(NOW)), "next --count 10": ["1. alpha", calls++ ? "2. carried" : "2. audited"] }));
+    const { outcome, resets } = undone((root) => ({ ...storyView(root, new Date(NOW)), "next --count 10": ["1. alpha", calls++ ? "2. carried" : "2. audited"] }), movingGit());
     assert.deepEqual(outcome.lines, [
       "`next --count 10` reads differently after the migration, at line 2: before `2. audited`, after `2. carried`",
       "migrate --write failed: the database was deleted and every file put back as it was",
     ]);
+    assert.deepEqual(resets, [`reset -q --soft ${HEAD}`, `reset -q ${HEAD}`]);
   });
 
   it("when a step fails after the commit", () => {
     let calls = 0;
-    const outcome = undone((root) => {
+    const { outcome, resets } = undone((root) => {
       if (calls++) throw new Error("the view broke");
       return storyView(root, new Date(NOW));
-    });
+    }, movingGit());
     assert.equal(outcome.lines[0], "reading the views after the move failed: the view broke");
+    assert.deepEqual(resets, [`reset -q --soft ${HEAD}`, `reset -q ${HEAD}`]);
   });
 
-  it("when git refuses the commit, leaving no staged path and no new file", () => {
-    const outcome = undone(storyView, refusingCommits());
+  it("when git refuses the commit, putting the index back and taking no commit back", () => {
+    const { outcome, resets } = undone(storyView, movingGit({ commit: gitFail("refused") }));
     assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
+    assert.deepEqual(resets, [`reset -q ${HEAD}`]);
   });
 
   it("when git refuses the commit, putting back a state file git does not track", () => {
-    const outcome = undone(storyView, refusingCommits(), (root) => writeFileSync(join(root, UNTRACKED), "{}\n"));
+    const { outcome } = undone(storyView, movingGit({ commit: gitFail("refused") }), (root) => writeFileSync(join(root, UNTRACKED), "{}\n"));
     assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
-  });
-});
-
-describe("migrateWrite with a state file git does not track", () => {
-  it("deletes it on disk and commits the rest", () => {
-    const fixture = legacyFixture({ misfit: false, blocking: false });
-    let outcome: MigrateOutcome | undefined;
-    try {
-      writeFileSync(join(fixture.root, UNTRACKED), "{}\n");
-      assert.equal(sh(fixture.root, "status", "--porcelain"), `?? ${UNTRACKED}`);
-      const head = sh(fixture.root, "rev-parse", "HEAD");
-      outcome = migrateWrite(fixture.root, { now, views: storyView });
-      assert.equal(outcome.did, "migrated", outcome.lines.join("\n"));
-      assert.match(outcome.lines.at(-2)!, /deleted 3 state file\(s\)/);
-      assert.equal(existsSync(join(fixture.root, UNTRACKED)), false);
-      assert.equal(sh(fixture.root, "status", "--porcelain"), "");
-      assert.ok(!sh(fixture.root, "diff", "--name-only", head, "HEAD").split("\n").includes(UNTRACKED));
-    } finally {
-      drop(fixture.root, outcome?.did === "migrated");
-    }
   });
 });
 
