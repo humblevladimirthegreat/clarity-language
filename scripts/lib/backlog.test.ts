@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -35,6 +34,8 @@ import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFi
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { git, gitWithEnv } from "./git-run.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 
 let root: MainCheckout;
 
@@ -462,13 +463,15 @@ describe("backlog: next", () => {
     const files = [epic("a.md", "**Priority:** 1\n\nThe first epic's own design, unlike any other.\n"), epic("z.md", "**Priority:** 1\n\nA second, quite different body of text.\n")];
     const b = checkout([story("a1", { epic: "a.md" }), story("z1", { epic: "z.md" })], files);
     assert.equal(next(b).story?.id, "a1");
-    const git = (date: string, ...args: string[]) =>
-      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd: b.root, env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } });
-    git("", "init", "-q");
-    git("", "add", `${EPICS_DIR}/z.md`);
-    git("2026-01-01T00:00:00Z", "commit", "-q", "-m", "z");
-    git("", "add", "-A");
-    git("2026-02-01T00:00:00Z", "commit", "-q", "-m", "a");
+    // The one real repo of this file, for firstCommit's wiring: z.md is committed a month before a.md.
+    const commit = (date: string, ...paths: string[]) => {
+      const dated = gitWithEnv({ GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date }).git;
+      for (const args of [["add", ...paths], ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", date]])
+        assert.equal(dated(b.root, ...args).ok, true);
+    };
+    assert.equal(git(b.root, "init", "-q").ok, true);
+    commit("2026-01-01T00:00:00Z", `${EPICS_DIR}/z.md`);
+    commit("2026-02-01T00:00:00Z", "-A");
     const again = loadBacklog(b.root, new Date());
     again.today = "2026-12-05";
     // An epic whose record has no time is ordered by its file's first commit.
@@ -498,23 +501,19 @@ describe("backlog: next", () => {
     const files = [epic("a.md", "**Priority:** 1\n\nThe first epic's own design, unlike any other.\n"), epic("z.md", "**Priority:** 1\n\nA second, quite different body of text.\n")];
     cleanup();
     const b = checkout([story("a1", { epic: "a.md" }), story("z1", { epic: "z.md" })], files);
-    const date = "2026-02-01T00:00:00Z";
-    const git = (...args: string[]) =>
-      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args], { cwd: b.root, env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } });
-    assert.equal(git("init", "-q").status, 0);
-    assert.equal(git("add", "-A").status, 0);
-    assert.equal(git("commit", "-q", "-m", "all").status, 0);
-    const again = loadBacklog(b.root, new Date());
-    again.today = "2026-12-05";
-    for (const e of again.epics.values()) e.created = null;
-    assert.equal(next(again).story?.id, "a1");
+    // Both epic files' first commit is 2026-02-01.
+    const run = mockGit({ "log --follow --format=%ct --": String(Date.parse("2026-02-01T00:00:00Z") / 1000) });
+    for (const e of b.epics.values()) e.created = null;
+    assert.equal(next(b, { git: run }).story?.id, "a1");
+    // One `git log` a file, each followed (an epic may have moved), and none once found.
+    assert.deepEqual(gitCalls(run).sort(), ["a.md", "z.md"].map((f) => `log --follow --format=%ct -- ${EPICS_DIR}/${f}`));
     // A time and a first commit are compared as one clock: z.md's time is before a.md's commit, then a.md's own is before it.
-    again.epics.get(epicFile("z.md"))!.created = "2026-01-15T00:00:00.000Z";
-    assert.equal(next(again).story?.id, "z1");
-    again.epics.get(epicFile("a.md"))!.created = "2026-01-10T00:00:00.000Z";
-    assert.equal(next(again).story?.id, "a1");
-    again.epics.get(epicFile("a.md"))!.created = "2026-02-02T00:00:00.000Z";
-    assert.equal(next(again).story?.id, "z1");
+    b.epics.get(epicFile("z.md"))!.created = "2026-01-15T00:00:00.000Z";
+    assert.equal(next(b, { git: run }).story?.id, "z1");
+    b.epics.get(epicFile("a.md"))!.created = "2026-01-10T00:00:00.000Z";
+    assert.equal(next(b, { git: run }).story?.id, "a1");
+    b.epics.get(epicFile("a.md"))!.created = "2026-02-02T00:00:00.000Z";
+    assert.equal(next(b, { git: run }).story?.id, "z1");
   });
 
   it("never returns an item with no priority, and validate finds nothing wrong with one", () => {

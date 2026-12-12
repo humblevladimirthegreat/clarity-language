@@ -14,10 +14,10 @@ import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { epicFile, findEpic, STORIES_DIR, storyId } from "./plan-paths.ts";
-import { git } from "./git-run.ts";
+import { git, type GitRun } from "./git-run.ts";
 
-/** What `writeRefill` takes beyond the epic: the date of the id (the backlog's today by default), and who asked. */
-export type RefillOptions = { today?: string; via?: string };
+/** What `writeRefill` takes beyond the epic: the date of the id (the backlog's today by default), who asked, and the git that commits (the real one by default). */
+export type RefillOptions = { today?: string; via?: string; git?: GitRun };
 
 /** The story `writeRefill` wrote and committed, its file relative to the root; or why it wrote none. */
 export type RefillResult = { ok: true; id: string; file: string } | { ok: false; reason: string };
@@ -45,6 +45,6 @@ export function writeRefill(root: Checkout, epic: string, opts: RefillOptions = 
   const file: StoryFile = { ...refillFileFront(name), id: storyId(id), body: refillBody(name, epicText), done: false };
   const message = `${REFILL_COMMIT_PREFIX}${id}: written for ${name}${opts.via ? ` (${opts.via})` : ""}`;
   const path = `${STORIES_DIR}/${id}.md`;
-  const r = commitFiles(git, mainCheckout(root), { writes: [{ path, text: storyFileText(file) }], message });
+  const r = commitFiles(opts.git ?? git, mainCheckout(root), { writes: [{ path, text: storyFileText(file) }], message });
   return r.ok ? { ok: true, id, file: path } : { ok: false, reason: `the commit of ${path} failed: ${r.reason.trim()}` };
 }
