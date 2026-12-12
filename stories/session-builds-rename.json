@@ -1,0 +1,50 @@
+{
+  "created": "2026-12-12T14:43:18.013Z",
+  "interactive": {
+    "claimed": "2026-12-12T14:43:18.013Z",
+    "landingBegun": {
+      "at": "2026-12-12T15:02:21.584Z",
+      "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
+      "step": "merged",
+      "tip": "61bfe15a2f1565c24b408fd35afdf5f8a03b9ed1"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 73
+    },
+    "sessions": [
+      "13ac25b1-b8f7-45ce-bdff-835bf10ba8f1"
+    ],
+    "worktree": ".claude/worktrees/session-builds-rename"
+  },
+  "life": {
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "13ac25b1-b8f7-45ce-bdff-835bf10ba8f1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 7.914461399999997
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-12T14:43:18.013Z"
+  },
+  "priority": null,
+  "skipRetro": false,
+  "staged": {}
+}

@@ -1,0 +1,17 @@
+{
+  "ceiling": 90,
+  "checker": null,
+  "contextThreshold": null,
+  "fableOverride": false,
+  "forceNext": null,
+  "haltOnPark": false,
+  "owner": null,
+  "parallel": 2,
+  "phaseCap": null,
+  "prioritize": "largest",
+  "reload": true,
+  "skipRetro": false,
+  "stopAfter": null,
+  "stopAt": "2026-12-12T03:30:00.000Z",
+  "stories": null
+}

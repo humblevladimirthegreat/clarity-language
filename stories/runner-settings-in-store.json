@@ -5,10 +5,6 @@
     "phases": [
       "1"
     ],
-    "reloadOwed": {
-      "at": "2026-12-12T14:41:49.955Z",
-      "why": "store version 8 above the runner's 7"
-    },
     "sessions": [
       "09def95a-bb97-4347-a4d5-3cc97060d781",
       "8e03cf48-4250-411d-9d8b-0808ff362ead"

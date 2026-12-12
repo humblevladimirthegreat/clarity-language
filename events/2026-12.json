@@ -19773,5 +19773,273 @@
       "id": "runner-settings-in-store",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T14:43:18.013Z",
+    "by": "here",
+    "command": {
+      "id": "session-builds-rename",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 73
+      },
+      "session": "13ac25b1-b8f7-45ce-bdff-835bf10ba8f1",
+      "worktree": ".claude/worktrees/session-builds-rename"
+    },
+    "seq": 1113,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:47:03.655Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step.md",
+        "kind": "epic"
+      },
+      "value": 10
+    },
+    "seq": 1114,
+    "subject": {
+      "id": "prose-in-step.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-12T14:47:24.034Z",
+    "by": "here",
+    "command": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 73
+      },
+      "session": "31dd7eb9-f2e2-4a49-915b-5fa9da3d715e",
+      "worktree": ".claude/worktrees/prose-in-step-section-stamp"
+    },
+    "seq": 1115,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:47:50.083Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1116,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T14:52:48.833Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1117,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T14:52:54.970Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1118,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:21.450Z",
+    "by": "here",
+    "command": {
+      "id": "session-builds-rename",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 7.914461399999997
+      }
+    },
+    "seq": 1119,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:21.527Z",
+    "by": "here",
+    "command": {
+      "id": "session-builds-rename",
+      "kind": "finishing"
+    },
+    "seq": 1120,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:21.564Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T15:02:21.548Z",
+      "id": "session-builds-rename",
+      "kind": "step-begun",
+      "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
+      "step": "rebase",
+      "tip": "61bfe15a2f1565c24b408fd35afdf5f8a03b9ed1"
+    },
+    "seq": 1121,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:21.594Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T15:02:21.584Z",
+      "id": "session-builds-rename",
+      "kind": "here-landing-begun",
+      "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
+      "step": "merged",
+      "tip": "61bfe15a2f1565c24b408fd35afdf5f8a03b9ed1"
+    },
+    "seq": 1122,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:21.632Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T15:02:21.618Z",
+      "id": "session-builds-rename",
+      "kind": "step-begun",
+      "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
+      "step": "rebase",
+      "tip": "61bfe15a2f1565c24b408fd35afdf5f8a03b9ed1"
+    },
+    "seq": 1123,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:21.733Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T15:02:21.721Z",
+      "id": "session-builds-rename",
+      "kind": "step-begun",
+      "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
+      "step": "merge",
+      "tip": "a48eecc73f886abda898d01c322f758c8b70176b"
+    },
+    "seq": 1124,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:22.037Z",
+    "by": "here",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: session-builds-rename"
+    },
+    "seq": 1125,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:22.065Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T15:02:22.057Z",
+      "id": "session-builds-rename",
+      "kind": "step-begun",
+      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
+      "step": "fold",
+      "tip": "a48eecc73f886abda898d01c322f758c8b70176b"
+    },
+    "seq": 1126,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:22.624Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T15:02:22.609Z",
+      "id": "session-builds-rename",
+      "kind": "step-begun",
+      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
+      "step": "cleanup",
+      "tip": "a48eecc73f886abda898d01c322f758c8b70176b"
+    },
+    "seq": 1127,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:02:23.153Z",
+    "by": "here",
+    "command": {
+      "id": "session-builds-rename",
+      "kind": "done"
+    },
+    "seq": 1128,
+    "subject": {
+      "id": "session-builds-rename",
+      "kind": "story"
+    }
   }
 ]
