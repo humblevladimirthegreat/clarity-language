@@ -1,6 +1,6 @@
 # Handoff: `lean-tests-git-mocks`
 
-**Status:** IN PROGRESS, 2026-12-12, phase 1 (preflight). *Decided by agent:* none.
+**Status:** IN PROGRESS, 2026-12-12, phase 1 done. *Decided by agent:* the `cleanGit` default in `wave-active.ts` and `unit-baseline.ts` (see below).
 
 Story: `lean-tests-git-mocks.md`; design `lean-tests.md#git-mocks`. The story's size (2) is far below its work: about 40 sources and 50 test files move onto a mocked `GitRun`, so the module clusters run as leaves.
 
@@ -16,39 +16,35 @@ Story: `lean-tests-git-mocks.md`; design `lean-tests.md#git-mocks`. The story's 
 
 ## Done items that hold
 
-None yet.
+None fully: C1 to C11 hold D1 and D2 for their modules (phase 1, `verify` 0 new).
 
 ## Closed files
 
-None yet.
+`scripts/lib/git-run.ts`, `scripts/lib/git-mock.ts`, `scripts/lib/git-mock.test.ts`, and every file C2 to C11 listed in the preflight map (`git log 6d50f91c6^..HEAD --name-only`), except those reopened below.
 
 ## Clusters left
 
-In order. C2 to C12 share no file and run as leaves; C13 and C14 call modules the earlier clusters give a `GitRun`, so they follow them.
+In order; C12 first, since C13 and C14 call its modules.
 
-- **C1 git-run and the mock helper** (owner): `scripts/lib/git-run.ts`; new `scripts/lib/git-mock.ts`, `scripts/lib/git-mock.test.ts`. Settles the shared shape of D1, D2.
-- **C2 lone CLI respells**: `scripts/flashcards.ts`, `scripts/free-english-diff-guard.ts`, `scripts/grammar-rows.ts`, `scripts/parse-snapshot.ts`, `scripts/release.ts`, `scripts/rename-language.ts`, `scripts/test-times.ts`, `scripts/run-stats.ts`, `scripts/optimization-ledger.ts`, `scripts/verify.ts`, and their own tests where they run git.
-- **C3 lone library respells**: `scripts/lib/deps.ts`, `scripts/lib/grammar-git.ts`, `scripts/lib/old-plans.ts`, `scripts/lib/run-stats-backfill.ts`, `scripts/lib/run-line.ts`, `scripts/lib/git-line-stats.ts`, `src/find/rev-parser.ts`, and their tests (`scripts/lib/run-line.test.ts`, `scripts/lib/git-line-stats.test.ts`).
-- **C4 token report**: `scripts/lib/token-report-closure.ts`, `scripts/lib/token-report-clusters.ts`, `scripts/lib/token-report-session-cost.ts`, `scripts/lib/token-report-story.ts`; tests `scripts/lib/token-report.test.ts`, `scripts/lib/token-report-closure.test.ts`, `scripts/lib/token-report-retro.test.ts`, `scripts/lib/token-report-session-cost.test.ts`.
-- **C5 hooks and procedure**: `scripts/hooks/deny-run-queue.mjs`, `scripts/hooks/procedure-at-edit.mjs`; tests `scripts/hooks/deny-run-queue.test.ts`, `scripts/hooks/procedure-at-edit.test.ts`, `scripts/procedure.test.ts`.
-- **C6 meta-docs lint**: `scripts/lib/meta-docs-code-cites.ts`, `scripts/lib/meta-docs-pages.ts`, `scripts/lib/meta-docs-tasks.ts`; test `scripts/lint-meta-docs.test.ts`.
-- **C7 locks and baselines** (git only; `lean-tests-mock-clock` takes the waits): `scripts/lib/heavy-lock.mjs`, `scripts/lib/wave-active.ts`, `scripts/lib/unit-baseline.ts`; tests `scripts/lib/heavy-lock.test.ts`, `scripts/lib/wave-active.test.ts`, `scripts/lib/unit-baseline.test.ts`.
-- **C8 verify records**: `scripts/lib/shared-store.ts`, `scripts/lib/verify-snapshot.ts`, `scripts/lib/verify-reuse.ts`; tests `scripts/lib/verify-snapshot.test.ts`, `scripts/lib/verify-reuse.test.ts`.
-- **C9 engine-diff**: `scripts/engine-diff.ts`, `scripts/lib/engine-diff-record.ts`; test `scripts/engine-diff.test.ts`.
-- **C10 unit worktrees and merge drivers**: `scripts/unit-worktree.ts`, `scripts/merge-drivers/test-repo.ts`, `scripts/merge-drivers/lib.ts`, `scripts/merge-drivers/install.mjs`; tests `scripts/unit-worktree.test.ts`, `scripts/merge-drivers/install.test.ts`, `scripts/merge-drivers/sidebar.test.ts`, `scripts/merge-drivers/lexicon-csv.test.ts`.
-- **C11 legacy and migrate**: `scripts/lib/backlog-legacy-fixture.ts`, `scripts/lib/backlog-legacy.ts`, `scripts/lib/backlog-migrate.ts`; tests `scripts/lib/backlog-legacy.test.ts`, `scripts/lib/backlog-migrate.test.ts`, `scripts/lib/epic-folders.test.ts`, `scripts/lib/main-commit-scan.test.ts`.
-- **C12 backlog store and backlog library** (D3): `scripts/lib/backlog-store.ts`, `scripts/lib/backlog-store-backup.ts`, `scripts/lib/backlog-store-clone.ts`, `scripts/lib/backlog-store-startup.ts`, `scripts/lib/backlog-snapshot.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-refine.ts`, `scripts/lib/backlog-areas.ts`, `scripts/lib/backlog-decide.ts`, `scripts/lib/backlog-epic-move.ts`, `scripts/lib/backlog-refill.ts`; tests `scripts/lib/backlog-store.test.ts`, `scripts/lib/backlog-store-backup.test.ts`, `scripts/lib/backlog-store-clone.test.ts`, `scripts/lib/backlog-store-startup.test.ts`, `scripts/lib/backlog-store-snapshot.test.ts`, `scripts/lib/backlog-store-cli.test.ts`, `scripts/lib/backlog-store-for.test.ts`, `scripts/lib/backlog-snapshot.test.ts`, `scripts/lib/backlog.test.ts`, `scripts/lib/backlog-refine.test.ts`, `scripts/lib/backlog-areas.test.ts`, `scripts/lib/backlog-decide.test.ts`, `scripts/lib/backlog-epic-move.test.ts`, `scripts/lib/backlog-refill.test.ts`.
-- **C13 run-story and run-queue**: `scripts/lib/main-commit.ts`, `scripts/lib/push-main.ts`, `scripts/lib/run-story-branch.ts`, `scripts/lib/run-story-deps.ts`, `scripts/lib/run-story-land.ts`, `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-session.ts`, `scripts/lib/run-story-watch-fakes.ts`, `scripts/lib/run-queue-procs.ts`, `scripts/lib/run-queue-branch-files.ts`, `scripts/lib/run-queue-dirty.ts`, `scripts/lib/run-queue-world.ts`; tests `scripts/lib/main-commit.test.ts`, `scripts/lib/push-main.test.ts`, `scripts/lib/run-story-branch.test.ts`, `scripts/lib/run-story-deps.test.ts`, `scripts/lib/run-story-land.test.ts`, `scripts/lib/run-story-launch.test.ts`, `scripts/lib/run-story-session.test.ts`, `scripts/lib/run-story-watch.test.ts`, `scripts/lib/run-queue-procs.test.ts`, `scripts/lib/run-queue-branch-files.test.ts`, `scripts/lib/run-queue-dirty.test.ts`, `scripts/lib/run-queue-version.test.ts`, `scripts/run-story.test.ts`.
-- **C14 the CLIs over them**: `scripts/backlog.ts`, `scripts/runner-ui.ts`, `scripts/lib/runner-status.ts`; tests `scripts/backlog.test.ts`, `scripts/runner-ui.test.ts`, `scripts/lib/runner-status.test.ts`.
-- **C15 docs, measure and landing** (owner): `docs/meta/testing.md` (`#lean-tests`: name `git-mock.ts`), the records of D4, D5, D6 and D7 here, `npm run test-times -- --write` and its `scripts/lib/test-times.tsv`.
+- **C12 backlog store and library** (D1, D2, D3): `scripts/lib/backlog-store.ts` (`storePath` runs git with no GitRun parameter), `scripts/lib/backlog-store-backup.ts`, `scripts/lib/backlog-store-clone.ts`, `scripts/lib/backlog-store-startup.ts`, `scripts/lib/backlog-snapshot.ts`, `scripts/lib/backlog.ts` (`firstCommit` spawns git itself, ~517), `scripts/lib/backlog-refine.ts` (~28 spawns git), `scripts/lib/backlog-areas.ts`, `scripts/lib/backlog-decide.ts`, `scripts/lib/backlog-epic-move.ts`, `scripts/lib/backlog-refill.ts`; their tests as in the preflight map (`backlog-store*.test.ts`, `backlog-snapshot.test.ts`, `backlog.test.ts`, `backlog-refine.test.ts`, `-areas`, `-decide`, `-epic-move`, `-refill`). Too big for one leaf: split store (D3) from library.
+- **C13 run-story and run-queue** (D1, D2): files as in the preflight map: `main-commit`, `push-main`, `run-story-branch`, `-deps`, `-land`, `-launch`, `-session`, `-watch-fakes`, `run-queue-procs`, `-branch-files`, `-dirty`, `-world` and their tests, `scripts/run-story.test.ts`, `scripts/lib/run-queue-version.test.ts`.
+- **C14 the CLIs over them** (D1, D2): `scripts/backlog.ts`, `scripts/runner-ui.ts`, `scripts/lib/runner-status.ts`; tests `scripts/backlog.test.ts`, `scripts/runner-ui.test.ts`, `scripts/lib/runner-status.test.ts`.
+- **C16 leftovers in closed files** (D2, D5): `scripts/procedure.ts` passes `loadMetaPages`'s new GitRun so `scripts/procedure.test.ts` mocks git; a mocked `git show` test of `gitTextAt` in `scripts/lib/token-report-clusters.test.ts`; a mocked test of `token-report-story.ts`'s `run`; `scripts/lib/token-report.test.ts` and `scripts/lib/token-report-retro.test.ts` still build real repos through the CLI, cut to one each; mocked tests for the C2 CLIs' git paths where a test file exists (`grammar-rows`, `verify`).
+- **C15 docs, measure and landing** (owner; D4, D5, D6, D7): `docs/meta/testing.md` (`#lean-tests`: name `git-mock.ts`), the records here, `npm run test-times -- --write` and `scripts/lib/test-times.tsv`.
 
 ## Open files
 
-None yet.
+None: every cluster begun is finished.
 
 ## Facts
 
 - **Measure for D5.** *Test files that build a real git repo* are the test files that run `git init` or `git clone`, themselves or through `scripts/lib/backlog-legacy-fixture.ts` or `scripts/merge-drivers/test-repo.ts`. Their seconds come from the full run's `tmp/logs/test-times-*.json` (`files`).
+- **Before (D5)**, the full run of 2026-12-11 (main's `tmp/logs`): repo-building test files 37, 92.9 s. `test-times -- --areas`: `language 79 2052 50.8 38.6`, `engine 160 2334 144.5 92.5`, `learner 36 521 12.1 4.8`, `workflow 154 1982 166.3 67.0`, `tooling 110 1401 83.5 63.0`, `total 539 8290 457.2 266.0`.
+- **After phase 1** (its full verify, a machine at load about 16): repo-building 38 files, 104.7 s; `workflow 156 2017 170.2 81.5`, `tooling 113 1350 48.8 34.9`, `total 547 8306 337.5 185.9`. The real-repo time left is mostly the C12 to C14 files and the waits `lean-tests-mock-clock` takes.
+- **The measure script** (`tmp/scratch/repo-tests.mjs` in the run worktree): sums `files` over `tmp/logs/test-times-*.json` for test files matching `grep -rlE '(git|gitIn|run)\(.{0,30}"(init|clone)"|\["(init|clone)"|backlog-legacy-fixture|merge-drivers/test-repo|\./test-repo' scripts src --include='*.test.ts' --include='*.test.mjs'`.
+- **D4:** no package added so far.
+- **New exports:** `git-run.ts`: `GitInputRun`, `GIT_LOCATION_VARS`, `GitEnv`, `gitWithEnv(env) → { git, gitRaw, gitInput }`, `cleanGit`. `git-mock.ts`: `mockGit(answers, fallback?)` (longest whole-word key; string = stdout; no answer throws), `gitFail(out, reason?)`, `gitCalls(mock)`, `GitMock`. `shared-store.ts`: `STORE_GIT` (= `cleanGit.gitRaw`). A mocked string answer is not trimmed, as `git` would trim it.
+- **Leaf brief:** `tmp/scratch/leaf-brief.md` in the run worktree. Never tell a leaf to run `scripts/npm-ci.mjs` (no `--help`: it runs `npm ci` and empties the shared node_modules). A leaf does not run `test-doc-reads --write`; the owner does after the merge.
 - **Full runs** set `TEST_BUDGETS=1`: the phase-1 baseline ran as `TEST_BUDGETS=1 npm run verify -- --baseline --reuse --snapshot`.
 
 ## Decisions settled
@@ -57,3 +53,5 @@ None yet.
 - **How a module takes its `GitRun`** (autonomous, code shape): an optional last parameter or deps field that defaults to the real `git` (or `gitRaw`), so callers outside the cluster need no change.
 - **Binary output** (autonomous, code shape): `git archive` writes its tar with `-o FILE` through `gitRaw`, so `git-run.ts` gains no Buffer form.
 - **Existing hand-written fakes** (autonomous, code shape): a fixture's fake git (`run-queue-world.ts`, `run-story-watch-fakes.ts`) is wrapped in `mock.fn` where it is handed over as a `GitRun`; its answers stay.
+- **`cleanGit` default in `wave-active.ts` and `unit-baseline.ts`** (review later, code shape): their `worktree list` and `rev-parse HEAD` now drop the location vars too, as their `heavyLockPath` calls did; it differs only inside a git hook.
+- **`textMerge`** (autonomous): `git merge-file` writes into `%A` and is read back, since a failed `GitResult` trims the conflicted stdout.
