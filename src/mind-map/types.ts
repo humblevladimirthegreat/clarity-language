@@ -7,6 +7,7 @@ export type MapStretch = { topic: { link: Link; root?: string; label?: string } 
 export type Badge = {
   family: string;
   text: string; // frameLabel(frame), never the map's own wording
+  term?: string; // the family's learner term (FAMILY_TERMS in src/interpret/inspect-notes.ts), for the hover
   inner?: Badge[]; // frames nested in this one
 };
 export type Bracket = { from: number; to: number; join: string; badges: string[]; shared: MapNode[] }; // indexes into the parent's children, inclusive

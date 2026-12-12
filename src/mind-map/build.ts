@@ -5,6 +5,7 @@
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).
  */
 import { assertNever } from "../assert.js";
+import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
 import type { Detail, Frame, Reading, Term } from "../interpret/types.js";
@@ -138,7 +139,8 @@ function sharedWords(reading: Reading): LexWord[] {
 /** A frame's badge, with the frames it holds nested in `inner`, recursively. */
 function frameBadge(frame: Frame): Badge {
   const inner = frame.inner?.map(frameBadge) ?? [];
-  return { family: frame.family, text: frameLabel(frame), ...(inner.length ? { inner } : {}) };
+  const term = FAMILY_TERMS[frame.family]?.term;
+  return { family: frame.family, text: frameLabel(frame), ...(term ? { term } : {}), ...(inner.length ? { inner } : {}) };
 }
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */

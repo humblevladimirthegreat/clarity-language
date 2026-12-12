@@ -79,7 +79,7 @@ describe("buildMap", () => {
     const { root, nodeOf } = build("zazozon vozuyel thezem blarl zalazun vowurol.");
     const clause = root.children[0]!;
     assert.equal(clause.depth, 1);
-    assert.deepEqual(clause.badges, [{ family: "hinge", text: "although" }]);
+    assert.deepEqual(clause.badges, [{ family: "hinge", text: "although", term: "Clause hinge" }]);
     assert.deepEqual(labels(clause), ["zazozon", "vowurol"]);
     const dependent = clause.children[1]!;
     assert.equal(dependent.kind, "clause");
@@ -211,6 +211,6 @@ describe("buildMap: carried frames", () => {
     readings[1]!.links.push({ kind: "carriedFrame", key: "carry:test", anchor: "", words: [], to: readings[0]!.id, frame: carried });
     const { root } = buildMap([stretch(readings)], [], tables);
     assert.deepEqual(root.children[0]!.badges, []);
-    assert.deepEqual(root.children[1]!.badges, [{ family: "stance", text: frameLabel(carried) }]);
+    assert.deepEqual(root.children[1]!.badges, [{ family: "stance", text: frameLabel(carried), term: "Stance" }]);
   });
 });

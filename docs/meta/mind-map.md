@@ -12,7 +12,7 @@ The **mind map** draws a passage as a collapsible tree whose frame badges stay v
 - **Walk the parse tree.** It reads only the readings from `readParse`, the words they carry, each word's gloss and a topic root's emoji seed.
 - **Follow a link while building.** The tree comes from the readings' nesting alone and links are laid on afterwards as markers, so no link can break the layout (`src/mind-map/links.test.ts`).
 - **Merge nodes.** A word said twice is two nodes, and a pronoun's node stays its own node with a marker to its antecedent (`src/mind-map/place.test.ts`).
-- **Hold wording.** Badge text is `frameLabel`'s and node text is the Ageben word with its gloss (`src/mind-map/build.test.ts`).
+- **Hold wording.** Badge text is `frameLabel`'s, a badge's hover is its family's term from `FAMILY_TERMS` in `src/interpret/inspect-notes.ts`, a role letter's hover is the [role-letter table](../grammar/beginner/clause.md#role-letters)'s Use cell, and node text is the Ageben word with its gloss (`src/mind-map/build.test.ts`, `role-letters.test.ts`).
 
 ## Drawing rules
 

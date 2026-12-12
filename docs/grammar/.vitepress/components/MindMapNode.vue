@@ -3,6 +3,8 @@ import { computed, defineComponent, h, type PropType, type VNode } from 'vue'
 
 import type { Badge, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import type { LinkView } from '../lib/mind-map-layout.ts'
+import { data as roleLetters } from '../lib/role-letters.data'
+import { roleTitle } from '../lib/role-letters'
 
 const props = defineProps<{
   node: MapNode
@@ -37,7 +39,7 @@ const hasWords = computed(() => {
 })
 const pairMark = computed(() => (props.node.pairMarker === undefined ? '' : pairGlyph(props.node.pairMarker)))
 
-type BadgeItem = { order: false; family: string; text: string; inner: Badge[] } | { order: true; text: string; name: string }
+type BadgeItem = { order: false; family: string; term: string | undefined; text: string; inner: Badge[] } | { order: true; text: string; name: string }
 
 /**
  * The frames nested in a badge, each a chip inside its outer badge's chip, recursively. Its elements carry no
@@ -52,7 +54,7 @@ const InnerBadges = defineComponent({
         'ul',
         { class: 'inner-badges' },
         innerProps.badges.map((badge, i) =>
-          h('li', { key: i, class: `inner-badge family-${badge.family}`, title: badge.family }, [
+          h('li', { key: i, class: `inner-badge family-${badge.family}`, title: badge.term ?? badge.family }, [
             badge.text,
             badge.inner?.length ? h(InnerBadges, { badges: badge.inner }) : null,
           ]),
@@ -69,7 +71,7 @@ const badgeItems = computed<BadgeItem[]>(() => {
   const { badges, unordered } = props.node
   const items: BadgeItem[] = []
   badges.forEach((badge, i) => {
-    items.push({ order: false, family: badge.family, text: badge.text, inner: badge.inner ?? [] })
+    items.push({ order: false, family: badge.family, term: badge.term, text: badge.text, inner: badge.inner ?? [] })
     for (const [a, b] of unordered) {
       const first = Math.min(a, b)
       const last = Math.max(a, b)
@@ -110,7 +112,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
 <template>
   <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]">
     <div class="head">
-      <span v-if="node.role" class="role" :title="`role ${node.role}`">{{ node.role }}</span>
+      <span v-if="node.role" class="role" :title="roleTitle(roleLetters, node.role)">{{ node.role }}</span>
       <span v-if="emoji" class="emoji" aria-hidden="true">{{ emoji }}</span>
       <span class="label">{{ node.label }}</span>
       <button
@@ -180,7 +182,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
         v-for="(item, i) in badgeItems"
         :key="i"
         :class="item.order ? 'order' : `badge family-${item.family}`"
-        :title="item.order ? item.name : item.family"
+        :title="item.order ? item.name : (item.term ?? item.family)"
       >
         <template v-if="item.order"><span aria-hidden="true">{{ item.text }}</span><span class="sr-only">{{ item.name }}</span></template>
         <template v-else>{{ item.text }}<InnerBadges v-if="item.inner.length" :badges="item.inner" /></template>
