@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { after, before, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
 
 import { storyText } from "./backlog.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
-import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git } from "./git-run.ts";
+import { type LegacyFixture, legacyFiles, legacyFixture, legacyGitAnswers } from "./backlog-legacy-fixture.ts";
+import { type GitMock, gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -15,15 +15,41 @@ import type { MainCheckout } from "./checkouts.ts";
 /** A story file of id `id` with `priority`, in the shape the files had before the store. */
 const storyFile = (id: string, status: "todo" | "done", priority: number | null): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: storyId(id), body: "A story.\n" });
 const epicFile = (priority: number): string => `# paced.md\n\n**Priority:** ${priority}\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n`;
+/** What git says in a folder that is in no repository. */
+const NOT_A_REPO = gitFail("fatal: not a git repository (or any of the parent directories): .git");
 
 // The one test against a real repository: the fixture's history, read through the real git.
+describe("readLegacy on the fixture repository", () => {
+  it("reads who set each priority and when from the real git, whose every answer is the mocked git's, and leaves the checkout as it was", () => {
+    const fixture = legacyFixture();
+    try {
+      const real = mock.fn<GitRun>(git);
+      const legacy = readLegacy(fixture.root, real);
+      assert.deepEqual(
+        [legacy.stories.map((s) => [s.id, s.priority, s.created]), legacy.epics.map((e) => [e.file, e.priority, e.created]).sort(), legacy.blocking],
+        [Object.keys(fixture.stories).sort().map((id) => [id, fixture.stories[id]!.priority, fixture.stories[id]!.created]), Object.keys(fixture.epics).sort().map((file) => [file, fixture.epics[file]!.priority, fixture.epics[file]!.created]), fixture.blocking],
+      );
+      // Each answer the other tests give in git's place is the one git gave here; the id of HEAD is the repository's own.
+      const mocked = mockGit(legacyGitAnswers());
+      const asked = real.mock.calls.filter((call) => call.arguments.slice(1, 3).join(" ") !== "rev-parse --verify");
+      assert.deepEqual(asked.map((call) => [call.arguments.slice(1).join(" "), mocked(...call.arguments)]), asked.map((call) => [call.arguments.slice(1).join(" "), call.result]));
+      assert.equal(asked.length, 14);
+      assert.deepEqual(git(fixture.root, "status", "--porcelain"), { ok: true, out: "" });
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("readLegacy on the fixture backlog", () => {
   let fixture: LegacyFixture;
   let legacy: Legacy;
+  let run: GitMock;
 
   before(() => {
-    fixture = legacyFixture();
-    legacy = readLegacy(fixture.root);
+    fixture = legacyFiles();
+    run = mockGit(legacyGitAnswers());
+    legacy = readLegacy(fixture.root, run);
   });
   after(() => {
     rmSync(fixture.root, { recursive: true, force: true });
@@ -67,9 +93,9 @@ describe("readLegacy on the fixture backlog", () => {
     assert.ok(misfit.problem.issues.length > 0);
   });
 
-  it("names the cloud records and the run branches on the remote, and leaves the checkout as it was", () => {
+  it("names the cloud records and the run branches on the remote, and runs only git commands that read", () => {
     assert.deepEqual(legacy.blocking, fixture.blocking);
-    assert.deepEqual(git(fixture.root, "status", "--porcelain"), { ok: true, out: "" });
+    assert.deepEqual([...new Set(gitCalls(run).map((call) => call.split(" ")[0]))], ["rev-parse", "log", "branch"]);
   });
 });
 
@@ -80,18 +106,21 @@ describe("readLegacy with a mocked git", () => {
   const EPIC_PATHS = [EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR].map((dir) => `${dir}/paced.md`);
   const STORY_LOG = `log --relative -G"priority": ${FORMAT} --name-only -- ${STORY}`;
   const EPIC_LOG = `log --relative -M -G^\\*\\*Priority:\\*\\* ${FORMAT} --name-only -- ${EPIC_PATHS.join(" ")}`;
-  const NOT_A_REPO = gitFail("fatal: not a git repository (or any of the parent directories): .git");
+  /** The `git log` of each file's first commit (`firstCommit`): the epic's follows its moves between folders. */
+  const STORY_FIRST = `log --format=%ct -- ${STORY}`;
+  const EPIC_FIRST = `log --follow --format=%ct -- ${EPICS_READY_DIR}/paced.md`;
   /** A commit of `git log`'s format above: its time in seconds, its co-authors, its subject and its files. */
   const logged = (time: number, coAuthors: string, subject: string, ...files: string[]): string => `\0${time}\x01${coAuthors}\x01${subject}\n\n${files.join("\n")}\n`;
 
-  before(() => {
+  // A folder for each test: a first commit, once found, is kept for the process by its root and file.
+  beforeEach(() => {
     root = tempCheckout("backlog-legacy-mocked-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, STORY), storyFile("lone", "todo", 3));
     writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epicFile(2));
   });
-  after(() => {
+  afterEach(() => {
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -104,23 +133,25 @@ describe("readLegacy with a mocked git", () => {
     problems: legacy.problems,
   });
 
-  it("takes each priority from the last commit that changed its line, and lists the run branches on the remote", () => {
+  it("takes each priority from the last commit that changed its line and each first commit from the file's oldest, and lists the run branches on the remote", () => {
     const run = mockGit({
       "rev-parse --is-inside-work-tree": "true",
-      "rev-parse --verify HEAD": "abc",
+      "rev-parse --verify HEAD": "b4a1be5b180c9dcd873afccf667582d1da0149ac",
       [STORY_LOG]: logged(1767261600, "", "lone.md: priority 3 (runner UI)", STORY),
+      [STORY_FIRST]: "1767261600\n1767175200",
       // The newest commit first: the agent's is the epic's, the user's older one is not.
       [EPIC_LOG]: logged(1767348000, "Claude <noreply@anthropic.com>", "refine the backlog", `${EPICS_READY_DIR}/paced.md`) + logged(1767261600, "", "backlog: an epic", `${EPICS_REFINING_DIR}/paced.md`),
+      [EPIC_FIRST]: "1767348000\n1767261600",
       "branch -r": "  origin/HEAD -> origin/main\n  origin/run/b\n  origin/main\n  origin/run/a",
     });
     assert.deepEqual(read(readLegacy(root, run)), {
-      stories: [["lone", { value: 3, by: "ui", at: "2026-01-01T10:00:00.000Z" }, null]],
-      epics: [["paced.md", { value: 2, by: "agent", at: "2026-01-02T10:00:00.000Z" }, null]],
+      stories: [["lone", { value: 3, by: "ui", at: "2026-01-01T10:00:00.000Z" }, "2025-12-31T10:00:00.000Z"]],
+      epics: [["paced.md", { value: 2, by: "agent", at: "2026-01-02T10:00:00.000Z" }, "2026-01-01T10:00:00.000Z"]],
       undated: [],
       blocking: { cloud: [], branches: ["origin/run/a", "origin/run/b"] },
       problems: [],
     });
-    assert.deepEqual(gitCalls(run), ["rev-parse --is-inside-work-tree", "rev-parse --verify HEAD", STORY_LOG, EPIC_LOG, "branch -r"]);
+    assert.deepEqual(gitCalls(run), ["rev-parse --is-inside-work-tree", "rev-parse --verify HEAD", STORY_LOG, STORY_FIRST, EPIC_LOG, EPIC_FIRST, "branch -r"]);
   });
 
   /** Every priority the user's and undated, and no first commit. */
@@ -174,7 +205,7 @@ describe("readLegacy on a file found in two folders", () => {
     writeFileSync(join(root, STORIES_DIR, "single.md"), storyFile("single", "todo", null));
     writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epicFile(2));
     writeFileSync(join(root, EPICS_REFINING_DIR, "paced.md"), epicFile(7));
-    legacy = readLegacy(root, mockGit({ "rev-parse --is-inside-work-tree": gitFail("fatal: not a git repository") }));
+    legacy = readLegacy(root, mockGit({ "rev-parse --is-inside-work-tree": NOT_A_REPO }));
   });
   after(() => {
     rmSync(root, { recursive: true, force: true });

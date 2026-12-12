@@ -212,7 +212,7 @@ function runOf(root: Checkout, id: string, path: string, spec: StorySpec, status
  * folders they moved between. A file whose name an earlier folder has is not read: it is a twin. Never throws on a
  * file's content. A folder in no repository, or in one with no commit yet, has no history to read: every priority
  * there is the user's and undated, and no file has a first commit. Throws when a git command fails for any other
- * reason. `git` runs its git commands but the first commit's (`firstCommit`).
+ * reason. `git` runs every git command, the first commit's (`firstCommit`) too.
  */
 export function readLegacy(root: Checkout, git: GitRun = realGit): Legacy {
   const files = loadFiles(root, new Date());
@@ -225,6 +225,8 @@ export function readLegacy(root: Checkout, git: GitRun = realGit): Legacy {
   const undated: LegacySubject[] = [];
   const held = history(root, git);
   const traced = (pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> => (held === "commits" ? priorityCommits(root, pattern, rels, moves, git) : new Map());
+  /** The time of `file`'s first commit; with no history there is none, and git is not asked. */
+  const first = (file: string, follow: boolean): string | null => (held === "commits" ? iso(firstCommit(root, file, follow, git)) : null);
 
   const placed: { story: StoryFile; old: OldValues; file: string; folder: string }[] = [];
   for (const story of files.stories) {
@@ -255,7 +257,7 @@ export function readLegacy(root: Checkout, git: GitRun = realGit): Legacy {
 
   const stories = placed.map(({ story, old, file, folder }): LegacyStory => {
     const isOpen = folder === STORIES_DIR;
-    const created = iso(firstCommit(root, file, !isOpen));
+    const created = first(file, !isOpen);
     const commit = isOpen ? atPath.get(posix(relative(root, file))) : byName.get(`${story.id}.md`);
     const { done: _done, ...front } = story;
     const spec: StorySpec = { ...front, priority: old.priority, ...(old.skipRetro ? { skipRetro: true } : {}) };
@@ -268,7 +270,7 @@ export function readLegacy(root: Checkout, git: GitRun = realGit): Legacy {
   for (const t of epicFiles.twins) twins.push({ kind: "epic", id: t.name, file: `${t.dir}/${t.name}`, kept: `${t.kept}/${t.name}` });
   const epicCommits = traced("^\\*\\*Priority:\\*\\*",[...epicFolders.keys()].flatMap((name) => EPIC_DIRS.map((dir) => `${dir}/${name}`)), true);
   const epics = [...epicFolders].map(([file, folder]): LegacyEpic => {
-    const created = iso(firstCommit(root, join(root, folder, file), true));
+    const created = first(join(root, folder, file), true);
     return { file, folder, priority: priority({ kind: "epic", id: file }, epicPriority(join(root, folder, file)), epicCommits.get(file), created), created };
   });
 
