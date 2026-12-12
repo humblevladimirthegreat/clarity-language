@@ -100,7 +100,7 @@ With `re`, the digits you enter are in the verb itself: you type the code, dial 
 The endings mean what they mean on any number word ([number endings](number-markers.md#number-endings)). `-m` is *about* that amount, code, or rank (`vragem` *add about three*), and `-r` with a digit resumes a number you gave earlier. With no digits, `vrar` and `vrer` are blanks: the amount or the code is left open.
 
 ### A number as how often {#number-as-adverb-by-marker}
-<!-- Agent summary: number on `/h/` = adverb; marker decides the kind: `ra` (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru` (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); `ro` (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re` (`h_…`) clock and date. `zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time. `h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5). Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun). Endings: `-m` about that many times / that clock or date, `-r` resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks. -->
+<!-- Agent summary: number on `/h/` = adverb; marker decides the kind: `ra` (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru` (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); `ro` (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re` (`h_…`) clock and date. `zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time. `h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5). *Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-` word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v). Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun). Endings: `-m` about that many times / that clock or date, `-r` resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks. -->
 
 *Three times* and *for the third time* are both adverbs built on a number. In Ageben both are the number word on `/h/`, and the marker decides what kind of adverb it is.
 
@@ -121,6 +121,13 @@ A rank (`h#N`) says which occurrence this one is, counted from the start (*for t
 The rank counts occurrences of the event in its own clause. It doesn't number the points of a list.
 
 `ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. A relative change in percent is given as a factor too, with `h+…` (for example ×1.5).
+
+To say *apiece* or *per person*, use `hrubal` (÷1). Put the count on the object, then `hrubal`, then the kind of member as a `bl-` word right after it, and the count is each member's. Without `hrubal`, a group subject with a plain verb leaves open whether the count is each member's or the total ([collectives](collectives.md#verbs-v)).
+
+> `zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.`
+> [z-Azozon | z-Alazun | z-and] | [d-cat-x | g-three] | [h-divided-by-one | bl-person] | v-see
+>
+> "Azozon and Alazun see three cats each." (three cats per person)
 
 With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
 

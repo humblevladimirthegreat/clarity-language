@@ -11,8 +11,6 @@ import type { AnaphorBind } from "./types.js";
 const STATES: Record<BindState, (bind: AnaphorBind) => boolean> = {
   rebind: (bind) => Boolean(bind.boundRebind),
   expired: (bind) => Boolean(bind.boundExpired),
-  nameHeld: (bind) => Boolean(bind.placeholderHeld),
-  pairMixed: (bind) => Boolean(bind.pairMixed),
   unbound: (bind) => !bind.antecedent,
   ownSlot: (bind) => Boolean(bind.ownSlot),
 };

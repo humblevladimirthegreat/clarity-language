@@ -599,10 +599,10 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
     }
   };
 
-  it("tagPlural: -lx and -mx on a tag raise, -rx, -nx and no -x do not", () => {
-    const row = wordRow("tagPlural", "tagPlural", [{ endings: ["l", "m"], plural: true }]);
-    for (const raw of ["zwalx", "dwamx"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), "tagPlural", raw);
-    for (const raw of ["zwarx", "zwanx", "zwal", "zwam"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), undefined, raw);
+  it("tagPlural: -mx on a tag raises, -lx, -rx, -nx and no -x do not", () => {
+    const row = wordRow("tagPlural", "tagPlural", [{ endings: ["m"], plural: true }]);
+    for (const raw of ["dwamx"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), "tagPlural", raw);
+    for (const raw of ["zwalx", "zwarx", "zwanx", "zwal", "zwam"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), undefined, raw);
   });
 
   it("reserved.pointerSharePlural: -mx on a pointer raises, -rx and -m do not", () => {

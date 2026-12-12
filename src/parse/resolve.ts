@@ -68,8 +68,8 @@ type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Filler>> }
 type OpenClause = { anchor?: Anchor | undefined; before: number };
 
 /** What a tag names: the phrase it was assigned to (or the tag word itself for a new referent), its referent key, and whether the phrase is a name (**-n**), which a tag **-n** needs. */
-/** A tag's holder; `pseudonym` when a `zwan` assigned it (tag-pronouns.md#naming-with-a-tag). */
-type TagBinding = { word: LexWord; key: string; pseudonym: boolean };
+/** A tag's holder (tag-pronouns.md#naming-with-a-tag). */
+type TagBinding = { word: LexWord; key: string };
 
 /**
  * A bound-tag reach (universals-domains.md#bound-tags): open while a tag bound by a `zual` / `zuam` / `zul` fence is live.
@@ -751,8 +751,8 @@ type GroupTag = { join: LexWord; words: LexWord[] };
 
 /**
  * Assign: on a package (`zodogal zwal`) a tag names that phrase, after a fence (`… zam zwal`) the whole group, and
- * alone (`zwal`) a new referent; a newer assignment takes the tag over. Tag **-n** assigns a pseudonym the same way
- * (`zeyel zwan`), and alone introduces one when the tag is free.
+ * alone (`zwal`, and `zwalx` for some new ones) a new referent; a newer assignment takes the tag over. Tag **-n** assigns
+ * a pseudonym the same way, after a phrase only (`zeyel zwan`).
  */
 function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
   const vowel = word.family.vowels[0]!;
@@ -771,26 +771,8 @@ function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
   const key = group ? fillerKey(ctx, { words: group.words }) : referentKey(ctx, named ?? word);
   ctx.referents.set(word, key);
   if (named) ctx.referents.set(named, key);
-  ctx.tags.set(vowel, { word: named ?? word, key, pseudonym: word.ending === "n" });
+  ctx.tags.set(vowel, { word: named ?? word, key });
   if (named) ctx.anaphors.push({ pronoun: word, kind: "tag", antecedent: named, ...(each ? { each: true } : {}) });
-}
-
-/**
- * First use of a bare tag **-n** over free tags: `zwanx` brings in one real person, calls them A, and adds their
- * associates; a pair (`zwaon`) brings in two real people, one per letter. Inside a bound reach each tag is scoped like any
- * other and expires with the reach.
- */
-function introduceNames(ctx: Ctx, word: TagWord): void {
-  const vowels = word.family.vowels;
-  const base = referentKey(ctx, word);
-  const keys = vowels.map((vowel) => {
-    if (ctx.reach && !ctx.reach.shadowed.has(vowel)) ctx.reach.shadowed.set(vowel, undefined);
-    ctx.expired.delete(vowel);
-    const key = vowels.length > 1 ? `${base}:${vowel}` : base;
-    ctx.tags.set(vowel, { word, key, pseudonym: true });
-    return key;
-  });
-  ctx.referents.set(word, keys.sort().join("&"));
 }
 
 /** A `zual` / `zuam` / `zul` fence (not the kind itself, `zuan`): a tag right after it binds each member in turn (universals-domains.md#bound-tags). */
@@ -884,29 +866,20 @@ function fillerHas(ctx: Ctx, filler: Filler, key: string): LexWord | undefined {
 }
 
 /**
- * **-r** is the tagged referent, and **-n** the same when a `zwan` holds the tag; **-m** its part in the latest earlier event it filled a part of. A pair (`zwaor`) is
- * both at once: together on **-r** / **-n**, and their parts in the latest earlier event both took part in on **-m**.
- * A recall or share with a tag not assigned stays unbound (enforce rejects it); so does **-n** over a tag an **-l** holds,
- * marked `placeholderHeld`, and a pair **-n** with one tag free and one a `zwan` holds, marked `pairMixed`.
+ * **-r** and a bare **-n** are the tagged referent; **-m** its part in the latest earlier event it filled a part of. A pair
+ * (`zwaor`) is both at once: together on **-r** / **-n**, and their parts in the latest earlier event both took part in on
+ * **-m**. A recall or share with a tag not assigned stays unbound (enforce rejects it).
  */
 function recallTag(ctx: Ctx, word: TagWord): void {
   const bind: AnaphorBind = { pronoun: word, kind: "tag" };
   ctx.anaphors.push(bind);
   const bindings = word.family.vowels.map((vowel) => ctx.tags.get(vowel));
   if (bindings.some((binding) => !binding)) {
-    if (word.ending === "n") {
-      // A free tag is new to **-n**, so the pair's other tag, already held, puts its two tags in different states.
-      if (bindings.some((binding) => binding && !binding.pseudonym)) bind.placeholderHeld = true;
-      else bind.pairMixed = true;
-    } else if (word.family.vowels.some((vowel) => ctx.expired.has(vowel))) bind.boundExpired = true;
+    if (word.family.vowels.some((vowel) => ctx.expired.has(vowel))) bind.boundExpired = true;
     return;
   }
   const tagged = bindings as TagBinding[];
   const pair = tagged.length > 1;
-  if (word.ending === "n" && tagged.some((binding) => !binding.pseudonym)) {
-    bind.placeholderHeld = true;
-    return;
-  }
   if (word.ending === "r" || word.ending === "n") {
     bind.antecedent = tagged[0]!.word;
     if (pair) bind.antecedents = tagged.map((binding) => binding.word);
@@ -941,13 +914,9 @@ function recallTag(ctx: Ctx, word: TagWord): void {
 
 function considerTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
   if (word.ending === "l") assignTag(ctx, word, slot);
-  // `zwan` after a phrase assigns; alone it introduces while the tag is free, and otherwise recalls.
-  else if (word.ending === "n" && !word.plural && word.family.vowels.length === 1 && (slot === "tag" || slot === "groupTag" || !ctx.tags.has(word.family.vowels[0]!))) {
+  // `zwan` after a phrase assigns, as `zwal` does; a bare `zwan`, `zwanx` or `zwaon` only recalls.
+  else if (word.ending === "n" && !word.plural && word.family.vowels.length === 1 && (slot === "tag" || slot === "groupTag")) {
     assignTag(ctx, word, slot);
-  }
-  // `zwanx` and a pair (`zwaon`) introduce the same way while every tag they name is free.
-  else if (word.ending === "n" && slot !== "tag" && slot !== "groupTag" && word.family.vowels.every((vowel) => !ctx.tags.has(vowel))) {
-    introduceNames(ctx, word);
   } else recallTag(ctx, word);
 }
 

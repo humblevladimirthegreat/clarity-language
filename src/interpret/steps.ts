@@ -6,7 +6,7 @@
  * - `widen`: {@link compoundHeads}, the heads a compound term matches on.
  * - `infer`: {@link claimMemberLists} and {@link memberList} (membership in a stated list, {@link asMember} for the
  *   member as it stands), {@link universalInstance} (closed `zual` + kind to an instance), and {@link collective}, the
- *   verb that blocks both.
+ *   verb that blocks both, as {@link openCount} blocks membership.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import type { Claim, Reading, Term } from "./types.js";
@@ -60,12 +60,27 @@ export function collective(claim: Claim): boolean {
 }
 
 /**
+ * A counted object with a plain verb and no per-member count (collectives.md#verbs-v): `zazozon zalazun zal dogozelx
+ * gragel vayebel` leaves apiece or total open, so no member holds the claim on its own. The per-member count, `hrubal`
+ * (÷1) hosting the member's `bl-` kind word after the object (number-roles.md#number-as-adverb-by-marker), says apiece.
+ * A collective verb is one shared act and is read by {@link collective}.
+ */
+export function openCount(claim: Claim): boolean {
+  const object = claim.roles.d && throughAntecedent(claim.roles.d);
+  const counted = object?.kind === "thing" && object.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === "g" && d.values["marker"] === "+");
+  if (!counted) return false;
+  const perMember = claim.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === "h" && d.values["number"] === "-1" && d.hosted?.kind === "thing" && d.hosted.head.bl === true);
+  return !perMember;
+}
+
+/**
  * The target lists whose members a query term may match in this claim (see the matcher's `infer` switch): the one list
- * of the claim, or the lists a *respectively* link pairs, each with its pairing group.
+ * of the claim, or the lists a *respectively* link pairs, each with its pairing group. None under a collective verb, and
+ * none for a counted object left open ({@link openCount}).
  */
 export function claimMemberLists(target: Claim, reading: Reading | undefined): Map<Term, object | undefined> {
   const out = new Map<Term, object | undefined>();
-  if (collective(target)) return out;
+  if (collective(target) || openCount(target)) return out;
   // A pronoun that resumes a list stands for that list (reader rule 6: the reader points it at the list term).
   const terms = [...Object.values(target.roles), ...target.predicate].filter((t): t is Term => t !== undefined).map(throughAntecedent);
   const lists = terms.filter((t): t is ListTerm => t.kind === "list");

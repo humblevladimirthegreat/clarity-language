@@ -609,9 +609,14 @@ export function enforceFenceTag(node: AstNode): void {
 
 /**
  * A tag names a phrase that is not already a pronoun with one fixed form (tag-pronouns.md#naming-with-a-tag): never a special,
- * generic, or topic pronoun, or another tag. A resume or role pointer may take one.
+ * generic, or topic pronoun, or another tag. A resume or role pointer may take one. After a phrase, or after a list's join
+ * word, a tag **-l** takes no **-x**: the phrase says how many (`zodozelx zwal`), and only a bare `zwalx` brings in a group.
  */
 export function enforceTagHost(node: AstNode): void {
+  if (node.kind === "np") {
+    for (const part of node.coord.parts) if (part.tag && part.join) enforceTagCount(part.tag, `${part.join.raw} ${part.tag.raw}`);
+    return;
+  }
   if (node.kind !== "npPackage" || !node.pkg.tag) return;
   const head = node.pkg.head;
   const root = head.family.kind === "content" && head.family.roots.length === 1 ? head.family.roots[0]! : undefined;
@@ -619,6 +624,12 @@ export function enforceTagHost(node: AstNode): void {
   if (special || isTopicPronoun(head) || isGenericPronoun(head) || head.family.kind === "tag") {
     throw new ConstructionError("tagPronoun", `${head.raw} ${node.pkg.tag.raw}`);
   }
+  enforceTagCount(node.pkg.tag, `${head.raw} ${node.pkg.tag.raw}`);
+}
+
+/** The `tagPlural` row's phrase case: a tag **-l** with **-x** right after the phrase or list it names. */
+function enforceTagCount(tag: LexWord, at: string): void {
+  if (tag.ending === "l" && tag.plural) throw new ConstructionError("tagPlural", at);
 }
 
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */

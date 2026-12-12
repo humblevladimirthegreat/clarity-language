@@ -67,15 +67,17 @@ A [tag](/tag-pronouns#naming-with-a-tag) is a label you choose (role letter, `w`
 |-----|---------|---------|-------|
 | Assign: tag `-l` after a phrase | `zodozel zwal` | *a dog, call it A* | I |
 | A placeholder, no one in particular | `zwal` | *someone, call them A*; *suppose A* | I |
+| Several new ones as a placeholder | `zwalx` | *some new ones, call them A* | I |
 | [Bound](/universals-domains#bound-tags): tag `-l` after a `zual` / `zuam` / `zul` fence, each member in turn, to the end of its sentence and the sentences its stand-ins point to | `zual gogozel zwal` | *every cat, each one A* | I |
 | Recall | `zwar` / `dwar` / `bwar` | *A* | I |
-| A pseudonym: a real person, name kept back (alone, or after a person phrase) | `zwan` / `dwan` / `bwan` | *a friend, call her A* | I |
+| A pseudonym: a real person, name kept back; assign it after a person phrase | `zeyel zwan` | *a person, call her A* | I |
+| Recall a pseudonym | `zwan` / `dwan` / `bwan` | *A* | I |
 | A's part in the latest event | `zwam` / `dwam` / `bwam` | *what A did* | I |
-| A and associates (`zwanx` on a free tag brings in a real person and their associates) | `zwarx` / `zwanx` | *A and associates* | I |
+| A and associates | `zwarx` / `zwanx` | *A and associates* | I |
 | [Two tags](/tag-pronouns#tag-pairs) (six stacks: `zwaor` `zwaer` `zwoer` `zwuar` `zwuor` `zwuer`) | `zwaor` | *A and O* | I |
 | [Two tags](/tag-pronouns#tag-pairs), their parts | `zwaom` | *what A and O did* | I |
 | [Two tags](/tag-pronouns#tag-pairs) and associates | `zwaorx` | *A, O, and associates* | I |
-| [Two pseudonyms](/tag-pronouns#tag-pairs): brought in while both tags are free, recalled while a `zwan` holds each | `zwaon` | *A and O*, two real people | I |
+| [Two pseudonyms](/tag-pronouns#tag-pairs) together, both already assigned | `zwaon` | *A and O*, two real people | I |
 
 ## The topic {#topic}
 

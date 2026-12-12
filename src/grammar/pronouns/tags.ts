@@ -19,15 +19,16 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu` (`zwuzer`), and a tag has only vowels between `w` and its ending (`zwur`)." },
       ],
-      accept: ["zwal vowurol.", "zodozel zwal vowurol. zwar veruvol.", "zwal vowurol. bwul.", "zwaon vowurol."],
+      accept: ["zwal vowurol.", "zodozel zwal vowurol. zwar veruvol.", "zwal vowurol. bwul.", "zeyel zwan deyel dwon vezuyol. zwaon vowurol."],
       reject: [],
     },
     // A tag `-l`, or a single tag `-n` with no plural (`tokens.ts`, `TAG_BY_POS`), standing on its own or after its
-    // phrase; `classes.ts` maps `tagAssign` to `wordFamily:tag`. No slot field says *not plural* or *one tag vowel*.
+    // phrase; `classes.ts` maps `tagAssign` to `wordFamily:tag`. A bare `-n` only recalls (resolve.ts, `considerTag`).
+    // No slot field says *not plural* or *one tag vowel*.
     {
       id: "token.tagAssign",
       shape: "placement",
-      summary: "bare tag -l or -n: names the phrase before it, or a new referent",
+      summary: "tag -l or -n: names the phrase before it; a bare -l, a new referent",
       slots: [{ letters: ["z", "d", "b"], endings: ["l", "n"] }],
       reads: { class: "link", classKey: "wordFamily:tag" },
       status: "allowed",
@@ -35,8 +36,9 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With no phrase before it, a tag with `-l` brings in someone new as a placeholder, as in *suppose A tells O*:" },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With no phrase before it, `zwalx` brings in a group as a placeholder, as `-lx` does on a noun: *some new ones, call them A*." },
       ],
-      accept: ["zwal vezuyol bwol. zwor dugedel vozedal.", "zwan vezuyol bwon. zwon dugedel vozedal.", "zodozel zwal vowurol."],
+      accept: ["zwal vezuyol bwol. zwor dugedel vozedal.", "zeyel zwan vezuyol beyel bwon. zwon dugedel vozedal.", "zodozel zwal vowurol.", "zwalx vowurol."],
       reject: [],
     },
     // A tag right after the phrase it names, in one package (`package-rules.ts`, `LABEL: "tag"`; the `Tag` and
@@ -68,7 +70,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
-        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After a person phrase in the same role (`zeyel`, or a kin or role noun), `zwan` assigns the way `zwal` does, so `zeyel zwan` is *a person, call her A*:" },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "You assign it the way you assign `-l`, right after a person phrase in the same role (`zeyel`, or a kin or role noun), so `zeyel zwan` is *a person, call her A*." },
       ],
       accept: ["zodozel zwal vowurol.", "zeyel zwan vowurol.", "zazozon zwal vowurol. zwarx veruvol.", "zodozelx zwal vowurol."],
       reject: [],
@@ -97,8 +99,7 @@ export const grammar = {
       accept: ["zodozel zogozel zam zwal vowurol.", "zwal zodozel zam vowurol.", "zodozel zwal zogozel zwol zam vowurol."],
       reject: [],
     },
-    // A recall binds to the latest assignment of its tag (resolve.ts, `ctx.tags`); a `-n` recalls while a `zwan`
-    // holds the tag, and each letter of a free pair on `-n` then recalls its own person.
+    // A recall binds to the latest assignment of its tag (resolve.ts, `ctx.tags`); a bare `-n` recalls as `-r` does.
     {
       id: "resolve.tag.bound",
       shape: "reach",
@@ -108,19 +109,21 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`zwar` resumes `zwal`, so it picks the latest `zwal`, which is the one that assigned the tag." },
-        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A name means the same one every time, so the same word brings the person in and recalls them." },
-        { anchor: "tag-pronouns.md#tag-pairs", quote: "Every pair does this, and each letter then recalls its own person:" },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After that, `zwan` alone recalls her, the way `zwar` does:" },
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-n`, `zwaon` recalls two people you named with `-n`, both together, as `zwaor` does." },
       ],
       accept: [
         "zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.",
-        "zwanx vowurol. zwan dodozel vayebel.",
-        "zwaon vowurol. zwan dwon vayebel.",
+        "zeyel zwan vowurol. zwanx vehohel. zwan dodozel vayebel.",
+        "zeyel zwan deyel dwon vezuyol. zwaon vowurol.",
+        "zodozel zwal vowurol. zwan vayebel.",
+        "zwalx vowurol. zwar veruvol.",
         "zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.",
         "zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.",
       ],
       reject: [],
     },
-    // A tag `-r` or `-m` with no assignment earlier in the conversation (`enforceBindings`, enforce-binding.ts, on
+    // A tag `-r`, `-m` or a bare `-n` with no assignment earlier in the conversation (`enforceBindings`, enforce-binding.ts, on
     // resolve's antecedent): `bind` reads the binding, and an unbound `-l` assigns.
     {
       id: "tagUnbound",
@@ -130,32 +133,14 @@ export const grammar = {
       bind: { kind: "tag", state: "unbound" },
       slots: [{ notEndings: ["l"] }],
       status: "allowed",
-      message: "a tag -r or -m needs that tag assigned earlier in the conversation (`zodozel zwal`, or `zwal` alone); -m also needs an earlier event it took part in (for a pair, one event both took part in)",
+      message: "a tag -r, -m or a bare -n needs that tag assigned earlier in the conversation (`zodozel zwal`, `zwal` alone, or `zeyel zwan` for a pseudonym); -m also needs an earlier event it took part in (for a pair, one event both took part in)",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag has no reading like that." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-r` or `-m` and no assignment earlier in the conversation is not a sentence." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A bare `zwan` never brings anyone in: like `zwar`, it is not a sentence with no assignment earlier in the conversation." },
       ],
       accept: ["zwal vowurol. zwar veruvol.", "zazozon zwal dalazun vabuvul. zahelan dwam vayebel."],
-      reject: ["zwar vowurol.", "zwam vowurol.", "zwal vowurol. zwaor veruvol.", "zwal vowurol. dwaom vayebel."],
-    },
-    // A bare tag `-n`, a pair or `-x` on `-n`, over a tag a `-l` holds (`enforceBindings`, on resolve's
-    // `placeholderHeld`).
-    {
-      id: "tagNameHeld",
-      shape: "reach",
-      rejection: "tagNameHeld",
-      reach: "antecedent",
-      bind: { kind: "tag", state: "nameHeld" },
-      status: "closed",
-      decision: "D-70",
-      advice: "Assign with a phrase (`zeyel zwan`), or recall with `-r`.",
-      message: "a bare tag -n (`zwan`, and `zwaon`, `zwanx`) introduces a pseudonym on a free tag and recalls one a `zwan` holds, so it cannot stand where a -l assignment holds the tag; to move the tag to a real person, assign with a phrase (`zeyel zwan`), or recall with -r",
-      cite: [
-        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "While a `-l` holds A, bare `zwan` is not a sentence, so it never reads as a recall of someone else." },
-        { anchor: "tag-pronouns.md#tag-pairs", quote: "While a `-l` holds either tag, a pair on `-n` is not a sentence either, like a bare `zwan`." },
-      ],
-      accept: ["zodozel zwal vowurol. zeyel zwan vayebel.", "zodozel zwal vowurol. zwar vayebel."],
-      reject: ["zodozel zwal vowurol. zwan vayebel.", "zodozel zwal vowurol. zwaon vayebel.", "zodozel zwal vowurol. zwanx veruvol."],
+      reject: ["zwar vowurol.", "zwam vowurol.", "zwan vowurol.", "zwaon vowurol.", "zwal vowurol. zwaor veruvol.", "zwal vowurol. dwaom vayebel."],
     },
     // ---- the tag word (`enforceTag`, enforce-word.ts, runs these two rows in this order) ----
     // The letters a tag fills; a `gl-` word has the letter `g`, and a word with no letter is rejected too.
@@ -185,7 +170,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "The ending says what you're doing with the tag." },
       ],
-      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zwanx vowurol."],
+      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zeyel zwan vowurol. zwanx veruvol."],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarn veruvol."],
     },
     // ---- reservations: the tag word ----
@@ -230,23 +215,25 @@ export const grammar = {
       accept: ["zwal vowurol. zwar veruvol."],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarm veruvol."],
     },
-    // `-x` on a tag `-l` or `-m`; the site (`enforceTag`, a tag family) chooses the word and runs this row.
+    // `-x` on a tag `-m` (`enforceTag`, a tag family, runs this row); `-x` on a `-l` right after the phrase or list it
+    // names is the same rejection, raised by `enforceTagHost` (enforce-structure.ts), which has the phrase.
     {
       id: "tagPlural",
       shape: "word",
       rejection: "tagPlural",
-      slots: [{ endings: ["l", "m"], plural: true }],
+      slots: [{ endings: ["m"], plural: true }],
       slotsList: "rejected",
       status: "open",
-      note: "A share is a part, not a set; a group is tagged through its plural phrase.",
-      advice: "Tag the plural phrase (`zodozelx zwal`).",
-      message: "a tag takes -x only on -r or -n (`zwarx`, `zwanx`, A and associates); to tag a group, tag its plural phrase (`zodozelx zwal`)",
+      note: "A share is a part, not a set; after a phrase, the phrase already says how many.",
+      advice: "Write the share with no `-x`; to tag a group, tag its plural phrase (`zodozelx zwal`).",
+      message: "a tag takes -x as a noun does, but never on -m (a share is a part, not a set), and a -l right after the phrase it names takes none (the phrase says how many: `zodozelx zwal`); a bare `zwalx` brings in some new ones",
       cite: [
-        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`-x` goes only on `-r` and `-n`." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag takes `-x` as a noun does, on every ending but `-m`." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After a phrase the tag takes no `-x`, because the phrase already says how many." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A share is a part, not a set, so `-m` takes no `-x`." },
       ],
-      accept: ["zodozelx zwal vowurol.", "zodozel zwal vowurol. zwarx veruvol.", "zwanx vowurol."],
-      reject: ["zwalx vowurol.", "zazozon zwal vowurol. zahelan dwamx vayebel."],
+      accept: ["zodozelx zwal vowurol.", "zodozel zwal vowurol. zwarx veruvol.", "zeyel zwan vowurol. zwanx veruvol.", "zwalx vowurol."],
+      reject: ["zazozon zwal vowurol. zahelan dwamx vayebel.", "zodozelx zwalx vowurol.", "zodozel zogozel zam zwalx vowurol."],
     },
     // `-x` on a tag pair `-m` (`enforceTag`, as for one tag).
     {
@@ -290,25 +277,13 @@ export const grammar = {
       status: "open",
       note: "After a two-item list it could tag the items in order or the group as one, so neither reading is guessable.",
       advice: "Assign each tag on its own (`zodozel zwal zogozel zwol zam`).",
-      message: "a tag pair never names a phrase: on -r or -m it recalls or shares two tags already assigned (`zwaor`), and on -n it brings in or recalls two pseudonyms (`zwaon`); assign each tag on its own (`zodozel zwal zogozel zwol zam`)",
-      cite: { anchor: "tag-pronouns.md#tag-pairs", quote: "A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`)." },
+      message: "a tag pair never names a phrase: on -r or -m it recalls or shares two tags already assigned (`zwaor`), and on -n it recalls two pseudonyms (`zwaon`); assign each tag on its own (`zodozel zwal zogozel zwol zam`)",
+      cite: [
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "On every ending, both tags must already be assigned." },
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`)." },
+      ],
       accept: ["zodozel zwal zogozel zwol zam vowurol. zwaor veruvol."],
       reject: ["zodozel zogozel zam zwael vowurol."],
-    },
-    // A pair on `-n` with one tag free and one held by a `zwan` (`enforceBindings`, on resolve's `pairMixed`).
-    {
-      id: "tagPairMixed",
-      shape: "reach",
-      rejection: "tagPairMixed",
-      reach: "antecedent",
-      bind: { kind: "tag", state: "pairMixed" },
-      status: "closed",
-      decision: "D-74",
-      advice: "Recall the one and tag the other (`zwan zeyel zwon zam`).",
-      message: "a pair on -n (`zwaon`) introduces two people when both tags are free and recalls two when a `zwan` holds each; with one tag held and one free the listener cannot tell which, so name the new person alone (`zeyel zwon`) and recall the other (`zwan`)",
-      cite: { anchor: "tag-pronouns.md#tag-pairs", quote: "The two tags of a pair on `-n` must be in the same state." },
-      accept: ["zwan zeyel zwon zam vowurol.", "zwaon vowurol. zwaon veruvol."],
-      reject: ["zeyel zwan vowurol. zwaon veruvol.", "zwan vowurol. zwaon veruvol."],
     },
   ],
   prose: {

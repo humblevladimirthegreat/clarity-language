@@ -378,14 +378,14 @@ After the `/b/` of a host, a plain adjective describes that extra noun; right af
 **Rule:** [Tone marks](tone-marks.md#showing-your-tone)
 :::
 
-**4.** *Alazun and Ahelan each cook three cookies.* `zalazun zahelan zal dugedelx gragel vuguyol.` or `zalazun zahelan zal dugedelx gragel vuguyolx.`
+**4.** *Alazun and Ahelan cook three cookies in all, between them.* `zalazun zahelan zal dugedelx gragel vuguyol.` or `zalazun zahelan zal dugedelx gragel vuguyolx.`
 
 ::: details Show answer
-`zalazun zahelan zal dugedelx gragel vuguyol.`
+`zalazun zahelan zal dugedelx gragel vuguyolx.`
 
-[z-Alazun | z-Ahelan | z-and] | [d-cookie-x | g-three] | v-cook
+[z-Alazun | z-Ahelan | z-and] | [d-cookie-x | g-three] | v-cook-x
 
-With a plain verb, each of them cooks three; **`vuguyolx`** would make three in all, between them.
+**`vuguyolx`** makes it one shared act, three cookies in all. A plain **`vuguyol`** would leave open whether each of them cooks three or they cook three together.
 
 **Rule:** [Verbs (/v/): collective](collectives.md#verbs-v)
 :::

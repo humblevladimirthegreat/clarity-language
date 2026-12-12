@@ -102,7 +102,7 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 **Compare with:** a [topic word](topic.md#topic-groups) takes `-x` like any noun (`xazozonx`, *now, about Azozon and associates*). The six [sentence linkers](sentence-linkers.md#sentence-linkers) take no `-x`.
 
 ### Verbs (`/v/`): collective {#verbs-v}
-<!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), except with a counted object. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object: singular verb → the count goes to each member (apiece); verb `-x` → the count is the total for the shared act. A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
+<!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x` → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x` → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
@@ -124,7 +124,7 @@ row shared.collective | partner | allowed
   accept: zavonal zuwal zal garolemx.
 -->
 
-English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, except with a counted object (below).
+English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, and that holds with a counted object too (below).
 
 > `zazozonx vozuyel.`
 >
@@ -173,13 +173,13 @@ A singular noun such as `uvayal` *family* names a group already. With verb `-x`,
 
 A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
 
-A counted object is the exception. When a group subject has one, a singular verb gives the count to each member (*apiece*), and verb `-x` makes the count the total for the shared act.
+A counted object follows the same rule. With a group subject and a verb without `-x`, the sentence doesn't say whether the count is each member's (*apiece*) or the total. Verb `-x` makes the count the total for one shared act.
 
 > `zazozon zalazun zal dogozelx gragel vayebel.`
 >
 > [z-Azozon | z-Alazun | z-and] | [d-cat-x | g-three] | v-see
 >
-> "Azozon and Alazun each see three cats."
+> "Azozon and Alazun see three cats." (three each or three in all, not said which)
 
 > `zazozon zalazun zal dogozelx gragel vayebelx.`
 >
@@ -529,7 +529,7 @@ z-family | v-sing-x
 ::: details Show answer
 [z-Alazun | z-Ahelan | z-and] | [d-sheet-music-x | g-two] | v-see
 
-*Alazun and Ahelan each see two sheets of music.*
+*Alazun and Ahelan see two sheets of music.* (two each or two in all, not said which)
 :::
 
 **3.** `zobonol zadorol zal garolemx.`

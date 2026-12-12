@@ -307,15 +307,13 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows pronouns -->
-- **closed ([D-70](design-decisions.md)):** Assign with a phrase (`zeyel zwan`), or recall with `-r`. Spellings: `zodozel zwal vowurol. zwan vayebel.`, `zodozel zwal vowurol. zwaon vayebel.`, `zodozel zwal vowurol. zwanx veruvol.`; parser: `tagNameHeld`. Row `tagNameHeld`.
 - **closed ([D-24](design-decisions.md)):** To call someone, use their name (`yalazun`). Spellings: `ywar vowurol.`, `xwar.`; parser: `tagSlot`. Row `reserved.tagSlot.yx`.
 - **open:** As for a role pointer: a tag points at a participant, and only `/z/`, `/d/`, `/b/` hold one. Put the tag on `/z/`, `/d/` or `/b/`. Spellings: `zwal vowurol. vwar.`, `zwal vowurol. gwar.`, `zwal vowurol. hwar.`, `zwal vowurol. wwar.`, `zwal vowurol. thwar.`, `zwal vowurol. glwar.`; parser: `tagSlot`. Row `reserved.tagSlot.other`.
 - **open:** No job yet. Use `-l`, `-r`, `-m` or `-n`. Spellings: `zwal vowurol. zwarl veruvol.`, `zwal vowurol. zwarm veruvol.`; parser: `tagEnding`. Row `reserved.tagEnding`.
-- **open:** A share is a part, not a set; a group is tagged through its plural phrase. Tag the plural phrase (`zodozelx zwal`). Spellings: `zwalx vowurol.`, `zazozon zwal vowurol. zahelan dwamx vayebel.`; parser: `tagPlural`. Row `tagPlural`.
+- **open:** A share is a part, not a set; after a phrase, the phrase already says how many. Write the share with no `-x`; to tag a group, tag its plural phrase (`zodozelx zwal`). Spellings: `zazozon zwal vowurol. zahelan dwamx vayebel.`, `zodozelx zwalx vowurol.`, `zodozel zogozel zam zwalx vowurol.`; parser: `tagPlural`. Row `tagPlural`.
 - **open:** As on any share: a share is a part, not a set. Write the pair's share with no `-x` (`zwaom`). Spellings: `zodozel zwal zogozel zwol zam vowurol. zwaemx veruvol.`; parser: `tagPlural`. Row `reserved.tagPairPlural`.
 - **open:** It already has one short form, and a second label for the same pronoun would only rename it. Leave the pronoun untagged; a resume or a role pointer takes a tag. Spellings: `zuwen zwal vowurol.`, `zalen zwal vowurol.`, `zwal vowurol. zwar zwel vowurol.`; parser: `tagPronoun`. Row `tagPronoun`.
 - **open:** After a two-item list it could tag the items in order or the group as one, so neither reading is guessable. Assign each tag on its own (`zodozel zwal zogozel zwol zam`). Spellings: `zodozel zogozel zam zwael vowurol.`; parser: `tagPairAssign`. Row `tagPairAssign`.
-- **closed ([D-74](design-decisions.md)):** Recall the one and tag the other (`zwan zeyel zwon zam`). Spellings: `zeyel zwan vowurol. zwaon veruvol.`, `zwan vowurol. zwaon veruvol.`; parser: `tagPairMixed`. Row `tagPairMixed`.
 <!-- /generated -->
 
 ## Role letter + `w` + vowel + consonant

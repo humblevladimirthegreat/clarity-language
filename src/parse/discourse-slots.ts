@@ -164,7 +164,7 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
   {
     id: "tag",
     what: "the one each tag letter was given to",
-    setBy: "a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwan`)",
+    setBy: "a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwal`, `zeyel zwan`)",
     readBy: { what: "a tag recall on `-r`, `-m` or `-n` (`zwar`); the same link reads a bound tag, which lasts only its sentence", links: ["anaphor anaphor:tag"] },
     endedBy: { newValue: ends(TAG), statementWord: keeps(TAG), byTheWay: keeps(TAG), next: keeps(TAG), goodbye: ends(TAG) },
     kept: { verdict: "shared", anchor: TAG },

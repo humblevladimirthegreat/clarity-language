@@ -435,12 +435,10 @@ function checkPrefer(prefer: Preference, field: (message: string) => void): void
 
 type InList = (list: readonly string[], name: string, what: string, value: string) => void;
 
-/** The binding states resolve gives one kind only: a bound, held or mixed tag, and a self pointer on its own slot. */
+/** The binding states resolve gives one kind only: a bound or expired tag, and a self pointer on its own slot. */
 const BIND_STATE_KIND: Partial<Record<(typeof BIND_STATES)[number], (typeof BIND_KINDS)[number]>> = {
   rebind: "tag",
   expired: "tag",
-  nameHeld: "tag",
-  pairMixed: "tag",
   ownSlot: "pointer",
 };
 

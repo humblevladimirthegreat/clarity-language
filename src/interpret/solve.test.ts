@@ -240,6 +240,18 @@ describe("solve: numbers (numbers.md#counts, row 12)", () => {
     assert.equal(a.verdict, "yes");
     assert.deepEqual(a.because, ["t:0.0"]);
   });
+
+  it("collectives.md#verbs-v: a counted object with a plain verb leaves apiece open; hrubal + bl- says apiece (row 10)", async () => {
+    const said = (text: string) => logOf([{ speaker: "a", at: 0, text }], tables);
+    const one = q("zazozon dogozelx gragel vayebel.");
+    assert.equal((await follows(said("zazozon zalazun zal dogozelx gragel vayebel."), one, base)).verdict, "unknown");
+    assert.equal((await follows(said("zazozon zalazun zal dogozelx gragel vayebelx."), one, base)).verdict, "unknown");
+    const each = await follows(said("zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel."), one, base);
+    assert.equal(each.verdict, "yes");
+    assert.deepEqual(each.because, ["t:0.0"]);
+    // With no count, the plain verb still reaches each member.
+    assert.equal((await follows(said("zazozon zalazun zal dogozelx vayebel."), q("zazozon dogozelx vayebel."), base)).verdict, "yes");
+  });
 });
 
 describe("solve: the two engines agree on one-step cases (match.test.ts)", () => {

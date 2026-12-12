@@ -539,9 +539,10 @@ export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; bra
   if (pos === "w" && isAsOfOverlay(word)) return { type: WAsOf, branch: "content" };
   if (pos === "w" && word.overlay?.kind === "likeness") return { type: WLikeness, branch: "content" };
   if (pos === "w" && word.overlay?.kind === "pairing") return { type: WPairing, branch: "content" };
-  // Tag **-l**, or a single tag **-n** (a pseudonym), can name the phrase before it (tag-pronouns.md#naming-with-a-tag).
-  const assigns = word.ending === "l" || (word.ending === "n" && family.kind === "tag" && family.vowels.length === 1);
-  const tag = family.kind === "tag" && assigns && !word.plural && pos ? TAG_BY_POS[pos] : undefined;
+  // Tag **-l**, or a single tag **-n** (a pseudonym), can name the phrase before it (tag-pronouns.md#naming-with-a-tag);
+  // a **-lx** too, so that after a phrase enforce rejects it as `tagPlural` (`zodozelx zwalx`), and alone it is `zwalx`.
+  const assigns = word.ending === "l" || (word.ending === "n" && family.kind === "tag" && family.vowels.length === 1 && !word.plural);
+  const tag = family.kind === "tag" && assigns && pos ? TAG_BY_POS[pos] : undefined;
   if (tag) return { type: tag, branch: "tagAssign" };
   if (pos === "g" && word.gl) return { type: GGl, branch: "content" };
   // An intention adverb covers the whole clause like a `/th/` word: it can be a bar or a `uom` zone (can-and-cant.md#intention-adverbs).

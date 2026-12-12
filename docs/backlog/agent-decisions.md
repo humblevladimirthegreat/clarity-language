@@ -65,3 +65,7 @@ Decided by agent (`simplify-hooks-relations-landmarks`): a hook's landmark list 
 ## epic `simplify-clause-words.md`, 2026-12-12
 
 *Decided by agent:* 2026-12-11, `simplify-clause-words-reach-and-seams`: `roles.md` comes before `label-seams.md` and `compounds.md` on the reading path, so it keeps teaching `u` / `o`, adds only that a role word's reach is required and sits at the front, and points back to both owners from its *See also* (exempt from the forward-link lint), high, not flagged, 9ba127634.
+
+## epic `simplify-reference.md`, 2026-12-12
+
+*Decided by agent* (`simplify-reference-forms`): S1 (review later, meanings): bare `zwan` / `zwaon` / `zwanx` recall whatever holds the tag, as `zwar` does, a `-l` holder included, and are unbound over a free tag; alternative: bare `-n` recalls only a pseudonym, so `zodozel zwal vowurol. zwan vayebel.` stays rejected. S2 (review later, new learning): `zwalx` alone is *some new ones, call them A*; after a phrase a tag `-l` takes no `-x` (`zodozelx zwal`). S3 (review later, band): the per-member count (`hrubal` + `bl-` the member's kind) is taught on `number-roles.md#number-as-adverb-by-marker`, the first section with `h-N`, and collectives states only apiece or total open. S4 (autonomous): decision 6 changes prose only; the pending rows stay pending. S5 (autonomous, lint-forced): the review Pick one item tests the collective total (`vuguyolx`) against the open plain verb, since a Pick one item must keep the same content words and the review needs a collectives rule link.

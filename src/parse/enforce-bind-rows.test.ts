@@ -21,8 +21,6 @@ const raised = (run: () => void): string | undefined => {
 const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending, family: { kind: "tag", vowels } }) as never;
 const zwal = tag("zwal", "l", ["a"]);
 const zwar = tag("zwar", "r", ["a"]);
-const zwan = tag("zwan", "n", ["a"]);
-const zwaon = tag("zwaon", "n", ["a", "o"]);
 const zwuzor = { raw: "zwuzor", pos: "z", ending: "r", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
 const zalazun = { raw: "zalazun", pos: "z", ending: "n", family: { kind: "content", roots: ["alazu"] } } as never;
 const bound = (pronoun: never, kind: AnaphorKind, more: Partial<AnaphorBind> = {}): AnaphorBind => ({ pronoun, kind, ...more });
@@ -37,16 +35,10 @@ describe("enforce-bind-rows: a binding's kind and state", () => {
     assert.equal(raised(() => readBindRow(rebind, bound(zwal, "tag", { antecedent: zalazun }))), undefined);
   });
 
-  it("expired, nameHeld and pairMixed read resolve's marks on a tag", () => {
+  it("expired reads resolve's mark on a tag", () => {
     const expired = row("tagBoundExpired", "tagBoundExpired", { kind: "tag", state: "expired" });
     assert.equal(raised(() => readBindRow(expired, bound(zwar, "tag", { boundExpired: true }))), "tagBoundExpired");
     assert.equal(raised(() => readBindRow(expired, bound(zwar, "tag"))), undefined);
-    const held = row("tagNameHeld", "tagNameHeld", { kind: "tag", state: "nameHeld" });
-    assert.equal(raised(() => readBindRow(held, bound(zwan, "tag", { placeholderHeld: true }))), "tagNameHeld");
-    assert.equal(raised(() => readBindRow(held, bound(zwan, "tag", { pairMixed: true }))), undefined);
-    const mixed = row("tagPairMixed", "tagPairMixed", { kind: "tag", state: "pairMixed" });
-    assert.equal(raised(() => readBindRow(mixed, bound(zwaon, "tag", { pairMixed: true }))), "tagPairMixed");
-    assert.equal(raised(() => readBindRow(mixed, bound(zwaon, "tag", { placeholderHeld: true }))), undefined);
   });
 
   it("unbound: no antecedent raises, one does not; a binding of another kind never matches", () => {
