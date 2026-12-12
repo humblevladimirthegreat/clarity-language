@@ -13,6 +13,8 @@
  *
  * SNAPSHOT_BUILD_ENV and SNAPSHOT_SAVE_ENV name other commands for the build and the save (tests stub them); each runs
  * under `sh -c` in the worktree, and must leave tmp/state/verify-baseline.json or tmp/state/engine-diff.json there.
+ * What the two run functions reach outside the process (the environment, the locks, the spawn, the stop signals) is
+ * their `sys` option (`SnapshotSys`), so a test runs them in process on fakes.
  */
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -45,6 +47,35 @@ const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
 
 /** What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. */
 export type SnapshotNeeds = { build: boolean; save: boolean };
+
+/** A command's child as the snapshot uses it: stopped by `kill`, ended by `error` or `close`. */
+export interface ShellChild {
+  kill(signal: NodeJS.Signals): unknown;
+  on(event: "error", listener: (error: Error) => void): unknown;
+  on(event: "close", listener: (code: number | null, signal: NodeJS.Signals | null) => void): unknown;
+}
+
+/** What snapshotBaseline and runSnapshot reach outside the process; a test swaps any part of it. */
+export interface SnapshotSys {
+  /** Read for the stub commands and the re-runs' head and needs, written for the re-runs, and passed to the commands. */
+  env: NodeJS.ProcessEnv;
+  holdHarnessLock: (root: string, name: string) => Promise<void>;
+  holdHeavyLock: (root: string, options: { env: NodeJS.ProcessEnv }) => Promise<void>;
+  /** Starts `sh -c command` in `cwd`, its output the process's own. */
+  spawnShell: (command: string, cwd: string, env: NodeJS.ProcessEnv) => ShellChild;
+  /** Where SIGINT, SIGTERM and SIGHUP are heard. */
+  signals: Pick<NodeJS.EventEmitter, "on" | "off">;
+}
+
+function realSys(): SnapshotSys {
+  return {
+    env: process.env,
+    holdHarnessLock: (root, name) => holdHarnessLock(root, name),
+    holdHeavyLock: (root, options) => holdHeavyLock(root, options),
+    spawnShell: (command, cwd, env) => spawn("sh", ["-c", command], { cwd, env, stdio: "inherit" }),
+    signals: process,
+  };
+}
 
 /** Seeds a new worktree at `to` from the checkout at `from`, as a run worktree is: `node_modules` and `.venv` linked, `tmp/cache/` and `tmp/state/` copied. */
 export function seedWorktree(from: string, to: string): void {
@@ -134,15 +165,21 @@ function readJson<T>(file: string): T | undefined {
  * The whole `--snapshot` command for the checkout at `root`; resolves to its exit code. `decide(head)` runs once, in
  * the first pass: it makes every reuse it can and says what must still run. A re-run under a lock skips it.
  */
-export async function snapshotBaseline(root: string, decide: (head: string) => SnapshotNeeds | Promise<SnapshotNeeds>, git: GitRun = STORE_GIT): Promise<number> {
-  const head = process.env[SNAPSHOT_HEAD_ENV] || headOf(root, git);
-  const passed = process.env[SNAPSHOT_NEEDS_ENV];
+export async function snapshotBaseline(
+  root: string,
+  decide: (head: string) => SnapshotNeeds | Promise<SnapshotNeeds>,
+  git: GitRun = STORE_GIT,
+  sys: Partial<SnapshotSys> = {},
+): Promise<number> {
+  const { env, holdHarnessLock: harness, holdHeavyLock: heavy } = { ...realSys(), ...sys };
+  const head = env[SNAPSHOT_HEAD_ENV] || headOf(root, git);
+  const passed = env[SNAPSHOT_NEEDS_ENV];
   const needs: SnapshotNeeds = passed ? (JSON.parse(passed) as SnapshotNeeds) : await decide(head);
   if (!needs.build && !needs.save) return 0;
-  Object.assign(process.env, { [SNAPSHOT_HEAD_ENV]: head, [SNAPSHOT_NEEDS_ENV]: JSON.stringify(needs) });
-  if (needs.save) await holdHarnessLock(root, "engine-diff");
-  await holdHeavyLock(root);
-  return runSnapshot(root, head, needs, git);
+  Object.assign(env, { [SNAPSHOT_HEAD_ENV]: head, [SNAPSHOT_NEEDS_ENV]: JSON.stringify(needs) });
+  if (needs.save) await harness(root, "engine-diff");
+  await heavy(root, { env });
+  return runSnapshot(root, head, needs, git, sys);
 }
 
 /**
@@ -150,19 +187,26 @@ export async function snapshotBaseline(root: string, decide: (head: string) => S
  * records into the checkout, and removes the snapshot. Resolves to 0, the first failing exit code, or 128 + the
  * signal's number when a signal stopped it.
  */
-export async function runSnapshot(root: string, head: string, needs: SnapshotNeeds, git: GitRun = STORE_GIT): Promise<number> {
+export async function runSnapshot(
+  root: string,
+  head: string,
+  needs: SnapshotNeeds,
+  git: GitRun = STORE_GIT,
+  sys: Partial<SnapshotSys> = {},
+): Promise<number> {
+  const { env: outer, spawnShell, signals } = { ...realSys(), ...sys };
   let stopped: keyof typeof SIGNALS | undefined;
-  let child: ReturnType<typeof spawn> | undefined;
+  let child: ShellChild | undefined;
   const onSignal = (signal: keyof typeof SIGNALS) => {
     stopped ??= signal;
     child?.kill(signal);
   };
-  for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.on(signal, onSignal);
-  const env: NodeJS.ProcessEnv = { ...process.env, HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", [SNAPSHOT_OF_ENV]: root };
+  for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) signals.on(signal, onSignal);
+  const env: NodeJS.ProcessEnv = { ...outer, HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", [SNAPSHOT_OF_ENV]: root };
   for (const name of [SNAPSHOT_HEAD_ENV, SNAPSHOT_NEEDS_ENV, "HEAVY_CHECKOUT_HELD"]) delete env[name];
   const run = (command: string, cwd: string, extra: NodeJS.ProcessEnv = {}) =>
     new Promise<number>((resolve) => {
-      child = spawn("sh", ["-c", command], { cwd, env: { ...env, ...extra }, stdio: "inherit" });
+      child = spawnShell(command, cwd, { ...env, ...extra });
       child.on("error", () => resolve(127));
       child.on("close", (code, signal) => resolve(code ?? 128 + (SIGNALS[signal as keyof typeof SIGNALS] ?? 1)));
     });
@@ -176,7 +220,7 @@ export async function runSnapshot(root: string, head: string, needs: SnapshotNee
     // The save first: the build's cheat-sheet step may rewrite a tracked file, and a save on that tree would not be clean.
     if (needs.save && !stopped) {
       rmSync(join(path, ENGINE_RECORD_REL), { force: true });
-      const exit = await run(process.env[SNAPSHOT_SAVE_ENV] || DEFAULT_SAVE, path, { ENGINE_DIFF_RUN_PATH: join(root, ENGINE_RUN_REL) });
+      const exit = await run(outer[SNAPSHOT_SAVE_ENV] || DEFAULT_SAVE, path, { ENGINE_DIFF_RUN_PATH: join(root, ENGINE_RUN_REL) });
       const saved = readJson<SavedRecords>(join(path, ENGINE_RECORD_REL));
       if (!stopped && exit === 0 && saved) {
         writeJson(join(root, ENGINE_RECORD_REL), { ...saved, head, clean: true });
@@ -188,7 +232,7 @@ export async function runSnapshot(root: string, head: string, needs: SnapshotNee
     }
     if (needs.build && !stopped) {
       rmSync(join(path, BASELINE_REL), { force: true });
-      const exit = await run(process.env[SNAPSHOT_BUILD_ENV] || DEFAULT_BUILD, path);
+      const exit = await run(outer[SNAPSHOT_BUILD_ENV] || DEFAULT_BUILD, path);
       const built = readJson<Record<string, unknown>>(join(path, BASELINE_REL));
       const log = existsSync(join(path, LOG_REL));
       if (log) {
@@ -205,7 +249,7 @@ export async function runSnapshot(root: string, head: string, needs: SnapshotNee
     }
   } finally {
     removeSnapshot(root, git);
-    for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.off(signal, onSignal);
+    for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) signals.off(signal, onSignal);
   }
   return stopped ? 128 + SIGNALS[stopped] : code;
 }
