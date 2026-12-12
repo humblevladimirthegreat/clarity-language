@@ -1,22 +1,5 @@
 {
   "created": "2026-12-11T21:36:01.514Z",
-  "interactive": {
-    "claimed": "2026-12-12T11:55:16.518Z",
-    "landingBegun": {
-      "at": "2026-12-12T13:20:50.224Z",
-      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
-      "step": "merged",
-      "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 70
-    },
-    "sessions": [
-      "4346cda0-7235-43e0-a60a-8c1a063aae74"
-    ],
-    "worktree": ".claude/worktrees/fail-loudly-find-realize"
-  },
   "life": {
     "finished": [],
     "phases": [
