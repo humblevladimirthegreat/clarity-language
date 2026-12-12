@@ -333,7 +333,7 @@ export function validateFiles(files: BacklogFiles): string[] {
     if (s.epic !== null && !epic!.found) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` is in no epic folder`);
     else if (s.epic !== null && epic!.status === null) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);
     // A refill story writes only backlog files, which no area owns; a story whose epic is at fault above is reported once.
-    else if (s.kind !== REFILL_KIND && !s.areas && !epic?.areas) out.push(`story \`${s.id}\`: no \`areas\`, its own or its epic's **Areas:** line (\`backlog.md#stories\`)`);
+    else if (s.kind !== REFILL_KIND && !s.areas && !epic?.areas) out.push(`story \`${s.id}\`: no \`areas\`, its own or its epic's **Areas:** line (\`backlog.md#frontmatter-fields\`)`);
   }
   for (const [name, epic] of files.epics) {
     for (const area of epic.areas ?? []) if (!(AREAS as readonly string[]).includes(area)) out.push(`epic \`${name}\`: **Areas:** names \`${area}\`, no area (${AREAS.join(", ")})`);

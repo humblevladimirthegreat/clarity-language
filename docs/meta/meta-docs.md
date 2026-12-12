@@ -116,17 +116,29 @@ A reader that matches no key may skip the section. A subsection takes its parent
 
 `npm run lint:meta-docs` runs four groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A content finding fails on `AGENTS.md` and an agent definition, and on any other page prints as a warning.
 
+A change that retires a name (a file, a folder, a role, a concept) adds it to `RETIRED_TERMS` in the same commit, with what to say instead.
+
+To fix a failure, correct the reference, trim the page, or delete or reword the sentence; a reference whose target is gone loses its sentence.
+
+An exception is for a false positive only: an entry with its reason in the rule's own file. The content allowlist, `CONTENT_ALLOW` in `scripts/lib/meta-docs-content.ts`, holds the thresholds and timeouts a rule states. A real finding gets none.
+
+`npm run lint:meta-docs -- --report` lists every finding, per page and group, and fails nothing.
+
+The `tasks` group checks the tags that [sections by task](#sections-by-task) describes, and the `procedure` calls of every page. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` prints, for each tagged page, its core's size and each task's load.
+
+### The rules
+
 | Rule | Group | Finds |
 |------|-------|-------|
 | `paths` | references | A backticked or linked repo path that does not exist. Skipped: a path with a placeholder (angle brackets, a glob, an ellipsis), and a backlog or plan file named by its bare filename. Under the `tmp` folder, only the tier folder must exist |
 | `commands` | references | An `npm run` command whose script `package.json` does not define |
-| `flags` | references | A flag, in the same code span as a command, that the command's spec does not have: the spec of the subcommand its first word names, or the spec's own when that word names none. A word that stands for any command (`<command>`) admits any command's flags. It reads each spec from the command's `--help=json` ([script arguments](code-layout.md#script-arguments)), kept in `tmp/cache/script-specs.json` until a source the command imports changes. It checks that a flag exists, not what it means. A command that reads its arguments without `defineCli` is a finding, and is never run |
+| `flags` | references | A flag, in the same code span as a command, that the command's spec does not have: the spec of the subcommand its first word names, or the spec's own when that word names none. A word that stands for any command (`<command>`) admits any command's flags. It reads the command's `--help=json` ([script arguments](code-layout.md#script-arguments)) and checks that a flag exists, not what it means. A command that reads its arguments without `defineCli` is a finding, and is never run |
 | `identifiers` | references | A backticked span shaped like code (a camel-case name before a parenthesis, an upper-case name with underscores, a dotted name) that nothing under `src/` or `scripts/` declares |
 | `code-cites` | references | A meta page, or an id on one, that a comment, string or test name under `src/` or `scripts/` names and that does not exist |
 | `cite-number` | references | A cite of a meta page in code whose sentence names a step, principle, item, part or section by a number that the section does not give as a label. Row numbers are ids and pass |
 | `cite-backlog` | references | A comment under `src/` or `scripts/` that names a plan or story file, by a path under `docs/backlog/` or `docs/plans/` or by a name only such a file has |
 | `retired-terms` | references | A term of `RETIRED_TERMS` (`scripts/lib/meta-docs-retired.ts`) on a page, in an epic, or in what `code-cites` reads, outside the term's exempt files. No history is read: the record files, done stories, ideas, follow-ups, agent decisions and plans |
-| `allow-unused` | references | An allowlist entry, or an exempt file of `RETIRED_TERMS`, that passed no finding. It runs only when no file is named. It judges `PATHS_ALLOW` as a fresh clone sees the tree, with only tracked paths present (`clonePaths`), so an entry for a folder made at run time stays |
+| `allow-unused` | references | An allowlist entry, or an exempt file of `RETIRED_TERMS`, that passed no finding. It runs only when no file is named, and judges `PATHS_ALLOW` against tracked paths only |
 | `anchor-on-heading` | shape | An `<a id>` that is not on its own line right under its heading |
 | `section-size` | shape | A stretch between two headings over `SECTION_TOKEN_CAP` tokens (`scripts/lib/meta-docs-shape.ts`). One that is listed in `scripts/lib/meta-docs-sizes.json` may shrink but not grow |
 | `file-size` | shape | A page over its record in `scripts/lib/meta-docs-sizes.json`. A page grows past it only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
@@ -138,13 +150,3 @@ A reader that matches no key may skip the section. A subsection takes its parent
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
 | `restated` | content | A run of 12 words or more, within one line, that two pages share outside fenced code and generated blocks |
-
-A change that retires a name (a file, a folder, a role, a concept) adds it to `RETIRED_TERMS` in the same commit, with what to say instead.
-
-To fix a failure, correct the reference, trim the page, or delete or reword the sentence; a reference whose target is gone loses its sentence.
-
-An exception is for a false positive only: an entry with its reason in the rule's own file. The content allowlist, `CONTENT_ALLOW` in `scripts/lib/meta-docs-content.ts`, holds the thresholds and timeouts a rule states. A real finding gets none.
-
-`npm run lint:meta-docs -- --report` lists every finding, per page and group, and fails nothing.
-
-The `tasks` group checks the tags that [sections by task](#sections-by-task) describes, and the `procedure` calls of every page. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` prints, for each tagged page, its core's size and each task's load.

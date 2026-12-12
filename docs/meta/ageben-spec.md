@@ -9,7 +9,9 @@
 
 ## The mapping
 
-Every row uses a form the grammar teaches; the owning section is the authority for the form and its reading. *Spec job* is what an English spec tries to say.
+Every row uses a form the grammar teaches; the owning section is the authority for the form and its reading. *Spec job* is what an English spec tries to say. A spec job no row covers needs a new form, made on the grammar page, never here.
+
+### Requirements and norms
 
 | Spec job | Ageben | Owning section |
 |----------|--------|----------------|
@@ -22,12 +24,22 @@ Every row uses a form the grammar teaches; the owning section is the authority f
 | A norm phrased as a description (*passengers remain seated*) | `yol yal`; a soft norm with a softer first act word | [stacked acts](/more-turn-words#stacked-acts) |
 | A norm only for now | `yor yal` | [stacked acts](/more-turn-words#stacked-acts) |
 | A one-off task for the implementer | command `yol` | [speech acts](/speech-moves#act-word-order), [firm and soft](/firm-soft#firm-or-soft-act) |
+
+### Facts and what is known
+
+| Spec job | Ageben | Owning section |
+|----------|--------|----------------|
 | Fact or assumption about the world, with its source | statement + channel: `thugem` measured live, `thebam` reported, `thubom` from the pattern, `theyom` inferred from clues, `thanam` deduced | [evidentiality](/evidentiality#evidentiality), [strength](/evidentiality#evidence-strength), [deduction](/evidentiality#deduction) |
 | Whose claim it is | holder | [holder](/holder#naming-a-holder) |
 | A guess to verify before building / one that may stay open | `thomal` / `thomar` | [MAY follow-ups](/knowing#follow-up-endings-may) |
 | Working assumption, for now | `theyur` | [notional](/notional#follow-up-endings-notional) |
 | Test scenario, rehearsed | `theyul` | [notional](/notional#follow-up-endings-notional) |
 | Open question the implementer must ask, not answer | fill-ask question | [fill ask](/questions#question), [which blank](/fill-ask-jobs#what-kind) |
+
+### Conditions and logic
+
+| Spec job | Ageben | Owning section |
+|----------|--------|----------------|
 | Guard: if / only if / if and only if | `thohem`, `thebem`, `thewum` | [if](/causation#if), [only if](/causation#only-if), [choosing a hinge](/because-and-iff#choosing-a-hinge) |
 | Guard: unless / even if | `thohem blurl`, `thezem thohem blarl` | [unless and even if](/because-and-iff#unless-and-even-if) |
 | Rationale | because `thahum`; whose need it serves: a sake | [because](/because-and-iff#choosing-a-hinge), [for a sake](/for-a-sake#whose-stake) |
@@ -39,12 +51,22 @@ Every row uses a form the grammar teaches; the owning section is the authority f
 | State guards (*while not yet shipped*) | `thelom` not yet, `hawum` still, `havem` already, `huvum` no longer | [phasal](/already-still-yet#stage-of-change) |
 | Ordered steps | clause sequence | [clause sequence](/clause-sequence#clause-sequence) |
 | Fallback chain | try + `xen` | [fallback](/try#fallback) |
+
+### Design, decisions and scope
+
+| Spec job | Ageben | Owning section |
+|----------|--------|----------------|
 | How much design is left to the implementer | plan resolution: `thagor` sketch, `thagom` itinerary, `thagol` with backups | [plan](/intention#plan) |
 | Decision record: final / revisable / for now | `thogel` / `thogem` / `thoger` | [decision](/want-and-decide#decision-revisability) |
 | Nice to have | want: `thalom` | [want](/want-and-decide#want) |
 | Spike or prototype | try, trial run: `howar` | [try](/try#trying) |
 | Scope by release: can / not yet / blocked for now / never | ability inside the verb: `vowuroxal` / `vowuroxel` / `vowuroxol` / `vowuroxul` | [ability](/can-and-cant#ability) |
 | Measured against a rule (*up to code*, *over the limit*) | a say word as the bar, before rank word and scale: `hwuvol zoel gabobem`, `hwuval zol gral` | [stance bars](/stance-bars#limits-and-hopes), [bars](/bars#bars) |
+
+### Data, names and scope of text
+
+| Spec job | Ageben | Owning section |
+|----------|--------|----------------|
 | Quantities, ranges (*at most N*), percentages, times | numerals, ranges, measures | [number ranges](/ranges#number-ranges), [measures](/measures-and-percent#measure-phrases), [percent](/measures-and-percent#percent-and-percentage-points), [time](/digit-strings#time) |
 | Includes / excludes / prioritizes | list verbs | [list verbs](/list-verbs#list-verbs) |
 | Exclusive choice, whole-list denial | set joins | [set joins](/set-joins#and-or-and-denying-a-whole-list) |
@@ -54,8 +76,6 @@ Every row uses a form the grammar teaches; the owning section is the authority f
 | Project entities (a service, a screen) | proper names, `-n` | [proper names](/proper-names#proper-name--n) |
 | Code identifiers, paths, regexes | opaque span `<…>` | [loans](/spans#loans) |
 | Module or section scope | topic | [topic](/topic#topic) |
-
-A spec job no row covers needs a new form, made on the grammar page, never here.
 
 ## Spec documents
 

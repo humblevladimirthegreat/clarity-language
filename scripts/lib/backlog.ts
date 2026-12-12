@@ -50,16 +50,16 @@ export type StoryFront = StoryLinks & {
   /** `true` marks the story safe to run in a cloud session (`cloud-runs.md#a-story-in-the-cloud`); left out, the cloud launch refuses it. */
   cloud?: boolean | undefined;
   /**
-   * `true` marks a story whose change reaches across much of the repo (`backlog.md#stories`): the runner starts it only
+   * `true` marks a story whose change reaches across much of the repo (`backlog.md#frontmatter-fields`): the runner starts it only
    * with `parallel` at 1 and no other story under way, and starts no other story beside it; left out otherwise.
    */
   global?: boolean;
   /**
-   * The areas of the repo the story changes (`story-areas.ts`, `backlog.md#stories`); left out, its epic's **Areas:**
+   * The areas of the repo the story changes (`story-areas.ts`, `backlog.md#frontmatter-fields`); left out, its epic's **Areas:**
    * line gives them (`declaredAreas`).
    */
   areas?: Area[] | undefined;
-  /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#stories`); left out otherwise. */
+  /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#the-record`); left out otherwise. */
   skipRetro?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;

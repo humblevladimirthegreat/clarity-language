@@ -308,8 +308,8 @@ describe("backlog files: validateFiles", () => {
       [epic("e.md"), plain, odd],
     );
     assert.deepEqual(validateFiles(files), [
-      "story `a`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#stories`)",
-      "story `c`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#stories`)",
+      "story `a`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#frontmatter-fields`)",
+      "story `c`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#frontmatter-fields`)",
       "epic `odd.md`: **Areas:** names `grammar`, no area (language, engine, learner, workflow, tooling)",
     ]);
   });
