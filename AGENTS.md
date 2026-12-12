@@ -114,6 +114,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 | Reading Ageben: parsing, meaning, doc examples by construction, a form from an English cue, `grammar-check` | `read-ageben.md` |
 | English → Ageben suggestions, or changing and scoring the English helper | `english-helper.md` |
 | Run a paid model eval of the English helper | `english-helper-eval.md` |
+| Run the paid fresh-reader test: a model predicts from a section what the parser accepts | `fresh-reader.md` |
 | Add, retitle, or respell a root or compound, move an overlay, edit `core`, number pegs | `lexicon.md`; when anything is respelled, also `retie.md` |
 | Measure, peel, or move sittings and H3s | `restructure-sittings.md` |
 | Add a cheat sheet, or change a sheet's tables or page breaks | `cheat-sheets.md` |
