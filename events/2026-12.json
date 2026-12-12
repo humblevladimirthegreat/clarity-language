@@ -17129,5 +17129,477 @@
       "id": "simplify-speech-spans-turn-words",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T11:55:16.518Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-find-realize",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 69
+      },
+      "session": "4346cda0-7235-43e0-a60a-8c1a063aae74",
+      "worktree": ".claude/worktrees/fail-loudly-find-realize"
+    },
+    "seq": 955,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:13.138Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-budgets",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 956,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:14.097Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-cli-lint",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 957,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:15.095Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-git-mocks",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 958,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:16.047Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-mock-clock",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 959,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:19.665Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-workflow",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 960,
+    "subject": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:20.533Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-corpus",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 961,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:21.380Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-engine",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 962,
+    "subject": {
+      "id": "lean-tests-trim-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:22.442Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-tooling",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 963,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:23.351Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-language",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 964,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:24.254Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-learner",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 965,
+    "subject": {
+      "id": "lean-tests-trim-learner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:25.099Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-shard-load",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 966,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:05:25.961Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-result-cache",
+        "kind": "story"
+      },
+      "value": 12
+    },
+    "seq": 967,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:15:46.882Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests.md",
+        "kind": "epic"
+      },
+      "value": 0
+    },
+    "seq": 968,
+    "subject": {
+      "id": "lean-tests.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-12T12:15:56.661Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests.md",
+        "kind": "epic"
+      },
+      "value": 1
+    },
+    "seq": 969,
+    "subject": {
+      "id": "lean-tests.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-12T12:18:32.587Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 70
+      },
+      "session": "1e5689d1-c8a1-4794-960b-c9cfdd720a50",
+      "worktree": ".claude/worktrees/lean-tests-budgets"
+    },
+    "seq": 970,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:27:02.916Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 4
+    },
+    "seq": 971,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-12T12:30:47.781Z",
+    "by": "here",
+    "command": {
+      "forced": {
+        "by": [
+          "fail-loudly-find-realize"
+        ],
+        "why": "user: check whether it's safe to do doc-tools now; find-realize expected to finish within 20 minutes. Overlap is only scripts/lint-fallbacks-baseline.json and test-doc-reads.json, disjoint entries"
+      },
+      "id": "fail-loudly-doc-tools",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 70
+      },
+      "session": "47a24b50-f18d-40ef-82c1-5e97e95ef36a",
+      "worktree": ".claude/worktrees/fail-loudly-doc-tools"
+    },
+    "seq": 972,
+    "subject": {
+      "id": "fail-loudly-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:37.955Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 2.909992000000001
+      }
+    },
+    "seq": 973,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.006Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "finishing"
+    },
+    "seq": 974,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.035Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:38.022Z",
+      "id": "lean-tests-budgets",
+      "kind": "step-begun",
+      "main": "ca47b0d358949d6b63f9cb79731e9c98ed6194b3",
+      "step": "rebase",
+      "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
+    },
+    "seq": 975,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.069Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:38.052Z",
+      "id": "lean-tests-budgets",
+      "kind": "here-landing-begun",
+      "main": "ca47b0d358949d6b63f9cb79731e9c98ed6194b3",
+      "step": "merged",
+      "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
+    },
+    "seq": 976,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.096Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:38.088Z",
+      "id": "lean-tests-budgets",
+      "kind": "step-begun",
+      "main": "ca47b0d358949d6b63f9cb79731e9c98ed6194b3",
+      "step": "rebase",
+      "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
+    },
+    "seq": 977,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.201Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:38.191Z",
+      "id": "lean-tests-budgets",
+      "kind": "step-begun",
+      "main": "ca47b0d358949d6b63f9cb79731e9c98ed6194b3",
+      "step": "merge",
+      "tip": "a36239aa61086a9531a5d173730c01806428e3c9"
+    },
+    "seq": 978,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.342Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:38.332Z",
+      "id": "lean-tests-budgets",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "fold",
+      "tip": "a36239aa61086a9531a5d173730c01806428e3c9"
+    },
+    "seq": 979,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:38.849Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:38.839Z",
+      "id": "lean-tests-budgets",
+      "kind": "step-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "cleanup",
+      "tip": "a36239aa61086a9531a5d173730c01806428e3c9"
+    },
+    "seq": 980,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:39.215Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "done"
+    },
+    "seq": 981,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
   }
 ]

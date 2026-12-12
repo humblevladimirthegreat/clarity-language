@@ -1,7 +1,34 @@
 {
   "created": "2026-12-11T21:36:05.773Z",
+  "interactive": {
+    "claimed": "2026-12-12T12:30:47.781Z",
+    "forced": {
+      "by": [
+        "fail-loudly-find-realize"
+      ],
+      "why": "user: check whether it's safe to do doc-tools now; find-realize expected to finish within 20 minutes. Overlap is only scripts/lint-fallbacks-baseline.json and test-doc-reads.json, disjoint entries"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 70
+    },
+    "sessions": [
+      "47a24b50-f18d-40ef-82c1-5e97e95ef36a"
+    ],
+    "worktree": ".claude/worktrees/fail-loudly-doc-tools"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "47a24b50-f18d-40ef-82c1-5e97e95ef36a"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-12T12:30:47.781Z"
   },
   "priority": {
     "at": "2026-12-11T21:36:05.773Z",
