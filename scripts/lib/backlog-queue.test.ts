@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, nextUp, pickStory, queueAhead, underWayNow } from "./backlog-queue.ts";
+import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
+import { allUnderWay, areaFirst, fillSlots, firstToEnd, forecast, type NextCase, pickStory, queueAhead, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
 import type { Prioritize } from "./run-queue-settings.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { phaseName, storyId } from "./plan-paths.ts";
+import { type EpicFile, epicFile, phaseName, storyId } from "./plan-paths.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 
 /** A lone story with `status`, ready but for its status. */
@@ -209,16 +209,100 @@ describe("queueAhead", () => {
     assert.deepEqual(queue({ a: stopped() }), ["c"]);
   });
 
-  it("nextUp passes over a story after one under way, and one after that, for the next that waits on none", () => {
-    const a = ready("a", 1, false, true);
-    const b = { ...ready("b", 1), after: [storyId("a")] };
-    const c = { ...ready("c", 2), after: [storyId("b")] };
-    const { pick, passed } = nextUp(of(a, b, c, ready("d", 3)), [a], ctx());
-    assert.deepEqual([pick?.story.id, passed.map((p) => `${p.story.id}<${p.by}`)], ["d", ["b<a", "c<b"]]);
-  });
-
   it("gives the result that found none ready", () => {
     const { picks, none } = queueAhead(of(ready("a", 1, false, true)), 1, [], ctx(1, null, { a: stopped() }));
     assert.deepEqual([picks, none?.story], [[], null]);
+  });
+});
+
+describe("whenEachEnds", () => {
+  /** A `READY` epic `name` at priority 1, as the backlog's epic map holds it. */
+  const epic = (name: string): [EpicFile, EpicInfo] => [epicFile(name), { name, found: true, status: "READY", priority: 1, dependsOn: [], standing: null }];
+  /** `ready`'s story in epic `name`. */
+  const inEpic = (s: Story, name: string): Story => ({ ...s, epic: name });
+  /** The stories under way in `b` with no lock, cloud or claim, read through `states`. */
+  const under = (b: Backlog, states: Record<string, BlockedState> = {}) => underWayNow(b, [], stateFrom(states), new Set());
+  /** Each case as `<story under way, or now>: <pick, or none, or stopped>`. */
+  const shown = (cases: NextCase[]): string[] =>
+    cases.map((c) => `${c.kind === "now" ? "now" : c.ends.id}: ${c.kind === "stopped" ? "stopped" : c.pick.kind === "none" ? "none" : c.pick.story.id}`);
+  const cases = (b: Backlog, c = ctx(2)) => whenEachEnds(b, under(b, {}), c);
+
+  it("picks the story outside the epic of the story still under way", () => {
+    const b: Backlog = {
+      ...of(inEpic(ready("x1", 1, false, true), "e1.md"), inEpic(ready("y1", 1, false, true), "e2.md"), inEpic(ready("x2", 1), "e1.md"), inEpic(ready("y2", 2), "e2.md")),
+      epics: new Map([epic("e1.md"), epic("e2.md")]),
+    };
+    assert.deepEqual(shown(cases(b)), ["x1: x2", "y1: y2"]);
+  });
+
+  it("prefers a story whose areas are free beside the story still under way, and names the area it falls back to", () => {
+    const w: Story = { ...ready("w", 1, false, true), areas: ["workflow"] };
+    const v: Story = { ...ready("v", 1, false, true), areas: ["engine"] };
+    const a: Story = { ...ready("a", 2), areas: ["workflow"] };
+    assert.deepEqual(shown(cases(of(w, v, a, { ...ready("b", 3), areas: ["language"] }))), ["w: a", "v: b"]);
+    const all = cases(of(w, v, a, { ...ready("b", 3), areas: ["workflow"] }));
+    assert.deepEqual(shown(all), ["w: a", "v: a"]);
+    const fell = all[1]!;
+    assert.ok(fell.kind === "ends" && fell.pick.kind === "story");
+    assert.deepEqual(fell.pick.fallback?.shares, { area: "workflow", with: "w" });
+  });
+
+  it("picks a story `after` one under way only in the case where that one ends, and names it skipped in the others", () => {
+    const u1 = ready("u1", 1, false, true);
+    const s: Story = { ...ready("s", 1), after: [storyId("u1")] };
+    const all = cases(of(u1, ready("u2", 1, false, true), s, ready("t", 2)));
+    assert.deepEqual(shown(all), ["u1: s", "u2: t"]);
+    const other = all[1]!;
+    assert.ok(other.kind === "ends");
+    assert.deepEqual(other.skipped.map((k) => `${k.story.id}<${k.by}`), ["s<u1"]);
+    assert.ok(all[0]!.kind === "ends" && !all[0]!.skipped.length);
+  });
+
+  it("picks as `pickStory` does under `prioritize`, with its line", () => {
+    const u = ready("u", 1, false, true);
+    const b = of(u, { ...ready("small", 1), size: 1 }, { ...ready("big", 2), size: 3 });
+    const [only] = whenEachEnds(b, under(b), ctx(1, "largest"));
+    const merged = { ...b, stories: b.stories.map((x) => (x === u ? { ...x, status: "done" as const } : x)) };
+    const { pick } = pickStory(merged, ctx(1, "largest"));
+    assert.ok(only?.kind === "ends" && only.pick.kind === "story" && pick.kind === "start");
+    assert.equal(only.pick.story.id, "big");
+    assert.equal(only.pick.story.id, pick.story.id);
+    assert.equal(only.pick.result?.why, pick.result.why);
+    assert.match(only.pick.result?.why ?? "", /^prioritize largest: taking big/);
+  });
+
+  it("has one pick, `pickStory`'s, with nothing under way", () => {
+    const b = of(ready("a", 2), ready("b", 1));
+    const all = cases(b, ctx(3));
+    const { pick } = pickStory(b, ctx(3));
+    assert.deepEqual(shown(all), ["now: b"]);
+    assert.equal(pick.kind === "start" && pick.story.id, "b");
+  });
+
+  it("gives a stopped story in a slot a case with no pick", () => {
+    const b = of(ready("u", 1, false, true), ready("a", 2));
+    assert.deepEqual(shown(whenEachEnds(b, under(b, { u: stopped() }), ctx(1, null, { u: stopped() }))), ["u: stopped"]);
+  });
+
+  it("puts a free slot's pick first, busy in each case after it", () => {
+    const b = of(ready("u", 1, false, true), ready("a", 2), ready("c", 3));
+    assert.deepEqual(shown(cases(b)), ["now: a", "u: c"]);
+  });
+
+  it("forecast: `next --count 1`'s pick is the `next` case of the story it expects to end first", () => {
+    const u1 = ready("u1", 1, false, true);
+    const u2 = ready("u2", 1, false, true);
+    const s: Story = { ...ready("s", 1), after: [storyId("u2")] };
+    const b = of(u1, u2, s, ready("t", 2));
+    const states: Record<string, BlockedState> = { u1: { takenUp: "2026-12-01T00:00:00Z" }, u2: { finished: ["1"], takenUp: "2026-12-02T00:00:00Z" } };
+    const c = ctx(2, null, states);
+    const now = under(b, states);
+    assert.deepEqual(firstToEnd(now.inSlot, stateFrom(states)), { story: u2, why: "the furthest through its phases" });
+    const { ends, picks } = forecast(b, now, 1, c);
+    const line = whenEachEnds(b, now, c).find((x) => x.kind === "ends" && x.ends === u2);
+    assert.ok(line?.kind === "ends" && line.pick.kind === "story");
+    assert.equal(ends?.story, u2);
+    assert.deepEqual(picks.map((p) => p.story.id), [line.pick.story.id]);
+    assert.equal(picks[0]!.story.id, "s");
   });
 });

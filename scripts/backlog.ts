@@ -27,7 +27,7 @@ import { CLOUD_OWNED, type Command, HERE_OWNED } from "./lib/backlog-commands.ts
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
-import { allUnderWay, fillSlots, isRefillPick, nextUp, type PickContext, pickSettings, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { allUnderWay, fillSlots, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
@@ -54,8 +54,8 @@ import { statusLines } from "./lib/run-queue-status.ts";
 import { isParallel, parallelWord, readSettings, settingsPath, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
-import { cloudIds, inCloud } from "./lib/run-story-cloud.ts";
-import { claimIds, claimOf } from "./lib/run-story-claim.ts";
+import { inCloud } from "./lib/run-story-cloud.ts";
+import { claimOf } from "./lib/run-story-claim.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -550,24 +550,59 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 
 /**
- * `next`: the story the runner takes up once the stories under way finish, the first of `next --count`'s list
- * (`queueAhead`) that waits through `after` on no story under way (`nextUp`), so it is the runner's own pick
- * (`pickStory`). `--explain` prints the walk that chose it, then each story passed over for a story under way.
+ * `next`: what the runner starts when each story in a slot ends (`whenEachEnds`), one line per case, so every line is
+ * the runner's own pick (`pickStory`) for that moment: a free slot's pick first (`now:`), then `when <id> ends:` for
+ * each story in a slot, with the area it falls back to and the `prioritize` line when they apply. With no story in a
+ * slot, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
+ * `after` on a story still under way.
  */
 function nextLines(backlog: Backlog, explain: boolean): string[] {
-  const { pick, passed, none } = nextUp(backlog, underWayAt(backlog).all, pickContext(backlog));
+  const now = underWayAt(backlog);
+  const cases = whenEachEnds(backlog, now, pickContext(backlog));
+  const only = cases[0];
+  if (!now.inSlot.length && only?.kind === "now") return bareLines(backlog, only, explain, now.all.length > 0);
+  return cases.flatMap((c) => caseLines(c, explain));
+}
+
+/** A story a case skips for an `after` on a story still under way, as `next --explain` prints it. */
+const skippedText = (k: Skipped): string => `skipped ${k.story.id}: after ${k.by}, still under way`;
+
+/**
+ * `next` with no story in a slot: the pick now, bare; with `--explain`, each story skipped, then the walk that chose it.
+ * With none, and stories under way off the slots (`beside`: held, in the cloud or claimed), the slot checks are named.
+ */
+function bareLines(backlog: Backlog, only: Extract<NextCase, { kind: "now" }>, explain: boolean, beside: boolean): string[] {
+  const { pick } = only;
   const open = backlog.stories.some((s) => s.status !== "done");
-  const over = explain ? passed.map((p) => `passed over ${p.story.id}: after ${p.by}, still under way`) : [];
-  if (pick?.kind === "story") {
+  const over = explain ? only.skipped.map(skippedText) : [];
+  if (pick.kind === "story") {
     if (!explain) return [pickText(pick)];
     if (pick.result === null) return [...over, pickText(pick)];
     return [...over, ...explainNext(pick.result).split("\n"), ...(pick.result.why ? [pick.result.why] : [])];
   }
+  const none = pick.kind === "none" ? pick.result : null;
   if (explain && !none) return [...over, "no story is ready"];
   // With nothing open, `--explain` still lists the epics with no priority, standing ones included.
   if (explain && none) return [...over, ...explainNext(none).split("\n").map((l, i) => (i === 0 && !open && l === "no story is ready" ? "no story is open" : l))];
-  return [open ? "no story is ready (`next --explain` says why)" : "no story is open"];
+  if (!open) return ["no story is open"];
+  return [beside ? "no story passes the slot checks beside the stories under way (`next --explain` says why)" : "no story is ready (`next --explain` says why)"];
 }
+
+/**
+ * One case of `next` with a story in a slot: its line, `now:` or `when <id> ends:`, then its `prioritize` line, or with
+ * `--explain` each story it skips and its walk (`explainLines`), indented under it.
+ */
+function caseLines(c: NextCase, explain: boolean): string[] {
+  if (c.kind === "stopped") return [`when ${c.ends.id} ends: none, ${c.ends.id} is stopped and ends only after \`npm run backlog -- resume ${c.ends.id}\``];
+  const head = c.kind === "now" ? "now:" : `when ${c.ends.id} ends:`;
+  const { pick } = c;
+  const line = pick.kind === "story" ? `${head} ${pickText(pick)}${sharedText(pick)}` : pick.kind === "none" ? `${head} none, ${pick.reason}` : `${head} ${pickText(pick)}`;
+  if (!explain) return [line, ...(pick.kind === "story" && pick.result?.why ? [`    ${pick.result.why}`] : [])];
+  return [line, ...c.skipped.map((k) => `    ${skippedText(k)}`), ...explainLines(pick)];
+}
+
+/** The area a pick the area preference fell back to shares, as `next` and `next --slots` print it after the pick; empty for any other. */
+const sharedText = (pick: SlotPick): string => (pick.kind === "story" && pick.fallback ? `, sharing area ${pick.fallback.shares.area} with ${pick.fallback.shares.with}` : "");
 
 /** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the settings file's `parallel` and `prioritize`. */
 function pickContext(backlog: Backlog): Omit<PickContext, "busy"> {
@@ -576,7 +611,7 @@ function pickContext(backlog: Backlog): Omit<PickContext, "busy"> {
 
 /** The `next` view of a story the queue takes, as `nextLines` prints it. */
 function pickText(pick: QueuePick): string {
-  const back = pick.kind === "story" && pick.result === null ? ", taken up again: its park is lifted" : "";
+  const back = pick.kind !== "story" || pick.result !== null ? "" : pick.carried ? ", carried on" : ", taken up again: its park is lifted";
   return `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)})${back}`;
 }
 
@@ -611,14 +646,15 @@ function explainLines(pick: SlotPick): string[] {
  */
 function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
   const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
-  const now = underWayNow(backlog, lock, (s) => stateOf(backlog.root, s.id), new Set(cloudIds(backlog)), new Set(claimIds(backlog)));
+  const now = underWayOf(backlog, lock, (s) => stateOf(backlog.root, s.id));
   return { ...now, all: allUnderWay(now) };
 }
 
 /**
  * `next --count` and `next --slots`: with `--slots`, the runner's slots (`parallel` from the flag, else the settings
- * file) and what each holds or would start; then, with `--count N`, the next N stories after those (after the stories
- * under way when there is no `--slots`), each counted as merged before the next.
+ * file) and what each holds or would start; then, with `--count N`, the next N stories after those, each counted as
+ * merged before the next. With no `--slots`, the list starts from `next`'s cases (`forecast`): each free slot's pick,
+ * then the pick of the case of the story in a slot it expects to end first, which a line above the list names.
  */
 function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
   const out: string[] = [];
@@ -640,8 +676,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     out.push(`parallel ${parallel} (${source})`);
     const slots = fillSlots(backlog, { ...ctx, parallel, busy: now.inSlot });
     slots.forEach((slot, i) => {
-      const shared = slot.kind === "story" && slot.fallback ? `, sharing area ${slot.fallback.shares.area} with ${slot.fallback.shares.with}` : "";
-      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${slotText(backlog, slot)} under way` : `${slotText(backlog, slot)} next${shared}`;
+      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${slotText(backlog, slot)} under way` : `${slotText(backlog, slot)} next${sharedText(slot)}`;
       out.push(`slot ${i + 1}: ${what}`);
       if (args.explain) out.push(...explainLines(slot));
     });
@@ -650,7 +685,13 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     if (slots.some(isRefillPick)) return out;
   } else for (const story of [...now.inSlot, ...heldOff]) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
-  const { picks: ahead } = queueAhead(backlog, args.count, taken, ctx);
+  let ahead: QueuePick[];
+  if (args.slots) ahead = queueAhead(backlog, args.count, taken, ctx).picks;
+  else {
+    const { ends, picks } = forecast(backlog, now, args.count, ctx);
+    if (ends) out.push(`assuming ${ends.story.id} ends first (${ends.why})${ends.pick.kind === "none" ? `, which starts nothing: ${ends.pick.reason}` : ""}; after it, every story under way counts as merged`);
+    ahead = picks;
+  }
   if (args.slots && ahead.length) out.push("then:");
   ahead.forEach((pick, i) => {
     out.push(`${i + 1}. ${pickText(pick)}`);

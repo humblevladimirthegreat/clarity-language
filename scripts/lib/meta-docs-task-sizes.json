@@ -23,12 +23,12 @@
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 700,
-      "ask-next": 2700,
+      "ask-next": 3100,
       "audit-story": 2600,
       "close-epic": 950,
-      "mark-done": 600,
+      "mark-done": 650,
       "plan-story": 2600,
-      "refine": 6500,
+      "refine": 5850,
       "set-priority": 1100,
       "turn-down": 500,
       "write-story": 3150
@@ -124,20 +124,20 @@
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 200,
-      "change-runner": 3400,
-      "edit-settings": 3450,
+      "change-runner": 3450,
+      "edit-settings": 3550,
       "handle-stop": 1650,
       "merge-run": 2200,
       "plan-beside-slot": 1850,
-      "plan-story": 1700,
+      "plan-story": 1850,
       "read-costs": 1350,
       "read-window": 500,
       "run-cloud-story": 250,
       "run-retro": 1150,
-      "set-parallel": 1850,
+      "set-parallel": 1900,
       "settle-park": 1300,
       "start-runner": 2600,
-      "use-runner-ui": 1150
+      "use-runner-ui": 1300
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,

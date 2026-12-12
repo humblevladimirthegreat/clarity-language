@@ -271,7 +271,7 @@ describe("the backlog command line on a story in the cloud", () => {
     assert.equal(skipped.events.length, dump.events.length + 2, "skip-retro adds one event");
     assert.equal(kindOf(skipped), "skip-retro-set");
     assert.deepEqual(cloudOf(skipped), cloudOf(dump), "and the story is in the cloud as before");
-    assert.deepEqual(cli("next").lines, ["b (e.md, p2)"], "next passes over it");
+    assert.deepEqual(cli("next").lines, ["no story passes the slot checks beside the stories under way (`next --explain` says why)"], "next passes over it, and over b, of its epic");
   });
 });
 

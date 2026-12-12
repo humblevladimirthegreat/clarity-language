@@ -214,10 +214,15 @@ export const backlogItemSchema = z.object({
 export type BacklogItemView = z.infer<typeof backlogItemSchema>;
 
 /**
- * `/api/backlog`: the open top-level items by priority, the ledger's open opportunities, and `nextUp`, the story the
- * runner takes up once the stories under way finish, null when none would be ready (`nextUp` in run-queue-status.ts).
+ * `/api/backlog`: the open top-level items by priority, the ledger's open opportunities, and `next`, what the runner
+ * starts when each story in a slot ends: `ends` null for a pick now, `id` null for a case that starts nothing
+ * (`nextViews` in run-queue-status.ts).
  */
-export const backlogBodySchema = z.object({ items: z.array(backlogItemSchema), opportunities: z.array(z.string()), nextUp: z.string().nullable() });
+export const backlogBodySchema = z.object({
+  items: z.array(backlogItemSchema),
+  opportunities: z.array(z.string()),
+  next: z.array(z.object({ ends: z.string().nullable(), id: z.string().nullable() })),
+});
 export type BacklogView = z.infer<typeof backlogBodySchema>;
 
 // ---- GET /api/story, /api/live, /api/logs, /api/log ----

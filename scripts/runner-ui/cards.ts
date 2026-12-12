@@ -3,7 +3,7 @@
  * story's and a claimed story's, and one `postButton` every button that writes; the backlog and the story viewer use
  * the same buttons and badges.
  */
-import type { BacklogStoryView } from "../lib/runner-api.ts";
+import type { BacklogStoryView, BacklogView } from "../lib/runner-api.ts";
 import type { Stage } from "../lib/story-stage.ts";
 import { pollBacklog, lastBacklog } from "./backlog-panel.ts";
 import { openStory } from "./story-viewer.ts";
@@ -154,15 +154,15 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 /**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold; a slot that
  * `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
- * labelled `off slot`. Then, whether or not the runner runs, the card of the story it takes up next (`nextCard`), and
+ * labelled `off slot`. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
  * last one card per idle story, labelled `no slot`.
  */
 export function slotCards(status: RunnerStatus): HTMLElement {
   const box = el("div", "slots");
   const idle = (status.idle ?? []).map((s) => storyCard(s, el("span", "slot-label", "no slot"), true, status.running));
-  const next = nextCard(status);
+  const next = nextCards(status);
   if (!status.running) {
-    box.append(...(next ? [next] : []), ...idle);
+    box.append(...next, ...idle);
     return box;
   }
   const count = Math.max(status.parallel, status.stories.length);
@@ -176,26 +176,35 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     box.append(storyCard(slot, label, false, true));
   }
   for (const held of status.held ?? []) box.append(storyCard(held, el("span", "slot-label", "off slot"), false, true));
-  box.append(...(next ? [next] : []), ...idle);
+  box.append(...next, ...idle);
   return box;
 }
 
 /**
- * The card of the story the runner takes up next once the stories under way finish (`BacklogView.nextUp`), from the
- * last backlog poll: `next` and its id, which opens it; its **Skip retro** and **Stop after** buttons and its marks;
- * then its epic, its priority and its size. None before the backlog loads, with no next story, or while it already has
- * a card (`cardedIds`).
+ * One card per story the runner starts next in one of `next`'s cases (`BacklogView.next`), from the last backlog poll,
+ * in the order of its first case (`nextCard`). None before the backlog loads, for a case that starts nothing, or for a
+ * story that already has a card (`cardedIds`).
  */
-function nextCard(status: RunnerStatus): HTMLElement | null {
-  const id = lastBacklog?.nextUp ?? null;
-  if (id === null || cardedIds(status).has(id)) return null;
+function nextCards(status: RunnerStatus): HTMLElement[] {
+  const carded = cardedIds(status);
+  const cases = lastBacklog?.next ?? [];
+  const ids = [...new Set(cases.flatMap((c) => (c.id === null || carded.has(c.id) ? [] : [c.id])))];
+  return ids.flatMap((id) => nextCard(id, cases.filter((c) => c.id === id)) ?? []);
+}
+
+/**
+ * The card of story `id`, which the runner starts in each of `cases`: `next` and its id, which opens it, titled with
+ * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic, its priority
+ * and its size. None when the last backlog poll does not list the story.
+ */
+function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
   const item = lastBacklog?.items.find((entry) => entry.stories.some((story) => story.id === id));
   const story = item?.stories.find((entry) => entry.id === id);
   if (!item || !story) return null;
   const epic = item.kind === "epic" ? item.name : el("span", "muted", "lone story");
   const priority = story.priority ?? item.priority;
   const card = el("div", "slot next-up");
-  card.title = NEXT_TITLE;
+  card.title = nextTitle(cases);
   card.append(
     el("div", "slot-head", el("span", "slot-label", "next"), storyOpen(id)),
     ...cardActions(skipRetroButton(id, story.skipRetro, story.status), stopAfterButton(id, story.status), ...storyMarks(story), areaBadge(story)),
@@ -216,6 +225,9 @@ function nextCard(status: RunnerStatus): HTMLElement | null {
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
+  // `next`'s case for this story: what the runner starts when it ends.
+  const ends = lastBacklog?.next.find((c) => c.ends === slot.id);
+  if (ends) rows.push(["next when this ends", ends.id === null ? { text: "none", tone: "muted" } : { text: ends.id }]);
   const card = storyCardOf({ head: label, id: slot.id, stage, story: slot, buttons: [skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status)], rows });
   if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));
   return card;
@@ -261,13 +273,18 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
   return badge(mark.text, null, mark.title);
 }
 
-/** What the `next` badge and card say on hover. */
-const NEXT_TITLE =
-  "The story the runner takes up once the stories under way finish, never one that waits on a story still under way, as npm run backlog -- next names it; with a slot free now, the runner may start another sooner (npm run backlog -- next --slots)";
+/** One of `next`'s cases as the backlog view gives it: the story in a slot whose end starts `id`, null for a pick now. */
+type NextCase = BacklogView["next"][number];
 
-/** The `next` badge of the story the runner takes up once the stories under way finish (`BacklogView.nextUp`). */
-export function nextBadge(): HTMLSpanElement {
-  return badge("next", "next-up", NEXT_TITLE);
+/** What a `next` badge and card say on hover: each case that starts the story, as `npm run backlog -- next` names it. */
+function nextTitle(cases: readonly NextCase[]): string {
+  const when = cases.map((c) => (c.ends === null ? "now, in a free slot" : `when ${c.ends} ends`));
+  return `The runner starts this story ${when.join("; or ")}, as npm run backlog -- next names it: its pick with that story merged and the others still under way`;
+}
+
+/** The `next` badge of a story the runner starts in each of `cases` (`BacklogView.next`), titled with them. */
+export function nextBadge(cases: readonly NextCase[]): HTMLSpanElement {
+  return badge("next", "next-up", nextTitle(cases));
 }
 
 /** A story's `reload` and `global` marks as badges; none for a story without either. Its areas go in `areaBadge`. */
