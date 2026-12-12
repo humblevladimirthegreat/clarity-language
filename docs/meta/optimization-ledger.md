@@ -2071,3 +2071,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /learning.order|agent summar/i` or `bash /lint:ageben|lint:agent-summaries/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-079 lint-fallbacks warning says which keys are drops
+
+- **Tier:** unattended
+- **Applied:** 2026-12-12, `4119f39c1`, `tips-from_fail-loudly-find-realize.md` #2
+- **Cause:** leaves that removed fallbacks saw their scoped verify fail `lint fallbacks` with one key per file and rule, and spent several verify-log reads and greps per leaf telling the drops (which the owner lowers after the merge) apart from a rise, though the brief called such drops expected
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `lint-fallbacks` path warning on an edit of a path `scripts/lint-fallbacks-baseline.json` lists: drops end `lower the baseline with …`, a rise ends `fix the new one …`, and one grep of `verify --last` tells them apart), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 65k weighted tokens per run whose leaves remove fallbacks
+- **Watch:** workers whose scoped verify failed `lint fallbacks` on drops only: whether they check it with one `grep 'fix the new one'` and move on, or still read and grep the verify log several times
+- **Harm:** a leaf that runs `--write-baseline` in its worktree, or takes a rise for a drop and reports a pass on it
+- **Probe:** `worker: bash /hits, baseline|fix the new one|verify -- --last/`
+- **Status:** trial
+- **Runs:**
