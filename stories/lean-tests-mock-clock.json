@@ -1,19 +1,94 @@
 {
   "created": "2026-12-12T12:05:16.047Z",
   "life": {
-    "finished": [],
-    "phase": "1",
-    "phases": [
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.46
+      }
+    ],
+    "finished": [
       "1"
     ],
-    "rest": false,
-    "status": "running",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "sessions": [
+      "aa5b6e66-1f85-4099-bfde-3f1b911060b4",
+      "31081204-0e2c-4e7c-8da9-b75659e8ff0e"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.46
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 79
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 13.890525175000006
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-12T17:30:25.711Z"
   },
   "priority": {
     "at": "2026-12-12T12:05:16.047Z",
     "by": "agent",
     "value": 4
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-12T18:11:53.974Z",
+    "landingBegun": {
+      "at": "2026-12-12T19:17:40.483Z",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "merged",
+      "tip": "f6b832114199bdf1854709814c38fa52db937d51"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 79
+    },
+    "sessions": [
+      "31081204-0e2c-4e7c-8da9-b75659e8ff0e"
+    ],
+    "worktree": ".claude/worktrees/lean-tests-mock-clock"
   },
   "skipRetro": false,
   "staged": {}

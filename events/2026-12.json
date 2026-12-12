@@ -23195,5 +23195,297 @@
       "id": "grammar-leftovers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T17:37:19.791Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:37:19.786Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "taken-up"
+    },
+    "seq": 1299,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:23.065Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1300,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:23.077Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "run-started"
+    },
+    "seq": 1301,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:43:27.804Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "phase-started",
+      "session": "aa5b6e66-1f85-4099-bfde-3f1b911060b4"
+    },
+    "seq": 1302,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:43:57.433Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.46
+      },
+      "finished": "1",
+      "id": "lean-tests-mock-clock",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.46
+      }
+    },
+    "seq": 1303,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:44:00.831Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 1304,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T18:11:53.974Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 78
+      },
+      "session": "31081204-0e2c-4e7c-8da9-b75659e8ff0e",
+      "worktree": ".claude/worktrees/lean-tests-mock-clock"
+    },
+    "seq": 1305,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:38.879Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 79
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 13.890525175000006
+      }
+    },
+    "seq": 1306,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.447Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "finishing"
+    },
+    "seq": 1307,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.468Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:40.462Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "step-begun",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "rebase",
+      "tip": "f6b832114199bdf1854709814c38fa52db937d51"
+    },
+    "seq": 1308,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.489Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:40.483Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "session-landing-begun",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "merged",
+      "tip": "f6b832114199bdf1854709814c38fa52db937d51"
+    },
+    "seq": 1309,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.509Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:40.504Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "step-begun",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "rebase",
+      "tip": "f6b832114199bdf1854709814c38fa52db937d51"
+    },
+    "seq": 1310,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.588Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:40.583Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "step-begun",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "merge",
+      "tip": "dfb6f71b15346fac06a1a4c9ecdaa5527d33d5a5"
+    },
+    "seq": 1311,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.716Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:40.712Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "step-begun",
+      "main": "c0013a332659aedd059a228bd10d490612352999",
+      "step": "fold",
+      "tip": "dfb6f71b15346fac06a1a4c9ecdaa5527d33d5a5"
+    },
+    "seq": 1312,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:40.992Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:40.988Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "step-begun",
+      "main": "c0013a332659aedd059a228bd10d490612352999",
+      "step": "cleanup",
+      "tip": "dfb6f71b15346fac06a1a4c9ecdaa5527d33d5a5"
+    },
+    "seq": 1313,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:41.193Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "done"
+    },
+    "seq": 1314,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
   }
 ]
