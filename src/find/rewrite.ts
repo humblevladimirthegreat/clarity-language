@@ -4,6 +4,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { unfillSelfChange } from "../learner-name.js";
+import { invariant } from "../assert.js";
 import { peelWordChunk } from "../parse/peel.js";
 import type { LexWord, MorphWord } from "../parse/types.js";
 import { reglossMarkdown } from "../regloss.js";
@@ -347,7 +348,7 @@ export function rewriteExample(example: Example, hitIndexes: number[], maps: Fie
   const planned: WordReplacement[] = [];
   for (const i of [...new Set(hitIndexes)].sort((a, b) => a - b)) {
     const item = example.words[i];
-    if (!item) continue;
+    invariant(item, () => `rewriteExample: hit index ${i} is past the example's ${example.words.length} words (${example.text})`);
     const raw = item.word.raw;
     const outcome = spliceWord(item.word, maps);
     if (item.position < 0) {

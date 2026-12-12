@@ -9,6 +9,7 @@
  * `replacePositionCore` peels it) stays in its slot, and the word moves.
  */
 import { fillSelf, unfillSelfChange } from "../learner-name.js";
+import { invariant } from "../assert.js";
 import { peelWordChunk } from "../parse/peel.js";
 import type { Example } from "./examples.js";
 import { fieldValues, type FoundWord } from "./query.js";
@@ -136,7 +137,7 @@ function wordChanges(example: Example, hitIndexes: number[], spec: EditSpec, map
   const planned: WordReplacement[] = [];
   for (const i of [...new Set(hitIndexes)].sort((a, b) => a - b)) {
     const item = example.words[i];
-    if (!item) continue;
+    invariant(item, () => `wordChanges: hit index ${i} is past the example's ${example.words.length} words (${example.text})`);
     const raw = item.word.raw;
     const outcome = spliceWord(item.word, maps);
     if (item.position < 0) {

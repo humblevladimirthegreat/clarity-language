@@ -39,12 +39,14 @@ function git(args: string[], cwd: string): Buffer {
   return execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 30 });
 }
 
+/** Whether git exits 0; a non-zero exit is the answer no, and git failing to run at all throws. */
 function gitOk(args: string[], cwd: string): boolean {
   try {
     git(args, cwd);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    if (typeof (error as { status?: unknown }).status === "number") return false;
+    throw error;
   }
 }
 

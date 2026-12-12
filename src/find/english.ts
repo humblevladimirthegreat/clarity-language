@@ -9,6 +9,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { extractTeachBlocks } from "../parse/morph-gloss-blocks.js";
 import { morphGlossWords } from "../parse/morph-gloss.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { extractTranslationExercises } from "../lint/morph-gloss-docs.js";
 import { pageSections, sectionAt, type Band } from "../lint/learning-order.js";
 import { fillSelf } from "../learner-name.js";
@@ -300,9 +301,10 @@ export function collectEnglishEntries(markdown: string, page: string, tables: Cl
     let words: { raw: string; gloss: string }[];
     try {
       words = morphGlossWords(ageben, tables);
-    } catch {
+    } catch (error) {
       // The docs lint reports spans that do not parse.
-      return;
+      if (isParseRejection(error)) return;
+      throw error;
     }
     for (const { raw, gloss } of words) add("gloss", raw, glossEnglish(gloss), offset);
   };

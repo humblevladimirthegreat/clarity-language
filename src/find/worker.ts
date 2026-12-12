@@ -27,7 +27,7 @@ port.on("message", (request: WorkerRequest) => {
   let message: WorkerReply;
   try {
     message = { index: request.index, reply: runTask(request.task, context) };
-  } catch (error) {
+  } catch (error) { // fallback: the error goes to the main thread, whose pool rejects with it
     message = { index: request.index, error: (error as Error).stack ?? String(error) };
   }
   port.postMessage(message);
