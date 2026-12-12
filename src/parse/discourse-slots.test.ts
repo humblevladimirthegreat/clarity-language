@@ -38,6 +38,7 @@ describe("discourse slot table", () => {
     // Point-backs look past a speaker change.
     assert.equal(perSpeaker("standInBack"), false);
     assert.equal(perSpeaker("hookResume"), false);
+    assert.equal(perSpeaker("asOfResume"), false);
   });
 
   it("ends a supposition with its owner's NOTIONAL frame, and shares it", () => {
@@ -54,7 +55,7 @@ describe("discourse slot table", () => {
     // The goodbye sentence itself still reads `-rth`, hook `-r`, the sentence before and the question it answers, so you
     // can answer, agree or point back as you leave; for the other slots no page states the goodbye sentence, so they end there.
     const event = DISCOURSE_SLOTS.filter((row) => eventSentenceReads(row.id, "goodbye")).map((row) => row.id);
-    assert.deepEqual(event, ["standInBack", "hookResume", "sentenceBefore", "answer"]);
+    assert.deepEqual(event, ["standInBack", "hookResume", "asOfResume", "sentenceBefore", "answer"]);
   });
 
   it("names the slot each reading link reads", () => {
@@ -95,6 +96,7 @@ describe("discourse slot table", () => {
       "tag: passes",
       "standInBack: passes",
       "hookResume: passes",
+      "asOfResume: passes",
       "supposition: blocks",
       "sentenceBefore: blocks",
       "answer: blocks",
@@ -115,8 +117,8 @@ describe("discourse slot table", () => {
     // A `yal` sentence still reads them: a reply opening with any statement word (`yal`, `yam`, `yar`) answers
     // (questions.md#fill-ask), and `yal xezem …` links to the sentence before; *by the way* is a linker, so it reads the
     // sentence before but answers nothing.
-    for (const id of ["standInBack", "hookResume", "sentenceBefore", "answer"] as const) assert.equal(endsAt(id, "statementWord"), false, id);
-    for (const id of ["standInBack", "hookResume", "sentenceBefore"] as const) assert.equal(endsAt(id, "byTheWay"), false, id);
+    for (const id of ["standInBack", "hookResume", "asOfResume", "sentenceBefore", "answer"] as const) assert.equal(endsAt(id, "statementWord"), false, id);
+    for (const id of ["standInBack", "hookResume", "asOfResume", "sentenceBefore"] as const) assert.equal(endsAt(id, "byTheWay"), false, id);
     assert.equal(endsAt("answer", "byTheWay"), true);
     for (const id of ["sentenceBefore", "answer"] as const) assert.equal(perSpeaker(id), false, id);
   });

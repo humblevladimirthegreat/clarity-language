@@ -38,7 +38,7 @@ import { actWord, isDigitless, joinHook, KIND_SERIES, SCALE_SERIES } from "./ser
 import { isGreeting, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
-import { isClauseAdverb, type ClassifyTables } from "./classify.js";
+import { isAsOfOverlay, isClauseAdverb, type ClassifyTables } from "./classify.js";
 import { clauseScopes, hingeSense, isBareEdge } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
@@ -83,6 +83,9 @@ type Topic = { word: LexWord; key: string };
 /** A landmark in play (hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted `bl-` word, or a hooked join's. */
 type Landmark = { word: LexWord; time: boolean };
 
+/** An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it. */
+type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
+
 /**
  * The state the resolver carries through a conversation's walk: what is in play to point back to, the open clauses,
  * and the records it builds (binds, asks, shared readings). One `Ctx` lives for one `resolve` call.
@@ -94,6 +97,10 @@ export type Ctx = {
   antecedents: Antecedent[];
   /** Landmarks in surface order; a hooked join's point-back takes the latest (on `/h/`, the latest time one). */
   landmarks: Landmark[];
+  /** The latest as-of pair of each letter (`h`, `g`, `w`, `th`); an as-of resume of that letter binds its snapshot. */
+  asOf: Map<string, AsOfPair>;
+  /** The as-of pair just introduced, whose snapshot is the next word if that word is its bound `/b/`. */
+  asOfOpen?: AsOfPair | undefined;
   /** The last head word, whose hosted `/b/` comes next. */
   host?: LexWord;
   /** The `/b/` heads that extra-noun hooks take as their landmarks. */
@@ -397,6 +404,7 @@ function enterMove(ctx: Ctx, greetings: string[]): void {
     ctx.tags.clear();
     ctx.reach = undefined;
     ctx.expired.clear();
+    if (endsAt("asOfResume", "goodbye")) ctx.asOf.clear();
     ctx.greeted.clear();
     ctx.antecedents.length = 0;
     ctx.anchors.length = 0;
@@ -827,7 +835,7 @@ function endReach(reach: BoundReach, tags: Map<TagVowel, TagBinding>, expired: S
  * words on their own, as it does a cite's, with it as `ParseOptions.aside`, and their resolve starts from a copy of it,
  * so nothing they bind reaches back out.
  */
-export type AsideContext = Pick<Ctx, "antecedents" | "landmarks" | "anchors" | "turns" | "referents" | "tags" | "expired" | "reach" | "topic" | "linkerReturns">;
+export type AsideContext = Pick<Ctx, "antecedents" | "landmarks" | "asOf" | "anchors" | "turns" | "referents" | "tags" | "expired" | "reach" | "topic" | "linkerReturns">;
 
 function isAside(word: LexWord): boolean {
   return word.family.kind === "writingSpan" && word.family.bracket === "(";
@@ -850,6 +858,7 @@ function noteAside(ctx: Ctx, word: LexWord): void {
     antecedents: [...ctx.antecedents],
     linkerReturns: new Set(ctx.linkerReturns),
     landmarks: [...ctx.landmarks],
+    asOf: new Map(ctx.asOf),
     anchors: copyAnchors(ctx.anchors),
     turns: [...ctx.turns],
     referents: new Map(ctx.referents),
@@ -1040,13 +1049,44 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
   ctx.anaphors.push({ pronoun: word, kind: "landmark", ...(found ? { antecedent: found.word } : {}) });
 }
 
+// ── As-of resume (as-of.md#as-of) ──────────────────────────────────────────────
+
+/**
+ * An as-of word: one on `-m` (`henam`, `hunom`) is a pair, the latest of its letter, whose snapshot is its bound `/b/`;
+ * one on `-r` (`henar`, `hunor`) resumes the latest pair of its letter, ledger or bookmark, in any earlier sentence,
+ * until a new pair of that letter or a goodbye (the slot `asOfResume`).
+ */
+function considerAsOf(ctx: Ctx, word: LexWord): void {
+  const letter = word.pos;
+  if (!letter) return;
+  if (word.ending === "m") {
+    const pair: AsOfPair = { word };
+    ctx.asOf.set(letter, pair);
+    ctx.asOfOpen = pair;
+    return;
+  }
+  if (word.ending !== "r") return;
+  const pair = ctx.asOf.get(letter);
+  const antecedent = pair?.snapshot ?? pair?.word;
+  ctx.anaphors.push({ pronoun: word, kind: "asOf", ...(antecedent ? { antecedent } : {}) });
+}
+
+/** The snapshot of the pair just introduced: the word right after its as-of word, when it fills the bound `/b/`. */
+function noteAsOfSnapshot(ctx: Ctx, word: LexWord, slot: WordSlot | undefined): void {
+  const open = ctx.asOfOpen;
+  ctx.asOfOpen = undefined;
+  if (open && (slot === "bound" || slot === "asOfBound")) open.snapshot = word;
+}
+
 function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
+  noteAsOfSnapshot(ctx, word, slot);
   if (isTopicPronoun(word)) bindTopic(ctx, word);
   else if (isTag(word)) considerTag(ctx, word, slot);
   else if (isNumberAnaphor(word)) bindNumber(ctx, word);
   else if (isRoleAnaphor(word)) bindRole(ctx, word);
   else if (isPointer(word)) bindPointer(ctx, word);
   else if (isContentAnaphor(word)) bindContent(ctx, word);
+  else if (isAsOfOverlay(word)) considerAsOf(ctx, word);
   else bindLandmark(ctx, word);
   noteLandmark(ctx, word, slot);
 
@@ -1154,6 +1194,7 @@ function buildResolve(
   const ctx: Ctx = {
     antecedents: [...(seed?.antecedents ?? [])],
     landmarks: [...(seed?.landmarks ?? [])],
+    asOf: new Map(seed?.asOf),
     hookLandmarks: new Set(),
     rangeBlanks: new Map(),
     named: new Set(),

@@ -1035,7 +1035,7 @@ With `vezohul` as the verb, `zazozon dowurol vezohul.` is *Azozon stops walking*
 
 ### Residue against a snapshot
 <a id="as-of-standing"></a>
-<!-- Agent summary: RESIDUE `haram` / FORMER `helam` alone are measured from speech-now (`zalazun haram vudurul.`). For a dated now add the as-of pair: `henam` (the moment claimed as real) + the snapshot in `/b/` right after it: `zalazun haram henam bl_#22,7 vudurul.`; FORMER: `zazozon hual vezuyol helam henam bl_#22,7.` Channel words still = how you know at speech-now, apart from LIVE: LIVE + pair = seen at the snapshot (`zazozon thugem henam bl_#22,7 vowurol.`); MEMORY + pair = memory of a scene whose now is the snapshot. The pair covers its own clause; next `/x/` clause: `henar` with no `/b/`, and `thevum` again on a memory clause (`zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`). MAY stays at speech-now (`zalazun henam bl_#22,7 thomam vudurul.`). NOTIONAL may stack with the pair (`zalazun theyum henam bl_#22,7 vudurul.`); serious *if he had* → `hunom`, not NOTIONAL. -->
+<!-- Agent summary: RESIDUE `haram` / FORMER `helam` alone are measured from speech-now (`zalazun haram vudurul.`). For a dated now add the as-of pair: `henam` (the moment claimed as real) + the snapshot in `/b/` right after it: `zalazun haram henam bl_#22,7 vudurul.`; FORMER: `zazozon hual vezuyol helam henam bl_#22,7.` Channel words still = how you know at speech-now, apart from LIVE: LIVE + pair = seen at the snapshot (`zazozon thugem henam bl_#22,7 vowurol.`); MEMORY + pair = memory of a scene whose now is the snapshot. The pair covers its own clause; any later clause: `henar` with no `/b/` (the latest `/h/` pair, until a new one or a goodbye), and `thevum` again on a memory clause (`zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`). MAY stays at speech-now (`zalazun henam bl_#22,7 thomam vudurul.`). NOTIONAL may stack with the pair (`zalazun theyum henam bl_#22,7 vudurul.`); serious *if he had* → `hunom`, not NOTIONAL. -->
 
 **Needs:** [RESIDUE and FORMER](/residue-and-former#residue) · [evidentiality](/evidentiality#evidentiality) · [*as-of*](/as-of#as-of) · [NOTIONAL](/notional#notional)
 
@@ -1063,7 +1063,7 @@ A channel word in the same clause still says how you know as you speak, apart fr
 >
 > "It's 22 July, and I can see Azozon walking."
 
-MEMORY (`thevum`) with the pair is a memory of a scene whose now is the snapshot. The pair covers only its own clause. To keep the same snapshot in the next `/x/` clause, write `henar` there with no `/b/`, and write `thevum` again when that clause is a memory too:
+MEMORY (`thevum`) with the pair is a memory of a scene whose now is the snapshot. The pair covers only its own clause. To keep the same snapshot in a later clause, write `henar` there with no `/b/`, and write `thevum` again when that clause is a memory too:
 
 > `zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`
 >
@@ -1093,7 +1093,7 @@ Serious English *if he had* isn't NOTIONAL, which is for play. It takes `hunom`,
 
 ### Plan and forecast against a snapshot
 <a id="as-of-intention"></a>
-<!-- Agent summary: PLAN, DECISION and a forecast (channel + `blral`) are measured from speech-now unless a pair is added (`zuwen thagor vowurol.`). PLAN / DECISION are stances → stance pair `thenam` + the snapshot in `/b/`: `zuwen thagor vowurol thenam bl_#22,7.` = the plan as it stood at that now, aimed later than it (*was going to*); `zuwen thogem vowurol thenam bl_#22,7.` = the decision as it stood then. Forecast → event pair on `/h/`: the offset counts after that now (*would rain*). The pair covers its own clause; next `/x/` clause: repeat the channel and `blral`, resume with `henar` / `hunor` and no `/b/` (`thubom blral hunom bl_#22,7 verulal. xazozon thubom blral hunor vowurol.`). -->
+<!-- Agent summary: PLAN, DECISION and a forecast (channel + `blral`) are measured from speech-now unless a pair is added (`zuwen thagor vowurol.`). PLAN / DECISION are stances → stance pair `thenam` + the snapshot in `/b/`: `zuwen thagor vowurol thenam bl_#22,7.` = the plan as it stood at that now, aimed later than it (*was going to*); `zuwen thogem vowurol thenam bl_#22,7.` = the decision as it stood then. Forecast → event pair on `/h/`: the offset counts after that now (*would rain*). The pair covers its own clause; any later clause: repeat the channel and `blral`, resume with `henar` / `hunor` and no `/b/` (`thubom blral hunom bl_#22,7 verulal. xazozon thubom blral hunor vowurol.`). -->
 
 **Needs:** [PLAN](/intention#plan-predict) · [forecasts](/evidentiality#forecast) · [DECISION](/want-and-decide#decision) · [*as-of*](/as-of#as-of)
 
@@ -1107,7 +1107,7 @@ PLAN and DECISION are stances, so they take the pair on `/th/` ([stance as-of](/
 >
 > "As of 22 July, I was going to walk."
 
-A forecast takes the event pair on `/h/` ([*as-of*](/as-of#as-of)), and its offset then counts after that now: English *would rain*. The pair covers only its own clause. On the next `/x/` clause, repeat the channel and `blral`, and write `henar` or `hunor` with no `/b/` to keep the same now:
+A forecast takes the event pair on `/h/` ([*as-of*](/as-of#as-of)), and its offset then counts after that now: English *would rain*. The pair covers only its own clause. On a later clause, repeat the channel and `blral`, and write `henar` or `hunor` with no `/b/` to keep the same now:
 
 > `thubom blral hunom bl_#22,7 verulal. xazozon thubom blral hunor vowurol.`
 >

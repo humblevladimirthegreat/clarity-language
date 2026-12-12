@@ -23,6 +23,7 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     // In a cite an unbound topic pronoun is the quoted speaker's topic: the row runs only outside one.
     if (!cite) enforceBindRow("topicUnbound", bind);
     if (bind.kind === "landmark") throw new ConstructionError("hookedJoinUnbound", bind.pronoun.raw);
+    enforceBindRow("asOfResumeUnbound", bind);
     // A content -r with no earlier match, a name's included, is the one you both already know (pronouns.md#resume-r).
   }
 }
