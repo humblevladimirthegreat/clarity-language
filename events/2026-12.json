@@ -20113,5 +20113,159 @@
       "id": "session-builds-rename",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T15:04:14.548Z",
+    "by": "session",
+    "command": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 3.7850044000000005
+      }
+    },
+    "seq": 1134,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:14.585Z",
+    "by": "session",
+    "command": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "finishing"
+    },
+    "seq": 1135,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:14.610Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:04:14.600Z",
+      "id": "prose-in-step-section-stamp",
+      "kind": "step-begun",
+      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
+      "step": "rebase",
+      "tip": "72de6abd4146c9ddd001438d0415ac82cfa7847b"
+    },
+    "seq": 1136,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:14.628Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:04:14.623Z",
+      "id": "prose-in-step-section-stamp",
+      "kind": "session-landing-begun",
+      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
+      "step": "merged",
+      "tip": "72de6abd4146c9ddd001438d0415ac82cfa7847b"
+    },
+    "seq": 1137,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:14.648Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:04:14.643Z",
+      "id": "prose-in-step-section-stamp",
+      "kind": "step-begun",
+      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
+      "step": "rebase",
+      "tip": "72de6abd4146c9ddd001438d0415ac82cfa7847b"
+    },
+    "seq": 1138,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:14.728Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:04:14.723Z",
+      "id": "prose-in-step-section-stamp",
+      "kind": "step-begun",
+      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
+      "step": "merge",
+      "tip": "b12809a244f86b4e1afb664fdda196cce89d5dea"
+    },
+    "seq": 1139,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:14.916Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:04:14.911Z",
+      "id": "prose-in-step-section-stamp",
+      "kind": "step-begun",
+      "main": "f44ca729dd1f9b7c3e35e0b2238c09475c10a21b",
+      "step": "fold",
+      "tip": "b12809a244f86b4e1afb664fdda196cce89d5dea"
+    },
+    "seq": 1140,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:15.160Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:04:15.155Z",
+      "id": "prose-in-step-section-stamp",
+      "kind": "step-begun",
+      "main": "f44ca729dd1f9b7c3e35e0b2238c09475c10a21b",
+      "step": "cleanup",
+      "tip": "b12809a244f86b4e1afb664fdda196cce89d5dea"
+    },
+    "seq": 1141,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:04:15.362Z",
+    "by": "session",
+    "command": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "done"
+    },
+    "seq": 1142,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
   }
 ]
