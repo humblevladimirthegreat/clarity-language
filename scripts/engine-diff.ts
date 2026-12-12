@@ -58,6 +58,8 @@ import { fillSelf } from "../src/learner-name.js";
 import { exampleBlocks } from "../src/lint/free-english.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
+import type { MorphWord } from "../src/parse/types.js";
+import { isParseRejection } from "../src/parse/try-parse.js";
 import { parseWord } from "../src/parse/word.js";
 import type { MeaningReading } from "../src/realize/meaning.js";
 import { corpus, isPhrase } from "../src/round-trip/corpus.js";
@@ -132,28 +134,33 @@ export function stageSpans(tables: ClassifyTables, pages = grammarPages()): stri
   return [...out];
 }
 
+/**
+ * The substitution letter of a closed word or overlay spelling: its `parseWord` letter, `-` for none. These
+ * forms come from the closed-word and overlay tables, so each must parse: a rejection throws naming the form.
+ */
+export function substituteLetter(form: string, parse: (input: string) => MorphWord = parseWord): string {
+  try {
+    return parse(form).pos ?? "-";
+  } catch (error) {
+    if (isParseRejection(error)) throw new Error(`engine-diff: the table form ${form} does not parse: ${error.message.split("\n")[0]}`);
+    throw error;
+  }
+}
+
 /** Substitute groups: the letter `parseWord` gives each closed word and overlay spelling (`-` for none). */
 function substituteGroups(tables: ClassifyTables): Map<string, string[]> {
   const groups = new Map<string, Set<string>>();
   const add = (group: string, form: string): void => {
     groups.set(group, (groups.get(group) ?? new Set()).add(form));
   };
-  const letterOf = (form: string): string | undefined => {
-    try {
-      return parseWord(form).pos ?? "-";
-    } catch {
-      return undefined;
-    }
-  };
   for (const row of loadClosedWords()) {
-    const letter = letterOf(row.form);
-    if (letter) add(letter, row.form);
+    add(substituteLetter(row.form), row.form);
   }
   for (const row of tables.overlays.values()) {
     if (row.pos === "cite") continue;
     const form = row.pos + row.senseForm;
-    const letter = letterOf(form);
-    if (letter && letter !== "-") add(letter, form);
+    const letter = substituteLetter(form);
+    if (letter !== "-") add(letter, form);
   }
   return new Map([...groups].map(([k, v]) => [k, [...v].sort()]));
 }
@@ -250,6 +257,7 @@ async function runWith(kinds: readonly RecordKind[], examples: string[], shards:
       const r = readings.get(text) ?? readText(text, tables);
       readings.set(text, r);
       return r;
+      // fallback: the record keeps any reader error as the text's value (as parseOne and realizeOne do), so a new crash shows in the diff
     } catch (error) {
       return error instanceof Error ? error : new Error(String(error));
     }
@@ -411,6 +419,7 @@ const checkWith =
     try {
       read(value);
       return true;
+      // fallback: user input that is reported: a flag value the reader rejects becomes defineCli's `wanted` message
     } catch {
       return wanted;
     }

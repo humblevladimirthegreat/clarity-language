@@ -58,6 +58,12 @@ const STAGE: Record<Band, string> = { beginner: "B", intermediate: "I", advanced
 
 type Params = Record<string, string[]>;
 
+/** A cell the data must fill: throws naming `what` (the row or page) when it is empty. */
+function filled<T extends string>(value: T | undefined, what: string): T {
+  if (!value) throw new Error(`${what} is empty`);
+  return value;
+}
+
 // ---------------------------------------------------------------- sections
 
 const pageCache = new Map<string, { title: string; sections: PageSections }>();
@@ -65,7 +71,7 @@ const pageCache = new Map<string, { title: string; sections: PageSections }>();
 function page(file: string) {
   if (!pageCache.has(file)) {
     const markdown = readFileSync(grammarFile(file), "utf8");
-    const title = /^#\s+(.+?)(?:\s*\{#[^}]+\})?\s*$/m.exec(markdown)?.[1] ?? file;
+    const title = filled(/^#\s+(.+?)(?:\s*\{#[^}]+\})?\s*$/m.exec(markdown)?.[1], `the H1 title of ${file}`);
     pageCache.set(file, { title, sections: pageSections(file, markdown) });
   }
   return pageCache.get(file)!;
@@ -81,7 +87,8 @@ function sectionRef(anchor: string): { title: string; href: string; stage: strin
   if (id && !section) throw new Error(`anchor ${anchor} lands in no section`);
   const title = !section || section.level <= 2 ? plain(p.title) : plain(section.title);
   const href = `/${file.replace(/\.md$/, "")}${id ? `#${id}` : ""}`;
-  return { title, href, stage: section?.band ? STAGE[section.band] : "" };
+  const band = filled(section?.band, `the stage band of ${anchor}`);
+  return { title, href, stage: STAGE[band] };
 }
 
 /** `[Section title](/page#id)` and the section's stage letter. */
@@ -133,7 +140,7 @@ function overlayRows(params: Params): string {
     ["Ageben", "English", "Taught in", "Stage"],
     rows.map(({ form, o }) => {
       const { link, stage } = sectionCell(o.anchor);
-      return [`\`${form}\``, cell(o.definition || o.gloss), link, stage];
+      return [`\`${form}\``, cell(filled(o.definition || o.gloss, `the English (definition or gloss) of overlay ${form}`)), link, stage];
     }),
   );
 }
@@ -470,6 +477,7 @@ function refreshSheets(write: boolean): void {
       let fresh: string;
       try {
         fresh = make(parseParams(paramText));
+        // fallback: a block whose data throws is reported as a problem, which fails the run (exit code 1)
       } catch (e) {
         problems.push(`${where}: ${(e as Error).message}`);
         return whole;
