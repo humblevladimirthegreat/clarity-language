@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { LINT_JOBS } from "./changed-scope.ts";
+import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
+import { git as realGit } from "./git-run.ts";
 import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "./plan-paths.ts";
-import { readSharedRecord, sharedStoreDir, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
+import { readSharedRecord, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
 import {
+  changedBetween,
   LAST_FULL_REL,
   ownCandidate,
   pickRecord,
@@ -125,51 +127,66 @@ describe("sinceReuse", () => {
   });
 });
 
-// A throwaway repository: the shared store lives in its own common git directory, so nothing reaches the clone's.
+/**
+ * A mocked git of commits `revs`, each naming the blob of its one file outside REUSABLE_ROOTS (`src.ts`; its `docs/`
+ * holds only `docs/backlog/`), with its common git directory at `common`; `changed` answers `git diff FROM TO`.
+ */
+function fakeRepo(common: string, revs: Record<string, string>, changed: Record<string, string[]> = {}): GitMock {
+  return mockGit({
+    "rev-parse --git-common-dir": `${common}\n`,
+    "ls-tree": (args) => {
+      const [rev, dir] = args[1]!.split(":");
+      if (!(rev! in revs)) return gitFail(`fatal: Not a valid object name ${args[1]}`);
+      return dir === "" ? `100644 blob ${revs[rev!]}\tsrc.ts\n040000 tree t1\tdocs\n` : "040000 tree t2\tbacklog\n";
+    },
+    "cat-file -e": (args) => (args[2]!.replace("^{commit}", "") in revs ? "" : gitFail("fatal: Not a valid object name")),
+    "diff --name-only -z": (args) => changed[`${args[3]} ${args[4]}`]!.map((path) => `${path}\0`).join(""),
+  });
+}
+
+const LS_TREE = (rev: string) => [`ls-tree ${rev}:`, `ls-tree ${rev}:docs/`];
+
 describe("the shared store of full runs", () => {
-  let repo = "";
-  const git = (...args: string[]) => {
-    const out = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
-    assert.equal(out.status, 0, out.stderr);
-    return out.stdout.trim();
-  };
-  const commit = (files: Record<string, string>) => {
-    for (const [path, text] of Object.entries(files)) {
-      mkdirSync(dirname(join(repo, path)), { recursive: true });
-      writeFileSync(join(repo, path), text);
-    }
-    git("add", "-A");
-    git("-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "c");
-    return git("rev-parse", "HEAD");
-  };
-  const store = () => sharedStoreDir(repo, VERIFY_STORE)!;
+  let root = "";
+  let common = "";
+  const store = () => join(common, VERIFY_STORE.name);
   const filed = () => (existsSync(store()) ? readdirSync(store()).filter((name) => name.endsWith(".json")) : []);
 
   beforeEach(() => {
-    repo = realpathSync(mkdtempSync(join(tmpdir(), "verify-reuse-")));
-    git("init", "--quiet", "-b", "main");
-    commit({ "src/a.ts": "a\n", [`${STORIES_DIR}/s.md`]: "s\n" });
+    const dir = mkdtempSync(join(tmpdir(), "verify-reuse-"));
+    root = join(dir, "checkout");
+    common = join(dir, "git");
+    mkdirSync(root);
   });
-  afterEach(() => rmSync(repo, { recursive: true, force: true }));
+  afterEach(() => rmSync(dirname(root), { recursive: true, force: true }));
 
   it("files a full run under its inputs key beside verify-last-full.json, naming the checkout", () => {
-    const head = git("rev-parse", "HEAD");
-    recordFullRun(repo, { head, dirty: [], keys: ["tsc | x"], crashed: false }, "/work/other");
-    assert.ok(existsSync(join(repo, LAST_FULL_REL)));
-    const key = treeInputsKey(repo, head, REUSABLE_ROOTS)!;
+    const git = fakeRepo(common, { h1: "b1" });
+    recordFullRun(root, { head: "h1", dirty: [], keys: ["tsc | x"], crashed: false }, "/work/other", git);
+    assert.deepEqual(gitCalls(git), [...LS_TREE("h1"), "rev-parse --git-common-dir"]);
+    assert.ok(existsSync(join(root, LAST_FULL_REL)));
+    const key = treeInputsKey(root, "h1", REUSABLE_ROOTS, git)!;
     assert.deepEqual(filed(), [`${key}.json`]);
-    const shared = readSharedRecord<LastFull>(repo, VERIFY_STORE, key)!;
-    assert.deepEqual({ head: shared.head, keys: shared.keys, checkout: shared.checkout }, { head, keys: ["tsc | x"], checkout: "/work/other" });
+    const shared = readSharedRecord<LastFull>(root, VERIFY_STORE, key, git)!;
+    assert.deepEqual({ head: shared.head, keys: shared.keys, checkout: shared.checkout }, { head: "h1", keys: ["tsc | x"], checkout: "/work/other" });
   });
 
   it("files nothing for a crash, or for a tracked change outside REUSABLE_ROOTS, and removes the checkout's record", () => {
-    const head = git("rev-parse", "HEAD");
-    recordFullRun(repo, { head, dirty: [], keys: [], crashed: false });
-    rmSync(store(), { recursive: true });
-    recordFullRun(repo, { head, dirty: [], keys: [], crashed: true });
-    assert.equal(existsSync(join(repo, LAST_FULL_REL)), false);
-    recordFullRun(repo, { head, dirty: [`${PLANS_ACTIVE_DIR}/p.md`, "src/a.ts"], keys: [], crashed: false });
-    assert.equal(existsSync(join(repo, LAST_FULL_REL)), false);
+    const git = fakeRepo(common, { h1: "b1" });
+    recordFullRun(root, { head: "h1", dirty: [], keys: [], crashed: false }, root, git);
+    git.mock.resetCalls();
+    recordFullRun(root, { head: "h1", dirty: [], keys: [], crashed: true }, root, git);
+    assert.equal(existsSync(join(root, LAST_FULL_REL)), false);
+    recordFullRun(root, { head: "h1", dirty: [`${PLANS_ACTIVE_DIR}/p.md`, "src/a.ts"], keys: [], crashed: false }, root, git);
+    assert.equal(existsSync(join(root, LAST_FULL_REL)), false);
+    assert.deepEqual(gitCalls(git), []);
+  });
+
+  it("files nothing outside git", () => {
+    const git = mockGit({ "ls-tree": gitFail("fatal: not a git repository") });
+    recordFullRun(root, { head: "h1", dirty: [], keys: [], crashed: false }, root, git);
+    assert.deepEqual(gitCalls(git), ["ls-tree h1:"]);
+    assert.ok(existsSync(join(root, LAST_FULL_REL)));
     assert.deepEqual(filed(), []);
   });
 
@@ -179,39 +196,65 @@ describe("the shared store of full runs", () => {
       writeFileSync(join(store(), `old${i}.json`), "{}\n");
       utimesSync(join(store(), `old${i}.json`), 1000 + i, 1000 + i);
     }
-    recordFullRun(repo, { head: git("rev-parse", "HEAD"), dirty: [], keys: [], crashed: false });
+    recordFullRun(root, { head: "h1", dirty: [], keys: [], crashed: false }, root, fakeRepo(common, { h1: "b1" }));
     assert.equal(filed().length, 20);
     assert.equal(filed().includes("old0.json"), false);
     assert.equal(filed().includes("old1.json"), true);
   });
 
-  it("with no own record, reuses the shared store's record for HEAD's inputs key, and the baseline's head is HEAD", () => {
-    const first = git("rev-parse", "HEAD");
-    recordFullRun(repo, { head: first, dirty: [], keys: ["tsc | x"], crashed: false });
-    rmSync(join(repo, LAST_FULL_REL));
-    const head = commit({ [`${STORIES_DIR}/s.md`]: "changed\n", [`${PLANS_ACTIVE_DIR}/p.md`]: "p\n" });
-    assert.equal(treeInputsKey(repo, head, REUSABLE_ROOTS), treeInputsKey(repo, first, REUSABLE_ROOTS), "a change under REUSABLE_ROOTS keeps the key");
-    const pick = pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []);
-    assert.ok(!("reason" in pick) && pick.from === "shared" && pick.record.head === first);
-    if ("reason" in pick) return;
-    assert.deepEqual(readerPaths(pick.changed), [`${PLANS_ACTIVE_DIR}/p.md`, `${STORIES_DIR}/s.md`].sort());
-    assert.deepEqual(reusedBaseline(pick.record, head, []), { keys: ["tsc | x"], head, reusedFrom: first });
-  });
-
   it("finds no record for a commit that differs outside REUSABLE_ROOTS, and gives the own record's reason", () => {
-    recordFullRun(repo, { head: git("rev-parse", "HEAD"), dirty: [], keys: [], crashed: false });
-    rmSync(join(repo, LAST_FULL_REL));
-    const head = commit({ "src/a.ts": "b\n" });
-    assert.equal(sharedCandidate(repo, head), undefined);
-    assert.deepEqual(pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []), { reason: "no record of a full run" });
+    const git = fakeRepo(common, { h1: "b1", h2: "b2" });
+    recordFullRun(root, { head: "h1", dirty: [], keys: [], crashed: false }, root, git);
+    rmSync(join(root, LAST_FULL_REL));
+    git.mock.resetCalls();
+    assert.deepEqual(pickRecord(ownCandidate(root, "h2", git), () => sharedCandidate(root, "h2", git), []), { reason: "no record of a full run" });
+    assert.deepEqual(gitCalls(git), [...LS_TREE("h2"), "rev-parse --git-common-dir"]);
   });
 
   it("with --snapshot (no dirty paths judged), a tracked edit in the checkout does not block a reuse", () => {
-    const head = git("rev-parse", "HEAD");
-    recordFullRun(repo, { head, dirty: [], keys: [], crashed: false });
-    writeFileSync(join(repo, "src/a.ts"), "edited\n");
-    const dirty = ["src/a.ts"];
-    assert.ok("reason" in pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), dirty));
-    assert.equal((pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []) as { from: string }).from, "own");
+    const git = fakeRepo(common, { h1: "b1" }, { "h1 h1": [] });
+    recordFullRun(root, { head: "h1", dirty: [], keys: [], crashed: false }, root, git);
+    assert.ok("reason" in pickRecord(ownCandidate(root, "h1", git), () => sharedCandidate(root, "h1", git), ["src/a.ts"]));
+    const pick = pickRecord(ownCandidate(root, "h1", git), () => sharedCandidate(root, "h1", git), []);
+    assert.deepEqual("reason" in pick ? pick : { from: pick.from, changed: pick.changed }, { from: "own", changed: [] });
+  });
+
+  it("changedBetween: null when the commit is gone, the paths git diff names, and a throw when the diff fails", () => {
+    const git = fakeRepo(common, { h1: "b1", h2: "b2" }, { "h1 h2": ["src/a.ts", "a b.md"] });
+    assert.equal(changedBetween(root, "gone", "h2", git), null);
+    assert.deepEqual(changedBetween(root, "h1", "h2", git), ["src/a.ts", "a b.md"]);
+    assert.deepEqual(gitCalls(git), ["cat-file -e gone^{commit}", "cat-file -e h1^{commit}", "diff --name-only -z h1 h2"]);
+    const failing = mockGit({ "cat-file": "", diff: gitFail("fatal: bad revision") });
+    assert.throws(() => changedBetween(root, "h1", "h2", failing), /git diff h1 h2 failed in /);
+  });
+
+  // The wiring: the real runner against a real repository, whose common git directory holds the store.
+  it("with no own record, reuses the shared store's record for HEAD's inputs key, and the baseline's head is HEAD", () => {
+    const repo = realpathSync(root);
+    const run = (...args: string[]) => {
+      const r = realGit(repo, ...args);
+      assert.ok(r.ok, r.out);
+      return r.out;
+    };
+    const commit = (files: Record<string, string>) => {
+      for (const [path, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(repo, path)), { recursive: true });
+        writeFileSync(join(repo, path), text);
+      }
+      run("add", "-A");
+      run("-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "c");
+      return run("rev-parse", "HEAD");
+    };
+    run("init", "--quiet", "-b", "main");
+    const first = commit({ "src/a.ts": "a\n", [`${STORIES_DIR}/s.md`]: "s\n" });
+    recordFullRun(repo, { head: first, dirty: [], keys: ["tsc | x"], crashed: false });
+    rmSync(join(repo, LAST_FULL_REL));
+    const head = commit({ [`${STORIES_DIR}/s.md`]: "changed\n", [`${PLANS_ACTIVE_DIR}/p.md`]: "p\n" });
+    const pick = pickRecord(ownCandidate(repo, head), () => sharedCandidate(repo, head), []);
+    assert.ok(!("reason" in pick) && pick.from === "shared" && pick.record.head === first);
+    if ("reason" in pick) return;
+    assert.ok(existsSync(join(repo, ".git", VERIFY_STORE.name)), "the store is in the repository's common git directory");
+    assert.deepEqual(readerPaths(pick.changed), [`${PLANS_ACTIVE_DIR}/p.md`, `${STORIES_DIR}/s.md`].sort());
+    assert.deepEqual(reusedBaseline(pick.record, head, []), { keys: ["tsc | x"], head, reusedFrom: first });
   });
 });
