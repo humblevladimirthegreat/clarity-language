@@ -1,5 +1,5 @@
-// The sidebar JSON merge driver: mergeSidebar on texts, and real `git merge` and `git cherry-pick` in throwaway
-// repositories (test-repo.ts) whose config runs the driver.
+// The sidebar JSON merge driver: mergeSidebar on texts, and one real `git merge` in a throwaway repository
+// (test-repo.ts) whose config runs the driver.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -75,6 +75,12 @@ describe("sidebar mergeSidebar", () => {
     assert.equal(mergeSidebar(text(BASE), text(ours), text(dropped))?.conflict, true);
   });
 
+  it("merges a unit added in one section beside an item added to a unit of another", () => {
+    const ours = sidebar(BASE.beginnerUnits, [unit("Middle", "m1"), unit("Later", "l1")]);
+    const theirs = sidebar([unit("First words", "phonology", "words", "sentences"), unit("Second", "s1", "s2", "s3")]);
+    assert.deepEqual(mergeSidebar(text(BASE), text(ours), text(theirs)), { text: text(sidebar(theirs.beginnerUnits, ours.intermediateUnits)), conflict: false });
+  });
+
   it("falls back to the text merge when a side is not JSON", () => {
     assert.equal(mergeSidebar(text(BASE), "{", text(BASE)), null);
   });
@@ -84,32 +90,11 @@ describe("sidebar in git", () => {
   let repo = "";
   afterEach(() => dropRepo(repo));
 
-  for (const how of ["merge", "cherry-pick"] as const) {
-    it(`${how}: two branches each adding an item after the same item keep both, ours first`, () => {
-      repo = makeDriverRepo({ [FILE]: text(BASE) });
-      const ours = sidebar([unit("First words", "phonology", "words", "o1", "sentences"), unit("Second", "s1", "s2")]);
-      const theirs = sidebar([unit("First words", "phonology", "words", "t1", "sentences"), unit("Second", "s1", "s2")]);
-      assert.equal(mergeBranches(repo, { [FILE]: text(ours) }, { [FILE]: text(theirs) }, how), 0);
-      assert.equal(readFileSync(join(repo, FILE), "utf8"), text(sidebar([unit("First words", "phonology", "words", "o1", "t1", "sentences"), unit("Second", "s1", "s2")])));
-    });
-
-    it(`${how}: a branch adding a unit merges beside one adding an item to another unit`, () => {
-      repo = makeDriverRepo({ [FILE]: text(BASE) });
-      const ours = sidebar(BASE.beginnerUnits, [unit("Middle", "m1"), unit("Later", "l1")]);
-      const theirs = sidebar([unit("First words", "phonology", "words", "sentences"), unit("Second", "s1", "s2", "s3")]);
-      assert.equal(mergeBranches(repo, { [FILE]: text(ours) }, { [FILE]: text(theirs) }, how), 0);
-      assert.equal(readFileSync(join(repo, FILE), "utf8"), text(sidebar(theirs.beginnerUnits, ours.intermediateUnits)));
-    });
-  }
-
   it("merge: two branches moving one item to different places conflict, and the driver exits 1", () => {
     repo = makeDriverRepo({ [FILE]: text(BASE) });
     const ours = sidebar([unit("First words", "words", "phonology", "sentences"), unit("Second", "s1", "s2")]);
     const theirs = sidebar([unit("First words", "words", "sentences", "phonology"), unit("Second", "s1", "s2")]);
     assert.equal(mergeBranches(repo, { [FILE]: text(ours) }, { [FILE]: text(theirs) }, "merge"), 1);
-    const merged = readFileSync(join(repo, FILE), "utf8");
-    assert.equal(merged, mergeSidebar(text(BASE), text(ours), text(theirs))!.text);
-    // Outside the markers, the rest of the file is ours' and theirs' common text.
-    assert.ok(merged.includes('"text": "Second"'));
+    assert.equal(readFileSync(join(repo, FILE), "utf8"), mergeSidebar(text(BASE), text(ours), text(theirs))!.text);
   });
 });

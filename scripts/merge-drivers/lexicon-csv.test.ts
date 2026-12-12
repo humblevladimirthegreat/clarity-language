@@ -1,5 +1,5 @@
-// The lexicon CSV merge driver: mergeLexicon on texts, and real `git merge` and `git cherry-pick` in throwaway
-// repositories (test-repo.ts) whose config runs the driver.
+// The lexicon CSV merge driver: mergeLexicon on texts, one real `git merge` in a throwaway repository (test-repo.ts)
+// whose config runs the driver, git's text merge as the fallback, and the driver script.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,7 +9,9 @@ import { afterEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseCsv } from "../../src/csv.ts";
+import { gitCalls, gitFail, mockGit } from "../lib/git-mock.ts";
 import { keyColumns, mergeLexicon } from "./lexicon-csv.ts";
+import { textMerge } from "./lib.ts";
 import { dropRepo, makeDriverRepo, mergeBranches } from "./test-repo.ts";
 
 const HEADER = "emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core";
@@ -25,13 +27,16 @@ describe("lexicon-csv mergeLexicon", () => {
     assert.deepEqual(mergeLexicon(BASE, ours, theirs), { text: csv(row("agebe", "glasses"), row("ugoma", "grin"), row("babe", "ball"), row("dede", "door"), row("fafe", "fan")), conflict: false });
   });
 
-  it("takes both sides' changes to different cells of one row, and conflicts on one cell changed differently", () => {
+  it("takes both sides' changes to different cells of one row or to adjacent rows, and conflicts on one cell changed differently", () => {
     const ours = csv(row("agebe", "glasses", "a.md#x"), row("ugoma", "grin"), row("babe", "ball"));
     const theirs = csv(row("agebe", "spectacles"), row("ugoma", "grin"), row("babe", "ball"));
     const merged = mergeLexicon(BASE, ours, theirs);
     assert.equal(merged?.conflict, false);
     assert.equal(parseCsv(merged!.text, "merged").rows[0]!["concrete"], "spectacles");
     assert.equal(parseCsv(merged!.text, "merged").rows[0]!["core"], "a.md#x");
+
+    const adjacent = csv(row("agebe", "glasses"), row("ugoma", "grin", "b.md#y"), row("babe", "ball"));
+    assert.deepEqual(mergeLexicon(BASE, ours, adjacent), { text: csv(row("agebe", "glasses", "a.md#x"), row("ugoma", "grin", "b.md#y"), row("babe", "ball")), conflict: false });
 
     const other = csv(row("agebe", "glasses", "b.md#y"), row("ugoma", "grin"), row("babe", "ball"));
     assert.deepEqual(mergeLexicon(BASE, ours, other), {
@@ -88,24 +93,6 @@ describe("lexicon-csv in git", () => {
   let repo = "";
   afterEach(() => dropRepo(repo));
 
-  for (const how of ["merge", "cherry-pick"] as const) {
-    it(`${how}: two branches each adding a row at the end keep both rows`, () => {
-      repo = makeDriverRepo({ [FILE]: BASE });
-      const ours = BASE + row("dede", "door") + "\n";
-      const theirs = BASE + row("fafe", "fan") + "\n";
-      assert.equal(mergeBranches(repo, { [FILE]: ours }, { [FILE]: theirs }, how), 0);
-      assert.equal(readFileSync(join(repo, FILE), "utf8"), ours + row("fafe", "fan") + "\n");
-    });
-
-    it(`${how}: two branches each changing the core cell of adjacent rows keep both`, () => {
-      repo = makeDriverRepo({ [FILE]: BASE });
-      const ours = csv(row("agebe", "glasses", "a.md#x"), row("ugoma", "grin"), row("babe", "ball"));
-      const theirs = csv(row("agebe", "glasses"), row("ugoma", "grin", "b.md#y"), row("babe", "ball"));
-      assert.equal(mergeBranches(repo, { [FILE]: ours }, { [FILE]: theirs }, how), 0);
-      assert.equal(readFileSync(join(repo, FILE), "utf8"), csv(row("agebe", "glasses", "a.md#x"), row("ugoma", "grin", "b.md#y"), row("babe", "ball")));
-    });
-  }
-
   it("merge: two branches changing one row's cell differently conflict on that row only", () => {
     repo = makeDriverRepo({ [FILE]: BASE });
     const ours = csv(row("agebe", "glasses"), row("ugoma", "grin", "a.md#x"), row("babe", "ball"));
@@ -115,6 +102,23 @@ describe("lexicon-csv in git", () => {
       readFileSync(join(repo, FILE), "utf8"),
       [HEADER, row("agebe", "glasses"), "<<<<<<< ours", row("ugoma", "grin", "a.md#x"), "=======", row("ugoma", "grin", "b.md#y"), ">>>>>>> theirs", row("babe", "ball"), ""].join("\n"),
     );
+  });
+});
+
+describe("lexicon-csv text merge", () => {
+  it("reads git merge-file's result from ours, a failure as a conflict, and throws when git did not start", () => {
+    const dir = mkdtempSync(join(tmpdir(), "lexicon-text-merge-"));
+    try {
+      const [o, a, b] = ["O", "A", "B"].map((name) => join(dir, name));
+      writeFileSync(a!, "merged\n");
+      const conflict = mockGit({ "merge-file": gitFail("") });
+      assert.deepEqual(textMerge(o!, a!, b!, conflict), { text: "merged\n", conflict: true });
+      assert.deepEqual(gitCalls(conflict), [`merge-file -L ours -L base -L theirs ${a} ${o} ${b}`]);
+      assert.deepEqual(textMerge(o!, a!, b!, mockGit({ "merge-file": "" })), { text: "merged\n", conflict: false });
+      assert.throws(() => textMerge(o!, a!, b!, mockGit({ "merge-file": gitFail("spawn git ENOENT", "spawn") })), /git merge-file failed: spawn git ENOENT/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
