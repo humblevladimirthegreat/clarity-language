@@ -23487,5 +23487,77 @@
       "id": "lean-tests-mock-clock",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T19:17:43.908Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1315,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:43.928Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T19:17:43.925Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "session-landing-begun",
+      "main": "c0013a332659aedd059a228bd10d490612352999",
+      "step": "pushed",
+      "tip": "f6b832114199bdf1854709814c38fa52db937d51"
+    },
+    "seq": 1316,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:44.186Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1317,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:44.349Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1318,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T19:17:44.357Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "session-ended"
+    },
+    "seq": 1319,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
   }
 ]
