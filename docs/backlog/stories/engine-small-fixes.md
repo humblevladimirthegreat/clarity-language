@@ -7,9 +7,7 @@
   "defer_until": null,
   "areas": [
     "language",
-    "engine",
-    "learner",
-    "tooling"
+    "engine"
   ],
   "kind": "other",
   "audit": "review"

@@ -4,7 +4,11 @@
   "after": [],
   "related": [],
   "size": 3,
-  "defer_until": null
+  "defer_until": null,
+  "areas": [
+    "language",
+    "tooling"
+  ]
 }
 ---
 Tables, first half, as designed in `prose-in-step.md#tables`: the survey that classifies every table on a stage page (568 on 2026-12-12: 178 Beginner, 304 Intermediate, 86 Advanced) as generated, checked or teaching, the marker, and the check of the checked tier. Tables the survey finds fit to generate get a checked marker here and move to the generated tier in `prose-in-step-table-generate`.

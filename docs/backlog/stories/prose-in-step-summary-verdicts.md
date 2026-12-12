@@ -6,7 +6,11 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "areas": [
+    "language",
+    "tooling"
+  ]
 }
 ---
 Verdicts on agent summary sentences, the machinery, as designed in `prose-in-step.md#summary-verdicts`: the split of a summary into sentences, the three verdicts stored in the grammar files beside the prose verdicts, the list of judged pages, and two reports. This story judges no page; the three judging stories do.

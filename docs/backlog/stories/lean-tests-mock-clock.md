@@ -8,9 +8,8 @@
   "size": 2,
   "defer_until": null,
   "areas": [
-    "tooling",
     "workflow",
-    "engine"
+    "tooling"
   ]
 }
 ---

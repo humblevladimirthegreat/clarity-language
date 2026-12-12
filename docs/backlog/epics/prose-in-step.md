@@ -4,7 +4,7 @@
 
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [cites and verdicts](../../meta/grammar-tables.md#verdicts), [tools](../../meta/grammar-tables.md#tools), [changing a family with rows](../../meta/grammar-tables.md#changing)), [agent summaries](../../meta/grammar-docs.md#agent-summaries), [read-by blocks](../../meta/grammar-docs.md#read-by-blocks), [what the build checks](../../meta/doc-style.md#what-the-build-checks), [cheat sheets](../../meta/procedures/cheat-sheets.md#cheat-sheets), [English helper eval](../../meta/procedures/english-helper-eval.md); code `src/grammar/` (`types.ts`, `check.ts`, `render.ts`), `src/lint/grammar-absolutes.ts`, `src/lint/free-english.ts` (`exampleBlocks`), `src/lint/practice-item-rules.ts`, `scripts/grammar-rows.ts`, `scripts/grammar-sets.ts`, `scripts/cheat-sheet-blocks.ts`, `scripts/changed-sections.ts`, `scripts/lint-agent-summaries.ts`; data `data/closed-words.csv`, `data/lexicon-overlays.csv`, `data/sound-names.csv`; the ideas `page-checks.md` and `trait-tables.md`.
 
-**Areas:** `language`, `tooling`
+**Areas:** `language`
 
 **Design authority:** *none*. No form, reading, acceptance or rejection changes. A story that finds prose, a summary or a table disagreeing with the engine records the disagreement (a `pending` verdict, a finding in its report) and never settles it by changing the grammar.
 

@@ -6,7 +6,11 @@
   ],
   "related": [],
   "size": 3,
-  "defer_until": null
+  "defer_until": null,
+  "areas": [
+    "language",
+    "tooling"
+  ]
 }
 ---
 Tables, second half, as designed in `prose-in-step.md#tables`: the generated tier and mixed tables. Start from the list of tables fit to generate that `prose-in-step-table-checks` left in its phase report and the markers it wrote.
