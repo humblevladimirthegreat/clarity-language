@@ -75,8 +75,9 @@ export function killActive(signal: NodeJS.Signals = "SIGTERM"): void {
   for (const child of active) {
     try {
       if (child.pid) process.kill(-child.pid, signal);
-    } catch {
-      /* the group has already gone */
+    } catch (e) {
+      // The group has already gone.
+      if ((e as NodeJS.ErrnoException).code !== "ESRCH") throw e;
     }
   }
 }
@@ -166,6 +167,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   if (existsSync(result) && statSync(result).mtimeMs >= start.getTime() - RESULT_MTIME_SLACK_MS) {
     try {
       parsed = JSON.parse(readFileSync(result, "utf8"));
+      // fallback: the result file is model output; one that is not JSON reads as no result, which the caller stops on with the log's path
     } catch {
       parsed = null;
     }
@@ -181,19 +183,11 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
     exit,
     ...finishOutput(json, log),
     ...lineStats,
-    ...endFields({ cwd: launch.cwd, session, start: since, end, headStart, headEnd, mainRoot: mainRootOf(launch.cwd) }),
+    ...endFields({ cwd: launch.cwd, session, start: since, end, headStart, headEnd, mainRoot: mainCheckoutRoot(launch.cwd) }),
   });
   return { session, exit, result: parsed, log };
 }
 
-/** The main checkout of `cwd`; `cwd` itself when git cannot say. */
-function mainRootOf(cwd: string): string {
-  try {
-    return mainCheckoutRoot(cwd);
-  } catch {
-    return cwd;
-  }
-}
 
 /** One subagent a queue agent's session started: its agent type, its description, and when its transcript begins and ends. */
 export type SubagentSpan = { type: string; description: string; start: Date; end: Date };
@@ -206,7 +200,7 @@ const SubagentMeta = z.object({ agentType: z.string().optional(), description: z
  * ones are left out), earliest first: the session's own, not theirs. Read from Claude Code's transcripts,
  * `<config>/projects/<cwd slug>/<session>/subagents/` (the folder token-report reads): each `.meta.json` gives the type
  * and description, and the first and last timestamps of its `.jsonl` the span. Empty when the folder is missing; an
- * unreadable entry, or a `.meta.json` of another shape, is skipped.
+ * entry whose `.jsonl` is missing, or whose `.meta.json` is not JSON or of another shape, is skipped; any other error throws.
  */
 export function subagentSpans(cwd: string, session: string, since: Date): SubagentSpan[] {
   const config = process.env["CLAUDE_CONFIG_DIR"] ?? join(homedir(), ".claude");
@@ -214,7 +208,9 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
   let metas: string[];
   try {
     metas = readdirSync(dir).filter((name) => name.endsWith(".meta.json"));
-  } catch {
+  } catch (e) {
+    // A session that started no subagent has no folder.
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return [];
   }
   const spans: SubagentSpan[] = [];
@@ -235,7 +231,9 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
       }
       if (first === Infinity || first < since.getTime()) continue;
       spans.push({ type: meta.agentType ?? "agent", description: meta.description ?? "", start: new Date(first), end: new Date(last) });
-    } catch {
+    } catch (e) {
+      // fallback: Claude Code's files are external data; a meta file that is not JSON, or one with no transcript yet, is skipped
+      if (!(e instanceof SyntaxError) && (e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
       continue;
     }
   }
@@ -300,21 +298,23 @@ const UsageWindowJson = z.object({ used_percentage: z.number(), resets_at: z.num
 /** The usage script's `--json` output, the fields read here. A 5-hour window that is null or malformed reads as null. */
 const UsageJson = z.object({ rate_limits: z.object({ seven_day: UsageWindowJson.optional(), five_hour: UsageWindowJson.nullish().catch(null) }).optional() });
 
-/** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when it fails. */
+/** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when the script fails or reads no 7-day window. Output that is not JSON throws. */
 export function readUsage(cwd: string, label: string): Reading | null {
   const r = spawnSync("npx", ["--no-install", "tsx", "scripts/usage-window.ts", "--label", label, "--json"], { cwd, env: childEnv(), encoding: "utf8" });
   if (r.status !== 0) return null;
+  let out: unknown;
   try {
-    const json = UsageJson.safeParse(JSON.parse(r.stdout));
-    if (!json.success) return null;
-    const w = json.data.rate_limits?.seven_day;
-    if (!w) return null;
-    const seven_day = { used_percentage: w.used_percentage, resets_at: w.resets_at };
-    const five = json.data.rate_limits?.five_hour;
-    return { used: w.used_percentage, resetsAt: w.resets_at, windows: { five_hour: five ? { used_percentage: five.used_percentage, resets_at: five.resets_at } : null, seven_day } };
-  } catch {
-    return null;
+    out = JSON.parse(r.stdout);
+  } catch (e) {
+    throw new Error(`scripts/usage-window.ts --json printed no JSON: ${(e as Error).message}`);
   }
+  const json = UsageJson.safeParse(out);
+  if (!json.success) return null;
+  const w = json.data.rate_limits?.seven_day;
+  if (!w) return null;
+  const seven_day = { used_percentage: w.used_percentage, resets_at: w.resets_at };
+  const five = json.data.rate_limits?.five_hour;
+  return { used: w.used_percentage, resetsAt: w.resets_at, windows: { five_hour: five ? { used_percentage: five.used_percentage, resets_at: five.resets_at } : null, seven_day } };
 }
 
 /** A reader's git output, or a throw with git's message when git fails. */

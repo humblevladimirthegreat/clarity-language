@@ -11,10 +11,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+/** A file's mtime; 0 for a file that does not exist yet, so a missing output reads as older than its sources. */
 export function mtime(path) {
   try {
     return statSync(path).mtimeMs;
-  } catch {
+  } catch (e) {
+    if (e?.code !== "ENOENT") throw e;
     return 0;
   }
 }

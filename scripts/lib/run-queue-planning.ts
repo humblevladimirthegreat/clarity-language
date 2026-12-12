@@ -77,6 +77,7 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<
   let pruned: { source: string; removed: number } | null;
   try {
     pruned = pruneRefillSource(cwd, standing);
+    // fallback: a failed prune stops the story with its message
   } catch (e) {
     return tr.stop(id, `could not prune the refill's source: ${(e as Error).message}`, "story");
   }

@@ -29,6 +29,7 @@ export function runDoctor(root: Checkout, deps: DoctorStepDeps): string | null {
   let lines: DoctorLine[];
   try {
     lines = doctor(root, deps.doctor);
+    // fallback: the doctor's throw becomes the stop message the launch refuses with
   } catch (e) {
     return `the backlog doctor failed: ${e instanceof Error ? e.message : String(e)}`;
   }

@@ -35,16 +35,10 @@ export function refillAdded(git: (...args: string[]) => GitResult, refillId: str
 
 /**
  * The refill's outcome, read before the audit: the date it ended (`at`, an ISO date), the stories it added, and how
- * many of those it labelled `auto`. A story whose file does not parse counts as written and not `auto`.
+ * many of those it labelled `auto`. A story whose file does not read or parse throws.
  */
 export function refillOutcome(cwd: RunCheckout, added: string[], at: Date): RefillOutcome {
-  const auto = added.filter((id) => {
-    try {
-      return parseStoryText(readFileSync(storyFile(cwd, id), "utf8")).front["audit"] === "auto";
-    } catch {
-      return false;
-    }
-  }).length;
+  const auto = added.filter((id) => parseStoryText(readFileSync(storyFile(cwd, id), "utf8")).front["audit"] === "auto").length;
   return { at: at.toISOString().slice(0, 10), written: added.length, auto };
 }
 
@@ -110,6 +104,7 @@ export function closeOpportunity(root: string, story: Story): { changes: BranchC
   try {
     const changes = changesBy(root, [relative(root, file)], () => setOpportunityStatus(key, "done", file));
     return { changes, line: changes.length ? `${story.id}: ledger opportunity ${key} set to done` : null };
+    // fallback: the failure is handed back as the line the merge logs
   } catch (e) {
     return { changes: [], line: `${story.id}: could not set ledger opportunity ${key} to done: ${(e as Error).message}` };
   }

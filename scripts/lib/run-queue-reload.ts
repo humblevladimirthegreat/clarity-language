@@ -11,6 +11,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import { importsOf } from "./deps.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
+import { readRequired } from "../../src/fs-required.ts";
 
 /**
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
@@ -52,19 +53,14 @@ export function storeVersionOf(text: string): number | null {
   try {
     const version = (JSON.parse(text) as { version?: unknown } | null)?.version;
     return typeof version === "number" && Number.isInteger(version) && version > 0 ? version : null;
+    // fallback: a text that is not JSON holds no version; the merge's reloadCheck logs it as unread
   } catch {
     return null;
   }
 }
 
-/** The store version this process started on, read once when the module loads; null when its file is missing or unreadable. */
-export const OWN_STORE_VERSION: number | null = (() => {
-  try {
-    return storeVersionOf(readFileSync(join(import.meta.dirname, "backlog-store-version.json"), "utf8"));
-  } catch {
-    return null;
-  }
-})();
+/** The store version this process started on, read once when the module loads; null when its file holds no version. A file that does not read throws. */
+export const OWN_STORE_VERSION: number | null = storeVersionOf(readRequired(join(import.meta.dirname, "backlog-store-version.json")));
 
 /**
  * Whether a store reload is owed: `main` in `root` (its `HEAD`) holds a store version above the one this process
@@ -130,6 +126,7 @@ export function reloadCheck(tr: QueueRun, id: string): void {
   try {
     if (!head.ok || !sha) throw new Error(head.out.trim() || "no merge commit");
     files = changedFiles(root, [`${sha}^1`, sha], tr.deps.gitRaw);
+    // fallback: an unread merge diff is logged and leaves out only the stale-code note
   } catch (e) {
     tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); no stale-code note for this merge`);
   }

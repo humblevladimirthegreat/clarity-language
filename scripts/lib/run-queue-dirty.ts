@@ -22,6 +22,7 @@ export function mergeOverlap(git: GitRun, root: string, branch: string): Overlap
     const changed = changedFiles(root, `main...${branch}`, git);
     const hits = dirty.filter((path) => (path.endsWith("/") ? changed.some((c) => c.startsWith(path)) : changed.includes(path)));
     return { ok: true, paths: [...new Set(hits)].sort() };
+    // fallback: git's failure is handed back as `reason`, which the caller logs
   } catch (e) {
     return { ok: false, reason: (e as Error).message };
   }

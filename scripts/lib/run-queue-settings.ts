@@ -183,6 +183,7 @@ export function leftoverKeys(text: string): string[] {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
+    // fallback: a file that is not JSON has no leftover keys; readSettings reports it as not usable
   } catch {
     return [];
   }
@@ -262,6 +263,7 @@ export function parseSettings(text: string): RunnerSettings | string {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
+    // fallback: user input; the parse error is the message its callers log or refuse the launch with
   } catch (e) {
     return `not JSON (${(e as Error).message})`;
   }

@@ -6,7 +6,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { refillFileFront } from "./backlog-standing.ts";
 import { STORIES_DIR, storyId } from "./plan-paths.ts";
-import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded } from "./run-queue-standing.ts";
+import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded, refillOutcome } from "./run-queue-standing.ts";
 
 describe("run-queue standing", () => {
   let root = "";
@@ -86,5 +86,13 @@ describe("run-queue standing", () => {
       throw new Error("the act failed");
     }), /the act failed/);
     assert.deepEqual(files(), was);
+  });
+
+  it("refillOutcome throws on an added story whose file does not parse", () => {
+    root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
+    const file = join(root, STORIES_DIR, "broken.md");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "---\n{ not json\n---\n# Broken\n");
+    assert.throws(() => refillOutcome(root as Parameters<typeof refillOutcome>[0], ["broken"], new Date()), /frontmatter is not JSON/);
   });
 });

@@ -898,6 +898,7 @@ export class QueueRun {
     try {
       const runId = `${o.id}@${this.get(o.id).life.takenUp ?? o.since.toISOString()}`;
       annotateStep({ ...o, after, runId, otherCwds: [...this.open.values()].map((e) => e.cwd), mainRoot: this.deps.root, now: this.deps.now() });
+      // fallback: the annotation is optional report data; its failure is logged
     } catch (e) {
       this.deps.log(`run-queue: ${o.id} ${o.step}: its lines were not annotated: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -923,10 +924,15 @@ export class QueueRun {
       this.deps.log(`run-queue: ${id}: no usage report: the usage reading failed`);
       return;
     }
+    const takenUp = this.get(id).life.takenUp;
+    if (takenUp === undefined) {
+      this.deps.log(`run-queue: ${id}: no usage report: its run id is missing (its record has no takenUp)`);
+      return;
+    }
     try {
-      const takenUp = this.get(id).life.takenUp;
-      const report = storyReport(this.deps.root, { story: id, runId: `${id}@${takenUp ?? "unknown"}`, reading: stepReading(reading), busy, now: this.deps.now() });
+      const report = storyReport(this.deps.root, { story: id, runId: `${id}@${takenUp}`, reading: stepReading(reading), busy, now: this.deps.now() });
       for (const line of report.lines) this.deps.log(`run-queue: ${line}`);
+      // fallback: the usage report is optional; its failure is logged
     } catch (e) {
       this.deps.log(`run-queue: ${id}: no usage report: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -1269,6 +1275,7 @@ async function main(): Promise<void> {
   let unready: string | null;
   try {
     unready = prepareStore(checkout, { log, migrate: migrateToStore }) ?? runDoctor(checkout, { log });
+    // fallback: the throw ends the launch below with its message and exit 2
   } catch (e) {
     unready = e instanceof Error ? e.message : String(e);
   }
