@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #scope-islands: 5 construction homes, 7 rejections, 1 interpreter class, 3 boundary cells, 28 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 7 rejections, 1 interpreter class, 3 boundary cells, 29 grammar row cites (src/grammar/)
 - #clause-groups: 2 construction homes, 2 rejections, 8 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
@@ -25,14 +25,14 @@ Inbound links: npm run page-refs -- scope-islands.md
 # Scope islands {#scope-islands-sitting}
 
 ### Scope islands {#scope-islands}
-<!-- Agent summary: braces `{ … }` group a chunk so the binder inside reaches only what the braces hold; braces have no other use; no spoken word for the edges (a break before, one tight phrase, a break after). Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder. `zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, applies to the verb / clause). Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it. `/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`). After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase. It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.` = red and not small), and has closed by the end of the phrase; without the braces `gul` closes every adjective before it and denies each one (`zodozel gerulol gamezem gul vowurol.` = a dog that is neither red nor small walks). No role letter on the edges. A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning). One island per clause, no nesting; empty braces have no reading. Prefer the scope-taking word first in the island, and spaces inside the braces. A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`). Quoting, asides, mentions and opaque text use spans, not islands. -->
+<!-- Agent summary: braces `{ … }` group a chunk so the binder inside reaches only what the braces hold; braces have no other use; no spoken word for the edges (a break before, one tight phrase, a break after). Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder. `zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, applies to the verb / clause). Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it. `/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`). After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase. It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.` = red and not small), and has closed by the end of the phrase; without the braces `gul` closes every adjective before it and denies each one (`zodozel gerulol gamezem gul vowurol.` = a dog that is neither red nor small walks). No role letter on the edges. A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning). One island per clause, no nesting; empty braces have no reading. Prefer the scope-taking word first in the island, and spaces inside the braces. A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`). Box: open (a *part* box), the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces. Quoting, asides, mentions and opaque text use spans, not islands. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #scope-islands | rows 1df2dd55ecae | prose 494a8e7c6a58 | first stamp by agent 2026-12-12
 rows: 11 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
   prefer: slot detailsBefore | realizer islandGloss
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, review-intermediate.md#intermediate-pick-one
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, scope-islands.md#scope-islands, review-intermediate.md#intermediate-pick-one
   accept: zazozon { hogugem zodozel gerulol } vayebel.
 row sentence.islandUnit.IslandOpen | placement | allowed
   reads: structure | key unit:island
@@ -128,7 +128,7 @@ The next sentence has a join on each side. `zal` is inside, so it joins only wha
 >
 > "Azozon and (just Alazun) walk."
 
-The remaining rules are easier to learn in three groups. What goes inside the braces:
+The remaining rules are the island's own, and easier to learn in three groups. What goes inside the braces:
 
 - The binder: at least one scope-taking `/h/` or `/th/`, a join particle, or both. A [hook](/hooks) is never a binder. A hook already reaches its whole stretch: `/w/` right before it grades the whole span, and a hook after a noun belongs to that noun.
 - After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join. An `/h/` word is a binder, never the phrase.
@@ -164,6 +164,8 @@ Because an island may close early, it can hold part of a phrase. Here only *not 
 Without the braces, `gul` would close every adjective before it and deny each one: `zodozel gerulol gamezem gul vowurol.` is *A dog that is neither red nor small walks.*
 
 A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`).
+
+An island is an open box, the opposite of a [cite](/spans#writing). Whatever reaches the clause reaches the words in the braces too, such as the act word or a stance word outside them. The binder is what stops at the braces: it reaches what they hold and nothing more.
 
 **Compare with:** quoting, asides, mentions, and opaque text use [spans](/spans#writing) (`d[…]`, `th(…)`, <code>d&lt;…&gt;</code>). Islands only group so a binder inside can apply to that chunk.
 

@@ -145,6 +145,7 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
+        { anchor: "spans.md#pos", quote: "An aside fills no slot: it comments on something, so it takes only the letters of words that describe, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
       ],
       accept: ["zazozon vowurol th(zemem gelazem).", "zodozel g(gerulol) vowurol.", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zazozon vowurol h(hugowul).", "zazozon h(hugowul) vowurol."],
       reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
@@ -160,6 +161,7 @@ export const grammar = {
       cite: [
         { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`." },
         { anchor: "spans.md#pos", quote: "A span can fill any role a word can, not only the object." },
+        { anchor: "spans.md#pos", quote: "A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills." },
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "span-nesting.md#nesting", quote: "The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>." },
       ],
@@ -327,6 +329,9 @@ export const grammar = {
       { anchor: "spans.md#loans", quote: "Write no letter after the closing `>`.", why: "`zazozon d<kimchi>l vayebel.` fails in the word grammar with no rejection id, so no row can name it" },
       { anchor: "spans.md#loans", quote: "Ageben letters outside the brackets are always [lowercase](phonology.md).", why: "the engine accepts `zazozon D<kimchi> vayebel.` (run-state R1, Differences)" },
       { anchor: "spans.md#asides-th", quote: "Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:", why: "a reading of a `w(…)` aside: the solver leaves the turn (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#writing", quote: "A word in your sentence applies to the quote as a whole, never to the words inside it, and nothing inside the brackets applies to your sentence.", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
+      { anchor: "spans.md#loans", quote: "Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
+      { anchor: "spans.md#asides-th", quote: "Only a pronoun or other pointer reaches in: it may point back to the outer sentence or to the sentences before it.", why: "the aside box's traits (word-reach.md#boxes): the holder family's `aside` boundary cell (knowing/holder.ts) blocks the rest; no row field states what a box lets in" },
     ],
   },
 } satisfies GrammarFile;

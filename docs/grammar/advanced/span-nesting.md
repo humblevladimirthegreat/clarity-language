@@ -73,7 +73,7 @@ The quote trails off as before. Only one span is open here, so that one is what 
 An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite.
 
 ### Nesting {#nesting}
-<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). A cite wraps an opaque span the same way (the quoted sentence's object a file name in `<…>`); the same nest works under `~`. With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite). -->
+<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). A cite wraps an opaque span the same way (the quoted sentence's object a file name in `<…>`); the same nest works under `~`. Each span keeps its own box (word-reach#boxes) when nested; an aside inside a cite is part of the quoted words, the quoted speaker's remark, and nothing from your sentence reaches it (the cite is closed). With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite). -->
 
 One span can sit inside another: a quote that contains a parenthetical, or a cite wrapping an opaque span. The spans nest, and each one closes with its own bracket. Here an [aside](/spans#asides-th) sits inside a cite, so `)` closes the aside and `]` closes the cite:
 
@@ -92,6 +92,8 @@ A cite wraps an [opaque span](/spans#loans), the angle brackets around a spellin
 > "Azozon said, “Alazun writes README.”"
 
 The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>.
+
+Each span keeps its own [box](word-reach.md#boxes) when it nests, and the outer box holds the inner one. An aside inside a cite is part of the quoted words: it is the quoted speaker's remark, and because the cite is closed, nothing from your sentence reaches it.
 
 With `|` you can leave out the inner bracket. Here the aside is still open when the cite ends, and `|` closes both:
 

@@ -23,12 +23,12 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #spans: 2 grammar row cites (src/grammar/)
-- #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 11 grammar row cites (src/grammar/)
+- #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 12 grammar row cites (src/grammar/)
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 9 grammar row cites (src/grammar/)
-- #loans: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #loans: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #y-spans: 1 rejection, 1 grammar row cite (src/grammar/)
-- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 6 grammar row cites (src/grammar/)
-- #pos: 1 rejection, 7 grammar row cites (src/grammar/)
+- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 7 grammar row cites (src/grammar/)
+- #pos: 1 rejection, 9 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
 -->
@@ -39,7 +39,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 
 ### Cite (`[…]`) {#writing}
 <a id="writing-vs-speech"></a>
-<!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." Cue: `[…]` like quote marks. -->
+<!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #writing | rows efc898755f60 | prose ce2105ec44f8 | first stamp by agent 2026-12-12
 rows: 9 (src/grammar/spans/core.ts)
@@ -101,6 +101,8 @@ The whole `d[azozon]` is the direct object (who or what is acted on): it’s wha
 > "Azozon said “Alazun sleeps.”"
 
 The `z` and `v` inside the brackets are roles in the quoted sentence. In the outer sentence the quote has one letter, the `d` before the bracket.
+
+A cite is a closed box. A word in your sentence applies to the quote as a whole, never to the words inside it, and nothing inside the brackets applies to your sentence.
 
 ### Exact, approximate, proper {#exact-approximate-proper}
 <a id="when-required"></a>
@@ -164,7 +166,7 @@ A work or a person with a one-word name needs no span. The name is an ordinary `
 > "Ahelan sang that song called something like Onuren Alazun."
 
 ### Opaque and loan words {#loans}
-<!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside stay lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. Convention: a person or place you talk about → respell the name in Ageben (lexicon, follows the English sound); keep the span when the original spelling matters; the span stays allowed elsewhere, only less usual. -->
+<!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside stay lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. Convention: a person or place you talk about → respell the name in Ageben (lexicon, follows the English sound); keep the span when the original spelling matters; the span stays allowed elsewhere, only less usual. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #loans | rows 77410de75868 | prose df43770473a6 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/core.ts)
@@ -173,7 +175,7 @@ row word.family.foreign | word | allowed
   accept: zazozon d<kimchi> vayebel.
 -->
 
-To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`.
+To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`. Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.
 
 > <code>zazozon d&lt;kimchi&gt; vayebel.</code>
 >
@@ -249,7 +251,7 @@ When a clause follows, the span still comes first, before the question word `yel
 
 ### Asides (`th(…)`) {#asides-th}
 <a id="asides"></a>
-<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. `th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, self-contained: a pointer inside may point back to the outer sentence or the sentences before it, `zawan` inside = the same *you* as the sentence around it, nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`); one word may still go in an aside: `h(hugowul)` = a droppable side comment; plain `hugowul` = part of the claim. *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
+<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. `th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, a box of its own: only a pointer reaches in, pointing back to the outer sentence or the sentences before it, plus `zawan` inside = the same *you* as the sentence around it (same listener); nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`); one word may still go in an aside: `h(hugowul)` = a droppable side comment; plain `hugowul` = part of the claim. *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
 
 To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**. That span is an **aside**. The role letter says what the comment is about, and the aside sits where a word with that letter sits. (cue: round parentheses, as in English)
 
@@ -274,7 +276,7 @@ Start with `th(…)`, the comment on the whole sentence. What goes inside is ord
 >
 > "Azozon walks (Alazun is asleep)."
 
-An aside is self-contained. A pronoun or other pointer in it may point back to the outer sentence or to the sentences before it. The aside is still said to the same listener, so `zawan` (*you*) in it is the same person as in the sentence around it. Nothing else from outside applies inside the parentheses, and nothing inside applies to the words outside. That’s why you can drop the aside and the sentence means the same.
+An aside is a box of its own, a remark apart from the sentence. Only a pronoun or other pointer reaches in: it may point back to the outer sentence or to the sentences before it. Nothing else from outside applies inside the parentheses, and nothing inside applies to the words outside. That’s why you can drop the aside and the sentence means the same. One more thing carries in, because the aside is still said to the same listener: `zawan` (*you*) in it is the same person as in the sentence around it.
 
 The act word is part of this. An aside takes its own act word, which may differ from the outer sentence’s, and with none it’s a statement. A question in an aside is one you wonder aloud: nobody answers it, and a reply answers the outer sentence. Watch where the question word `yel` stands:
 
@@ -343,20 +345,20 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 **Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` with a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
 
 ### A span's role in the sentence {#pos}
-<!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
+<!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #pos | rows bbe50c332def | prose 06904f3cd0be | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h
   prefer: slot detailsAfter | realizer asideDetail
-  also cites: spans.md#pos, spans.md#asides-th
+  also cites: spans.md#pos, spans.md#asides-th, spans.md#pos
   accept: zazozon vowurol th(zemem gelazem).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot restrictors | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, span-nesting.md#nesting
+  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting
   accept: zazozon d[azozon] vezuyol.
   reject: zazozon vezuvel th[odoze].
 row reserved.spanSlot | word | open | rejects spanSlot
@@ -406,6 +408,8 @@ The table goes through the eight [role letters](clause.md#role-letters) you know
 | `/th/` | stance | an aside on the sentence (`th(…)`) | `th` ≈ *think* (your side comment) |
 
 You can learn the table by bracket kind. A cite or an opaque span goes under every letter except `/th/`. An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`. So `/th/` is the one letter that takes only an aside.
+
+The two sets follow from what each span does. A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills. An aside fills no slot: it comments on something, so it takes only the letters of words that describe, `/ɡ/`, `/w/`, `/h/`, and `/th/`.
 
 A cite can be the verb too, when the action is saying certain words. This prohibition tells Alazun not to say the word *stop*:
 
