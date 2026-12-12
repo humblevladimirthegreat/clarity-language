@@ -66,6 +66,31 @@ describe("procedure-at-edit", () => {
     }
   });
 
+  it("takes the paths a Bash call writes as edits, and leaves a call that only reads them", () => {
+    const { root } = checkout();
+    const bash = (command: string) => callOf({ tool_name: "Bash", cwd: root, tool_input: { command } });
+    try {
+      const sed =
+        "sed -i -E 's#more-turn-words(\\.md)?\\#(rhetorical|quiz|stacked-questions)\\)#more-turn-words\\1\\#stacked-acts)#g' docs/grammar/cheat-sheets/talking.md docs/grammar/intermediate/review-intermediate.md docs/meta/design-decisions.md docs/grammar/say-questions.md; grep -rnE \"more-turn-words(\\.md)?#(rhetorical|quiz|stacked-questions)\" docs src scripts data | grep -v \"^docs/backlog\" | cut -c1-200; sed -n 403p docs/grammar/say-questions.md | cut -c1-600; sed -n 664,667p docs/grammar/intermediate/review-intermediate.md | cut -c1-300";
+      assert.deepEqual(bash(sed)?.edits.slice(0, 4), [
+        "docs/grammar/cheat-sheets/talking.md",
+        "docs/grammar/intermediate/review-intermediate.md",
+        "docs/meta/design-decisions.md",
+        "docs/grammar/say-questions.md",
+      ]);
+      const script =
+        "cat > tmp/scratch/c2b.mjs <<'EOF'\nimport fs from \"node:fs\";\nconst f = \"docs/grammar/beginner/firm-soft.md\";\nlet t = fs.readFileSync(f, \"utf8\");\nfs.writeFileSync(f, t);\nEOF\nnode tmp/scratch/c2b.mjs && npm run -s page-readers -- --write | tail -1";
+      assert.deepEqual(bash(script), { root, edits: ["docs/grammar/beginner/firm-soft.md"], runs: ["page-readers"] });
+      const grammar = WARNINGS.find((w: { id: string }) => w.id === "grammar-markdown");
+      assert.ok(grammar.applies("docs/grammar/beginner/firm-soft.md"));
+      assert.match(grammar.text, /before you commit[\s\S]*`npm run -s lint:ageben -- <pages>`[\s\S]*`npm run -s lint:agent-summaries`/);
+      assert.deepEqual(bash(`echo x >> ${root}/docs/grammar/a.md`)?.edits, ["docs/grammar/a.md"]);
+      assert.equal(bash("sed -n 403p docs/grammar/say-questions.md; grep -c x docs/grammar/a.md > /dev/null 2>&1"), null);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("delivers a tagged section, with its subsections, once per session", async () => {
     const { root, dir } = checkout();
     try {

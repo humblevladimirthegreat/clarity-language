@@ -4,7 +4,8 @@
  * the edit-time hook). Wired in .claude/settings.json. With no plan to name a session's paths in advance, it delivers
  * each procedure section tagged for what the session edits or runs, the first time it does, once per session:
  *
- * - an edit of a repo path that a tagged page's `edits` glob matches, or a Bash call that runs (`npm run NAME`) a
+ * - an edit of a repo path that a tagged page's `edits` glob matches (a Bash call that writes a path, `bashEdits`,
+ *   edits it too), or a Bash call that runs (`npm run NAME`) a
  *   script a tag's `runs` names, gets those sections (`matchSections` of scripts/lib/procedure-sections.ts, the tag
  *   matching the briefs used);
  * - an edit of a path, or a Bash call that runs a script, that a warning is for gets that warning once (`WARNINGS`):
@@ -68,7 +69,9 @@ export const WARNINGS = [
       "grammar-markdown: the build checks Markdown under `docs/grammar/`, and the scoped verify runs that check. Write `*a* / *b*`, not `*a*/*b*`; " +
       "in bold text put forms in backticks only. After writing or rewording prose there, run `npm run -s grammar-rows -- --prose <pages>` before the " +
       "scoped verify, and fix each page whose line does not say `0 with no verdict` and each noise entry it lists; a new sentence with *always*, " +
-      "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. When verify fails on `grammar rows`, grep " +
+      "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. Before the scoped verify, and before you commit (a " +
+      "scoped verify checks only uncommitted pages), run `npm run -s lint:ageben -- <pages>` (seconds; it prints learning-order hits, which are " +
+      "forms used before the page teaches them) and, when you touched an agent summary, `npm run -s lint:agent-summaries`. When verify fails on `grammar rows`, grep " +
       "`tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
   },
   {
@@ -162,6 +165,20 @@ export function runNames(command) {
   return [...new Set([...command.matchAll(/\bnpm\s+run(?:-script)?\s+(?:(?:-s|--silent)\s+)*([A-Za-z0-9:_.-]+)/g)].map((m) => m[1]))];
 }
 
+/** Whether a Bash command writes files: `sed -i`, `perl -i`, `writeFileSync`, `open(…, 'w')`, or a `>` / `tee` into a relative path or `root`. */
+function writes(command, root) {
+  if (/\b(?:sed|perl)\s+(?:-\S+\s+)*-[A-Za-z]*i/.test(command) || /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]/.test(command)) return true;
+  const targets = [...command.matchAll(/(?:^|[^>&0-9=-])>>?\s*([^\s&|;<>]+)|\btee\s+(?:-\S+\s+)*([^\s&|;<>]+)/g)].map((m) => m[1] ?? m[2]);
+  return targets.some((t) => !/^[/~$&]/.test(t) || t.startsWith(`${root}/`));
+}
+
+/** The repo-relative paths under docs/, src/, data/ or scripts/ that a Bash command writes, with the checkout `root` its cwd is in. */
+export function bashEdits(command, root) {
+  if (typeof command !== "string" || !writes(command, root)) return [];
+  const text = command.split(`${root}/`).join("");
+  return [...new Set([...text.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+}
+
 /** The git checkout holding `path` (a file or folder, which need not exist yet), or null. */
 function checkoutOf(path) {
   let dir = path;
@@ -188,8 +205,10 @@ export function callOf(input) {
   if (tool === "Bash") {
     const runs = runNames(args.command);
     const cwd = typeof input?.cwd === "string" ? input.cwd : process.cwd();
-    const root = runs.length ? checkoutOf(cwd) : null;
-    return root ? { root, edits: [], runs } : null;
+    const named = typeof args.command === "string" && /\b(?:docs|src|data|scripts)\//.test(args.command);
+    const root = runs.length || named ? checkoutOf(cwd) : null;
+    const edits = root ? bashEdits(args.command, root) : [];
+    return root && (runs.length || edits.length) ? { root, edits, runs } : null;
   }
   if (!["Edit", "Write", "MultiEdit"].includes(tool) || typeof args.file_path !== "string") return null;
   const file = isAbsolute(args.file_path) ? args.file_path : resolve(typeof input?.cwd === "string" ? input.cwd : process.cwd(), args.file_path);

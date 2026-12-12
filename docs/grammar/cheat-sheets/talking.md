@@ -177,14 +177,15 @@ The blank `-r` takes a vowel; the count is how many items you listed before it (
 | [Report a question](/questions#embedded-whether) | `zazozon vayebel derl zalazun vowurol.` | *Azozon sees whether Alazun walks.* | B |
 | [Blank belongs to *whether*](/fill-ask-roles#blank-in-dependent) | `yel zawan vanam derl zar vowurol.` | *Do you know who walks?* | I |
 | [Blank belongs to the outer question](/fill-ask-roles#blank-in-dependent) | `yel zawan vevemel darl zar vowurol.` | *Who do you think walks?* | I |
-| [Question you don't want answered](/more-turn-words#rhetorical): `yal` before `yel` | `yal yel ?zar vegemal.` | *Who cares?* (nobody) | I |
-| [Musing](/more-turn-words#rhetorical) | `yam yel ?zar vegemal.` | *Who really cares, though?* | I |
-| [Rhetorical for now](/more-turn-words#rhetorical) | `yar yel` | *Surely, as things stand…?* | I |
-| [Sounds like idle wondering](/more-turn-words#rhetorical) | `yal yem` | *I wonder who cares…* | I |
-| [Sounds like a check](/more-turn-words#rhetorical) | `yal yer` | *Just checking, it's Tuesday, right?* | I |
-| [Quiz](/more-turn-words#quiz): `yel` before `yal`, you know the answer | `yel yal ?zar dubogal vabuvul.` | *So who punched the box?* | I |
-| [Question demanded as an order](/more-turn-words#stacked-questions) | `yel yol` | *Tell me where you were.* | I |
-| [Question that hopes for *no*](/more-turn-words#stacked-questions) | `yel yul ? zawan vudurul.` | *You're not leaving, are you?* | I |
+| [Question you don't want answered](/more-turn-words#stacked-acts): `yal` before `yel` | `yal yel ?zar vegemal.` | *Who cares?* (nobody) | I |
+| [Musing](/more-turn-words#stacked-acts) | `yam yel ?zar vegemal.` | *Who really cares, though?* | I |
+| [Rhetorical for now](/more-turn-words#stacked-acts) | `yar yel` | *Surely, as things stand…?* | I |
+| [Sounds like idle wondering](/more-turn-words#stacked-acts) | `yal yem` | *I wonder who cares…* | I |
+| [Sounds like a check](/more-turn-words#stacked-acts) | `yal yer` | *Just checking, it's Tuesday, right?* | I |
+| [Quiz](/more-turn-words#stacked-acts): `yel` before `yal`, you know the answer | `yel yal ?zar dubogal vabuvul.` | *So who punched the box?* | I |
+| [Gentle quiz](/more-turn-words#stacked-acts) | `yem yal` | *I think you know this one…* | I |
+| [Question demanded as an order](/more-turn-words#stacked-acts) | `yel yol` | *Tell me where you were.* | I |
+| [Question that hopes for *no*](/more-turn-words#stacked-acts) | `yel yul ? zawan vudurul.` | *You're not leaving, are you?* | I |
 
 <PageBreak />
 

@@ -23,7 +23,7 @@ Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
 - #the-six-polar-words: 1 construction home, 3 closed words, 5 grammar row cites (src/grammar/)
 - #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
-- #answer-command: 6 grammar row cites (src/grammar/)
+- #answer-command: 8 grammar row cites (src/grammar/)
 - #check-backs: 1 rejection, 1 grammar row cite (src/grammar/)
 - #confirming-a-negative: 1 grammar row cite (src/grammar/)
 - #yes-no-with-single-item-standalone: 4 grammar row cites (src/grammar/)
@@ -38,7 +38,7 @@ Inbound links: npm run page-refs -- polar-inventory.md
 This page completes the short answer words. Six polar words let you agree, deny, take up or turn down an option, reject a loaded question, or decline to answer, each firmly, softly, or for now, and they answer a command as well as a claim. Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer. A question that already contains *not* is answered about that negative claim. A yes/no question can also check one named item with a join.
 
 ### The six polar words {#the-six-polar-words}
-<!-- Agent summary: six polar words = `y` + two vowels + ending. First vowel = family: `u` not, `a` add, `o` pass; second = what you answer: `o` the claim or the order, `e` this option, `a` the question's own premise (a claim takes `o` because there is no `aa` stack: only `ua` `uo` `ue` `ao` `ae` `oe`); the three `u` words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; with it you judge the question, you don't refuse to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l` firm, `-m` soft, `-r` for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e` words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`). Placement: alone (`yaol.`), before a body (`yaol zazozon vowurol.`), or as a check-back in the next turn; after polar word + body continue with `/x/`; a second polar word only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. -->
+<!-- Agent summary: six polar words = `y` + two vowels + ending. First vowel = family: `u` not, `a` add, `o` pass; second = what you answer: `o` the claim or the order, `e` this option, `a` the question's own premise (a claim takes `o` because there is no `aa` stack: only `ua` `uo` `ue` `ao` `ae` `oe`); the three `u` words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; with it you judge the question, you don't refuse to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l` firm, `-m` soft, `-r` for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e` words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`). Placement: alone (`yaol.`), before a body (`yaol zazozon vowurol.`), or as a check-back in the next turn; after polar word + body continue with `/x/`; a second polar word only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. Turn-edge slot (speech-moves#turn-edge): a polar word comes last, right before the body (in an answer where the act word would go; after `yel` in a check-back); no act word follows it. Endings: a closed vowel word, so the ending grades how you hold it, as on an act word. Insisting: only `!!` in front (`!!yael`), never said twice, because it is one answer. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/questions/polar.ts)
 form fuller | set parser.POLAR_CONSTRUCTIONS
@@ -96,7 +96,7 @@ With `yual` you judge the question. It isn't a refusal to answer: for that, use 
 
 #### Three endings {#polar-endings}
 
-Each polar word takes one of three endings. They follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
+Each polar word takes one of three endings. A polar word is a closed vowel word, as an [act word](/firm-soft#firm-or-soft-act) is, so its ending says how you hold the word. The endings follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
 
 <!-- cheat-sheet: talking -->
 | | `-l` firm | `-m` soft | `-r` for now |
@@ -229,7 +229,7 @@ After [two stacked act words](more-turn-words.md#stacked-acts), answer the first
 >
 > "Could you walk?" "Sure."
 
-For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
+For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it. That is how a polar word [insists](more-turn-words.md#insisting): it is one answer, so you never say it twice. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
 
 > `yom vowurol zawan. !!yael.`
 >
@@ -252,6 +252,8 @@ This table sums up which words answer which kind of turn:
 | Command (`yol`) | `yaol`, refuse with `yuol` | `yaom`, refuse with `yuom` |
 | Loaded question | `yual` | `yuam` |
 | Declined question | `yoel` | `yoem` |
+
+In the [opening of a turn](/speech-moves#turn-edge), a polar word comes last, right before the body: where the act word would go in an answer, and after `yel` in a check-back. No act word follows it, because a polar word is one answer and a question after it is a second turn.
 
 A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn. After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*). When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
 

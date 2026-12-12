@@ -196,7 +196,7 @@ On its own, outside a sentence, a foreign name or word is written with no role l
 When you talk about a person or a place, the usual choice is to respell the name: type it into the [lexicon](lexicon.md#respell) for an Ageben spelling that follows the English sound. Keep the span when the original spelling matters, such as a name you are spelling out for someone. The span is still correct anywhere else, only less usual.
 
 ### Calls and reactions (`/y/`) {#y-spans}
-<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
+<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/spans/core.ts)
 row ySpanType | word | open | rejects ySpanType
@@ -208,7 +208,7 @@ row ySpanType | word | open | rejects ySpanType
   reject: y(odoze).
 -->
 
-To call someone by a name of several words, or a foreign one (*Sam!*), or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
+To call someone by a name of several words, or a foreign one (*Sam!*), or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it takes the slot of a call or a reaction in the [opening of a turn](speech-moves.md#turn-edge), before the act word (the word that names a statement, question, or command).
 
 On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark says which. With it, the span calls the person:
 

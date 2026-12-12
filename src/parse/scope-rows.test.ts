@@ -63,7 +63,7 @@ describe("scope-rows", () => {
         ["greeting", null, ["reading:greeting"], false, "evidentiality.md#carry-forward"],
       ],
     );
-    assert.deepEqual(FRAME_KEYS["ask:rhetorical"], { family: "force", reach: "clause", anchor: "more-turn-words.md#rhetorical" });
+    assert.deepEqual(FRAME_KEYS["ask:rhetorical"], { family: "force", reach: "clause", anchor: "more-turn-words.md#stacked-acts" });
     assert.deepEqual(FRAME_KEYS["edge:vocative"], { family: "call", reach: "clause", anchor: "speech-moves.md#vocative" });
     assert.deepEqual(FRAME_KEYS["overlay:clause_hinge:g"], { family: "hinge", reach: "noun", anchor: "causation.md#if" });
   });
