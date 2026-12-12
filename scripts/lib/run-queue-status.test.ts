@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -68,6 +67,26 @@ function load(): Backlog {
   const backlog = loadBacklog(root, new Date());
   backlog.today = "2026-12-05";
   return backlog;
+}
+
+/**
+ * Runs `body` with a `git` that writes down what it was asked and prints nothing, alone on the PATH, and gives the
+ * list: one line for each git `body` started, whatever module started it.
+ */
+function gitsRun(body: () => void): string[] {
+  const bin = mkdtempSync(join(tmpdir(), "run-queue-status-bin-"));
+  const calls = join(bin, "calls");
+  writeFileSync(calls, "");
+  writeFileSync(join(bin, "git"), `#!/bin/sh\necho "$@" >> "${calls}"\n`, { mode: 0o755 });
+  const path = process.env["PATH"];
+  process.env["PATH"] = bin;
+  try {
+    body();
+    return readFileSync(calls, "utf8").split("\n").filter(Boolean);
+  } finally {
+    process.env["PATH"] = path;
+    rmSync(bin, { recursive: true, force: true });
+  }
 }
 
 /** An epic at p2 with a story that spent some points and a story after it, and a lone story at p1. */
@@ -191,33 +210,28 @@ describe("run-queue status", () => {
     );
   });
 
-  it("orders items of one priority by the older `created`, then the name, one with none last", () => {
+  it("orders items of one priority by the older `created`, then the name, one with none last, whose first commit it asks git for", () => {
     root = tempCheckout("run-queue-status-");
     for (const id of ["m", "n", "o", "q"]) put(lone(id));
     const seeded = seedRoot(root, world.stories).dump();
     const at = (id: string, created: string | null) => ({ ...(seeded.stories[id] as object), created });
     seedDump(root, { stories: { m: at("m", null), n: at("n", "2026-03-01T00:00:00.000Z"), o: at("o", "2026-02-01T00:00:00.000Z"), q: at("q", "2026-03-01T00:00:00.000Z") } });
-    assert.deepEqual(backlogView(load(), noLedger()).items.map((i) => i.name), ["o", "n", "q", "m"]);
+    const backlog = load();
+    let names: string[] = [];
+    // The view's own order reads `created` alone; its `next` lines ask git for the age of the one item with none.
+    const gits = gitsRun(() => (names = backlogView(backlog, noLedger()).items.map((i) => i.name)));
+    assert.deepEqual(names, ["o", "n", "q", "m"]);
+    assert.deepEqual(gits, ["log --format=%ct -- docs/backlog/stories/m.md"]);
   });
 
   it("runs no git: an item's age is its record's `created`", () => {
     const backlog = checkout();
-    const bin = mkdtempSync(join(tmpdir(), "run-queue-status-bin-"));
-    const calls = join(bin, "calls");
-    // A `git` that writes down what it was asked, alone on the PATH: any git the views start is on the list.
-    writeFileSync(join(bin, "git"), `#!/bin/sh\necho "$@" >> "${calls}"\n`, { mode: 0o755 });
-    const path = process.env["PATH"];
-    process.env["PATH"] = bin;
-    try {
+    // The list catches a git the views start, as the test above shows.
+    const gits = gitsRun(() => {
       assert.equal(backlogView(backlog, noLedger()).items.length, 2);
       assert.equal(statusLines(backlog, noLedger()).length, 6);
-      // The one call here shows the list catches a git, and that none came before it.
-      assert.equal(spawnSync("git", ["probe"]).status, 0);
-      assert.equal(readFileSync(calls, "utf8"), "probe\n");
-    } finally {
-      process.env["PATH"] = path;
-      rmSync(bin, { recursive: true, force: true });
-    }
+    });
+    assert.deepEqual(gits, []);
   });
 
   it("throws the store's error, naming the record, when a record does not parse", () => {
