@@ -16,6 +16,7 @@ import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot, seedSettings } fr
 import { limitsOf } from "./lib/run-queue-world.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/git-run.ts";
+import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./lib/git-mock.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { loadBacklog } from "./lib/backlog.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
@@ -71,10 +72,14 @@ function checkout(stories: Story[], states: Record<string, StoryState> = {}): st
   return root;
 }
 
-/** The command line as the user runs it: no Claude Code session in the environment. */
-const cli = (...argv: string[]) => run(argv, root, {});
+/** Git in a checkout that is no repository, as `checkout`'s is: every command fails. */
+const NO_REPO = mockGit({}, gitFail("fatal: not a git repository (or any of the parent directories): .git"));
+/** The command line as the user runs it: no Claude Code session in the environment, git as in {@link NO_REPO}. */
+const cli = (...argv: string[]) => run(argv, root, {}, NO_REPO);
 /** The command line as an agent runs it. */
-const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" });
+const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, NO_REPO);
+/** The command line with real git, in a checkout a test made a repository. */
+const gitCli = (...argv: string[]) => run(argv, root, {});
 /** What `run` returns for a command that fails: every line is an error. */
 const refused = (lines: string[], code: number) => ({ lines, errors: lines, code });
 
@@ -793,12 +798,8 @@ describe("backlog: follow-ups-prune", () => {
   it("with --stale, lists items naming only deleted paths with the deleting commit, and repeats, and writes nothing", () => {
     pruneCheckout();
     mkdirSync(join(root, "scripts"), { recursive: true });
-    writeFileSync(join(root, "scripts/brief.ts"), "// gone\n");
     writeFileSync(join(root, "scripts/kept.ts"), "// here\n");
-    commitCheckout();
-    must("rm", "-q", "scripts/brief.ts");
-    must("commit", "-q", "-m", "delete brief");
-    const deleted = must("rev-parse", "--short", "HEAD");
+    const fake = mockGit({ "log --diff-filter=D -1 --format=%h -- scripts/brief.ts": "abc1234" }, "");
     const items = [
       "## Items",
       "",
@@ -811,10 +812,11 @@ describe("backlog: follow-ups-prune", () => {
       "",
     ];
     writeFileSync(join(root, SOURCE), items.join("\n"));
-    const out = cli("follow-ups-prune", "--stale");
+    const out = run(["follow-ups-prune", "--stale"], root, {}, fake);
     assert.equal(out.code, 0);
+    assert.deepEqual(gitCalls(fake), ["scripts/brief.ts", "docs/x.md", "scripts/brief.ts"].map((path) => `log --diff-filter=D -1 --format=%h -- ${path}`));
     assert.deepEqual(out.lines, [
-      `item 1, 2026-12-01 (\`a.md\` P1): likely obsolete, scripts/brief.ts deleted in ${deleted}`,
+      `item 1, 2026-12-01 (\`a.md\` P1): likely obsolete, scripts/brief.ts deleted in abc1234`,
       "item 5, 2026-12-04 (`d.md` P1): repeat of item 3",
       "item 6, 2026-12-05 (`e.md` P1): repeat of item 4",
       `3 item(s) of ${SOURCE} likely stale`,
@@ -868,7 +870,7 @@ describe("backlog: migrate", () => {
     oldFiles();
     commitCheckout();
     const head = must("rev-parse", "HEAD");
-    const out = cli("migrate", "--write");
+    const out = gitCli("migrate", "--write");
     try {
       assert.equal(out.code, 0, out.lines.join("\n"));
       assert.equal(out.lines.at(-1), "`next --explain`, `next --count 10`, `refine`, `the runner's --status` read the same before and after");
@@ -882,7 +884,7 @@ describe("backlog: migrate", () => {
       assert.ok(!existsSync(join(root, STORIES_DIR, "c.state.json")));
       // The commands read the store the move left for the checkout.
       assert.deepEqual(cli("next"), { lines: ["when c ends: a (e.md, p2)"], errors: [], code: 0 });
-      assert.deepEqual(cli("migrate", "--write").code, 0);
+      assert.deepEqual(gitCli("migrate", "--write").code, 0);
     } finally {
       if (out.code === 0) storeFor(root).close();
     }
@@ -890,7 +892,9 @@ describe("backlog: migrate", () => {
 
   it("reports a checkout that is no git repository, every priority undated, and exits 0", () => {
     oldFiles();
-    const out = cli("migrate");
+    const fake = mockGit({}, gitFail("fatal: not a git repository (or any of the parent directories): .git"));
+    const out = run(["migrate"], root, {}, fake);
+    assert.deepEqual(gitCalls(fake), ["rev-parse --is-inside-work-tree"]);
     assert.deepEqual(out.lines, [
       "stories: 3 (todo 2, planned 1)",
       "stories in docs/backlog/stories/: 3",
@@ -1002,10 +1006,11 @@ describe("backlog: priority", () => {
 
   it("stages the priority of a story `main` does not have on the story whose run branch wrote it, and makes no commit", () => {
     checkout([story("a", { status: "running" })]);
-    commitCheckout();
-    must("checkout", "-q", "-b", "run/a");
+    let branch = "run/a";
+    const fake = mockGit({ [`cat-file -e main:${STORIES_DIR}/a.md`]: "", "cat-file": gitFail("fatal: path does not exist in 'main'"), "branch --show-current": () => branch });
+    const cli = (...argv: string[]) => run(argv, root, {}, fake);
+    const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, fake);
     assert.equal(cli("new", "c", "--epic", "e").code, 0);
-    const head = must("rev-parse", "HEAD");
     assert.deepEqual(agentCli("priority", "c", "2"), { lines: ["staged story c's p2 on a, by agent: it is set when a is done"], errors: [], code: 0 });
     assert.equal(storeFor(root).story(storyId("c")), null, "a story main does not have gets no record");
     assert.deepEqual(storeFor(root).story(storyId("a"))?.staged, { c: { value: 2, by: "agent", at: SEED_AT } });
@@ -1017,11 +1022,11 @@ describe("backlog: priority", () => {
       ["agent", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 3 }],
       ["user", { kind: "priority-staged", id: "a", story: "d", value: 4 }],
     ]);
-    assert.equal(must("rev-parse", "HEAD"), head);
-    assert.equal(must("rev-list", "--count", "--all"), "1");
     // Off a run branch no story holds the file, so the priority is the story's own.
-    must("checkout", "-q", "main");
+    branch = "main";
     assert.deepEqual(cli("priority", "c", "5"), { lines: ["set story c to p5, by user"], errors: [], code: 0 });
+    const asked = (id: string) => [`cat-file -e main:${STORIES_DIR}/${id}.md`, ...(id === "a" ? [] : ["branch --show-current"])];
+    assert.deepEqual(gitCalls(fake), [...asked("c"), ...asked("a"), ...asked("d"), ...asked("c")], "it reads git and commits nothing");
     assert.deepEqual(storeFor(root).story(storyId("c"))?.priority, { value: 5, by: "user", at: SEED_AT });
   });
 });
@@ -1094,13 +1099,15 @@ describe("backlog: decide", () => {
     ],
   };
 
-  /** A checkout that is a git repo, with story `a` parked on PARK and, when `epicToo`, epic `e.md` parked on its first decision. */
+  /** Git as `decide`'s commit of the story file asks it: every command answered, `rev-parse HEAD` with commit `c0ffee`. */
+  let fake: GitMock;
+  const cli = (...argv: string[]) => run(argv, root, {}, fake);
+  const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, fake);
+
+  /** A checkout with story `a` parked on PARK and, when `epicToo`, epic `e.md` parked on its first decision. */
   function parkedCheckout(epicToo = false): void {
     checkout([story("a", { body: `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. Name the flag.\n` })]);
-    assert.ok(git(root, "init", "-q", "-b", "main").ok);
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) assert.ok(git(root, "config", k, v).ok);
-    assert.ok(git(root, "add", "-A").ok);
-    assert.ok(git(root, "commit", "-q", "-m", "fixture").ok);
+    fake = mockGit({ "ls-files": (args) => `100644 ${"1".repeat(40)} 0\t${args.at(-1)}\0`, add: "", commit: "", "rev-parse HEAD": "c0ffee" });
     assert.ok(storeFor(root).apply({ kind: "parked", subject: { kind: "story", id: "a" }, park: PARK }, "runner").ok);
     if (epicToo) assert.ok(storeFor(root).apply({ kind: "parked", subject: { kind: "epic", id: "e.md" }, park: { ...PARK, by: "planner", decisions: [PARK.decisions[0]!] } }, "runner").ok);
   }
@@ -1119,10 +1126,9 @@ describe("backlog: decide", () => {
 
   it("commits the answer, records it, and adds nothing when run again", () => {
     parkedCheckout();
-    const first = cli("decide", "a", "1", "--accept");
-    assert.equal(first.code, 0, first.lines.join("\n"));
-    assert.equal(first.lines[0], "answered decision 1 of story a, by user");
-    assert.match(first.lines[1]!, /^ {2}committed [0-9a-f]{12}$/);
+    assert.deepEqual(cli("decide", "a", "1", "--accept"), { lines: ["answered decision 1 of story a, by user", "  committed c0ffee"], errors: [], code: 0 });
+    const story = `${STORIES_DIR}/a.md`;
+    assert.deepEqual(gitCalls(fake), [`ls-files -s -z -- ${story}`, `add --all -- ${story}`, `commit --only --quiet -m a: user decision 1 -- ${story}`, "rev-parse HEAD"]);
     assert.match(readFileSync(storyFile(root, "a"), "utf8"), /\*\*User decision \(\d{4}-\d{2}-\d{2}\):\*\* A\./);
     assert.deepEqual(cli("decide", "a", "1", "B"), { lines: ["story a: nothing to record", "  decision 1 answered already", "  no commit: the file holds the answers"], errors: [], code: 0 });
     assert.equal(storeFor(root).events().filter((e) => e.command.kind === "decision-answered").length, 1);
@@ -1194,7 +1200,8 @@ describe("backlog: state-log", () => {
 
   it("prints a long log's newest events and writes them all to a file under tmp/logs", () => {
     checkout([story("a")]);
-    for (let n = 1; n <= 42; n++) assert.equal(cli("priority", "a", String(n)).code, 0);
+    const onMain = mockGit({ "cat-file": "" });
+    for (let n = 1; n <= 42; n++) assert.equal(run(["priority", "a", String(n)], root, {}, onMain).code, 0);
     const { lines, code } = cli("state-log", "a");
     assert.equal(code, 0);
     assert.equal(lines[0], "42 events about story a; the last 40 follow, and all of them are in tmp/logs/backlog-state-log.txt");
@@ -1264,8 +1271,8 @@ describe("backlog: backup and restore", () => {
 });
 
 describe("backlog: done", () => {
-  /** A git checkout of `stories`, all committed, with lone story `a`'s handoff and an unrelated change left dirty. */
-  function doneCheckout(stories: Story[], ledger?: string): void {
+  /** A checkout of `stories`, with lone story `a`'s handoff and the ledger page when given. */
+  function doneFiles(stories: Story[], ledger?: string): void {
     checkout(stories);
     if (ledger !== undefined) {
       mkdirSync(join(root, LEDGER_REL, ".."), { recursive: true });
@@ -1273,6 +1280,11 @@ describe("backlog: done", () => {
     }
     mkdirSync(join(root, "docs/plans/active"), { recursive: true });
     writeFileSync(join(root, "docs/plans/active/a.md"), "# a\n");
+  }
+
+  /** {@link doneFiles} as a git checkout, all committed, with an unrelated change left dirty. */
+  function doneCheckout(stories: Story[]): void {
+    doneFiles(stories);
     writeFileSync(join(root, "TODO.md"), "before\n");
     writeFileSync(join(root, ".gitignore"), "tmp/\n.claude/worktrees/\n");
     assert.ok(git(root, "init", "-q", "-b", "main").ok);
@@ -1295,7 +1307,7 @@ describe("backlog: done", () => {
 
   it("moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {
     doneCheckout([lone("a"), story("b")]);
-    const r = cli("done", "a", "built and merged by hand");
+    const r = gitCli("done", "a", "built and merged by hand");
     assert.equal(r.code, 0, r.lines.join("\n"));
     assert.equal(r.lines[0], "story a is done, by user: built and merged by hand");
     assert.match(r.lines[1]!, new RegExp(`^ {2}committed [0-9a-f]{12}: ${STORIES_DIR}/a\\.md → ${DONE_STORIES_DIR}/a\\.md, deleted docs/plans/active/a\\.md$`));
@@ -1310,95 +1322,107 @@ describe("backlog: done", () => {
     assert.deepEqual(cli("done", "a", "again"), refused(["backlog: story `a` is done already"], 2));
   });
 
+  /**
+   * Git as `done` asks it: `paths` listed under the story's run state, each commit's command answered with commit
+   * `c0ffee`, and `more` (a worktree, a branch) on top; any other branch is none.
+   */
+  const doneGit = (paths: string[] = [], more: Record<string, GitAnswer> = {}): GitMock =>
+    mockGit({
+      "ls-files -s": (args) => `100644 ${"1".repeat(40)} 0\t${args.at(-1)}\0`,
+      "ls-files --": paths.join("\n"),
+      add: "",
+      commit: "",
+      "rev-parse HEAD": "c0ffee",
+      "rev-parse --verify": gitFail(""),
+      ...more,
+    });
+  /** The commands of `commitFiles`'s commit of `paths` with `message`. */
+  const committed = (paths: string[], message: string): string[] => [...paths.map((path) => `ls-files -s -z -- ${path}`), `add --all -- ${paths.join(" ")}`, `commit --only --quiet -m ${message} -- ${paths.join(" ")}`, "rev-parse HEAD"];
+  const FROM = `${STORIES_DIR}/a.md`;
+  const TO = `${DONE_STORIES_DIR}/a.md`;
+  const HANDOFF = "docs/plans/active/a.md";
+
   it("sets the story's ledger opportunity to done in the same commit, and says so when the ledger refuses", () => {
-    doneCheckout([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], LEDGER);
-    const r = cli("done", "a", "built by hand");
-    assert.equal(r.code, 0, r.lines.join("\n"));
-    assert.match(r.lines[1]!, /, ledger opportunity slow-scan set to done$/);
+    doneFiles([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], LEDGER);
+    const fake = doneGit();
+    const ledger = LEDGER_REL.replace(/\\/g, "/");
+    assert.deepEqual(run(["done", "a", "built by hand"], root, {}, fake).lines, ["story a is done, by user: built by hand", `  committed c0ffee: ${FROM} → ${TO}, deleted ${HANDOFF}, ledger opportunity slow-scan set to done`]);
     assert.match(ledgerText(), /- \*\*Status:\*\* done\n/);
-    assert.equal(must("log", "-1", "--format=%s"), `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted and its ledger opportunity slow-scan set to done`);
-    assert.ok(must("show", "--name-only", "--format=", "HEAD").split("\n").includes(LEDGER_REL.replace(/\\/g, "/")));
-    assert.equal(must("status", "--porcelain"), "M TODO.md");
-    const refused = cli("done", "b", "built by hand");
+    assert.deepEqual(gitCalls(fake), [
+      "ls-files -- docs/plans/run-state/a",
+      ...committed([TO, ledger, FROM, HANDOFF], `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted and its ledger opportunity slow-scan set to done`),
+      "rev-parse --verify --quiet refs/heads/run/a",
+    ]);
+    const refused = run(["done", "b", "built by hand"], root, {}, fake);
     assert.equal(refused.code, 0, refused.lines.join("\n"));
     assert.match(refused.lines.at(-1)!, /^ {2}could not set its ledger opportunity no-such-key to done \(.*no opportunity no-such-key\): set it by hand with `npm run -s optimization-ledger -- --set no-such-key done`$/);
     assert.equal(storeFor(root).story(storyId("b"))?.life.status, "done");
   });
 
   it("makes no commit for a story whose file is in done/ already, and names a finished epic", () => {
-    doneCheckout([story("e1"), lone("a")]);
-    rmSync(join(root, "docs/plans/active/a.md"));
+    doneFiles([story("e1"), lone("a")]);
     renameSync(join(root, STORIES_DIR, "e1.md"), join(root, DONE_STORIES_DIR, "e1.md"));
-    must("add", "-A", STORIES_DIR, DONE_STORIES_DIR, "docs/plans");
-    must("commit", "-q", "-m", "by hand");
-    const head = must("rev-parse", "HEAD");
-    assert.deepEqual(agentCli("done", "e1", "merged by hand"), {
+    const fake = doneGit();
+    assert.deepEqual(run(["done", "e1", "merged by hand"], root, { CLAUDECODE: "1" }, fake), {
       lines: ["story e1 is done, by agent: merged by hand", `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`, "  epic e.md is finished: close it with `npm run backlog -- close-epic e.md`"],
       errors: [],
       code: 0,
     });
-    assert.equal(must("rev-parse", "HEAD"), head);
+    assert.deepEqual(gitCalls(fake), ["ls-files -- docs/plans/run-state/e1", "rev-parse --verify --quiet refs/heads/run/e1"]);
     assert.equal(storeFor(root).story(storyId("e1"))?.life.status, "done");
   });
 
-  /** Story `a`'s run worktree on `run/a`, with one commit, merged into main when `merged`. */
-  function runWorktree(merged: boolean): string {
+  /** Story `a`'s run worktree, with a hook fire in its run state. */
+  function runWorktree(): { dir: string; fire: string } {
     const dir = join(root, ".claude/worktrees/a");
-    must("worktree", "add", "-q", dir, "-b", "run/a");
-    writeFileSync(join(dir, "built.txt"), "built\n");
-    must("-C", dir, "add", "built.txt");
-    must("-C", dir, "commit", "-q", "-m", "build a");
-    if (merged) must("merge", "-q", "--ff-only", "run/a");
-    return dir;
-  }
-
-  it("deletes the run state in its commit, folds the worktree's run state, and removes the worktree and its merged branch", () => {
-    doneCheckout([lone("a")]);
-    mkdirSync(join(root, "docs/plans/run-state/a"), { recursive: true });
-    writeFileSync(join(root, "docs/plans/run-state/a/state.json"), "{}\n");
-    must("add", "docs/plans/run-state");
-    must("commit", "-q", "-m", "run state");
-    const dir = runWorktree(true);
     const fire = JSON.stringify({ t: "2026-12-10T10:00:00.000Z", hook: "h", kind: "nudge", session: "s" });
     mkdirSync(join(dir, "tmp/state"), { recursive: true });
     writeFileSync(join(dir, "tmp/state/hook-fires.jsonl"), `${fire}\n`);
-    const r = cli("done", "a", "built by hand");
-    assert.equal(r.code, 0, r.lines.join("\n"));
-    assert.match(r.lines[1]!, /, deleted docs\/plans\/active\/a\.md, deleted docs\/plans\/run-state\/a\/$/);
-    assert.deepEqual(r.lines.slice(2), ["  fold-run-state: full-runs.jsonl 0 → 0, rate-limits.jsonl 0 → 0, hook-fires.jsonl 0 → 1, 0 phase reports copied", "  removed worktree .claude/worktrees/a", "  deleted branch run/a"]);
+    return { dir, fire };
+  }
+
+  it("deletes the run state in its commit, folds the worktree's run state, and removes the worktree and its merged branch", () => {
+    doneFiles([lone("a")]);
+    const state = "docs/plans/run-state/a/state.json";
+    mkdirSync(join(root, state, ".."), { recursive: true });
+    writeFileSync(join(root, state), "{}\n");
+    const { dir, fire } = runWorktree();
+    const fake = doneGit([state], { "worktree remove": "", "rev-parse --verify": "", "branch -d": "" });
+    const r = run(["done", "a", "built by hand"], root, {}, fake);
+    assert.deepEqual(r.lines.slice(1), [
+      `  committed c0ffee: ${FROM} → ${TO}, deleted ${HANDOFF}, deleted docs/plans/run-state/a/`,
+      "  fold-run-state: full-runs.jsonl 0 → 0, rate-limits.jsonl 0 → 0, hook-fires.jsonl 0 → 1, 0 phase reports copied",
+      "  removed worktree .claude/worktrees/a",
+      "  deleted branch run/a",
+    ]);
     assert.equal(readFileSync(join(root, "tmp/state/hook-fires.jsonl"), "utf8"), `${fire}\n`);
-    assert.ok(!existsSync(dir) && !existsSync(join(root, "docs/plans/run-state/a")));
-    assert.ok(!git(root, "rev-parse", "--verify", "--quiet", "refs/heads/run/a").ok);
-    assert.match(must("log", "-1", "--format=%s"), /its handoff deleted and its run state deleted$/);
+    assert.ok(!existsSync(join(root, "docs/plans/run-state/a")), "the run state's folder, left empty, goes");
+    assert.deepEqual(gitCalls(fake).slice(-4), ["rev-parse HEAD", `worktree remove ${dir}`, "rev-parse --verify --quiet refs/heads/run/a", "branch -d run/a"]);
+    assert.match(gitCalls(fake).find((c) => c.startsWith("commit"))!, /its handoff deleted and its run state deleted -- .* docs\/plans\/run-state\/a\/state\.json$/);
   });
 
-  it("keeps a worktree with untracked work and a branch main lacks commits of, and still marks the story done", () => {
-    doneCheckout([lone("a")]);
-    const dir = runWorktree(false);
-    writeFileSync(join(dir, "notes.txt"), "unsaved\n");
-    const r = cli("done", "a", "built by hand");
-    assert.equal(r.code, 0, r.lines.join("\n"));
-    assert.match(r.lines[2]!, /^ {2}kept worktree \.claude\/worktrees\/a: git worktree remove refused: .*untracked/);
-    assert.match(r.lines[3]!, /^ {2}kept branch run\/a: git branch -d refused: .*used by worktree/);
-    assert.ok(existsSync(join(dir, "notes.txt")) && git(root, "rev-parse", "--verify", "--quiet", "refs/heads/run/a").ok);
+  it("keeps a worktree and a branch git refuses to remove, with git's first line, and still marks the story done", () => {
+    doneFiles([lone("a")]);
+    runWorktree();
+    const fake = doneGit([], {
+      "worktree remove": gitFail("fatal: '.claude/worktrees/a' contains modified or untracked files, use --force to delete it\nmore"),
+      "rev-parse --verify": "",
+      "branch -d": gitFail("error: the branch 'run/a' is not fully merged"),
+    });
+    const r = run(["done", "a", "built by hand"], root, {}, fake);
+    assert.deepEqual(r.lines.slice(3), [
+      "  kept worktree .claude/worktrees/a: git worktree remove refused: fatal: '.claude/worktrees/a' contains modified or untracked files, use --force to delete it",
+      "  kept branch run/a: git branch -d refused: error: the branch 'run/a' is not fully merged",
+    ]);
     assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
   });
 
-  it("keeps a branch with commits main lacks when there is no worktree", () => {
-    doneCheckout([lone("a")]);
-    must("worktree", "remove", runWorktree(false));
-    const r = cli("done", "a", "built by hand");
-    assert.equal(r.code, 0, r.lines.join("\n"));
-    assert.match(r.lines.at(-1)!, /^ {2}kept branch run\/a: git branch -d refused: .*not fully merged/);
-    assert.equal(r.lines.length, 3);
-  });
-
   it("refuses `--by user` in a Claude Code session and a story it does not have, and writes nothing", () => {
-    doneCheckout([lone("a")]);
-    const head = must("rev-parse", "HEAD");
-    assert.deepEqual(agentCli("done", "a", "r", "--by", "user"), refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent marks a story done as `agent`"], 2));
-    assert.deepEqual(cli("done", "zz", "r"), refused(["backlog: no story `zz`"], 2));
-    assert.equal(must("rev-parse", "HEAD"), head);
+    doneFiles([lone("a")]);
+    const fake = mockGit();
+    assert.deepEqual(run(["done", "a", "r", "--by", "user"], root, { CLAUDECODE: "1" }, fake), refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent marks a story done as `agent`"], 2));
+    assert.deepEqual(run(["done", "zz", "r"], root, {}, fake), refused(["backlog: no story `zz`"], 2));
+    assert.deepEqual(gitCalls(fake), []);
     assert.equal(storeFor(root).events().filter((e) => e.command.kind === "marked-done").length, 0);
   });
 });

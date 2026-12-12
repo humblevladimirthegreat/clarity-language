@@ -46,7 +46,7 @@ import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACT
 import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
-import { git } from "./lib/git-run.ts";
+import { git as realGit, type GitRun } from "./lib/git-run.ts";
 import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from "./lib/backlog-areas.ts";
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
@@ -933,7 +933,7 @@ const removed = (kind: "story" | "epic", id: string): Command => ({ kind: "remov
  * have yet, set from the run branch `run/<parent>` that wrote it, gets no record of its own: the priority is staged
  * on `<parent>`'s record and becomes the story's when `<parent>` is done. Every other story's is set on its record.
  */
-function storyPriority(root: Checkout, id: string, value: number | null): Command {
+function storyPriority(root: Checkout, id: string, value: number | null, git: GitRun): Command {
   const set: Command = { kind: "priority-set", subject: { kind: "story", id }, value };
   const path = relative(root, storyFile(root, id)).replace(/\\/g, "/");
   if (git(root, "cat-file", "-e", `main:${path}`).ok) return set;
@@ -943,7 +943,7 @@ function storyPriority(root: Checkout, id: string, value: number | null): Comman
 }
 
 /** Writes story `args.id`'s file, then its priority and its skipped retro, when asked for, as commands by `by`. */
-function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>, by: Who): string[] {
+function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>, by: Who, git: GitRun): string[] {
   if (!PLAN_ID.test(args.id)) throw new Error(`\`${args.id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
   if (existsSync(storyFile(root, args.id)) || backlog.stories.some((s) => s.id.toLowerCase() === args.id.toLowerCase())) throw new Error(`story \`${args.id}\` exists`);
   if (args.epic !== null) {
@@ -980,7 +980,7 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
   try {
     if (args.priority !== null) {
-      const command = storyPriority(root, args.id, args.priority);
+      const command = storyPriority(root, args.id, args.priority, git);
       send(root, command, by);
       if (command.kind === "priority-staged") out.push(`staged its priority on ${command.id}, to be set when ${command.id} is done`);
     }
@@ -1089,7 +1089,7 @@ function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
  * records it done. A ledger that refuses the change leaves the rest to go on, with a line that says why. Checks everything before it writes: a story done
  * already, one in the cloud, and one a live runner holds are refused. A refused commit leaves the store unchanged.
  */
-function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv): string[] {
+function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv, git: GitRun): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent marks a story done as \`agent\``);
   const by = args.by ?? writerOf(env);
   const s = backlog.stories.find((x) => x.id === args.id);
@@ -1126,7 +1126,7 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
   }
   const out = [`story ${s.id} is done, by ${by}: ${args.reason}`];
   out.push(commit ? `  committed ${commit.slice(0, 12)}: ${[...(moved ? [`${from} → ${to}`] : []), ...(gone.includes(handoff) ? [`deleted ${handoff}`] : []), ...(runState.length ? [`deleted ${RUN_STATE_DIR}/${s.id}/`] : []), ...(ledger.write ? [`ledger opportunity ${s.opportunity} set to done`] : [])].join(", ")}` : `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`);
-  out.push(...cleanUpRun(root, s.id));
+  out.push(...cleanUpRun(root, s.id, git));
   if (s.epic !== null && finishedEpic(backlog, md(s.epic), s.id)) out.push(`  epic ${md(s.epic)} is finished: close it with \`npm run backlog -- close-epic ${md(s.epic)}\``);
   if (ledger.note) out.push(`  ${ledger.note}`);
   return out;
@@ -1167,7 +1167,7 @@ function rmEmptyDirs(dir: string): void {
  * `git branch -d`, neither forced, so git keeps a worktree with uncommitted or untracked work and a branch that holds
  * commits the checkout's branch lacks. Gives a line for each step, and for each one refused what to do by hand.
  */
-function cleanUpRun(root: Checkout, id: string): string[] {
+function cleanUpRun(root: Checkout, id: string, git: GitRun): string[] {
   const out: string[] = [];
   const dir = worktreePath(id, root);
   const at = relative(root, dir).replace(/\\/g, "/");
@@ -1221,7 +1221,7 @@ function followUpsPrune(root: Checkout, backlog: Backlog, write: boolean): strin
 }
 
 /** The `follow-ups.md` epic's **Source:** items likely stale (`staleItems`), one line each, and their count; writes nothing. */
-function followUpsStale(root: Checkout, backlog: Backlog): string[] {
+function followUpsStale(root: Checkout, backlog: Backlog, git: GitRun): string[] {
   const source = backlog.epics.get(FOLLOW_UPS_EPIC)?.standing?.source;
   if (source === undefined) return followUpsPrune(root, backlog, false).slice(0, 1);
   const deletedIn = (path: string): string | null => {
@@ -1239,7 +1239,7 @@ const hasStory = (root: Checkout, id: string): boolean => PLAN_ID.test(id) && ex
  * Sets the priority of a story or an epic that has a file, as `--by` names or as `writerOf` says. In a Claude Code
  * session `--by user` and `--by ui` are refused, so an agent's priority is never recorded as a person's.
  */
-function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv): string[] {
+function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv, git: GitRun): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``);
   const by = args.by ?? writerOf(env);
   const { kind, id } = args.subject;
@@ -1249,7 +1249,7 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
     return [`set epic ${id} to ${p(args.value)}, by ${by}`];
   }
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
-  const command = storyPriority(root, id, args.value);
+  const command = storyPriority(root, id, args.value, git);
   send(root, command, by);
   if (command.kind !== "priority-staged") return [`set story ${id} to ${p(args.value)}, by ${by}`];
   return [`staged story ${id}'s ${p(args.value)} on ${command.id}, by ${by}: it is set when ${command.id} is done`];
@@ -1260,7 +1260,7 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
  * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
  * refused commit throws its reason, having changed nothing in the store.
  */
-function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv): string[] {
+function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv, git: GitRun): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
   const by = args.by ?? writerOf(env);
   const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now: () => new Date() });
@@ -1347,27 +1347,27 @@ function restore(root: Checkout): { lines: string[]; code: number } {
  * backlog's lines and the runner's line without the machine load, which another process samples meanwhile. Throws
  * the store's error when a record does not parse.
  */
-export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = process.env): Record<string, string[]> {
+export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Record<string, string[]> {
   const root = checkoutAt(path);
   storeFor(root).all();
   const backlog = loadBacklog(root, new Date());
-  const status = runnerStatus(root, env, process.ppid, { backlog });
+  const status = runnerStatus(root, env, process.ppid, { backlog, claims: { git } });
   return {
     "next --explain": nextLines(backlog, true),
     "next --count 10": queueLines(backlog, { explain: false, count: 10, slots: false, parallel: null }),
-    refine: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))),
+    refine: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git),
     "the runner's --status": [...statusLines(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), ...runnerLine({ ...status, load: null }, at).split("\n")],
   };
 }
 
-/** `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}. */
+/** `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}, read with `opts.git`. */
 export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "views"> & { views?: MigrateWriteOptions["views"] } = {}): MigrateOutcome {
-  return migrateWrite(checkoutAt(root), { views: migrationViews, ...opts });
+  return migrateWrite(checkoutAt(root), { views: (checkout, at) => migrationViews(checkout, at, process.env, opts.git ?? realGit), ...opts });
 }
 
 /** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`, whose lines are the errors. */
-function doctorRun(root: Checkout): Outcome {
-  const found = doctor(root);
+function doctorRun(root: Checkout, git: GitRun): Outcome {
+  const found = doctor(root, { git });
   const stops = found.filter((l) => l.severity === "stop");
   return { lines: found.flatMap(doctorText), errors: stops.flatMap(doctorText), code: stops.length ? 1 : 0 };
 }
@@ -1390,9 +1390,9 @@ export type Outcome = { lines: string[]; errors: string[]; code: number };
  * Runs one command on the checkout at `root`; returns its lines, the lines among them built from an error or a
  * refusal, and its exit code. A command that does not say which of its lines are errors has them all as errors when
  * it exits nonzero, and none when it exits 0. A bad command line or story id exits 2, and so does a store that cannot
- * be opened or refuses a write. `env` says who is writing (`writerOf`).
+ * be opened or refuses a write. `env` says who is writing (`writerOf`), `git` runs its git.
  */
-export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): Outcome {
+export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Outcome {
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);
@@ -1400,17 +1400,17 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
     const lines = [`backlog: ${(e as Error).message}`];
     return { lines, errors: lines, code: 2 };
   }
-  return runArgs(args, path, env);
+  return runArgs(args, path, env, git);
 }
 
 /** {@link run} on a command line already read. */
-export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): Outcome {
-  const r = runCommand(args, path, env);
+export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Outcome {
+  const r = runCommand(args, path, env, git);
   return { lines: r.lines, errors: r.errors ?? (r.code ? r.lines : []), code: r.code };
 }
 
 /** {@link runArgs}, with `errors` left out where every line of a nonzero exit is one. */
-function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { lines: string[]; errors?: string[]; code: number } {
+function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git: GitRun): { lines: string[]; errors?: string[]; code: number } {
   let root: Checkout;
   try {
     root = checkoutAt(path);
@@ -1420,25 +1420,25 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { 
   const by = writerOf(env);
   try {
     if (args.command === "migrate" && args.write) {
-      const { lines, code } = migrateToStore(root);
+      const { lines, code } = migrateToStore(root, { git });
       return { lines, code };
     }
     if (args.command === "migrate") {
       const upgrade = upgradeDryRun(root);
       if (upgrade) return upgrade;
       // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
-      const { store, lines, errors, code } = migrateDryRun(root);
+      const { store, lines, errors, code } = migrateDryRun(root, { git });
       store.close();
       return { lines, errors, code };
     }
     // These load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
     if (args.command === "backup") return backup(root);
     if (args.command === "restore") return restore(root);
-    if (args.command === "doctor") return doctorRun(root);
-    if (args.command === "priority") return { lines: setPriority(root, args, env), code: 0 };
+    if (args.command === "doctor") return doctorRun(root, git);
+    if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
-    if (args.command === "decide") return { lines: answerDecisions(root, args, env), code: 0 };
+    if (args.command === "decide") return { lines: answerDecisions(root, args, env, git), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root);
     const backlog = loadBacklog(root, new Date());
@@ -1453,24 +1453,24 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { 
       case "graph":
         return { lines: graphLines(backlog, args.epic, args.mermaid), code: 0 };
       case "new":
-        return { lines: newStory(root, backlog, args, by), code: 0 };
+        return { lines: newStory(root, backlog, args, by, git), code: 0 };
       case "turn-down":
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
       case "done":
-        return { lines: markStoryDone(root, backlog, args, env), code: 0 };
+        return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
       case "refill": {
-        const r = writeRefill(root, args.epic);
+        const r = writeRefill(root, args.epic, { git });
         return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };
       }
       case "close-epic":
         return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
       case "areas":
-        if (args.id === null) return { lines: doneAreasLines(root, backlog, args.disagree), code: 0 };
-        return { lines: args.set ? setStoryAreas(backlog, args.id, args.set) : storyAreasLines(root, backlog, args.id), code: 0 };
+        if (args.id === null) return { lines: doneAreasLines(root, backlog, args.disagree, git), code: 0 };
+        return { lines: args.set ? setStoryAreas(backlog, args.id, args.set) : storyAreasLines(root, backlog, args.id, git), code: 0 };
       case "refine":
-        return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
+        return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git), code: 0 };
       case "follow-ups-prune":
-        return { lines: args.stale ? followUpsStale(root, backlog) : followUpsPrune(root, backlog, args.write), code: 0 };
+        return { lines: args.stale ? followUpsStale(root, backlog, git) : followUpsPrune(root, backlog, args.write), code: 0 };
     }
   } catch (e) { // fallback: user input that is reported: a bad story id, or a store that cannot be opened or refuses a write, is printed and exits 2
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
@@ -1486,7 +1486,7 @@ function main(): void {
   } catch (e) {
     return cli.refuse((e as Error).message);
   }
-  const { lines, errors, code } = runArgs(args);
+  const { lines, errors, code } = runArgs(args, REPO_ROOT, process.env, realGit);
   let next = 0;
   for (const line of lines) {
     if (line === errors[next]) {
