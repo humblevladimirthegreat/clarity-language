@@ -17,6 +17,7 @@ import { unknownWords } from "./lexicon-check.js";
 import { loadPromptContext } from "./llm-examples.js";
 import { promptForPassage } from "./llm-passage.js";
 import { withShape } from "./word-shape-rows.js";
+import { isParseRejection } from "./try-parse.js";
 
 const { checkAmbiguity, constructions, checkLexicon, llmPrompt, loose, examples, json, rejections, at, args } = parseArgsOrExit(process.argv.slice(2));
 
@@ -65,8 +66,9 @@ if (llmPrompt) {
         // A lone word (one word, no period) is a word span to lint:ageben, which counts its token id and every id the word carries.
         if (classifyAgebenSpan(input) === "word") ids = wordSpanConstructions(input, tables);
         else ids = parseWithTables(input, tables, { constructions: true }).constructions ?? [];
-      } catch {
+      } catch (error) {
         // The report already shows the parse error.
+        if (!isParseRejection(error)) throw error;
       }
       const lines = draftOrder.check(ids);
       for (const line of lines) report.lines.push(`  ${line}`);
@@ -102,8 +104,8 @@ if (llmPrompt) {
         }
       }
       return { input, result };
+      // fallback: user input that is reported: each failure is printed for its input, so one bad input does not end the batch.
     } catch (error) {
-      // Record any failure (sentence or word level) so one bad input does not end the batch.
       failed = true;
       const message = error instanceof Error ? error.message : String(error);
       const id = rejections ? rejectionOf(error) : undefined;

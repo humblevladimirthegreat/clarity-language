@@ -20,6 +20,7 @@ import type { ClassifyTables } from "./classify.js";
 import { enforceTones } from "./enforce-word.js";
 import { CONTEXT_PASSES } from "./mark-context.js";
 import { tokenizeUtterance } from "./tokenize.js";
+import { isParseRejection } from "./try-parse.js";
 
 /** What settles a decision: the word before it (`itself`), the next word by design (`word`), or a join later on (`join`). */
 export type Settles = "itself" | "word" | "join";
@@ -166,6 +167,7 @@ export function walkContext(tables: ClassifyTables, roots: string[] = ["docs/gra
       try {
         tokens = contextTokens(example.text, tables);
       } catch (e) {
+        if (!isParseRejection(e)) throw e;
         skipped.push(`${file}: ${example.text}: ${(e as Error).message}`);
         continue;
       }

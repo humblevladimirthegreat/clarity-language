@@ -9,6 +9,7 @@
  */
 
 import { isKindReference, predicateAdjs } from "./ast-walk.js";
+import { assertNever } from "../assert.js";
 import { isClauseAdverb } from "./classify.js";
 import type {
   Clause,
@@ -195,7 +196,7 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
       return one(group(kids));
     }
     default:
-      return [];
+      return assertNever(unit, "unit");
   }
 }
 

@@ -4,13 +4,18 @@ import { type HookJob } from "./hook-jobs.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
 
+/** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
+export class GlossLabelError extends Error {
+  override name = "GlossLabelError";
+}
+
 /**
  * A closed gloss table's label for `key`; a missing key or row throws, naming the table, never a placeholder
  * (code-layout.md#fail-loudly).
  */
 export function labelOf(table: Readonly<Record<string, string>>, key: string | undefined, what: string): string {
   const label = key !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
-  if (label === undefined) throw new Error(`no ${what} gloss label for ${JSON.stringify(key)}`);
+  if (label === undefined) throw new GlossLabelError(`no ${what} gloss label for ${JSON.stringify(key)}`);
   return label;
 }
 

@@ -16,11 +16,12 @@ import { sameRoleLabel } from "./morph-gloss-labels.js";
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
-import type { MorphGlossContext } from "./morph-gloss-tables.js";
+import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
 import { POINT_BACK_HOOKS, TIME_HOOKS, TIME_JOINS } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
+import { isParseRejection } from "./try-parse.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
 /** The endings a content root is glossed under when building the index: **-l**, **-m**, **-n**. */
@@ -67,8 +68,10 @@ function glossOne(surface: string, tables: ClassifyTables, ctx: MorphGlossContex
     const word = classify(words[0]!, tables);
     if (word.raw !== surface) return undefined;
     return morphGlossFor(word, tables, ctx);
-  } catch {
-    return undefined;
+  } catch (error) {
+    // The index tries every spelling in every context: a rejected word, or one with no label in that context, adds nothing.
+    if (isParseRejection(error) || error instanceof GlossLabelError) return undefined;
+    throw error;
   }
 }
 
@@ -250,8 +253,9 @@ export function indexLineForms(index: GlossIndex, lines: readonly string[], tabl
       for (const { raw, gloss } of morphGlossWords(line, tables, parses?.get(line))) {
         if (!gloss.includes("[") && !raw.includes("[")) add(index.forms, gloss, raw);
       }
-    } catch {
-      // Unparseable doc lines contribute nothing.
+    } catch (error) {
+      // Rejected doc lines contribute nothing.
+      if (!isParseRejection(error)) throw error;
     }
   }
 }

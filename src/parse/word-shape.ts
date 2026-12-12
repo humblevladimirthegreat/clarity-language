@@ -2,6 +2,7 @@
 // reservation rows' shapes the string has. The template's parts are read off the raw letters, backtracking, with no
 // word grammar: `spell` a listed spelling, `root` a content root, `body` a number body the row's `NumberBody` picks out,
 // `slot` a PoS letter, `rest` any letters left.
+import { assertNever } from "../assert.js";
 import type { NumberBody, SlotTemplate, TemplateItem, TemplatePosition } from "../grammar/types.js";
 import { bodyMatches } from "./number-body.js";
 import type { LexWord } from "./types.js";
@@ -46,7 +47,8 @@ function positionEnds(text: string, from: number, position: TemplatePosition): n
   const kinds = (["spell", "root", "body", "slot", "rest"] as const).filter((key) => position[key] !== undefined);
   if (kinds.length !== 1) throw new Error(`word template position "${position.name}": one of spell, root, body, slot, rest (has ${kinds.join(", ") || "none"})`);
   let ends: number[];
-  switch (kinds[0]) {
+  const kind = kinds[0]!;
+  switch (kind) {
     case "spell":
       ends = position.spell!.filter((spelling) => spelling && text.startsWith(spelling, from)).map((spelling) => from + spelling.length);
       break;
@@ -63,9 +65,12 @@ function positionEnds(text: string, from: number, position: TemplatePosition): n
       ends = slot.letters.filter((letter) => text.startsWith(letter, from)).map((letter) => from + letter.length);
       break;
     }
-    default:
+    case "rest":
       ends = [];
       for (let end = from + 1; end <= text.length; end++) ends.push(end);
+      break;
+    default:
+      return assertNever(kind, "template position kind");
   }
   return [...new Set(ends)].filter((end) => cutOk(text, end));
 }

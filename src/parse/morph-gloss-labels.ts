@@ -10,7 +10,7 @@ import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -67,6 +67,8 @@ const HOOK_SPAN: Record<string, string> = {
 
 /** A hook's gloss by the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
 export function hookLabel(form: string, ctx: MorphGlossContext): string {
+  // A hook form in no table is a word the lexicon cannot gloss; a known hook with no row for its job is a bug.
+  if (![HOOK_SPAN, HOOK_EXTRA_NOUN, HOOK_JOB, HOOK_IN_CLAUSE].some((table) => Object.hasOwn(table, form))) throw new UnknownWordError(form);
   const job = ctx.hookJob;
   switch (job) {
     case "span":
@@ -118,7 +120,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
       ua: ["reject-premise", "question-framing"],
     };
     const action = verbalDependent[series];
-    invariant(action, () => `no verbal dependent gloss label for "${series}"`);
+    if (!action) throw new GlossLabelError(`no verbal dependent gloss label for "${series}"`);
     return action[0];
   }
 
@@ -214,7 +216,7 @@ function fenceJoinLabel(
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
   const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? JOIN_SERIES[series]?.job;
-  invariant(job !== undefined, () => `no join series "${series}"`);
+  if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
   if (ending === "m") return `${job}.open`;
   if (ending === "n") return `${job}.named`;
   return job;
@@ -232,7 +234,7 @@ function restrictorLabel(
     if (series === "u") return "some-other-time";
     if (series === "o") return fillAsk ? "when-best" : "preferred-time";
     if (series === "oe") return "equally-often";
-    throw new Error(`no restrictor gloss label for "${series}-r"`);
+    throw new GlossLabelError(`no restrictor gloss label for "${series}-r"`);
   }
   const open = ending === "m" ? ".open" : "";
   if (series === "a") {
@@ -249,7 +251,7 @@ function restrictorLabel(
   if (series === "ue") return `anytime-except${open}`;
   if (series === "ao") return `when-in-order${open}`;
   if (series === "uo") return `when-last${open}`;
-  throw new Error(`no restrictor gloss label for "${series}"`);
+  throw new GlossLabelError(`no restrictor gloss label for "${series}"`);
 }
 
 /** A numeric prefix's speech marker as its shorthand symbol (number-markers.md#writing-preferred-shorthand). */

@@ -9,7 +9,9 @@ import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../repo-paths.js";
 import type { ClassifyTables } from "./classify.js";
 import { buildGlossIndex, type GlossIndex, glossToAgeben } from "./gloss-inverse.js";
+import { GlossSpellError } from "./gloss-assemble.js";
 import { morphGlossLine } from "./morph-gloss.js";
+import { isParseRejection } from "./try-parse.js";
 
 /** One doc line `glossToAgeben` could not spell: where, the line, its gloss, the leaf it stopped on and its family. */
 export type SpellMiss = {
@@ -56,13 +58,16 @@ export function spellDocMisses(tables: ClassifyTables, dir: string = GRAMMAR_DIR
     let gloss: string;
     try {
       gloss = morphGlossLine(ageben, tables);
-    } catch {
-      continue;
+    } catch (error) {
+      if (isParseRejection(error)) continue;
+      throw error;
     }
     try {
       glossToAgeben(gloss, tables, index);
     } catch (error) {
-      const leaf = (error as Error).message.match(/^no Ageben form glosses as (.*)$/)?.[1] ?? "";
+      // A gloss no Ageben form spells, or a spelling the parser rejects, is a miss to report; anything else is a bug.
+      if (!(error instanceof GlossSpellError) && !isParseRejection(error)) throw error;
+      const leaf = error.message.match(/^no Ageben form glosses as (.*)$/)?.[1] ?? "";
       out.push({ source, ageben, gloss, leaf, family: glossFamily(leaf) });
     }
   }

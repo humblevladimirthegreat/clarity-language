@@ -20,10 +20,11 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => labelOf({ a: "one" }, "constructor", "test"), /no test gloss label/);
   });
 
-  it("a hook form no table holds throws instead of glossing as its raw form", () => {
+  it("a hook form no table holds is an unknown word, and a known hook with no row for its job throws", () => {
     for (const hookJob of ["span", "extraNoun", "discourse", "clause", undefined] as const) {
-      assert.throws(() => hookLabel("qqq", { hookJob }), /gloss label for "qqq"/, String(hookJob));
+      assert.throws(() => hookLabel("qqq", { hookJob }), UnknownWordError, String(hookJob));
     }
+    assert.throws(() => hookLabel("al", { hookJob: "span" }), /no range hook gloss label for "al"/);
     assert.throws(() => hookLabel("oel", { hookJob: "bogus" as never }), /hook job/);
     assert.throws(() => hookedJoinHookLabel("qqq", "z"), /hooked-join hook/);
   });
@@ -41,7 +42,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => joinMarkerLabel(join("standInNamed", "qq"), {}), /named stand-in/);
     assert.throws(() => joinMarkerLabel(join("standInBack", "qq"), {}), /stand-in back/);
     assert.throws(() => joinMarkerLabel(join("restrictor", "qq"), {}), /restrictor/);
-    assert.throws(() => joinMarkerLabel(join("join", "qq"), {}), /no join series/);
+    assert.throws(() => joinMarkerLabel(join("join", "qq"), {}), /no join series gloss label/);
     assert.throws(() => joinMarkerLabel(word("x", { family: { kind: "content", roots: [] } }), {}), /joinMarkerLabel on a content word/);
   });
 

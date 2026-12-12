@@ -3,6 +3,7 @@
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
+import { isParseRejection } from "./try-parse.js";
 
 /** Words in a parse result that the lexicon does not know, with the compound reading the parser would offer. */
 export type UnknownWord = {
@@ -42,7 +43,8 @@ export function unknownWordsWith(result: unknown, tables: ClassifyTables): Unkno
       if (word.family.bracket === "<" || typeof payload !== "string") return;
       try {
         visit(parseWithTables(payload, tables));
-      } catch {
+      } catch (error) {
+        if (!isParseRejection(error)) throw error;
         // A resume (`=`), an empty span, or a mentioned fragment is not a sentence to check.
       }
       return;
