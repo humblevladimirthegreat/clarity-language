@@ -103,6 +103,18 @@ describe("overlay csv", () => {
     assert.ok(witnessed.mnemonic.length > 0);
   });
 
+  it("throws on an overlay row with an empty sense_form or pos", () => {
+    const header = "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor";
+    assert.throws(
+      () => parseOverlayCsv(`${header}\n,th,,hosted,gloss,,,anchor\n`),
+      /missing sense_form/,
+    );
+    assert.throws(
+      () => parseOverlayCsv(`${header}\nkath,,,hosted,gloss,,,anchor\n`),
+      /missing pos/,
+    );
+  });
+
   it("requires a published host for every hosted overlay", () => {
     const published = parsePublishedCsv(readFileSync(publishedPath, "utf8"));
     const overlays = parseOverlayCsv(readFileSync(overlayPath, "utf8"));

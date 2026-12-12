@@ -163,6 +163,11 @@ describe("editor data", () => {
     assert.ok(result.problems.some((p) => /might be/.test(p)), result.problems.join("\n"));
   });
 
+  it("reports flows JSON that does not parse as a problem", () => {
+    const result = buildEditorData({ ...lean, flowsJson: `${sources.flowsJson}}` });
+    assert.ok(result.problems.some((p) => /^claritish-flows\.json: /.test(p)), result.problems.join("\n"));
+  });
+
   it("fails when a gap phrase has no cue", () => {
     const csv = sources.triggersCsv.split("\n").filter((line) => !line.startsWith("thanks,")).join("\n");
     const result = buildEditorData({ ...lean, triggersCsv: csv });

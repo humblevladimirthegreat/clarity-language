@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { previewPhonemes, previewSpeech } from "./plan.js";
+import { previewPhonemes, previewSpeech, toSpeech } from "./plan.js";
 
 function boundaryTags(plan: ReturnType<typeof previewSpeech>): string[] {
   return plan.tokens.filter((t) => t.kind === "boundary").map((t) => t.tag);
@@ -145,5 +145,19 @@ describe("previewPhonemes", () => {
     const plan = previewPhonemes("{ zazozon vuwalal }");
     assert.match(plan.ipaPhonemes, /zäzo̞zo̞n vʉwäläl/);
     assert.doesNotMatch(plan.ipaPhonemes, /zo̞n, vä/);
+  });
+});
+
+describe("toSpeech parse failures", () => {
+  it("skips a word the word grammar rejects as an error", () => {
+    const tokens = toSpeech([{ kind: "word", text: "zzzz" }]);
+    assert.deepEqual(tokens, [{ kind: "skip", raw: "zzzz", reason: "error" }]);
+    const skipped = previewSpeech("zazozon zzzz.").skipped.map(({ raw, reason }) => ({ raw, reason }));
+    assert.deepEqual(skipped, [{ raw: "zzzz", reason: "error" }]);
+  });
+
+  it("lets a parse error that is not a rejection propagate", () => {
+    // A non-string word makes parseWord throw a TypeError, which is a bug, not a rejected word.
+    assert.throws(() => toSpeech([{ kind: "word", text: 42 as unknown as string }]), TypeError);
   });
 });

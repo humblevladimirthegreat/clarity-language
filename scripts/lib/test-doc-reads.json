@@ -1668,7 +1668,7 @@
     "reads": []
   },
   "src/claritish-editor/data.test.ts": {
-    "hash": "30377c6eb1bc",
+    "hash": "1b43f21217ae",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
@@ -2907,7 +2907,7 @@
     "reads": []
   },
   "src/lexicon-search.test.ts": {
-    "hash": "7914088e2ad5",
+    "hash": "311a20a51e8b",
     "reads": []
   },
   "src/lint/ageben-docs.test.ts": {
@@ -3652,7 +3652,7 @@
     "reads": []
   },
   "src/tts/plan.test.ts": {
-    "hash": "f4a38bb6384e",
+    "hash": "bf08c96100f0",
     "reads": []
   },
   "src/tts/spans.test.ts": {

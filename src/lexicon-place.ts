@@ -456,8 +456,7 @@ export async function pronunciationsFor(rows: readonly Pick<PlaceRow, "concrete"
   try {
     const pron = loadPron();
     if (covers(pron)) return pron;
-  } catch {
-    // no cache yet
+  } catch { // fallback: optional data, a missing or unreadable cache is rebuilt, and the reload below throws if that fails
   }
   await buildPronunciationCache();
   return loadPron();

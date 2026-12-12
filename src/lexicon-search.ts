@@ -393,7 +393,11 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
   for (const row of rows) {
     const senseForm = (row["sense_form"] ?? "").trim();
     const pos = (row["pos"] ?? "").trim();
-    if (!senseForm || !pos) continue;
+    if (!senseForm || !pos) {
+      throw new Error(
+        `Overlay row is missing ${!senseForm ? "sense_form" : "pos"}: ${senseForm || "(empty)"} + ${pos || "(empty)"}`,
+      );
+    }
 
     const key = `${senseForm}\0${pos}`;
     if (seen.has(key)) {

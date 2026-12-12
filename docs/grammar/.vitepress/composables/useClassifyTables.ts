@@ -19,7 +19,7 @@ export function useClassifyTables() {
     try {
       tables.value = createClassifyTables(publishedCsv, overlayCsv, compoundCsv)
       status.value = 'ready'
-    } catch (err) {
+    } catch (err) { // fallback: a page showing a user what it lacks (the widget shows the error message)
       status.value = 'error'
       errorMessage.value = err instanceof Error ? err.message : String(err)
     }

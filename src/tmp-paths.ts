@@ -75,8 +75,7 @@ export function sweepScratch(now = Date.now(), dir = join(TMP_ROOT, "scratch")):
       if (now - newestMtime(path) <= SCRATCH_MAX_AGE_MS) continue;
       rmSync(path, { recursive: true, force: true });
       removed.push(name);
-    } catch {
-      // A file another process removed or holds open: leave it for the next sweep.
+    } catch { // fallback: best-effort cleanup, a file another process removed or holds open waits for the next sweep
     }
   }
   return removed;

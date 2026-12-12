@@ -11,8 +11,7 @@ export function assertNever(value: never, what = "value"): never {
   let shown: string;
   try {
     shown = JSON.stringify(value) ?? String(value);
-  } catch {
-    // fallback: a value JSON cannot show (a cycle, a BigInt) is still named, by String()
+  } catch { // fallback: a value JSON cannot show (a cycle, a BigInt) is still named, by String()
     shown = String(value);
   }
   throw new Error(`unexpected ${what}: ${shown}`);

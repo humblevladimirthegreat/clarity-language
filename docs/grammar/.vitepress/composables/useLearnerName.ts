@@ -20,7 +20,7 @@ let loading: Promise<LearnerNameOption[]> | null = null
 function readStored(): string | null {
   try {
     return window.localStorage.getItem(STORAGE_KEY)
-  } catch {
+  } catch { // fallback: optional data, storage blocked (private window, previews) reads as no stored name
     return null
   }
 }
@@ -29,8 +29,7 @@ function writeStored(root: string | null): void {
   try {
     if (root) window.localStorage.setItem(STORAGE_KEY, root)
     else window.localStorage.removeItem(STORAGE_KEY)
-  } catch {
-    // Storage blocked (private window, previews): the name lasts for this page view only.
+  } catch { // fallback: optional data, storage blocked (private window, previews): the name lasts for this page view only
   }
 }
 
