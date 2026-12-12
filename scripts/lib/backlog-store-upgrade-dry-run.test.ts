@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,6 +9,8 @@ import { backlogRules } from "./backlog-commands.ts";
 import { createStore, openStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
 import { upgradeDryRun } from "./backlog-store-upgrade-dry-run.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git } from "./git-run.ts";
 import { storyId } from "./plan-paths.ts";
 import { processStartTicks, writeLock } from "./runner-lock.ts";
 
@@ -26,7 +27,8 @@ describe("upgradeDryRun", () => {
   let file: string;
   before(() => {
     const dir = mkdtempSync(join(tmpdir(), "backlog-store-upgrade-dry-run-"));
-    execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
+    const init = git(dir, "init", "-q", "-b", "main");
+    assert.ok(init.ok, init.out);
     root = mainCheckout(dir);
     file = join(root, ".git", "backlog", "store.db");
   });
@@ -88,8 +90,11 @@ describe("upgradeDryRun", () => {
     assert.deepEqual(thrown, { lines: [HEADER, why], errors: [why], code: 1 });
   });
 
-  it("gives one line for a store at the code's version or newer, and none for a clone with no store", () => {
+  it("gives one line for a store at the code's version or newer, and none for a clone with no store or a folder in no repository", () => {
     assert.equal(upgradeDryRun(root), null);
+    const none = mockGit({ "rev-parse": gitFail("fatal: not a git repository") });
+    assert.equal(upgradeDryRun(root, { git: none }), null);
+    assert.deepEqual(gitCalls(none), ["rev-parse --git-common-dir"]);
     seed(V);
     assert.deepEqual(upgradeDryRun(root), { lines: [`the backlog store is at version ${V}, the code's; nothing to upgrade`], errors: [], code: 0 });
     rmSync(join(root, ".git", "backlog"), { recursive: true, force: true });

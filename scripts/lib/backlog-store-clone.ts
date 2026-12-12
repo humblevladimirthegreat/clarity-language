@@ -162,8 +162,8 @@ function otherVersion(main: string, e: StoreVersionError, running: (root: string
  * before the runner's reload; one that no upgrade step reaches is refused as without it.
  */
 export function openClone(root: string, opts: CloneStoreOptions = {}): Store<StoryRecord, EpicRecord, Command> {
-  const file = storePath(root);
   const git = opts.git ?? REAL_GIT;
+  const file = storePath(root, git.run);
   const running = opts.running ?? ((at: string) => isRunning(at).running);
   try {
     return retryLocked(openStore(file, backlogRules, opts), opts);
