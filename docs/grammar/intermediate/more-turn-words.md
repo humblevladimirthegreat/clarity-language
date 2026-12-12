@@ -165,7 +165,7 @@ One rule reads every pair:
 - **Each word's ending grades its own word.** The first ending says how firmly you really mean the act, and the second says how it sounds.
 - **Both words are written.** The first word is always written, even `yal`. Without the `yal` of `yal yol`, the second word would be the act, and the turn would be a plain command.
 
-A stack has two act words at most, with nothing between them. The rest of the [turn's opening](/speech-moves#turn-y) goes before the first act word, a call, a reaction or a hook: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*)
+A stack has two act words at most, with nothing between them. The rest of the [turn's opening](/speech-moves#turn-edge) goes before the first act word, a call, a reaction or a hook: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*)
 
 Here's a plain command, and then the same command sounding like a question:
 
