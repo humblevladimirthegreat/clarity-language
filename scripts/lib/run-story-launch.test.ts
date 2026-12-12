@@ -16,9 +16,10 @@ import { git as realGit } from "./git-run.ts";
 import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
-import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
+import { launch, launchBlock, type LaunchDeps, startWatcher, uncommittedStory } from "./run-story-launch.ts";
 import { cloudLogPath, landingLockPath, watcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { testRepo } from "./test-repo.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -119,29 +120,32 @@ describe("run-story launch checks", () => {
 
   const stories = (...list: Story[]): void => put(root, known, list);
 
-  /** Makes `root` a git checkout on `main` with everything in it committed. */
-  const commitAll = (): void => {
-    for (const args of [["init", "-q", "-b", "main"], ["config", "user.email", "t@example.com"], ["config", "user.name", "T"], ["add", "-A"], ["commit", "-q", "-m", "stories"]]) {
-      const r = realGit(root, ...args);
-      assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-    }
-  };
-
   it("bug J: refuses a story file with uncommitted changes, edited or never committed, naming it, before any push or fire", async () => {
-    stories(lone("edited", { cloud: false }), lone("clean"));
-    commitAll();
-    stories(lone("edited"), lone("fresh"));
+    stories(lone("edited"), lone("fresh"), lone("clean"));
+    // What `git status --porcelain -- FILE` prints, trimmed, for a committed file edited since, one never committed, and a clean one.
+    const status = mockGit({
+      "status --porcelain -- docs/backlog/stories/edited.md": "M docs/backlog/stories/edited.md",
+      "status --porcelain -- docs/backlog/stories/fresh.md": "?? docs/backlog/stories/fresh.md",
+      "status --porcelain -- docs/backlog/stories/clean.md": "",
+    });
     for (const id of ["edited", "fresh"]) {
-      const w = fakes(realGit);
+      const w = fakes(status);
       assert.equal(await launch(root, launchArgs(id), w.deps), 2, id);
       const file = `docs/backlog/stories/${id}.md`;
       assert.match(w.lines.join("\n"), new RegExp(`${id} not launched: ${file} has uncommitted changes, .*commit it`));
       assert.deepEqual([w.fires, gitCalls(w.git), w.spawns], [[], [], []], id);
       assert.deepEqual([cloudOf(root, id), watcherPid(root, id)], [null, null], id);
     }
-    const w = fakes(realGit);
+    const w = fakes(status);
     assert.equal(await launch(root, launchArgs("clean"), w.deps), 0, "a committed story launches");
     assert.deepEqual(w.fires, ["clean"]);
+    assert.deepEqual(gitCalls(status), ["edited", "fresh", "clean"].map((id) => `status --porcelain -- docs/backlog/stories/${id}.md`));
+  });
+
+  it("reads a story file's changes from a real git status", () => {
+    const repo = testRepo({ files: { "docs/backlog/stories/x.md": "the spec\n" } });
+    writeFileSync(join(repo, "docs/backlog/stories/x.md"), "the spec, edited\n");
+    assert.match(String(uncommittedStory(repo as Checkout, "x", realGit)), /^docs\/backlog\/stories\/x\.md has uncommitted changes/);
   });
 
   it("bug L: does not count a done story still marked as in the cloud as under way", async () => {
