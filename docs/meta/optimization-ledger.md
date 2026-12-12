@@ -2115,3 +2115,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /english-helper-recall/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-081 Read a crashed phase's uncommitted edits before running them
+
+- **Tier:** unattended
+- **Applied:** 2026-12-12, `c2642d383`, `tips-from_lean-tests-mock-clock.md` #2
+- **Cause:** the session build that took over from a crashed phase owner ran the owner's uncommitted test, whose child process imported the test file and multiplied until the machine ran out of memory, twice more (calls 10 and 19), without first reading what its children import
+- **Change:** `docs/meta/procedures/conducting.md` (`#resuming`: uncommitted edits a phase left with no report were never checked; read a test among them, and the source of any process it starts, before running it)
+- **Expected:** about 30 critical-path minutes and 400k weighted tokens per run that resumes after a crash with an uncommitted test
+- **Watch:** phase owners and sessions that resume after a phase ended with no report and left uncommitted edits: whether they read a test among them and what its child processes import before running it
+- **Harm:** a resume that rereads every uncommitted file of a phase that ended cleanly, or stalls on the reading before its first check
+- **Probe:** `report /crash/i`
+- **Status:** trial
+- **Runs:**
