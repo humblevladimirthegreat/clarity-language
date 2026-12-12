@@ -32,23 +32,6 @@
     "by": "agent",
     "value": 1
   },
-  "sessionBuild": {
-    "claimed": "2026-12-12T14:47:24.034Z",
-    "landingBegun": {
-      "at": "2026-12-12T15:04:14.623Z",
-      "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
-      "step": "merged",
-      "tip": "72de6abd4146c9ddd001438d0415ac82cfa7847b"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 73
-    },
-    "sessions": [
-      "31dd7eb9-f2e2-4a49-915b-5fa9da3d715e"
-    ],
-    "worktree": ".claude/worktrees/prose-in-step-section-stamp"
-  },
   "skipRetro": false,
   "staged": {}
 }
