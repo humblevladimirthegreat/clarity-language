@@ -11,7 +11,7 @@ import type { Story, StoryState } from "./backlog.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { git } from "./git-run.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 import { phaseName, storyId } from "./plan-paths.ts";
 import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
@@ -215,11 +215,12 @@ describe("token-report --retro reports and skipped stories", () => {
   });
 
   it("follows the gaps between calls with the gaps between the run's sessions", () => {
-    // The module's one test against a real repository, with the real git: the cluster growth section reads its
-    // commits, and a git failure throws.
-    assert.ok(git(root, "init", "-q").ok);
+    // The cluster growth section lists the commits on any ref (token-report-session-cost.test reads a real repo's):
+    // here none, as git prints in a repo with no commit.
+    const git = mockGit({ "log --all": "" });
     const run = resolveStory(root, "current", projects);
-    const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root, mainRoot: root });
+    const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root, mainRoot: root, git });
+    assert.deepEqual(gitCalls(git), ["log --all --abbrev=10 --format=%h%x00%aI%x00%s"]);
     const gaps = lines.findIndex((l) => l.startsWith("\n## Gaps over 2 min between calls"));
     assert.deepEqual(lines.slice(gaps + 1, gaps + 4), ["  none", "  Between the run's sessions, in no transcript (a hold, the queue, a relaunch), over 2 min (0): length, from, the sessions before and after", "  none"]);
     // The procedure misses follow the hook fires, then the file closure, the cluster growth, and the phase reports.
