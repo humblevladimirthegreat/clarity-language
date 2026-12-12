@@ -129,7 +129,7 @@ describe("the log", () => {
   it("trimming keeps only the last 7 days", () => {
     const file = join(dir, "machine-load.jsonl");
     const at = (t: string) => JSON.stringify({ ...calm, t });
-    writeFileSync(file, [at("2026-11-29T10:00:00.000Z"), at("2026-11-30T09:59:00.000Z"), "not json", at("2026-11-30T10:01:00.000Z"), at("2026-12-07T09:00:00.000Z")].join("\n") + "\n");
+    writeFileSync(file, [at("2026-11-29T10:00:00.000Z"), at("2026-11-30T09:59:00.000Z"), at("2026-11-30T10:01:00.000Z"), at("2026-12-07T09:00:00.000Z")].join("\n") + "\n");
     trimSamples(file, new Date("2026-12-07T10:00:00Z"));
     assert.deepEqual(
       readSamples(file).map((s) => s.t),
@@ -141,6 +141,19 @@ describe("the log", () => {
     );
     assert.equal(latestSample(file)?.t, "2026-12-07T09:00:00.000Z");
     assert.equal(latestSample(join(dir, "missing.jsonl")), null);
+  });
+
+  it("drops a cut-off last line and throws on any other line that is not a sample", () => {
+    const file = join(dir, "machine-load.jsonl");
+    const sample = JSON.stringify({ ...calm, t: "2026-12-07T09:00:00.000Z" });
+    writeFileSync(file, `${sample}\n{"t":"2026-12`);
+    assert.deepEqual(readSamples(file).map((s) => s.t), ["2026-12-07T09:00:00.000Z"]);
+    assert.equal(latestSample(file)?.t, "2026-12-07T09:00:00.000Z");
+    writeFileSync(file, `not json\n${sample}\n`);
+    assert.throws(() => readSamples(file), /machine-load\.jsonl:1: not a JSON line/);
+    assert.throws(() => trimSamples(file), /not a JSON line/);
+    writeFileSync(file, `{"memTotalKb":1}\n`);
+    assert.throws(() => latestSample(file), /a line that is not a sample/);
   });
 
   it("the status line names memory, swap and load, and any tripped signal", () => {

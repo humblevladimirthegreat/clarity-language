@@ -3,10 +3,11 @@
  * `npm test`), measured from the phase entries of `tmp/state/full-runs.jsonl` and each phase's Claude Code transcript.
  * `npm run machine-load -- --history` prints it.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { readJsonl } from "./jsonl.ts";
 import { lineRole, lineStory, phaseLabel, readRunLines } from "./full-runs-line.ts";
 
 /** Flags that make `npm run verify` a scoped or cached check rather than a full one. */
@@ -87,7 +88,8 @@ function findTranscript(configDirs: string[], session: string): string | null {
     let dirs: string[];
     try {
       dirs = readdirSync(projects);
-    } catch {
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; // a config folder with no projects yet
       continue;
     }
     for (const dir of dirs) {
@@ -99,21 +101,14 @@ function findTranscript(configDirs: string[], session: string): string | null {
 }
 
 /** Heavy foreground builds in one transcript: count, summed time from call to result, background calls and calls with no result. */
-function scanTranscript(text: string): { builds: number; heavyMs: number; background: number; unanswered: number } {
+function scanTranscript(file: string): { builds: number; heavyMs: number; background: number; unanswered: number } {
   const calls = new Map<string, number>(); // heavy foreground tool_use id -> its timestamp (ms)
   const seen = new Set<string>();
   const answered = new Set<string>();
   let builds = 0;
   let heavyMs = 0;
   let background = 0;
-  for (const line of text.split("\n")) {
-    if (!line.trim()) continue;
-    let o: { type?: string; timestamp?: string; message?: { content?: unknown } };
-    try {
-      o = JSON.parse(line);
-    } catch {
-      continue;
-    }
+  for (const o of readJsonl<{ type?: string; timestamp?: string; message?: { content?: unknown } }>(file)) {
     const content = Array.isArray(o.message?.content) ? (o.message.content as Record<string, unknown>[]) : [];
     const at = o.timestamp ? Date.parse(o.timestamp) : NaN;
     for (const c of content) {
@@ -165,7 +160,7 @@ export function heavyHistory(opts: HeavyHistoryOptions): { lines: string[]; list
       continue;
     }
     const story = lineStory(e) || "?";
-    phases.push({ story, phase: phaseLabel(e.phase) ?? "?", start: e.start, wallMs: Math.max(0, end - start), ...scanTranscript(readFileSync(file, "utf8")) });
+    phases.push({ story, phase: phaseLabel(e.phase) ?? "?", start: e.start, wallMs: Math.max(0, end - start), ...scanTranscript(file) });
   }
   const sum = (key: "wallMs" | "builds" | "heavyMs" | "background" | "unanswered", list = phases) => list.reduce((n, p) => n + p[key], 0);
   const builds = sum("builds");

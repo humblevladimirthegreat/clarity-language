@@ -55,7 +55,7 @@ describe("usage window deltas", () => {
 
   it("history keeps a line whose rate_limits is null", () => {
     const file = join(mkdtempSync(join(tmpdir(), "usage-window-")), "rate-limits.jsonl");
-    writeFileSync(file, [JSON.stringify(reading("before s", 0, null)), "not json", JSON.stringify(reading("after s", 60, null))].join("\n") + "\n");
+    writeFileSync(file, [JSON.stringify(reading("before s", 0, null)), JSON.stringify(reading("after s", 60, null)), '{"captured_at":'].join("\n"));
     const rows = history(file);
     assert.equal(rows.length, 2);
     assert.equal(rows[0]?.rate_limits, null);

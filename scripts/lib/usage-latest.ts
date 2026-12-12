@@ -5,6 +5,7 @@
 // worktree's snapshot.
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { parseJsonl } from "./jsonl.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 /** A reading as the Runner card shows it: when it was taken (ISO) and each window's used percentage, null when absent. */
@@ -27,21 +28,25 @@ function measured(value: unknown): Reading | null {
   return r as Reading;
 }
 
-function parsed(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
+/** True when `error` says a file is missing: a run worktree removed between the check and the read. */
+function isMissing(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | undefined)?.code === "ENOENT";
 }
 
-/** The snapshot `file` (`rate-limits.json`) as a measured reading; null when it is missing, unreadable or unmeasured. */
+/** The snapshot `file` (`rate-limits.json`, written whole by a rename) as a measured reading; null when it is missing or unmeasured. */
 function snapshot(file: string): Reading | null {
   if (!existsSync(file)) return null;
+  let text: string;
   try {
-    return measured(parsed(readFileSync(file, "utf8")));
-  } catch {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    if (!isMissing(error)) throw error;
     return null;
+  }
+  try {
+    return measured(JSON.parse(text));
+  } catch (error) {
+    throw new Error(`${file}: not a JSON reading: ${error instanceof Error ? error.message : error}`, { cause: error });
   }
 }
 
@@ -55,14 +60,15 @@ function historyTail(file: string): Reading[] {
     const buffer = Buffer.alloc(length);
     fd = openSync(file, "r");
     readSync(fd, buffer, 0, length, size - length);
-    const lines = buffer.toString("utf8").split("\n");
+    let text = buffer.toString("utf8");
     // The first line is cut unless the read began at the file's start.
-    if (length < size) lines.shift();
-    return lines.flatMap((line) => {
-      const r = line.trim() ? measured(parsed(line)) : null;
+    if (length < size) text = text.includes("\n") ? text.slice(text.indexOf("\n") + 1) : "";
+    return parseJsonl(text, file).flatMap((record) => {
+      const r = measured(record);
       return r ? [r] : [];
     });
-  } catch {
+  } catch (error) {
+    if (!isMissing(error)) throw error;
     return [];
   } finally {
     if (fd !== null) closeSync(fd);
