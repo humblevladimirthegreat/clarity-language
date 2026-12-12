@@ -124,6 +124,10 @@ Write like a good tutorial in technical documentation: a teacher talking one sma
 - **One shape per column.** Every cell in a table column has the same grammatical form: all noun phrases, or all clauses.
 - **Write required points in your own words.** Where a rule asks a page to say something (when to leave a form out, which form to use when unsure), phrase it for that page. The same sentence on every page reads as boilerplate.
 
+### Tone examples
+
+Each smell below breaks a rule of [tone](#tone).
+
 | Smell | Prefer |
 |-------|--------|
 | "A pattern comes from other cases; clues come from this case." | "A pattern comes from other cases like this one, so you could say it before you even reach the stop. Clues come from the scene in front of you." |

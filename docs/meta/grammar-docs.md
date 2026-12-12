@@ -585,6 +585,10 @@ Nothing in a block is typed by hand. `npm run page-readers -- --write` writes ev
 
 A contract that covers every stage page, or every page, is listed once, in the block below, not in each page's block. Tools that read every page alike (the lints, `retie-docs`, `find.mjs`, the movers) are on the generator's whole-site list.
 
+**Anchor check.** `npm run lint:anchors` (in the build) fails on a link whose `#id` is not on its target page.
+
+### Site-wide readers
+
 <!-- read-by-site (generated: npm run page-readers -- --write; do not edit) -->
 
 Page shape read on every page or every stage page:
@@ -654,8 +658,6 @@ Tools that read or rewrite every page alike, with no page contract:
 - `src/round-trip/corpus.ts`
 
 <!-- /read-by-site -->
-
-**Anchor check.** `npm run lint:anchors` (in the build) fails on a link whose `#id` is not on its target page.
 
 ## Markdown hygiene
 <a id="markdown-hygiene"></a>

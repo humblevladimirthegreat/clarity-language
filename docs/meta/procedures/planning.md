@@ -15,7 +15,9 @@ How an idea becomes an epic, an epic splits into stories, and phase owners build
 
 An **epic** is the settled design for a change too large to make in one edit. It starts as an idea, and the agent writes it when the user wants the idea built. The user settles its decisions, and it changes only by a user decision and by its Status line as plans land. Its **stories** split it into parts, and phase owners build each one ([how a story is built](#what-a-plan-holds)): one story for the whole epic, or one for each part. Split it where the files split: stories that edit the same files each pay to read them, so parts that share most of their files are one story of several phases. A part whose change cannot be split where the tests still pass, and is too large for one cluster, names the bulk command that makes it without reading every page (a `find.mjs` rewrite, `retie-docs`).
 
-**Header lines**, in this order:
+### Header lines
+
+In this order:
 
 | Line | Holds |
 |------|-------|
@@ -29,7 +31,9 @@ An **epic** is the settled design for a change too large to make in one edit. It
 
 The epic's **priority** is no header line: it is its record's in the [store](backlog.md#story-state-files), a number set with `npm run backlog -- priority <epic file> <n>` (`1` before `2`, and `1.5` between them). It places the epic among the other epics and the lone stories at the top of the product backlog. While the epic is next, every one of its stories runs before anything outside it, so a story's own priority ranks it only among the epic's stories. An epic with no priority is not an error: its stories can be written, and refinement lists it, but none of them is ready to run until it has one.
 
-**Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). An epic whose design authority changes a form gives, in its design, the number of doc examples the change breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` command that rewrites them ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)). It holds no work map, clusters, checks or commit plan: the phase owners of its stories work those out.
+### Body and status
+
+The **body sections** are Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). An epic whose design authority changes a form gives, in its design, the number of doc examples the change breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` command that rewrites them ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)). It holds no work map, clusters, checks or commit plan: the phase owners of its stories work those out.
 
 An epic's **Status:** keyword is `REFINING` while any of its open decisions is unsettled, and `READY` when none is. When the user settles the last one, change the keyword to `READY` with the date, with no `git mv`. An epic whose Status has neither keyword blocks its stories. A decision the user must settle that a run's phase meets later parks the story in the [store](backlog.md#story-state-files); the epic stays `READY`, and none of its stories is ready while its park has an open decision. A park writes no file: the user's answer goes into the epic or the story, with its **User decision** line, through `npm run backlog -- decide` ([a parked story](queues.md#a-parked-story), [lifting a park](queues.md#lifting-a-park)). A story's cites still resolve, because they name the file and not the folder.
 

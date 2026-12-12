@@ -142,6 +142,8 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 
 The handoff holds the first two classes; the epic holds only blocking ones. The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A story from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the phase owner.
 
+#### What each class holds
+
 **Blocking** decisions:
 
 - **Language goals.** It makes a parse ambiguous, touches one of the psychological themes of [purpose.md](../../grammar/purpose.md) or a test in [feature-criteria.md](../feature-criteria.md), or changes phonology, orthography or singability.
@@ -171,6 +173,8 @@ The handoff holds the first two classes; the epic holds only blocking ones. The 
 - **Pages and tools in line.** A change that brings a page, its examples and the tools into line and states no reading that no page states: drop a statement that no form, reader row or design note supports and that the parser rejects; state that a form is allowed when the page's own rule already covers it, the parser and reader accept it, and no page gives a cost (this is not *new learning*); place an example on the first page where all its forms are taught, with a link from the page that mentions it; fix an anchor or gloss that lags behind the page.
 
 The last two stay autonomous at any confidence. A point inside such a write-up that needs a reading no page states, or that meets a blocking test (a stage page linking the recipe track, say), is split off and takes its own class.
+
+#### Breaking ties
 
 Two rules break ties:
 
@@ -225,7 +229,7 @@ Every other blocking or review-later decision is settled by the phase owner and 
 | `precedent` | It sets a general rule for a family of constructions. | As recommended. Always marked *load-bearing*. |
 | `new-form`, `meaning`, `name`, `band` | The four review-later kinds: new learning, meanings, names, band. | As recommended. |
 
-The two [tie-break rules](#decision-classes) change:
+The two [tie-break rules](#breaking-ties) change:
 
 - When the class is unclear, take the looser one and mark the ruling *flagged*.
 - When later clusters or phases would build on the decision, mark it *load-bearing*. It does not move up a class.
