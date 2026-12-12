@@ -105,7 +105,7 @@ const writeBaseline: Step = (cwd) => {
 const writeRecord: Step = (cwd, env) => {
   mkdirSync(join(cwd, "tmp/state"), { recursive: true });
   writeFileSync(join(cwd, "tmp/state/engine-diff.json"), JSON.stringify({ version: 1, head: "x", clean: false, kinds: {} }));
-  return env.ENGINE_DIFF_RUN_PATH ? 0 : 5;
+  return env["ENGINE_DIFF_RUN_PATH"] ? 0 : 5;
 };
 const both = { build: true, save: true };
 const buildOnly = { build: true, save: false };
@@ -126,9 +126,9 @@ describe("verify --snapshot in process", () => {
     assert.deepEqual(decided, [first]);
     assert.deepEqual(fake.calls, ["heavy lock", "run build"]);
     assert.deepEqual(read(`tmp/state/verify-baseline.json`), { saved: "s", fast: false, keys: ["one"], head: first });
-    const { VERIFY_SNAPSHOT_BUILD, VERIFY_SNAPSHOT_SAVE, HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, ...rest } = fake.ran.build!;
+    const { VERIFY_SNAPSHOT_BUILD, VERIFY_SNAPSHOT_SAVE, HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, ...rest } = fake.ran["build"]!;
     assert.deepEqual({ HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, rest }, { HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", VERIFY_SNAPSHOT_OF: repo, rest: {} });
-    assert.deepEqual([fake.env.VERIFY_SNAPSHOT_HEAD, fake.env.VERIFY_SNAPSHOT_NEEDS], [first, JSON.stringify(buildOnly)], "the head and needs pass to the re-runs");
+    assert.deepEqual([fake.env["VERIFY_SNAPSHOT_HEAD"], fake.env["VERIFY_SNAPSHOT_NEEDS"]], [first, JSON.stringify(buildOnly)], "the head and needs pass to the re-runs");
     assert.ok(gone(), "the snapshot is removed after a passing build");
   });
 
@@ -180,7 +180,7 @@ describe("verify --snapshot in process", () => {
     const fake = fakeSys({ save: writeRecord, build: writeBaseline });
     assert.equal(await snapshotBaseline(repo, () => both, snapshotGit(repo), fake.sys), 0);
     assert.deepEqual(fake.calls, ["harness lock engine-diff", "heavy lock", "run save", "run build"]);
-    assert.equal(fake.ran.save!.ENGINE_DIFF_RUN_PATH, join(repo, "tmp/state/engine-diff-run.json"));
+    assert.equal(fake.ran["save"]!["ENGINE_DIFF_RUN_PATH"], join(repo, "tmp/state/engine-diff-run.json"));
     assert.deepEqual(read("tmp/state/engine-diff.json"), { version: 1, head, clean: true, kinds: {} });
     assert.equal(read<{ head: string }>("tmp/state/verify-baseline.json").head, head);
     assert.ok(gone());
