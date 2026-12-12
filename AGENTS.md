@@ -97,7 +97,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, round trip (probes, reader fields), code, variants, gaps; `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |
 | `ageben-spec.md` | Ageben Spec: software specs written in Ageben, the mapping, the `*.spec.ab` format, statement kinds, checks, `npm run spec` (`src/spec/`). |
 | `mind-map.md` | Mind map: what the map never does, and the drawing rules by which a passage's readings become the collapsible tree. |
-| `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds and the functions that stay, the families with rows, statuses, cites and verdicts, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `class-row`, `solve-rows`, `engine-diff`, `rejection-of`), and how a change to a family with rows is made. |
+| `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds and the functions that stay, the families with rows, statuses, cites and verdicts, section stamps, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `class-row`, `solve-rows`, `engine-diff`, `rejection-of`), and how a change to a family with rows is made. |
 | `code-layout.md` | Source file size limit and its lint, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
