@@ -55,6 +55,7 @@ type FlowSpec = {
     prompt: string;
     /** Choice labels that read an earlier answer (`{kind}`) as well as the choice (`{source}`). */
     labelFrom?: SheetRef;
+    /** A choice with no `label` takes the sheet's own English: the first form ref that reads only this question, resolved with the choice as the answer (`labelRef`). */
     choices: { value: string; label?: string; requires?: EditorChoice["requires"]; none?: string }[];
   }[];
   forms: {

@@ -501,7 +501,10 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
   if (answer.verdict === "refused") process.exitCode = 1;
 }
 
-/** `probe`: each case of the FILE run on its own; only an unreadable FILE or a --case naming no case exits 1. */
+/**
+ * `probe`: each case of the FILE run on its own, every case printed. Exits 1 when a case crashed (its `error`), the FILE
+ * is unreadable, or --case names no case.
+ */
 async function probeCommand(flags: SolveFlags): Promise<void> {
   let text: string;
   try {
@@ -520,6 +523,7 @@ async function probeCommand(flags: SolveFlags): Promise<void> {
     if (chosen !== undefined && i !== chosen) continue;
     const result = await runProbeCase(c, tables, options, flags.program);
     console.log(flags.json ? probeJson(result) : formatProbe(result, i).join("\n"));
+    if (result.error !== undefined) process.exitCode = 1;
   }
 }
 

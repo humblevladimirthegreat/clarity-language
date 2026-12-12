@@ -16,6 +16,14 @@ export type HashRedirect = {
   toHash?: string
 }
 
+/**
+ * In the browser VitePress's `route.path` keeps the site base (`/grammar/joins.html`);
+ * the rows are keyed by the path after it (`/joins.html`). `base` is `site.base` (`/grammar/`).
+ */
+export function stripSiteBase(path: string, base: string): string {
+  return base !== '/' && path.startsWith(base) ? `/${path.slice(base.length)}` : path
+}
+
 /** VitePress route path (`/joins.html`) → grammar page file (`joins.md`). */
 export function routePathToPage(path: string): string {
   const stem = path

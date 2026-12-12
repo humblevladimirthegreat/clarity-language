@@ -3,7 +3,6 @@
  * with only mapped roots changed.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { ConstructionError } from "../parse/enforce.js";
 import { isParseRejection, parse } from "../parse/index.js";
 
 import { bindDrift, contentBinds } from "./binds.js";
@@ -60,22 +59,15 @@ function shapeOf(value: unknown): Shape {
 function tryParse(
   text: string,
   tables: ClassifyTables,
-): { shape: Shape; value: unknown } | { error: string; rejection?: string | undefined } {
+): { shape: Shape; value: unknown } | { error: string } {
   try {
     const value = parse(fillSelfFor(text, tables).trim(), tables);
     return { shape: shapeOf(value), value };
   } catch (error) {
     // A rejection is the verdict this check reports; anything else is a bug.
     if (!isParseRejection(error)) throw error;
-    const rejection = error instanceof ConstructionError ? error.rejection : undefined;
-    return { error: error.message.split("\n")[0]!, rejection };
+    return { error: error.message.split("\n")[0]! };
   }
-}
-
-/** A content resume the parser read with no antecedent in the span (it fell back to its stem's lexicon root). */
-function hasUnboundResume(value: unknown): boolean {
-  const anaphors = (value as { resolve?: { anaphors?: { kind?: string; antecedent?: unknown }[] } }).resolve?.anaphors ?? [];
-  return anaphors.some((anaphor) => anaphor.kind === "content" && !anaphor.antecedent);
 }
 
 /** Pronouns the resolve pass bound as resumes. */
@@ -116,16 +108,7 @@ export function verifyRetiedSpans(
     }
     const after = tryParse(span.after, current);
     if ("error" in after) {
-      // A fragment whose resume had no antecedent before either (it cites a word from elsewhere):
-      // the respelling follows that word, and the old reading only parsed by matching a lexicon root.
-      const unbound = after.rejection === "shortResumeUnbound" && hasUnboundResume(before.value);
-      failures.push({
-        span,
-        level: unbound ? "warning" : "blocking",
-        detail: unbound
-          ? `resume with no antecedent in the span no longer matches a lexicon root: ${after.error}`
-          : `parsed before the retie, not after: ${after.error}`,
-      });
+      failures.push({ span, level: "blocking", detail: `parsed before the retie, not after: ${after.error}` });
       continue;
     }
     const beforeBinds = contentBinds(span.before, old) ?? [];

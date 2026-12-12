@@ -146,6 +146,11 @@ function handOn(context: readonly LogEntry[]): LogEntry[] {
   return [...context.slice(0, -1), { ...last, sentences: { first: sentencesOf(last).first, count: sentencesOf(last).count - 1 } }];
 }
 
+/** The turns the log's parse covers: the window before the last turn, and that turn. A turn before them has no sentence range. */
+function parsedTurns(entries: readonly LogEntry[], window: number | undefined): LogEntry[] {
+  return window === undefined ? [...entries] : entries.slice(Math.max(0, entries.length - window - 1));
+}
+
 /** Add one turn: parse it with the window before it; a turn that does not parse, or holds no sentence, is rejected. */
 export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
   let context = windowOf(log.entries, log.options.window);
@@ -171,7 +176,7 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
 /** Read the window again, with the new turn last, and hand each turn in it its readings. */
 function reread(log: Log, entries: LogEntry[], lastCount: number, tables: ClassifyTables): Log {
   const window = log.options.window;
-  const inWindow = window === undefined ? entries : entries.slice(Math.max(0, entries.length - window - 1));
+  const inWindow = parsedTurns(entries, window);
   const counts = inWindow.map((e) => (e === entries[entries.length - 1] ? lastCount : sentencesOf(e).count));
   const speakers = inWindow.flatMap((e, i) => Array<string>(counts[i]!).fill(e.speaker));
   const parse = parseWithTables(transcript(inWindow), tables, { speakers });
@@ -259,13 +264,13 @@ export type QuestionOptions = {
  * log does not change. Returns the question's top-level readings, in text order; it throws when the text does not parse.
  */
 export function readQuestion(log: Log, text: string, tables: ClassifyTables, options: QuestionOptions = {}): Reading[] {
-  let context = windowOf(log.entries, log.options.window).filter((e) => e.sentences);
+  let context = windowOf(log.entries, log.options.window);
   const sized = parseWithTables(transcript([...context, { speaker: "", at: 0, text }]), tables);
   if (text.trim() && absorbsCall(log, context, sized, tables)) context = handOn(context);
-  const before = context.reduce((n, e) => n + e.sentences!.count, 0);
+  const before = context.reduce((n, e) => n + sentencesOf(e).count, 0);
   const count = sentenceIndex(sized).size - before;
   if (count < 1) return [];
-  const speakers = [...context.flatMap((e) => Array<string>(e.sentences!.count).fill(e.speaker)), ...Array<string>(count).fill(options.speaker ?? "\u0000question")];
+  const speakers = [...context.flatMap((e) => Array<string>(sentencesOf(e).count).fill(e.speaker)), ...Array<string>(count).fill(options.speaker ?? "\u0000question")];
   const parse = parseWithTables(transcript([...context, { speaker: "", at: 0, text }]), tables, { speakers });
   const index = sentenceIndex(parse);
   const readings = readParse(parse, { tables, text: options.text ?? "q" });
@@ -437,7 +442,7 @@ export function entryOf(log: Log, reading: Reading): LogEntry | undefined {
  */
 export function sentenceSpeakers(log: Log): { utterance: number; body: number; speaker: string }[] {
   if (!log.parse) return [];
-  const speakers = log.entries.flatMap((e) => (e.sentences ? Array<string>(e.sentences.count).fill(e.speaker) : []));
+  const speakers = parsedTurns(log.entries, log.options.window).flatMap((e) => Array<string>(sentencesOf(e).count).fill(e.speaker));
   return [...sentenceIndex(log.parse)].map(([key, i]) => {
     const [utterance, body] = key.split(".").map(Number) as [number, number];
     return { utterance, body, speaker: speakers[i]! };

@@ -223,10 +223,10 @@ function bodyClauseRule(p: GrammarParser, name: string, opening: "any" | "noGlue
     p.OR([
       {
         ALT: () => {
-          // A mention marker before a topic span (`glelel x[udozo] …`, spans-as-words.md#mention).
+          // A mention marker before a topic span (`glegol x[odoze] zalen gamezem.`, spans-as-words.md#mention).
           p.OPTION4(() => p.CONSUME(GGlBefore.Linker, { LABEL: "topicMarker" }));
           p.CONSUME(Linker);
-          // A topic word, or a marked topic span, may be the whole sentence (`xazawan.`, `glelel x[udozo].`; topic.md#topic).
+          // A topic word, or a marked topic span, may be the whole sentence (`xazawan.`, `glegol x[odoze] zalen gamezem.`; topic.md#topic).
           p.OPTION5(() => crossOrClause(2, p.clause));
         },
       },

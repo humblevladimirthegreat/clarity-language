@@ -479,7 +479,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
           { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook as ExtraNounHook, stem: `${roots[0]}${family.stemHook.leftEnding}${family.stemHook.hook}` },
           word.pos,
           tables,
-        ).concrete ?? roots[0]!
+        ).concrete
       : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
     const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
     return [`${labelOf(HOOK_EXTRA_NOUN, family.hook, "hook prefix")}-x-${stem}${reach}`];
@@ -631,9 +631,9 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
     return hyphenEnglish(lemma);
   }
   if (word.hookCompound) {
-    return hyphenEnglish(
-      word.rootGloss?.concrete || word.rootGloss?.abstract || word.hookCompound.stem,
-    );
+    const lemma = word.rootGloss?.concrete || word.rootGloss?.abstract;
+    invariant(lemma, () => `hook compound ${word.hookCompound!.stem} has no English`);
+    return hyphenEnglish(lemma);
   }
   const linker = linkerEnglish(word);
   if (linker) return linker;

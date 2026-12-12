@@ -151,8 +151,12 @@ export function termValue(term: Term): NumberValue | undefined {
   return word ? wordValue(word) : undefined;
 }
 
-/** The stock units' roots (measures-and-percent.md#stock-units): on **-m** each names a unit; quantity words (`arolem`) are not units. */
-const STOCK_UNIT_ROOTS: ReadonlySet<string> = new Set([
+/**
+ * The stock units' roots (measures-and-percent.md#stock-units): on **-m** each names a unit; quantity words (`arolem`)
+ * are not units. Neither the lexicon nor the measure rows mark a root as a stock unit, so the list is kept here and
+ * `value.test.ts` checks it against the page's table.
+ */
+export const STOCK_UNIT_ROOTS: ReadonlySet<string> = new Set([
   "ozero", "ubere", "azero", "umuro", "umuda", "ogava", "uzule", "omowe", "owe", "ugoru",
   "azuro", "ogoro", "amalo", "ovuva", "ebuvu", "evobo", "unoba", "awoba", "overo", "oduru",
 ]);

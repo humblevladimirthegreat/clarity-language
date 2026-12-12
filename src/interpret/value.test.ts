@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { readText } from "./read.js";
 import type { Term } from "./types.js";
-import { compareValues, measureValue, numberValue, samePayload, termValue, type NumberValue } from "./value.js";
+import { compareValues, measureValue, numberValue, samePayload, STOCK_UNIT_ROOTS, termValue, type NumberValue } from "./value.js";
+import { sectionLines } from "../grammar/stamp.js";
 import { loadDefaultTables } from "../parse/index.js";
+import { grammarFile } from "../repo-paths.js";
 
 const tables = loadDefaultTables();
 /** The value of the one number in `zogozel <number>.` (a count on *cat*). */
@@ -71,6 +74,15 @@ describe("measureValue", () => {
     assert.equal(measureValue(dog), undefined);
     const meter = dog.kind === "thing" ? dog.details[0]! : undefined;
     assert.deepEqual(measureValue(meter!), { unit: "ozero", amount: { kind: "scalar", value: 2 } });
+  });
+
+  it("measures-and-percent.md#stock-units: the stock-unit roots are the page table's unit roots", () => {
+    const lines = sectionLines(readFileSync(grammarFile("measures-and-percent.md"), "utf8"), "stock-units");
+    assert.ok(lines, "measures-and-percent.md has no #stock-units section");
+    // Each table row's second cell is the unit root in backticks: | meter | `ozero` *meter* | …
+    const roots = lines.flatMap((line) => /^\|[^|]*\|\s*`([a-z]+)`/.exec(line)?.slice(1) ?? []);
+    assert.ok(roots.length > 0, "no unit root in the #stock-units table");
+    assert.deepEqual([...STOCK_UNIT_ROOTS].sort(), roots.sort());
   });
 });
 

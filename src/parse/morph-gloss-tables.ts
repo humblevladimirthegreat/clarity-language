@@ -320,7 +320,7 @@ export function roleFront(reach: string | undefined, part: string | undefined): 
 
 /** A role pointer's front: its label reach, then its part, spelled as `roleFront` spells a role word's (pronouns.md#role-pointers). */
 export function pointerFront(reach: string | undefined, part: string | undefined): string {
-  return `${labelOf(REACH_VOWEL, reach, "label reach")}-${labelOf(ROLE_PART, part, "role part")}`;
+  return roleFront(reach, part);
 }
 
 /** Role pointer ending suffix: **-l** a new one, **-m** a share; **-r** is the participant itself. */
@@ -370,7 +370,8 @@ export type MorphGlossContext = {
   /** Standalone `zuan` + the kind on shared `/ɡ/`: the kind itself. */
   kindReference?: boolean;
   /** Digitless `g+` / `h+` right after a rank join: the amount / frequency scale. */
-  scale?: boolean;  /** `/ɡ/` `g-N` right after a plain noun: *1/N of* that noun. */
+  scale?: boolean;
+  /** `/ɡ/` `g-N` right after a plain noun: *1/N of* that noun. */
   fraction?: boolean;
   /** Number word beside another number that needs shorthand: the whole run prefers shorthand. */
   shorthandRun?: boolean;

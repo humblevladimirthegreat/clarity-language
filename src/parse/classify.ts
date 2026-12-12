@@ -247,8 +247,8 @@ function isFenceJoin(word: MorphWord): boolean {
 }
 
 /**
- * Open roots that belong in the published / compound / overlay inventories.
- * Closed families (joins, spans, numbers, foreign payloads) contribute none.
+ * A hook compound's left root, when `known` is given and the word reads as a hook compound on a known root;
+ * `undefined` with no `known` or no hook compound.
  */
 function hookCompoundLexiconRoots(
   word: MorphWord,
@@ -365,23 +365,31 @@ function compoundLemmaGloss(row: CompoundRow): { concrete?: string; abstract?: s
   return gloss;
 }
 
-/** A hook compound's sense: its dictionary row, or the left root's sense + the hook's derived event (`walk-leave`). */
+/**
+ * A hook compound's sense: its dictionary row, or the left root's sense + the hook's derived event (`walk-leave`).
+ * A left root with no row, or a row or listed compound with no English, throws.
+ */
 export function hookCompoundGloss(
   parts: HookCompoundParts,
   pos: MorphWord["pos"],
   tables: ClassifyTables,
-): { concrete?: string; abstract?: string } {
+): { concrete: string; abstract?: string } {
   const listed = tables.compounds.get(parts.stem);
-  if (listed) return compoundLemmaGloss(listed);
+  if (listed) {
+    const gloss = compoundLemmaGloss(listed);
+    if (!gloss.concrete) throw new Error(`compound row ${parts.stem} has no concrete English`);
+    return { ...gloss, concrete: gloss.concrete };
+  }
   const published = tables.published.get(parts.leftRoot);
-  const bank =
-    parts.leftEnding === "m" ? published?.posEnglish.abstract : published?.posEnglish.concrete;
+  if (!published) throw new Error(`hook compound ${parts.stem}: left root ${parts.leftRoot} has no lexicon row`);
+  const bank = parts.leftEnding === "m" ? published.posEnglish.abstract : published.posEnglish.concrete;
   const packed = pos && bank ? bank[pos] : undefined;
   const leftSense =
     packed ||
     (parts.leftEnding === "m"
-      ? published?.abstract || published?.concrete || parts.leftRoot
-      : published?.concrete || published?.abstract || parts.leftRoot);
+      ? published.abstract || published.concrete
+      : published.concrete || published.abstract);
+  if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
   return { concrete: `${leftSense}-${derivedHookGloss(parts.hook)}` };
 }
 

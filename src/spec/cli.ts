@@ -35,7 +35,7 @@ const writeLog = (path: string, lines: string[]): void => writeText(path, lines.
 /** One line per finding: level, check, the sentence ids, and its message. */
 export const formatFinding = (f: Finding): string => `${f.level} ${f.check} [${f.ids.join(", ")}] ${f.message}`;
 
-/** The findings counted by check and level, in the order of the checks table, one line per check with any. */
+/** The findings counted by check and level, in `CHECKS` order, one line per check with any. */
 export function countFindings(findings: readonly Finding[]): string[] {
   const lines: string[] = [];
   for (const check of Object.keys(CHECKS)) {

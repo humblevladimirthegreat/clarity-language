@@ -40,8 +40,10 @@ function stanceLabel(body: string | undefined): string {
   const num = numOfBody(body);
   if (!num.groups.length) {
     const label = STANCE_DIGITLESS[`${num.marker}${num.exp}`];
-    if (!label) throw noRule(`a stance number ${body}`);
-    return label;
+    if (label) return label;
+    // A digitless `+-` / `_-` with an exponent has no reading on `/th/`; the glosser writes its marker and exponent (`+--0e`).
+    if ((num.marker === "+-" || num.marker === "_-") && num.exp) return `${num.marker}-${num.exp}`;
+    throw noRule(`a stance number ${body}`);
   }
   const [group, ...more] = num.groups;
   if (num.exp || !group) throw noRule(`a stance number ${body}`);

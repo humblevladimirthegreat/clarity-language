@@ -47,7 +47,7 @@ A word right after a list, or inside it, can describe the whole list or one item
 <a id="scope-fence-p-join"></a>
 <!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om blahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om blahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om blahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. Two SHARED rules: (1) what can be SHARED = any word that could go with one item, written once after the join (after nouns a `/ɡ/` or hook + `/b/`; after verbs a `/d/` object, recipient `/b/` or `/h/` adverb; after clauses, adverbs or stance words nothing); (2) what it says = with items it describes them or gives their comparison scale, with none it names the join's range. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel` every dog, `zul gogozel` no cat; with `ua` the items are the ones left out, so `zodozel zual godozel` = every dog but this one). Three named exceptions: an `/h/` after nouns is SHARED only as a scale (after `o` / `uo`, `oe`, `ao`); a `/ɡ/` + `/b/` is SHARED only for legal ownership; nothing is SHARED after an adjective row (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-word-for-the-whole-list | rows e81ff7a31388 | prose b5f2d71ee010 | first stamp by agent 2026-12-12
+stamp: #a-word-for-the-whole-list | rows 009ea2a45ce6 | prose b5f2d71ee010 | confirmed by agent 2026-12-12, prose unchanged
 rows: 6 (src/grammar/joins/structure.ts)
 row sentence.npCoordPart.itemHook | placement | allowed
   slot: hook
@@ -97,7 +97,7 @@ row shared.ordinary | partner | allowed
   accept: zodozel zogozel zel garolem.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-word-for-the-whole-list | rows d80301022d37 | prose b5f2d71ee010 | first stamp by agent 2026-12-12
+stamp: #a-word-for-the-whole-list | rows d80301022d37 | prose b5f2d71ee010 | confirmed by agent 2026-12-12, prose unchanged
 rows: 2 (src/grammar/comparatives/arity.ts)
 row sentence.sharedAfterJoin.scale | placement | allowed
   template: [list] shared:(b body(markers ra, digits 0))

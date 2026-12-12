@@ -1,17 +1,8 @@
 /**
  * Traces the constructions a template or fragment span exercises, by parsing it with sample words
- * in its slots (details below).
- */
-
-import { CLOSED, closedDerived } from "../closed-roots.js";
-import type { ClassifyTables } from "../parse/classify.js";
-import { tryParseWithTables } from "../parse/try-parse.js";
-
-/** A template or fragment with no filling that parses: the span's finding, not a bug. */
-export class TraceError extends Error {}
-
-/**
- * Trace a template or fragment span ([learning-order check](../../docs/meta/learning-levels.md#learning-order-check)):
+ * in its slots.
+ *
+ * To trace a template or fragment span ([learning-order check](../../docs/meta/learning-levels.md#learning-order-check)):
  * fill each slot with sample Ageben, parse, and keep only the constructions
  * every successful filling shares. What varies between fillings came from a filler,
  * so the intersection is what the template's own words exercise.
@@ -22,6 +13,14 @@ export class TraceError extends Error {}
  * - a fragment (no slots) gets an implicit slot before and after it.
  */
 
+import { CLOSED, closedDerived } from "../closed-roots.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { tryParseWithTables } from "../parse/try-parse.js";
+
+/** A template or fragment with no filling that parses: the span's finding, not a bug. */
+export class TraceError extends Error {}
+
+/** A slot in a template: an ellipsis or an all-caps placeholder. */
 const SLOT_RE = /…|\.\.\.|[A-Z][A-Z0-9₀-₉]*/g;
 /** A character that continues a word (so a slot next to it is part of that word). */
 const WORD_CHAR_RE = /[a-z0-9#+_~@=±-]/;

@@ -60,6 +60,9 @@ export function wordKey(word: LexWord, closes?: number[]): string {
     case "hook":
       return "unit:hook";
     case "x":
+      // The `overlay.ability` set's word on `/w/` (`wodaxam`) grades the adjective after it and is keyed by its overlay
+      // (can-and-cant.md#ability-fallback), as the `/h/` one is in the scope record (scope.ts `wordFrames`).
+      if (family.xFamily === "ability" && pos === "w" && word.hostOverlay?.kind === "ability") return "overlay:ability:w";
       if (family.xFamily === "holder" || family.xFamily === "ability" || family.xFamily === "pointer") return `xFamily:${family.xFamily}`;
       // A numeric prefix (numeric-derivation.md) is a built content word; on `/th/` it is a stance word built on its root,
       // as an ordinary root there is (speech-manner.md#speech-manner).

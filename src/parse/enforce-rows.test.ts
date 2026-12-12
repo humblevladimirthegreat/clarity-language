@@ -781,6 +781,38 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
     assert.equal(raisedBy(phrase), "islandBinder");
   });
 
+  it("islandClauseWhole: a clause with more beside its island of clauses names the island's { … }", () => {
+    const text = "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.";
+    const island = islandUnits(text);
+    const seen = new Set<unknown>();
+    const find = (value: unknown): Extract<Unit, { kind: "clauseCoord" }> | undefined => {
+      if (value === null || typeof value !== "object" || seen.has(value)) return undefined;
+      seen.add(value);
+      if ((value as { kind?: unknown }).kind === "clauseCoord") return value as Extract<Unit, { kind: "clauseCoord" }>;
+      for (const child of Object.values(value)) {
+        const found = find(child);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    const whole = find(parse(text, tables));
+    assert.ok(whole, "no clause list in the sentence");
+    const group = whole.coord.links.at(-1)!.clause!.units;
+    assert.equal(group.length, 1);
+    assert.equal(group[0]!.kind, "island");
+    assert.ok(island.length > 0);
+    const extra = whole.coord.first!.units[0]!;
+    try {
+      enforceUnitsRow("islandClauseWhole", "clause", [group[0]!, extra]);
+      assert.fail("islandClauseWhole did not raise");
+    } catch (error) {
+      if (!(error instanceof ConstructionError)) throw error;
+      assert.equal(error.rejection, "islandClauseWhole");
+      assert.equal(error.message.split(": ")[0], "{ … }");
+    }
+    assert.doesNotThrow(() => enforceUnitsRow("islandClauseWhole", "clause", group));
+  });
+
   it("refuses a row with no registered units predicate, naming the row", () => {
     assert.throws(() => enforceUnitsRow("emptyIsland", "island", []), /grammar row emptyIsland: /);
     assert.throws(() => enforceUnitsRow("unpickedEnding", "island", []), /grammar row unpickedEnding: /);

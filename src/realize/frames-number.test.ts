@@ -12,6 +12,10 @@ describe("numberStanceGloss", () => {
     assert.equal(numberStanceGloss(frame({ ending: "m", number: "-e-" })), "th-virtually.about");
     assert.equal(numberStanceGloss(frame({ ending: "l", number: "+e" })), "th-certain");
   });
+  it("writes a digitless `+-` / `_-` with an exponent as the glosser does, its marker and exponent", () => {
+    assert.equal(numberStanceGloss(frame({ ending: "l", number: "+-0e", marker: "+-" })), "th-+--0e");
+    assert.equal(numberStanceGloss(frame({ ending: "l", number: "_-0e", marker: "_-" })), "th-_--0e");
+  });
   it("writes a rank as a hand and a count as a likelihood", () => {
     assert.equal(numberStanceGloss(frame({ ending: "l", number: "#2" })), "th-2nd-hand");
     assert.equal(numberStanceGloss(frame({ ending: "l", number: "+70" })), "th-70-percent-likely");

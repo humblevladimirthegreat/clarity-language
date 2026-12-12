@@ -12,7 +12,7 @@
     "reads": []
   },
   "docs/grammar/.vitepress/lib/hash-redirect.test.ts": {
-    "hash": "52b4215ad74c",
+    "hash": "d9bc3b9e654f",
     "reads": []
   },
   "docs/grammar/.vitepress/lib/mind-map-layout.test.ts": {
@@ -2610,7 +2610,7 @@
     "reads": []
   },
   "src/interpret/cli.test.ts": {
-    "hash": "103632867276",
+    "hash": "606de68c4a76",
     "reads": []
   },
   "src/interpret/coverage.test.ts": {
@@ -2622,7 +2622,7 @@
     "reads": []
   },
   "src/interpret/evaluate.test.ts": {
-    "hash": "52755e88019a",
+    "hash": "6d87712df754",
     "reads": []
   },
   "src/interpret/evidence.test.ts": {
@@ -2659,7 +2659,7 @@
     "reads": []
   },
   "src/interpret/log.test.ts": {
-    "hash": "3e6af62698f7",
+    "hash": "4506a2821212",
     "reads": []
   },
   "src/interpret/match.test.ts": {
@@ -2763,7 +2763,7 @@
     "reads": []
   },
   "src/interpret/standing-orders.test.ts": {
-    "hash": "f2203e2e97fe",
+    "hash": "0d303dcd969d",
     "reads": []
   },
   "src/interpret/standing.test.ts": {
@@ -2824,8 +2824,10 @@
     "reads": []
   },
   "src/interpret/value.test.ts": {
-    "hash": "2a756a93fe17",
-    "reads": []
+    "hash": "1968644c801a",
+    "reads": [
+      "docs/grammar/intermediate/measures-and-percent.md"
+    ]
   },
   "src/interpret/view-audit.test.ts": {
     "hash": "62adb0a32a32",
@@ -3000,11 +3002,11 @@
     "reads": []
   },
   "src/mind-map/audit.test.ts": {
-    "hash": "aa7511e69d08",
+    "hash": "7c82e0bab345",
     "reads": []
   },
   "src/mind-map/build.test.ts": {
-    "hash": "9bea8f807b5f",
+    "hash": "d1750b30f8e1",
     "reads": []
   },
   "src/mind-map/cli.test.ts": {
@@ -3095,7 +3097,7 @@
     "reads": []
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "8334b799ebfd",
+    "hash": "9adef1f20059",
     "reads": []
   },
   "src/parse/fail-loudly.test.ts": {
@@ -3294,7 +3296,7 @@
     "reads": []
   },
   "src/realize/frames-number.test.ts": {
-    "hash": "d738c476c304",
+    "hash": "1a1afb4b55ab",
     "reads": []
   },
   "src/realize/frames-occasion.test.ts": {
@@ -3318,7 +3320,7 @@
     "reads": []
   },
   "src/realize/frames-stance.test.ts": {
-    "hash": "762a08a905a5",
+    "hash": "b85eaea5b2d2",
     "reads": []
   },
   "src/realize/frames-standalone-join.test.ts": {

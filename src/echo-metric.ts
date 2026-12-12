@@ -139,6 +139,11 @@ export function echo(root: string, cmu: string, w: Weights = WEIGHTS): number {
 }
 
 /** concrete label → CMU phonemes, from pron.csv. */
+/** Whether the pronunciation cache file exists (it may be absent until `scripts/echo-pronunciation.ts` builds it). */
+export function pronCacheExists(): boolean {
+  return existsSync(PRON);
+}
+
 export function loadPron(): Map<string, string> {
   if (!existsSync(PRON)) throw new Error(`${PRON} missing: run node scripts/echo-pronunciation.ts`);
   return new Map(parseCsv(readFileSync(PRON, "utf8"), PRON).rows.flatMap((r) => (

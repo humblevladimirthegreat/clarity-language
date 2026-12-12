@@ -437,8 +437,10 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   const effects = done.flatMap((r) => r.effects);
   const replies = done.flatMap((r) => r.replies);
   const steps = done.flatMap((r) => r.steps ?? []);
-  if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies, steps, firings: [] };
+  // A logged turn's orders are kept, and a trigger the log meets fires, whatever the turn's own outcome; a turn that
+  // returned before this was not logged, so it gave no order to keep.
+  const firings = (await checkStanding<E>(session, given !== undefined ? { given } : {})) as Firing[];
+  if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies, steps, firings };
   const outcome: Outcome = done.some((r) => r.outcome === "refused") ? "refused" : "ok";
-  const firings = await checkStanding<E>(session, given !== undefined ? { given } : {});
-  return { outcome, beyond: [], readings: done, effects, replies, steps, firings: firings as Firing[] };
+  return { outcome, beyond: [], readings: done, effects, replies, steps, firings };
 }

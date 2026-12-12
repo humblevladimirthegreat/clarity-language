@@ -90,6 +90,16 @@ describe("log", () => {
     assert.equal(log.entries[0]!.text, TURNS[0]!.text);
   });
 
+  it("a turn that left the window has no sentence range; the parse's speakers and a question skip it", () => {
+    const log = buildLog([...TURNS, { speaker: "A", at: 2, text: spell("z-Ahelan | v-sing") }], tables, { window: 1 });
+    assert.equal(log.entries[0]!.sentences, undefined);
+    assert.deepEqual(
+      sentenceSpeakers(log).map((s) => s.speaker),
+      ["B", "A"],
+    );
+    assert.equal(readQuestion(log, spell("z-←Ahelan | v-run"), tables).length, 1);
+  });
+
   // evidentiality.md#carry-forward: the frame is yours; another speaker's reply neither takes nor ends it.
   it("a reply between a hearsay statement and a bare one neither takes nor ends the frame", () => {
     const log = buildLog(

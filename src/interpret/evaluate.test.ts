@@ -253,6 +253,16 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     assert.equal(w.refers(), 1);
   });
 
+  // vowurol walk, el at: *open a box, then walk to it*.
+  it("open a box, then walk to it: the place landmark takes the box the first step referred, and refer is not asked again", async () => {
+    const w = world([], { fresh: true });
+    const r = await go(w.host, "yol vohel dubogal xan vowurol el blubogar.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => [c.roles["d"], c.place]), [["box-new-1", undefined], [undefined, "box-new-1"]]);
+    assert.deepEqual(r.steps.map((s) => s.place), [undefined, "box-new-1"]);
+    assert.equal(w.refers(), 1);
+  });
+
   it("a bound tag names each member in turn", async () => {
     const w = world(["box1", "box2"]);
     const r = await go(w.host, "yol vohel dual gubogal dwal bwar.");

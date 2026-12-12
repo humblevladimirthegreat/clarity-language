@@ -191,6 +191,17 @@ describe("buildMap", () => {
     assert.equal(root.children[0]!.children[0]!.count, 0);
     assert.equal(nodeOf.get("t:0.0"), root.children[0]!.id);
   });
+
+  it("draws an asked bare har as one detail node that its blank maps to (fill-ask-jobs.md#when)", () => {
+    const readings = readText("yel har zahelan vowurol.", tables);
+    const { root, nodeOf } = buildMap([stretch(readings)], [], tables);
+    const har = root.children[0]!.children.find((c) => c.label === "har")!;
+    assert.equal(har.kind, "detail");
+    assert.deepEqual(har.children, []);
+    const blank = readings[0]!.claim.details[0]!.hosted;
+    assert.equal(blank?.kind, "blank");
+    assert.equal(nodeOf.get(blank!), har.id);
+  });
 });
 
 describe("buildMap: carried frames", () => {

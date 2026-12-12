@@ -6,41 +6,56 @@ import type { Link, LinkKind, Reading, ReadingId, Term } from "../interpret/type
 export type MapStretch = { topic: { link: Link; root?: string; label?: string } | null; readings: Reading[]; pronouns: Term[] };
 export type Badge = {
   family: string;
-  text: string; // frameLabel(frame), never the map's own wording
-  term?: string; // the family's learner term (FAMILY_TERMS in src/interpret/inspect-notes.ts), for the hover
-  inner?: Badge[]; // frames nested in this one
+  /** `frameLabel(frame)`, never the map's own wording. */
+  text: string;
+  /** The family's learner term (FAMILY_TERMS in src/interpret/inspect-notes.ts), for the hover. */
+  term?: string;
+  /** Frames nested in this one. */
+  inner?: Badge[];
 };
-export type Bracket = { from: number; to: number; join: string; badges: string[]; shared: MapNode[] }; // indexes into the parent's children, inclusive
+/** Indexes into the parent's children, inclusive. */
+export type Bracket = { from: number; to: number; join: string; badges: string[]; shared: MapNode[] };
 export type CrossLink = {
   kind: LinkKind;
   to: string;
   label: string;
-  path: string[]; // node ids root → target
-  bracket?: number; // index into the target node's `brackets` when the target is a list
+  /** Node ids root → target. */
+  path: string[];
+  /** Index into the target node's `brackets` when the target is a list. */
+  bracket?: number;
 };
 /** One node of the map tree: its word, gloss and frame badges, its children, and the lists and cross-links drawn on it. */
 export type MapNode = {
   id: string;
   kind: "root" | "topic" | "clause" | "role" | "detail" | "unparsed";
-  label: string; // the Ageben word or phrase; the raw text on an unparsed leaf
+  /** The Ageben word or phrase; the raw text on an unparsed leaf. */
+  label: string;
   /** The label's English gloss, shown beside it. */
   gloss: string;
   /** The indexes (`LexWord.at`) of the words the label is made of, in text order; empty on a root, a wordless topic or an unparsed leaf. */
   words: number[];
-  role?: string; // role letter on the link from the parent
-  emoji?: string; // topic nodes only
+  /** Role letter on the link from the parent. */
+  role?: string;
+  /** Topic nodes only. */
+  emoji?: string;
   /** The frames on this node, by their labels. */
   badges: Badge[];
-  unordered: [number, number][]; // index pairs into badges
+  /** Index pairs into badges. */
+  unordered: [number, number][];
   children: MapNode[];
   /** Lists among the children: each a run of children joined by one join word. */
   brackets: Bracket[];
-  foldedByDefault: boolean; // at the default depth of 2
-  depth: number; // root is 0
-  count: number; // nodes under this one
+  /** At the default depth of 2. */
+  foldedByDefault: boolean;
+  /** Root is 0. */
+  depth: number;
+  /** Nodes under this one. */
+  count: number;
   /** Links from this node to nodes elsewhere in the tree (links.ts's link layer). */
   crossLinks: CrossLink[];
-  pairMarker?: number; // 1 is ①
+  /** 1 is ①. */
+  pairMarker?: number;
 };
-export type Source = ReadingId | object; // a reading id, a term or a LexWord
+/** A reading id, a term or a LexWord. */
+export type Source = ReadingId | object;
 export type BuiltMap = { root: MapNode; nodeOf: Map<Source, string>; bracketOf: Map<object, Bracket> };

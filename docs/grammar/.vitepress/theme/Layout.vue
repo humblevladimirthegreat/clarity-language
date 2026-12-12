@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
-import { useRoute, withBase } from 'vitepress'
-import { watch } from 'vue'
+import { useData, useRoute, withBase } from 'vitepress'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import RootsTableSort from '../components/RootsTableSort'
 import NameChip from '../components/NameChip.vue'
-import { applyHashRedirect } from '../lib/hash-redirect'
+import { applyHashRedirect, stripSiteBase } from '../lib/hash-redirect'
 import { data as hashRows } from '../lib/hash-redirects.data'
 
 const siteBuildIso = __SITE_BUILD_ISO__
 const siteBuildEt = __SITE_BUILD_ET__
 
 const route = useRoute()
+const { site } = useData()
 
 watch(
   () => route.data.isNotFound,
@@ -22,11 +23,26 @@ watch(
   { immediate: true },
 )
 
+// VitePress's Route has no hash, so the page's hash is kept here, from `location.hash` (without its `#`) at mount and on each `hashchange`.
+const hash = ref('')
+const readHash = () => {
+  if (typeof location === 'undefined') return
+  hash.value = location.hash.replace(/^#/, '')
+}
+onMounted(() => {
+  readHash()
+  window.addEventListener('hashchange', readHash)
+})
+onUnmounted(() => {
+  if (typeof window === 'undefined') return
+  window.removeEventListener('hashchange', readHash)
+})
+
 watch(
-  // @ts-expect-error VitePress 1.6's Route has no `hash`, so this reads undefined and the redirect never runs; reading `location.hash` instead would change behaviour.
-  () => [route.path, route.hash] as const,
-  ([path, hash]) => {
+  () => [route.path, hash.value] as const,
+  ([fullPath, hash]) => {
     if (typeof location === 'undefined') return
+    const path = stripSiteBase(fullPath, site.value.base)
     const next = applyHashRedirect(path, hash, hashRows)
     if (!next) return
     const dest = withBase(next.path) + location.search + (next.hash ? `#${next.hash}` : '')
