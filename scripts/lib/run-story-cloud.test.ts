@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, type TestContext } from "node:test";
 
 import { cloudRows, type CloudView as PageCloudView, cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Backlog, Story, StoryState } from "./backlog.ts";
@@ -17,8 +16,21 @@ import type { Checkout, MainCheckout } from "./checkouts.ts";
 
 const story = (id: string, front: Partial<Story> = {}): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id: storyId(id), body: "", ...front });
 
-/** A pid no process holds: a child that has already exited. */
-const deadPid = (): number => spawnSync("true").pid!;
+/** A pid no process holds. */
+const DEAD_PID = 3999999;
+
+/**
+ * For the length of test `t`, `process.kill` answers a signal to {@link DEAD_PID} as the kernel does for a pid no
+ * process holds (`kill ESRCH`), and passes every other call on: a dead pid with no process started to make one.
+ */
+function deadPid(t: TestContext): number {
+  const kill = process.kill.bind(process);
+  t.mock.method(process, "kill", (pid: number, signal?: string | number) => {
+    if (pid === DEAD_PID) throw Object.assign(new Error("kill ESRCH"), { errno: -3, code: "ESRCH", syscall: "kill" });
+    return kill(pid, signal);
+  });
+  return DEAD_PID;
+}
 
 const URL = "https://example.test/s1";
 const FIRED = "2026-12-07T10:00:00.000Z";
@@ -90,11 +102,11 @@ describe("run-story-cloud", () => {
     assert.equal(isHeld(cloudOf(root, "a")!), false);
   });
 
-  it("a held story: the view and the line its file record gave, with and without a stop", () => {
+  it("a held story: the view and the line its file record gave, with and without a stop", (t) => {
     const backlog = seed(story("h"), story("f"));
     seedCloud(root, "h", { held });
     seedCloud(root, "f");
-    const dead = deadPid();
+    const dead = deadPid(t);
     writeWatcherPid(root, "h", dead);
     const view = viewOf(backlog, "h");
     assert.deepEqual(view, { id: "h", session: null, url: null, fired: null, watcher: dead, watching: false, held });
@@ -290,10 +302,10 @@ describe("run-story-cloud", () => {
     assert.equal(inCloud(backlog)(story("cloudy")), null);
   });
 
-  it("shows a story whose watcher's pid file is gone, or names a dead pid, as not watched", () => {
+  it("shows a story whose watcher's pid file is gone, or names a dead pid, as not watched", (t) => {
     seed(story("dead"), story("live"), story("none"));
     for (const id of ["dead", "live", "none"]) seedCloud(root, id, copied);
-    const dead = deadPid();
+    const dead = deadPid(t);
     writeWatcherPid(root, "dead", dead);
     writeWatcherPid(root, "live", process.pid);
     assert.deepEqual(
