@@ -1,0 +1,233 @@
+#!/usr/bin/env node
+// The memory guard: a small process beside each test run, build and verify that stops the whole job, every process
+// it started, before a runaway freezes the machine. On 2026-12-12 a test's child imported its test file, each child
+// started the test's children again, and the machine ran out of memory three times; nothing stopped it, since the
+// children were detached and no limit watched the job as a whole.
+//
+// guardJob() is called by `scripts/test.mjs`, `scripts/build.mjs`, `scripts/verify.ts` and `scripts/engine-diff.ts`
+// before their first job. The first of them in a job starts the guard, detached, and marks the job in its environment
+// (MEM_GUARD_JOB), which every process it starts inherits; a script that finds the mark is already guarded and starts
+// nothing. It also raises its own `oom_score_adj`, so the kernel and earlyoom pick a job's processes before an editor
+// or a session.
+//
+// The guard's job is its root process, every process that carries the mark, and every child of one of those (a child
+// started with a bare environment), found by reading /proc four times a second. It stops the job when:
+// - the job has more than MEM_GUARD_MAX_PROCS processes (default 250; a full verify has about 90);
+// - the job holds more than MEM_GUARD_MAX_MB of memory (default 60% of the machine's; a full verify holds about 12.5 GB);
+// - the machine has less than MEM_GUARD_FLOOR_MB available (default 8% of its memory, at least 2 GB) and the job
+//   holds 1 GB or more, so a small run beside someone else's runaway is left alone.
+// To stop it, the guard sends SIGSTOP to every process of the job until no new one appears, so nothing can start
+// another, then SIGKILL to them all. It prints one report on the job's stderr and appends it to its log
+// (`tmp/logs/mem-guard.log`). It ends when the job has no process left. MEM_GUARD=0 turns it off.
+// Outside Linux (no /proc) there is no guard.
+import { spawn } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** The environment variable that marks a guarded job's processes; its value is the job's id. */
+export const JOB_ENV = "MEM_GUARD_JOB";
+/** How often the guard checks that the root is alive, and how many of those checks pass between two readings of /proc. */
+const TICK_MS = 50;
+const SCAN_EVERY = 5;
+/** The memory a job must hold before the machine's floor stops it. */
+const FLOOR_SHARE_MB = 1024;
+/** The `oom_score_adj` of a job's processes (0 is the default; higher dies first). */
+const OOM_SCORE_ADJ = "500";
+
+const GUARD = fileURLToPath(import.meta.url);
+
+/** The limits for a machine with `totalMb` of memory; a variable holding a positive number replaces its default. */
+export function limitsFrom(env, totalMb) {
+  const number = (name, standard) => (Number(env[name]) > 0 ? Number(env[name]) : standard);
+  return {
+    maxProcs: number("MEM_GUARD_MAX_PROCS", 250),
+    maxMb: number("MEM_GUARD_MAX_MB", Math.round(totalMb * 0.6)),
+    floorMb: number("MEM_GUARD_FLOOR_MB", Math.max(2048, Math.round(totalMb * 0.08))),
+  };
+}
+
+/** A process's state letter, parent and start time, from its /proc `stat` line (the name may hold spaces and parentheses). */
+export function parseStat(text) {
+  const fields = text.slice(text.lastIndexOf(")") + 2).split(" ");
+  return { state: fields[0], ppid: Number(fields[1]), start: fields[19] };
+}
+
+/** The machine's total and available memory in MB, from /proc/meminfo. */
+export function parseMeminfo(text) {
+  const mb = (name) => Math.round(Number(new RegExp(`^${name}:\\s+(\\d+) kB`, "m").exec(text)?.[1]) / 1024);
+  return { totalMb: mb("MemTotal"), availableMb: mb("MemAvailable") };
+}
+
+/** A new job: its root's pid, its mark, and the guard's own pid, which is never part of it. */
+export const newJob = (root, mark, self) => ({ root, mark, self, rootSeen: false, members: new Map(), foreign: new Map() });
+
+/**
+ * Reads /proc once and brings the job's members up to date: a process leaves when it is gone, a zombie, or its pid
+ * belongs to a newer process; one joins when it is the root, a member's child, or carries the mark. A process seen
+ * without the mark is remembered as foreign, so its environment is read once; it still joins when its parent does.
+ */
+export function scan(job, proc) {
+  const seen = new Map();
+  for (const pid of proc.pids()) {
+    if (pid === job.self) continue;
+    const stat = proc.read(pid, "stat");
+    if (stat === null) continue;
+    const { state, ppid, start } = parseStat(stat);
+    if (state !== "Z" && state !== "X") seen.set(pid, { ppid, start });
+  }
+  for (const known of [job.members, job.foreign]) for (const [pid, start] of known) if (seen.get(pid)?.start !== start) known.delete(pid);
+  const marked = `${JOB_ENV}=${job.mark}`;
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [pid, { ppid, start }] of seen) {
+      if (job.members.has(pid)) continue;
+      let joins = (pid === job.root && !job.rootSeen) || job.members.has(ppid);
+      if (!joins && !job.foreign.has(pid)) {
+        const environ = proc.read(pid, "environ");
+        if (environ === null) continue;
+        joins = environ.split("\0").includes(marked);
+        if (!joins) job.foreign.set(pid, start);
+      }
+      if (!joins) continue;
+      job.members.set(pid, start);
+      job.foreign.delete(pid);
+      grew = true;
+    }
+  }
+  if (seen.has(job.root)) job.rootSeen = true;
+  return job.members;
+}
+
+/** The memory the job's processes hold that no other process shares, in MB: the sum of their `RssAnon`. */
+export function jobMb(job, proc) {
+  let kb = 0;
+  for (const pid of job.members.keys()) kb += Number(/^RssAnon:\s+(\d+) kB/m.exec(proc.read(pid, "status") ?? "")?.[1] ?? 0);
+  return Math.round(kb / 1024);
+}
+
+const gb = (mb) => `${(mb / 1024).toFixed(1)} GB`;
+
+/** Why the job is stopped, or null: too many processes, too much memory, or a machine nearly out of it. */
+export function verdict({ procs, heldMb, availableMb }, { maxProcs, maxMb, floorMb }) {
+  if (procs > maxProcs) return `it has ${procs} processes, over the limit of ${maxProcs} (MEM_GUARD_MAX_PROCS)`;
+  if (heldMb > maxMb) return `it holds ${gb(heldMb)} of memory, over the limit of ${gb(maxMb)} (MEM_GUARD_MAX_MB)`;
+  if (availableMb < floorMb && heldMb >= FLOOR_SHARE_MB) return `the machine has ${gb(availableMb)} of memory left, under the floor of ${gb(floorMb)} (MEM_GUARD_FLOOR_MB), and it holds ${gb(heldMb)}`;
+  return null;
+}
+
+/** The job's most common command lines, most common first, each with its count. */
+export function commonCommands(job, proc, most = 3) {
+  const counts = new Map();
+  for (const pid of job.members.keys()) {
+    const line = (proc.read(pid, "cmdline") ?? "").replaceAll("\0", " ").trim().slice(0, 160);
+    if (line) counts.set(line, (counts.get(line) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, most).map(([line, count]) => `${count} × ${line}`);
+}
+
+/**
+ * Stops the job: SIGSTOP to every member, reading /proc again until a pass finds no new one (a stopped process starts
+ * nothing), then SIGKILL to all, again until none is left. Returns how many it stopped and their common commands.
+ */
+export function stopJob(job, proc, sys) {
+  const stopped = new Set();
+  for (let pass = 0; pass < 50; pass++) {
+    const fresh = [...scan(job, proc).keys()].filter((pid) => !stopped.has(pid));
+    if (!fresh.length) break;
+    for (const pid of fresh) {
+      sys.kill(pid, "SIGSTOP");
+      stopped.add(pid);
+    }
+  }
+  const commands = commonCommands(job, proc);
+  for (let pass = 0; pass < 50 && scan(job, proc).size; pass++) {
+    for (const pid of job.members.keys()) sys.kill(pid, "SIGKILL");
+    sys.pause(20);
+  }
+  return { count: stopped.size, commands };
+}
+
+/** The report of a stopped job, one block of lines. */
+export function report(name, root, reason, { count, commands }) {
+  return [
+    `mem-guard: stopped ${name} (pid ${root}) and all ${count} of its processes: ${reason}.`,
+    ...(commands.length ? ["mem-guard: its most common commands:", ...commands.map((line) => `mem-guard:   ${line}`)] : []),
+    "mem-guard: a full verify has about 90 processes and holds about 12.5 GB. Look for a process that starts itself again",
+    "mem-guard: (docs/meta/testing.md#lean-tests, a child process that cannot multiply). The variable named above raises a limit; MEM_GUARD=0 turns the guard off.",
+  ].join("\n");
+}
+
+/** /proc, read by pid and file; a file that is gone or not ours to read is null. */
+export const realProc = {
+  pids: () => readdirSync("/proc").filter((name) => /^\d+$/.test(name)).map(Number),
+  read: (pid, file) => {
+    try {
+      return readFileSync(`/proc/${pid}/${file}`, "utf8");
+    } catch (error) {
+      if (!["ENOENT", "ESRCH", "EACCES", "EPERM"].includes(error?.code)) throw error;
+      return null; // fallback: optional data: the process ended between the listing and the read, or belongs to another user
+    }
+  },
+};
+
+const realSys = {
+  kill: (pid, signal) => {
+    try {
+      process.kill(pid, signal);
+    } catch (error) {
+      if (error?.code !== "ESRCH") throw error;
+      // fallback: optional data: the process ended before the signal, which is the aim
+    }
+  },
+  pause: (ms) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms),
+};
+
+/**
+ * Starts the guard for this process and everything it starts, unless an ancestor's guard already covers it
+ * (MEM_GUARD_JOB is set), MEM_GUARD is `0`, or there is no /proc. `log` is the file the guard appends its report to.
+ * Returns the job's id, or null when it started nothing.
+ */
+export function guardJob(name, log, { env = process.env, sys = {} } = {}) {
+  const { start = spawn, hasProc = () => existsSync("/proc/meminfo"), prefer = () => writeFileSync("/proc/self/oom_score_adj", OOM_SCORE_ADJ) } = sys;
+  if (env[JOB_ENV] || env["MEM_GUARD"] === "0" || !hasProc()) return null;
+  const job = `${process.pid}-${Date.now().toString(36)}`;
+  // Started before the mark is set and before this process is preferred, so the guard is neither marked nor preferred.
+  start(process.execPath, [GUARD, String(process.pid), job, name, log], { detached: true, stdio: ["ignore", "ignore", "inherit"], env }).unref();
+  env[JOB_ENV] = job;
+  prefer();
+  return job;
+}
+
+if (process.argv[1] === GUARD) {
+  const [rootArg, mark, name, log] = process.argv.slice(2);
+  const root = Number(rootArg);
+  const job = newJob(root, mark, process.pid);
+  const limits = limitsFrom(process.env, parseMeminfo(readFileSync("/proc/meminfo", "utf8")).totalMb);
+  const every = Number(process.env["MEM_GUARD_TICK_MS"]) > 0 ? Number(process.env["MEM_GUARD_TICK_MS"]) : TICK_MS;
+  let tick = 0;
+  let rootGone = false;
+  const check = () => {
+    const stat = rootGone ? null : realProc.read(root, "stat");
+    const gone = !rootGone && (stat === null || parseStat(stat).state === "Z");
+    if (gone) rootGone = true;
+    // Between two readings only the root is watched, so a job that ends is noticed at once.
+    if (tick++ % SCAN_EVERY && !gone) return;
+    if (!scan(job, realProc).size) process.exit(0);
+    const { availableMb } = parseMeminfo(readFileSync("/proc/meminfo", "utf8"));
+    const reason = verdict({ procs: job.members.size, heldMb: jobMb(job, realProc), availableMb }, limits);
+    if (!reason) return;
+    const text = report(name, root, reason, stopJob(job, realProc, realSys));
+    mkdirSync(dirname(log), { recursive: true });
+    appendFileSync(log, `${new Date().toISOString()}\n${text}\n`);
+    try {
+      process.stderr.write(`${text}\n`);
+    } catch (error) {
+      if (error?.code !== "EPIPE") throw error;
+      // fallback: optional data: nobody reads the job's stderr any more; the log holds the report
+    }
+    process.exit(0);
+  };
+  check();
+  setInterval(check, every);
+}

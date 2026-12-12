@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { guardJob } from "./lib/mem-guard.mjs";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { mtime } from "./lib/run-bundled.mjs";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -120,6 +121,8 @@ if (refusal) {
   console.error(refusal);
   process.exit(1);
 }
+// The guard stops the build, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+guardJob("npm run build", tmpPath("logs", "mem-guard.log"));
 await holdHeavyLock(root);
 
 const t0 = Date.now();

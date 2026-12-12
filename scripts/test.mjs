@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { parseTimes, planShards, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
@@ -44,7 +45,10 @@ const cli = defineCli({
     "Full output: tmp/logs/test-last.log; BUILD_VERBOSE=1 prints every shard's full output.\n" +
     "A bare `tsx --test` or `node --test` is refused by a hook when its output reaches the transcript (a failed\n" +
     "assert.match prints its whole input): use npm test -- FILE. Vitest is not installed: never run `npx vitest`.\n" +
-    "Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.",
+    "Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.\n" +
+    "A memory guard stops a run that runs away, with every process it started, and says why on stderr and in\n" +
+    "tmp/logs/mem-guard.log: over 250 processes, over 60% of the machine's memory, or the machine nearly out of it\n" +
+    "(MEM_GUARD_MAX_PROCS, MEM_GUARD_MAX_MB, MEM_GUARD_FLOOR_MB; MEM_GUARD=0 turns it off; scripts/lib/mem-guard.mjs).",
   flags: {
     "test-name-pattern": { type: "string", value: "NAME", multiple: true, help: "run only the tests whose name matches NAME (a regular expression): one test of a file" },
     "test-skip-pattern": { type: "string", value: "NAME", multiple: true, help: "skip the tests whose name matches NAME" },
@@ -95,6 +99,8 @@ if (refusal) {
   console.error(refusal);
   process.exit(1);
 }
+// Before any process starts: the guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+guardJob(named.length ? `npm test -- ${named.join(" ")}` : "npm test", tmpPath("logs", "mem-guard.log"));
 if (!named.length) await holdHeavyLock(root);
 
 sweepScratch();

@@ -24,6 +24,7 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { guardJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
@@ -646,6 +647,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const scoped = options.changed;
     const refusal = scoped || options.last || options.wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
     if (refusal) throw new Error(refusal);
+    // The guard stops the verify, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+    if (!options.last) guardJob("npm run verify", tmpPath("logs", "mem-guard.log"));
     if (scoped || options.wait) await holdHeavyLock(REPO_ROOT, { shared: true });
     await main(options);
   } catch (err) {

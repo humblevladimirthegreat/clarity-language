@@ -91,6 +91,7 @@ import { parseOne, realizeOne, solveValue, startShards, type Parsed, type Realiz
 import { git, gitRaw, type GitRun } from "./lib/git-run.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, treeInputsKey } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
+import { guardJob } from "./lib/mem-guard.mjs";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
@@ -536,6 +537,8 @@ async function main(): Promise<void> {
   let provenance = diff && !late ? judgeRecord(saved, record, kinds, tree.head) : null;
   // A run of the engines holds the harness lock a `--wait` waits on, then is a heavy run: it re-runs this
   // script under the harness lock, the checkout lock and a heavy-build slot, and records itself in the run file.
+  // The guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+  guardJob("npm run engine-diff", tmpPath("logs", "mem-guard.log"));
   await holdHarnessLock(ROOT, "engine-diff");
   await holdHeavyLock(ROOT);
   if (late) {
