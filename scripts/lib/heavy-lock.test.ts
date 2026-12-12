@@ -4,14 +4,13 @@
 // A holder keeps its lock until the test releases it, so the order the tests check never rests on timing.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git } from "./git-run.ts";
 import {
   harnessLockPath,
   harnessRunLine,
@@ -398,9 +397,11 @@ exit "\${NPM_EXIT:-0}"
     let repo = "";
     let bin = "";
     const record = () => join(dir, "npm.txt");
-    /** The env of a run in the temp checkout: its own git lock, slotsDir with two slots, the fake npm first on PATH. */
+    /** The temp checkout's lock file, named in the env: npm-ci.mjs takes it with no git to ask. */
+    const lockFile = () => join(repo, "heavy.lock");
+    /** The env of a run in the temp checkout: its own lock, slotsDir with two slots, the fake npm first on PATH. */
     const env = (more: Record<string, string> = {}): Record<string, string> => ({
-      HEAVY_LOCK_PATH: "",
+      HEAVY_LOCK_PATH: lockFile(),
       HEAVY_SLOTS_DIR: slotsDir,
       HEAVY_SLOTS: "2",
       PATH: `${bin}:${process.env["PATH"]}`,
@@ -415,8 +416,6 @@ exit "\${NPM_EXIT:-0}"
       mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
       copyFileSync(join(SCRIPTS, "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
       for (const lib of ["heavy-lock.mjs", "git-run.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "scripts", "lib", lib));
-      const init = git(repo, "init", "--quiet", "-b", "main");
-      assert.ok(init.ok, init.out);
       bin = join(dir, "fake-bin");
       mkdirSync(bin, { recursive: true });
       writeFileSync(join(bin, "npm"), FAKE_NPM);
@@ -431,9 +430,9 @@ exit "\${NPM_EXIT:-0}"
       const ci = npmCi({ NPM_HOLD: "1" });
       await until(() => lines().includes("npm start"));
       assert.equal(held(), 1);
-      const second = holder("second", "go", { HEAVY_LOCK_PATH: "", HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" }, repo);
+      const second = holder("second", "go", { HEAVY_LOCK_PATH: lockFile(), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" }, repo);
       await until(waiting(second));
-      assert.match(second.out(), /^waiting for a build or checks on this lock to finish \(.*ci-checkout\/\.git\/heavy\.lock\)$/m);
+      assert.match(second.out(), /^waiting for a build or checks on this lock to finish \(.*ci-checkout\/heavy\.lock\)$/m);
       ci.release();
       const [rc, rs] = await Promise.all([ci.done, second.done]);
       assert.equal(rc.code, 0, rc.out);
@@ -453,38 +452,6 @@ exit "\${NPM_EXIT:-0}"
       assert.deepEqual(lines(), ["npm start", "npm end"]);
       assert.equal(runLog().find((r) => r.command === "scripts/npm-ci.mjs")?.exit, 3);
     });
-  });
-});
-
-// A real repository for the wiring: the default runner, a main checkout and one run worktree. The env `{}`
-// keeps a HEAVY_LOCK_PATH set around the test out.
-describe("heavy lock path in a real repository", () => {
-  let repo = "";
-  const run = (cwd: string, ...args: string[]): void => {
-    const r = git(cwd, ...args);
-    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-  };
-
-  before(() => {
-    repo = realpathSync(mkdtempSync(join(tmpdir(), "heavy-lock-path-")));
-    run(repo, "init", "--quiet", "-b", "main");
-    run(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
-  });
-  after(() => rmSync(repo, { recursive: true, force: true }));
-
-  it("gives the main checkout and a run checkout each a lock of its own, and both the main checkout's slots and run log", () => {
-    const a = join(repo, "run-a");
-    run(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
-    assert.equal(heavyLockPath(repo, {}), join(repo, ".git", "heavy.lock"));
-    assert.equal(heavyLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "heavy.lock"));
-    assert.equal(recallLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "recall.lock"));
-    assert.equal(harnessLockPath(a, "sweep", {}), join(repo, ".git", "worktrees", "run-a", "sweep.lock"));
-    assert.equal(unitOwner(a), null);
-    for (const root of [repo, a]) {
-      assert.equal(mainCheckoutRoot(root), repo);
-      assert.equal(heavySlotsDir(root, {}), join(repo, ".git", "heavy-slots"));
-      assert.equal(heavyRunLogPath(root, {}), join(repo, "tmp", "state", "heavy-runs.jsonl"));
-    }
   });
 });
 

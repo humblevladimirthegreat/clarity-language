@@ -443,8 +443,12 @@
     "hash": "4dbc85c81060",
     "reads": []
   },
+  "scripts/lib/heavy-lock-repo.test.ts": {
+    "hash": "b5078af5e979",
+    "reads": []
+  },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "42c28e15d59c",
+    "hash": "b6f95e7061a0",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
