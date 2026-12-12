@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "dfabb972895f",
+    "hash": "c74e8f89f6eb",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -168,6 +168,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "scripts/lib/backlog-areas.test.ts": {
+    "hash": "68ca06ba3251",
+    "reads": []
   },
   "scripts/lib/backlog-blockers.test.ts": {
     "hash": "a9d04df6d46f",
@@ -1526,7 +1530,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "306b8fd6348b",
+    "hash": "5adf1c61c194",
     "reads": []
   },
   "scripts/run-story.test.ts": {

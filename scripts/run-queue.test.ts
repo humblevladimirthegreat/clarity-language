@@ -1061,24 +1061,29 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.captured, [`${cwd} npm run -s token-report -- --story alpha --retro`, `${cwd} npm run -s optimization-ledger -- --triage alpha`]);
     assert.equal(
       readFileSync(join(cwd, "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8"),
-      "output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Areas\n\n- alpha touched no area it did not declare\n",
+      "output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Areas\n\n- alpha declared each area it changed in substance, and each area it declared measured major\n",
     );
     const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
     assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
     assert.ok(!prompt.includes("Session ids"), prompt);
   });
 
-  it("names each area the story's own commits touched that it did not declare, in the retro pack and as a note after the merge", async () => {
+  it("names each area the story changed in substance and did not declare, in the retro pack and as a note after the merge, and a declared minor one in the pack", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
-    // The story's own commit touches the engine; the optimize's commit, left out, a workflow page.
-    const log = "\x1ealpha C1: the reading\n\nsrc/interpret/solve.ts\ndocs/backlog/stories/alpha.md\n\x1eoptimization OPT-1: a tip\n\n.claude/agents/worker.md\n";
-    w.gitHook = (_cwd, args) => (args[0] === "log" && args.includes("--no-merges") ? { ok: true, out: log } : null);
+    // The story's own commits change the engine past the line limit and the learner in one line; the optimize's
+    // commit, left out, a workflow page.
+    const diff = (path: string, n: number) => `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n${"+x\n".repeat(n)}`;
+    const log = `\x1ealpha C1: the reading\n\n${diff("src/interpret/solve.ts", 41)}${diff("src/tts/say.ts", 1)}${diff("docs/backlog/stories/alpha.md", 3)}\x1eoptimization OPT-1: a tip\n\n${diff(".claude/agents/worker.md", 90)}`;
+    w.gitHook = (_cwd, args) => (args.includes("log") && args.includes("--no-merges") ? { ok: true, out: log } : null);
+    // The story declares `tooling`, which its commits never touch.
+    putStory(w.root, storyOf("alpha", { areas: ["tooling"] }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const line = "alpha touched area engine, which it did not declare (1 path: src/interpret/solve.ts)";
+    const line = "alpha changed area engine in substance, which it did not declare (major: 41 lines)";
     const pack = readFileSync(join(w.root, "wt", "alpha", "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8");
-    assert.ok(pack.endsWith(`\n## Areas\n\n- ${line}\n`), pack);
+    assert.ok(pack.endsWith(`\n## Areas\n\n- ${line}\n- alpha declared area tooling, which measured minor (minor: not touched): a possible over-tag\n`), pack);
     assert.ok(w.lines.includes(`run-queue: note: ${line}`), w.lines.join("\n"));
+    assert.ok(!w.lines.some((l) => l.includes("area learner")), w.lines.join("\n"));
     assert.equal(w.story("alpha").status, "done");
   });
 

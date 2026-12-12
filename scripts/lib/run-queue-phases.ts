@@ -8,7 +8,7 @@ import { basename, relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { type Backlog, closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, movedLinks, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { readOwnPaths, undeclaredAreaLines } from "./backlog-areas.ts";
+import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
@@ -635,13 +635,13 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
 }
 
 /**
- * After story `id`'s merge, a `note` line for each area its own commits on `main` touched (`readOwnPaths` of the merge
- * commit's second parent) that it did not declare (`undeclaredAreaLines`). It stops nothing: a read git refuses, or a
- * backlog that does not load, is logged as a note too.
+ * After story `id`'s merge, a `note` line for each area its own commits on `main` (`readOwnChanges` of the merge
+ * commit's second parent) changed in substance that it did not declare (`undeclaredAreaLines`); an undeclared minor
+ * touch logs nothing. It stops nothing: a read git refuses, or a backlog that does not load, is logged as a note too.
  */
 function logAreaNotes(tr: QueueRun, id: string): void {
   const note = (line: string) => tr.deps.log(`run-queue: note: ${line}`);
-  const read = readOwnPaths(tr.deps.root, "main^1..main^2", tr.deps.gitRaw);
+  const read = readOwnChanges(tr.deps.root, "main^1..main^2", tr.deps.gitRaw);
   if (!read.ok) return note(`${id}'s areas were not checked after the merge: ${read.why}`);
   let backlog: Backlog;
   try {
@@ -651,7 +651,7 @@ function logAreaNotes(tr: QueueRun, id: string): void {
     return note(`${id}'s areas were not checked after the merge: ${(e as Error).message}`);
   }
   const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
-  for (const line of undeclaredAreaLines(backlog, story, read.paths)) note(line);
+  for (const line of undeclaredAreaLines(backlog, story, read.weights)) note(line);
 }
 
 /**

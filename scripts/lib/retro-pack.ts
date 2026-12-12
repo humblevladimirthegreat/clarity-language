@@ -1,25 +1,27 @@
-// The retro pack (docs/meta/procedures/queues.md#the-retro-pack): a story's measurement, ledger triage and undeclared
-// areas in one file, which the runner's retro and `run-story --land` of an interactive build write for the retro.
+// The retro pack (docs/meta/procedures/queues.md#the-retro-pack): a story's measurement, ledger triage and area
+// verdicts in one file, which the runner's retro and `run-story --land` of an interactive build write for the retro.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { undeclaredAreaLines, ownPaths } from "./backlog-areas.ts";
+import { overTagLines, ownChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { loadBacklog } from "./backlog.ts";
 import { storyOf } from "./run-queue-life.ts";
 
 /**
- * The retro pack's `## Areas` section: each area story `id`'s own commits on its branch in `cwd` (`main..HEAD`) touched
- * that it did not declare, as the merge will note them, so the retro can name the tags to correct; a line saying so
- * when there is none, and one saying why when the read fails.
+ * The retro pack's `## Areas` section: each area story `id`'s own commits on its branch in `cwd` (`main..HEAD`) changed
+ * in substance that it did not declare, as the merge will note them, and each area it declared that measured minor, a
+ * possible over-tag (`areaVerdicts`), so the retro can name the tags to correct; a line saying so when there is none,
+ * and one saying why when the read fails.
  */
 function areaPackSection(tr: QueueRun, id: string, cwd: string): string {
   let lines: string[];
   try {
     const backlog = loadBacklog(tr.deps.worktree(id), tr.deps.now());
     const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
-    lines = undeclaredAreaLines(backlog, story, ownPaths(cwd, "main..HEAD", tr.deps.gitRaw));
-    if (!lines.length) lines = [`${id} touched no area it did not declare`];
+    const { weights } = ownChanges(cwd, "main..HEAD", tr.deps.gitRaw);
+    lines = [...undeclaredAreaLines(backlog, story, weights), ...overTagLines(backlog, story, weights)];
+    if (!lines.length) lines = [`${id} declared each area it changed in substance, and each area it declared measured major`];
   } catch (e) { // fallback: a page showing a user what it lacks: the retro pack says its areas were not checked, and why
     lines = [`${id}'s areas were not checked: ${(e as Error).message}`];
   }

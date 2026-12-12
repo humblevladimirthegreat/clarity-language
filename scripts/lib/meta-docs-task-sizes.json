@@ -22,15 +22,15 @@
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 700,
-      "ask-next": 3100,
-      "audit-story": 2600,
+      "ask-next": 3350,
+      "audit-story": 3350,
       "close-epic": 950,
       "mark-done": 650,
-      "plan-story": 2600,
-      "refine": 5850,
+      "plan-story": 3350,
+      "refine": 6750,
       "set-priority": 1100,
       "turn-down": 500,
-      "write-story": 3150
+      "write-story": 3900
     },
     "docs/meta/procedures/cheat-sheets.md": {
       "(core)": 100,
