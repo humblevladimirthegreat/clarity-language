@@ -1,10 +1,10 @@
 // Runs unit-worktree against a mocked git (git-mock.ts) for what it asks git and what it makes of the answers, and in
 // two tests against a throwaway repository in the OS temp directory, never this repo's own worktrees, for its wiring:
 // one makes, lists and removes real worktrees in process, and one runs the script itself through tsx, under a held
-// lock, against a copy of the saved repository (useRepo). Every other test, the CLI's through main() too, starts no process.
+// lock, against a new repository (useRepo). Every other test, the CLI's through main() too, starts no process.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { after, before, describe, it, mock } from "node:test";
@@ -15,6 +15,7 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import { gitCalls, gitFail, mockGit, type GitAnswer, type GitMock } from "./lib/git-mock.ts";
 import { git as runGit } from "./lib/git-run.ts";
 import { UNIT_OWNER_FILE, unitOwner } from "./lib/heavy-lock.mjs";
+import { commitFiles, testRepo } from "./lib/test-repo.ts";
 import {
   POST_MERGE_GENERATORS,
   UnitWorktreeError,
@@ -64,51 +65,19 @@ function write(path: string, text: string): void {
   writeFileSync(path, text);
 }
 
-// No `git maintenance run --auto` after a commit: its lock file in `.git/objects` can outlive the command, so a
-// copy or a removal (useRepo) that runs at once fails with ENOENT.
-const COMMIT = ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "maintenance.auto=false", "commit", "--quiet"];
-
-/** Writes each file of `files` (path to text) in `cwd` and commits them. */
-function commit(cwd: string, files: Record<string, string>): void {
-  for (const [file, text] of Object.entries(files)) write(join(cwd, file), text);
-  git(cwd, "add", ...Object.keys(files));
-  git(cwd, ...COMMIT, "-m", `edit ${Object.keys(files).join(" ")}`);
-}
-
 // The real repository.
 
 let repo = "";
-/** The folder holding `repo` and its saved copy (useRepo), made on first use. */
-let home = "";
 
-function makeFixture(dir: string): void {
-  mkdirSync(dir);
-  git(dir, "init", "--quiet", "-b", "main");
-  commit(dir, { ".gitignore": "node_modules\n.venv\ntmp/\n", "a.txt": "one\n" });
-  mkdirSync(join(dir, "node_modules", "pkg"), { recursive: true });
-  write(join(dir, "tmp", "cache", "eslint"), "cache");
-  write(join(dir, "tmp", "state", "verify-baseline.json"), "{}");
-  write(join(dir, "tmp", "state", "other.json"), "{}");
-  write(join(dir, "tmp", "state", "full-runs.jsonl"), "");
-  write(join(dir, "tmp", "state", "full-runs", "x.json"), "{}");
-}
-
-after(() => {
-  if (home) rmSync(home, { recursive: true, force: true });
-});
-
-/**
- * Puts a fresh repository with no worktrees at `repo`: made by git calls once, saved, and copied back for each later
- * use. `repo` is always the same path, so a copy's paths stay right.
- */
+/** Puts at `repo` a new repository with no worktrees: `a.txt` committed, and a package folder and state files untracked. */
 function useRepo(): void {
-  home ||= realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-")));
-  repo = join(home, "repo");
-  rmSync(repo, { recursive: true, force: true });
-  const saved = join(home, "saved");
-  if (existsSync(saved)) return cpSync(saved, repo, { recursive: true });
-  makeFixture(repo);
-  cpSync(repo, saved, { recursive: true });
+  repo = testRepo({ files: { ".gitignore": "node_modules\n.venv\ntmp/\n", "a.txt": "one\n" }, prefix: "unit-worktree-" });
+  mkdirSync(join(repo, "node_modules", "pkg"), { recursive: true });
+  write(join(repo, "tmp", "cache", "eslint"), "cache");
+  write(join(repo, "tmp", "state", "verify-baseline.json"), "{}");
+  write(join(repo, "tmp", "state", "other.json"), "{}");
+  write(join(repo, "tmp", "state", "full-runs.jsonl"), "");
+  write(join(repo, "tmp", "state", "full-runs", "x.json"), "{}");
 }
 
 // The mocked git.
@@ -592,7 +561,7 @@ describe("unit-worktree in a real repository", () => {
   // owner record read back through git, and the seeding of a real new worktree.
   it("makes worktrees from main and from a run checkout, lists main's with its commits and changes, and removes it with its branch", () => {
     useRepo();
-    const fork = git(repo, "rev-parse", "HEAD");
+    const fork = readFileSync(join(repo, ".git", "refs", "heads", "main"), "utf8").trim();
     const u1 = add(repo, "U1");
     assert.equal(u1, join(repo, "tmp", "worktrees", "U1"));
     assert.ok(lstatSync(join(u1, "node_modules")).isSymbolicLink());
@@ -618,7 +587,7 @@ describe("unit-worktree in a real repository", () => {
     assert.equal(git(repo, "worktree", "list", "--porcelain"), [entry(repo, "main"), entry(a, "run/a"), entry(u1, "unit/U1"), entry(ua, "unit/run-a.U1")].join("\n\n"));
 
     // A commit in U1, and a.txt changed there, uncommitted.
-    commit(u1, { "b.txt": "b\n" });
+    commitFiles(u1, { "b.txt": "b\n" });
     write(join(u1, "a.txt"), "uncommitted\n");
     assert.deepEqual(listUnits(repo), [{ id: "U1", path: u1, branch: "unit/U1", ahead: 1, changedFiles: 2 }]);
 
@@ -674,18 +643,20 @@ describe("unit-worktree CLI, as a script", () => {
     holder.stdout.on("data", (d) => (out += d));
     holder.stderr.on("data", (d) => (out += d));
     const closed = new Promise<void>((done) => holder.on("close", () => done()));
+    // Held once it prints `held`; an exit or 20 s without it fails the test.
+    const held = new Promise<void>((done, fail) => {
+      const timer = setTimeout(() => fail(new Error(`the holder never took the lock: ${out}`)), 20_000);
+      holder.stdout.on("data", () => /^held$/m.test(out) && (clearTimeout(timer), done()));
+      holder.on("close", () => (clearTimeout(timer), fail(new Error(`the holder exited before it took the lock: ${out}`))));
+    });
     try {
-      const end = Date.now() + 20_000;
-      while (!/^held$/m.test(out)) {
-        assert.ok(Date.now() < end && holder.exitCode === null, `the holder never took the lock: ${out}`);
-        await new Promise((r) => setTimeout(r, 25));
-      }
+      await held;
       // Time-bound, so an add that waits for the lock fails here instead of hanging the test.
       const add = spawnSync(process.execPath, ["--import", TSX_LOADER, SCRIPT, "add", "U1"], { cwd: repo, env, encoding: "utf8", timeout: 20_000 });
       assert.equal(add.status, 0, `add did not return (signal ${add.signal}): ${add.stderr}`);
       assert.equal(add.stdout, join(repo, "tmp", "worktrees", "U1") + "\n");
       assert.equal(add.stderr, "");
-      assert.equal(git(join(repo, "tmp", "worktrees", "U1"), "rev-parse", "--abbrev-ref", "HEAD"), "unit/U1");
+      assert.equal(readFileSync(join(repo, ".git", "worktrees", "U1", "HEAD"), "utf8"), "ref: refs/heads/unit/U1\n");
       assert.equal(holder.exitCode, null, "the holder still holds the lock");
     } finally {
       holder.stdin.end();
