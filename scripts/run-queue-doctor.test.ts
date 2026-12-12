@@ -25,7 +25,7 @@ function depsOf(stories: Record<string, StoryRecord>, texts: Record<string, stri
   const git = (_cwd: string, ...args: string[]): GitResult => {
     throw new Error(`unexpected git ${args.join(" ")}`);
   };
-  const records: BacklogRecords = { stories, epics: {} };
+  const records: BacklogRecords = { stories, epics: {}, settings: {} };
   return { git, exists: (p) => files.has(p), read: (p) => files.get(p) ?? null, records: () => records, watchers: () => [], landing: () => false, lastEvent: () => 0, backedEvent: () => null };
 }
 

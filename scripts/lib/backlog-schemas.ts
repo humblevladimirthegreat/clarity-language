@@ -167,9 +167,6 @@ export type JournalStep = (typeof JOURNAL_STEPS)[number];
 export const journalEntrySchema = <const S extends readonly [string, ...string[]]>(steps: S) => z.strictObject({ step: z.enum(steps), main: z.string(), tip: z.string(), at: z.string() });
 export type JournalEntry = z.infer<ReturnType<typeof journalEntrySchema<typeof JOURNAL_STEPS>>>;
 
-/** A reload of the runner's code owed after a merge changed it: why, and since when (an ISO time). */
-export const reloadOwedSchema = z.strictObject({ why: z.string(), at: z.string() });
-export type ReloadOwed = z.infer<typeof reloadOwedSchema>;
 
 /** A priority as a file writes it: a plain decimal (`2`, `1.5`, `-1`), the only shape an epic's **Priority:** line reads. */
 const PRIORITY_TEXT = /^-?\d+(?:\.\d+)?$/;

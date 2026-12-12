@@ -1,7 +1,8 @@
 /**
  * The backlog store's backup in git: a dump of the store as a tree of JSON files, committed on the snapshot before it
  * to one ref that no branch holds, and pushed to and fetched from `origin` as that ref. The tree is `version.json`,
- * `stories/<id>.json`, `epics/<file>.json` and `events/<YYYY-MM>.json`. A commit is built with git's plumbing, so it
+ * `stories/<id>.json`, `epics/<file>.json`, `settings.json` (the runner's settings, when the store holds any) and
+ * `events/<YYYY-MM>.json`. A commit is built with git's plumbing, so it
  * never touches the working tree or the index. This module knows the dump only by its shape and imports no store
  * module; no CLI.
  */
@@ -15,10 +16,13 @@ import { gitInput, gitRaw, type GitResult, type GitRun } from "./git-run.ts";
 export const SNAPSHOT_REF = "refs/backlog/state";
 
 /** One event of a dump: the command a writer applied, with its number, its time (ISO) and who applied it. */
-export type SnapshotEvent = { seq: number; at: string; by: string; subject: { kind: "story" | "epic"; id: string }; command: unknown };
+export type SnapshotEvent = { seq: number; at: string; by: string; subject: { kind: "story" | "epic" | "settings"; id: string }; command: unknown };
 
-/** A store's whole content: its format version, each story by id, each epic by file name, and the events in `seq` order. */
-export type SnapshotDump = { version: number; stories: Record<string, unknown>; epics: Record<string, unknown>; events: SnapshotEvent[] };
+/**
+ * A store's whole content: its format version, each story by id, each epic by file name, the runner's settings by key
+ * (left out when there are none), and the events in `seq` order.
+ */
+export type SnapshotDump = { version: number; stories: Record<string, unknown>; epics: Record<string, unknown>; settings?: Record<string, unknown>; events: SnapshotEvent[] };
 
 /** The git calls of this module: one command's result with its stdout untrimmed, and the same with text on git's stdin. */
 export type SnapshotGit = { run: GitRun; input: (cwd: string, input: string, ...args: string[]) => GitResult };
@@ -35,6 +39,7 @@ const VERSION_FILE = "version.json";
 const STORIES = "stories/";
 const EPICS = "epics/";
 const EVENTS = "events/";
+const SETTINGS_FILE = "settings.json";
 const JSON_EXT = ".json";
 
 /** `value` as JSON text, an object's keys in code-unit order at every depth, with `indent` before each line after the first. */
@@ -60,7 +65,8 @@ function fileText(path: string, value: unknown): string {
 }
 
 /**
- * The files of a dump's tree, path to text: `version.json`, one file for each story and each epic, and the events
+ * The files of a dump's tree, path to text: `version.json`, one file for each story and each epic, the settings in
+ * one file when there are any, and the events
  * in one file for each month of their `at`, in the dump's order. Equal dumps give equal files, whatever order their
  * keys are in. Throws on an event whose `at` does not begin with a year and a month.
  */
@@ -72,6 +78,7 @@ export function dumpToFiles(dump: SnapshotDump): Map<string, string> {
   put(VERSION_FILE, { version: dump.version });
   for (const id of Object.keys(dump.stories).sort()) put(`${STORIES}${id}${JSON_EXT}`, dump.stories[id]);
   for (const file of Object.keys(dump.epics).sort()) put(`${EPICS}${file}${JSON_EXT}`, dump.epics[file]);
+  if (dump.settings && Object.keys(dump.settings).length) put(SETTINGS_FILE, dump.settings);
   const months = new Map<string, SnapshotEvent[]>();
   for (const event of dump.events) {
     const month = /^\d{4}-\d{2}(?=-)/.exec(event.at)?.[0];
@@ -97,6 +104,12 @@ export function filesToDump(files: ReadonlyMap<string, string>): SnapshotDump {
   const dump: SnapshotDump = { version, stories: {}, epics: {}, events: [] };
   for (const [path, text] of files) {
     if (path === VERSION_FILE) continue;
+    if (path === SETTINGS_FILE) {
+      const settings = parse(path, text);
+      if (typeof settings !== "object" || settings === null || Array.isArray(settings)) throw new Error(`backlog snapshot: ${SETTINGS_FILE} is not an object`);
+      dump.settings = settings as Record<string, unknown>;
+      continue;
+    }
     const story = key(path, STORIES);
     const epic = key(path, EPICS);
     if (story !== null) dump.stories[story] = parse(path, text);

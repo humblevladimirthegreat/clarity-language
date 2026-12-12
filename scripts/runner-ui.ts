@@ -14,15 +14,14 @@
 // writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride` and `haltOnPark`, where an
-// absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
-// standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
+// absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
 // not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
 // break or too long, and 403 unless the connection comes from this machine; `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
-// both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
+// both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings' `stopAfter` to an open story, or clears it
 // when it names that story, and `force-next` (`{ name, on }`) sets or clears `forceNext` the same way; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
 // (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
 // (`{ target, n, answer }`, `{ target, n, accept: true }` or `{ target, all: true }`) answers a parked story's or
@@ -66,18 +65,8 @@ import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import {
-  DEFAULT_PARALLEL,
-  limitsLine,
-  markStopAfter,
-  readSettings,
-  setRunKeys,
-  setStandingKeys,
-  settingsPath,
-  storyStanding,
-  type Parallel,
-  type Prioritize,
-} from "./lib/run-queue-settings.ts";
+import { DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
+import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLockChecked } from "./lib/runner-lock.ts";
 import {
   type ActionBody,
@@ -192,14 +181,6 @@ function refused(status: number, message: string): Answer {
   return { status, body };
 }
 
-/**
- * A body key read as a run key: absent is `undefined`, which keeps the file's value; `null` clears it; any other value
- * goes to the settings parser, which names a bad one.
- */
-function runKey(body: ActionBody<"settings">, key: "ceiling" | "stories"): number | null | undefined {
-  return key in body ? (body[key] as number | null) : undefined;
-}
-
 /** The answer to a `POST /api/control/<action>` whose guards passed and whose body parsed (`parseAction`). */
 async function control(root: Checkout, request: ActionRequest, deps: Deps): Promise<Answer> {
   switch (request.action) {
@@ -208,7 +189,7 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
     case "stop": {
       // Not running is the runner's own message, a refusal here: there was nothing to stop.
       const running = isRunning(root).running;
-      const asked = askStop(root, request.body.when);
+      const asked = askStop(root, request.body.when, "ui");
       return replied(running ? asked : { ok: false, message: asked.message });
     }
     case "reload-command":
@@ -216,7 +197,7 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
     case "reload": {
       // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
       const running = isRunning(root).running;
-      const asked = askReload(root, request.body.on !== false);
+      const asked = askReload(root, request.body.on !== false, "ui");
       return replied(running ? asked : { ok: false, message: asked.message });
     }
     case "priority":
@@ -252,38 +233,31 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
 }
 
 /**
- * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, the
- * standing keys `parallel`, `prioritize`, `fableOverride` and `haltOnPark`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
- * the one field the user changed. A body with only standing keys leaves the run keys as they are. The run keys go first,
- * since the parser refuses a new file with no limit; a refused `parallel` or `prioritize`, or a non-boolean `fableOverride` or `haltOnPark`, leaves the file as they left it.
+ * Sets only the keys the body gives, with one settings command as the writer `ui` (`settings-set`): the run keys
+ * `ceiling`, `stories` and `skipRetro`, the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
+ * `phaseCap` and `contextThreshold`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
+ * `null` one clears it, so the page can send the one field the user changed, and a `stories` a merge counted down
+ * since the page last read it is never written back. A value the settings' schema refuses (a bad `parallel` or
+ * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`) changes nothing and answers its message.
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
-  const file = relative(root, settingsPath(root));
-  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark"] as const).filter((k) => k in body);
-  let limits = "";
-  if (standingKeys.length === 0 || "ceiling" in body || "stories" in body || "skipRetro" in body || "stopAt" in body) {
-    // A non-boolean skipRetro goes to the parser as given, which names it.
-    const skipRetro = "skipRetro" in body ? (body.skipRetro as boolean) : undefined;
-    // As is a stopAt that is not a string or null.
-    const stopAt = "stopAt" in body ? (body.stopAt as string | null) : undefined;
-    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), stories: runKey(body, "stories"), skipRetro, stopAt });
-    if (typeof set === "string") return replied({ ok: false, message: set });
-    limits = limitsLine(set);
-  }
-  if (standingKeys.length === 0) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
-  // A value of the wrong type goes to the parser as given, which names it; an absent key is left out, so it keeps the file's value.
-  const standing = setStandingKeys(root, {
-    ...("parallel" in body ? { parallel: (body.parallel ?? null) as Parallel | null } : {}),
-    ...("prioritize" in body ? { prioritize: (body.prioritize ?? null) as Prioritize | null } : {}),
-    ...("fableOverride" in body ? { fableOverride: (body.fableOverride ?? null) as boolean | null } : {}),
-    ...("haltOnPark" in body ? { haltOnPark: (body.haltOnPark ?? null) as boolean | null } : {}),
+  const runKeys = (["ceiling", "stories", "skipRetro", "stopAt"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold"] as const).filter((k) => k in body);
+  // A value of the wrong type goes to the store as given, whose schema names it; an absent key is left out, so it keeps the stored value.
+  const keys = Object.fromEntries([...runKeys, ...standingKeys].map((k) => [k, (body as Record<string, unknown>)[k] ?? null]));
+  const sent = sendSettings(root, { kind: "settings-set", keys }, "ui");
+  if (!sent.ok) return replied({ ok: false, message: sent.refusal });
+  const set = sent.settings;
+  const limits = standingKeys.length === 0 || runKeys.length ? limitsLine(set) : "";
+  if (standingKeys.length === 0) return replied({ ok: true, message: `runner-ui: set the run keys: ${limits}` });
+  const shown = standingKeys.map((k) => {
+    if (k === "parallel") return `parallel ${set.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
+    if (k === "prioritize") return `prioritize ${set.prioritize ?? "priority (default)"}`;
+    if (k === "phaseCap" || k === "contextThreshold") return `${k} ${set[k] ?? standingOf(set)[k]}${set[k] === null ? " (default)" : ""}`;
+    return `${k} ${set[k] ? "on" : "off"}`;
   });
-  if (typeof standing === "string") return replied({ ok: false, message: standing });
-  const shown = standingKeys.map((k) =>
-    k === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : k === "prioritize" ? `prioritize ${standing.prioritize ?? "priority (default)"}` : `${k} ${standing[k] ? "on" : "off"}`,
-  );
   const names = standingKeys.join(" and ");
-  return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names} in ${file}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
+  return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
 }
 
 /**
@@ -349,29 +323,24 @@ function skipRetro(root: Checkout, body: ActionBody<"skip-retro">): Answer {
   }
 }
 
-/** The words each story mark of the settings file goes by in the page's messages. */
+/** The words each story mark of the settings goes by in the page's messages. */
 const MARK_WORDS = { stopAfter: "stop after", forceNext: "force next" } as const;
 
 /**
- * Sets (`on` true) or clears the settings file's `stopAfter` or `forceNext` (`key`) for story `name` (`{ name, on }`), as
- * `docs/meta/procedures/queues.md#run-keys` says: a set writes `name`, moving the mark off any other story; a clear
- * writes `null` only while the mark names `name`, so a press on a story another press already unmarked changes nothing.
- * Refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it.
+ * Sets (`on` true) or clears the settings' `stopAfter` or `forceNext` (`key`) for story `name` (`{ name, on }`), with
+ * one settings command as the writer `ui` (`settings-mark`), as `docs/meta/procedures/queues.md#run-keys` says: a set
+ * writes `name`, moving the mark off any other story; a clear writes `null` only while the mark names `name`, which the
+ * store checks as it applies it, so a press on a story another press already unmarked changes nothing. Refused for a
+ * name with no open story in the backlog, as `--stop after-story <id>` refuses it.
  */
 function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBody<"stop-after" | "force-next">): Answer {
   const { name, on } = body;
   const words = MARK_WORDS[key];
   if (storyStanding(loadBacklog(root, new Date()), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
-  const file = relative(root, settingsPath(root));
-  if (on) {
-    const set = key === "stopAfter" ? markStopAfter(root, name, true) : setRunKeys(root, { forceNext: name });
-    return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: set ${words} ${name} in ${file}: ${limitsLine(set)}` });
-  }
-  const existing = readSettings(settingsPath(root));
-  if (typeof existing === "string") return replied({ ok: false, message: `run-queue: ${file} is not usable: ${existing}` });
-  if (existing?.[key] !== name) return replied({ ok: true, message: `runner-ui: ${words} is not set on ${name} in ${file}; nothing to clear` });
-  const set = setRunKeys(root, { [key]: null });
-  return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: cleared ${words} ${name} in ${file}: ${limitsLine(set)}` });
+  if (!on && storedSettings(root)?.[key] !== name) return replied({ ok: true, message: `runner-ui: ${words} is not set on ${name}; nothing to clear` });
+  const sent = sendSettings(root, { kind: "settings-mark", key, id: name, on }, "ui");
+  if (!sent.ok) return replied({ ok: false, message: sent.refusal });
+  return replied({ ok: true, message: `runner-ui: ${on ? "set" : "cleared"} ${words} ${name}: ${limitsLine(sent.settings)}` });
 }
 
 /**

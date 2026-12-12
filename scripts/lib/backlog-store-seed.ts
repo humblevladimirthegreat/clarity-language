@@ -7,6 +7,8 @@
  */
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { applyCommand, type Command } from "./backlog-commands.ts";
+import { parseSetting, type RunnerSettings } from "./run-queue-settings.ts";
+import { rowsOfSettings } from "./runner-settings-commands.ts";
 import { type Cloud, type EpicRecord, type Interactive, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
 import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
@@ -21,7 +23,7 @@ export const SEED_AT = "2026-01-02T03:04:05.000Z";
 export type SeedOptions = { now?: () => Date };
 
 /** The records and events a seeded store starts from, as stored: nothing here is checked until it is read. */
-export type SeedDump = { stories?: Record<string, unknown>; epics?: Record<string, unknown>; events?: StoreDump["events"] };
+export type SeedDump = { stories?: Record<string, unknown>; epics?: Record<string, unknown>; settings?: Record<string, unknown>; events?: StoreDump["events"] };
 
 
 /**
@@ -33,9 +35,10 @@ function build(dump: SeedDump, now: () => Date): BacklogStore {
   const rules: StoreRules<StoryRecord, EpicRecord, Command> = {
     story: (id, value) => (filled ? parseStory(id, value) : (value as StoryRecord)),
     epic: (file, value) => (filled ? parseEpic(file, value) : (value as EpicRecord)),
+    setting: (key, value) => (filled ? parseSetting(key, value) : value),
     apply: applyCommand,
   };
-  const whole: StoreDump = { version: STORE_VERSION, stories: dump.stories ?? {}, epics: dump.epics ?? {}, events: dump.events ?? [] };
+  const whole: StoreDump = { version: STORE_VERSION, stories: dump.stories ?? {}, epics: dump.epics ?? {}, ...(dump.settings ? { settings: dump.settings } : {}), events: dump.events ?? [] };
   const store = memoryStore(rules, whole, { now });
   filled = true;
   return store;
@@ -65,8 +68,12 @@ class SeededStore implements BacklogStore {
     return this.inner.epic(file);
   }
 
-  all(): { stories: Record<string, StoryRecord>; epics: Record<string, EpicRecord> } {
+  all(): { stories: Record<string, StoryRecord>; epics: Record<string, EpicRecord>; settings: Record<string, unknown> } {
     return this.inner.all();
+  }
+
+  settings(): Record<string, unknown> {
+    return this.inner.settings();
   }
 
   apply(command: Command, by: string): { ok: true; event: StoreEvent<Command> } | { ok: false; refusal: string } {
@@ -147,7 +154,7 @@ export function seedState(root: Checkout, id: string, state: StoryState, status?
   const dump = store.dump();
   const record = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
   const life = checkedLife(root, id, { ...state, status: status ?? record.life.status });
-  store.refill({ stories: { ...dump.stories, [id]: parseStory(id, { ...record, life }) }, epics: dump.epics, events: dump.events });
+  store.refill({ ...dump, stories: { ...dump.stories, [id]: parseStory(id, { ...record, life }) } });
 }
 
 /**
@@ -164,7 +171,7 @@ export function seedCloud(root: Checkout, id: string, cloud: Partial<Cloud> | nu
   const { cloud: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
   const fired: Cloud = cloud?.held ? { session: null, url: null, fired: null } : { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: SEED_AT };
   const next = cloud === null ? record : { ...record, cloud: { ...fired, ...cloud } };
-  store.refill({ stories: { ...dump.stories, [id]: parseStory(id, next) }, epics: dump.epics, events: dump.events });
+  store.refill({ ...dump, stories: { ...dump.stories, [id]: parseStory(id, next) } });
 }
 
 /** The `interactive` part `seedHere` writes under the fields it is given: claimed at `SEED_AT` by `session_<id>`, in `.claude/worktrees/<id>`, with no reading. */
@@ -180,23 +187,33 @@ export function seedHere(root: Checkout, id: string, claim: Partial<Interactive>
   const dump = store.dump();
   const { interactive: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
   const next = claim === null ? record : { ...record, interactive: { ...seededClaim(id), ...claim } };
-  store.refill({ stories: { ...dump.stories, [id]: parseStory(id, next) }, epics: dump.epics, events: dump.events });
+  store.refill({ ...dump, stories: { ...dump.stories, [id]: parseStory(id, next) } });
+}
+
+/**
+ * Sets the runner's settings in the store seeded for `root`, every key, or takes them all away (`null`), with no
+ * event, as a test's runner finds them. Throws for a root with no seeded store.
+ */
+export function seedSettings(root: Checkout, settings: RunnerSettings | null): void {
+  const store = seeded(root, "seedSettings");
+  const { settings: _had, ...dump } = store.dump();
+  store.refill(settings ? { ...dump, settings: rowsOfSettings(settings) } : dump);
 }
 
 /**
  * Sets the priority of a story or an epic in the store seeded for `root` as `by` set it at `at`, or takes it away
  * (`null`), with no event; a subject with no record gets one.
  */
-export function seedPriority(root: Checkout, subject: Subject, value: number | null, by: Who, at: string = SEED_AT): void {
+export function seedPriority(root: Checkout, subject: Exclude<Subject, { kind: "settings" }>, value: number | null, by: Who, at: string = SEED_AT): void {
   const store = seeded(root, "seedPriority");
   const dump = store.dump();
   const priority = priorityOf(value, by, at);
   if (subject.kind === "story") {
     const record = store.story(subject.id) ?? newStoryRecord(SEED_AT);
-    store.refill({ stories: { ...dump.stories, [subject.id]: parseStory(subject.id, { ...record, priority }) }, epics: dump.epics, events: dump.events });
+    store.refill({ ...dump, stories: { ...dump.stories, [subject.id]: parseStory(subject.id, { ...record, priority }) } });
   } else {
     const file = epicFile(subject.id);
     const record = store.epic(file) ?? newEpicRecord(SEED_AT);
-    store.refill({ stories: dump.stories, epics: { ...dump.epics, [file]: parseEpic(file, { ...record, priority }) }, events: dump.events });
+    store.refill({ ...dump, epics: { ...dump.epics, [file]: parseEpic(file, { ...record, priority }) } });
   }
 }

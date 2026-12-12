@@ -1,8 +1,8 @@
 // The cloud's `Deps` for `npm run run-story -- --in-cloud` (`cloud-runs.md#in-the-session`): one checkout, the
 // clone, is both the main checkout and the run worktree. `worktree(id)` is the clone's root and `makeWorktree` checks
 // out `run/<id>` there, from the existing `origin/run/<id>` (a re-fire after a lost session) or else from
-// `origin/main`, so every commit the runner makes lands on `run/<id>`. There is no settings file: the limits are the
-// text `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM). `runInCloud` is
+// `origin/main`, so every commit the runner makes lands on `run/<id>`. The clone's store holds no runner settings: the
+// limits are the settings `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM). `runInCloud` is
 // the mode itself: the payload's checks, the setup, the checkout, and the runner's single-story run.
 import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -16,9 +16,9 @@ import { openBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
-import { queueDeps } from "./run-queue-deps.ts";
+import { queueDeps, ownSettings } from "./run-queue-deps.ts";
 import type { GitResult } from "./git-run.ts";
-import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
+import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
 import { unitCap } from "./unit-cap.ts";
@@ -49,18 +49,17 @@ export function catchSigterm(): void {
 
 /**
  * The runner's `Deps` (`queueDeps`) for the clone `root` running story `id` alone: the clone is the worktree, the
- * limits are `limitsText` and never written, no lock is told of merges or stories, and the runner's own code is not
+ * settings are `settings` and never written (`ownSettings`), no lock is told of merges or stories, and the runner's own code is not
  * watched, since nothing in the cloud reloads.
  */
-export function cloudDeps(clone: string, id: string, limitsText: string): Deps {
+export function cloudDeps(clone: string, id: string, settings: RunnerSettings): Deps {
   const { main: root, run } = cloneCheckouts(clone);
   const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
   return {
     ...deps,
     worktree: () => run,
     makeWorktree: (story) => checkoutRun(root, story, deps.git),
-    limits: () => limitsText,
-    writeLimits: () => {},
+    ...ownSettings(settings),
     merged: () => {},
     stories: () => {},
     step: () => {},
@@ -71,9 +70,9 @@ export function cloudDeps(clone: string, id: string, limitsText: string): Deps {
   };
 }
 
-/** The settings text of a cloud run: the window's `ceiling`, one story, every standing key its default. */
-export function cloudLimits(ceiling: number): string {
-  return formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, ceiling, stories: 1 });
+/** The settings of a cloud run: the window's `ceiling`, one story, every standing key its default. */
+export function cloudLimits(ceiling: number): RunnerSettings {
+  return { ...NO_STANDING, ...NO_RUN_KEYS, ceiling, stories: 1 };
 }
 
 /** True when the clone `root` has no `node_modules` or one out of step with its lockfile (`lockDrift`), so `npm ci` runs first. */

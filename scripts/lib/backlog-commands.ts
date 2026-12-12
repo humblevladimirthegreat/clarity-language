@@ -41,7 +41,6 @@ import {
   backlogProblems,
   beginStep,
   clearPark,
-  clearReload,
   clearStop,
   holdFor,
   type Life,
@@ -52,7 +51,6 @@ import {
   markTrimmed,
   narrow,
   newPark,
-  oweReload,
   parkOf,
   recordStop,
   setPark,
@@ -66,6 +64,8 @@ import {
   toPlanned,
   toRunning,
 } from "./run-queue-life.ts";
+import { parseSetting } from "./run-queue-settings.ts";
+import { applySettings, isSettingsKind, rowsOfSettings, SETTINGS_COMMANDS, settingsOfRows } from "./runner-settings-commands.ts";
 
 // ---------------------------------------------------------------------------
 // The commands
@@ -109,11 +109,7 @@ export const commandSchema = z.discriminatedUnion("kind", [
    * began (`at`): its journal entry, which replaces the one before. Refused for a step before the recorded one.
    */
   z.strictObject({ kind: z.literal("step-begun"), id, step: z.enum(JOURNAL_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
-  /** A finishing or done story's merge owes the runner a reload, for `why`, since `at`; one owed before is replaced. */
-  z.strictObject({ kind: z.literal("reload-owed"), id, why: z.string(), at: z.iso.datetime() }),
-  /** The reload a finishing or done story owed done; refused when it owes none. */
-  z.strictObject({ kind: z.literal("reloaded"), id }),
-  /** A finishing story merged. Each priority it staged becomes that story's own; a reload owed stays. */
+  /** A finishing story merged. Each priority it staged becomes that story's own. */
   z.strictObject({ kind: z.literal("done"), id }),
   /** A story finished outside the runner, from any open status, for `reason` (`backlog done`). Its staged priorities become their stories' own, as on `done`. */
   z.strictObject({ kind: z.literal("marked-done"), id, reason: z.string().trim().min(1) }),
@@ -198,6 +194,7 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("here-landing-begun"), id, step: z.enum(LANDING_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
   /** A claim over (`--here --release`, or a landing's end): the `interactive` part goes, the life stays at its phase. One not claimed stays so. */
   z.strictObject({ kind: z.literal("here-ended"), id }),
+  ...SETTINGS_COMMANDS,
 ]);
 export type Command = z.infer<typeof commandSchema>;
 
@@ -209,7 +206,8 @@ export const COMMAND_KINDS: readonly Command["kind"][] = commandSchema.options.m
  * Throws on an id the brand refuses, which a command `commandSchema` passed never holds.
  */
 export function subjectOf(command: Command): Subject {
-  if (!("subject" in command)) return { kind: "story", id: storyId(command.id) };
+  if (isSettingsKind(command.kind)) return { kind: "settings", id: "runner" };
+  if (!("subject" in command)) return { kind: "story", id: storyId((command as { id: string }).id) };
   const { subject } = command;
   return subject.kind === "story" ? { kind: "story", id: storyId(subject.id) } : { kind: "epic", id: epicFile(subject.id) };
 }
@@ -218,7 +216,7 @@ export function subjectOf(command: Command): Subject {
 // Applying one
 
 /** Every record of the backlog, stories by id and epics by file name. */
-export type BacklogRecords = { stories: Record<StoryId, StoryRecord>; epics: Record<EpicFile, EpicRecord> };
+export type BacklogRecords = { stories: Record<StoryId, StoryRecord>; epics: Record<EpicFile, EpicRecord>; settings: Record<string, unknown> };
 
 /** The records after a command with what it was about, or why it was refused. */
 export type BacklogApplied = { ok: true; records: BacklogRecords; subject: Subject } | { ok: false; refusal: string };
@@ -239,7 +237,7 @@ function storyOf(records: BacklogRecords, id: string, at: string): StoryRecord {
 }
 
 function withStory(records: BacklogRecords, id: string, record: StoryRecord): BacklogRecords {
-  return { stories: { ...records.stories, [storyId(id)]: record }, epics: records.epics };
+  return { ...records, stories: { ...records.stories, [storyId(id)]: record } };
 }
 
 /** The record of the epic in file `name`, or the one an epic with none reads as. */
@@ -248,7 +246,7 @@ function epicOf(records: BacklogRecords, name: string, at: string): EpicRecord {
 }
 
 function withEpic(records: BacklogRecords, name: string, record: EpicRecord): BacklogRecords {
-  return { stories: records.stories, epics: { ...records.epics, [epicFile(name)]: record } };
+  return { ...records, epics: { ...records.epics, [epicFile(name)]: record } };
 }
 
 /**
@@ -259,7 +257,7 @@ function finished(records: BacklogRecords, id: string, at: string, change: (run:
   const record = storyOf(records, id, at);
   const stories: Record<StoryId, StoryRecord> = { ...records.stories, [storyId(id)]: { ...record, life: change(runOf(id, record)).life, staged: {} } };
   for (const [staged, priority] of Object.entries(record.staged)) stories[storyId(staged)] = { ...storyOf(records, storyId(staged), at), priority };
-  return { stories, epics: records.epics };
+  return { ...records, stories };
 }
 
 /** `records` with story `id`'s life changed by `change`, a transition; the rest of its record stays. */
@@ -287,8 +285,6 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "phase-skipped": true,
   finishing: true,
   "step-begun": true,
-  "reload-owed": true,
-  reloaded: false,
   done: true,
   "marked-done": true,
   "spend-recorded": true,
@@ -321,6 +317,12 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "here-landing": false,
   "here-landing-begun": false,
   "here-ended": false,
+  "settings-set": false,
+  "settings-stop": false,
+  "settings-mark": false,
+  "settings-reload": false,
+  "settings-merge-counted": false,
+  "settings-launch": false,
 };
 
 /** Story `id`'s record with its `cloud`. Throws when the story is not in the cloud. */
@@ -364,16 +366,13 @@ function copiedPark(copied: Park, kept: Park | undefined): Park {
 
 /**
  * The branch's `copied` life with the end fields the store sets while the story is in the cloud, taken from its own
- * `kept` life where `copied` has none: the journal entry of the end step about to run (`end`, while finishing) and the
- * reload a merge owes the runner (`reloadOwed`, finishing or done). A value the branch carries is its own and stays.
+ * `kept` life where `copied` has none: the journal entry of the end step about to run (`end`, while finishing). A
+ * value the branch carries is its own and stays.
  */
 function withStoreEnd(copied: Life, kept: Life): Life {
-  if (copied.status !== "finishing" && copied.status !== "done") return copied;
-  const reloadOwed = copied.reloadOwed ?? ("reloadOwed" in kept ? kept.reloadOwed : undefined);
-  const life = reloadOwed === undefined ? copied : { ...copied, reloadOwed };
-  if (life.status !== "finishing") return life;
-  const end = life.end ?? (kept.status === "finishing" ? kept.end : undefined);
-  return end === undefined ? life : { ...life, end };
+  if (copied.status !== "finishing") return copied;
+  const end = copied.end ?? (kept.status === "finishing" ? kept.end : undefined);
+  return end === undefined ? copied : { ...copied, end };
 }
 
 /** Why a command that changes a cloud story's run fields is refused from anyone but its watcher. */
@@ -436,10 +435,6 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => toFinishing(narrow(r, "running")));
     case "step-begun":
       return life(c.id, (r) => beginStep(narrow(r, "finishing"), { step: c.step, main: c.main, tip: c.tip, at: c.at }));
-    case "reload-owed":
-      return life(c.id, (r) => oweReload(narrow(r, "finishing", "done"), { why: c.why, at: c.at }));
-    case "reloaded":
-      return life(c.id, (r) => clearReload(narrow(r, "finishing", "done")));
     case "done":
       return finished(records, c.id, ctx.at, (r) => toDone(narrow(r, "finishing")));
     case "marked-done":
@@ -494,7 +489,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     case "skip-retro-set":
       return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), skipRetro: c.on });
     case "removed":
-      return c.subject.kind === "story" ? { stories: without(records.stories, c.subject.id), epics: records.epics } : { stories: records.stories, epics: without(records.epics, c.subject.id) };
+      return c.subject.kind === "story" ? { ...records, stories: without(records.stories, c.subject.id) } : { ...records, epics: without(records.epics, c.subject.id) };
     case "cloud-launched": {
       const record = storyOf(records, c.id, ctx.at);
       if (c.held === undefined) return withStory(records, c.id, { ...record, cloud: record.cloud ?? NOT_FIRED });
@@ -556,6 +551,13 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       const { interactive: _interactive, ...record } = storyOf(records, c.id, ctx.at);
       return withStory(records, c.id, record);
     }
+    case "settings-set":
+    case "settings-stop":
+    case "settings-mark":
+    case "settings-reload":
+    case "settings-merge-counted":
+    case "settings-launch":
+      return { ...records, settings: rowsOfSettings(applySettings(settingsOfRows(records.settings), c, ctx.by)) };
     default:
       return assertNever(c, "command");
   }
@@ -565,7 +567,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
 function parsed(before: BacklogRecords, after: BacklogRecords): BacklogRecords {
   const stories = Object.fromEntries(Object.entries(after.stories).map(([name, record]) => [name, Object.hasOwn(before.stories, name) && before.stories[storyId(name)] === record ? record : parseStory(name, record)]));
   const epics = Object.fromEntries(Object.entries(after.epics).map(([name, record]) => [name, Object.hasOwn(before.epics, name) && before.epics[epicFile(name)] === record ? record : parseEpic(name, record)]));
-  return { stories, epics };
+  return { stories, epics, settings: after.settings };
 }
 
 /** What is wrong across the open stories of `records`. */
@@ -578,9 +580,13 @@ function issueLines(issues: readonly { path: PropertyKey[]; message: string }[])
   return issues.map((i) => `${i.path.map(String).join(".") || "(root)"}: ${i.message}`).join("; ");
 }
 
+/** How a refusal names the runner's settings, the subject of every settings command. */
+const SETTINGS_NAME = "the runner's settings";
+
 /** What a value that did not parse as a command was about, as far as it says. */
 function named(command: unknown): string {
-  const c = typeof command === "object" && command !== null ? (command as { id?: unknown; subject?: { kind?: unknown; id?: unknown } | null }) : {};
+  const c = typeof command === "object" && command !== null ? (command as { kind?: unknown; id?: unknown; subject?: { kind?: unknown; id?: unknown } | null }) : {};
+  if (typeof c.kind === "string" && isSettingsKind(c.kind)) return `${SETTINGS_NAME}: `;
   if (typeof c.id === "string") return `story ${c.id}: `;
   if (typeof c.subject === "object" && c.subject !== null && typeof c.subject.id === "string") return `${c.subject.kind === "epic" ? "epic" : "story"} ${c.subject.id}: `;
   return "";
@@ -599,7 +605,7 @@ export function applyCommand(records: BacklogRecords, command: Command, ctx: { b
   if (!read.success) return { ok: false, refusal: `${named(command)}not a command: ${issueLines(read.error.issues)}` };
   const c = read.data;
   const subject = subjectOf(c);
-  const name = `${subject.kind} ${subject.id}`;
+  const name = subject.kind === "settings" ? SETTINGS_NAME : `${subject.kind} ${subject.id}`;
   const refuse = (why: string): BacklogApplied => ({ ok: false, refusal: `${name}: ${c.kind} refused: ${why.startsWith(`${name}: `) ? why.slice(name.length + 2) : why}` });
   const by = whoSchema.safeParse(ctx.by);
   if (!by.success) return refuse(`by ${JSON.stringify(ctx.by)} is not one of ${WHOS.join(", ")}`);
@@ -623,4 +629,4 @@ export function applyCommand(records: BacklogRecords, command: Command, ctx: { b
 }
 
 /** What the backlog's store is opened with: the parser of each kind of record, and the function that applies a command. */
-export const backlogRules = { story: parseStory, epic: parseEpic, apply: applyCommand };
+export const backlogRules = { story: parseStory, epic: parseEpic, setting: parseSetting, apply: applyCommand };

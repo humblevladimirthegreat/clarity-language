@@ -58,7 +58,7 @@ export type StepCost = {
   model?: string | undefined;
 };
 
-/** The phase owner and checker when the settings file names neither (`run-queue-settings.ts`): Opus owns the phases, merges, audits and writes the retro. */
+/** The phase owner and checker when the runner's settings name neither (`run-queue-settings.ts`): Opus owns the phases, merges, audits and writes the retro. */
 export const DEFAULT_OWNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "opus", effort: "high" };
 

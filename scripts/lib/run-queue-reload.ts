@@ -1,13 +1,13 @@
 // When the runner reloads after a story (`queues.md#starting-stopping-resuming`): the runner's own code, as the closure
-// of relative imports from `scripts/run-queue.ts`, the reason a flagged story gives to reload on its new code, the
-// reload a merge forces when it raises the backlog store's version above the runner's own, and the code change a story
-// without the flag skips instead: a code change alone never reloads the runner.
+// of relative imports from `scripts/run-queue.ts`, the reload a flagged story asks for in the settings on its merge,
+// the reload a merge forces when it raises the backlog store's version above the runner's own, and the code change a
+// story without the flag skips instead: a code change alone never reloads the runner.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 import type { QueueRun } from "../run-queue.ts";
-import type { Who } from "./backlog-record.ts";
-import { storeFor } from "./backlog-store-for.ts";
+import { storyFlagReason } from "./runner-settings-commands.ts";
+import { sendSettings } from "./runner-settings-store.ts";
 import { importsOf } from "./deps.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
@@ -65,7 +65,7 @@ export const OWN_STORE_VERSION: number | null = storeVersionOf(readRequired(join
 /**
  * Whether a store reload is owed: `main` in `root` (its `HEAD`) holds a store version above the one this process
  * loaded, as after a merge that raised it. That reload waits for the stories under way to finish and merge
- * (`QueueRun.reloadSlots`), since the reloaded runner upgrades the store only with no story under way
+ * (`QueueRun.storeRaised`), since the reloaded runner upgrades the store only with no story under way
  * (`prepareStore`). False when either version cannot be read.
  */
 export function storeRaised(root: string, git: GitRun): boolean {
@@ -108,15 +108,18 @@ export function staleLine(by: string, files: string[]): string {
 }
 
 /**
- * Records a reload owed on story `id`'s record (`reload-owed`, with the reason) when the story just merged asks the runner to reload on its new code
- * (`queues.md#starting-stopping-resuming`): its `"reload": true` only. A merge commit whose diff touches the runner's code
- * does not reload by itself, at any `parallel`: it is logged and noted in the lock as stale code. Read right after the
- * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
+ * Asks for a reload in the settings when the story just merged asks the runner to reload on its new code
+ * (`queues.md#starting-stopping-resuming`): its `"reload": true` only, sent by the process that merged it (`tr.writer`:
+ * the runner, the cloud watcher or a `--here` landing) with the reason `story flag: <id>`. The store holds no settings
+ * before the runner's first launch, so there is no runner to reload then: the refusal is logged. A merge commit whose
+ * diff touches the runner's code does not reload by itself, at any `parallel`: it is logged and noted in the lock as
+ * stale code. Read right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the
+ * flag's reason without the files.
  *
  * A merge that leaves `main` with a backlog store version above the one this process loaded reloads the runner too,
- * whatever the story's flag says, so no new story starts on code older than the store; the stories under way finish
- * and merge first (`storeRaised`). The version is read from the merge commit; one that cannot be read is logged and
- * reloads nothing.
+ * whatever the story's flag says, so no new story starts on code older than the store; no setting says so, since the
+ * runner reads it from `main` (`QueueRun.storeRaised`), and the stories under way finish and merge first. The version
+ * is read from the merge commit, for the log line; one that cannot be read is logged.
  */
 export function reloadCheck(tr: QueueRun, id: string): void {
   const { root } = tr.deps;
@@ -130,45 +133,17 @@ export function reloadCheck(tr: QueueRun, id: string): void {
   } catch (e) {
     tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); no stale-code note for this merge`);
   }
-  const { reason, skipped } = reloadDecision(tr.get(id).spec.reload === true, files, tr.runnerFiles, mergedStoreVersions(tr, id, head.ok ? sha : ""));
+  const flag = tr.get(id).spec.reload === true;
+  const { reason, skipped } = reloadDecision(flag, files, tr.runnerFiles, mergedStoreVersions(tr, id, head.ok ? sha : ""));
   if (skipped.length) {
     tr.deps.log(skipLine(id, skipped));
     tr.deps.staleCode(id, skipped);
   }
   if (reason === null) return;
-  // The record holds the reload until a runner starts on the new code, so a merge in another process owes it too.
-  tr.apply({ kind: "reload-owed", id, why: reason, at: tr.deps.now().toISOString() });
-}
-
-/**
- * The reloads merges owe the runner, read from the records of the store at `root`: each story whose record holds one,
- * with its reason, the earliest owed first.
- */
-export function owedReloads(root: string): { id: string; reason: string }[] {
-  const owed: { id: string; reason: string; at: string }[] = [];
-  for (const [id, record] of Object.entries(storeFor(root).all().stories)) {
-    const reload = record.life.status === "finishing" || record.life.status === "done" ? record.life.reloadOwed : undefined;
-    if (reload) owed.push({ id, reason: reload.why, at: reload.at });
-  }
-  return owed.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)).map(({ id, reason }) => ({ id, reason }));
-}
-
-/** The reload a merge owes the runner (`owedReloads`): the earliest owed, and null when no record holds one. */
-export function owedReload(root: string): { id: string; reason: string } | null {
-  return owedReloads(root)[0] ?? null;
-}
-
-/**
- * Clears every reload the records of the store at `root` hold, as `by`, since a runner just started is on the
- * checkout's code; returns the ids of the stories that owed one.
- */
-export function clearOwedReloads(root: string, by: Who): string[] {
-  const ids = owedReloads(root).map((o) => o.id);
-  for (const id of ids) {
-    const result = storeFor(root).apply({ kind: "reloaded", id }, by);
-    if (!result.ok) throw new Error(`${id}: the reload it owed was not cleared: ${result.refusal}`);
-  }
-  return ids;
+  tr.deps.log(`run-queue: ${id} asks the runner to reload: ${reason}`);
+  if (!flag) return;
+  const sent = sendSettings(root, { kind: "settings-reload", on: true, reason: storyFlagReason(id) }, tr.writer);
+  if (!sent.ok) tr.deps.log(`run-queue: ${id}'s reload flag set no reload: ${sent.refusal}`);
 }
 
 /**

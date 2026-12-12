@@ -6,14 +6,17 @@ import { type Cloud, type EpicRecord, type Interactive, LANDING_STEPS, type Stor
 import { JOURNAL_STEPS, type NewPark, type Park, phaseStep, type StoredStep } from "./backlog-schemas.ts";
 import { type Life, parkOf } from "./run-queue-life.ts";
 import { epicFile, phaseName, storyId } from "./plan-paths.ts";
+import { NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
+import { MANUAL_RELOAD, rowsOfSettings } from "./runner-settings-commands.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
+const SETTINGS = { kind: "settings", id: "runner" } as const;
 const AT = "2026-12-07T10:00:00.000Z";
 const LATER = "2026-12-08T11:30:00.000Z";
 
-const NONE: BacklogRecords = { stories: {}, epics: {} };
+const NONE: BacklogRecords = { stories: {}, epics: {}, settings: {} };
 const rec = (life: Life, more: Partial<StoryRecord> = {}): StoryRecord => ({ life, priority: null, skipRetro: false, created: T0, staged: {}, ...more });
-const of = (stories: Record<string, StoryRecord>, epics: Record<string, EpicRecord> = {}): BacklogRecords => ({ stories, epics });
+const of = (stories: Record<string, StoryRecord>, epics: Record<string, EpicRecord> = {}): BacklogRecords => ({ stories, epics, settings: {} });
 
 const todo: Life = { status: "todo" };
 const planned: Life = { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false };
@@ -408,31 +411,6 @@ describe("the end's journal", () => {
   });
 });
 
-describe("a reload owed", () => {
-  const owed = { why: "scripts/run-queue.ts changed", at: AT };
-  const owe = (why = owed.why, at = AT): Command => ({ kind: "reload-owed", id: "s", why, at });
-
-  it("is recorded on a finishing or done story, a later one replacing it", () => {
-    assert.deepEqual(lifeOf(apply(of({ s: rec(finishing) }), owe()), "s"), { ...finishing, reloadOwed: owed });
-    const twice = apply(apply(of({ s: rec(done) }), owe()), owe("main moved", LATER));
-    assert.deepEqual(lifeOf(twice, "s"), { ...done, reloadOwed: { why: "main moved", at: LATER } });
-    assert.equal(refusal(of({ s: rec(running) }), owe()), "story s: reload-owed refused: s is running, not finishing or done");
-  });
-
-  it("stays through `done`, and `reloaded` removes it", () => {
-    let at = apply(of({ s: rec(finishing) }), owe());
-    at = apply(at, { kind: "done", id: "s" });
-    assert.deepEqual(lifeOf(at, "s"), { ...done, reloadOwed: owed });
-    at = apply(at, { kind: "reloaded", id: "s" });
-    assert.deepEqual(lifeOf(at, "s"), done);
-  });
-
-  it("is refused a `reloaded` when none is owed", () => {
-    assert.equal(refusal(of({ s: rec(done) }), { kind: "reloaded", id: "s" }), "story s: reloaded refused: s owes no reload");
-    assert.equal(refusal(of({ s: rec(planned) }), { kind: "reloaded", id: "s" }), "story s: reloaded refused: s is planned, not finishing or done");
-  });
-});
-
 /** The `cloud` of a story launched and not fired, and of one whose session runs. */
 const launched: Cloud = { session: null, url: null, fired: null };
 const fired: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 };
@@ -440,10 +418,11 @@ const fired: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", 
 const claim: Interactive = { sessions: ["sess-h"], claimed: T0, reading: null, worktree: ".claude/worktrees/s" };
 
 /** A command of each kind with records it applies to: story `s` in the life the kind needs, beside a planned `b`. */
-type Sample = { [K in Command["kind"]]: { from: BacklogRecords; command: Extract<Command, { kind: K }>; subject?: BacklogSubject; by?: Who } };
+type Sample = { [K in Command["kind"]]: { from: BacklogRecords; command: Extract<Command, { kind: K }>; subject?: BacklogSubject | typeof SETTINGS; by?: Who } };
 const samples: Sample = (() => {
   const story = (life: Life, more: Partial<StoryRecord> = {}): BacklogRecords => of({ s: rec(life, more), b: rec(planned) });
   const spent = { step: phaseStep(phaseName("1")), points: 1 };
+  const stored: BacklogRecords = { ...NONE, settings: rowsOfSettings({ ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 90, stories: 2 }) };
   return {
     planned: { from: story(todo), command: { kind: "planned", id: "s", phases: [phaseName("1")], small: false } },
     "plan-trimmed": { from: story(planned), command: { kind: "plan-trimmed", id: "s" } },
@@ -453,8 +432,6 @@ const samples: Sample = (() => {
     "phase-skipped": { from: story(running), command: { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") } },
     finishing: { from: story(running), command: { kind: "finishing", id: "s" } },
     "step-begun": { from: story(finishing), command: { kind: "step-begun", id: "s", step: "audit", main: "m1", tip: "t1", at: AT } },
-    "reload-owed": { from: story(done), command: { kind: "reload-owed", id: "s", why: "w", at: AT } },
-    reloaded: { from: story({ ...done, reloadOwed: { why: "w", at: T0 } }), command: { kind: "reloaded", id: "s" } },
     done: { from: story(finishing), command: { kind: "done", id: "s" } },
     "marked-done": { from: story(todo), command: { kind: "marked-done", id: "s", reason: "built by hand" }, by: "user" },
     "spend-recorded": { from: story(todo), command: { kind: "spend-recorded", id: "s", spent } },
@@ -487,6 +464,12 @@ const samples: Sample = (() => {
     "here-landing": { from: story(running, { interactive: claim }), command: { kind: "here-landing", id: "s", step: "merged" }, by: "here" },
     "here-landing-begun": { from: story(running, { interactive: claim }), command: { kind: "here-landing-begun", id: "s", step: "pushed", main: "m1", tip: "t1", at: AT }, by: "here" },
     "here-ended": { from: story(running, { interactive: claim }), command: { kind: "here-ended", id: "s" }, by: "here" },
+    "settings-set": { from: NONE, command: { kind: "settings-set", keys: { parallel: 2 } }, subject: SETTINGS, by: "ui" },
+    "settings-stop": { from: stored, command: { kind: "settings-stop", when: "now", underWay: 0 }, subject: SETTINGS, by: "user" },
+    "settings-mark": { from: stored, command: { kind: "settings-mark", key: "stopAfter", id: "s", on: true }, subject: SETTINGS, by: "user" },
+    "settings-reload": { from: stored, command: { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, subject: SETTINGS, by: "user" },
+    "settings-merge-counted": { from: stored, command: { kind: "settings-merge-counted" }, subject: SETTINGS },
+    "settings-launch": { from: NONE, command: { kind: "settings-launch", flags: { stories: 1 }, reloaded: false, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: null }, subject: SETTINGS, by: "user" },
   };
 })();
 
@@ -500,7 +483,6 @@ const RUN_KINDS = [
   "phase-skipped",
   "finishing",
   "step-begun",
-  "reload-owed",
   "done",
   "marked-done",
   "spend-recorded",
@@ -675,31 +657,26 @@ describe("the copy of a cloud story's branch", () => {
 
   describe("the end fields the store set", () => {
     const end = { step: "verify" as const, main: "m1", tip: "t1", at: AT };
-    const reloadOwed = { why: "scripts/run-queue.ts changed", at: AT };
-    /** A finishing cloud story whose watcher recorded the end's journal entry and a reload owed. */
+    /** A finishing cloud story whose watcher recorded the end's journal entry. */
     const ending = (): BacklogRecords => {
       let at = of({ s: rec(finishing, { cloud: fired }) });
       at = apply(at, { kind: "step-begun", id: "s", ...end }, "watcher");
-      at = apply(at, { kind: "reload-owed", id: "s", ...reloadOwed }, "watcher");
-      assert.deepEqual(lifeOf(at, "s"), { ...finishing, end, reloadOwed });
+      assert.deepEqual(lifeOf(at, "s"), { ...finishing, end });
       return at;
     };
 
     it("stay through a copy that lacks them", () => {
       const copied: Life = { ...finishing, sessions: ["sess-c"] };
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), { ...copied, end, reloadOwed });
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), { ...copied, end });
     });
 
     it("give way to the copy's own", () => {
-      const own = { end: { step: "cleanup" as const, main: "m2", tip: "t2", at: LATER }, reloadOwed: { why: "main moved", at: LATER } };
-      const copied: Life = { ...finishing, ...own };
+      const copied: Life = { ...finishing, end: { step: "cleanup" as const, main: "m2", tip: "t2", at: LATER } };
       assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), copied);
-      const half: Life = { ...finishing, end: own.end };
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", half), "watcher"), "s"), { ...half, reloadOwed }, "each field on its own");
     });
 
-    it("stay only where the copy's status holds them: a reload owed on a done story, neither on a running one", () => {
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", done), "watcher"), "s"), { ...done, reloadOwed });
+    it("stay only where the copy's status holds them: on neither a done nor a running story", () => {
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", done), "watcher"), "s"), done);
       assert.deepEqual(lifeOf(apply(ending(), copy("new222", branch), "watcher"), "s"), branch);
     });
   });
@@ -788,11 +765,12 @@ describe("the union of commands", () => {
   });
 
   /** The shape a store asks of its rules, written out here so that `tsc` holds `backlogRules` to it. */
-  type Records<S, E> = { stories: Record<string, S>; epics: Record<string, E> };
-  type Applied<S, E> = { ok: true; records: Records<S, E>; subject: { kind: "story" | "epic"; id: string } } | { ok: false; refusal: string };
+  type Records<S, E> = { stories: Record<string, S>; epics: Record<string, E>; settings: Record<string, unknown> };
+  type Applied<S, E> = { ok: true; records: Records<S, E>; subject: { kind: "story" | "epic" | "settings"; id: string } } | { ok: false; refusal: string };
   type StoreRules<S, E, C> = {
     story(id: string, value: unknown): S;
     epic(file: string, value: unknown): E;
+    setting(key: string, value: unknown): unknown;
     apply(records: Records<S, E>, command: C, ctx: { by: string; at: string }): Applied<S, E>;
   };
 
@@ -801,5 +779,8 @@ describe("the union of commands", () => {
     assert.deepEqual(rules.story("s", rec(running)), rec(running));
     assert.deepEqual(rules.epic("e.md", { priority: null, created: null }), { priority: null, created: null });
     assert.throws(() => rules.story("s", { life: { status: "planned" } }), /^Error: story s: /);
+    assert.equal(rules.setting("parallel", 2), 2);
+    assert.throws(() => rules.setting("parallel", 9), /parallel must be/);
+    assert.throws(() => rules.setting("later", true));
   });
 });

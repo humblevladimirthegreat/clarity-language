@@ -23,7 +23,7 @@ describe("the events of a story's run", () => {
 
     // The log replayed from a backlog with no record: each event is accepted, and the record it leaves is one a
     // store would read back, parsed here from its JSON as a store holds it.
-    let records: BacklogRecords = { stories: {}, epics: {} };
+    let records: BacklogRecords = { stories: {}, epics: {}, settings: {} };
     const statuses: string[] = [];
     for (const event of events) {
       assert.deepEqual(event.subject, { kind: "story", id: "alpha" });

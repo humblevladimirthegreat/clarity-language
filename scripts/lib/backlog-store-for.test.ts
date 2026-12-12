@@ -171,7 +171,7 @@ describe("storeFor", () => {
       assert.notEqual(storeFor(root), a);
       assert.notEqual(storeFor(other), b);
       // A provided store is its provider's: forgetting it does not close it.
-      assert.deepEqual(a.all(), { stories: {}, epics: {} });
+      assert.deepEqual(a.all(), { stories: {}, epics: {}, settings: {} });
       a.close();
       b.close();
     } finally {

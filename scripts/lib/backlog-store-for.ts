@@ -86,7 +86,7 @@ export function recordsOf(root: string, stories: readonly StoryId[], epics: read
   } catch (e) {
     if (!(e instanceof StoreRecordError)) throw e;
   }
-  const records: BacklogRecords = { stories: {}, epics: {} };
+  const records: BacklogRecords = { stories: {}, epics: {}, settings: {} };
   const bad: BadRecord[] = [];
   const read = <K extends string, R>(into: Record<K, R>, id: K, get: (id: K) => R | null): void => {
     try {

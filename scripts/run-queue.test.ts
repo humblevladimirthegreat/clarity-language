@@ -13,13 +13,14 @@ import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, repor
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { SINCE_REUSE_REL, type SinceReuse } from "./lib/verify-reuse.ts";
-import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
+import { NO_STANDING, type RunLimits, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, statusLines } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
-import { forgetStore } from "./lib/backlog-store-for.ts";
-import { seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
+import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { parkOf, RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith } from "./lib/run-queue-world.ts";
@@ -526,7 +527,7 @@ describe("run-queue loop", () => {
     assert.ok(!resumed.includes("--session-id"));
   });
 
-  it("with no standing keys in the settings file the defaults apply, and no settings file in the backlog is needed", async () => {
+  it("with no standing keys in the settings the defaults apply", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.limits = limitsOf({ ceiling: 98 }, NO_STANDING);
@@ -551,7 +552,7 @@ describe("run-queue loop", () => {
     assert.ok(w.lines.includes("run-queue: settings: owner opus/high, checker opus/max, parallel 1, phaseCap 6, contextThreshold 200000"), w.lines.join("\n"));
   });
 
-  it("the settings file's ceiling is the run's ceiling", async () => {
+  it("the settings' ceiling is the run's ceiling", async () => {
     const w = world(["alpha"]);
     w.usage = [50];
     w.limits = limitsOf({ ceiling: 50 });
@@ -559,7 +560,7 @@ describe("run-queue loop", () => {
     assert.match(w.story("alpha").stop!.reason, /ceiling 50%/);
   });
 
-  it("the settings file's stories stops after that many merges without recording a stop", async () => {
+  it("the settings' stories stops after that many merges without recording a stop", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.limits = limitsOf({ stories: 1 });
@@ -569,7 +570,7 @@ describe("run-queue loop", () => {
     assert.equal(beta!.status, "todo");
     assert.equal(beta!.stop, undefined);
     assert.deepEqual(w.merges, ["alpha"]);
-    assert.equal((parseSettings(w.limits!) as RunLimits).stories, 0, "the merge is counted off the file");
+    assert.equal(w.limits!.stories, 0, "the merge is counted off the stored settings");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "with no story left the run ends at once");
     assert.equal(w.story("beta").status, "todo");
     w.limits = limitsOf({ stories: 1 });
@@ -696,7 +697,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(s.deps, { resume: false }).run(), 3);
   });
 
-  it("a story's reload flag reloads after its merge, before the next story", async () => {
+  it("a story's reload flag sets reload as the runner, with its reason, and reloads after its merge, before the next story; the new child clears it", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     putStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
@@ -704,7 +705,16 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
     assert.equal(w.story("beta").status, "todo");
     assert.ok(!w.phases.some((p) => p.startsWith("beta")));
-    assert.ok(w.lines.includes("run-queue: reload after alpha: story flag"));
+    assert.ok(w.lines.includes("run-queue: alpha asks the runner to reload: story flag"), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => /^run-queue: reload asked by runner \(story flag: alpha\) at .*; starting again before beta$/.test(l)), w.lines.join("\n"));
+    const pending = pendingReload(w.root);
+    assert.deepEqual(pending && [pending.by, pending.reason], ["runner", "story flag: alpha"]);
+    assert.ok(settingsStatusLines(w.root).some((l) => /^reload: reload asked by runner \(story flag: alpha\) at /.test(l)), "--status shows the writer and the reason");
+    // The reloaded child's launch, as main() sends it, clears the reload.
+    const launch = { kind: "settings-launch", flags: {}, reloaded: true, resumed: false, now: new Date().toISOString(), standings: {}, stopAt: null, runCeiling: null } as const;
+    assert.ok(sendSettings(w.root, launch, "runner").ok);
+    assert.equal(storedSettings(w.root)!.reload, false);
+    assert.equal(pendingReload(w.root), null);
   });
 
   it("a merge that changes the runner's code does not reload: it logs the skip and notes the code as stale", async () => {
@@ -745,7 +755,7 @@ describe("run-queue loop", () => {
       ["done", "done", "todo"],
     );
     assert.deepEqual(w.merges, ["alpha", "beta"], "each merge reports its story's id");
-    assert.deepEqual(parseSettings(w.limits!), { ...settingsOf(), ceiling: 90, stories: 0, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null }, "the standing settings stand too");
+    assert.deepEqual(w.limits, { ...settingsOf(), ceiling: 90, stories: 0, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null }, "the standing settings stand too");
     assert.ok(lines.includes("run-queue: stories limit: 1 more story may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 stories merged, no story left in the stories limit; gamma is next"));
   });
@@ -866,7 +876,7 @@ describe("run-queue loop", () => {
     assert.match(w.story("alpha").stop!.reason, /ceiling 98%/);
   });
 
-  it("the default ceiling fixed at launch binds while the settings file sets none", async () => {
+  it("the default ceiling fixed at launch binds while the settings set none", async () => {
     const w = world(["alpha"]);
     w.usage = [45];
     w.limits = limitsOf({ stories: 1 });
@@ -920,7 +930,7 @@ describe("run-queue loop", () => {
     assert.equal(beta!.stop, undefined);
   });
 
-  it("stories raised mid-run takes another story; a bad settings file is logged and the last good limits stand", async () => {
+  it("stories raised mid-run takes another story; settings gone from the store are logged and the last read limits stand", async () => {
     const w = world(["alpha", "beta", "gamma"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
@@ -928,7 +938,7 @@ describe("run-queue loop", () => {
     w.limits = limitsOf({ stories: 1 });
     w.afterPhase = (n) => {
       if (n === 1) w.limits = limitsOf({ stories: 2 });
-      if (n === 3) w.limits = "{ stories: 3 ";
+      if (n === 3) w.limits = null;
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
@@ -936,9 +946,9 @@ describe("run-queue loop", () => {
       ["done", "done", "todo"],
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
-    // alpha's merge wrote stories 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; owner opus\/high, checker opus\/high, parallel 1, phaseCap 6, contextThreshold 200000$/.test(l)));
-    assert.equal(w.limits, "{ stories: 3 ");
+    // alpha's merge wrote stories 1; the store then holds none, and beta's merge counts off the last read limits.
+    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left; owner opus/high, checker opus/high, parallel 1, phaseCap 6, contextThreshold 200000"), lines.join("\n"));
+    assert.equal(w.limits, null);
   });
 
 });
@@ -956,14 +966,14 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(failed.detached, []);
   });
 
-  it("skips the retro and the optimize while the settings file's skipRetro is set, and still merges", async () => {
+  it("skips the retro and the optimize while the settings' skipRetro is set, and still merges", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.limits = limitsOf({ ceiling: 98, skipRetro: true });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, []);
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the settings file)"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the runner's settings)"));
     assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(w.story("alpha").spent!.at(-1), { id: "runner-3", step: "retro", points: 0, usd: 0, skipped: "skipRetro" }, "the skip is recorded");
   });
@@ -1157,15 +1167,13 @@ describe("run-queue and the optimize launcher", () => {
 });
 
 describe("run-queue lock and launch checks", () => {
-  /** A temp root with a lock held by `pid` (none when null) and the settings file's `text` (none when null). */
-  function lockRoot(pid: number | null, text: string | null): { root: string; rel: string } {
+  /** A temp root with a lock held by `pid` (none when null) and the runner's settings `settings` in its seeded store (none when null). */
+  function lockRoot(pid: number | null, settings: RunnerSettings | null): { root: string } {
     const root = tempCheckout("run-queue-lock-");
     if (pid !== null) writeLock(root, { pid, started: null, merged: [], stories: [] });
-    if (text !== null) {
-      mkdirSync(dirname(settingsPath(root)), { recursive: true });
-      writeFileSync(settingsPath(root), text);
-    }
-    return { root, rel: relative(root, settingsPath(root)) };
+    seedRoot(root, []);
+    seedSettings(root, settings);
+    return { root };
   }
 
   it("the lock holds the run's start, the stories under way, and each merged id, through a reload", async () => {
@@ -1214,42 +1222,47 @@ describe("run-queue lock and launch checks", () => {
   });
 
   it("launchRefusal gives the runner's launch refusals, and null when it may start", () => {
-    assert.equal(launchRefusal(lockRoot(process.pid, null).root, { stories: 1 }, false), `run-queue: the runner is already running, pid ${process.pid}`);
+    const user = {};
+    assert.equal(launchRefusal(lockRoot(process.pid, null).root, { stories: 1 }, false, user), `run-queue: the runner is already running, pid ${process.pid}`);
     const none = lockRoot(null, null);
-    assert.equal(launchRefusal(none.root, {}, false), `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${none.rel} to take them from; see npm run run-queue -- --help)`);
-    assert.equal(launchRefusal(none.root, { stories: 1 }, false), null);
-    const bad = lockRoot(null, "{");
-    assert.match(launchRefusal(bad.root, {}, false)!, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); fix it, or pass --stories N or --ceiling PERCENT \\(see npm run run-queue -- --help\\)$`));
+    assert.equal(launchRefusal(none.root, {}, false, user), "run-queue: set a limit: --stories N or --ceiling PERCENT (the store holds no runner settings to take them from; see npm run run-queue -- --help)");
+    assert.equal(launchRefusal(none.root, { stories: 1 }, false, user), null);
+    assert.equal(launchRefusal(none.root, { stories: 1 }, false, { CLAUDECODE: "1" }), "run-queue: a Claude Code session does not launch the runner or change its settings; the user launches it");
     const stopped = lockRoot(null, limitsOf({ stories: 0 }));
-    assert.equal(launchRefusal(stopped.root, {}, false), null, "a stories 0 starts: the launch takes it back");
-    assert.equal(launchRefusal(stopped.root, {}, true), null, "a reload's child starts too");
-    assert.equal(launchRefusal(lockRoot(null, "{}").root, {}, false), null, "a file with no limit runs to the default ceiling");
+    assert.equal(launchRefusal(stopped.root, {}, false, user), null, "a stories 0 starts: the launch takes it back");
+    assert.equal(launchRefusal(stopped.root, {}, true, user), null, "a reload's child starts too");
+    assert.equal(launchRefusal(lockRoot(null, limitsOf({})).root, {}, false, user), null, "settings with no limit run to the default ceiling");
   });
 
-  it("askStop and askReload write the ask to a running runner's settings file, or say why not", () => {
-    for (const ask of [askReload(lockRoot(null, null).root), askStop(lockRoot(null, null).root, "now")]) {
+  it("askStop and askReload send the ask to the store as their writer, logged, or say why not", () => {
+    for (const ask of [askReload(lockRoot(null, null).root, true, "user"), askStop(lockRoot(null, null).root, "now", "user")]) {
       assert.deepEqual(ask, { ok: true, message: "run-queue: the runner is not running" });
     }
     const running = lockRoot(process.pid, limitsOf({ ceiling: 90 }));
-    const stop = askStop(running.root, "after-story");
+    const stop = askStop(running.root, "after-story", "user");
     assert.equal(stop.ok, true);
-    assert.ok(stop.message.startsWith(`run-queue: asked the runner (pid ${process.pid}) to stop after-story, in ${running.rel}: `), stop.message);
-    assert.equal((parseSettings(readFileSync(settingsPath(running.root), "utf8")) as RunLimits).stories, readLock(running.root)?.stories.length ?? 0, "one per story under way");
-    assert.deepEqual(askReload(running.root), { ok: true, message: `run-queue: asked the runner (pid ${process.pid}) to reload at its next phase or story, in ${running.rel}` });
-    assert.equal((parseSettings(readFileSync(settingsPath(running.root), "utf8")) as RunLimits).reload, true);
-    const bad = lockRoot(process.pid, "{");
-    assert.equal(askStop(bad.root, "now").ok, false);
-    assert.match(askStop(bad.root, "now").message, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); fix it, then ask the stop again$`));
-    assert.match(askReload(bad.root).message, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); the runner reloads only through it`));
+    assert.ok(stop.message.startsWith(`run-queue: asked the runner (pid ${process.pid}) to stop after-story: `), stop.message);
+    assert.equal(storedSettings(running.root)!.stories, 0, "one per story under way, none here");
+    assert.deepEqual(askReload(running.root, true, "ui"), { ok: true, message: `run-queue: asked the runner (pid ${process.pid}) to reload at its next phase or story` });
+    assert.equal(storedSettings(running.root)!.reload, true);
+    assert.deepEqual(pendingReload(running.root) && { by: pendingReload(running.root)!.by, reason: pendingReload(running.root)!.reason }, { by: "ui", reason: "manual" });
+    assert.deepEqual(storeFor(running.root).events({ kind: "settings", id: "runner" }).map((e) => [e.by, e.command.kind]), [["user", "settings-stop"], ["ui", "settings-reload"]]);
+    const agent = askStop(running.root, "now", "agent");
+    assert.equal(agent.ok, false, "a Claude Code session's stop is refused");
+    assert.equal(askReload(running.root, false, "agent").ok, false, "and its reload");
+    assert.equal(storeFor(running.root).events({ kind: "settings", id: "runner" }).length, 2, "a refusal logs nothing");
+    assert.deepEqual(askReload(running.root, false, "user"), { ok: true, message: `run-queue: took back the runner's (pid ${process.pid}) reload` });
+    assert.equal(pendingReload(running.root), null);
     const missing = lockRoot(process.pid, null);
-    assert.deepEqual(askReload(missing.root), { ok: false, message: `run-queue: ${missing.rel} is missing; the runner reloads only through it: fix it, or stop the runner and start it again` });
+    assert.equal(askReload(missing.root, true, "user").ok, false, "with no settings in the store a reload has nothing to set");
+    assert.deepEqual(askStop(missing.root, "clear", "user"), { ok: true, message: `run-queue: the runner (pid ${process.pid}) has no settings in the store, so it has no stop to clear` });
   });
 
-  it("askStop with no settings file sends the runner SIGTERM", async () => {
+  it("askStop with no settings in the store sends the runner SIGTERM", async () => {
     const child = spawn("sleep", ["30"]);
     const exited = new Promise<NodeJS.Signals | null>((done) => child.on("exit", (_code, signal) => done(signal)));
     const { root } = lockRoot(child.pid!, null);
-    assert.deepEqual(askStop(root, "now"), { ok: true, message: `run-queue: the runner (pid ${child.pid}) has no settings file; sent SIGTERM, so it stops after its running step` });
+    assert.deepEqual(askStop(root, "now", "user"), { ok: true, message: `run-queue: the runner (pid ${child.pid}) has no settings in the store; sent SIGTERM, so it stops after its running step` });
     assert.equal(await exited, "SIGTERM");
   });
 });

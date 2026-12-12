@@ -15,7 +15,7 @@ import type { MainCheckout } from "../lib/checkouts.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, SETTINGS_REASON, REASON, runsQueue, runsStory, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
+import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, REASON, runsQueue, runsStory, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -81,31 +81,8 @@ describe("deny-run-queue", () => {
     assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
   });
 
-  it("denies writing the settings file, by Bash or by Edit and Write, and lets reads through", () => {
-    const file = "tmp/state/queues/runner.settings.json";
-    for (const command of [
-      `echo '{"stories": 0}' > ${file}`,
-      `jq '.stories = 0' ${file} > x && mv x ${file}`,
-      `jq '.parallel = 2' ${file} > x && mv x ${file}`,
-      `sed -i 's/90/80/' ${file}`,
-      `cat new.json | tee ${file}`,
-      `rm ${file}`,
-      `node scripts/set.mjs ${file}`,
-    ]) {
-      assert.ok(denial({ tool_input: { command } }), command);
-    }
-    for (const command of [
-      `cat ${file}`,
-      `jq . ${file} 2>&1`,
-      "ls tmp/state/queues/*.settings.json 2>/dev/null",
-      "jq '.x = 1' .claude/settings.json > x",
-      "grep -n limits scripts/run-queue.ts",
-      "npm test -- scripts/run-queue.test.ts",
-    ]) {
-      assert.equal(denial({ tool_input: { command } }), null, command);
-    }
-    assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), SETTINGS_REASON);
-    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/run-queue-settings.ts" } }), null);
+  it("leaves the runner's settings to the store, which refuses a session's command: no settings file is guarded", () => {
+    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/tmp/state/queues/runner.settings.json" } }), null);
     assert.equal(denial({ tool_input: { command: "npm run run-queue -- --stop after-story" } }), REASON);
   });
 
@@ -195,7 +172,7 @@ describe("deny-run-queue", () => {
       "git commit -m 'npm run run-queue; npm run runner-ui'",
       'grep -n "a\\|run-queue.ts" file',
       "grep -n a\\|run-queue.ts file",
-      "cat <<'EOF' | wc -l\nwrite tmp/state/queues/runner.settings.json > x\nEOF",
+      "cat <<'EOF' | wc -l\nwrite tmp/state/queues/reload-command.json > x\nEOF",
     ]) {
       assert.equal(denial({ tool_input: { command } }), null, command);
     }
@@ -208,12 +185,12 @@ describe("deny-run-queue", () => {
     ]) {
       assert.equal(denial({ tool_input: { command } }), REASON, command);
     }
-    const file = "tmp/state/queues/runner.settings.json";
+    const file = "tmp/state/queues/reload-command.json";
     for (const command of [
-      `cat > ${file} <<'EOF'\n{"stories": 0}\nEOF`,
+      `cat > ${file} <<'EOF'\n{"command": "x"}\nEOF`,
       `node -e "require('fs').writeFileSync('${file}', '{}')"`,
     ]) {
-      assert.equal(denial({ tool_input: { command } }), SETTINGS_REASON, command);
+      assert.equal(denial({ tool_input: { command } }), COMMAND_REASON, command);
     }
   });
 

@@ -3,7 +3,7 @@
 // cloud launch, the cloud run itself, the story's watcher and its landing, a held launch's cancel, the claim with its
 // stop, release and landing, and the status of both. The command line's spec, which the help prints, is `cli` below.
 import { spawn, spawnSync } from "node:child_process";
-import { createWriteStream, mkdirSync, readFileSync } from "node:fs";
+import { createWriteStream, mkdirSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,12 +12,13 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { CliRefusal, type CliIo, defineCli } from "../src/define-cli.mjs";
 import { checkoutAt, mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
 import { logStamp } from "./lib/run-queue-args.ts";
-import { queueDeps } from "./lib/run-queue-deps.ts";
+import { ownSettings, queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
 import { makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
 import { git, gitRaw } from "./lib/git-run.ts";
-import { formatSettings, NO_RUN_KEYS, NO_STANDING, parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
+import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { storedSettings } from "./lib/runner-settings-store.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, type StoryArgs } from "./lib/run-story-launch.ts";
@@ -230,10 +231,10 @@ export function storyArgs(argv: readonly string[], io?: CliIo): StoryArgs {
 }
 
 /**
- * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), so the file is usable (a run
- * needs a limit); every other key its default.
+ * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), since a run needs a limit;
+ * every other key its default.
  */
-export const landingSettings = (): string => formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 });
+export const LANDING_SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 };
 
 /**
  * The launch's real deps for the main checkout `root`: the routine's fire with its keys from `root`'s `.env`, the
@@ -255,17 +256,18 @@ export function launchDeps(root: string): LaunchDeps {
 /**
  * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a
  * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
- * (`landingSettings`) that neither stop nor reload: the runner's settings file is the runner's. The merge reads the
+ * (`LANDING_SETTINGS`, `ownSettings`) that neither stop nor reload: the runner's settings in the store are the
+ * runner's, but for the reload a flagged story's merge asks for there (`reloadCheck`). The merge reads the
  * story's run from the backlog's store, where the watcher's copy of the branch put it, and writes its own steps there
  * as `watcher`, the one writer a cloud story's run takes outside its session; a claimed story's as `here`. The
- * landing of a claimed story also records its cost (`recordHereCost`), reads the runner's settings file for the retro
- * gate's `skipRetro` (false when it does not read), writes the retro pack with the runner's `retroPack`, and backs the
+ * landing of a claimed story also records its cost (`recordHereCost`), reads the runner's settings in the store for
+ * the retro gate's `skipRetro` (false while the store holds none), writes the retro pack with the runner's `retroPack`, and backs the
  * store up (`backupMain`).
  */
 function watchDeps(root: MainCheckout): WatchDeps {
-  const settings = landingSettings();
+  const settings = LANDING_SETTINGS;
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
-  const queueRun = (writer: "watcher" | "here") => new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false, writer });
+  const queueRun = (writer: "watcher" | "here") => new QueueRun({ ...base, ...ownSettings(settings), runnerCode: () => [] }, { resume: false, writer });
   return {
     git,
     gitRaw,
@@ -292,19 +294,7 @@ function watchDeps(root: MainCheckout): WatchDeps {
     heldPollMs: HELD_POLL_MS,
     here: {
       cost: (at, id) => void recordHereCost(at, storyId(id)),
-      skipRetro: () => {
-        const file = settingsPath(root);
-        let text: string;
-        try {
-          text = readFileSync(file, "utf8");
-        } catch (e) {
-          if ((e as NodeJS.ErrnoException).code === "ENOENT") return false; // fallback: no settings file keeps the documented default
-          throw e;
-        }
-        const read = parseSettings(text);
-        if (typeof read === "string") throw new Error(`${file}: ${read}`);
-        return read.skipRetro;
-      },
+      skipRetro: () => storedSettings(root)?.skipRetro ?? false,
       retroPack: (id, cwd) => retroPack(queueRun("here"), id, cwd),
       backup: (at) => backupLine(backupMain(at)),
     },

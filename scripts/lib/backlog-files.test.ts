@@ -52,7 +52,7 @@ function cleanup(): void {
   if (root) rmSync(root, { recursive: true, force: true });
 }
 
-const NO_RECORDS: BacklogRecords = { stories: {}, epics: {} };
+const NO_RECORDS: BacklogRecords = { stories: {}, epics: {}, settings: {} };
 
 describe("backlog files: a story file", () => {
   afterEach(cleanup);
@@ -222,6 +222,7 @@ describe("backlog files: the join", () => {
         [storyId("gone")]: newStoryRecord(at),
       },
       epics: { [epicFile("e.md")]: { ...newEpicRecord(at), priority: { value: 2, by: "ui", at } } },
+      settings: {},
     };
     const b = joinBacklog(files, records);
     const brief = b.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro, s.created]);

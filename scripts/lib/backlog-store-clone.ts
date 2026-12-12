@@ -76,6 +76,7 @@ export function retryLocked<S, E, C>(store: Store<S, E, C>, opts: BusyOptions = 
     story: (id) => store.story(id),
     epic: (file) => store.epic(file),
     all: () => store.all(),
+    settings: () => store.settings(),
     apply(command, by) {
       for (let attempt = 1; ; attempt++) {
         try {

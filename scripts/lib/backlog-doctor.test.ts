@@ -85,7 +85,7 @@ function depsOf(w: World): DoctorDeps {
     }
     throw new Error(`unexpected git ${args.join(" ")}`);
   };
-  const records: BacklogRecords = { stories: w.stories, epics: Object.fromEntries(Object.entries(w.epics).map(([name, e]) => [name, e.record])) };
+  const records: BacklogRecords = { stories: w.stories, epics: Object.fromEntries(Object.entries(w.epics).map(([name, e]) => [name, e.record])), settings: {} };
   return {
     git,
     exists: (p) => paths.has(p),

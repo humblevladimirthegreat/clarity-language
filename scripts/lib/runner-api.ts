@@ -142,7 +142,7 @@ export const statusBodySchema = z.object({
   held: z.array(statusSlotSchema),
   idle: z.array(statusSlotSchema),
   settings: z.record(z.string(), z.unknown()).nullable(),
-  settingsError: z.string().nullable(),
+  reload: z.object({ by: z.string(), reason: z.string(), at: z.string() }).nullable(),
   lockError: z.string().nullable(),
   merged: z.array(z.string()),
   parallel: z.number(),
@@ -324,8 +324,8 @@ const decideSchema = z
 const ACTION_SCHEMAS = {
   /**
    * The run keys `ceiling`, `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
-   * `prioritize`, `fableOverride` and `haltOnPark`: an absent key keeps the file's value and `null` clears it. Each is taken as
-   * given: the settings parser checks the values and names a bad one (a 409).
+   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and `contextThreshold`: an absent key keeps the stored
+   * value and `null` clears it. Each is taken as given: the store checks the values and names a bad one (a 409).
    */
   settings: z.object({
     ceiling: z.unknown().optional(),
@@ -336,6 +336,8 @@ const ACTION_SCHEMAS = {
     prioritize: z.unknown().optional(),
     fableOverride: z.unknown().optional(),
     haltOnPark: z.unknown().optional(),
+    phaseCap: z.unknown().optional(),
+    contextThreshold: z.unknown().optional(),
   }),
   stop: z.object({ when: z.enum(STOP_WHENS, { error: `when must be one of ${STOP_WHENS.join(", ")}` }) }),
   /** `on: false` takes a reload back; absent asks for one. */

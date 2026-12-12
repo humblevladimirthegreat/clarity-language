@@ -255,7 +255,7 @@ describe("a branch file's text", () => {
     writeFileSync(file, branchFileText("s", PLANNED));
     const store = openBranchStore(file, { now: clock() });
     try {
-      assert.deepEqual(store.all(), { stories: { s: PLANNED }, epics: {} });
+      assert.deepEqual(store.all(), { stories: { s: PLANNED }, epics: {}, settings: {} });
       assert.deepEqual(store.events(), []);
       const started = store.apply({ kind: "run-started", id: "s" }, "runner");
       assert.equal(started.ok && started.event.seq, 1);

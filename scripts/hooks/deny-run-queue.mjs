@@ -37,14 +37,12 @@
  * quotes are blanked, so that a heredoc, a quoted string or a backticked path inside quotes (a commit message, a
  * `grep "a\|b"` pattern) is never read as a command; `$(…)` and backticks outside quotes still split.
  *
- * Also denied, since the running runner reads every setting from it (owner, checker, phase cap, context threshold,
- * limits, stop and reload): a write to the runner's settings file (`tmp/state/queues/runner.settings.json`), by Edit, Write or
- * MultiEdit, or by a Bash command that names the file and is not a plain read (`cat`, `head`, `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>`
- * redirect). Wired on Bash and on Edit|Write|MultiEdit.
- *
- * Denied the same way, by Edit, Write or MultiEdit or by a Bash command that names it and is not a plain read: a write to
- * the command at reload (`tmp/state/queues/reload-command.json`), the shell command the launcher runs at the runner's
- * next reload, outside any session's permissions; the user sets it from the runner UI.
+ * Also denied, by Edit, Write or MultiEdit, or by a Bash command that names it and is not a plain read (`cat`, `head`,
+ * `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>` redirect): a write to the command at reload
+ * (`tmp/state/queues/reload-command.json`), the shell command the launcher runs at the runner's next reload, outside
+ * any session's permissions; the user sets it from the runner UI. Wired on Bash and on Edit|Write|MultiEdit. The
+ * runner's settings need no rule here: they live in the backlog's store, which refuses every settings command from a
+ * Claude Code session (docs/meta/procedures/queues.md#the-settings).
  *
  * Prints a PreToolUse decision of "deny" on stdout, or "allow" with the `RUN_STORY_SESSION` rewrite above; prints
  * nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
@@ -300,21 +298,11 @@ export function startsUi(command) {
 export const callsUiControl = (command) =>
   /(?:^|[^\w.-])(?:127\.0\.0\.1|localhost)(?::\d+)?\/api\/control\//i.test(command);
 
-/** True when a path is the runner's settings file. */
-export const isSettingsFile = (path) => /(?:^|\/)tmp\/state\/queues\/runner\.settings\.json$/.test(path);
-
-const SETTINGS_MENTION = /\brunner\.settings\.json\b/;
-
 /** True when a path is the command at reload, which the launcher runs at the runner's next reload. */
 export const isReloadCommandFile = (path) => /(?:^|\/)tmp\/state\/queues\/reload-command\.json$/.test(path);
 
 const COMMAND_MENTION = /\breload-command\.json\b/;
 const READERS = new Set(["cat", "head", "tail", "less", "more", "grep", "rg", "jq", "wc", "ls", "stat", "diff", "file"]);
-
-/** True when a shell command may write the runner's settings file: it names it outside a plain read. */
-export function writesSettings(command) {
-  return writesMentioned(command, SETTINGS_MENTION);
-}
 
 /** True when a shell command may write the command at reload: it names it outside a plain read. */
 export function writesReloadCommand(command) {
@@ -341,12 +329,6 @@ export const REASON =
   "and starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
   "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead. `npm run run-queue -- --status` " +
   "is allowed.";
-
-export const SETTINGS_REASON =
-  "The runner's settings file (tmp/state/queues/runner.settings.json) steers the runner: its " +
-  "owner, checker, phaseCap, contextThreshold, prioritize, ceiling, stories left, reload and skipRetro are the user's to set. Give the user the " +
-  "edit, or the `npm run run-queue` command (`--stop`, `--reload`, or a launch flag), from " +
-  "docs/meta/procedures/queues.md#the-settings-file instead. Reading it (Read, cat, jq) is allowed.";
 
 export const LONE_CLAIM_REASON =
   "A claim (npm run run-story -- <id> --here, with or without --force or --again) must be the whole command: no cd, pipe, " +
@@ -386,10 +368,8 @@ export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
     if (claimNotAlone(tool.command)) return LONE_CLAIM_REASON;
     if (startsUi(tool.command)) return UI_REASON;
     if (callsUiControl(tool.command)) return CONTROL_REASON;
-    if (writesSettings(tool.command)) return SETTINGS_REASON;
     if (writesReloadCommand(tool.command)) return COMMAND_REASON;
   }
-  if (typeof tool.file_path === "string" && isSettingsFile(tool.file_path)) return SETTINGS_REASON;
   if (typeof tool.file_path === "string" && isReloadCommandFile(tool.file_path)) return COMMAND_REASON;
   return null;
 }

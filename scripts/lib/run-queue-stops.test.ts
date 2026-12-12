@@ -7,41 +7,40 @@ import { dirname, join } from "node:path";
 import type { Story } from "./backlog.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
-import { formatSettings, launchSettings, parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
+import { launchSettings, type RunnerSettings } from "./run-queue-settings.ts";
 import { QueueRun } from "../run-queue.ts";
 import { world, limitsOf, storyOf, type World, putStory, writeStoryFileOf } from "./run-queue-world.ts";
 
 const STOP_LIMITS = limitsOf({ ceiling: 98, stories: 0 });
-const FILE_END = "the run was stopped on request (stories 0 in the settings file)";
+const FILE_END = "the run was stopped on request (stories 0 in the settings)";
 const COUNT_END = "no story left in the stories limit";
 
-/** The settings file read back. */
+/** The settings read back from the world's store. */
 function settings(w: World): RunnerSettings {
-  const parsed = parseSettings(w.limits!);
-  assert.notEqual(typeof parsed, "string", "the settings file parses");
-  return parsed as RunnerSettings;
+  assert.ok(w.limits, "the store holds settings");
+  return w.limits;
 }
 
-/** Writes `stories` 0 to the settings file, as the user's `--stop now` does mid-step. */
+/** Sets `stories` 0 in the settings, as the user's `--stop now` does mid-step. */
 function stopNow(w: World): void {
   w.limits = STOP_LIMITS;
 }
 
 /** A run with no flags: the launch writes its settings (`launchSettings`), with no cap, then the runner runs. */
 function plainLaunch(w: World): Promise<number> {
-  w.limits = formatSettings(launchSettings(settings(w), {})!);
-  assert.equal(settings(w).stories, null, "a plain launch sets the file's stories 0 to null");
+  w.limits = launchSettings(settings(w), {})!;
+  assert.equal(settings(w).stories, null, "a plain launch sets the stored stories 0 to null");
   return new QueueRun(w.deps, { resume: false }).run();
 }
 
-/** The runner's first run, ended by `stories` 0 at `next`: exit 0, no stop recorded, the end line naming the file. */
+/** The runner's first run, ended by `stories` 0 at `next`: exit 0, no stop recorded, the end line naming the settings. */
 async function stoppedAt(w: World, id: string, next: string): Promise<void> {
   assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
   assert.equal(w.story(id).stop, undefined, "no stop in the state file");
   assert.ok(w.lines.includes(`run-queue: ${FILE_END}, 0 stories merged; ${id} goes on at ${next}`), `the end line names ${next}: ${w.lines.filter((l) => l.includes("goes on at")).join(" | ")}`);
 }
 
-/** The plain launch after the stop: no cap in the file, the story merged. */
+/** The plain launch after the stop: no cap in the settings, the story merged. */
 async function carriedOn(w: World, id: string): Promise<void> {
   w.afterPhase = null;
   assert.equal(await plainLaunch(w), 0);
@@ -54,7 +53,7 @@ const roles = (w: World, role: string) => w.agents.filter((a) => a.role === role
 /** How many times the store recorded story `id` taken up (`planned`). */
 const planned = (w: World, id: string) => w.store.events().filter((e) => e.command.kind === "planned" && e.command.id === id).length;
 
-/** The first agent launch with `role` first runs `before`, as the user writing the file while that agent runs. */
+/** The first agent launch with `role` first runs `before`, as the user setting it while that agent runs. */
 function onAgent(w: World, role: string, before: () => void): void {
   const { agent } = w.deps;
   let first = true;
@@ -393,12 +392,12 @@ describe("run-queue stories 1, one slot", () => {
     assert.equal(w.story("beta").stop, undefined);
     assert.equal(planned(w, "beta"), 0, "beta is not taken up");
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-    assert.equal(settings(w).stories, 0, "the merge counts the file down to 0");
+    assert.equal(settings(w).stories, 0, "the merge counts the settings down to 0");
     assert.ok(w.lines.includes(`run-queue: 1 story merged, ${COUNT_END}; beta is next`), w.lines.filter((l) => l.includes("is next")).join(" | "));
     assert.ok(!w.lines.some((l) => l.includes("stopped on request")));
   });
 
-  it("a file's stories 0 between stories ends the run with the stopped-on-request line", async () => {
+  it("stories 0 in the settings between stories ends the run with the stopped-on-request line", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.afterPhase = (n) => n === 2 && (w.limits = limitsOf({ ceiling: 98, stories: 0 }));

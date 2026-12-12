@@ -47,6 +47,17 @@ describe("backlog-snapshot: the tree's files", () => {
     assert.deepEqual([...dumpToFiles(filesToDump(files))], [...files]);
   });
 
+  it("lays the runner's settings out as one file beside the version, and reads them back; none when the store holds none", () => {
+    const settings = { ceiling: 90, parallel: 2, reload: true, owner: null };
+    const withSettings: SnapshotDump = { ...DUMP, settings };
+    const files = dumpToFiles(withSettings);
+    assert.ok(files.has("settings.json"));
+    assert.deepEqual(JSON.parse(files.get("settings.json")!), settings);
+    assert.deepEqual(filesToDump(files), withSettings);
+    assert.equal(dumpToFiles(DUMP).has("settings.json"), false);
+    assert.throws(() => filesToDump(new Map([...files, ["settings.json", "[]\n"]])));
+  });
+
   it("gives equal files for equal dumps, whatever order their keys are in", () => {
     const shuffled: SnapshotDump = {
       events: DUMP.events.map((e) => ({ command: e.command, subject: { id: e.subject.id, kind: e.subject.kind }, by: e.by, at: e.at, seq: e.seq })),

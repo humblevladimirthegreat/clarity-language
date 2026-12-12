@@ -10,11 +10,11 @@ import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./back
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud, seedDump, seedHere, seedRoot, seedState } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedHere, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { worktreePath } from "./run-queue-procs.ts";
-import { formatSettings, NO_RUN_KEYS, NO_STANDING, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { workersLine } from "./run-queue-slots.ts";
 import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { cloudLogPath, writeWatcherPid } from "./run-story-record.ts";
@@ -25,7 +25,13 @@ import { phaseStep } from "./backlog-schemas.ts";
 let root: MainCheckout;
 
 /** What the store of `root` is seeded with: every story put so far, and each one's state. */
-let world: { stories: Story[]; states: Record<string, StoryState> } = { stories: [], states: {} };
+let world: { stories: Story[]; states: Record<string, StoryState>; settings: RunnerSettings | null } = { stories: [], states: {}, settings: null };
+
+/** Seeds the store of `root` with the world's stories, states and runner settings. */
+function reseed(): void {
+  seedRoot(root, world.stories, world.states);
+  seedSettings(root, world.settings);
+}
 
 /** A plan of one phase with that phase to run, which a `planned` or `running` story's state must hold. */
 const PLAN = { phases: ["1"], phase: "1" };
@@ -62,13 +68,13 @@ function put(s: Story, state?: StoryState): void {
   world.stories = [...world.stories.filter((x) => x.id !== s.id), s];
   if (state) world.states[s.id] = state;
   else delete world.states[s.id];
-  seedRoot(root, world.stories, world.states);
+  reseed();
 }
 
 /** Gives the story `id`, put before, `state` as its lifecycle in the store. */
 function setState(id: string, state: StoryState): void {
   world.states[id] = state;
-  seedRoot(root, world.stories, world.states);
+  reseed();
 }
 
 /** The state `s-run` is put with: the second of three phases, started before. */
@@ -81,7 +87,8 @@ function setUp(): void {
   put({ ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
   put(story("s-done", "done", null));
   writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
-  write(settingsPath(root), formatSettings(SETTINGS));
+  world.settings = SETTINGS;
+  reseed();
   write(runnerLogPath(root), "runner line\n");
   write(optimizeLogPath("s-a", root), "optimize\n");
   // A run worktree's `.git` is a file, as `runCheckout` checks.
@@ -131,7 +138,7 @@ const PLANNER: Park = { at: "2026-12-04T00:00:00Z", by: "planner", decisions: [{
 function tearDown(): void {
   forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
-  world = { stories: [], states: {} };
+  world = { stories: [], states: {}, settings: null };
 }
 
 describe("runner-status", () => {
@@ -151,7 +158,7 @@ describe("runner-status", () => {
       ]);
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);
-      assert.equal(s.settingsError, null);
+      assert.equal(s.reload, null, "no reload is pending");
       assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a failed check" }]);
       assert.equal(s.canResume, true);
       assert.equal(s.parallel, 1);
@@ -307,7 +314,8 @@ describe("runner-status", () => {
 
     it("shows a held slot, and the workers line when parallel is 2", () => {
       setState("s-stop", { ...PLAN, held: { by: "s-run", paths: ["scripts/a.ts", "src/"], why: "footprint", at: "2026-12-06T11:00:00Z" } });
-      write(settingsPath(root), formatSettings({ ...SETTINGS, parallel: 2 }));
+      world.settings = { ...SETTINGS, parallel: 2 };
+      reseed();
       const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
       assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
       assert.equal(s.parallel, 2);
@@ -436,8 +444,8 @@ describe("runner-status", () => {
       assert.deepEqual(s.stories.map((x) => [x.id, x.skipRetro]), [["s-run", true], ["s-stop", false]]);
     });
 
-    it("reports a settings file that does not parse, and no lock as not running", () => {
-      write(settingsPath(root), "nonsense\n");
+    it("reports no settings in the store, and no lock as not running", () => {
+      world.settings = null;
       rmSync(join(root, "tmp", "state", "queues", "runner.lock"));
       setState("s-stop", PLAN);
       const s = runnerStatus(root, {}, 0);
@@ -448,7 +456,7 @@ describe("runner-status", () => {
       assert.equal(runnerLine(s), "not running, idle with no slot: s-run (goes on at P2 on the next launch)");
       assert.deepEqual(s.merged, []);
       assert.equal(s.settings, null);
-      assert.equal(typeof s.settingsError, "string");
+      assert.equal(s.reload, null);
       assert.equal(s.canResume, false);
     });
 

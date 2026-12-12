@@ -161,6 +161,26 @@ describe("a store's backup and restore", () => {
     assert.equal(next.event.seq, events.at(-1)!.seq + 1);
   });
 
+  it("carries the runner's settings and their events through a backup and a restore", () => {
+    const one = cloneOrigin("one");
+    const store = create(one);
+    fill(store);
+    land(store, { kind: "settings-launch", flags: { ceiling: 90, parallel: 2 }, reloaded: false, resumed: false, now: "2026-12-01T09:00:00.000Z", standings: {}, stopAt: null, runCeiling: null }, "user");
+    land(store, { kind: "settings-reload", on: true, reason: "story flag: walk" }, "watcher");
+    const settings = store.settings();
+    assert.equal(settings["parallel"], 2);
+    assert.equal(settings["reload"], true);
+    const events = store.events();
+    assert.ok(backupStore(one, store).ok);
+    deleteDatabase(one, store);
+
+    assert.ok(restoreStore(one, storeFile(one)).ok);
+    const restored = reopen(one);
+    assert.deepEqual(restored.settings(), settings, "every setting comes back");
+    assert.deepEqual(restored.events(), events, "and the settings' events, with their writers and reasons");
+    assert.deepEqual(restored.events({ kind: "settings", id: "runner" }).map((e) => e.by), ["user", "watcher"]);
+  });
+
   it("pushes a second backup as a fast-forward, and makes no commit when nothing changed", () => {
     const one = cloneOrigin("one");
     const store = create(one);

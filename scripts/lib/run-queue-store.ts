@@ -8,13 +8,14 @@ import { dirname, join, relative } from "node:path";
 
 import type { Readiness } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
+import { isSettingsKind } from "./runner-settings-commands.ts";
 import { parseStoryFile } from "./backlog-files.ts";
 import type { StoryRecord, Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, storyFile, storyId } from "./plan-paths.ts";
 import { RunError, type StoryRun } from "./run-queue-life.ts";
 import type { GitRun } from "./git-run.ts";
-import { writeAtomic } from "./run-queue-settings.ts";
+import { writeAtomic } from "./write-atomic.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
 
 /**
@@ -26,7 +27,8 @@ export function sendCommand(root: Checkout, command: Command, by: Who): StoryRec
   const store = storeFor(root);
   const result = store.apply(command, by);
   if (result.ok) return result.event.subject.kind === "story" && "id" in command ? store.story(result.event.subject.id) : null;
-  const subject = "id" in command ? { kind: "story", id: command.id } : command.subject;
+  if (isSettingsKind(command.kind)) throw new RunError({ file: "the runner's settings", issues: [result.refusal] });
+  const subject = "id" in command ? { kind: "story", id: command.id } : (command as Extract<Command, { subject: unknown }>).subject;
   throw new RunError({ file: subject.kind === "story" ? relative(root, storyFile(root, subject.id)) : subject.id, issues: [result.refusal] });
 }
 

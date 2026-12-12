@@ -1,8 +1,6 @@
 // The runner's real `Deps` (scripts/run-queue.ts): the processes, files and git commands the loop drives, wired to
 // the main checkout `root` and its run worktrees. `main()` builds them here, and the cloud's (run-story-deps.ts)
 // starts from them.
-import { existsSync, readFileSync } from "node:fs";
-
 import type { Deps } from "../run-queue.ts";
 import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
@@ -11,7 +9,8 @@ import { capture, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, r
 import { git, gitRaw } from "./git-run.ts";
 import { runnerCode } from "./run-queue-reload.ts";
 import type { RunStep } from "./story-stage.ts";
-import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
+import type { RunnerSettings } from "./run-queue-settings.ts";
+import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 
 /** What `main()` holds that the wiring needs: the lock's writers, the signal flag, and this machine's leaf cap. */
 export type QueueDepsOptions = {
@@ -30,9 +29,17 @@ export type QueueDepsOptions = {
   unitCap: number;
 };
 
+/**
+ * The settings of a run that keeps its own (a landing's, a cloud run's): `settings` read as given, and every settings
+ * command refused, so its merge counts off nothing the store keeps and its stops stay its own. A flagged merge's reload
+ * goes to the store all the same (`reloadCheck`), since it is the runner's to act on.
+ */
+export function ownSettings(settings: RunnerSettings): Pick<Deps, "settings" | "setSettings"> {
+  return { settings: () => settings, setSettings: () => ({ ok: false, refusal: "this run's settings are its own, and the store keeps none of them" }) };
+}
+
 /** The real `Deps` for the main checkout `root`. */
 export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
-  const settingsFile = settingsPath(root);
   return {
     root,
     unitCap: opts.unitCap,
@@ -54,8 +61,8 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     pause,
     tick,
     stopRequested: opts.stopRequested,
-    limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
-    writeLimits: (text) => writeAtomic(settingsFile, text),
+    settings: () => storedSettings(root),
+    setSettings: (command) => sendSettings(root, command, "runner"),
     merged: opts.merged,
     stories: opts.stories,
     step: opts.step,

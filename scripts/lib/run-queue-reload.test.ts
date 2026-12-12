@@ -4,8 +4,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { OWN_STORE_VERSION, STORE_VERSION_FILE, clearOwedReloads, owedReload, owedReloads, reloadDecision, runnerCode, skipLine, staleLine, storeVersionOf } from "./run-queue-reload.ts";
-import { putRun, world } from "./run-queue-world.ts";
+import { LANDING_SETTINGS } from "../run-story.ts";
+import { QueueRun } from "../run-queue.ts";
+import { storeFor } from "./backlog-store-for.ts";
+import { ownSettings } from "./run-queue-deps.ts";
+import { putStory, storyOf, world } from "./run-queue-world.ts";
+import { pendingReload, storedSettings } from "./runner-settings-store.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeVersionOf } from "./run-queue-reload.ts";
 
 describe("run-queue reload", () => {
   it("lists the runner's code as the closure of its relative imports", () => {
@@ -68,23 +73,30 @@ describe("run-queue reload", () => {
   });
 });
 
-describe("a reload owed in the records", () => {
-  it("lists the stories that owe one, earliest first, and clears each as the runner", () => {
-    const w = world(["alpha", "beta", "gamma"]);
-    assert.deepEqual(owedReloads(w.root), []);
-    assert.equal(owedReload(w.root), null);
-    putRun(w.root, "alpha", { status: "done", reloadOwed: { why: "story flag", at: "2026-01-02T00:00:00.000Z" } });
-    putRun(w.root, "beta", { status: "finishing", reloadOwed: { why: "store version 3 above the runner's 2", at: "2026-01-01T00:00:00.000Z" } });
-    putRun(w.root, "gamma", { status: "done" });
-    assert.deepEqual(owedReloads(w.root), [
-      { id: "beta", reason: "store version 3 above the runner's 2" },
-      { id: "alpha", reason: "story flag" },
-    ]);
-    assert.deepEqual(owedReload(w.root), { id: "beta", reason: "store version 3 above the runner's 2" });
-    assert.deepEqual(clearOwedReloads(w.root, "runner"), ["beta", "alpha"]);
-    assert.deepEqual(owedReloads(w.root), []);
-    assert.equal(w.story("alpha").status, "done");
-    assert.equal(w.story("beta").status, "finishing");
-    assert.deepEqual(clearOwedReloads(w.root, "runner"), [], "nothing is left to clear");
+describe("a flagged merge outside the runner", () => {
+  for (const writer of ["watcher", "here"] as const) {
+    it(`sets reload as the ${writer}, with the reason story flag: <id>, logged on the settings; an unflagged merge sets none`, () => {
+      const w = world(["alpha"]);
+      putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null, reload: true }));
+      putStory(w.root, storyOf("plain", { status: "done", epic: null, priority: null }));
+      // The landing's merge runs on settings of its own, which change nothing in the store; the reload goes there all the same.
+      const tr = new QueueRun({ ...w.deps, ...ownSettings(LANDING_SETTINGS) }, { resume: false, writer });
+      reloadCheck(tr, "plain");
+      assert.equal(storedSettings(w.root)!.reload, false);
+      reloadCheck(tr, "landed");
+      assert.equal(storedSettings(w.root)!.reload, true);
+      const events = storeFor(w.root).events({ kind: "settings", id: "runner" });
+      assert.deepEqual(events.map((e) => [e.by, e.command]), [[writer, { kind: "settings-reload", on: true, reason: "story flag: landed" }]]);
+      assert.deepEqual(pendingReload(w.root) && [pendingReload(w.root)!.by, pendingReload(w.root)!.reason], [writer, "story flag: landed"]);
+    });
+  }
+
+  it("logs the store's refusal when it holds no runner settings, as before the first launch", () => {
+    const w = world(["alpha"]);
+    w.limits = null;
+    putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null, reload: true }));
+    reloadCheck(new QueueRun({ ...w.deps, ...ownSettings(LANDING_SETTINGS) }, { resume: false, writer: "here" }), "landed");
+    assert.ok(w.lines.some((l) => /^run-queue: landed's reload flag set no reload: the runner's settings: settings-reload refused: the store holds no runner settings yet/.test(l)), w.lines.join("\n"));
+    assert.equal(storedSettings(w.root), null);
   });
 });

@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { WHOS, type Who } from "./backlog-record.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
+import { seedRoot, seedSettings } from "./backlog-store-seed.ts";
+import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
+import { AGENT_SETTINGS, applySettings, launchApplied, MANUAL_RELOAD, SETTINGS_WRITERS, type SettingsCommand, storyFlagReason } from "./runner-settings-commands.ts";
+import { sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+
+const AT = "2026-12-12T10:00:00.000Z";
+/** The one subject of every settings command. */
+const SETTINGS_SUBJECT = { kind: "settings", id: "runner" } as const;
+const settingsOf = (keys: Partial<RunnerSettings>): RunnerSettings => ({ ...NO_STANDING, ...NO_RUN_KEYS, ...keys });
+const BASE = settingsOf({ ceiling: 90, stories: 3 });
+
+/** One command of each kind, sent by the first writer `SETTINGS_WRITERS` lists for it, and the settings it leaves over `BASE`. */
+const SAMPLES: { command: SettingsCommand; after: RunnerSettings }[] = [
+  { command: { kind: "settings-set", keys: { parallel: 2, ceiling: null } }, after: { ...BASE, parallel: 2, ceiling: null } },
+  { command: { kind: "settings-stop", when: "after-story", underWay: 1 }, after: { ...BASE, stories: 1 } },
+  { command: { kind: "settings-mark", key: "forceNext", id: "alpha", on: true }, after: { ...BASE, forceNext: "alpha" } },
+  { command: { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, after: { ...BASE, reload: true } },
+  { command: { kind: "settings-merge-counted" }, after: { ...BASE, stories: 2 } },
+  { command: { kind: "settings-launch", flags: { stories: 5 }, reloaded: false, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: null }, after: { ...BASE, ceiling: null, stories: 5 } },
+];
+
+/** A temp checkout whose seeded store holds `settings`. */
+function rootWith(settings: RunnerSettings | null): string {
+  const root = tempCheckout("runner-settings-");
+  seedRoot(root, []);
+  seedSettings(root, settings);
+  return root;
+}
+
+describe("the runner's settings commands", () => {
+  it("applies each command for each writer it lists, and logs it as one event by that writer", () => {
+    for (const { command, after } of SAMPLES) {
+      for (const by of SETTINGS_WRITERS[command.kind]) {
+        if (command.kind === "settings-mark" && by === "runner") continue;
+        if (command.kind === "settings-reload" && !["user", "ui"].includes(by)) continue;
+        const root = rootWith(BASE);
+        try {
+          const sent = sendSettings(root, command, by);
+          assert.deepEqual(sent, { ok: true, settings: after }, `${command.kind} by ${by}`);
+          assert.deepEqual(storedSettings(root), after);
+          assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => [e.by, e.command]), [[by, command]], `${command.kind} by ${by} is logged`);
+        } finally {
+          forgetStore(root);
+        }
+      }
+    }
+  });
+
+  it("refuses every command from a Claude Code session, and from a writer it does not list, logging nothing", () => {
+    assert.equal(settingsWriter({ CLAUDECODE: "1" }), "agent");
+    assert.equal(settingsWriter({}), "user");
+    for (const { command } of SAMPLES) {
+      for (const by of WHOS.filter((who) => who === "agent" || !SETTINGS_WRITERS[command.kind].includes(who))) {
+        const root = rootWith(BASE);
+        try {
+          const sent = sendSettings(root, command, by);
+          assert.equal(sent.ok, false, `${command.kind} by ${by}`);
+          if (by === "agent") assert.ok(!sent.ok && sent.refusal.endsWith(AGENT_SETTINGS), sent.ok ? "" : sent.refusal);
+          assert.deepEqual(storedSettings(root), BASE);
+          assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT), []);
+        } finally {
+          forgetStore(root);
+        }
+      }
+    }
+  });
+
+  it("takes a reload's reason by its writer: manual from the user and the UI, a story's flag from the runner, the watcher and a landing", () => {
+    const reload = (reason: string): SettingsCommand => ({ kind: "settings-reload", on: true, reason });
+    for (const by of ["runner", "watcher", "here"] as const) {
+      assert.equal(applySettings(BASE, reload(storyFlagReason("alpha")), by).reload, true, by);
+      assert.throws(() => applySettings(BASE, reload(MANUAL_RELOAD), by), /asks for a reload only for a merged story's flag/, by);
+      assert.throws(() => applySettings(BASE, { kind: "settings-reload", on: false }, by), /only for a merged story's flag/, `${by} never takes one back`);
+    }
+    for (const by of ["user", "ui"] as const) {
+      assert.equal(applySettings(BASE, reload(MANUAL_RELOAD), by).reload, true, by);
+      assert.throws(() => applySettings(BASE, reload(storyFlagReason("alpha")), by), /with the reason manual/, by);
+      assert.equal(applySettings({ ...BASE, reload: true }, { kind: "settings-reload", on: false }, by).reload, false);
+    }
+    assert.throws(() => applySettings(BASE, { kind: "settings-reload", on: true }, "user"), /asked for with its reason/);
+    assert.throws(() => applySettings(BASE, { kind: "settings-reload", on: false, reason: MANUAL_RELOAD }, "user"), /taken back with no reason/);
+    assert.throws(() => applySettings(BASE, { kind: "settings-set", keys: { reload: true } }, "ui"), /reload is set by settings-reload/);
+    assert.throws(() => applySettings(BASE, { kind: "settings-set", keys: { later: 1 } }, "ui"), /is not a key of the runner's settings/);
+  });
+
+  it("lets the runner clear a mark only while it names the story, and set none", () => {
+    const marked = { ...BASE, stopAfter: "alpha" };
+    assert.equal(applySettings(marked, { kind: "settings-mark", key: "stopAfter", id: "alpha", on: false }, "runner").stopAfter, null);
+    assert.equal(applySettings(marked, { kind: "settings-mark", key: "stopAfter", id: "beta", on: false }, "runner").stopAfter, "alpha", "a clear for another story changes nothing");
+    assert.throws(() => applySettings(BASE, { kind: "settings-mark", key: "forceNext", id: "alpha", on: true }, "runner"), /the runner only clears forceNext/);
+  });
+
+  it("refuses a stop, a reload and a count with no settings in the store, and makes them at a set or a launch", () => {
+    for (const command of SAMPLES.map((s) => s.command).filter((c) => ["settings-stop", "settings-reload", "settings-merge-counted"].includes(c.kind))) {
+      assert.throws(() => applySettings(null, command, command.kind === "settings-merge-counted" ? "runner" : "user"), /the store holds no runner settings yet/, command.kind);
+    }
+    assert.deepEqual(applySettings(null, { kind: "settings-set", keys: { parallel: 3 } }, "ui"), settingsOf({ parallel: 3 }));
+    assert.throws(() => applySettings(null, { kind: "settings-launch", flags: {}, reloaded: false, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: null }, "user"), /set a limit/);
+  });
+
+  it("a launch clears the reload, a done or missing mark, and fills the run's default ceiling, with a note for each", () => {
+    const launch = (more: Partial<Extract<SettingsCommand, { kind: "settings-launch" }>>) => ({ kind: "settings-launch" as const, flags: {}, reloaded: true, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: 95, ...more });
+    const existing = settingsOf({ stories: 0, reload: true, forceNext: "gone", stopAfter: "alpha" });
+    const out = launchApplied(existing, launch({ reloaded: false, standings: { gone: "missing", alpha: "done" } }));
+    assert.deepEqual(out.settings, settingsOf({ ceiling: 95 }));
+    assert.deepEqual(out.notes, ["stop after alpha: the story is done; this launch cleared it", "force next gone names no story; this launch cleared it", "stories held 0; this launch set it to null (no cap)"]);
+    assert.equal(launchApplied(settingsOf({ ceiling: 90, reload: true }), launch({})).settings!.reload, false, "a reload's child clears the reload");
+  });
+
+  it("keeps both writers' changes when one writes between the other's read and its write", () => {
+    // The runner reads stories 3, a user's --stop and reload land, then the runner counts its merge: each command
+    // computes from the settings the store holds then, so none undoes another.
+    const root = rootWith(BASE);
+    try {
+      const read = storedSettings(root)!;
+      assert.equal(read.stories, 3);
+      assert.ok(sendSettings(root, { kind: "settings-stop", when: "after-story", underWay: 1 }, "user").ok);
+      assert.ok(sendSettings(root, { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, "ui").ok);
+      const counted = sendSettings(root, { kind: "settings-merge-counted" }, "runner");
+      assert.ok(counted.ok);
+      assert.deepEqual(counted.settings, { ...BASE, stories: 0, reload: true }, "the stop's 1, counted down to 0, and the reload both stand");
+      assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e): [Who, string] => [e.by as Who, e.command.kind]), [["user", "settings-stop"], ["ui", "settings-reload"], ["runner", "settings-merge-counted"]]);
+    } finally {
+      forgetStore(root);
+    }
+  });
+});

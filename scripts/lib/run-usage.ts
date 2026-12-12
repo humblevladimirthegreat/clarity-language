@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { calculatedPoints, formatPoints, POINTS_PER_USD } from "./calculated-points.ts";
-import { writeAtomic } from "./run-queue-settings.ts";
+import { writeAtomic } from "./write-atomic.ts";
 import type { StepReading } from "./run-queue-state.ts";
 
 /** Below this many Unaccounted Points the window has been reset, so tracking starts again from the current reading. */

@@ -72,7 +72,7 @@ export type WatchDeps = {
 export type HereLandingDeps = {
   /** Records the build's cost so far in story `id`'s record and `full-runs.jsonl` (`recordHereCost`). */
   cost(root: Checkout, id: string): void;
-  /** The settings file's `skipRetro`, which the retro gate reads. */
+  /** The runner's `skipRetro` setting, which the retro gate reads. */
   skipRetro(): boolean;
   /** Writes story `id`'s retro pack in its run worktree `cwd` (`retroPack`): its path relative to `cwd`, or null when it failed. */
   retroPack(id: string, cwd: RunCheckout): Promise<string | null>;
@@ -513,7 +513,7 @@ async function mergeClaim(root: Checkout, id: string, deps: WatchDeps): Promise<
 /**
  * The retro gate of claimed story `id` (`retroGate`, docs/meta/procedures/queues.md#the-retro-gate), with its build
  * counted as one phase, on its record's `spent` and stops and the phase reports in its run worktree `cwd`, and the
- * settings file's `skipRetro`; the story's own `skipRetro` skips it. When the gate runs the retro, the retro pack is
+ * runner's `skipRetro` setting; the story's own `skipRetro` skips it. When the gate runs the retro, the retro pack is
  * written in `cwd` (`retroPack`), where the merge's fold carries it to `main`; a pack that fails is logged, and the
  * retro gathers what it needs itself. Neither a skip nor a run is recorded: the session runs the retro.
  */

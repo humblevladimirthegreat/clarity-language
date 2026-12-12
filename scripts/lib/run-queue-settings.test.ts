@@ -1,37 +1,25 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { afterEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
 import {
-  askRunner,
   clearedStops,
   countedMerge,
-  formatSettings,
   isStopWhen,
   launchSettings,
-  leftoverKeys,
   limitsLine,
-  markStopAfter,
   NO_RUN_KEYS,
   NO_STANDING,
   parseAgentSetting,
   parseSettings,
-  readSettings,
+  parseSettingsValue,
   resolveAgent,
   resolveModel,
-  settingsFileSchema,
-  settingsPath,
-  setRunKeys,
-  setStandingKeys,
-  settingsStatusLines,
+  SETTING_KEYS,
+  settingsSchema,
   standingLine,
   standingOf,
   STOP_WHENS,
   stopLimits,
-  writeAtomic,
-  writeSettings,
   type RunLimits,
   type RunnerSettings,
   type StoryStanding,
@@ -44,24 +32,8 @@ function settingsOf(keys: Partial<RunnerSettings>): RunnerSettings {
   return { ...NO_STANDING, ...NO_RUN_KEYS, ...keys };
 }
 
-describe("run-queue settings file", () => {
-  let root = "";
-  afterEach(() => {
-    if (root) rmSync(root, { recursive: true, force: true });
-    root = "";
-  });
-
-  /** A temp checkout, with a settings file of `text` when given. */
-  function checkout(text?: string): string {
-    root = mkdtempSync(join(tmpdir(), "run-queue-settings-"));
-    if (text !== undefined) {
-      mkdirSync(dirname(settingsPath(root)), { recursive: true });
-      writeFileSync(settingsPath(root), text);
-    }
-    return root;
-  }
-
-  it("reads every key, a missing key as null, and names what is wrong with a bad file", () => {
+describe("run-queue settings", () => {
+  it("reads every key, a missing key as null, and names what is wrong with bad settings", () => {
     const run = (keys: Partial<RunLimits>) => settingsOf(keys);
     assert.deepEqual(parseSettings('{"ceiling": 90, "stories": 3, "reload": true}'), run({ ceiling: 90, stories: 3, reload: true }));
     assert.deepEqual(parseSettings('{"stories": 1}'), run({ stories: 1 }));
@@ -75,35 +47,11 @@ describe("run-queue settings file", () => {
     assert.deepEqual(parseSettings('{"stories": 1, "skipRetro": true}'), run({ stories: 1, skipRetro: true }));
     assert.match(parseSettings('{"stories": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ owner: { model: "opus", effort: "max" }, parallel: 2, ceiling: 90, reload: true });
-    assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["owner", "checker", "parallel", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "prioritize", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter", "forceNext"]);
-    // The schema parses every key the file holds, and only those.
-    assert.deepEqual(Object.keys(settingsFileSchema.shape), Object.keys(JSON.parse(formatSettings(all))));
-  });
-
-  it("ignores a retroMinUsd a settings file still holds, and drops it on the next write", () => {
-    checkout('{"stories": 2, "retroMinUsd": 5}');
-    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ stories: 2 }));
-    assert.deepEqual(setStandingKeys(root, { parallel: 2 }), settingsOf({ stories: 2, parallel: 2 }));
-    assert.ok(!readFileSync(settingsPath(root), "utf8").includes("retroMinUsd"), "the write drops the key");
-  });
-
-  it("ignores a phasePrice a settings file still holds, whatever its value, and drops it on the next write", () => {
-    checkout('{"stories": 2, "phasePrice": 2}');
-    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ stories: 2 }));
-    assert.deepEqual(parseSettings('{"stories": 1, "phasePrice": 0}'), settingsOf({ stories: 1 }), "a bad value is no refusal");
-    assert.deepEqual(leftoverKeys('{"stories": 2, "phasePrice": 2}'), ["phasePrice"]);
-    assert.deepEqual(setStandingKeys(root, { parallel: 2 }), settingsOf({ stories: 2, parallel: 2 }));
-    assert.ok(!readFileSync(settingsPath(root), "utf8").includes("phasePrice"), "the write drops the key");
-  });
-
-  it("loads a file that still holds an older runner's planner, the key ignored, logged as a leftover and dropped on the next write", () => {
-    checkout('{"stories": 2, "planner": {"model": "fable", "effort": "max"}}');
-    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ stories: 2 }));
-    assert.deepEqual(parseSettings('{"stories": 1, "planner": "nonsense"}'), settingsOf({ stories: 1 }), "a bad value is no refusal");
-    assert.deepEqual(leftoverKeys('{"stories": 2, "planner": {"model": "opus", "effort": "high"}}'), ["planner"]);
-    assert.deepEqual(setStandingKeys(root, { owner: { model: "opus", effort: "max" } }), settingsOf({ stories: 2, owner: { model: "opus", effort: "max" } }));
-    assert.ok(!readFileSync(settingsPath(root), "utf8").includes("planner"), "the write drops the key");
+    assert.deepEqual(parseSettingsValue(all), all);
+    assert.deepEqual(SETTING_KEYS, ["owner", "checker", "parallel", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "prioritize", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter", "forceNext"]);
+    // The schema parses every key the store holds, and only those.
+    assert.deepEqual(Object.keys(settingsSchema.shape), Object.keys(all));
+    assert.equal(parseSettingsValue([]), "not a JSON object");
   });
 
   it("reads phaseCap and contextThreshold, default 6 and 200000, and refuses a value that is not a whole number above 0", () => {
@@ -127,37 +75,18 @@ describe("run-queue settings file", () => {
     assert.equal((parseSettings('{"stories": 1, "minSize": 3}') as RunnerSettings).prioritize, null, "a leftover minSize is ignored");
   });
 
-  it("reads a file that sets no limit as the run's default ceiling and no stories cap", () => {
+  it("reads settings with no limit as the run's default ceiling and no stories cap", () => {
     assert.deepEqual(parseSettings('{"ceiling": null, "stories": null}'), settingsOf({}));
     assert.deepEqual(parseSettings('{"parallel": 2}'), settingsOf({ parallel: 2 }));
     assert.equal(limitsLine(parseSettings("{}") as RunnerSettings, 70), "ceiling 70% (default), stories no cap");
   });
 
-  it("ignores an older runner's plans and stop, so a leftover plans is no stories cap", () => {
-    const old = '{"ceiling": 90, "plans": 3, "stop": true}';
-    assert.deepEqual(parseSettings(old), settingsOf({ ceiling: 90 }));
+  it("ignores an older runner's keys, whatever they hold, so a leftover plans is no stories cap", () => {
+    assert.deepEqual(parseSettings('{"ceiling": 90, "plans": 3, "stop": true}'), settingsOf({ ceiling: 90 }));
     assert.deepEqual(parseSettings('{"plans": 2}'), settingsOf({}), "a leftover plans alone: no cap and the run's default ceiling");
     assert.deepEqual(parseSettings('{"stories": 1, "stop": "after-phase"}'), settingsOf({ stories: 1 }), "a stop is not read, whatever it holds");
-    assert.deepEqual(leftoverKeys(old), ["plans", "stop"]);
-    assert.deepEqual(leftoverKeys('{"stories": 1, "later": true}'), []);
-    assert.deepEqual(leftoverKeys("{"), []);
-  });
-
-  it("drops a leftover plans or stop at the next write, whichever writes it", () => {
-    const old = '{"ceiling": 90, "plans": 3, "stop": true}';
-    const writers: [string, () => unknown][] = [
-      ["setRunKeys", () => setRunKeys(root, { skipRetro: true })],
-      ["setStandingKeys", () => setStandingKeys(root, { parallel: 2 })],
-      ["--stop", () => askRunner(root, (s) => stopLimits(s, "after-story", 1))],
-      ["a launch", () => writeSettings(root, launchSettings(readSettings(settingsPath(root)) as RunnerSettings, {})!)],
-    ];
-    for (const [name, write] of writers) {
-      if (root) rmSync(root, { recursive: true, force: true });
-      checkout(old);
-      write();
-      const text = readFileSync(settingsPath(root), "utf8");
-      assert.deepEqual(leftoverKeys(text), [], name);
-      assert.equal((parseSettings(text) as RunnerSettings).ceiling, 90, name);
+    for (const old of ['"retroMinUsd": 5', '"phasePrice": 0', '"planner": "nonsense"', '"minSize": 3']) {
+      assert.deepEqual(parseSettings(`{"stories": 2, ${old}}`), settingsOf({ stories: 2 }), old);
     }
   });
 
@@ -244,35 +173,10 @@ describe("run-queue settings file", () => {
     }
   });
 
-  it("bug K: setRunKeys keeps an absent key, so a merge's count survives a ceiling change; null clears", () => {
-    checkout();
-    writeSettings(root, countedMerge(settingsOf({ ceiling: 90, stories: 4 })));
-    const kept = settingsOf({ ceiling: 80, stories: 3 });
-    assert.deepEqual(setRunKeys(root, { ceiling: 80 }), kept, "the counted stories stay");
-    assert.deepEqual(readSettings(settingsPath(root)), kept);
-    assert.deepEqual(setRunKeys(root, { skipRetro: true }), { ...kept, skipRetro: true }, "no run key given keeps both");
-    assert.deepEqual(setRunKeys(root, { ceiling: null }), { ...kept, ceiling: null, skipRetro: true }, "null clears the ceiling");
-    assert.deepEqual(setRunKeys(root, { stories: 5 }), settingsOf({ stories: 5, skipRetro: true }));
-  });
-
-  it("a launch writes its settings, and --status and --stop read and write them in place, never a stop", () => {
-    checkout();
-    writeSettings(root, settingsOf({ parallel: 2, ceiling: 75 }));
-    assert.deepEqual(settingsStatusLines(root), ["settings: owner opus/high (default), checker opus/high (default), parallel 2, phaseCap 6 (default), contextThreshold 200000 (default)", "limits: ceiling 75%, stories no cap"]);
-    const asked = askRunner(root, (s) => stopLimits(s, "after-story", 1));
-    assert.equal(asked.file, settingsPath(root));
-    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ parallel: 2, ceiling: 75, stories: 1 }), "the stop keeps the standing keys");
-    for (const when of STOP_WHENS) {
-      askRunner(root, (s) => stopLimits(s, when, 1));
-      const keys = Object.keys(JSON.parse(readFileSync(settingsPath(root), "utf8")));
-      assert.ok(!keys.includes("stop"), when);
-    }
-  });
-
   it("reads stopAt as an ISO timestamp with its zone and stopAfter as a story id, and refuses anything else", () => {
     const at = "2026-12-08T18:00:00.000Z";
     const good = settingsOf({ ceiling: 90, stopAt: at, stopAfter: "alpha-rest" });
-    assert.deepEqual(parseSettings(formatSettings(good)), good, "round-trips");
+    assert.deepEqual(parseSettingsValue(good), good, "round-trips");
     assert.deepEqual(parseSettings('{"stopAt": "2026-12-08T13:00:00-05:00"}'), settingsOf({ stopAt: "2026-12-08T13:00:00-05:00" }), "an offset is a zone");
     for (const bad of ["18", '"2026-12-08T18:00:00"', '"2026-12-08"', '"tomorrow"', '"2026-13-45T99:00:00Z"', "true"]) {
       assert.equal(parseSettings(`{"stopAt": ${bad}}`), "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z", bad);
@@ -315,55 +219,6 @@ describe("run-queue settings file", () => {
     assert.deepEqual(stopLimits(file, "clear"), settingsOf({ ceiling: 90, stopAt: at }));
   });
 
-  it("markStopAfter writes stopAfter, leaving stories, and refuses a story that is not open", () => {
-    checkout();
-    writeSettings(root, settingsOf({ ceiling: 90, stories: 2 }));
-    assert.deepEqual(markStopAfter(root, "alpha", true), settingsOf({ ceiling: 90, stories: 2, stopAfter: "alpha" }));
-    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ ceiling: 90, stories: 2, stopAfter: "alpha" }));
-    assert.equal(markStopAfter(root, "beta", false), "run-queue: no open story beta");
-    assert.equal((readSettings(settingsPath(root)) as RunnerSettings).stopAfter, "alpha", "nothing written");
-    assert.deepEqual(setRunKeys(root, { stopAt: "2026-12-08T18:00:00.000Z" }), settingsOf({ ceiling: 90, stories: 2, stopAt: "2026-12-08T18:00:00.000Z", stopAfter: "alpha" }));
-    assert.match(setRunKeys(root, { stopAt: "soon" }) as string, /^stopAt must be/);
-  });
-
-  it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
-    checkout();
-    assert.deepEqual(settingsStatusLines(root), ["settings: owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
-    assert.deepEqual(askRunner(root, (s) => stopLimits(s, "now")), { file: settingsPath(root), settings: null });
-    assert.equal(existsSync(settingsPath(root)), false);
-  });
-
-  it("writeAtomic makes the folder and leaves no temp file", () => {
-    checkout();
-    const file = join(root, "a", "b", "x.json");
-    writeAtomic(file, "one");
-    writeAtomic(file, "two");
-    assert.equal(readFileSync(file, "utf8"), "two");
-    assert.deepEqual(readdirSync(dirname(file)), ["x.json"]);
-  });
-
-  it("writeAtomic removes its temp file when the rename fails, and throws", () => {
-    checkout();
-    // A rename of a file onto a folder that holds a file fails.
-    const file = join(root, "a", "dir");
-    mkdirSync(join(file, "inner"), { recursive: true });
-    assert.throws(() => writeAtomic(file, "one"));
-    assert.deepEqual(readdirSync(dirname(file)), ["dir"], "no <file>.<pid>.tmp is left");
-  });
-
-  it("setRunKeys creates the file, changes only ceiling and stories, and refuses a bad set", () => {
-    checkout();
-    const made = setRunKeys(root, { ceiling: 85, stories: 2 });
-    assert.deepEqual(made, settingsOf({ ceiling: 85, stories: 2 }));
-    assert.deepEqual(readSettings(settingsPath(root)), made);
-    writeSettings(root, settingsOf({ ceiling: 85, stories: 2, parallel: 3, reload: true, skipRetro: true }));
-    assert.deepEqual(setRunKeys(root, { ceiling: null, stories: 4 }), settingsOf({ stories: 4, parallel: 3, reload: true, skipRetro: true }));
-    const before = readFileSync(settingsPath(root), "utf8");
-    assert.match(setRunKeys(root, { ceiling: 0, stories: 1 }) as string, /ceiling must be/);
-    assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
-    assert.deepEqual(setRunKeys(root, { ceiling: null, stories: null }), settingsOf({ parallel: 3, reload: true, skipRetro: true }), "no limit: the run's default ceiling");
-  });
-
   it("parallel reads 1 to 5 or null, defaults to 1, and refuses anything else", () => {
     for (const v of [1, 2, 3, 4, 5] as const) assert.equal((parseSettings(`{"stories": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
     const unset = parseSettings('{"stories": 1, "parallel": null}') as RunnerSettings;
@@ -398,26 +253,26 @@ describe("run-queue settings file", () => {
     assert.deepEqual(explicit.checker, { model: "fable", effort: "high" });
   });
 
-  it("fableOverride round-trips through the file, reads false when missing, and refuses a string", () => {
+  it("fableOverride round-trips through the settings, reads false when missing, and refuses a string", () => {
     for (const v of [true, false]) {
       const s = settingsOf({ stories: 1, fableOverride: v });
-      assert.deepEqual(parseSettings(formatSettings(s)), s);
+      assert.deepEqual(parseSettingsValue(s), s);
     }
     const missing = parseSettings('{"stories": 1}') as RunnerSettings;
     assert.equal(missing.fableOverride, null);
     assert.equal(standingOf(missing).fableOverride, false);
     assert.equal(parseSettings('{"stories": 1, "fableOverride": "true"}'), "fableOverride must be null, true or false");
     const file = settingsOf({ ceiling: 90, fableOverride: true });
-    assert.equal(launchSettings(file, {})!.fableOverride, true, "no flag keeps the file's value");
+    assert.equal(launchSettings(file, {})!.fableOverride, true, "no flag keeps the stored value");
     assert.equal(launchSettings(file, { stories: 1 })!.fableOverride, true, "a limit flag keeps it too");
     assert.equal(launchSettings(file, { fableOverride: false })!.fableOverride, false, "a flag replaces it");
     assert.equal(launchSettings(settingsOf({ ceiling: 90 }), { fableOverride: true })!.fableOverride, true);
   });
 
-  it("haltOnPark round-trips through the file, reads false when missing, refuses a string, and survives a launch", () => {
+  it("haltOnPark round-trips through the settings, reads false when missing, refuses a string, and survives a launch", () => {
     for (const v of [true, false]) {
       const s = settingsOf({ stories: 1, haltOnPark: v });
-      assert.deepEqual(parseSettings(formatSettings(s)), s);
+      assert.deepEqual(parseSettingsValue(s), s);
     }
     assert.equal(standingOf(parseSettings('{"stories": 1}') as RunnerSettings).haltOnPark, false);
     assert.equal(parseSettings('{"stories": 1, "haltOnPark": "true"}'), "haltOnPark must be null, true or false");
@@ -436,20 +291,5 @@ describe("run-queue settings file", () => {
     );
     assert.equal(standingLine({ ...NO_STANDING, fableOverride: false }), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
     assert.equal(standingLine(NO_STANDING), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
-  });
-
-  it("setStandingKeys writes only the keys given, and refuses a bad value without writing", () => {
-    checkout();
-    writeSettings(root, settingsOf({ stories: 2, checker: { model: "opus", effort: "max" } }));
-    assert.deepEqual(setStandingKeys(root, { parallel: 2 }), settingsOf({ stories: 2, checker: { model: "opus", effort: "max" }, parallel: 2 }));
-    assert.equal(readSettings(settingsPath(root)) && (readSettings(settingsPath(root)) as RunnerSettings).parallel, 2);
-    const before = readFileSync(settingsPath(root), "utf8");
-    assert.equal(setStandingKeys(root, { parallel: 6 as 5 }), "parallel must be 1, 2, 3, 4 or 5, not 6");
-    assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
-  });
-
-  it("names a file that does not parse", () => {
-    checkout('{"stories": "two"}');
-    assert.deepEqual(settingsStatusLines(root), ["settings: tmp/state/queues/runner.settings.json is not usable: stories must be null or a whole number, at least 0"]);
   });
 });

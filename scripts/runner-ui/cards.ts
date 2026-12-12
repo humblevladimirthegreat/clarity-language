@@ -302,7 +302,7 @@ export function areaBadge(story: { areas: readonly string[]; global: boolean; st
 }
 
 /**
- * Story `id`'s **Stop after** button, for a story not `done` (none for a done one): pressed while the settings file's
+ * Story `id`'s **Stop after** button, for a story not `done` (none for a done one): pressed while the settings'
  * `stopAfter` names it. A press posts `stop-after`, which marks the story (moving the mark off any other) or, on the
  * pressed button, clears it; the status poll that follows draws the cards and the backlog again, so every button shows
  * the mark where it now is.
@@ -319,7 +319,7 @@ export function stopAfterButton(id: string, status: string | null): HTMLButtonEl
 
 /**
  * Story `id`'s **Next** button, for a `todo` story not in the cloud or claimed (none for any other): pressed while the
- * settings file's `forceNext` names it, so the runner's next start takes it ahead of every other once it is ready. A
+ * settings' `forceNext` names it, so the runner's next start takes it ahead of every other once it is ready. A
  * press posts `force-next`, which marks the story (moving the mark off any other) or, on the pressed button, clears it.
  */
 export function forceNextButton(id: string, status: string | null, elsewhere: boolean): HTMLButtonElement | null {

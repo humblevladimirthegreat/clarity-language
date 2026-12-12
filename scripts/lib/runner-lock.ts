@@ -5,7 +5,10 @@ import { dirname, join, relative } from "node:path";
 import { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
+import type { Who } from "./backlog-record.ts";
+import { launchSettings, limitsLine, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
+import { MANUAL_RELOAD } from "./runner-settings-commands.ts";
+import { sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { RUN_STEPS, type RunStep } from "./story-stage.ts";
 
 /**
@@ -16,7 +19,7 @@ import { RUN_STEPS, type RunStep } from "./story-stage.ts";
  * is in (`RunStep`: an in-phase step or an end step) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
  * such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (`queues.md#run-keys`): the
- * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
+ * settings' `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
  * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when
  * there is no `step`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
  * left out where /proc gives no start. The file stays
@@ -52,7 +55,7 @@ export function lockPath(root = REPO_ROOT): string {
   return join(root, tmpRel("state", "queues", "runner.lock"));
 }
 
-/** Set in the environment of a child a reload started: the lock is its launcher's, and the settings file's stop stands. */
+/** Set in the environment of a child a reload started: the lock is its launcher's, and the settings' stop stands. */
 export const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
 /**
  * Set in the runner child's environment, so it runs the loop instead of starting another child; a launch from the UI
@@ -438,58 +441,52 @@ export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, pp
 
 /**
  * Why a launch with `flags` may not start, as the runner's message, or null when it may: the runner is already
- * running, the settings file is not usable and no limit is passed, or there is no limit at all. A `stories` of 0
- * does not refuse: the launch takes it back (`launchSettings`), and a reload's child keeps it and ends at its next step.
+ * running, a Claude Code session launched it (the store takes no setting from one), or there is no limit at all: no
+ * flag gives one and the store holds no settings yet. A `stories` of 0 does not refuse: the launch takes it back
+ * (`launchSettings`), and a reload's child keeps it and ends at its next step. The store at an older version than the
+ * code is read from an upgraded copy (`storeFor`'s `readOnly`), since the runner upgrades it only once it has started.
  */
-export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolean): string | null {
+export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolean, env: NodeJS.ProcessEnv = process.env): string | null {
   const { running, pid } = isRunning(root);
   if (running) return `run-queue: the runner is already running, pid ${pid}`;
-  const settingsFile = settingsPath(root);
-  const settingsRel = relative(root, settingsFile);
-  const existing = readSettings(settingsFile);
-  if (typeof existing === "string" && flags.ceiling === undefined && flags.stories === undefined) {
-    return `run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --stories N or --ceiling PERCENT (see npm run run-queue -- --help)`;
-  }
-  const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded);
-  if (!limits) return `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${settingsRel} to take them from; see npm run run-queue -- --help)`;
+  if (settingsWriter(env) === "agent") return "run-queue: a Claude Code session does not launch the runner or change its settings; the user launches it";
+  if (!launchSettings(storedSettings(root, { readOnly: true }), flags, reloaded)) return "run-queue: set a limit: --stories N or --ceiling PERCENT (the store holds no runner settings to take them from; see npm run run-queue -- --help)";
   return null;
 }
 
 /**
- * Asks the running runner to stop `when`, in the settings file, and says so; `ok` false when the file is not usable.
- * With no settings file a stop is sent as SIGTERM instead, and a clear has no stop to clear.
+ * Asks the running runner to stop `when`, with one settings command as `by` (`settings-stop`), and says so; `ok`
+ * false when the store refuses it, as it refuses a Claude Code session's. With no settings in the store a stop is sent
+ * as SIGTERM instead, and a clear has no stop to clear.
  */
-export function askStop(root: string, when: StopWhen): { ok: boolean; message: string } {
+export function askStop(root: string, when: StopWhen, by: Who = settingsWriter()): { ok: boolean; message: string } {
   const { running, pid } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
   const clear = String(when) === "clear";
+  if (by !== "agent" && storedSettings(root) === null) {
+    if (clear) return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings in the store, so it has no stop to clear` };
+    // With no settings to write the stop to, a signal stops it instead.
+    process.kill(pid, "SIGTERM");
+    return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings in the store; sent SIGTERM, so it stops after its running step` };
+  }
   // `after-story` lets each story under way merge: the lock lists one per slot.
   const underWay = readLock(root)?.stories.length ?? 0;
-  const asked = askRunner(root, (s) => stopLimits(s, when, underWay));
-  const rel = relative(root, asked.file);
-  if (asked.settings === null) {
-    if (clear) return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings file, so it has no stop to clear` };
-    // With no file to write the stop to, a signal stops it instead.
-    process.kill(pid, "SIGTERM");
-    return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings file; sent SIGTERM, so it stops after its running step` };
-  }
-  if (typeof asked.settings === "string") return { ok: false, message: `run-queue: ${rel} is not usable (${asked.settings}); fix it, then ask the stop again` };
+  const sent = sendSettings(root, { kind: "settings-stop", when, underWay }, by);
+  if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}` };
   const asks = clear ? "clear its stop" : `stop ${when}`;
-  return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to ${asks}, in ${rel}: ${limitsLine(asked.settings)}` };
+  return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to ${asks}: ${limitsLine(sent.settings)}` };
 }
 
 /**
- * Asks the running runner to reload at its next phase or story, in the settings file, or with `on` false takes the
- * ask back; `ok` false when there is no usable file.
+ * Asks the running runner to reload at its next phase or story, with one settings command as `by` and the reason
+ * `manual`, or with `on` false takes the ask back; `ok` false when the store refuses it (no settings, or a Claude Code
+ * session's).
  */
-export function askReload(root: string, on = true): { ok: boolean; message: string } {
+export function askReload(root: string, on = true, by: Who = settingsWriter()): { ok: boolean; message: string } {
   const { running, pid } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
-  const asked = askRunner(root, (s) => ({ ...s, reload: on }));
-  const rel = relative(root, asked.file);
-  if (asked.settings === null || typeof asked.settings === "string") {
-    return { ok: false, message: `run-queue: ${rel} is ${asked.settings === null ? "missing" : `not usable (${asked.settings})`}; the runner reloads only through it: fix it, or stop the runner and start it again` };
-  }
-  if (!on) return { ok: true, message: `run-queue: took back the runner's (pid ${pid}) reload, in ${rel}` };
-  return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to reload at its next phase or story, in ${rel}` };
+  const sent = sendSettings(root, on ? { kind: "settings-reload", on, reason: MANUAL_RELOAD } : { kind: "settings-reload", on }, by);
+  if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}; the runner reloads only through its settings: stop the runner and start it again` };
+  if (!on) return { ok: true, message: `run-queue: took back the runner's (pid ${pid}) reload` };
+  return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to reload at its next phase or story` };
 }

@@ -11,7 +11,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import { runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import { type Reading } from "./run-queue-procs.ts";
 import { git } from "./git-run.ts";
-import { parseSettings } from "./run-queue-settings.ts";
+import { parseSettingsValue } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
 import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
 
@@ -156,13 +156,14 @@ describe("run-story cloud deps", () => {
     assert.equal(deps.root, clone);
     assert.ok(deps.makeWorktree("s").ok);
     assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
-    assert.equal(deps.limits(), cloudLimits(90));
+    assert.deepEqual(deps.settings(), cloudLimits(90));
+    assert.equal(deps.setSettings({ kind: "settings-merge-counted" }).ok, false, "a cloud run's settings are its own, never the store's");
     assert.deepEqual(deps.runnerCode(), []);
     assert.equal(deps.stopRequested(), false);
   });
 
-  it("builds limits that parse back with the ceiling and one plan", () => {
-    const parsed = parseSettings(cloudLimits(90));
+  it("builds settings that parse back with the ceiling and one plan", () => {
+    const parsed = parseSettingsValue(cloudLimits(90));
     assert.ok(typeof parsed !== "string", String(parsed));
     assert.equal(parsed.ceiling, 90);
     assert.equal(parsed.stories, 1);
@@ -260,9 +261,7 @@ describe("run-story cloud deps", () => {
     addRecord(clone, "s");
     mkdirSync(join(clone, "node_modules"));
     const ceilingOf = (d: Deps) => {
-      const parsed = parseSettings(d.limits() ?? "");
-      assert.ok(typeof parsed !== "string", String(parsed));
-      return parsed.ceiling;
+      return d.settings()?.ceiling;
     };
     const given = recording({ reading: { used: 50, resetsAt: 0 } });
     await runInCloud(clone, { id: "s", ceiling: 40 }, given.deps);

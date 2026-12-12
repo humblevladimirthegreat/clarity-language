@@ -1,5 +1,6 @@
 /**
- * The backlog's store: one SQLite database of records and the commands that changed them. This is the only file
+ * The backlog's store: one SQLite database of records (stories, epics and the runner's settings, one row per key)
+ * and the commands that changed them. This is the only file
  * under `scripts/` that opens the store for writing; the run-queue hook (`scripts/hooks/deny-run-queue.mjs`) only
  * reads a claim, read-only. It knows nothing of stories: a record is JSON it hands
  * to the caller's rules, which parse what is read and decide what a command changes. Every command is one
@@ -12,33 +13,52 @@ import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 
 import { isSpentStep, OLD_STEPS } from "./backlog-schemas.ts";
+import { importSettingsFile } from "./runner-settings-import.ts";
 import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
 import { git } from "./git-run.ts";
 
 /** What a command was about: a story by its id, an epic by its file name, with `.md`. */
-export type Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile };
-/** Every record, stories keyed by their `StoryId` and epics by their `EpicFile`. */
+export type Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile } | typeof SETTINGS_SUBJECT;
+/** What a command that changes the runner's settings is about: the settings as a whole, whichever keys it changes. */
+export const SETTINGS_SUBJECT = { kind: "settings", id: "runner" } as const;
 /** A subject as a row holds it, its id not parsed: what an upgrade step and a record error name. */
 export type StoredSubject = { kind: Subject["kind"]; id: string };
-export type Records<S, E> = { stories: Record<StoryId, S>; epics: Record<EpicFile, E> };
+/**
+ * Every record: stories keyed by their `StoryId`, epics by their `EpicFile`, and the runner's settings by key, each
+ * value as the rules' `setting` parser gives it. A key with no row is not in `settings`.
+ */
+export type Records<S, E> = { stories: Record<StoryId, S>; epics: Record<EpicFile, E>; settings: Record<string, unknown> };
 export type Applied<S, E> = { ok: true; records: Records<S, E>; subject: Subject } | { ok: false; refusal: string };
 /** What the store asks of its caller: a parser per record kind, and the pure function that applies a command. */
 export type StoreRules<S, E, C> = {
   /** Parses one stored record; throws when the value is not one. */
   story(id: StoryId, value: unknown): S;
   epic(file: EpicFile, value: unknown): E;
+  /** Parses one stored setting's value by its key; throws when the key is none or the value is not one of its. */
+  setting(key: string, value: unknown): unknown;
   /** The records after `command`, or why it is refused. Pure: it changes nothing it is given. */
   apply(records: Records<S, E>, command: C, ctx: { by: string; at: string }): Applied<S, E>;
 };
 export type StoreEvent<C = unknown> = { seq: number; at: string; by: string; subject: Subject; command: C };
-/** A whole store as plain values: its version, every record as stored, and every event in `seq` order. */
-export type StoreDump = { version: number; stories: Record<string, unknown>; epics: Record<string, unknown>; events: (Omit<StoreEvent, "subject"> & { subject: StoredSubject })[] };
+/**
+ * A whole store as plain values: its version, every record as stored, and every event in `seq` order. `settings` is
+ * there only when the store holds a setting: a dump that leaves it out has none.
+ */
+export type StoreDump = {
+  version: number;
+  stories: Record<string, unknown>;
+  epics: Record<string, unknown>;
+  settings?: Record<string, unknown>;
+  events: (Omit<StoreEvent, "subject"> & { subject: StoredSubject })[];
+};
 export interface Store<S, E, C> {
   /** One story, parsed by the rules, or `null` when the store has none of that id. */
   story(id: StoryId): S | null;
   epic(file: EpicFile): E | null;
   /** Every record, parsed by the rules. */
   all(): Records<S, E>;
+  /** The settings alone, each parsed by the rules' `setting`: what `all().settings` holds, without parsing every story. */
+  settings(): Record<string, unknown>;
   /** Runs one command: the records it changed and its event land together, or nothing does. */
   apply(command: C, by: string): { ok: true; event: StoreEvent<C> } | { ok: false; refusal: string };
   /** The event log in `seq` order, or only the events about `of`. */
@@ -53,15 +73,26 @@ export type StoreOptions = { now?: () => Date; version?: number };
 /** What an upgrade step may do to a store. It runs inside the upgrade's transaction. */
 export type StoreUpgrade = {
   /** Every record as stored, unparsed. */
-  records(): { stories: Record<string, unknown>; epics: Record<string, unknown> };
+  records(): { stories: Record<string, unknown>; epics: Record<string, unknown>; settings: Record<string, unknown> };
   put(subject: StoredSubject, value: unknown): void;
   remove(subject: StoredSubject): void;
   /** One or more SQL statements, for a step that changes the tables. */
   sql(text: string): void;
+  /** Takes a line for the caller's log: what a step did, or why it did nothing. */
+  log(line: string): void;
+  /** Runs `run` once the upgrade has committed, and never when it rolls back or upgrades a copy: a local file's removal. */
+  afterCommit(run: () => void): void;
+  /** The runner's old settings file of the clone, which step 7 imports; null when the caller names none. */
+  settingsFile: string | null;
 };
 /** The upgrade steps by the version each starts from: step `n` takes a store from version `n` to `n + 1`. */
 export type UpgradeSteps = Readonly<Record<number, (store: StoreUpgrade) => void>>;
-export type UpgradeOptions = { steps?: UpgradeSteps; version?: number };
+/**
+ * What a caller may set on an upgrade: the steps and the version (in tests), the runner's old settings file a step
+ * imports (by default the one in the main checkout that holds the store's git folder, `oldSettingsFile`), and whether
+ * the upgrade is of a copy, which runs no `afterCommit` work, so the clone's own files stay.
+ */
+export type UpgradeOptions = { steps?: UpgradeSteps; version?: number; settingsFile?: string | null; copy?: boolean };
 
 const VERSION_FILE = join(import.meta.dirname, "backlog-store-version.json");
 
@@ -77,7 +108,15 @@ function readVersionFile(): number {
 export const STORE_VERSION: number = readVersionFile();
 
 /** The steps `upgradeStore` runs. A change to the tables or the record shape adds one and raises the version file. */
-const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks, 3: stepReadingsAndPhaseUsd, 4: epicsInOneFolder, 5: phaseNamesAndClosedSteps, 6: interactiveClaims };
+const UPGRADE_STEPS: UpgradeSteps = {
+  1: spentIdsAndNoCloudLog,
+  2: parkedStopsToParks,
+  3: stepReadingsAndPhaseUsd,
+  4: epicsInOneFolder,
+  5: phaseNamesAndClosedSteps,
+  6: interactiveClaims,
+  7: settingsInStore,
+};
 
 /**
  * The step from version 3: a `spent` entry may carry its `before` and `after` readings and a phase's cost its `usd`,
@@ -133,6 +172,28 @@ function phaseNamesAndClosedSteps(store: StoreUpgrade): void {
  * changes nothing; the raise keeps code that knows only version 6 from writing a claimed story's run fields.
  */
 function interactiveClaims(): void {}
+
+/**
+ * The step from version 7: the tables take a third kind, `settings`, for the runner's settings, one row per key, and
+ * an event about them; every story's `life` loses `reloadOwed`, since a merge now asks for its reload in the settings.
+ * The runner's settings file (`store.settingsFile`) is imported when it is there and parses (`importSettingsFile`),
+ * and removed once the upgrade has committed; with no file, or one that does not parse, the defaults stand, and the
+ * step logs why.
+ */
+function settingsInStore(store: StoreUpgrade): void {
+  store.sql(KINDS_RECREATED);
+  for (const [id, record] of Object.entries(store.records().stories)) {
+    if (!isObject(record) || !isObject(record["life"]) || !("reloadOwed" in record["life"])) continue;
+    const { reloadOwed: _owed, ...life } = record["life"];
+    store.put({ kind: "story", id }, { ...record, life });
+  }
+  const read = importSettingsFile(store.settingsFile);
+  store.log(read.line);
+  if (read.settings === null) return;
+  for (const [key, value] of Object.entries(read.settings)) store.put({ kind: "settings", id: key }, value);
+  const file = store.settingsFile;
+  if (file !== null) store.afterCommit(() => rmSync(file, { force: true }));
+}
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -235,25 +296,40 @@ type Kind = Subject["kind"];
 type RecordRow = { kind: Kind; id: string; json: string };
 type EventRow = { seq: number; at: string; by: string; kind: Kind; id: string; command: string };
 
-const KINDS: readonly Kind[] = ["story", "epic"];
-const GROUP = { story: "stories", epic: "epics" } as const;
+const KINDS: readonly Kind[] = ["story", "epic", "settings"];
+const GROUP = { story: "stories", epic: "epics", settings: "settings" } as const;
 
-const SCHEMA = `
-  CREATE TABLE records (
-    kind TEXT NOT NULL CHECK (kind IN ('story', 'epic')),
+const RECORDS_TABLE = (name: string): string => `
+  CREATE TABLE ${name} (
+    kind TEXT NOT NULL CHECK (kind IN ('story', 'epic', 'settings')),
     id TEXT NOT NULL,
     json TEXT NOT NULL,
     PRIMARY KEY (kind, id)
-  ) WITHOUT ROWID;
-  CREATE TABLE events (
+  ) WITHOUT ROWID;`;
+const EVENTS_TABLE = (name: string): string => `
+  CREATE TABLE ${name} (
     seq INTEGER PRIMARY KEY,
     at TEXT NOT NULL,
     by TEXT NOT NULL,
-    kind TEXT NOT NULL CHECK (kind IN ('story', 'epic')),
+    kind TEXT NOT NULL CHECK (kind IN ('story', 'epic', 'settings')),
     id TEXT NOT NULL,
     command TEXT NOT NULL
-  );
-  CREATE INDEX events_by_subject ON events (kind, id, seq);
+  );`;
+const EVENTS_INDEX = "CREATE INDEX events_by_subject ON events (kind, id, seq);";
+
+const SCHEMA = `${RECORDS_TABLE("records")}${EVENTS_TABLE("events")}\n  ${EVENTS_INDEX}\n`;
+
+/** Step 7's change to the tables: each made again with the `settings` kind in its check, its rows kept. */
+const KINDS_RECREATED = `
+  ${RECORDS_TABLE("records_new")}
+  INSERT INTO records_new SELECT kind, id, json FROM records;
+  DROP TABLE records;
+  ALTER TABLE records_new RENAME TO records;
+  ${EVENTS_TABLE("events_new")}
+  INSERT INTO events_new SELECT seq, at, by, kind, id, command FROM events;
+  DROP TABLE events;
+  ALTER TABLE events_new RENAME TO events;
+  ${EVENTS_INDEX}
 `;
 
 function rows<T>(statement: StatementSync, ...params: (string | number)[]): T[] {
@@ -303,6 +379,10 @@ function tuneFile(db: DatabaseSync): void {
 
 /** A subject from a row's kind and id, its id parsed into the kind's brand. */
 function subjectAt(kind: Kind, id: string): Subject {
+  if (kind === "settings") {
+    if (id !== SETTINGS_SUBJECT.id) throw new Error(`an event about the settings names ${JSON.stringify(id)}, not ${JSON.stringify(SETTINGS_SUBJECT.id)}`);
+    return SETTINGS_SUBJECT;
+  }
   return kind === "story" ? { kind, id: storyId(id) } : { kind, id: epicFile(id) };
 }
 
@@ -317,6 +397,22 @@ function toJson(value: unknown, what: string): string {
   return text;
 }
 
+/** One record's value through the rules' parser of its kind. Throws what the parser throws. */
+function parseRecord<S, E, C>(rules: StoreRules<S, E, C>, kind: Kind, id: string, value: unknown): unknown {
+  if (kind === "story") return rules.story(storyId(id), value);
+  if (kind === "epic") return rules.epic(epicFile(id), value);
+  return rules.setting(id, value);
+}
+
+/**
+ * Where the clone's old settings file was, for the store file `file` at `<git folder>/backlog/store.db`: under the
+ * main checkout, the folder that holds the git folder. The settings file's place is spelled here, since no other
+ * module names it any longer.
+ */
+export function oldSettingsFile(file: string): string {
+  return join(dirname(dirname(dirname(resolve(file)))), "tmp", "state", "queues", "runner.settings.json");
+}
+
 // --- The store over one connection ---
 
 class SqliteStore<S, E, C> implements Store<S, E, C> {
@@ -327,6 +423,7 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
   private readonly version: number;
   private readonly oneRecord: StatementSync;
   private readonly allRecords: StatementSync;
+  private readonly settingRecords: StatementSync;
   private readonly putRecord: StatementSync;
   private readonly deleteRecord: StatementSync;
   private readonly allEvents: StatementSync;
@@ -341,6 +438,7 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
     this.version = version;
     this.oneRecord = db.prepare("SELECT kind, id, json FROM records WHERE kind = ? AND id = ?");
     this.allRecords = db.prepare("SELECT kind, id, json FROM records ORDER BY kind, id");
+    this.settingRecords = db.prepare("SELECT kind, id, json FROM records WHERE kind = 'settings' ORDER BY id");
     this.putRecord = db.prepare(
       "INSERT INTO records (kind, id, json) VALUES (?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET json = excluded.json",
     );
@@ -352,16 +450,15 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
   }
 
   /** One record's JSON text through the rules. Text that is not JSON, or that the rules refuse, is a `StoreRecordError`. */
-  private parse(kind: Kind, id: string, json: string): S | E {
+  private parse(kind: Kind, id: string, json: string): unknown {
     try {
-      const value: unknown = JSON.parse(json);
-      return kind === "story" ? this.rules.story(storyId(id), value) : this.rules.epic(epicFile(id), value);
+      return parseRecord(this.rules, kind, id, JSON.parse(json) as unknown);
     } catch (e) {
       throw new StoreRecordError({ kind, id }, e);
     }
   }
 
-  private one(kind: Kind, id: string): S | E | null {
+  private one(kind: Kind, id: string): unknown {
     const row = rows<RecordRow>(this.oneRecord, kind, id)[0];
     return row ? this.parse(kind, id, row.json) : null;
   }
@@ -375,12 +472,19 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
   }
 
   all(): Records<S, E> {
-    const records: Records<S, E> = { stories: {}, epics: {} };
+    const records: Records<S, E> = { stories: {}, epics: {}, settings: {} };
     for (const row of rows<RecordRow>(this.allRecords)) {
       if (row.kind === "story") records.stories[storyId(row.id)] = this.parse("story", row.id, row.json) as S;
-      else records.epics[epicFile(row.id)] = this.parse("epic", row.id, row.json) as E;
+      else if (row.kind === "epic") records.epics[epicFile(row.id)] = this.parse("epic", row.id, row.json) as E;
+      else records.settings[row.id] = this.parse("settings", row.id, row.json);
     }
     return records;
+  }
+
+  settings(): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (const row of rows<RecordRow>(this.settingRecords)) out[row.id] = this.parse("settings", row.id, row.json);
+    return out;
   }
 
   apply(command: C, by: string): { ok: true; event: StoreEvent<C> } | { ok: false; refusal: string } {
@@ -392,7 +496,7 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
       if (stored !== this.version) throw new StoreVersionError(stored, this.version);
       const before = this.all();
       // Taken before the rules run, so a record the rules changed in place still counts as changed.
-      const beforeJson: Record<Kind, Map<string, string>> = { story: new Map(), epic: new Map() };
+      const beforeJson: Record<Kind, Map<string, string>> = { story: new Map(), epic: new Map(), settings: new Map() };
       for (const kind of KINDS) {
         for (const [id, value] of Object.entries(before[GROUP[kind]])) beforeJson[kind].set(id, JSON.stringify(value));
       }
@@ -436,7 +540,7 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
     this.db.exec("BEGIN");
     try {
       const dump: StoreDump = { version: userVersion(this.db), stories: {}, epics: {}, events: [] };
-      for (const row of rows<RecordRow>(this.allRecords)) dump[GROUP[row.kind]][row.id] = JSON.parse(row.json) as unknown;
+      for (const row of rows<RecordRow>(this.allRecords)) (dump[GROUP[row.kind]] ??= {})[row.id] = JSON.parse(row.json) as unknown;
       dump.events = rows<EventRow>(this.allEvents).map((row) => toEvent<unknown>(row));
       return dump;
     } finally {
@@ -461,10 +565,9 @@ function dumpRows<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump, version:
   if (dump.version !== version) throw new StoreVersionError(dump.version, version, "the dump");
   const out: DumpRows = { records: [], events: [] };
   for (const kind of KINDS) {
-    for (const [id, value] of Object.entries(dump[GROUP[kind]])) {
+    for (const [id, value] of Object.entries(dump[GROUP[kind]] ?? {})) {
       try {
-        if (kind === "story") rules.story(storyId(id), value);
-        else rules.epic(epicFile(id), value);
+        parseRecord(rules, kind, id, value);
       } catch (e) {
         throw new StoreRecordError({ kind, id }, e);
       }
@@ -482,7 +585,7 @@ function dumpRows<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump, version:
       subject !== undefined &&
       KINDS.includes(subject.kind) &&
       typeof subject.id === "string";
-    if (!good || !subject) throw new Error(`the dump's event ${JSON.stringify(event)} is not an event`);
+    if (!good || !subject || (subject.kind === "settings" && subject.id !== SETTINGS_SUBJECT.id)) throw new Error(`the dump's event ${JSON.stringify(event)} is not an event`);
     if (seen.has(event.seq)) throw new Error(`the dump has two events with seq ${event.seq}`);
     seen.add(event.seq);
     out.events.push({ seq: event.seq, at: event.at, by: event.by, kind: subject.kind, id: subject.id, command: toJson(event.command, `the command of the dump's event ${event.seq}`) });
@@ -588,25 +691,29 @@ export function storeVersion(file: string): number {
  * was. Returns the version it found and the version it left; a store already at the code's version is left alone.
  * Throws `StoreVersionError` when the store is newer than the code.
  */
-export function upgradeStore(file: string, opts: UpgradeOptions = {}): { from: number; to: number } {
+export function upgradeStore(file: string, opts: UpgradeOptions = {}): { from: number; to: number; lines: string[] } {
   const to = opts.version ?? STORE_VERSION;
   const steps = opts.steps ?? UPGRADE_STEPS;
+  const lines: string[] = [];
+  const after: (() => void)[] = [];
   const db = openExisting(file);
   try {
     db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
-    return inWrite(db, () => {
+    const out = inWrite(db, () => {
       const from = userVersion(db);
       if (from > to) throw new StoreVersionError(from, to);
-      if (from === to) return { from, to };
-      const handle = upgradeHandle(db);
+      if (from === to) return { from, to, lines };
+      const handle = upgradeHandle(db, { settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, lines, after });
       for (let version = from; version < to; version++) {
         const step = steps[version];
         if (!step) throw new Error(`there is no upgrade step from store version ${version} to ${version + 1}`);
         step(handle);
       }
       setUserVersion(db, to);
-      return { from, to };
+      return { from, to, lines };
     });
+    if (!opts.copy) for (const run of after) run();
+    return out;
   } finally {
     db.close();
   }
@@ -629,12 +736,13 @@ export function openUpgradedCopy<S, E, C>(file: string, rules: StoreRules<S, E, 
     } finally {
       db.close();
     }
-    upgradeStore(copy, opts);
+    upgradeStore(copy, { ...opts, settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, copy: true });
     const store = openStore(copy, rules, opts);
     return {
       story: (id) => store.story(id),
       epic: (epic) => store.epic(epic),
       all: () => store.all(),
+      settings: () => store.settings(),
       apply: () => ({ ok: false, refusal: `the store at ${file} was opened for reading only, from an upgraded copy, since it is older than this code` }),
       events: (of) => store.events(of),
       dump: () => store.dump(),
@@ -649,10 +757,13 @@ export function openUpgradedCopy<S, E, C>(file: string, rules: StoreRules<S, E, 
   }
 }
 
-function upgradeHandle(db: DatabaseSync): StoreUpgrade {
+function upgradeHandle(db: DatabaseSync, opts: { settingsFile: string | null; lines: string[]; after: (() => void)[] }): StoreUpgrade {
   return {
+    settingsFile: opts.settingsFile,
+    log: (line) => opts.lines.push(line),
+    afterCommit: (run) => opts.after.push(run),
     records() {
-      const out: { stories: Record<string, unknown>; epics: Record<string, unknown> } = { stories: {}, epics: {} };
+      const out = { stories: {}, epics: {}, settings: {} } as { stories: Record<string, unknown>; epics: Record<string, unknown>; settings: Record<string, unknown> };
       for (const row of rows<RecordRow>(db.prepare("SELECT kind, id, json FROM records ORDER BY kind, id"))) {
         out[GROUP[row.kind]][row.id] = JSON.parse(row.json) as unknown;
       }
