@@ -216,21 +216,6 @@
     "catch-all": 2,
     "switch-default": 1
   },
-  "src/find/english.ts": {
-    "catch-all": 1
-  },
-  "src/find/examples.ts": {
-    "catch-all": 2
-  },
-  "src/find/rev-parser.ts": {
-    "catch-all": 1
-  },
-  "src/find/walk.ts": {
-    "catch-all": 1
-  },
-  "src/find/worker.ts": {
-    "catch-all": 1
-  },
   "src/pegs/cli.ts": {
     "catch-all": 1
   },

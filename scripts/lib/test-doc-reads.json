@@ -1981,7 +1981,7 @@
     "reads": []
   },
   "src/find/edits.test.ts": {
-    "hash": "ef9f2f622dbd",
+    "hash": "059edf8e9e1a",
     "reads": []
   },
   "src/find/english.test.ts": {
@@ -1990,6 +1990,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/find/examples.test.ts": {
+    "hash": "1abba29e7535",
+    "reads": []
   },
   "src/find/frames.test.ts": {
     "hash": "d70ddfa46cc4",
