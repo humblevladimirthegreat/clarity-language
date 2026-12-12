@@ -69,7 +69,7 @@
     "reads": []
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "f8f12819c831",
+    "hash": "ce1edb633e40",
     "reads": [
       "docs/grammar/advanced/hook-compounds.md",
       "docs/grammar/advanced/hooked-joins.md",
@@ -2535,6 +2535,10 @@
   },
   "src/grammar/rulings.test.ts": {
     "hash": "ac4cbb742132",
+    "reads": []
+  },
+  "src/grammar/stamp.test.ts": {
+    "hash": "caf6a385233d",
     "reads": []
   },
   "src/grammar/trait-badge.test.ts": {

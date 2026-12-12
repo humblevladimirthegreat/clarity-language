@@ -1,8 +1,9 @@
 /**
  * The grammar tables' row tool (src/grammar/): checks the rows, lints the grammar files, reports coverage, rejection
- * statuses, the agent rulings ledger and prose verdicts, and renders each heading's generated block. The build runs it
- * as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
+ * statuses, the agent rulings ledger and prose verdicts, and renders each heading's generated block with its section
+ * stamp (src/grammar/stamp.ts), which `--confirm` writes anew. The build runs it as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,8 +13,9 @@ import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitA
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
-import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
+import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Block, type Inventory } from "../src/grammar/render.js";
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
+import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, staleStamps, stampWriter, type StampContext } from "../src/grammar/stamp.js";
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
@@ -35,6 +37,7 @@ const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
 const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
 
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
+const STAMPS_LOG = ["grammar-rows-stamps.txt"] as const;
 
 const cli = defineCli({
   summary:
@@ -92,7 +95,23 @@ const cli = defineCli({
         "each heading's generated block (src/grammar/render.ts), beside its agent summary on every grammar page a row cites\n" +
         "(or only the pages named), and after them a trial heading's plain-words trait badge (src/grammar/trait-badge.ts):\n" +
         "fails when a page's blocks or badges are stale. A grammar file (as --check names one, `hooks/joined.ts`) prints its\n" +
-        "rows' blocks instead, every anchor's, a meta page's too, then its word rules (which no page block shows); never written",
+        "rows' blocks instead, every anchor's, a meta page's too, then its word rules (which no page block shows); never written.\n" +
+        "Also fails a block whose stamp no longer matches its rows (src/grammar/stamp.ts), with or without --write, and prints\n" +
+        "the comparison --confirm prints",
+    },
+    confirm: {
+      type: "string",
+      value: "PAGE#ID",
+      gathers: true,
+      help:
+        "confirm a section after its prose and agent summary are edited, or read and found still right: prints each of its\n" +
+        "blocks' comparison (the rows that changed since the stamp, with the fields that differ, the sentences they quote, the\n" +
+        "summary), then writes the page with a new stamp on each block of the section the id is in, saying whether the\n" +
+        "section's prose and summary changed since the last stamp; written by `agent` in a Claude Code session, else `user`",
+    },
+    "bare-confirms": {
+      type: "boolean",
+      help: "list every block whose last stamp is a confirm that found its section's prose and summary unchanged, with who confirmed it; a report, never a failure",
     },
     write: { type: "boolean", help: "with --render: write the stale blocks and badges of the pages (never a grammar file)" },
   },
@@ -102,19 +121,31 @@ const cli = defineCli({
 /** A bad argument found after the command line is read: `main` refuses it in one line, with exit 2. */
 export class ArgError extends Error {}
 
-export type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[]; rulings?: true };
+export type Args = {
+  check?: string[];
+  page?: string;
+  lint?: string[];
+  render?: string[];
+  write?: true;
+  statuses?: true;
+  prose?: string[];
+  rulings?: true;
+  confirm?: string[];
+  bareConfirms?: true;
+};
 
 /** The flags and their names, by the spec's rules; a bad argument throws a `CliRefusal` or an `ArgError`. */
 export function parseArgs(argv: string[]): Args {
   const { flags } = cli.read(argv);
   const args: Args = {};
-  for (const name of ["check", "lint", "prose", "render"] as const) if (flags[name]) args[name] = flags[name];
+  for (const name of ["check", "lint", "prose", "render", "confirm"] as const) if (flags[name]) args[name] = flags[name];
+  if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings) args.check = [];
+  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings && !args.confirm && !args.bareConfirms) args.check = [];
   return args;
 }
 
@@ -399,17 +430,20 @@ function runRender(args: string[], write: boolean): boolean {
   let missing = 0;
   let written = 0;
   const lostBadges: string[] = [];
+  const stampProblems: string[] = [];
+  const ctx = stampContext();
   for (const page of targets) {
     const path = grammarPath(page)!;
     const markdown = readFileSync(path, "utf8");
-    const placed = placeBlocks(markdown, byPage.get(page) ?? []);
+    const rel = relative(REPO_ROOT, path);
+    stampProblems.push(...stampFindings(rel, markdown, byPage.get(page) ?? []));
+    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx));
     blocks += (byPage.get(page)?.length ?? 0) - placed.unplaced.length;
     unplaced.push(...placed.unplaced);
     const drift = badgeDrift(markdown, placed.markdown, badgesByPage.get(page) ?? []);
     badges += (badgesByPage.get(page)?.length ?? 0) - drift.unplaced.length;
     lostBadges.push(...drift.unplaced);
     missing += drift.missing.length;
-    const rel = relative(REPO_ROOT, path);
     problems.push(...driftLines(rel, drift));
     if (drift.markdown === markdown) continue;
     written++;
@@ -429,14 +463,103 @@ function runRender(args: string[], write: boolean): boolean {
     console.error(`Grammar row blocks on no page or under no heading (${lost.length}): ${lost.join(", ")}; fix the row's anchor in src/grammar/`);
     return false;
   }
+  if (stampProblems.length) {
+    const path = tmpPath("logs", ...STAMPS_LOG);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `${stampProblems.join("\n")}\n`);
+    console.error(`Section stamps the rows no longer match; read each section's prose and summary, edit them if they no longer say what the rows do, then run \`npm run grammar-rows -- --confirm PAGE#ID\` (list in ${tmpRel("logs", ...STAMPS_LOG)}):`);
+    const shown = stampProblems.slice(0, MAX_PRINTED * 2);
+    for (const p of shown) console.error(p);
+    if (shown.length < stampProblems.length) console.error(`… ${stampProblems.length - shown.length} more line(s) in the list`);
+  }
   if (write || problems.length === 0) {
     console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${written} page(s) written` : "up to date"}, ${missing} missing${offNote}`);
-    return true;
+    return stampProblems.length === 0;
   }
   console.error(`Grammar row blocks (${problems.length}):`);
   for (const p of problems) console.error(p);
   console.error("Run `npm run grammar-rows -- --render --write` to refresh.");
   return false;
+}
+
+// ── Section stamps ──
+
+/** Who writes a stamp now, and today's date. */
+function stampContext(): StampContext {
+  return { by: stampWriter(process.env), date: new Date().toISOString().slice(0, 10) };
+}
+
+/**
+ * The lines of the block that held `stampLine` when it was written: the page at the last commit that added or removed
+ * the line (`git log -S`), which wrote the block in step with its stamp. Undefined when git holds no such page.
+ */
+function stampedBlock(rel: string, stampLine: string): string[] | undefined {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const sha = git("log", "-1", "--format=%H", "-S", stampLine, "--", rel).trim();
+  if (!sha) return undefined;
+  return blockWithStamp(git("show", `${sha}:${rel}`), stampLine);
+}
+
+/** A page's stamp findings: each stamp line that does not parse, and each block whose rows no longer match its stamp, with its comparison. */
+function stampFindings(rel: string, markdown: string, blocks: readonly Block[]): string[] {
+  const out = badStampLines(markdown).map((l) => `${rel}: not a stamp line, which only the tool writes: ${l}`);
+  for (const stale of staleStamps(markdown, blocks)) out.push(...stampReport(rel, markdown, stale, stampedBlock(rel, stale.stampLine)), `  confirm: npm run grammar-rows -- --confirm ${basename(rel)}#${blockSite(stale.block.anchor).id}`);
+  return out;
+}
+
+/**
+ * `--confirm PAGE#ID`: each named section's blocks, compared with their stamps, then the page written as `--render
+ * --write` writes it, with a new stamp on each block of the section the id is in.
+ */
+function runConfirm(targets: string[]): boolean {
+  const inventory = loadInventory();
+  const byPage = pageBlocks(GRAMMAR_FILES, inventory);
+  const badgesByPage = pageBadges(GRAMMAR_FILES);
+  const ctx = stampContext();
+  for (const target of targets) {
+    const hash = target.indexOf("#");
+    if (hash < 0) throw new ArgError(`--confirm takes PAGE#ID, a section of a grammar page: ${target}`);
+    const page = pageName(target.slice(0, hash));
+    const id = target.slice(hash + 1);
+    const path = grammarPath(page)!;
+    const rel = relative(REPO_ROOT, path);
+    const markdown = readFileSync(path, "utf8");
+    const headingLine = headingLines(placeBlocks(markdown, []).markdown);
+    const at = headingLine.get(id);
+    if (at === undefined) throw new ArgError(`${page} has no heading or anchor #${id}`);
+    const inSection = (b: Block) => headingLine.get(blockSite(b.anchor).id) === at;
+    const blocks = (byPage.get(page) ?? []).filter(inSection);
+    if (!blocks.length) throw new ArgError(`${page}#${id}: the section holds no generated row block, so it has no stamp`);
+    const stale = new Set(staleStamps(markdown, blocks).map((s) => s.block));
+    const lines: string[] = [];
+    for (const b of blocks) {
+      if (stale.has(b)) continue;
+      lines.push(`${rel}#${blockSite(b.anchor).id} (${b.file}): the rows are as stamped`);
+    }
+    lines.push(...stampFindings(rel, markdown, blocks).filter((l) => !l.startsWith("  confirm: ")));
+    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx, inSection));
+    const badged = placeBadges(placed.markdown, badgesByPage.get(page) ?? []);
+    writeFileSync(path, badged.markdown);
+    const now = pageBlocksOf(badged.markdown).filter((b) => b.stamp && blocks.some((x) => blockSite(x.anchor).id === b.stamp!.id && x.file === b.file));
+    const kinds = [...new Set(now.map((b) => (b.stamp!.kind === "proseUnchanged" ? "prose unchanged" : b.stamp!.kind === "proseChanged" ? "prose changed" : "first stamp")))];
+    console.log(`grammar-rows --confirm ${page}#${id}: ${blocks.length} block(s) stamped by ${ctx.by}, ${kinds.join(", ")}`);
+    for (const l of lines) console.log(l);
+  }
+  return true;
+}
+
+/** `--bare-confirms`: each block whose last stamp is a confirm that found its section's prose unchanged. A report. */
+function runBareConfirms(): boolean {
+  const lines: string[] = [];
+  for (const path of listMarkdown(GRAMMAR_DIR)) {
+    const text = readFileSync(path, "utf8");
+    if (!text.includes(BLOCK_START)) continue;
+    for (const b of pageBlocksOf(text))
+      if (b.stamp?.kind === "proseUnchanged") lines.push(`${basename(path)}#${b.stamp.id} (${b.file}): confirmed by ${b.stamp.by} ${b.stamp.date}`);
+  }
+  console.log(`grammar-rows --bare-confirms: ${lines.length} block(s) whose last confirm changed no prose or summary`);
+  printList("confirmed with no prose change:", lines.sort());
+  return true;
 }
 
 /**
@@ -473,6 +596,8 @@ export function run(argv: string[]): void {
   if (args.statuses) ok = runStatuses() && ok;
   if (args.rulings) ok = runRulings() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
+  if (args.confirm) ok = runConfirm(args.confirm) && ok;
+  if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   process.exitCode = ok ? 0 : 1;
 }

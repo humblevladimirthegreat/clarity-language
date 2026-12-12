@@ -121,3 +121,10 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(["docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md", "word-reach.md"].map(pageName), ["word-reach.md", "word-reach.md", "word-reach.md"]);
   });
 });
+
+describe("grammar-rows stamp flags", () => {
+  it("reads --confirm's sections and --bare-confirms, and runs no --check beside them", () => {
+    assert.deepEqual(parseArgs(["--confirm", "clause.md#subject", "clause.md#object"]), { confirm: ["clause.md#subject", "clause.md#object"] });
+    assert.deepEqual(parseArgs(["--bare-confirms"]), { bareConfirms: true });
+  });
+});
