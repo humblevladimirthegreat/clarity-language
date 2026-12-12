@@ -23,8 +23,8 @@ const REPO = join(HERE, "..", "..");
 const TSX_LOADER = import.meta.resolve("tsx");
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
-/** The mocked git snapshotBaseline asks: HEAD from the `HEAD` file beside the checkout, a worktree of a commit as a copy of its `commits/` folder, and its removal. */
-export function snapshotGit(root: string): GitMock {
+/** The mocked git snapshotBaseline asks: HEAD from the `HEAD` file beside the checkout, a worktree of a commit as a copy of its `commits/` folder, and its removal. PROBE_SOURCE has its own copy. */
+function snapshotGit(root: string): GitMock {
   return mockGit({
     "rev-parse HEAD": () => readFileSync(join(root, "..", "HEAD"), "utf8"),
     "worktree add": (args) => (cpSync(join(root, "..", "commits", args.at(-1)!), args.at(-2)!, { recursive: true }), ""),
@@ -272,11 +272,23 @@ function watch(child: ChildProcess, spawned: ChildProcess[]) {
   return { child, printed, done };
 }
 
-/** The probe that runs snapshotBaseline as its own process on the mocked git, an `.mjs` file so tsx does not compile the probe itself. */
-const PROBE_SOURCE = `import { snapshotGit } from ${JSON.stringify(pathToFileURL(join(HERE, "verify-snapshot.test.ts")).href)};
+/**
+ * The probe that runs snapshotBaseline as its own process on the mocked git, an `.mjs` file so tsx does not compile
+ * the probe itself. It must never import this test file: a plain node process that imports `node:test` tests runs
+ * them, so each probe would run this file's real-process test again and start more probes without end.
+ */
+const PROBE_SOURCE = `import { cpSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { mockGit } from ${JSON.stringify(pathToFileURL(join(HERE, "git-mock.ts")).href)};
 import { snapshotBaseline } from ${JSON.stringify(pathToFileURL(join(HERE, "verify-snapshot.ts")).href)};
 const [root, needs] = process.argv.slice(2);
-process.exit(await snapshotBaseline(root, () => JSON.parse(needs), snapshotGit(root)));
+const git = mockGit({
+  "rev-parse HEAD": () => readFileSync(join(root, "..", "HEAD"), "utf8"),
+  "worktree add": (args) => (cpSync(join(root, "..", "commits", args.at(-1)), args.at(-2), { recursive: true }), ""),
+  "worktree remove": (args) => (rmSync(args.at(-1), { recursive: true, force: true }), ""),
+  "worktree prune": "",
+});
+process.exit(await snapshotBaseline(root, () => JSON.parse(needs), git));
 `;
 
 // Spawned on purpose, the one real-process test: snapshotBaseline takes its locks by re-running its own process under

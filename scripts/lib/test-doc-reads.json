@@ -1368,7 +1368,7 @@
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "a7f80186ca2f",
+    "hash": "4fa38766ef81",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
