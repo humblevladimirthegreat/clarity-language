@@ -223,6 +223,8 @@ Role letter, the hook's vowels (`m` for its setting, `r` to point back), `x`, th
 | Ageben | English | Stage |
 |--------|---------|-------|
 | `ul blarl` + clause | [*since*](/hooks#since) (that happened) | B |
+| `el blarl` + clause | [*at the moment when*](/hooks#since) | B |
+| `al blarl` + clause | [*while*, *during*](/hooks#since) | B |
 | `el blar` | [*somewhere*](/here-there#place-indefinites); in a question, *where?* | B |
 | `el blur` / `el blal` / `el blual` | [*somewhere else*](/here-there#place-indefinites) / *nowhere* / *everywhere* | B |
 | `aol blar` (in a question) | [*with what?*](/fill-ask-jobs#how) | B |
