@@ -3,7 +3,7 @@
  */
 import { defineCli } from "../src/define-cli.mjs";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { isParseRejection, loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { gapSite } from "../src/realize/gaps.js";
 import { spellGloss } from "../src/realize/realize.js";
@@ -100,12 +100,13 @@ function viewLines(text: string, has?: string): string[] {
   try {
     lines.push(`  parsed gloss: ${morphGlossLine(text, tables)}`);
   } catch (error) {
-    lines.push(`  parsed gloss: (none: ${(error as Error).message.split("\n")[0]})`);
+    if (!isParseRejection(error)) throw error;
+    lines.push(`  parsed gloss: (none: ${error.message.split("\n")[0]})`);
   }
   let readings;
   try {
     readings = readTurn(text, tables);
-  } catch (error) {
+  } catch (error) { // fallback: user input that is reported: readTurn throws a plain Error naming why the turn does not read
     return has ? [] : [...lines, `  does not read: ${(error as Error).message}`];
   }
   const meanings = project(readings, tables);

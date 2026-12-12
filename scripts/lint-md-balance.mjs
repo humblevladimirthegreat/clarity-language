@@ -175,8 +175,9 @@ async function exists(path) {
   try {
     await access(path);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    return false; // fallback: optional data: the path may be absent
   }
 }
 

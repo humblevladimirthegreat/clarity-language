@@ -20,6 +20,7 @@
 
 import { posix } from "node:path";
 
+import { invariant } from "../../src/assert.ts";
 import { isTrackedDoc } from "./doc-reads.ts";
 
 export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
@@ -226,7 +227,9 @@ function regeneratedSheetKeys(keys: readonly string[], changedPaths: readonly st
   for (const key of jobKeys) {
     const m = STALE_KEY.exec(key);
     if (!m || changed.has(`${SHEETS}${m[1]}`)) continue;
-    if (pageChanged || (BLOCK_INPUTS[m[2]!] ?? []).some((input) => changed.has(input))) explained.add(key);
+    const inputs = BLOCK_INPUTS[m[2]!];
+    invariant(inputs, `cheat sheet block \`${m[2]}\` has no entry in BLOCK_INPUTS (scripts/lib/changed-scope.ts)`);
+    if (pageChanged || inputs.some((input) => changed.has(input))) explained.add(key);
   }
   // Block-level keys name a sheet; the header and the "Run … --write" footer do not.
   const blockKeys = jobKeys.filter((k) => /\| [\w.-]+\.md: /.test(k));

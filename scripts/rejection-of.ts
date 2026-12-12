@@ -2,7 +2,7 @@
 // message and not its id; this prints the id.
 import { defineCli } from "../src/define-cli.mjs";
 import type { ClassifyTables } from "../src/parse/classify.js";
-import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { isParseRejection, loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { errorShape } from "../src/parse/inspect.js";
 import { unknownWordsWith } from "../src/parse/unknown-words.js";
 import { parseOne } from "./lib/engine-diff-shard.js";
@@ -12,7 +12,8 @@ function shapeId(text: string, result: unknown, tables: ClassifyTables): string 
   if (result) return unknownWordsWith(result, tables).find((word) => word.shape)?.shape?.id;
   try {
     parseWithTables(text, tables);
-  } catch (error) {
+  } catch (error) { // fallback: reported: a throw that is not a rejection already shows as its class name in `parseOne`'s value
+    if (!isParseRejection(error)) return undefined;
     return errorShape(error)?.id;
   }
   return undefined;

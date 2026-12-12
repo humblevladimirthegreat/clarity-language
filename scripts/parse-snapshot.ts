@@ -66,14 +66,9 @@ async function refParser(ref: string): Promise<{ sha: string; parse: Parse }> {
     // src/repo-paths.ts imports the sidebar order from the docs, as in src/find/rev-parser.ts: its functions, and the
     // data they import (an older ref has no reading-order.json, so each path is taken only when the ref has it).
     const order = ["reading-order.ts", "reading-order.json"].map((file) => `docs/grammar/.vitepress/lib/${file}`);
-    const paths = ["src", "data", "package.json", ...order].filter((path) => {
-      try {
-        execFileSync("git", ["cat-file", "-e", `${sha}:${path}`], { cwd: REPO_ROOT, stdio: "ignore" });
-        return true;
-      } catch {
-        return false;
-      }
-    });
+    const wanted = ["src", "data", "package.json", ...order];
+    const present = new Set(execFileSync("git", ["ls-tree", "--name-only", sha, "--", ...wanted], { cwd: REPO_ROOT, encoding: "utf8" }).split("\n"));
+    const paths = wanted.filter((path) => present.has(path));
     const tar = execFileSync("git", ["archive", sha, ...paths], { cwd: REPO_ROOT, maxBuffer: 1 << 30 });
     execFileSync("tar", ["-x", "-C", dir], { input: tar });
     buildSync({
@@ -94,7 +89,7 @@ async function refParser(ref: string): Promise<{ sha: string; parse: Parse }> {
 function outcome(parse: Parse, text: string): string {
   try {
     return JSON.stringify(parse(text));
-  } catch (error) {
+  } catch (error) { // fallback: reported: a throw is the recorded outcome, so a changed one shows in the diff
     return `error: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}`;
   }
 }

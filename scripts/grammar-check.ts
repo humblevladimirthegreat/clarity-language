@@ -27,7 +27,7 @@ import { buildLr1, groupConflicts } from "../src/grammar-check/lr1.js";
 import { eliminateEmpty, emptyDerivations } from "../src/grammar-check/normalize.js";
 import { enforceTokens } from "../src/parse/enforce.js";
 import { enforceTones } from "../src/parse/enforce-word.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { isParseRejection, loadDefaultTables } from "../src/parse/index.js";
 import { markContext } from "../src/parse/mark-context.js";
 import { parseSentenceTokens, sentenceGrammar } from "../src/parse/sentence-parser.js";
 import { SentenceParseError, takeAmbiguityReports } from "../src/parse/sentence-shapes.js";
@@ -113,20 +113,22 @@ function checkSpans(spans: { file: string; text: string }[]) {
       tokens = enforceTones(tokenizeUtterance(text, tables)).tokens;
       enforceTokens(tokens, tables);
       if (tokens.length === 0) continue;
-    } catch {
+    } catch (e) {
+      if (!isParseRejection(e)) throw e;
       continue; // Rejected before parsing: nothing to compare.
     }
-    let error: unknown;
+    let error: Error | undefined;
     try {
       parseSentenceTokens(tokens);
     } catch (e) {
+      if (!isParseRejection(e)) throw e;
       error = e;
     }
     const names = [...markContext(tokens).map((t) => t.tokenType.name), "EOF"];
     const result = countDerivations(bnf, names);
     if (error !== undefined) {
       if (result.count === 0) continue; // The gate-free grammar rejects it too.
-      const raw = error instanceof Error ? error.message : String(error);
+      const raw = error.message;
       const message = error instanceof SentenceParseError ? `parse: ${raw.replace(/'[^']*'/g, "'…'").slice(0, 120)}` : `after parse: ${raw.split(" — ")[0]!.replace(/^[^:]*: /, "")}`;
       const summary = rejects.get(message) ?? { message, inputs: 0, examples: [] };
       summary.inputs += 1;

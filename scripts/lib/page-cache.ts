@@ -16,11 +16,13 @@ const MISSING = "missing";
 
 const sha = (text: string | Buffer): string => createHash("sha1").update(text).digest("hex");
 
-function fileHash(path: string): string {
+/** `read` is the unpatched `readFileSync` while {@link PageCache.traced} watches reads, so hashing is not traced. */
+function fileHash(path: string, read: (path: string) => Buffer = fs.readFileSync): string {
   try {
-    return sha(fs.readFileSync(path));
-  } catch {
-    return MISSING;
+    return sha(read(path));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return MISSING; // fallback: optional data: a deleted dependency hashes as missing, which invalidates the cache
   }
 }
 
@@ -28,8 +30,9 @@ function listFiles(path: string, out: string[]): void {
   let stat: fs.Stats;
   try {
     stat = fs.statSync(path);
-  } catch {
-    return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return; // fallback: optional data: a covered path that does not exist adds no files
   }
   if (!stat.isDirectory()) {
     if (!/\.test\.ts$/.test(path)) out.push(path);
@@ -70,8 +73,9 @@ export class PageCache<T> {
     let stored: Stored<T>;
     try {
       stored = JSON.parse(fs.readFileSync(file, "utf8")) as Stored<T>;
-    } catch {
-      return;
+    } catch (error) {
+      if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      return; // fallback: optional data: a missing or unreadable cache starts empty
     }
     if (stored.version !== VERSION || stored.codeKey !== codeKey) return;
     if (Object.entries(stored.deps).some(([path, hash]) => fileHash(join(root, path)) !== hash)) return;
@@ -108,7 +112,7 @@ export class PageCache<T> {
       if (this.covered.some((c) => rel === c || rel.startsWith(`${c}/`)) || this.deps.has(rel)) return;
       // A file outside the repo (a temp file, a package) is not this cache's to watch.
       if (rel.startsWith("..") || isAbsolute(rel) || rel.startsWith("node_modules/")) return;
-      this.deps.set(rel, fileHash(resolve(path)));
+      this.deps.set(rel, fileHash(resolve(path), (p) => original(p)));
       this.dirty = true;
     };
     fs.readFileSync = ((...args: Parameters<typeof fs.readFileSync>) => {

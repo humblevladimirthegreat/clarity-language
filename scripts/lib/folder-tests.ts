@@ -15,6 +15,8 @@
  */
 import { posix } from "node:path";
 
+import { assertNever } from "../../src/assert.ts";
+
 /** Folders (repo-relative, no trailing slash) mapped to the test files (repo-relative, sorted) that list them. */
 export interface FolderTestIndex {
   /** Every folder a test lists, a recursive listing's included. */
@@ -157,8 +159,10 @@ class Scan {
         return this.resolveName(expr.name, depth);
       case "call":
         return this.resolveCall(expr, depth);
-      default:
+      case "other":
         return [];
+      default:
+        return assertNever(expr, "expression");
     }
   }
 

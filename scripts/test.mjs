@@ -109,8 +109,9 @@ try {
 let times = new Map();
 try {
   times = parseTimes(readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8"));
-} catch {
-  // No recorded times: every file weighs the same.
+} catch (error) {
+  if (error?.code !== "ENOENT") throw error;
+  // fallback: optional data: no recorded times, so every file weighs the same
 }
 const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root));
 const shards = plan.length;
@@ -188,11 +189,14 @@ if (record && !failed.length) {
   const aloneSeconds = (file) => {
     rmSync(alone, { force: true });
     spawnSync(tsx, ["--test", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${alone}`, file], { cwd: root, stdio: "ignore", timeout: 180_000, env: { ...process.env, CLAUDE_CODE_REMOTE: undefined } });
+    let log;
     try {
-      return JSON.parse(readFileSync(alone, "utf8")).files[file];
-    } catch {
-      return undefined;
+      log = JSON.parse(readFileSync(alone, "utf8"));
+    } catch (error) {
+      if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+      return undefined; // fallback: optional data: a run that crashed or timed out leaves no complete log, so no alone time
     }
+    return log.files[file];
   };
   const budgets = opts.budgets || process.env.TEST_BUDGETS === "1";
   const cost = testCostReport(root, tmpPath("logs"), tmpRel("logs", "test-cost.txt"), aloneSeconds, budgets);

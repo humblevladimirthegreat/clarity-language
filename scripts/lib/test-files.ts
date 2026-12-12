@@ -22,8 +22,9 @@ export function expandTestArgs(root: string, named: readonly string[]): string[]
     let isDir = false;
     try {
       isDir = statSync(abs).isDirectory();
-    } catch {
-      // Not on disk: the runner reports it, as before.
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      // fallback: user input that is reported: a path not on disk goes to the runner, which reports it
     }
     if (!isDir) {
       files.push(arg);

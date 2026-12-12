@@ -94,9 +94,11 @@ const order = [...readFileSync(orderFile, "utf8").matchAll(/"?link"?: ['"]\/([a-
 
 function spacing(page) {
   try {
-    return execFileSync("npx", ["--no-install", "tsx", "scripts/core-vocabulary.ts", "--for", `${page}:${bandLc}`, "--limit", "25"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return undefined;
+    return execFileSync("npx", ["--no-install", "tsx", "scripts/core-vocabulary.ts", "--for", `${page}:${bandLc}`, "--limit", "25"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    // fallback: optional data: a page with no checkpoint in this band; any other failure throws
+    if (String(error?.stderr ?? "").includes("No stage checkpoint")) return undefined;
+    throw error;
   }
 }
 

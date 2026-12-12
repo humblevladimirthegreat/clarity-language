@@ -47,7 +47,9 @@ export function readRunTimes(dir: string, pattern = "test-times-*.json"): RunTim
     let times: { files?: unknown; tests?: Record<string, number> } & Record<string, unknown>;
     try {
       times = JSON.parse(readFileSync(join(dir, log), "utf8"));
-    } catch {
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      // fallback: reported: a log a second writer cut is named in `skipped`
       out.skipped.push(log);
       continue;
     }

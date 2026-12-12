@@ -34,8 +34,9 @@ export function baselineWarning(text: string | null, fork: string): string | nul
   let saved: unknown = null;
   try {
     saved = text === null ? null : (JSON.parse(text) as { head?: unknown }).head;
-  } catch {
-    saved = null;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    saved = null; // fallback: reported: an unparsable baseline gets the no-head warning
   }
   if (typeof saved !== "string" || !saved) return "baseline has no head: the parent checkout runs verify -- --baseline --reuse";
   return saved === fork ? null : `baseline from ${saved.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`;
@@ -48,8 +49,9 @@ export function forkCommit(root: string): string {
     try {
       const head = (JSON.parse(readFileSync(file, "utf8")) as { head?: unknown }).head;
       if (typeof head === "string" && head) return head;
-    } catch {
-      // an unreadable record: HEAD below
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      // fallback: optional data: a record that is not JSON falls back to HEAD below
     }
   }
   const git = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });

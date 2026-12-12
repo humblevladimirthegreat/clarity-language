@@ -143,7 +143,7 @@ export async function checkLlmHealth(
         ? undefined
         : `Model "${resolved.model}" not in LM Studio. Available: ${models.slice(0, 5).join(", ")}${models.length > 5 ? ", ..." : ""}`,
     };
-  } catch (err) {
+  } catch (err) { // fallback: reported: an unreachable server is the check's answer, its message in `error`
     const message = err instanceof Error ? err.message : String(err);
     return {
       ok: false,
@@ -236,7 +236,7 @@ export async function chatCompletionJson<T>(
     try {
       const payload = extractJsonPayload(content);
       return parse(JSON.parse(payload));
-    } catch (err) {
+    } catch (err) { // fallback: model input that is reported: the reply is retried once, then the parse error is thrown
       lastError = err instanceof Error ? err : new Error(String(err));
       messages = [
         ...messages,

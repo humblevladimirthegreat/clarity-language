@@ -52,12 +52,7 @@ export function clusterMain(args: string[], tokensOf: (s: string) => number): vo
   const entries: { label: string; tokens: number }[] = [];
   for (const arg of args) {
     const p = parseClusterPath(arg);
-    let isFile = false;
-    try {
-      isFile = p !== null && statSync(p.path).isFile();
-    } catch {
-      isFile = false;
-    }
+    const isFile = p !== null && statSync(p.path, { throwIfNoEntry: false })?.isFile() === true;
     if (p === null || !isFile) {
       console.error(`--cluster takes files, each as PATH or PATH:START-END, not ${JSON.stringify(arg)}`);
       process.exit(1);

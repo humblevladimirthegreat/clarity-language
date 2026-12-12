@@ -32,13 +32,13 @@ export function parseOne(text: string, tables: ClassifyTables): Parsed {
   let result: ParseResult;
   try {
     result = parseWithTables(text, tables);
-  } catch (error) {
+  } catch (error) { // fallback: reported: any throw's id or class is the recorded value, so a new crash shows as an engine-diff change
     return { value: parseValue({ rejection: rejectionOf(error) }) };
   }
   let gloss: string;
   try {
     gloss = morphGlossLine(text, tables, { strict: true, parsed: result });
-  } catch (error) {
+  } catch (error) { // fallback: reported: a gloss throw's id or class is the recorded value, so a new crash shows as an engine-diff change
     gloss = `gloss error ${rejectionOf(error)}`;
   }
   return { value: parseValue({ gloss }), result };
@@ -65,7 +65,7 @@ function realizeItem(item: RealizeItem, tables: ClassifyTables): Realized {
 export function realizeOne(item: RealizeItem, tables: ClassifyTables): string {
   try {
     return realizeValue(realizeItem(item, tables));
-  } catch (error) {
+  } catch (error) { // fallback: reported: the throw's first line is the recorded value, so a new crash shows as an engine-diff change
     return realizeValue({ error: (error instanceof Error ? error.message : String(error)).split("\n")[0]! });
   }
 }

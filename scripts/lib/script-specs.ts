@@ -126,12 +126,15 @@ const NO_DEFINE_CLI = "the script does not read its arguments with defineCli";
 export function readHelpRun(run: HelpRun): SpecLookup {
   const why = run.stderr.trim().split("\n")[0] ?? "";
   if (run.code !== 0) return { error: `--help=json exited ${run.code}${why ? `: ${why}` : ""}` };
+  let json: unknown;
   try {
-    const json = JSON.parse(run.stdout) as unknown;
-    if (json && typeof json === "object" && "summary" in json) return { spec: specFlags(json) };
-  } catch {
-    // Not JSON: the script does not read its arguments with defineCli.
+    json = JSON.parse(run.stdout);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    // fallback: reported: output that is not JSON means the script does not read its arguments with defineCli
+    json = undefined;
   }
+  if (json && typeof json === "object" && "summary" in json) return { spec: specFlags(json) };
   return { error: `--help=json printed no spec: ${NO_DEFINE_CLI}` };
 }
 
@@ -154,8 +157,9 @@ function readCache(file: string): SpecCache {
   try {
     const cache = JSON.parse(readFileSync(file, "utf8")) as SpecCache;
     if (cache.version === 1 && cache.specs) return cache;
-  } catch {
-    // No cache yet, or a broken one: start over.
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    // fallback: optional data: no cache yet, or a broken one, starts over
   }
   return { version: 1, specs: {} };
 }
