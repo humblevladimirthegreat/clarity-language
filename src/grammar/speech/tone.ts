@@ -248,11 +248,11 @@ export const grammar = {
       { anchor: "tone-marks.md#showing-your-tone", quote: "A mark is never required, and it adds nothing when the words already say the tone.", why: "a sentence with no mark is plain; no form is ruled out" },
       { anchor: "tone-marks.md#showing-your-tone", quote: "`?` is the only mark that uses pitch: it raises the whole word it applies to.", why: "how `?` is said; no form is ruled out" },
       { anchor: "tone-marks.md#showing-your-tone", quote: "Here `!` applies to `zazozon`, and `vowurol` is only unsure:", why: "the reading of one example (`! zazozon ?vowurol.`, a `tone.mark.strong` witness); no form is ruled out" },
-      { anchor: "tone-marks.md#showing-your-tone", quote: "**Compare with:** `yel` asks a question; `?` only sounds unsure.", why: "a contrast of meanings; the rule is `sentenceEndMark` and `edge:tone` (voice only, never the act)" },
+      { anchor: "tone-marks.md#showing-your-tone", quote: "**Compare with:** `yel` asks a question; `?` only raises the voice.", why: "a contrast of meanings; the rule is `sentenceEndMark` and `edge:tone` (voice only, never the act)" },
       { anchor: "tone-marks.md#showing-your-tone", quote: "A mark adds no syllables in speech: you say the words it applies to in that voice.", why: "how a mark is said; no form is ruled out" },
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "The [speech act](/speech-moves#act-word-order) sets a default order, and a sentence in any other order means the same, so word order carries no emphasis.", why: "word order is speech-moves.md's (`act-word-order`); a pointer, no form is ruled out here" },
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "- If it only puts the new part first, with nothing to set it against (answering *What does Azozon see?* with *It's a cat that Azozon sees*), write the plain sentence.", why: "advice on translating an English cleft; no form is ruled out" },
-      { anchor: "tone-marks.md#intermediate-pick-one", quote: "`?` only sounds unsure; **`yem`** makes the whole turn a soft question. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "tone-marks.md#intermediate-pick-one", quote: "`?` only raises the voice; **`yem`** makes the whole turn a soft question. :::", why: "a practice answer's meaning; no form is ruled out" },
     ],
     pending: [
       { anchor: "tone-marks.md#showing-your-tone", quote: "Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same.", why: "the reading keeps the order (`mark ?!` and `mark !?`, reading.mjs), so a `same` pair on `tone.mark.stack` would fail (run-state R3, Differences)" },

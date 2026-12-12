@@ -287,7 +287,7 @@ row sentence.hJoinClose.JoinH | word | allowed
   accept: zazozon vowurol thahum blerulal thul.
 -->
 
-English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join is about the run of stance words it attaches to and nothing more, so it takes no part in which word covers which in the clause. The claim itself still stands, and its grounds are what the join denies or ranks. A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w)). (cue: same vowels as every other join.)
+English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join is about the run of stance words it attaches to, so it takes no part in which word covers which in the clause. The claim itself still stands, and its grounds are what the join denies or ranks. A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w)). (cue: same vowels as every other join.)
 
 > `zazozon vowurol thahum blerulal thul.`
 >

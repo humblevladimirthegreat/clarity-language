@@ -309,7 +309,7 @@ When a word inside a marked sentence or span has a mark attached to it, the atta
 
 To mix tones on one word, stack them there: `! zazozon ?!vowurol.` makes the walking both strong and unsure.
 
-**Compare with:** `yel` asks a question; `?` only sounds unsure. `yel zazozon vowurol.` asks *Does Azozon walk?*, while `? zazozon vowurol.` above states that Azozon walks, in an unsure voice. A mark can go on any word, including an act word, and the act stays the same: `!yel zazozon vowurol.` is still that question, with the louder voice on `yel`.
+**Compare with:** `yel` asks a question; `?` only raises the voice. `yel zazozon vowurol.` asks *Does Azozon walk?*, while `? zazozon vowurol.` above states that Azozon walks, in an unsure voice. A mark can go on any word, including an act word, and the act stays the same: `!yel zazozon vowurol.` is still that question, with the louder voice on `yel`.
 
 A mark adds no syllables in speech: you say the words it applies to in that voice. Moving a word adds no stress, so `&` is the only way to single out one word.
 
@@ -410,7 +410,7 @@ z-Azozon | v-see | ;d-trumpet
 
 z-Azozon | v-see | ?d-trumpet
 
-`?` only sounds unsure; **`yem`** makes the whole turn a soft question.
+`?` only raises the voice; **`yem`** makes the whole turn a soft question.
 :::
 
 #### Fix it {#intermediate-fix-it}

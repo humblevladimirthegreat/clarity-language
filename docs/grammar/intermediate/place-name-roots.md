@@ -20,13 +20,13 @@ Inbound links: npm run page-refs -- place-name-roots.md
 # Place-name roots {#place-name-roots-sitting}
 
 ### Place-name roots {#place-name-roots}
-<!-- Agent summary: a country or territory name is a root spelled from the English sound; it still starts and ends with a vowel. It may keep a consonant cluster from the English name (`avranza` from *France*). With no cluster: at least seven letters, ending in `n` + the last vowel (`azabana` from *Japan*), so it does not look like a three- or five-letter dictionary root. Endings as on any country root: `azabanan` Japan, `azabanam` Japanese (belonging to its people), `azabanal` its flag; `gavranzam` French. A person or place not in the lexicon can take the same spelling (the lexicon writes it for a name you type); to keep the original letters → a span. -->
+<!-- Agent summary: a country or territory name is a root spelled from the English sound; it still starts and ends with a vowel. It may keep a consonant cluster from the English name (`avranza` from *France*). With no cluster: at least seven letters, ending in `n` + the last vowel (`azabana` from *Japan*), so it does not look like a three- or five-letter dictionary root. Endings as on any country root: `azabanan` Japan, `gazabanam` Japanese (belonging to its people), `dazabanal` a Japanese flag; `gavranzam` French. A person or place not in the lexicon can take the same spelling (the lexicon writes it for a name you type); to keep the original letters → a span. -->
 
 A country or territory name is spelled from the English sound. The root still starts and ends with a vowel, and it has one of two shapes. Which one depends on whether the root keeps a consonant cluster (two consonants in a row).
 
 A root may keep a cluster from the English name: `avranza`, from *France*, has `vr` and `nz`. A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`. At that length it does not look like a three- or five-letter dictionary root.
 
-The endings are the ones any country root takes: `azabanan` is *Japan*, `azabanam` is *Japanese* (belonging to its people), and `azabanal` is its flag ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
+The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
 
 > `zazozon gavranzam.`
 >

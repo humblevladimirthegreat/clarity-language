@@ -229,7 +229,7 @@ After your sentence, write `yel` and a polar word as a turn of its own. It asks 
 |------|----|------|
 | `yalazun` *Alazun!* ([a call, `-n`](/speech-moves#vocative)) | | `zalazun vowurol` *Alazun walks* ([a subject](/speech-moves#vocative)) |
 | `yagayun` *Guard!* ([call the guard](/speech-moves#interjections-reactions)) | | `yagayul` *Guard!* ([an alarm](/speech-moves#interjections-reactions)) |
-| `yel` *question* ([asks](/questions#question)) | | `?` *unsure voice* ([only sounds unsure](/tone-marks#showing-your-tone)) |
+| `yel` *question* ([asks](/questions#question)) | | `?` *unsure voice* ([only raises the voice](/tone-marks#showing-your-tone)) |
 | `yul` *don't* ([prohibition](/speech-moves#speech-act-beginner)) | | `yuol` *no, false* ([answers a claim](/questions#polar-particle)) |
 | `yel yaol.` *…, right?* ([a check-back asks](/polar-inventory#check-backs)) | | `yaol.` *yes* ([an answer gives](/questions#polar-particle)) |
 | `thahum blar` *why?* ([the cause](/fill-ask-jobs#why)) | | `hewem blar` *like what?* ([a model to resemble](/fill-ask-jobs#how)) |

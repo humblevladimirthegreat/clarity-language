@@ -114,9 +114,9 @@ Two letters differ from English. `x` is the sound in the middle of *vision*, nev
 Audio is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) by [Peter Isotalo](https://commons.wikimedia.org/wiki/User:Peter_Isotalo), except /ɹ/ by [Erutuon](https://commons.wikimedia.org/wiki/File:Alveolar_approximant.ogg).
 
 ### Word edges
-<!-- Agent summary: a content word ends in one of `-l`, `-m`, `-n`, `-r`. Inside an ordinary word a consonant only starts a syllable and never closes one → split just before each consonant: `azozon` = *a-zo-zon*, `odozel` = *o-do-zel*. The final consonant closes the last syllable and is the audible end of the word. -->
+<!-- Agent summary: a content word ends in one of `-l`, `-m`, `-n`, `-r`. Inside an ordinary word (no seam, prefix or kept cluster inside it) a consonant only starts a syllable and never closes one → split just before each consonant: `azozon` = *a-zo-zon*, `odozel` = *o-do-zel*. The final consonant closes the last syllable and is the audible end of the word. -->
 
-A consonant inside an ordinary word always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
+A consonant inside an ordinary word (one with no seam joining two parts, no prefix, and no consonant cluster kept from a foreign name) always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
 
 `azozon` = *a-zo-zon*. `odozel` = *o-do-zel*.
 

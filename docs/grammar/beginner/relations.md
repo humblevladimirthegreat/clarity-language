@@ -5,10 +5,10 @@ checkpoint:
   status: exists
   setting: a tool crib
   introduces: >-
-    Hosted pair for likeness **`hewem`**, exactly like **`wuhuram hewem`**, like and nothing else **`hewel`** / **`gewel`**, exchange **`heham`**, proxy
-    **`hanem`**
+    Hosted pair for likeness **`hewem`**, exactly like (a degree word before the likeness word), like and nothing else **`hewel`** /
+    **`gewel`**, exchange **`heham`**, proxy **`hanem`**
   notes: >-
-    Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
+    Recycle clause hosted `/b/`, hooks extra-noun, and very-and-slightly **`wuhuram`** (exactly like **`wuhuram hewem`**). No *between*, no of-relations, **`blarl`** only after
     **`hewem`**, for an event model. Not **`hahebam`**
 movedFrom:
   - from: /exactly-like.html

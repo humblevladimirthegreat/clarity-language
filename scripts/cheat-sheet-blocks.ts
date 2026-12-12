@@ -256,9 +256,28 @@ function memberRules(m: MemberProfile): RuleRow[] {
   return rows.map((row) => ({ word: cap(memberName(m)), ...row }));
 }
 
+/**
+ * A family with an operand (`uom` and the word right after it) is one frame about just that word, so it stays off the
+ * text-order row: it keeps text order only against the families its text anchors name, and a frame of an operand family
+ * elsewhere in the clause takes no order against it.
+ */
+function operandRules(p: FamilyProfile, word: string): RuleRow[] {
+  if (!p.operand) return [];
+  const textWith = (p.text ?? []).filter((t) => t.with);
+  if (!textWith.length) throw new Error(`the operand family \`${p.family}\` names no family it keeps text order with (its textCites \`with\`)`);
+  const others = orList(p.operand.families.map(familyName));
+  return [
+    ...textWith.map((t) => {
+      const names = t.with!.map(familyName);
+      return { word, rule: `Against ${[...names.slice(0, -1), `or ${names.at(-1)}`].join("; ")}: the earlier covers the later`, anchors: t.anchors };
+    }),
+    { word, rule: `Its order with ${others} elsewhere in the clause changes nothing`, anchors: [p.operand.anchor] },
+  ];
+}
+
 function familyRules(p: FamilyProfile): RuleRow[] {
   const word = cap(familyName(p.family));
-  const rows: RuleRow[] = [];
+  const rows: RuleRow[] = [...operandRules(p, word)];
   if (p.order === "covers") rows.push({ word, rule: "Covers its whole clause, wherever it sits", anchors: [p.orderAnchor!] });
   if (p.order === "commutes") rows.push({ word, rule: "Changes nothing claimed, so its place changes nothing", anchors: [p.orderAnchor!] });
   if (p.remark) rows.push({ word, rule: "A remark: stays yours and outside what is asked", anchors: [p.remark] });
@@ -268,7 +287,7 @@ function familyRules(p: FamilyProfile): RuleRow[] {
 }
 
 function profileRows(params: Params): string {
-  const textOrder = PROFILES.filter((p) => p.order === "text").map((p) => familyName(p.family));
+  const textOrder = PROFILES.filter((p) => p.order === "text" && !p.operand).map((p) => familyName(p.family));
   const rows: RuleRow[] = [
     { word: cap(textOrder.join("; ")), rule: "The earlier covers the later", anchors: [TEXT_ORDER] },
     ...PROFILES.flatMap(familyRules),

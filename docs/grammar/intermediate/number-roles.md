@@ -41,8 +41,8 @@ In the other six roles, what the number means comes from two things together: th
 |------|---------|----------|-----------|-----------|
 | `/v/` the act | add N, increase by N | remove N, decrease by N | come in Nth, rank as Nth | enter or dial the digits N |
 | `/h/` how often | N times, ×N | ÷N, into N parts, every Nth † | for the Nth time | a clock time or a date |
-| `/y/` a cheer | *N more!* | *N short!* | *Nth!*, a place cheer | *N!*, the digits read out |
-| `/x/` a list point | corroborating point N † | independent point N † | point N | cite label N, *item N* |
+| `/y/` a shout | *N more!* | *N short!* | *Nth!*, a place cheer | *N!*, the digits read out |
+| `/x/` a list label | corroborating point N † | independent point N † | point N | cite label N, *item N* |
 | `/w/` a scale place | *not used* † | *not used* † | Nth place on the scale (from 2) | *not used* † |
 | `/th/` how likely | N percent likely † | *not used* with digits † | N-th hand (from 2) † | according to source N † |
 

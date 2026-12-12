@@ -150,7 +150,7 @@ To check which one you mean, put *whether* in place of *if*, the test from [depe
 > "Alazun sees, in the case that Azozon walks."
 
 ### Only if, and if and only if {#only-if}
-<!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
+<!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`). Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #only-if | rows 05caef02776c | prose a8958e1fa884 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/causation/core.ts)
@@ -198,7 +198,7 @@ After a noun with no verb, the hinge is `gebem`:
 
 With a whole sentence as the condition, write `thebem blarl` and say the condition as the next sentence, as you do after `thohem blarl`. As a plain noun, the same root is `zebel` *a paper-roll*.
 
-On a command, `thebem blarl` reads as [`thohem blarl` does](#if): the listener checks the condition once, when they carry out the command, and does nothing if it doesn't hold or they can't tell.
+On a command, `thebem blarl` reads as [`thohem blarl` does](#if): the listener checks the condition once, when they carry out the command, and does nothing if it doesn't hold or they can't tell. So on a command the two hinges give the same instruction, and you can use either one.
 
 > `yol vowurol thebem blarl zalazun vehohel.`
 >

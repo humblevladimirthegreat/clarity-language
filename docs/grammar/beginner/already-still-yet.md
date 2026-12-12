@@ -169,6 +169,8 @@ The word `huvum` can also end a standing order, a command with `hual` or with li
 >
 > "Walk no longer."
 
+This command ends the order and leaves walking allowed. The prohibition `yul vowurol.` (*don't walk*) [ends the order too](restrictors.md), but it forbids walking from then on as well.
+
 The ending says how settled the current stage is, on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY: `-l` at the settled end, `-m` in the middle, `-r` at the passing end. Use `-m` when it could change back, or when you don't know. Use `-l` when it is not expected to. Use `-r` when it holds only for now: it is likely to change back soon.
 
 On *not yet*, the ending says how firmly you expect the change instead. Use `-m` when you expect it, or when you don't say how firmly. Use `-l` when you are sure it will come: *not yet, but it will*. Use `-r` when it may never come.

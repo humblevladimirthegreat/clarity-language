@@ -384,7 +384,7 @@ Here are a signed offset and FORMER, each counted from 22 July:
 >
 > "As of 22 July, Azozon's always singing was already in the past."
 
-The pair may also sit right before `hual`. It is not one of the restrictor's occasions, which are occasion words, so it still sets whose-now, as [FORMER](/residue-and-former#former-climate) keeps its own reading there.
+The pair may also come right before `hual`. It is not one of the occasions `hual` lists, because those are occasion words, so it still sets whose-now there, just as [FORMER](/residue-and-former#former-climate) keeps its own reading before `hual`.
 
 [MAY](/knowing#may), [CAUSE](/cause#mechanism), and every other stance still count from speech-now. Channel words, apart from LIVE at the snapshot, still say how *you* know at speech-now.
 
@@ -486,7 +486,7 @@ Unlike the event pair, stance *as-of* also takes a signed offset from speech-now
 
 That's how you report a change of mind: *I was fairly sure on the 22nd* takes `thenam`, *I'm unsure now* takes no pair, and both are true.
 
-A channel can stand beside the pair. It says how you know, as you speak, what you thought then:
+A channel word can go beside the pair. It says how you know, as you speak, what you thought then:
 
 > `zalazun thevum thenam bl_#22,7 thomam vudurul.`
 >

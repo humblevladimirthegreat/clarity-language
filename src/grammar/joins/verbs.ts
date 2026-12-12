@@ -250,7 +250,7 @@ export const grammar = {
       },
       reads: { class: "detail:adverb", classKey: "unit:h", classAnchor: "clause.md#adverbs-h" },
       status: "allowed",
-      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "The join is about the run of stance words it attaches to and nothing more, so it takes no part in which word covers which in the clause." },
+      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "The join is about the run of stance words it attaches to, so it takes no part in which word covers which in the clause." },
       accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thahum blerulal thohem blalazun thol.", "zazozon vowurol thahum blerulal thal."],
       reject: [],
       differ: [["zazozon vowurol thahum blerulal thul.", "zazozon vowurol vul thahum blerulal."]],
