@@ -1,13 +1,10 @@
 // The retro pack's File closure measure: which calls read a file, which reads come after the file was closed, and the
 // section's lines; and the closed files of a handoff read from git.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git } from "./git-run.ts";
+import { testRepo } from "./test-repo.ts";
 import { callReadPaths, callReads, closedAt, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
@@ -82,18 +79,8 @@ describe("file closure", () => {
   });
 
   it("reads a handoff from a real repository's commit", () => {
-    const root = mkdtempSync(join(tmpdir(), "closure-"));
-    try {
-      const run = (...args: string[]) => assert.ok(git(root, ...args).ok, args.join(" "));
-      run("init", "-q");
-      mkdirSync(join(root, "docs", "plans", "active"), { recursive: true });
-      writeFileSync(join(root, "docs", "plans", "active", "demo.md"), "# Demo\n\n## Closed files\n\n- `scripts/a.ts`\n");
-      run("add", ".");
-      run("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "handoff");
-      assert.deepEqual(closedAt(root, "HEAD", "demo"), ["scripts/a.ts"]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    const root = testRepo({ files: { "docs/plans/active/demo.md": "# Demo\n\n## Closed files\n\n- `scripts/a.ts`\n" }, message: "handoff" });
+    assert.deepEqual(closedAt(root, "HEAD", "demo"), ["scripts/a.ts"]);
   });
 
   it("counts a subagent's reads of a file its owner read before starting it, or an earlier subagent read", () => {
