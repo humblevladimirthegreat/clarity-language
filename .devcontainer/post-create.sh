@@ -37,7 +37,8 @@ sudo chown -R node:node /home/node/.claude
 move_allow_scripts
 
 sudo apt-get update
-sudo apt-get install -y python3-venv
+# earlyoom: started by post-start.sh, it ends a runaway process before the machine freezes.
+sudo apt-get install -y python3-venv earlyoom
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
