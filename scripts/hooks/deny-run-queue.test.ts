@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -12,6 +12,8 @@ import { createStore, storePath } from "../lib/backlog-store.ts";
 import { forgetStore, storeFor } from "../lib/backlog-store-for.ts";
 import { seedSessionBuild, seedRoot } from "../lib/backlog-store-seed.ts";
 import type { MainCheckout } from "../lib/checkouts.ts";
+import { gitCalls, gitFail, mockGit } from "../lib/git-mock.ts";
+import { git } from "../lib/git-run.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
@@ -317,11 +319,11 @@ describe("deny-run-queue: session build's claims", () => {
     assert.equal(claimNotAlone("npm run run-story -- --status | head"), false);
   });
 
-  it("reads the claim from the clone's store file", () => {
+  it("reads the claim from the clone's store file, in a real repo", () => {
     const clone = mkdtempSync(join(tmpdir(), "deny-run-queue-clone-"));
     try {
-      const init = spawnSync("git", ["init", "-q", clone], { encoding: "utf8" });
-      assert.equal(init.status, 0, init.stderr);
+      const init = git(clone, "init", "-q");
+      assert.ok(init.ok, init.out);
       const seeded = seedRoot(clone as MainCheckout, []);
       seedSessionBuild(clone as MainCheckout, "foo", { sessions: ["session_me"] });
       const dump = seeded.dump();
@@ -341,18 +343,23 @@ describe("deny-run-queue: session build's claims", () => {
     }
   });
 
-  it("reads an absent store as no claim, and throws when the store cannot be read", () => {
+  it("reads an absent store as no claim, and throws when the store cannot be read or git names no common dir", () => {
     const clone = mkdtempSync(join(tmpdir(), "deny-run-queue-clone-"));
     try {
-      const init = spawnSync("git", ["init", "-q", clone], { encoding: "utf8" });
-      assert.equal(init.status, 0, init.stderr);
+      const run = mockGit({ "rev-parse --git-common-dir": ".git" });
       const input = { session_id: "session_me", cwd: clone, tool_input: { command: "npm run run-story -- foo --session" } };
-      assert.equal(storedClaim(clone, "foo"), null);
-      assert.equal(decision(input).permissionDecision, "allow");
-      const file = storePath(clone);
+      const claimOf = (id: string) => storedClaim(clone, id, run);
+      assert.equal(storedClaim(clone, "foo", run), null);
+      assert.equal(decision(input, claimOf).permissionDecision, "allow");
+      assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
+      assert.equal(run.mock.calls[0]?.arguments[0], clone);
+      assert.equal(storedClaim("", "foo", run), null);
+      const file = join(clone, ".git", "backlog", "store.db");
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, "not a database, just text that sqlite cannot open as one\n".repeat(200));
-      assert.throws(() => decision(input), /cannot read the backlog store .*store\.db/);
+      assert.throws(() => decision(input, claimOf), /cannot read the backlog store .*store\.db/);
+      const outside = mockGit({ "rev-parse": gitFail("fatal: not a git repository") });
+      assert.throws(() => storedClaim(clone, "foo", outside), /git rev-parse --git-common-dir failed in .*: fatal: not a git repository/);
     } finally {
       forgetStore(clone);
       rmSync(clone, { recursive: true, force: true });

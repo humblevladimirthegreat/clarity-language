@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
+import { git } from "./lib/git-run.ts";
 import { tokensOf } from "./outline.ts";
 import { deliver, runProcedure } from "./procedure.ts";
 
@@ -55,8 +55,9 @@ for (const [file, text] of Object.entries(pages)) {
   mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), text);
 }
-execFileSync("git", ["init", "-q"], { cwd: root });
-execFileSync("git", ["add", "-A"], { cwd: root });
+// A real repo: `--edits` and `--runs` list the meta pages git tracks (`loadMetaPages`).
+assert.ok(git(root, "init", "-q").ok);
+assert.ok(git(root, "add", "-A").ok);
 
 const run = (...args: string[]) => runProcedure(args, root);
 const THINGS_FILE = "docs/meta/procedures/things.md";
