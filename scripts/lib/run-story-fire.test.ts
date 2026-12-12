@@ -105,10 +105,12 @@ describe("run-story fire", () => {
   });
 
   it("reads the id and token from the environment, else the .env, naming a missing key", () => {
-    assert.deepEqual(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a", AGEBEN_ROUTINE_TOKEN: "b" }), { id: "a", token: "b" });
-    assert.match(String(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a" })), /AGEBEN_ROUTINE_TOKEN/);
-    assert.match(String(routineEnv(dir, {})), /AGEBEN_ROUTINE_ID/);
+    const ownEnv = (cwd: string) => join(cwd, ".env");
+    assert.deepEqual(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a", AGEBEN_ROUTINE_TOKEN: "b" }, ownEnv), { id: "a", token: "b" });
+    assert.match(String(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a" }, ownEnv)), /AGEBEN_ROUTINE_TOKEN/);
+    assert.match(String(routineEnv(dir, {}, ownEnv)), /AGEBEN_ROUTINE_ID/);
     writeFileSync(join(dir, ".env"), "AGEBEN_ROUTINE_ID=from-file\nAGEBEN_ROUTINE_TOKEN=\"tok\"\n");
+    // The real lookup once: git names no main checkout for a folder outside a repo, so the folder's own .env is read.
     assert.deepEqual(routineEnv(dir, {}), { id: "from-file", token: "tok" });
   });
 
