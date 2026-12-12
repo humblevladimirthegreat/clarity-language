@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { loadBacklog, storyText } from "./backlog.ts";
 import { backlogRules } from "./backlog-commands.ts";
-import { loadFiles, parseStoryFile } from "./backlog-files.ts";
+import { loadFiles, MIGRATION_SUBJECT, parseStoryFile } from "./backlog-files.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
-import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
+import { type LegacyFixture, type LegacyFixtureOptions, legacyFiles, legacyFixture, legacyGitAnswers } from "./backlog-legacy-fixture.ts";
 import { type MigrateOutcome, type MigrateViews, type MigrateWriteOptions, type Migration, migrateDryRun, migrateWrite } from "./backlog-migrate.ts";
 import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId, epicFile } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
-import { type GitMock, gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git, type GitRun } from "./git-run.ts";
+import { type GitAnswer, type GitMock, gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git, type GitResult } from "./git-run.ts";
 
 // test-process: own
 
@@ -24,7 +25,7 @@ const NOW = "2026-02-01T00:00:00.000Z";
 const now = (): Date => new Date(NOW);
 const LAST_LINE = "dry run: no database was written and no file changed";
 
-/** Every file under `dir`, git's own too, as `path size mtime`, sorted. */
+/** Every file under `dir` as `path size mtime`, sorted. */
 function listing(dir: string, rel = ""): string[] {
   return readdirSync(join(dir, rel), { withFileTypes: true })
     .flatMap((entry) => {
@@ -36,16 +37,21 @@ function listing(dir: string, rel = ""): string[] {
     .sort();
 }
 
+/** The first words of the git commands `run` ran, each once. */
+const verbs = (run: GitMock): string[] => [...new Set(gitCalls(run).map((call) => call.split(" ")[0]!))];
+
 describe("migrateDryRun on the fixture backlog", () => {
   let fixture: LegacyFixture;
   let result: Migration;
+  let run: GitMock;
   let filesBefore: string[];
   let filesAfter: string[];
 
   before(() => {
-    fixture = legacyFixture();
+    fixture = legacyFiles();
+    run = mockGit(legacyGitAnswers());
     filesBefore = listing(fixture.root);
-    result = migrateDryRun(fixture.root, { now });
+    result = migrateDryRun(fixture.root, { now, git: run });
     filesAfter = listing(fixture.root);
   });
   after(() => {
@@ -127,10 +133,10 @@ describe("migrateDryRun on the fixture backlog", () => {
     ]);
   });
 
-  it("changes no file under the root, and leaves git with nothing to report", () => {
+  it("changes no file under the root, and runs only git commands that read", () => {
     assert.deepEqual(filesAfter, filesBefore);
-    assert.ok(filesBefore.some((line) => line.startsWith(".git/")) && filesBefore.some((line) => line.startsWith(`${STORIES_DIR}/`)));
-    assert.deepEqual(git(fixture.root, "status", "--porcelain"), { ok: true, out: "" });
+    assert.ok(filesBefore.some((line) => line.startsWith(`${STORIES_DIR}/`)));
+    assert.deepEqual(verbs(run), ["rev-parse", "log", "branch"]);
   });
 });
 
@@ -281,11 +287,52 @@ const NEW_FILE = `---\n${JSON.stringify({ epic: null, after: [], related: [], si
 /** A state file of the fixture's story `bare`, which has none in git. */
 const UNTRACKED = `${STORIES_DIR}/bare.state.json`;
 
-/** The real git, but for the commands `answers` names by their first word, which it answers in git's place. */
-const gitBut = (answers: Readonly<Record<string, ReturnType<GitRun>>>): GitRun => mock.fn<GitRun>((cwd, ...args) => answers[args[0]!] ?? git(cwd, ...args));
+/** A story file written after the fixture's last commit, which git has no commit of. */
+const FRESH = `${STORIES_DIR}/fresh.md`;
 
-/** A git that refuses every commit. */
-const refusingCommits = (): GitRun => gitBut({ commit: gitFail("refused") });
+/** The id of `HEAD` before the move, and after the commit the mocked git takes. */
+const HEAD = "dc876b13de3d884d7c3f780d43b44bb8b2d29d33";
+const COMMIT = "2".repeat(40);
+
+/** The state files of the fixture's last commit. */
+const trackedStates = (opts: LegacyFixtureOptions): string[] => [`${DONE_STORIES_DIR}/finished.state.json`, ...(opts.misfit !== false ? [`${STORIES_DIR}/misfit.state.json`] : []), `${STORIES_DIR}/planned.state.json`];
+
+/**
+ * `git ls-files -s -z -- <path>` in the fixture, as git prints it: the mode, the blob's id, stage 0 and the path; nothing
+ * for a file written after the last commit. The id is git's hash of the file as it is on disk, which is as committed
+ * when the migration asks: before it writes.
+ */
+const indexLine: GitAnswer = (args, cwd) => {
+  const path = args.at(-1)!;
+  if (path === UNTRACKED || path === FRESH || !existsSync(join(cwd, path))) return "";
+  const bytes = readFileSync(join(cwd, path));
+  return `100644 ${createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex")} 0\t${path}\0`;
+};
+
+/**
+ * A git for the fixture built with `opts`, by default without the misfit story, the cloud record and the run branch:
+ * its history (`legacyGitAnswers`), the checkout on `main` at `HEAD`, its index, and a commit that moves HEAD to
+ * `COMMIT`. `answers` replaces any of it. Each text is the real git's: the real-repository tests compare them.
+ */
+function fixtureGit(answers: Parameters<typeof mockGit>[0] = {}, opts: LegacyFixtureOptions = { misfit: false, blocking: false }): GitMock {
+  let head = HEAD;
+  const states = trackedStates(opts);
+  return mockGit({
+    ...legacyGitAnswers(opts),
+    "rev-parse --git-common-dir": ".git",
+    "rev-parse --verify -q HEAD": () => head,
+    "rev-parse HEAD": () => head,
+    // The state files git holds: all of them under the glob, else those of the paths given.
+    "ls-files -z --": (args) => (args[3]!.startsWith(":(glob)") ? states : args.slice(3).filter((path) => states.includes(path))).map((path) => `${path}\0`).join(""),
+    "ls-files -s -z --": indexLine,
+    "symbolic-ref": "main",
+    add: "",
+    commit: () => ((head = COMMIT), ""),
+    reset: "",
+    "update-index": "",
+    ...answers,
+  });
+}
 
 /** Closes and forgets the store a migration left provided for `root`, then removes the folder. */
 function drop(root: string, made: boolean): void {
@@ -294,22 +341,80 @@ function drop(root: string, made: boolean): void {
   rmSync(root, { recursive: true, force: true });
 }
 
+// The one test against a real repository: the move itself, through the real git, which is the default.
+describe("migrateWrite on the fixture repository", () => {
+  /** The commands of a mocked move that ask git for the git folder, the index and the branch, each with the mocked git's answer. */
+  function mockedReads(): { args: string[]; answer: GitResult }[] {
+    const files = legacyFiles({ misfit: false, blocking: false });
+    let outcome: MigrateOutcome | undefined;
+    try {
+      writeFileSync(join(files.root, UNTRACKED), "{}\n");
+      const run = fixtureGit();
+      outcome = migrateWrite(files.root, { now, views: storyView, git: run });
+      return run.mock.calls.map((call) => ({ args: call.arguments.slice(1), answer: call.result! })).filter(({ args }) => /^(rev-parse --git-common-dir|ls-files|symbolic-ref)\b/.test(args.join(" ")));
+    } finally {
+      drop(files.root, outcome?.did === "migrated");
+    }
+  }
+
+  it("moves the backlog out of the files in one commit on main of exactly the paths it changed, git answering as the mocked git does, and a second run changes nothing", () => {
+    const fixture = legacyFixture({ misfit: false, blocking: false });
+    let outcome: MigrateOutcome | undefined;
+    try {
+      writeFileSync(join(fixture.root, UNTRACKED), "{}\n");
+      const headBefore = sh(fixture.root, "rev-parse", "HEAD");
+      const textsBefore = backlogTexts(fixture.root);
+      // What the mocked git says of this repository's git folder, index and branch is what git says of them before the
+      // move. Its answers on the history are compared in backlog-legacy.test.ts.
+      const reads = mockedReads();
+      assert.deepEqual(reads.map(({ args }) => [args.join(" "), git(fixture.root, ...args)]), reads.map(({ args, answer }) => [args.join(" "), answer]));
+      assert.equal(reads.length, 13);
+
+      outcome = migrateWrite(fixture.root, { now, views: storyView });
+      assert.equal(outcome.did, "migrated", outcome.lines.join("\n"));
+
+      // The history's values are in the store: each priority with who set it and when, and each first commit.
+      const store = storeFor(fixture.root);
+      assert.deepEqual(
+        Object.keys(fixture.stories).map((id) => [id, store.story(storyId(id))!.priority, store.story(storyId(id))!.created]),
+        Object.entries(fixture.stories).map(([id, want]) => [id, want.priority, want.created]),
+      );
+      assert.deepEqual(store.epic(epicFile("paced.md")), { priority: fixture.epics["paced.md"]!.priority, created: fixture.epics["paced.md"]!.created });
+
+      // A second run finds the store it made in the git folder, and changes nothing.
+      const textsAfter = backlogTexts(fixture.root);
+      assert.equal(migrateWrite(fixture.root, { now, views: storyView }).did, "current");
+      assert.deepEqual(backlogTexts(fixture.root), textsAfter);
+
+      // One commit on main, of each path the move changed but the state file git never held, which is only deleted.
+      const changed = Object.keys(textsBefore).filter((path) => path !== UNTRACKED && textsAfter[path] !== textsBefore[path]).sort();
+      assert.equal(changed.length, 9);
+      assert.equal(sh(fixture.root, "rev-list", "--count", `${headBefore}..HEAD`), "1");
+      assert.equal(sh(fixture.root, "rev-parse", "HEAD~1"), headBefore);
+      assert.equal(sh(fixture.root, "symbolic-ref", "--short", "HEAD"), "main");
+      assert.deepEqual(sh(fixture.root, "diff", "--name-only", "--no-renames", headBefore, "HEAD").split("\n").sort(), changed);
+      assert.equal(existsSync(join(fixture.root, UNTRACKED)), false);
+      assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+    } finally {
+      drop(fixture.root, outcome?.did === "migrated");
+    }
+  });
+});
+
 describe("migrateWrite on the fixture backlog", () => {
   let fixture: LegacyFixture;
+  let run: GitMock;
   let outcome: MigrateOutcome;
-  let headBefore: string;
   let textsBefore: Record<string, string>;
   let textsAfter: Record<string, string>;
 
   before(() => {
-    fixture = legacyFixture({ misfit: false, blocking: false });
-    writeFileSync(join(fixture.root, STORIES_DIR, "fresh.md"), NEW_FILE);
-    sh(fixture.root, "add", "-A");
-    sh(fixture.root, "commit", "-q", "-m", "fresh: a new story");
-    headBefore = sh(fixture.root, "rev-parse", "HEAD");
+    fixture = legacyFiles({ misfit: false, blocking: false });
+    writeFileSync(join(fixture.root, FRESH), NEW_FILE);
     writeFileSync(join(fixture.root, UNTRACKED), "{}\n");
     textsBefore = backlogTexts(fixture.root);
-    outcome = migrateWrite(fixture.root, { now, views: storyView });
+    run = fixtureGit();
+    outcome = migrateWrite(fixture.root, { now, views: storyView, git: run });
     textsAfter = backlogTexts(fixture.root);
   });
   after(() => drop(fixture.root, outcome?.did === "migrated"));
@@ -373,45 +478,43 @@ describe("migrateWrite on the fixture backlog", () => {
     assert.deepEqual(Object.keys(textsAfter).filter((path) => path.endsWith(".state.json")), []);
   });
 
-  it("commits exactly those paths on main in one commit", () => {
-    assert.equal(sh(fixture.root, "rev-list", "--count", `${headBefore}..HEAD`), "1");
-    assert.equal(sh(fixture.root, "rev-parse", "HEAD~1"), headBefore);
-    assert.equal(sh(fixture.root, "symbolic-ref", "--short", "HEAD"), "main");
-    // The state file git does not track is deleted on disk only.
+  it("stages and commits exactly the paths it changed, once, and takes nothing back", () => {
     const changed = Object.keys(textsBefore).filter((path) => path !== UNTRACKED && textsAfter[path] !== textsBefore[path]).sort();
-    assert.deepEqual(sh(fixture.root, "diff", "--name-only", "--no-renames", headBefore, "HEAD").split("\n").sort(), changed);
     assert.equal(changed.length, 9);
-    assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+    const writes = gitCalls(run).filter((call) => !["rev-parse", "log", "branch", "ls-files", "symbolic-ref"].includes(call.split(" ")[0]!));
+    assert.deepEqual(writes.map((call) => call.split(" -- ")[0]), ["add --all", `commit --only --quiet -m ${MIGRATION_SUBJECT}`]);
+    assert.deepEqual(writes.map((call) => call.split(" -- ")[1]!.split(" ").sort()), [changed, changed]);
   });
 
   it("deletes a state file git does not track on disk, and leaves it out of the commit", () => {
     assert.equal(existsSync(join(fixture.root, UNTRACKED)), false);
-    assert.ok(!sh(fixture.root, "diff", "--name-only", headBefore, "HEAD").split("\n").includes(UNTRACKED));
+    assert.deepEqual(gitCalls(run).filter((call) => /^(add|commit) /.test(call) && call.includes(UNTRACKED)), []);
+    // git was asked which of the state files it holds, the untracked one among them.
+    assert.ok(gitCalls(run).includes(`ls-files -z -- ${[...trackedStates({ misfit: false }), UNTRACKED].sort().join(" ")}`), gitCalls(run).join("\n"));
   });
 
-  it("says a second run finds the store at the code's version, and changes nothing", () => {
-    const head = sh(fixture.root, "rev-parse", "HEAD");
-    const again = migrateWrite(fixture.root, { now, views: storyView });
+  it("says a second run finds the store at the code's version, and asks git only where the store is", () => {
+    const second = fixtureGit();
+    const again = migrateWrite(fixture.root, { now, views: storyView, git: second });
     assert.deepEqual([again.did, again.code], ["current", 0]);
     assert.match(again.lines[0]!, new RegExp(`is at version ${STORE_VERSION}, as this code is: nothing to do$`));
-    assert.equal(sh(fixture.root, "rev-parse", "HEAD"), head);
+    assert.deepEqual(gitCalls(second), ["rev-parse --git-common-dir"]);
     assert.deepEqual(backlogTexts(fixture.root), textsAfter);
   });
 });
 
 describe("migrateWrite refuses, changing nothing", () => {
   /**
-   * Runs `migrateWrite` on a fixture, with a git that answers its reads by `answers` over a history with no priority
-   * commit and a checkout on `main`, and returns the outcome with whether any file under the root changed. Every git
-   * command it ran only reads.
+   * Runs `migrateWrite` on the fixture's files built with `opts`, with the fixture's git but for `answers`, and returns
+   * the outcome with whether any file under the root changed. Every git command it ran only reads.
    */
-  function refusal(opts: Parameters<typeof legacyFixture>[0], more: Partial<MigrateWriteOptions> = {}, answers: Parameters<typeof mockGit>[0] = {}): { outcome: MigrateOutcome; same: boolean; db: string[] } {
-    const fixture = legacyFixture(opts);
+  function refusal(opts: LegacyFixtureOptions, more: Partial<MigrateWriteOptions> = {}, answers: Parameters<typeof mockGit>[0] = {}): { outcome: MigrateOutcome; same: boolean; db: string[] } {
+    const fixture = legacyFiles(opts);
     try {
-      const run = mockGit({ "rev-parse": "true", log: "", "branch -r": "", "ls-files": "", "symbolic-ref": "main", ...answers });
+      const run = fixtureGit(answers, opts);
       const before = listing(fixture.root);
       const outcome = migrateWrite(fixture.root, { now, views: storyView, git: run, ...more });
-      assert.deepEqual([...new Set(gitCalls(run).map((call) => call.split(" ")[0]))].filter((verb) => !["rev-parse", "log", "branch", "ls-files", "symbolic-ref"].includes(verb!)), []);
+      assert.deepEqual(verbs(run).filter((verb) => !["rev-parse", "log", "branch", "ls-files", "symbolic-ref"].includes(verb)), []);
       return { outcome, same: JSON.stringify(listing(fixture.root)) === JSON.stringify(before), db: dbFiles(fixture.root) };
     } finally {
       drop(fixture.root, false);
@@ -420,7 +523,7 @@ describe("migrateWrite refuses, changing nothing", () => {
   const LAST = "migrate --write refused: no database was written and no file changed";
 
   it("with a cloud record and a run branch on the remote", () => {
-    const { outcome, same, db } = refusal({ misfit: false }, {}, { "branch -r": "  origin/main\n  origin/run/planned" });
+    const { outcome, same, db } = refusal({ misfit: false });
     assert.deepEqual([outcome.did, outcome.code], ["refused", 1]);
     assert.deepEqual(outcome.lines, [
       "a story in the cloud would bring its old-format state back when it lands: planned",
@@ -459,36 +562,9 @@ describe("migrateWrite refuses, changing nothing", () => {
 });
 
 describe("migrateWrite undoes a move that went wrong", () => {
-  const HEAD = "1".repeat(40);
-  /** The fixture's two state files git tracks, as `ls-files -z` lists them. */
-  const TRACKED = [`${DONE_STORIES_DIR}/finished.state.json`, `${STORIES_DIR}/planned.state.json`].join("\0");
-
-  /**
-   * A git for the fixture: a history with no priority commit, the checkout on `main` at `HEAD`, the two tracked state
-   * files, and a commit that moves HEAD; `answers` replaces any of it.
-   */
-  function movingGit(answers: Parameters<typeof mockGit>[0] = {}): GitMock {
-    let head = HEAD;
-    return mockGit({
-      "rev-parse --git-common-dir": ".git",
-      "rev-parse --is-inside-work-tree": "true",
-      "rev-parse": () => head,
-      log: "",
-      "branch -r": "",
-      "ls-files": TRACKED,
-      "ls-files -s": "",
-      "symbolic-ref": "main",
-      add: "",
-      commit: () => ((head = "2".repeat(40)), ""),
-      reset: "",
-      "update-index": "",
-      ...answers,
-    });
-  }
-
   /** Runs `migrateWrite` with `views` and `run` on the fixture, checks that the database is gone and the files are as they were, and returns the outcome with the git commands that put the commit and the index back. */
   function undone(views: MigrateViews, run: GitMock, prepare: (root: string) => void = () => {}): { outcome: MigrateOutcome; resets: string[] } {
-    const fixture = legacyFixture({ misfit: false, blocking: false });
+    const fixture = legacyFiles({ misfit: false, blocking: false });
     try {
       prepare(fixture.root);
       const before = backlogTexts(fixture.root);
@@ -505,7 +581,7 @@ describe("migrateWrite undoes a move that went wrong", () => {
 
   it("when a view reads differently after the move, naming the difference", () => {
     let calls = 0;
-    const { outcome, resets } = undone((root) => ({ ...storyView(root, new Date(NOW)), "next --count 10": ["1. alpha", calls++ ? "2. carried" : "2. audited"] }), movingGit());
+    const { outcome, resets } = undone((root) => ({ ...storyView(root, new Date(NOW)), "next --count 10": ["1. alpha", calls++ ? "2. carried" : "2. audited"] }), fixtureGit());
     assert.deepEqual(outcome.lines, [
       "`next --count 10` reads differently after the migration, at line 2: before `2. audited`, after `2. carried`",
       "migrate --write failed: the database was deleted and every file put back as it was",
@@ -518,19 +594,19 @@ describe("migrateWrite undoes a move that went wrong", () => {
     const { outcome, resets } = undone((root) => {
       if (calls++) throw new Error("the view broke");
       return storyView(root, new Date(NOW));
-    }, movingGit());
+    }, fixtureGit());
     assert.equal(outcome.lines[0], "reading the views after the move failed: the view broke");
     assert.deepEqual(resets, [`reset -q --soft ${HEAD}`, `reset -q ${HEAD}`]);
   });
 
   it("when git refuses the commit, putting the index back and taking no commit back", () => {
-    const { outcome, resets } = undone(storyView, movingGit({ commit: gitFail("refused") }));
+    const { outcome, resets } = undone(storyView, fixtureGit({ commit: gitFail("refused") }));
     assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
     assert.deepEqual(resets, [`reset -q ${HEAD}`]);
   });
 
   it("when git refuses the commit, putting back a state file git does not track", () => {
-    const { outcome } = undone(storyView, movingGit({ commit: gitFail("refused") }), (root) => writeFileSync(join(root, UNTRACKED), "{}\n"));
+    const { outcome } = undone(storyView, fixtureGit({ commit: gitFail("refused") }), (root) => writeFileSync(join(root, UNTRACKED), "{}\n"));
     assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
   });
 });
