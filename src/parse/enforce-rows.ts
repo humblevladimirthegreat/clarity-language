@@ -566,9 +566,13 @@ export function unitRole(unit: Unit): string | undefined {
   return undefined;
 }
 
-/** What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more than one. */
-const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readonly string[]) => string>> = {
+/**
+ * What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more
+ * than one; in a clause, the edges of the island of clauses it holds (`islandClauseWhole`), else the row's own detail.
+ */
+const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readonly string[]) => string | undefined>> = {
   island: (units, roles) => (units.length === 0 ? "{ }" : roles.length > 1 ? `{ … } (${roles.join(" + ")})` : "{ … }"),
+  clause: (units) => (units.some((unit) => unit.kind === "island" && islandClauseGroup(unit.island.units)) ? "{ … }" : undefined),
 };
 
 /**
