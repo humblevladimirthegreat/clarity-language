@@ -61,3 +61,7 @@ Each finished epic's *Decided by agent* entries, and each lone story's plan's, m
 ## epic `simplify-hooks-relations.md`, 2026-12-12
 
 Decided by agent (`simplify-hooks-relations-landmarks`): a hook's landmark list writes every member `bl-`; a hooked join as a hook's landmark takes `bl-`; a hook + plain `/b/` at the front or after a linker is glue + recipient; the rejection is `hookPlainLandmark` (closed, D-22). No open decisions.
+
+## epic `simplify-clause-words.md`, 2026-12-12
+
+*Decided by agent:* 2026-12-11, `simplify-clause-words-reach-and-seams`: `roles.md` comes before `label-seams.md` and `compounds.md` on the reading path, so it keeps teaching `u` / `o`, adds only that a role word's reach is required and sits at the front, and points back to both owners from its *See also* (exempt from the forward-link lint), high, not flagged, 9ba127634.
