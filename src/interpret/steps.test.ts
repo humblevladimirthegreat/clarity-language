@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { readText } from "./read.js";
-import { asMember, claimMemberLists, collective, compoundHeads, memberList, universalInstance } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, memberList, openCount, universalInstance } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
@@ -63,6 +63,17 @@ describe("steps: infer", () => {
     assert.equal(claimMemberLists(unpaired.claim, unpaired).size, 0);
     const together = read("[z-Azozon | z-Alazun | z-and] | v-walk-x");
     assert.equal(claimMemberLists(together.claim, together).size, 0);
+  });
+
+  it("collectives.md#verbs-v: a counted object with a plain verb gives no member list; the per-member count keeps it", () => {
+    const counted = readText("zazozon zalazun zal dogozelx gragel vayebel.", tables)[0]!;
+    assert.ok(openCount(counted.claim));
+    assert.equal(claimMemberLists(counted.claim, counted).size, 0);
+    const each = readText("zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.", tables)[0]!;
+    assert.ok(!openCount(each.claim));
+    assert.equal(claimMemberLists(each.claim, each).size, 1);
+    const plain = readText("zazozon zalazun zal dogozelx vayebel.", tables)[0]!;
+    assert.ok(!openCount(plain.claim));
   });
 
   it("list-structure.md#a-word-for-the-whole-list: a member takes the SHARED details after the join", () => {
