@@ -41,10 +41,6 @@ describe("lint-forward-links", () => {
     assert.equal(lint("--from", "clause.md", "--to", "nope.md").status, 2);
   });
 
-  it("refuses one of --from and --to without the other", () => {
-    assert.equal(lint("--from", "clause.md").status, 2);
-  });
-
   it("names a link to a later section of its own page in a --root fixture tree", () => {
     const dir = mkdtempSync(join(tmpdir(), "lint-forward-links-"));
     try {

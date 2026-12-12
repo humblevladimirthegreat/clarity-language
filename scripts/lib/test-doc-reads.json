@@ -1320,7 +1320,7 @@
     "reads": []
   },
   "scripts/lint-forward-links.test.ts": {
-    "hash": "59cc3eef74bb",
+    "hash": "2c4f2d94986f",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
