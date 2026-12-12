@@ -58,6 +58,9 @@ export function childEnv(): NodeJS.ProcessEnv {
 
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
 
+/** What runAgent reaches outside the process: the spawn of `claude`, and the clock its start and end are read from. */
+export type AgentSys = { spawn: typeof spawn; now: () => Date };
+
 /**
  * The child processes running now. Each starts in a process group of its own (`detached`), so a Ctrl-C in the
  * runner's terminal reaches only the runner, which then lets the running phase or agent finish (a graceful stop).
@@ -137,14 +140,16 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
  * Runs one queue agent as a `claude -p` process and waits for it. The run merger keeps
  * AGENTS.md (they work as the session the user talks to would), and `claude -p` waits for any worker one starts. Its result is
  * the JSON file its prompt names, read only when written during this run. `run` reads its HEAD and line counts; default: the real git.
+ * `sys` swaps the spawn and the clock (a test passes fakes).
  */
-export async function runAgent(launch: AgentLaunch, run?: GitRun): Promise<AgentRun> {
+export async function runAgent(launch: AgentLaunch, run?: GitRun, sys: Partial<AgentSys> = {}): Promise<AgentRun> {
+  const { spawn: startChild, now }: AgentSys = { spawn, now: () => new Date(), ...sys };
   const session = launch.resume ?? randomUUID();
   const log = agentLogPath(launch);
   const result = resultPath(launch.cwd, launch);
   const runs = runsPath(launch.cwd);
   for (const file of [log, result, runs]) mkdirSync(dirname(file), { recursive: true });
-  const start = new Date();
+  const start = now();
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
   const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd, run);
@@ -155,14 +160,14 @@ export async function runAgent(launch: AgentLaunch, run?: GitRun): Promise<Agent
   const jsonFd = openSync(json, "w");
   // The retro's and the applier's agent files omit AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
   const env = { ...childEnv(), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
-  const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", jsonFd, fd], detached: true }));
+  const child = track(startChild("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", jsonFd, fd], detached: true }));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
     child.on("close", (code, signal) => resolve(code ?? (signal ? 128 : 1)));
   });
   closeSync(fd);
   closeSync(jsonFd);
-  const end = new Date();
+  const end = now();
   let parsed: unknown | null = null;
   if (existsSync(result) && statSync(result).mtimeMs >= start.getTime() - RESULT_MTIME_SLACK_MS) {
     try {
