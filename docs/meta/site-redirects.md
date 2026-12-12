@@ -6,15 +6,15 @@ Do **not** keep a `coordination.md` (or any retired filename) in `docs/grammar/`
 
 ## Where moves live
 
-Each `movedFrom` entry has `from`, the retired VitePress route (`/coordination.html` for a retired page, `/causation.html#intermediate` for a retired fragment); for a fragment, `to`, the id it lands on (none for the page top); and, for a page, an optional `note` on why it moved. [`scripts/site-redirects.json`](../../scripts/site-redirects.json) `pageMoves` holds only moves whose target is no grammar page (none today), as `from`, `to`, `note` objects with root-absolute `.html` paths under `/grammar/` (`cleanUrls` is off).
+A page's `movedFrom` entries (their fields are the type in [`src/lint/moved-from.ts`](../../src/lint/moved-from.ts)) hold each retired VitePress route that lands on it, a retired page or a retired fragment. [`scripts/site-redirects.json`](../../scripts/site-redirects.json) `pageMoves` holds only moves whose target is no grammar page, with root-absolute `.html` paths under `/grammar/` (`cleanUrls` is off).
 
-`npm run move-heading`, `npm run peel-headings`, `npm run peel-band` and `npm run retarget-id` write their fragment entries themselves. `npm run rename-language` leaves a page's `movedFrom` block as written. `transformPageData` in `config.ts` drops `checkpoint` and `movedFrom` from the page data shipped to the browser.
+`npm run move-heading`, `npm run peel-headings`, `npm run peel-band` and `npm run retarget-id` write their fragment entries themselves. `npm run rename-language` leaves a page's `movedFrom` block as written.
 
 ## What the build already does
 
-`npm run build` runs [`scripts/publish-docs-extras.mjs`](../../scripts/publish-docs-extras.mjs), which writes the root redirect, the 404 page, a stub per retired page and `dist/amplify-redirects.json`, from both sources (`loadSiteRedirects` in [`scripts/lib/site-redirects.ts`](../../scripts/lib/site-redirects.ts), which reads `loadPageMoves` of [`src/lint/moved-from.ts`](../../src/lint/moved-from.ts)). Stubs work before the console is updated; a real **HTTP 301** and **404 status** need the Amplify rules.
+`npm run build` writes the root redirect, the 404 page, a stub per retired page and `dist/amplify-redirects.json` from both sources. Stubs work before the console is updated; a real **HTTP 301** and **404 status** need the Amplify rules.
 
-Amplify never sees `#fragments`, and browsers keep the hash when the **path** 301s. The theme maps retired fragments on the client: the VitePress data loader [`hash-redirects.data.ts`](../../docs/grammar/.vitepress/lib/hash-redirects.data.ts) gathers every page's fragment entries, and `applyHashRedirect` in [`hash-redirect.ts`](../../docs/grammar/.vitepress/lib/hash-redirect.ts) applies them.
+Amplify never sees `#fragments`, and browsers keep the hash when the **path** 301s, so the theme maps retired fragments on the client ([`hash-redirect.ts`](../../docs/grammar/.vitepress/lib/hash-redirect.ts)).
 
 ## Add a remap (page rename)
 
