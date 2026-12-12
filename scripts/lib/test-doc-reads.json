@@ -56,6 +56,25 @@
     "hash": "2251cff65601",
     "reads": []
   },
+  "scripts/cheat-sheet-blocks.test.ts": {
+    "hash": "7d21bf4af092",
+    "reads": [
+      "docs/grammar/advanced/usually-vs-must.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/how-you-feel.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/feelings.md",
+      "docs/grammar/intermediate/for-a-sake.md",
+      "docs/grammar/intermediate/holder.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/more-turn-words.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/residue-and-former.md",
+      "docs/grammar/intermediate/want-and-decide.md"
+    ]
+  },
   "scripts/conduct.test.ts": {
     "hash": "f29547fa2caa",
     "reads": []
