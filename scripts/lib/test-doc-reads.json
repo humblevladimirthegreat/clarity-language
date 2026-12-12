@@ -3153,6 +3153,10 @@
     "hash": "40e30dd6b8bb",
     "reads": []
   },
+  "src/parse/fail-loudly.test.ts": {
+    "hash": "92b655ff3662",
+    "reads": []
+  },
   "src/parse/gloss-inverse.test.ts": {
     "hash": "188cc0845cb8",
     "reads": [
@@ -3186,8 +3190,12 @@
       "docs/grammar/"
     ]
   },
+  "src/parse/morph-gloss-labels.test.ts": {
+    "hash": "4c0415d32ecd",
+    "reads": []
+  },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "ded59645dd9f",
+    "hash": "9c81eac43764",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -3628,7 +3636,7 @@
     "reads": []
   },
   "src/spec/ir.test.ts": {
-    "hash": "087b93d5ede0",
+    "hash": "d7c386b9176f",
     "reads": []
   },
   "src/spec/prompt.test.ts": {

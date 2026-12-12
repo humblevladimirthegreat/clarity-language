@@ -95,8 +95,9 @@ const BODY_PROBES = ["probe_prefixedX", "probe_prefixedPlain", "probe_prefixedJo
 function tryStartRule(input: string, startRule: string): MorphWord | undefined {
   try {
     return peggyParse(input, { startRule: startRule as "start" }) as MorphWord;
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (error instanceof PeggySyntaxError) return undefined;
+    throw error;
   }
 }
 
@@ -114,7 +115,8 @@ export function parseNumberStem(text: string): NumberStem | undefined {
   let stem: NumberStem | undefined;
   try {
     stem = peggyParse(text, { startRule: "probe_numberStem" }) as NumberStem;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof PeggySyntaxError)) throw error;
     stem = undefined;
   }
   if (numberStemMemo.size >= NUMBER_STEM_MEMO_CAP) numberStemMemo.clear();

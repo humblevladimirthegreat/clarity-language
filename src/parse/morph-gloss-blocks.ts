@@ -4,6 +4,7 @@ import { type ClassifyTables } from "./classify.js";
 import { WordParseError } from "./word.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { type CompareMorphGlossResult, type ExampleBlockPair, type TeachBlock } from "./morph-gloss-tables.js";
+import { isParseRejection } from "./try-parse.js";
 
 /** A morph line in compare form: NFC, trimmed, one space each side of every ` | ` separator, runs of spaces collapsed. */
 export function normalizeMorphLine(line: string): string {
@@ -34,6 +35,7 @@ export function compareMorphGloss(
     );
     return { ok: expected === actual, expected, actual };
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     const parseError = error instanceof WordParseError
       ? error.message
       : error instanceof Error
@@ -74,8 +76,9 @@ export function morphRedundantWithLoose(
   let canonical: string;
   try {
     canonical = normalizeMorphLine(morphGlossLine(normalizeAgeben(ageben), tables, { strict: true }));
-  } catch {
-    return false;
+  } catch (error) {
+    if (isParseRejection(error)) return false;
+    throw error;
   }
   if (canonical.includes(" | ")) return false;
   const looseNorm = normalizeLooseEnglish(loose);

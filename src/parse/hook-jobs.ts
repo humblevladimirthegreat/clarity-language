@@ -16,6 +16,7 @@
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
+import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
@@ -98,8 +99,13 @@ function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boo
     case "writingSpan":
     case "island":
       return true;
-    default:
+    case "vp":
+    case "linker":
+    case "hook":
+    case "clauseCoord":
       return false;
+    default:
+      return assertNever(prev, "unit");
   }
 }
 

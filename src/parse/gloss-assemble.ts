@@ -5,6 +5,7 @@ import { leafCandidates } from "./gloss-leaf.js";
 import { type Node, unquote } from "./gloss-tree.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
+import { isParseRejection } from "./try-parse.js";
 
 const WRITTEN_BRACKET: Record<string, [string, string]> = {
   CITE: ["[", "]"],
@@ -112,8 +113,9 @@ export function resolve(pieces: Piece[], tables: ClassifyTables, finish: (words:
     const line = render(pieces, choice);
     try {
       if (normalizeMorphLine(morphGlossLine(line, tables)) === target) return [line];
-    } catch {
-      // Try the next combination.
+    } catch (error) {
+      // A rejected combination: try the next.
+      if (!isParseRejection(error)) throw error;
     }
     let k = choice.length - 1;
     while (k >= 0 && choice[k] === slots[k]!.alts.length - 1) {

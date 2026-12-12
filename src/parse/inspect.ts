@@ -5,6 +5,7 @@
  */
 
 import { classify, markMentions, type ClassifyTables } from "./classify.js";
+import { assertNever } from "../assert.js";
 import { morphGlossBrackets } from "./morph-gloss.js";
 import { senseLabel } from "./morph-gloss-labels.js";
 import type { WordBrackets } from "./gloss-structure.js";
@@ -24,6 +25,7 @@ import type {
 import { scanChunks } from "./span-scan.js";
 import { parseWord, WordParseError } from "./word.js";
 import { withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
+import { isParseRejection } from "./try-parse.js";
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
@@ -316,8 +318,11 @@ function familyChips(family: MorphWordFamily): string[] {
     }
     case "foreign":
       return ["foreign", family.payload];
-    default:
+    case "tag":
+    case "say":
       return [];
+    default:
+      return assertNever(family, "word family");
   }
 }
 
@@ -745,6 +750,7 @@ export function inspectText(text: string, tables: ClassifyTables): InspectResult
           gloss: glossFor(word, tables),
           chips: chipsFor(word),
         });
+        // fallback: user-typed input; the inspector shows the error on its token.
       } catch (error) {
         allWordsOk = false;
         tokens.push({
@@ -791,6 +797,7 @@ export function inspectText(text: string, tables: ClassifyTables): InspectResult
     attachRelated(tokens, constructions, parsed.resolve?.anaphors ?? []);
     attachWhy(tokens, parsed.resolve?.shared ?? []);
     return { tokens, constructions, parsed };
+    // fallback: user-typed input; the inspector shows the error as the sentence warning.
   } catch (error) {
     const sentenceWarning =
       error instanceof SentenceParseError
@@ -807,8 +814,9 @@ function attachBrackets(tokens: InspectToken[], text: string, tables: ClassifyTa
   let brackets: WordBrackets[];
   try {
     brackets = morphGlossBrackets(text, tables);
-  } catch {
-    return;
+  } catch (error) {
+    if (isParseRejection(error)) return;
+    throw error;
   }
   let k = 0;
   for (const token of tokens) {

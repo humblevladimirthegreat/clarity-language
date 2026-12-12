@@ -28,7 +28,14 @@ function topicOf(link: Link, tables: ClassifyTables): SpecTopic | undefined {
   const ending = link.values?.["ending"];
   if (root === undefined || ending === undefined) return undefined;
   if (link.kind !== "topic" && link.key !== "unit:linker") return undefined;
-  return { root, ending, gloss: rootSense(root, ending as Ending, tables) };
+  // A compound topic's root is its roots joined by `x` (read-context.ts), glossed root by root as the morph gloss
+  // glosses an x word (`deadline-x-cost`); a name ending titles the name (`Ana-x-Ageran`), never a lexicon row.
+  const roots = link.values?.["built"] === "compound" ? root.split("x") : [root];
+  const named = ending === "n" || ending === "ln";
+  const gloss = roots
+    .map((r, i) => rootSense(r, ending as Ending, tables, { named, nameLast: named && i === roots.length - 1 }))
+    .join("-x-");
+  return { root, ending, gloss };
 }
 
 /** Every kind the readings give, in order, without repeats. */

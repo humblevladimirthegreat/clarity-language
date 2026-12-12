@@ -16,6 +16,7 @@ import { morphGlossLine } from "./morph-gloss.js";
 import { parseWithTables } from "./parse-core.js";
 import { listMarkdown } from "../markdown-files.js";
 import { REPO_ROOT } from "../repo-paths.js";
+import { isParseRejection } from "./try-parse.js";
 
 /**
  * One example: an example block's Ageben lines joined and its one free English line, or a table
@@ -72,8 +73,9 @@ export function examplePair(example: DocExample, source: string, tables: Classif
     const parsed = parseWithTables(ageben, tables, { constructions: true });
     gloss = morphGlossLine(ageben, tables, { strict: true, parsed });
     constructions = parsed.constructions ?? [];
-  } catch {
-    return null;
+  } catch (error) {
+    if (isParseRejection(error)) return null;
+    throw error;
   }
   if (gloss.includes('←"')) return null;
   if (extraParens(split.parts.join(" "), gloss) > 0) return null;

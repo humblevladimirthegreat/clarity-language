@@ -4,6 +4,7 @@
  * payloads). A word no rule reads is unknown (an unlisted root) or ordinary.
  */
 
+import { assertNever } from "../assert.js";
 import {
   parseCompoundCsv,
   potentialCompoundSplits,
@@ -282,8 +283,16 @@ export function lexiconContentRoots(
       return family.leftRoots;
     case "hookCompound":
       return [family.leftRoot];
-    default:
+    case "number":
+    case "hook":
+    case "joinMarker":
+    case "writingSpan":
+    case "foreign":
+    case "tag":
+    case "say":
       return [];
+    default:
+      return assertNever(family, "word family");
   }
 }
 

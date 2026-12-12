@@ -4,6 +4,7 @@
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
 import { expandFiles } from "../grammar/expand.js";
+import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
 import type { AtPosition, ConstructionRow, Count, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
@@ -684,7 +685,9 @@ let unitListHookRows: RejectionRow[] | undefined;
 /** Runs the unit-list hook rows on a hook the site found; the site gives its job and the unit after it. */
 export function enforceUnitListHook(placed: Placed): void {
   unitListHookRows ??= UNIT_LIST_HOOK_ROWS.map((id) => {
-    const row = rejectionRow(id, ROWS.get(id)?.shape ?? "placement");
+    const shape = ROWS.get(id)?.shape;
+    invariant(shape !== undefined, `no grammar row ${id}`);
+    const row = rejectionRow(id, shape);
     if (row.shape !== "placement" && row.shape !== "partner") throw new Error(`grammar row ${id}: a unit-list hook row is a placement or partner row`);
     if (row.predicate || row.at || row.notAt || row.atOnly || row.count) throw new Error(`grammar row ${id}: a unit-list hook row has no predicate, at, notAt, atOnly or count`);
     if (row.shape === "partner") checkUnitPartner(id, row.partner!);

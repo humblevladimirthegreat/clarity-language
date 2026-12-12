@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, morphRedundantWithLoose, normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { loadDefaultTables } from "./index.js";
+import { isParseRejection } from "./try-parse.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = loadDefaultTables();
@@ -940,5 +941,27 @@ describe("morphGlossLine — from … to", () => {
 
   it("keeps the straddling form as two extra nouns", () => {
     expectLine("zazozon ul bl_9 vowurol oel bl_17.", "z-Azozon | [from | bl-_9] | v-walk | [toward | bl-_17]");
+  });
+});
+
+describe("morphGlossLine — fails loudly (code-layout.md#fail-loudly)", () => {
+  it("rethrows a parse stage's TypeError instead of glossing word by word", () => {
+    // `sakeRoots` is read by the parse's word checks on a lateral (enforce-word.ts), not by classify.
+    const brokenSakeRoots = new (class extends Set<string> {
+      override has(): boolean {
+        throw new TypeError("broken sake roots");
+      }
+    })();
+    const broken = { ...tables, sakeRoots: brokenSakeRoots };
+    assert.equal(morphGlossLine("gewuhothazozon zazozon vowurol.", tables), "g-west-th-Azozon | z-Azozon | v-walk");
+    assert.throws(() => morphGlossLine("gewuhothazozon zazozon vowurol.", broken), TypeError);
+    // A cite span's payload is glossed on its own; a TypeError there is not a payload to quote as written.
+    assert.equal(morphGlossLine("d[gewuhothazozon zazozon vowurol.]", tables), "d-CITE[g-west-th-Azozon | z-Azozon | v-walk]");
+    assert.throws(() => morphGlossLine("d[gewuhothazozon zazozon vowurol.]", broken), TypeError);
+  });
+
+  it("still glosses a rejected sentence word by word, and throws the rejection under strict", () => {
+    expectLine("zazozon vowurol vowurol vowurol.", "z-Azozon | v-walk | v-walk | v-walk");
+    assert.throws(() => morphGlossLine("zazozon vowurol vowurol vowurol.", tables, { strict: true }), (error) => isParseRejection(error));
   });
 });

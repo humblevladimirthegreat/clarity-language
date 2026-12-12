@@ -7,7 +7,7 @@
 import { classifyHits, type ClassifyHit, type ClassifyTables } from "./classify.js";
 import { segmentUtterance } from "./tokenize.js";
 import type { AmbiguityConflict } from "./types.js";
-import { parseWord, probeMorphWord } from "./word.js";
+import { parseWord, probeMorphWord, WordParseError } from "./word.js";
 
 function morphSignature(word: { family: unknown; pos?: string; ending?: string; gl?: boolean; bl?: boolean; plural?: boolean }): string {
   return JSON.stringify({
@@ -114,8 +114,9 @@ export function collectAmbiguity(text: string, tables: ClassifyTables): Ambiguit
     let chosen;
     try {
       chosen = parseWord(surface);
-    } catch {
-      continue;
+    } catch (error) {
+      if (error instanceof WordParseError) continue;
+      throw error;
     }
 
     for (const conflict of morphConflicts(surface)) {

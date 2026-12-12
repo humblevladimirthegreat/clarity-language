@@ -10,6 +10,7 @@ import { parseWithTables } from "./parse-core.js";
 import { unknownWordsWith, type UnknownWord } from "./unknown-words.js";
 import { WordParseError } from "./word.js";
 import { withShape } from "./word-shape-rows.js";
+import { isParseRejection } from "./try-parse.js";
 
 /** Which extra lines `reportInput` adds to an input's block, and whether an unknown word fails it. */
 export type ReportOptions = {
@@ -57,6 +58,7 @@ export function reportInput(input: string, tables: ClassifyTables, options: Repo
   try {
     result = parseWithTables(input, tables, { checkAmbiguity: options.checkAmbiguity, constructions: options.constructions });
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     lines.push(`  ${describeError(error, { rejections: options.rejections })}`);
     return { lines, failed: true };
   }
@@ -64,6 +66,7 @@ export function reportInput(input: string, tables: ClassifyTables, options: Repo
   try {
     lines.push(`  ${morphGlossLine(input, tables, { strict: true })}`);
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     // An unknown word has no sense to gloss; its own line below says so.
     if (unknown.length === 0) lines.push(`  no gloss: ${describeError(error).replace(/^ERROR /, "")}`);
   }

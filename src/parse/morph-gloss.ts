@@ -39,8 +39,10 @@ import { tryParseWithTables } from "./try-parse.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { parseWords } from "./word.js";
+import { isParseRejection, unlessRejected } from "./try-parse.js";
+import { assertNever } from "../assert.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
-import { houseCast, NUMBER_BLANK, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, type MorphGlossContext, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, NUMBER_BLANK, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, ordinalEnglish } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix } from "./morph-gloss-labels.js";
 
@@ -282,7 +284,9 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
     else {
       try {
         inner = unwrapLoneBracket(morphGlossLine(payload, tables));
-      } catch {
+      } catch (error) {
+        // A payload that is no Ageben (a resume, a fragment) is cited as written; any other throw is a bug.
+        if (!isParseRejection(error)) throw error;
         inner = quotePayload(payload);
       }
     }
@@ -298,13 +302,9 @@ function analyzeLine(
   const morphWords = parseWords(text);
   const words = classifyAll(morphWords, tables);
 
-  let parsed: ParseResult | undefined;
-  try {
-    parsed = options.parsed ?? parseWithTables(text, tables);
-  } catch (error) {
-    if (options.strict) throw error;
-    parsed = undefined;
-  }
+  // A rejected sentence is glossed word by word unless `strict`; any other throw in the parse is a bug and rethrows.
+  const parsed: ParseResult | undefined =
+    options.parsed ?? (options.strict ? parseWithTables(text, tables) : unlessRejected(() => parseWithTables(text, tables)));
   // A listed citation is a same-role word only in a clause, which the parse knows (same-role-words.md).
   if (parsed) {
     visitResult(parsed, {
@@ -479,7 +479,7 @@ export function sensePieces(
   }
   // A say word: reach, whose say, the answer, and how it stands (`h-episode-patient-ALLOW-said`; glosses.md § Round trip, *Say words*).
   if (family.kind === "say") {
-    return [[REACH_VOWEL[family.reach] ?? "reach", SAY_PART[family.part], SAY_ANSWER[family.answer], SAY_ENDING[word.ending ?? ""] ?? "say"].join("-")];
+    return [[labelOf(REACH_VOWEL, family.reach, "say reach"), labelOf(SAY_PART, family.part, "say part"), labelOf(SAY_ANSWER, family.answer, "say answer"), labelOf(SAY_ENDING, word.ending, "say ending")].join("-")];
   }
   const resume =
     (word.ending === "r" || (family.kind === "x" && family.xFamily === "pointer")) &&
@@ -491,7 +491,9 @@ export function sensePieces(
   if (resume) {
     // A role pointer glosses its reach, part, and which event, never the referent (glosses.md § Anaphors).
     if (family.kind === "x" && family.xFamily === "pointer") {
-      return [`←${pointerFront(family.reachVowel, family.part)}.${POINTER_VOWEL[family.pointerVowel ?? ""] ?? "pointer"}${POINTER_ENDING[word.ending ?? ""] ?? ""}`];
+      // **-r** is the participant itself and adds no suffix (pronouns.md#role-pointers).
+      const suffix = word.ending === "r" ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
+      return [`←${pointerFront(family.reachVowel, family.part)}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
     }
     // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
     // or bookmark, with the arrow (`h-←as-of.ledger`), never the snapshot it takes; a hosted `henam` is not a resume.
@@ -554,6 +556,6 @@ export function sensePieces(
     case "hookCompound":
       return [contentBody(word, [family.leftRoot], tables)];
     default:
-      return [word.reading];
+      return assertNever(family, "word family");
   }
 }

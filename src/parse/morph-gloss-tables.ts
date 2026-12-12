@@ -4,6 +4,21 @@ import { type HookJob } from "./hook-jobs.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
 
+/** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
+export class GlossLabelError extends Error {
+  override name = "GlossLabelError";
+}
+
+/**
+ * A closed gloss table's label for `key`; a missing key or row throws, naming the table, never a placeholder
+ * (code-layout.md#fail-loudly).
+ */
+export function labelOf(table: Readonly<Record<string, string>>, key: string | undefined, what: string): string {
+  const label = key !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
+  if (label === undefined) throw new GlossLabelError(`no ${what} gloss label for ${JSON.stringify(key)}`);
+  return label;
+}
+
 /** House-cast root → the given name it glosses as (glosses.md § House-cast given names). */
 export const houseCast = closedDerived(
   (): Record<string, string> =>
@@ -27,7 +42,8 @@ export const NUMBER_BLANK: Record<string, { ask: string; some: string }> = {
 export function numberMarkSuffix(word: LexWord, ctx: MorphGlossContext): string {
   if (word.family.kind !== "number") return "";
   // Spelled words carry the ending letter instead of a second-slot mark (`gram` = `g~+`).
-  return NUMBER_MARK_SUFFIX[word.family.writingEndingMark ?? SPELLED_ENDING_MARK[word.ending ?? ""] ?? ""] ?? "";
+  const mark = word.family.writingEndingMark ?? (word.ending ? SPELLED_ENDING_MARK[word.ending] : undefined);
+  return mark ? labelOf(NUMBER_MARK_SUFFIX, mark, "number mark") : "";
 }
 
 /** Special pronoun root → its gloss (`speaker`, `listener`, `interlocutors`; [pronouns.md § Special pronouns](../../docs/grammar/beginner/pronouns.md#special-pronouns)). */
@@ -299,12 +315,12 @@ export const ROLE_PART: Record<string, string> = {
 
 /** A role word's front: its label reach, then its part (`episode-agent`; glosses.md § Round trip). */
 export function roleFront(reach: string | undefined, part: string | undefined): string {
-  return `${REACH_VOWEL[reach ?? ""] ?? "reach"}-${ROLE_PART[part ?? ""] ?? "role"}`;
+  return `${labelOf(REACH_VOWEL, reach, "label reach")}-${labelOf(ROLE_PART, part, "role part")}`;
 }
 
 /** A role pointer's front: its label reach, then its part, spelled as `roleFront` spells a role word's (pronouns.md#role-pointers). */
 export function pointerFront(reach: string | undefined, part: string | undefined): string {
-  return `${REACH_VOWEL[reach ?? ""] ?? "reach"}-${ROLE_PART[part ?? ""] ?? "role"}`;
+  return `${labelOf(REACH_VOWEL, reach, "label reach")}-${labelOf(ROLE_PART, part, "role part")}`;
 }
 
 /** Role pointer ending suffix: **-l** a new one, **-m** a share; **-r** is the participant itself. */

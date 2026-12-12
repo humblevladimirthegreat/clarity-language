@@ -1,6 +1,6 @@
 // The slot readers: which words a grammar row's `Slot` picks out (`slotMatches`), and the build check that refuses a
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
-import { type SetName, GRAMMAR_SETS } from "../grammar/sets.generated.js";
+import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import type { HookJob } from "./hook-jobs.js";
@@ -75,7 +75,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
 };
 
 /** A set's members, from the generated tables. */
-const setMembers = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
+const setMembers = (set: SetName): readonly string[] => membersOf(set);
 
 /**
  * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
