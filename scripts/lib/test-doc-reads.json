@@ -333,6 +333,10 @@
     "hash": "4aa65b939e30",
     "reads": []
   },
+  "scripts/lib/backlog-store-upgrade-dry-run.test.ts": {
+    "hash": "fa48a860389f",
+    "reads": []
+  },
   "scripts/lib/backlog-store-wiring.test.ts": {
     "hash": "9b55745a4d34",
     "reads": []
