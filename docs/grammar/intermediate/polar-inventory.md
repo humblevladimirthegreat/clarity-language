@@ -23,7 +23,7 @@ Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
 - #the-six-polar-words: 1 construction home, 3 closed words, 5 grammar row cites (src/grammar/)
 - #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
-- #answer-command: 6 grammar row cites (src/grammar/)
+- #answer-command: 8 grammar row cites (src/grammar/)
 - #check-backs: 1 rejection, 1 grammar row cite (src/grammar/)
 - #confirming-a-negative: 1 grammar row cite (src/grammar/)
 - #yes-no-with-single-item-standalone: 4 grammar row cites (src/grammar/)
@@ -96,7 +96,7 @@ With `yual` you judge the question. It isn't a refusal to answer: for that, use 
 
 #### Three endings {#polar-endings}
 
-Each polar word takes one of three endings. They follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
+Each polar word takes one of three endings. A polar word is a closed vowel word, so, as on an [act word](/firm-soft#firm-or-soft-act), its ending grades how you hold it. The endings follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
 
 <!-- cheat-sheet: talking -->
 | | `-l` firm | `-m` soft | `-r` for now |
@@ -229,7 +229,7 @@ After [two stacked act words](more-turn-words.md#stacked-acts), answer the first
 >
 > "Could you walk?" "Sure."
 
-For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
+For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it. That is how a polar word [insists](more-turn-words.md#insisting): it is one answer, so you never say it twice. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
 
 > `yom vowurol zawan. !!yael.`
 >
@@ -252,6 +252,8 @@ This table sums up which words answer which kind of turn:
 | Command (`yol`) | `yaol`, refuse with `yuol` | `yaom`, refuse with `yuom` |
 | Loaded question | `yual` | `yuam` |
 | Declined question | `yoel` | `yoem` |
+
+In the [opening of a turn](/speech-moves#turn-edge), a polar word comes last, right before the body: where the act word would go in an answer, and after `yel` in a check-back. No act word follows it, because a polar word is one answer and a question after it is a second turn.
 
 A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn. After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*). When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
 

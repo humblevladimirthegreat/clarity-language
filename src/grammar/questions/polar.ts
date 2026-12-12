@@ -127,6 +127,8 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "A turn has one polar word." },
         { anchor: "questions.md#polar-particle", quote: "Don't stack two, and don't put one before an act word: an answer followed by a question is two turns." },
         { anchor: "polar-inventory.md#answer-command", quote: "After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn." },
+        { anchor: "polar-inventory.md#answer-command", quote: "No act word follows it, because a polar word is one answer and a question after it is a second turn." },
+        { anchor: "polar-inventory.md#answer-command", quote: "That is how a polar word [insists](more-turn-words.md#insisting): it is one answer, so you never say it twice." },
       ],
       accept: ["yaol. yel zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol. yuol."],
       reject: ["yael yal.", "yael yuel.", "yaol yel zazozon vowurol.", "yaol yuol.", "yaol yaol."],
