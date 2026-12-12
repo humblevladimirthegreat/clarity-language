@@ -158,7 +158,7 @@ A marker before a topic span works the same way:
 > "Now, about the word “odoze”: it is small."
 
 ### A span is an ordinary noun {#span-noun}
-<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A span on `/v/` (`v[vezohul]`) has no resume pronoun. -->
+<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. -->
 
 A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person. After a cite, `dwuder` is *that quote*: the latest thing done to.
 
@@ -178,7 +178,7 @@ With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of wh
 >
 > "Azozon saw kimchi. Alazun saw some too."
 
-An aside gives role pointers nothing to point back to. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.
+A pointer applies to the span as a whole, as any word in your sentence does, because a span is a [closed box](/spans#writing). An aside gives role pointers nothing to point back to, because it isn't in any role of the sentence. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.
 
 A span on `/v/` (`v[vezohul]`) has no resume pronoun.
 
@@ -210,7 +210,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 **Compare with:** the [mention](#mention) marker is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.
 
 ### One of a title (`^@`) {#one-of-a-title}
-<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln` ending; like `-ln` it brings a new thing into the conversation. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
+<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln` ending; like `-ln` it brings a new thing into the conversation. Two-row table: `-n` (`dazozon`) ↔ `@`, `-ln` (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
@@ -220,6 +220,13 @@ row span.mark.^@ | word | allowed
 -->
 
 A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln` it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
+
+So `@` and `^@` on a span do what `-n` and `-ln` do on a word:
+
+| Means | On a word | On a span |
+|-------|-----------|-----------|
+| the named thing itself | `-n`: `dazozon` | `@`: <code>d@&lt;iPhone&gt;</code> |
+| one thing the name applies to | `-ln`: `dazozoln` | `^@`: <code>d^@&lt;iPhone&gt;</code> |
 
 With `@` the sentence is about the product, and with `^@` it is about one phone:
 

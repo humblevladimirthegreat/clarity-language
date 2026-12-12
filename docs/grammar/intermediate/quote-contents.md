@@ -33,9 +33,9 @@ Inbound links: npm run page-refs -- quote-contents.md
 A cite holds someone else's words, with their own act word and their own topic. Your sentence around it keeps its own.
 
 ### Act words in a quote {#quote-acts}
-<!-- Agent summary: a quoted question or command keeps its own act word inside the cite (as it keeps a tone mark); the outer sentence is still your claim. `zazozon d[yel zalazun vowurol] vezuyol.` = Azozon said, "Does Alazun walk?"; `zalazun d[yol vowurol] vezuyol.` = Alazun said, "Walk!"; `yel zazozon d[zalazun vowurol] vezuyol.` = you ask whether Azozon said it. Nothing else in your sentence reaches into the cite: your act word and stance words are about your claim that the words were said, never about the words themselves (`thevemem zazozon d[zalazun vowurol] vezuyol.` = you doubt the saying, not the walking; `zazozon d[thevemem zalazun vowurol] vezuyol.` = the doubt is in Azozon's words); the reach of an *every* phrase stops at the cite. -->
+<!-- Agent summary: a quoted question or command keeps its own act word inside the cite (as it keeps a tone mark); the outer sentence is still your claim. `zazozon d[yel zalazun vowurol] vezuyol.` = Azozon said, "Does Alazun walk?"; `zalazun d[yol vowurol] vezuyol.` = Alazun said, "Walk!"; `yel zazozon d[zalazun vowurol] vezuyol.` = you ask whether Azozon said it. The cite is a closed box (spans#writing), a speech act of its own; the rest of your sentence stays outside: your act word and stance words are about your claim that the words were said, never about the words themselves (`thevemem zazozon d[zalazun vowurol] vezuyol.` = you doubt the saying, not the walking; `zazozon d[thevemem zalazun vowurol] vezuyol.` = the doubt is in Azozon's words); the reach of an *every* phrase stops at the cite. -->
 
-A quoted question or command keeps its own [act word](/speech-moves#speech-act-statement-question-command) inside the cite, `yel` for a question or `yol` for a command, the same way it keeps a tone mark. The outer sentence is still your claim (*said*), and the act word belongs to the quoted talk.
+A cite is a [closed box](/spans#writing), and a speech act of its own. So a quoted question or command keeps its own [act word](/speech-moves#speech-act-statement-question-command) inside the cite, `yel` for a question or `yol` for a command, the same way it keeps a tone mark. The outer sentence is still your claim (*said*), and the act word belongs to the quoted talk.
 
 > `zazozon d[yel zalazun vowurol] vezuyol.`
 >
@@ -57,7 +57,7 @@ Where `yel` stands says whose question it is. In front of the whole sentence it 
 >
 > "Did Azozon say, “Alazun walks”?"
 
-Nothing else in your sentence reaches into the cite either. Your act word and your stance words are about your claim that the words were said, never about the words themselves, and the reach of an [*every*](/joins#everything-ua) phrase stops at the cite. With `thevemem` in front, the doubt is yours:
+The rest of your sentence stays outside the box. Your act word and your stance words are about your claim that the words were said, never about the words themselves, and the reach of an [*every*](/joins#everything-ua) phrase stops at the cite. With `thevemem` in front, the doubt is yours:
 
 > `thevemem zazozon d[zalazun vowurol] vezuyol.`
 >
@@ -68,9 +68,9 @@ Nothing else in your sentence reaches into the cite either. Your act word and yo
 Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem zalazun vowurol] vezuyol.` is *Azozon said, “I doubt Alazun walks.”*
 
 ### Topics in a quote {#topic-quotes}
-<!-- Agent summary: a topic never carries into a cite or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot point back to a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
+<!-- Agent summary: a cite is a closed box, so a topic never carries into it or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot point back to a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
 
-A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A cite holds someone else's words, so a topic never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:
+A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A cite is a closed box, so a topic never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:
 
 > `zalazun d[xodozel zalen gamezem] vezuyol.`
 >
