@@ -182,8 +182,8 @@ The role letter picks the use; the marker still says amount, rank, or code. Ever
 |------|--------------|---------------|----------------|----------------|-------|
 | [`/v/` the act](/number-roles#number-as-verb-by-marker) | add N | remove N | place Nth | enter / dial the code | I |
 | [`/h/` how often](/number-roles#number-as-adverb-by-marker) | *N times* | *÷N*, *every Nth* † | *for the Nth time* | clock time, date | I |
-| [`/y/` a cheer](/number-roles#number-as-interjection-by-marker) | *N more!* | *N short!* | *First!*, *Second!* | *Three!* (a score) | I |
-| [`/x/` a list point](/number-roles#number-as-discourse-marker-by-marker) | *corroborating N:* † | *independent N:* † | *point N:* | cite label N | I |
+| [`/y/` a shout](/number-roles#number-as-interjection-by-marker) | *N more!* | *N short!* | *First!*, *Second!* | *Three!* (a score) | I |
+| [`/x/` a list label](/number-roles#number-as-discourse-marker-by-marker) | *corroborating N:* † | *independent N:* † | *point N:* | cite label N | I |
 | [`/w/` a scale place](/number-roles#number-as-degree) | not used † | not used † | *Nth* on the scale, from 2 | not used † | I |
 | [`/th/` how likely](/number-roles#number-as-stance-by-marker) | *N% likely* † | *unlikely*, no digits † | *N-th hand*, from 2 † | *per source N* † | I |
 
