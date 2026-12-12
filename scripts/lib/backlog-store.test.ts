@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -24,7 +24,7 @@ import {
   upgradeStore,
 } from "./backlog-store.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git } from "./git-run.ts";
+import { testRepo } from "./test-repo.ts";
 import { NO_RUN_KEYS, NO_STANDING, SETTING_KEYS } from "./run-queue-settings.ts";
 import { storyId, epicFile } from "./plan-paths.ts";
 import { parseStory } from "./backlog-record.ts";
@@ -300,9 +300,7 @@ describe("a store's file", () => {
   });
 
   it("lives under the git folder the clone's worktrees share", () => {
-    const repo = realpathSync(tempDir());
-    const init = git(repo, "init", "-q");
-    assert.ok(init.ok, init.out);
+    const repo = testRepo();
     assert.equal(storePath(repo), join(repo, ".git", "backlog", "store.db"));
     // Asking where the store is makes nothing.
     assert.equal(existsSync(join(repo, ".git", "backlog")), false);
