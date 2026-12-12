@@ -18,6 +18,7 @@ How to run the stories of the product backlog one after another without a sessio
 | `read-costs` | look up a run's sessions, or what each step of a story cost |
 | `run-cloud-story` | run a story in the cloud beside the runner |
 | `change-runner` | change the runner's code, beside the task of the part you change |
+| `work-beside-runner` | edit the repo in a session while the runner may be running |
 
 ## When to use one
 <!-- when: task=start-runner -->
@@ -55,6 +56,11 @@ Every checkout the runner builds in must have `node_modules` that match its own 
 
 - **The main checkout.** At launch and at `--resume`, before any slot starts, the runner checks the main checkout and, when it is out of step, runs `npm ci` there. A reload does not check. The runner never runs `npm ci` in the main checkout during a run, since every linked worktree would lose its packages mid-phase; the next launch or resume fixes it. When `npm ci` fails, the launch refuses to start and exits 2. The log is `tmp/logs/queue/npm-ci.log`.
 - **A run worktree.** The runner checks it against its own lockfile after making it and after each rebase onto `main` (between phases, at the merge before its `verify`, and after the [run merger](#the-run-merger)). When the linked `node_modules` is out of step, the runner removes the link and runs `npm ci` in the worktree, so it has a `node_modules` of its own; an own one that is out of step gets `npm ci` again in place. The output is in `tmp/logs/queue/<id>-npm-ci.log`. The directory goes when the worktree is removed after the merge. A unit worktree links to the real `node_modules` of the checkout it runs from, so it follows.
+
+## A session beside the runner {#beside-the-runner}
+<!-- when: task=work-beside-runner -->
+
+Before its first edit, a session the user talks to reads `npm run -s run-queue -- --status`. While it says `running`, the session makes every change in a worktree of its own (`git worktree add -b <branch> .claude/worktrees/<branch>`), never in the main checkout, and lands the branch on `main` with one merge from the main checkout once its checks pass. The runner merges into the main checkout and waits on a dirty path its branch also changes ([the merge](#the-merge)), so a hand edit left there stalls a slot or gets committed into a run's merge. With the runner `not running`, the main checkout is fine.
 
 ## A story in the cloud
 <!-- when: task=run-cloud-story -->

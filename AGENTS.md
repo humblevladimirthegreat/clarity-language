@@ -161,6 +161,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 - **Learner name slot:** **`SELF`** is the reader's own name, only where the name is the form (greeting, conversation-length bid, self-introduction); plain *I* is not the slot: [first person](docs/meta/grammar-docs.md#house-cast). The site fills it ([`src/learner-name.ts`](src/learner-name.ts)).
 - **Backlog and plans:** never link to a file under `docs/backlog/` or `docs/plans/` from anywhere; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` `` ([folders and links](docs/meta/procedures/conducting.md#folder-and-links)).
 - **Moving files:** `git mv` a tracked file to move or rename it, and fix every link and path literal to it in the same change.
+- **Beside the runner:** before the first edit, read `npm run -s run-queue -- --status`; while it says `running`, make every change in a worktree and merge it into `main` when done, never edit the main checkout, [a session beside the runner](docs/meta/procedures/queues.md#beside-the-runner).
 - **Commits made by AI:** commit your own work unasked, staging only your paths (never `git add -A` or `-a`), and before and after any tool's large `--write` so its diff stands alone, [fence automated rewrites](docs/meta/procedures/conducting.md#fence-automated-rewrites).
 - **End of run:** close a task (or a subagent's report) with a line or two naming anything that looked inefficient (a large read, a rerun, a search that went wide). Note it, without analysis or fixes.
 

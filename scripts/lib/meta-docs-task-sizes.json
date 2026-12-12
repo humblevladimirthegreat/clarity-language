@@ -137,7 +137,8 @@
       "set-parallel": 1900,
       "settle-park": 1300,
       "start-runner": 2600,
-      "use-runner-ui": 1300
+      "use-runner-ui": 1300,
+      "work-beside-runner": 350
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,
