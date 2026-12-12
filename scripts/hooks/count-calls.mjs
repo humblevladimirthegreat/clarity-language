@@ -180,16 +180,24 @@ export function contextDue(input, env, dir, context = (file) => contextTokens(re
   return workerWarning(tokens, limit, input.agent_type);
 }
 
-function main() {
-  const input = JSON.parse(readFileSync(0, "utf8"));
+/**
+ * The text the hook gives the agent of hook input `input`, or null: the context warning, the idle nudge, or both,
+ * each logged as a fire. `dirs` holds the two marker folders.
+ */
+export function nudgeFor(input, env, dirs = { context: tmpPath("cache", "worker-context"), idle: tmpPath("cache", "idle-calls") }) {
   const agentId = input?.agent_id;
-  if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) process.exit(0);
-  let text = contextDue(input, process.env, tmpPath("cache", "worker-context"));
+  if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) return null;
+  let text = contextDue(input, env, dirs.context);
   if (text) logFire("count-calls", "nudge", input);
-  if (COUNTED.has(input.agent_type) && idleDue(tmpPath("cache", "idle-calls"), agentId, isWrite(input?.tool_name, input?.tool_input))) {
+  if (COUNTED.has(input.agent_type) && idleDue(dirs.idle, agentId, isWrite(input?.tool_name, input?.tool_input))) {
     logFire("count-calls-idle", "nudge", input);
     text = text ? `${IDLE_TEXT} ${text}` : IDLE_TEXT;
   }
+  return text;
+}
+
+function main() {
+  const text = nudgeFor(JSON.parse(readFileSync(0, "utf8")), process.env);
   if (text) {
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
   }

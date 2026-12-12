@@ -11,7 +11,7 @@ import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
 import { DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { contextDue, contextTokens, COUNTED, WARNED, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold } from "./count-calls.mjs";
+import { contextDue, contextTokens, COUNTED, WARNED, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
@@ -167,32 +167,58 @@ describe("count-calls: idle nudge", () => {
 });
 
 describe("count-calls: fire log", () => {
-  it("logs one line for a warning and none for a pass-through", () => {
+  it("logs one line for each nudge and none for a pass-through", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
-    const agent = `fire-log-test-${process.pid}`;
+    const dirs = { context: join(dir, "context"), idle: join(dir, "idle") };
     const transcript = join(dir, "sess.jsonl");
     const subagents = join(dir, "sess", "subagents");
-    const run = (input: object) =>
-      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log, [THRESHOLD_ENV]: "1000" } });
+    const env = { [THRESHOLD_ENV]: "1000" };
+    const was = process.env["HOOK_FIRE_LOG"];
+    process.env["HOOK_FIRE_LOG"] = log;
+    try {
+      mkdirSync(subagents, { recursive: true });
+      writeFileSync(join(subagents, "agent-w1.jsonl"), JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 2_000 } } }) + "\n");
+      assert.equal(nudgeFor({ session_id: "s1", agent_id: "w1", agent_type: "Explore", transcript_path: transcript }, env, dirs), null);
+      const researcher = { session_id: "s1", agent_id: "r1", agent_type: "researcher", transcript_path: join(dir, "none.jsonl") };
+      for (let i = 0; i < IDLE + 5; i++) assert.equal(nudgeFor(researcher, env, dirs), null, "a researcher gets no idle nudge");
+      assert.ok(!existsSync(log));
+      const worker = { session_id: "s1", agent_id: "w1", agent_type: "worker", transcript_path: transcript };
+      assert.match(nudgeFor(worker, env, dirs), /^Your context is at 2k tokens, past the context threshold of 1k\./);
+      assert.equal(nudgeFor(worker, env, dirs), null);
+      const idle = { session_id: "s1", agent_id: "w2", agent_type: "worker", transcript_path: join(dir, "none.jsonl"), tool_name: "Read" };
+      const texts = Array.from({ length: IDLE }, () => nudgeFor(idle, env, dirs));
+      assert.deepEqual(texts, [...Array(IDLE - 1).fill(null), IDLE_TEXT]);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+      assert.deepEqual(
+        lines.map((l) => [l["hook"], l["kind"], l["session"], l["agent"], l["agentType"]]),
+        [
+          ["count-calls", "nudge", "s1", "w1", "worker"],
+          ["count-calls-idle", "nudge", "s1", "w2", "worker"],
+        ],
+      );
+    } finally {
+      if (was === undefined) delete process.env["HOOK_FIRE_LOG"];
+      else process.env["HOOK_FIRE_LOG"] = was;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // Spawned on purpose, once: the hook reads its input from stdin and prints the nudge as a PostToolUse answer.
+  it("run as the hook, prints the warning as additionalContext", () => {
+    const dir = mkdtempSync(join(tmpdir(), "count-calls-hook-"));
+    const agent = `count-calls-test-${process.pid}`;
+    const subagents = join(dir, "sess", "subagents");
     try {
       mkdirSync(subagents, { recursive: true });
       writeFileSync(join(subagents, `agent-${agent}.jsonl`), JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 2_000 } } }) + "\n");
-      run({ session_id: "s1", agent_id: agent, agent_type: "Explore", transcript_path: transcript });
-      assert.ok(!existsSync(log));
-      for (let i = 0; i < 25; i++) run({ session_id: "s1", agent_id: `${agent}-r`, agent_type: "researcher", transcript_path: join(dir, "none.jsonl") });
-      assert.ok(!existsSync(log), "a researcher gets no idle nudge");
-      const first = run({ session_id: "s1", agent_id: agent, agent_type: "worker", transcript_path: transcript });
-      assert.match(JSON.parse(first.stdout.toString()).hookSpecificOutput.additionalContext, /past the context threshold of 1k/);
-      run({ session_id: "s1", agent_id: agent, agent_type: "worker", transcript_path: transcript });
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
-      assert.equal(lines.length, 1);
-      const line = JSON.parse(lines[0]!);
-      assert.deepEqual([line.hook, line.kind, line.session, line.agent, line.agentType], ["count-calls", "nudge", "s1", agent, "worker"]);
+      const input = { session_id: "s1", agent_id: agent, agent_type: "researcher", transcript_path: join(dir, "sess.jsonl") };
+      const ran = spawnSync("node", [hook], { input: JSON.stringify(input), encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: join(dir, "fires.jsonl"), [THRESHOLD_ENV]: "1000" } });
+      assert.deepEqual(JSON.parse(ran.stdout), {
+        hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: workerWarning(2_000, 1_000, "researcher") },
+      });
     } finally {
       rmSync(tmpPath("cache", "worker-context", agent), { force: true });
-      rmSync(tmpPath("cache", "idle-calls", agent), { force: true });
-      rmSync(tmpPath("cache", "idle-calls", `${agent}-r`), { force: true });
       rmSync(dir, { recursive: true, force: true });
     }
   });
