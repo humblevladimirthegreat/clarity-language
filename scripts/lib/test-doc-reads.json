@@ -330,7 +330,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "09e62b16ea13",
+    "hash": "4aa65b939e30",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {

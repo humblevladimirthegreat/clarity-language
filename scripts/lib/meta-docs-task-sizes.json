@@ -85,13 +85,6 @@
       "move-document": 950,
       "write-idea": 600
     },
-    "docs/meta/procedures/session-builds.md": {
-      "(core)": 600,
-      "build": 2800,
-      "land": 1450,
-      "resume": 1900,
-      "stop": 1050
-    },
     "docs/meta/procedures/lexicon.md": {
       "(core)": 100,
       "add-compound": 2950,
@@ -170,6 +163,13 @@
       "run-plan": 4200,
       "run-retro": 700,
       "stop-run": 650
+    },
+    "docs/meta/procedures/session-builds.md": {
+      "(core)": 600,
+      "build": 2800,
+      "land": 1450,
+      "resume": 1900,
+      "stop": 1050
     },
     "docs/meta/procedures/standing-epics.md": {
       "(core)": 400,

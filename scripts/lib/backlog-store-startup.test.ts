@@ -173,21 +173,22 @@ describe("prepareStore", () => {
     write("docs/backlog/epics/refining/beta.md", "# Beta\n\n**Status:** REFINING\n");
     sh("add", "-A");
     sh("commit", "-q", "-m", "the old layout");
-    assert.equal(STORE_VERSION, 8, "the move is the checkout step from version 4");
+    assert.equal(STORE_VERSION, 9, "the move is the checkout step from version 4");
     database(4);
 
     write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n\nMore.\n");
     const failed = prepareStore(root, deps());
-    assert.match(failed!, /^the backlog store is at version 4 and this code is at version 8, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
+    assert.match(failed!, /^the backlog store is at version 4 and this code is at version 9, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([logged, storeVersion(db())], [[], 4]);
 
     sh("checkout", "--", `${READY}/alpha.md`);
     assert.equal(prepareStore(root, deps()), null);
-    assert.equal(storeVersion(db()), 8);
-    assert.equal(logged.length, 3);
+    assert.equal(storeVersion(db()), 9);
+    assert.equal(logged.length, 4);
     assert.match(logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
     assert.match(logged[1]!, /^there is no runner settings file at .*; the runner's settings start at their defaults$/, "the settings step logs why it imported none");
-    assert.match(logged[2]!, /from version 4 to 8$/);
+    assert.match(logged[2]!, /^session build names: 0 event\(s\) rewritten$/);
+    assert.match(logged[3]!, /from version 4 to 9$/);
     assert.ok(existsSync(join(root, "docs/backlog/epics/alpha.md")) && existsSync(join(root, "docs/backlog/epics/beta.md")));
     assert.equal(sh("status", "--porcelain"), "");
   });
