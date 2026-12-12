@@ -335,7 +335,7 @@ describe("deny-run-queue: session build's claims", () => {
       const own = decision({ session_id: "session_me", cwd: clone, tool_input: { command: "npm run run-story -- foo --session --stop" } });
       assert.equal(own.permissionDecision, "allow");
       assert.equal(own.updatedInput.command, `${SESSION_ENV}='session_me' npm run run-story -- foo --session --stop`);
-      const run = (command: string, session: string) => decision({ session_id: session, cwd: clone, tool_input: { command } }, (id) => storedClaim(clone, id, common));
+      const run = (command: string, session: string) => decision({ session_id: session, cwd: clone, tool_input: { command } }, (id: string) => storedClaim(clone, id, common));
       assert.equal(run("npm run run-story -- foo --session --stop", "session_other").permissionDecision, "deny");
       assert.equal(run("npm run run-story -- bar --session", "session_other").permissionDecision, "allow");
       assert.deepEqual(gitCalls(common), Array(3).fill("rev-parse --git-common-dir"));
