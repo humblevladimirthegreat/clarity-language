@@ -463,6 +463,7 @@ export async function tokenReport(argv, io = {}) {
         skipped: skippedStories(mainRoot, run),
         root,
         mainRoot,
+        git: gitRaw,
       }),
     );
     return 0;

@@ -17,6 +17,7 @@ import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./to
 import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 import type { Checkout } from "./checkouts.ts";
+import type { GitRun } from "./git-run.ts";
 
 /** Each section's cap: rows kept, the costliest first. */
 export const RETRO_CAPS = { gapMinutes: 2, gaps: 30, transcripts: 5, calls: 10, flags: 40, shapes: 15, hooks: 20, misses: 20 } as const;
@@ -191,13 +192,13 @@ export function skippedLines(run: StoryRun, skipped: SkippedStory[]): string[] {
 }
 
 /** The *Cluster growth* section of the story's phase owner sessions, with each file read at its cluster's commit. */
-function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: string): string[] {
+function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: string, git?: GitRun): string[] {
   const sessions = storyGrowthSessions(run, analyses);
-  return clusterGrowthLines(sessions, gitTextAt(mainRoot, sessions), mainRoot);
+  return clusterGrowthLines(sessions, gitTextAt(mainRoot, sessions, git), mainRoot);
 }
 
 /** What `retroLines` prints from. */
-export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string };
+export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string; /** Untrimmed git (`gitRaw`), the real one when left out. */ git?: GitRun };
 
 /** The whole `--retro` view, in its order. */
 export function retroLines(input: RetroInput): string[] {
@@ -214,9 +215,9 @@ export function retroLines(input: RetroInput): string[] {
     ...retroShapeLines(all),
     ...retroHookLines(input.fires, all),
     ...retroMissLines(all, input.mainRoot),
-    ...closureLines(runClosurePhases(run, all, input.root), input.mainRoot),
+    ...closureLines(runClosurePhases(run, all, input.root, input.git), input.mainRoot),
     ...sharedReadLines(all, input.mainRoot),
-    ...retroGrowthLines(run, all, input.mainRoot),
+    ...retroGrowthLines(run, all, input.mainRoot, input.git),
     ...reportLines(run.reports),
     ...skippedLines(run, input.skipped),
   ];
