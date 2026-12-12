@@ -40,7 +40,7 @@ The fixed pairs keep one order wherever they sit, because when only one order ma
 <!-- generated: scope-profiles take=8 -->
 | Word | Rule | Taught in | Stage |
 |------|------|-----------|-------|
-| The act word; a stance word; a *because* or *if* hinge; *not*; MIRATIVE; your attitude; a sake word on the clause; *contrary to* with its stance; a say word; a want, plan, decision, or try; *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; NOTIONAL; a restrictor; an *every* phrase or a newly mentioned noun | The earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
+| The act word; a stance word; a *because* or *if* hinge; *not*; MIRATIVE; your attitude; a sake word on the clause; a say word; a want, plan, decision, or try; *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; NOTIONAL; a restrictor; an *every* phrase or a newly mentioned noun | The earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
 | A doubled act word | Its order with the act word changes nothing | [Doubling an act word](/more-turn-words#doubled-act) | I |
 | A greeting | Claims nothing: it takes no carried frame and ends none | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A call | Changes nothing claimed, so its place changes nothing | [Call someone (/y/ + name)](/speech-moves#vocative) | B |
@@ -64,6 +64,8 @@ More rows of [earlier covers later](/word-reach#earlier-covers-later): the *rema
 | Your attitude | Stays yours, outside a carried frame | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A sake word on the clause | A remark: stays yours and outside what is asked | [Whose stake](/for-a-sake#whose-stake) | I |
 | A feeling word | Stays yours, outside a carried frame | [A feeling word](/how-you-feel#feeling-word) | B |
+| *Contrary to* with its stance | Against *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; or a restrictor: the earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
+| *Contrary to* with its stance | Its order with a stance word or a want, plan, decision, or try elsewhere in the clause changes nothing | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
 | *Contrary to* with its stance | A remark: stays yours and outside what is asked | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
 | The seam word of a holder | Covers its whole clause, wherever it sits | [What belongs to the holder](/holder#what-the-holder-covers) | I |
 | A want, plan, decision, or try | A holder named on the word covers it, by the word's shape | [Someone else's want or decision](/want-and-decide#whose-intention) | I |
