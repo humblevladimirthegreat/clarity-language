@@ -28,7 +28,9 @@ export function readReloadCommand(root: string): ReloadCommand | null {
     const read = JSON.parse(readFileSync(file, "utf8")) as Partial<ReloadCommand>;
     if (typeof read.command !== "string" || read.command.trim() === "") return null;
     return { command: read.command, setAt: typeof read.setAt === "string" ? read.setAt : "" };
-  } catch {
+  } catch (e) {
+    // A file that is not JSON holds no command; one taken between the look and the read is none either.
+    if (!(e instanceof SyntaxError) && (e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return null;
   }
 }

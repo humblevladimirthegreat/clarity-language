@@ -20,7 +20,7 @@ function areaPackSection(tr: QueueRun, id: string, cwd: string): string {
     const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
     lines = undeclaredAreaLines(backlog, story, ownPaths(cwd, "main..HEAD", tr.deps.gitRaw));
     if (!lines.length) lines = [`${id} touched no area it did not declare`];
-  } catch (e) {
+  } catch (e) { // fallback: a page showing a user what it lacks: the retro pack says its areas were not checked, and why
     lines = [`${id}'s areas were not checked: ${(e as Error).message}`];
   }
   return `\n## Areas\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`;

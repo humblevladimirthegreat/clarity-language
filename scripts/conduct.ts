@@ -359,7 +359,8 @@ export function parseResult(text: string): { fields: Record<string, unknown>; re
         json = parsed.data;
         break;
       }
-    } catch {
+    } catch (e) {
+      if (!(e instanceof SyntaxError)) throw e;
       /* try the last line, then give up */
     }
   }

@@ -83,6 +83,7 @@ function parseClause(text: string): ProbeClause | string {
       try {
         return { kind, text, agentType, regex: new RegExp(r[1]!, r[2]) };
       } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
         return `\`${text}\`: the regex does not compile (${(error as Error).message})`;
       }
     }

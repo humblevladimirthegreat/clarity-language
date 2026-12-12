@@ -65,7 +65,9 @@ const git = (...args: string[]): string => execFileSync("git", args, { encoding:
 const tryGit = (...args: string[]): string | null => {
   try {
     return git(...args);
-  } catch {
+  } catch (e) {
+    // A git that ran and exited non-zero is the answer no; one that could not run at all is an error.
+    if (typeof (e as { status?: unknown }).status !== "number") throw e;
     return null;
   }
 };

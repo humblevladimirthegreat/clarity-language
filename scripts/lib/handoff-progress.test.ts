@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { doneProgress, handoffProgress } from "./handoff-progress.ts";
 import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./plan-paths.ts";
-import { tempCheckout } from "./temp-checkout.ts";
 import { runCheckout, type RunCheckout } from "./checkouts.ts";
 import { tempWorktree } from "./temp-checkout.ts";
 
@@ -53,5 +52,10 @@ describe("handoffProgress", () => {
     assert.equal(handoffProgress(checkout({ [`${STORIES_DIR}/s.md`]: STORY }), "s"), null);
     assert.equal(handoffProgress(checkout({ [`${PLANS_ACTIVE_DIR}/s.md`]: handoff("- D2") }), "s"), null);
     assert.equal(handoffProgress(runCheckout(join(tmpdir(), "handoff-progress-missing")), "s"), null);
+  });
+
+  it("throws on a story it cannot read for any reason but a missing file", () => {
+    const root = checkout({ [`${PLANS_ACTIVE_DIR}/s.md`]: handoff("- D2"), [`${STORIES_DIR}/s.md/x`]: "" });
+    assert.throws(() => handoffProgress(root, "s"), /EISDIR/);
   });
 });

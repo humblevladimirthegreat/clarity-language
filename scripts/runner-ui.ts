@@ -154,7 +154,8 @@ const runDoctor = (root: Checkout): Promise<DoctorLine[]> =>
       if (e) return reject(new Error(`the doctor failed: ${`${stderr}`.trim() || e.message}`));
       try {
         resolve(JSON.parse(stdout) as DoctorLine[]);
-      } catch {
+      } catch (e) {
+        if (!(e instanceof SyntaxError)) throw e;
         reject(new Error(`the doctor printed no JSON: ${stdout.slice(0, 200)}`));
       }
     });
@@ -305,7 +306,7 @@ function priority(root: Checkout, body: ActionBody<"priority">): Answer {
     if (was === to) return replied({ ok: true, message: `runner-ui: the priority of ${kind} ${name} is already ${p(to)}; nothing to change` });
     sendCommand(root, { kind: "priority-set", subject, value: to }, "ui");
     return replied({ ok: true, message: `runner-ui: set the priority of ${kind} ${name} to ${p(to)} (was ${p(was)})` });
-  } catch (e) {
+  } catch (e) { // fallback: a page showing a user what it lacks: a command the store refuses answers with its refusal
     return replied({ ok: false, message: (e as Error).message });
   }
 }
@@ -324,7 +325,7 @@ function resumeStopped(root: Checkout, id: string): Answer {
   if (!existsSync(storyFile(root, id))) return refused(404, `no story named ${JSON.stringify(id)}`);
   try {
     return replied({ ok: true, message: `runner-ui: ${resumeStory(root, id, "ui").join(" ")}` });
-  } catch (e) {
+  } catch (e) { // fallback: a page showing a user what it lacks: a story with no stop answers 409 with the reason
     return refused(409, `runner-ui: ${(e as Error).message}`);
   }
 }
@@ -341,7 +342,7 @@ function skipRetro(root: Checkout, body: ActionBody<"skip-retro">): Answer {
     if (was === on) return replied({ ok: true, message: `runner-ui: ${name}'s skipRetro is already ${word(on)}; nothing to change` });
     sendCommand(root, { kind: "skip-retro-set", id: name, on }, "ui");
     return replied({ ok: true, message: `runner-ui: set ${name}'s skipRetro ${word(on)} (was ${word(was)})` });
-  } catch (e) {
+  } catch (e) { // fallback: a page showing a user what it lacks: a command the store refuses answers with its refusal
     return replied({ ok: false, message: (e as Error).message });
   }
 }
@@ -553,7 +554,8 @@ function jsonObject(text: string | null): Record<string, unknown> | null {
   try {
     const raw: unknown = JSON.parse(text);
     return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
-  } catch {
+  } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e;
     return null;
   }
 }

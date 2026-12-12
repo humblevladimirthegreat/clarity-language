@@ -116,7 +116,8 @@ export function applierPrompt(tips: string, cwd: string, branch: string, result:
 function readText(file: string): string | null {
   try {
     return readFileSync(file, "utf8");
-  } catch {
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return null;
   }
 }
@@ -311,7 +312,11 @@ function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
-  } catch {
+  } catch (e) {
+    // A process this one may not signal (`EPERM`) is alive; one that is gone (`ESRCH`) is not.
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "EPERM") return true;
+    if (code !== "ESRCH") throw e;
     return false;
   }
 }
