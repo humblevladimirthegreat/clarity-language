@@ -2100,7 +2100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers whose scoped verify failed `lint fallbacks` on drops only: whether they check it with one `grep 'fix the new one'` and move on, or still read and grep the verify log several times
 - **Harm:** a leaf that runs `--write-baseline` in its worktree, or takes a rise for a drop and reports a pass on it
 - **Probe:** `worker: bash /hits, baseline|fix the new one|verify -- --last/`
-- **Status:** trial
+- **Status:** reverted 37625a738 2026-12-12: the fallbacks baseline it read is retired, so no edit sees a drop to tell from a rise
 - **Runs:**
 
 ### OPT-080 english-helper-recall warning says how long a run takes
