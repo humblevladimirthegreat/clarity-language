@@ -1,6 +1,0 @@
-HANDOFF
-- Done: C18 and C19 are finished and committed. In `backlog-migrate`, the undo tests run on `mockGit`, and the untracked-state test is folded into the one real repo. The CLI's `migrate --write` and the live-ledger check run on a mocked git. heavy-lock's npm ci tests run with no repo, and its real-repo test is in `heavy-lock-repo.test.ts`. engine-diff's engine runs are in `engine-diff-run.test.ts`, with an allow row. The test-times records are written. D5 is down from 62.2 s to 28.7 s (target 15 s). The full suite is down from 270 s to 213 s.
-- Left: C21 is verify-snapshot and unit-worktree. C22 is backlog-migrate, backlog, runner-ui and token-report. C23 is the measure and the landing. The handoff notes that 15 s of the epic's 50 s matches about 28 s on the 36-file measure. If D5 is still over 15 s after C22, the owner parks on that reading for the user.
-- Incidents: none. My first script for the migrate edit also cut the following describe, which was the cut I wanted anyway.
-- Checks: verify: PASS, 0 new, 0 resolved, 16 baseline still open (baseline only: lint ageben; 95s)
-- Inefficient: I ran a separate `npm test` on backlog-migrate while the baseline was running, so its timings were under load and only roughly useful. A bad `cat` in a heredoc cost one retry.

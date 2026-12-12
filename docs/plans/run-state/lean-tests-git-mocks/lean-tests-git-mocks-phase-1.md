@@ -1,4 +1,0 @@
-HANDOFF
-- Incidents: my C7 prompt told the leaf to check `node scripts/npm-ci.mjs --help`. The script has no `--help`, so it ran a real `npm ci` in the C7 worktree and emptied the shared `/workspaces/clarity-language/node_modules`, which every checkout links to, the `grammar-wording` run's included. I restored it with `node scripts/npm-ci.mjs` in the main checkout (215 packages, lockfile unchanged), relinked C7's folder and restarted C7 with a fresh worker. C10's edit to `install.d.mts` was denied (not in its list), so I made it myself. The story's size (2) is well short of the work: C12 to C16 are left.
-- Checks: `TEST_BUDGETS=1 npm run verify`: new since the baseline (0).
-- Inefficient: about 100k of context went to hook-injected procedure sections and mapping before the first edit. The leaves lost minutes waiting while node_modules was empty. Several leaves ran `test-doc-reads --write` on a shared JSON that I then regenerated once.
