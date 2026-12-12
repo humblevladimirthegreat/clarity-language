@@ -586,7 +586,6 @@ export const grammar = {
       { anchor: "hooked-joins.md#hooked-joins", quote: "doesn't narrow it, because a free hook is an extra of the whole clause", why: "the reading of a free hook after a join, taught on another page" },
       { anchor: "hooked-joins.md#hooked-joins", quote: "`zexual` has no third piece.", why: "describes the example; the optional piece is in the template" },
       { anchor: "hooked-joins.md#hooked-joins", quote: "`zuoxual` is *every one of them*", why: "an English gloss of the example; no form is ruled out" },
-      { anchor: "hooked-joins.md#hooked-joins-endings", quote: "If you're not sure there are no exceptions, use `-m`", why: "advice on choosing an ending" },
       { anchor: "hooked-joins.md#hooked-joins-endings", quote: "A standalone join as the landmark states the widest bound", why: "the reading of a join landmark; no form is ruled out" },
       { anchor: "hooked-joins.md#hooked-joins-time", quote: "English *never since …* and *always, until …* bound how often something happens by a stretch of time.", why: "about English" },
       { anchor: "hooked-joins.md#hooked-joins-time", quote: "`hoexual` bounds the *always*.", why: "an English gloss of the example; no form is ruled out" },
