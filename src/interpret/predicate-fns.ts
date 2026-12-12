@@ -10,7 +10,7 @@ import { isBarStance, isHolderSeamW, isNonHostSeam, isZoneStance, markMentions }
 import { addFeelingHost, covaryingScales } from "../parse/construction-trace.js";
 import { stackKind } from "../parse/enforce-act.js";
 import { enforcePointer } from "../parse/enforce-binding.js";
-import { islandHasBinder, PREDICATES, SIDE_PREDICATES } from "../parse/enforce-rows.js";
+import { islandGroupHasNoDependent, islandGroupHasNoIsland, islandGroupIsWholeClause, islandHasBinder, PREDICATES, SIDE_PREDICATES } from "../parse/enforce-rows.js";
 import {
   enforceBars,
   enforceDependentContent,
@@ -119,6 +119,9 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   isSameRoleWord: { fn: PREDICATES["isSameRoleWord"]!, stays: "field", why: "a slot field that names a word's reading" },
   isUnpickedJoinHost: { fn: isUnpickedJoinHost, stays: "field", why: "a slot that names a hooked join or the tie on `-m`" },
   isZoneStance: { fn: isZoneStance, stays: "field", why: "a slot over overlay kinds, a say word's answer and a reading" },
+  islandGroupHasNoDependent: { fn: islandGroupHasNoDependent, stays: "field", why: "a field for a stand-in's dependent in any clause of an island's clause group" },
+  islandGroupHasNoIsland: { fn: islandGroupHasNoIsland, stays: "field", why: "a field for an island at any depth of an island's clause group" },
+  islandGroupIsWholeClause: { fn: islandGroupIsWholeClause, stays: "field", why: "a field for which island holds a clause group, beside a count over the clause's units" },
   islandHasBinder: { fn: islandHasBinder, stays: "field", why: "a field for a binder at any depth of an island" },
   retiredChannelRoot: { fn: PREDICATES["retiredChannelRoot"]!, stays: "field", why: "a slot field that names a closed root" },
   retiredSomeone: { fn: PREDICATES["retiredSomeone"]!, stays: "field", why: "a slot field that names a closed root" },

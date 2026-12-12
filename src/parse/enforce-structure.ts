@@ -1,6 +1,6 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
-import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
+import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
@@ -490,6 +490,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           }
           return;
         case "clause":
+          enforceUnitsRow("islandClauseWhole", "clause", node.clause.units);
           enforceUnitList(node.clause.units, tables);
           enforceDependentContent(node.clause);
           enforceKindSingular(node.clause);
@@ -682,6 +683,12 @@ export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): voi
  * roles; an empty island skips the binder, and the count raises `emptyIsland`.
  */
 function enforceIsland(island: IslandUnit, tables: ClassifyTables): void {
+  // A clause group's join is its binder, and each of its clauses is checked as a clause (scope-islands.md#clause-groups).
+  if (islandClauseGroup(island.units)) {
+    enforceUnitsRow("islandClauseStandIn", "island", island.units);
+    enforceUnitsRow("islandClauseNested", "island", island.units);
+    return;
+  }
   if (island.units.length) enforceUnitsRow("islandBinder", "island", island.units);
   enforceCount("island", island.units);
   enforceUnitList(island.units, tables);

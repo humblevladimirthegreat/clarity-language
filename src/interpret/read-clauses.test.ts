@@ -122,3 +122,20 @@ describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its con
     assert.equal(bare!.links.find((l) => l.kind === "standIn")!.to, undefined);
   });
 });
+
+describe("scope-islands.md#clause-groups: an island of clauses is a group on the right", () => {
+  it("reads `A xan { B xel C }` as A and then (B or C), as a left group reads", () => {
+    const { list, member } = clauses("zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.");
+    assert.equal(list.join?.raw, "xan");
+    assert.equal(member(0).claim.verb?.kind, "thing");
+    const group = list.members[1];
+    assert.ok(group?.kind === "list", "the island is the list's second member, a clause list");
+    assert.equal(group.join?.raw, "xel");
+    assert.deepEqual(group.members.map((m) => m.kind), ["clause", "clause"]);
+  });
+  it("leaves the clauses without braces grouped on the left", () => {
+    const { list } = clauses("zazozon vehohel xan zalazun vowurol xel zahelan veruvol.");
+    assert.equal(list.join?.raw, "xel");
+    assert.equal(list.members[0]?.kind, "list");
+  });
+});

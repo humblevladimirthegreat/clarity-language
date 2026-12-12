@@ -1,7 +1,10 @@
 // The rows of scope-islands.md (the spans family): the island braces and their counts; what the engines do today
 // (filled in P2 of grammar-tables-spans-causation).
 //
-// An island is one clause unit (`islandUnit`, unit-rules.ts): `{`, an optional `unit` chain, `}`. `enforceIsland`
+// An island is one clause unit (`islandUnit`, unit-rules.ts): `{`, an optional `unit` chain and its clause joins
+// (`clauseRest`), `}`. An island with clause joins holds a clause group, one clause-join unit, whose join is its binder:
+// `enforceIsland` checks it by `islandClauseStandIn` and `islandClauseNested` alone, and each clause in it as a clause;
+// `islandClauseWhole` runs on every clause. Otherwise `enforceIsland`
 // (enforce-structure.ts) checks each island's own top-level units in this order, and the order shows in output:
 // `emptyIsland`, then `islandBinder` (`islandHasBinder`, which stays code), then `islandSlotRole` and `islandOneSlot`.
 // So `zazozon { al } vayebel.` and `zazozon { dodozel vayebel }.` raise `islandBinder`, not a count's id. The brace
@@ -91,6 +94,42 @@ export const grammar = {
       ],
       reject: [],
     },
+    // An island's clause joins (`OPTION2(clauseRest)`, whose join and clauses the registry keys on the island): the
+    // island holds a clause group (scope-islands.md#clause-groups).
+    {
+      id: "sentence.islandUnit.midJoin",
+      shape: "placement",
+      summary: "/x/ join between clauses inside an island",
+      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      idKey: "unit:clauseCoord",
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#clause-groups", quote: "An island may also hold a group of clauses, with the clause join as its binder." },
+        { anchor: "scope-islands.md#clause-groups", quote: "Here `xel` joins only the two clauses inside the braces, and `xan` puts the whole choice after Azozon's sitting." },
+        { anchor: "scope-islands.md#clause-groups", quote: "An `e` join such as `xel` can't start a sentence, but it can take an island:" },
+      ],
+      accept: [
+        "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.",
+        "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.",
+        "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.",
+        "{ zalazun veruvol xel zahelan vezuvel } xol zazozon vowurol.",
+        "zazozon vowurol xam { zalazun veruvol xel xal }.",
+      ],
+      reject: [],
+    },
+    {
+      id: "sentence.islandUnit.clauseItem",
+      shape: "placement",
+      summary: "clause after a join inside an island",
+      idKey: "body:sentence",
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#clause-groups", quote: "An island may also hold a group of clauses, with the clause join as its binder." },
+        { anchor: "scope-islands.md#clause-groups", quote: "The braces hold whole clauses, so nothing of a clause sits outside them: the island is one item of the outer join." },
+      ],
+      accept: ["zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }."],
+      reject: [],
+    },
     // A mark right before `{` colors the whole island (`enforceTones`, enforce-word.ts, `tone.scope.${scope}`).
     {
       id: "tone.scope.island",
@@ -164,6 +203,54 @@ export const grammar = {
       ],
       accept: ["zazozon { hogugem balazun } vezuyol."],
       reject: ["zazozon { hogugem dodozel vayebel }."],
+    },
+
+    // ---- an island that holds a clause group (`islandClauseGroup`, enforce-rows.ts) ----
+    // Runs on every clause, before its units: the island is the clause's one unit.
+    {
+      id: "islandClauseWhole",
+      shape: "predicate",
+      rejection: "islandClauseWhole",
+      predicate: "islandGroupIsWholeClause",
+      status: "allowed",
+      message: "an island that holds clauses is a whole clause: nothing of the clause sits outside its braces",
+      cite: [
+        { anchor: "scope-islands.md#clause-groups", quote: "The braces hold whole clauses, so nothing of a clause sits outside them: the island is one item of the outer join." },
+      ],
+      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      reject: [
+        "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel } zazozon.",
+        "zazozon { zalazun veruvol xel zahelan vezuvel } vayebel.",
+      ],
+    },
+    // A clause of the group that opens a stand-in's dependent: the dependent runs to the end of the written sentence,
+    // so it can't close at the brace.
+    {
+      id: "islandClauseStandIn",
+      shape: "predicate",
+      rejection: "islandClauseStandIn",
+      predicate: "islandGroupHasNoDependent",
+      status: "allowed",
+      message: "a stand-in's dependent runs to the end of the sentence, so it can't sit in an island of clauses",
+      cite: [
+        { anchor: "scope-islands.md#clause-groups", quote: "A stand-in's dependent runs to the end of the sentence, so it never sits in braces." },
+      ],
+      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      reject: ["zazozon vowurol xol { zahelan vayebel derl zalazun vowurol xel zahelan veruvol }."],
+    },
+    {
+      id: "islandClauseNested",
+      shape: "predicate",
+      rejection: "islandClauseNested",
+      predicate: "islandGroupHasNoIsland",
+      status: "allowed",
+      message: "islands do not nest: an island of clauses holds no other island",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
+        { anchor: "scope-islands.md#clause-groups", quote: "It is still the clause's one island, so none of the clauses inside holds braces of its own." },
+      ],
+      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      reject: ["zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }."],
     },
 
     // ---- braces pair within one sentence (the token walk in `diagnoseParseError`, enforce.ts) ----

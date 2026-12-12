@@ -53,6 +53,7 @@ const ROWS: Row[] = [
   { invalid: "xahom.", rejection: "linkerAlone", valid: "xazozon." },
   { invalid: "zazozon vowurol. xen zazozor veruvol.", rejection: "choiceJoinOpens", valid: "zazozon vowurol xen zazozor veruvol." },
   { invalid: "zazozon vowurol. xaen zazozor veruvol.", rejection: "choiceJoinOpens", valid: "zazozon vowurol xaen zazozor veruvol." },
+  { invalid: "zazozon vowurol. xel zalazun veruvol.", rejection: "choiceJoinOpens", valid: "zazozon vowurol xel zalazun veruvol." },
   { invalid: "xahomx zazozon vowurol.", rejection: "pluralOnPos", valid: "xazozonx zazozon vowurol." },
   { invalid: "zalen vowurol.", rejection: "topicUnbound", valid: "xazozon zalen vowurol." },
   { invalid: "xazozon zeyenx vowurol.", rejection: "genericPlural", valid: "xazozon zeyen vowurol." },

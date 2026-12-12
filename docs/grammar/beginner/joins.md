@@ -33,7 +33,7 @@ Sections named by data:
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 7 grammar row cites (src/grammar/)
-- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter class, 2 boundary cells, 17 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter class, 2 boundary cells, 19 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -845,7 +845,7 @@ With two or more items, each join reads as taught above. This table collects the
 
 ### Clause joins (`/x/`) {#clause-joins}
 <a id="clause-join-position"></a>
-<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. Set joins `a` / `e` / `u` ignore order, so the group can usually move to the front; when it has to come last (order matters, as with rank `o`), end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
+<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. To put a group last, end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). An `e` join (`xel`) can't start a sentence (a finished, asserted sentence can't become one of the options), so with an `e` join the group moves to the front, which set joins `a` / `e` / `u` allow since they ignore order (`zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence, or, with an `e` join, goes first. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
@@ -899,7 +899,7 @@ Clause joins follow the same [grouping rule](#right-close) as every other join. 
 >
 > "Either Azozon walks or Alazun runs, and Ahelan sleeps."
 
-As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left. With the set joins `a` / `e` / `u`, order doesn't matter, so you can usually move the group to the front. The group has to come last when order matters, as with the rank join `o`, where the earlier item outranks the later. Then end the sentence and start the next one with the join. The join takes the whole next sentence:
+As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left. To put a group last, end the sentence and start the next one with the join. The join takes the whole next sentence:
 
 > `zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`
 >
@@ -907,7 +907,9 @@ As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the l
 >
 > "Azozon walks. And Alazun runs or Ahelan sleeps."
 
-The same holds after a stand-in such as `derl` or `blarl`, the word that holds the place of the sentence after it. Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.
+An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options. With an `e` join, move the group to the front instead. The set joins `a` / `e` / `u` don't care about order, so `zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.` is *Either Alazun runs and Ahelan sleeps, or Azozon walks*.
+
+The same holds after a stand-in such as `derl` or `blarl`, the word that holds the place of the sentence after it. Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too, or, with an `e` join, goes first.
 
 Each clause in a join is a claim of its own. The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone. In `thevemem zazozon vowurol xam zalazun veruvol.` the doubt is only about Azozon walking.
 

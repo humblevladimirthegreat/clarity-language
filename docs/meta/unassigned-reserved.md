@@ -431,7 +431,7 @@ Source: [dependents.md](/sentence-linkers#sentence-linkers)
 
 <!-- generated:unassigned-rows dependents -->
 - **open:** A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`). Spellings: `zalazun veruvol. xezem.`, `zalazun veruvol. xrodol.`; parser: `linkerAlone`. Row `linkerAlone`.
-- **closed ([D-90](design-decisions.md)):** Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`. Spellings: `zazozon vowurol. xen zazozor veruvol.`, `zazozon vowurol. xaen zazozor veruvol.`; parser: `choiceJoinOpens`. Row `choiceJoinOpens`.
+- **closed ([D-90](design-decisions.md)):** Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`. Spellings: `zazozon vowurol. xel zalazun veruvol.`, `zazozon vowurol. xem zalazun veruvol.`, `zazozon vowurol. xer zalazun veruvol.`, `zazozon vowurol. xen zazozor veruvol.`, `zazozon vowurol. xaen zazozor veruvol.`; parser: `choiceJoinOpens`. Row `choiceJoinOpens`.
 <!-- /generated -->
 
 - **closed (D-32):** a linker and a topic word in one sentence (`xezem xazozon …`).
