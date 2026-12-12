@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
+import { gitCalls, mockGit } from "./lib/git-mock.ts";
 import { git } from "./lib/git-run.ts";
 import { tokensOf } from "./outline.ts";
 import { deliver, runProcedure } from "./procedure.ts";
@@ -55,11 +56,11 @@ for (const [file, text] of Object.entries(pages)) {
   mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), text);
 }
-// A real repo: `--edits` and `--runs` list the meta pages git tracks (`loadMetaPages`).
-assert.ok(git(root, "init", "-q").ok);
-assert.ok(git(root, "add", "-A").ok);
+// `--edits` and `--runs` list the meta pages git tracks (`loadMetaPages`): a mocked git lists them, the stray page too.
+const LISTED = `${Object.keys(pages).sort().join("\0")}\0`;
+const lsFiles = () => mockGit({ "ls-files": LISTED });
 
-const run = (...args: string[]) => runProcedure(args, root);
+const run = (...args: string[]) => runProcedure(args, root, lsFiles());
 const THINGS_FILE = "docs/meta/procedures/things.md";
 const SORTING = tokensOf(["## Sorting", "", "How to sort.", ""].join("\n"));
 const WRITING = tokensOf(["## Writing", '<a id="write-it"></a>', "", "How to write.", ""].join("\n")) + tokensOf(["### Fields", "", "Field rules.", ""].join("\n"));
@@ -198,6 +199,29 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
     assert.equal(lines.includes("How to write."), false);
     assert.equal(errors.length, 1);
     assert.match(errors[0]!, /^docs\/meta\/other\.md:13: /);
+  });
+
+  it("lists the tracked meta pages through git", () => {
+    const listing = lsFiles();
+    runProcedure(["--runs", "sorter"], root, listing);
+    assert.deepEqual(gitCalls(listing), ["ls-files -z -- AGENTS.md :(glob).claude/agents/*.md :(glob)docs/meta/*.md :(glob)docs/meta/procedures/*.md"]);
+  });
+
+  it("reads the pages a real repo tracks", () => {
+    const repo = mkdtempSync(join(tmpdir(), "procedure-repo-"));
+    try {
+      for (const file of [THINGS_FILE, "docs/meta/untracked.md"]) {
+        mkdirSync(dirname(join(repo, file)), { recursive: true });
+        writeFileSync(join(repo, file), file === THINGS_FILE ? THINGS : OTHER);
+      }
+      assert.ok(git(repo, "init", "-q").ok);
+      assert.ok(git(repo, "add", THINGS_FILE).ok);
+      const { lines, errors } = runProcedure(["--runs", "sorter"], repo);
+      assert.deepEqual(errors, []);
+      assert.equal(lines[0]!.startsWith(`${THINGS_FILE}: 1 section for these files and scripts, `), true);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   });
 
   it("prints one line when nothing matches", () => {

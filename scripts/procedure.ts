@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
 import { tokensOf } from "./outline.ts";
@@ -132,10 +133,10 @@ function readArgs(args: readonly string[]): Call {
 
 /**
  * One call of the command, with `root` as the repo: the lines for stdout and stderr and the exit code. It reads the
- * pages and, for `--edits` and `--runs`, asks git for the tracked meta pages; it writes nothing. A bad argument
+ * pages and, for `--edits` and `--runs`, asks git (`run`) for the tracked meta pages; it writes nothing. A bad argument
  * (`cli`'s refusal) comes back as one stderr line and exit 2.
  */
-export function runProcedure(args: readonly string[], root: string): ProcedureResult {
+export function runProcedure(args: readonly string[], root: string, run: GitRun = gitRaw): ProcedureResult {
   const usage = (message: string): ProcedureResult => ({ lines: [], errors: [message], code: 2 });
   let call: Call;
   try {
@@ -162,7 +163,7 @@ export function runProcedure(args: readonly string[], root: string): ProcedureRe
 
   if (call.scan) {
     const lines: string[] = [];
-    for (const { file, text } of loadMetaPages(root)) {
+    for (const { file, text } of loadMetaPages(root, run)) {
       const page = parsePage(file, text);
       if (!page.tagged) continue;
       errors.push(...problemLines(page));

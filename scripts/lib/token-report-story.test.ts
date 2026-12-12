@@ -9,7 +9,10 @@ import { after, before, describe, it } from "node:test";
 import type { Story } from "./backlog.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import {
+  checkoutRoot,
+  mainCheckoutRoot,
   phaseLines,
   priceTranscript,
   readHeavyRuns,
@@ -117,6 +120,15 @@ after(() => {
   forgetStore(root);
   rmSync(root, { recursive: true, force: true });
   rmSync(projects, { recursive: true, force: true });
+});
+
+describe("finding the checkouts", () => {
+  it("takes the main checkout's root from the common git folder, a checkout's from its top level, and throws on a git failure", () => {
+    const run = mockGit({ "rev-parse --path-format=absolute --git-common-dir": "/repo/.git", "rev-parse --show-toplevel": "/repo/.claude/worktrees/run" });
+    assert.deepEqual([mainCheckoutRoot("/repo/.claude/worktrees/run", run), checkoutRoot("/repo/.claude/worktrees/run/src", run)], ["/repo", "/repo/.claude/worktrees/run"]);
+    assert.deepEqual(gitCalls(run), ["rev-parse --path-format=absolute --git-common-dir", "rev-parse --show-toplevel"]);
+    assert.throws(() => checkoutRoot("/nowhere", mockGit({ "rev-parse": gitFail("fatal: not a git repository") })), /^Error: git rev-parse --show-toplevel in \/nowhere: fatal: not a git repository$/);
+  });
 });
 
 describe("resolveStory", () => {

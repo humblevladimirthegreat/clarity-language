@@ -1,12 +1,10 @@
 // The Cluster growth measure: cluster ids in commit messages, each session's spans, start and end, the file tokens a
 // span read, and the section's lines.
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { CLUSTER_FACTOR } from "./cluster-size.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { clusterGrowthLines, commitClusters, gitTextAt, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type GrowthSession, type TextAt } from "./token-report-clusters.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
@@ -117,12 +115,28 @@ describe("cluster growth", () => {
 });
 
 describe("gitTextAt", () => {
+  it("reads a file as it stood at the commit a call made, else as it is now, and asks git once per file and commit", () => {
+    const run = mockGit({
+      log: "bbbbbbbbbb\x002026-12-10T11:00:00Z\x00story C2: b and c\naaaaaaaaaa\x002026-12-10T10:30:00Z\x00story C1: the a module\n",
+      "show aaaaaaaaaa:scripts/a.ts": "a at C1",
+      "show bbbbbbbbbb:scripts/gone.ts": gitFail("fatal: path 'scripts/gone.ts' does not exist in 'bbbbbbbbbb'"),
+      "show bbbbbbbbbb:scripts/b.ts": gitFail("fatal: bad object bbbbbbbbbb"),
+    });
+    const textAt = gitTextAt("/nowhere", [owner(PHASE)], run);
+    assert.equal(textAt("scripts/a.ts", PHASE[4]!), "a at C1");
+    assert.equal(textAt("scripts/a.ts", PHASE[4]!), "a at C1");
+    assert.equal(textAt("scripts/gone.ts", PHASE[7]!), null);
+    assert.equal(textAt("scripts/c.ts", PHASE[0]!), null);
+    assert.throws(() => textAt("scripts/b.ts", PHASE[7]!), /^Error: git show bbbbbbbbbb:scripts\/b\.ts in \/nowhere: fatal: bad object/);
+    assert.deepEqual(gitCalls(run), [
+      "log --all --abbrev=10 --format=%h%x00%aI%x00%s --since=2026-12-09T10:00:00.000Z",
+      "show aaaaaaaaaa:scripts/a.ts",
+      "show bbbbbbbbbb:scripts/gone.ts",
+      "show bbbbbbbbbb:scripts/b.ts",
+    ]);
+  });
+
   it("throws on a git failure rather than reading it as no commits", () => {
-    const dir = mkdtempSync(join(tmpdir(), "clusters-no-git-"));
-    try {
-      assert.throws(() => gitTextAt(join(dir, "not-a-checkout"), []));
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    assert.throws(() => gitTextAt("/nowhere", [], mockGit({ log: gitFail("fatal: not a git repository") })), /not a git repository/);
   });
 });
