@@ -22,8 +22,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #resume-r: 3 construction homes, 4 interpreter classes, 15 grammar row cites (src/grammar/)
-- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 20 grammar row cites (src/grammar/)
+- #resume-r: 3 construction homes, 4 interpreter classes, 8 discourse slot cells, 15 grammar row cites (src/grammar/)
+- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 8 discourse slot cells, 20 grammar row cites (src/grammar/)
 - #themself: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 2 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 4 grammar row cites (src/grammar/)

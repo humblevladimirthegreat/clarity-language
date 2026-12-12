@@ -23,7 +23,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #naming-with-a-tag: 5 construction homes, 6 rejections, 3 interpreter classes, 32 grammar row cites (src/grammar/)
+- #naming-with-a-tag: 5 construction homes, 6 rejections, 3 interpreter classes, 8 discourse slot cells, 32 grammar row cites (src/grammar/)
 - #tag-pairs: 2 rejections, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tag-pronouns.md
 -->
