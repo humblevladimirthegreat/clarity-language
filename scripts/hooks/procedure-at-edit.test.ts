@@ -153,13 +153,19 @@ describe("procedure-at-edit", () => {
     }
   });
 
-  it("warns on an edit of a path the fallbacks baseline lists", async () => {
+  it("warns on an edit of a path the fallbacks baseline lists, and on the recall script's paths and runs", async () => {
     const { root, dir } = checkout(["scripts/backlog.ts", "scripts/optimize.test.ts"]);
     try {
       const listed = await decide(edit(root, "scripts/backlog.ts"), dir, "context");
       assert.match(listed.hookSpecificOutput.additionalContext, /lint-fallbacks: removing a fallback makes the scoped verify fail/);
       const unlisted = await decide(edit(root, "scripts/optimize.test.ts"), dir, "context");
       assert.doesNotMatch(unlisted.hookSpecificOutput.additionalContext, /lint-fallbacks:/);
+      const recall = WARNINGS.find((w: { id: string }) => w.id === "english-helper-recall");
+      assert.ok(recall.applies("src/english-helper/verify.ts") && recall.applies("scripts/english-helper-recall.ts"));
+      assert.ok(!recall.applies("src/realize/x.ts"));
+      const bash = (command: string) => ({ session_id: "s1", tool_name: "Bash", cwd: root, tool_input: { command } });
+      const run = await decide(bash("npm run -s english-helper-recall -- --check"), dir, "context");
+      assert.match(run.hookSpecificOutput.additionalContext, /^english-helper-recall: a run takes 6 to 12 minutes/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

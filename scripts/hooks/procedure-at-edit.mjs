@@ -157,6 +157,16 @@ export const WARNINGS = [
       "`npm run -s verify -- --last | grep 'fix the new one'` prints none when all are drops. Never run `--write-baseline` in a unit worktree.",
   },
   {
+    id: "english-helper-recall",
+    applies: (path) => path.startsWith("src/english-helper/") || path.startsWith("scripts/english-helper-"),
+    runs: (name) => name === "english-helper-recall",
+    text:
+      "english-helper-recall: a run takes 6 to 12 minutes, past a 270 s wait. Start it with `run_in_background`, never under a shorter `timeout`, " +
+      "and wait for a `--check` with `npm run -s english-helper-recall -- --wait` (Bash timeout 270000 ms), rerunning it when it times out; poll " +
+      "any other run's output in calls of at most 270 s. In a unit worktree, leave `--check` to the phase owner after the merge unless your " +
+      "prompt asks for it.",
+  },
+  {
     id: "round-trip",
     runs: (name) => name === "round-trip",
     text: "round-trip: `npm run round-trip` names its saved log on its last line: grep that log, and never rerun it with no edit to see another part of its output.",
