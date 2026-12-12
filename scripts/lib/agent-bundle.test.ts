@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -35,9 +35,12 @@ describe('agent bundle', () => {
     assert.match(mod.translationPrompt('zahelan howar voguvol.'), /How to read the gloss/)
   })
 
+  it('reports an input, then its gloss', () => {
+    assert.match(mod.report('zahelan howar voguvol.'), /^zahelan howar voguvol\.\n {2}\S/)
+  })
+
+  // Two spawns of the bundle: the CLI's wiring, and that importing it runs nothing, which only a fresh process shows.
   it('runs as a CLI and exits 1 on a failed input', () => {
-    const out = execFileSync(process.execPath, [file, 'zahelan howar voguvol.'], { encoding: 'utf8' })
-    assert.match(out, /^zahelan howar voguvol\.\n {2}\S/)
     const failed = spawnSync(process.execPath, [file, 'zahelan howr voguvol.'], { encoding: 'utf8' })
     assert.equal(failed.status, 1)
     assert.match(failed.stdout, /ERROR word "howr"/)

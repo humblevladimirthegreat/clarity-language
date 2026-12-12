@@ -24,7 +24,7 @@ import { hereSpentEntry } from "./run-story-cost.ts";
 import { landingLive, landingLockPath, writeWatcherPid } from "./run-story-record.ts";
 import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "./run-story-watch-fakes.ts";
 import { watchStory } from "./run-story-watch.ts";
-import { LANDING_SETTINGS } from "../run-story.ts";
+import { landingSettings } from "../run-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
@@ -439,7 +439,7 @@ describe("run-story landing", () => {
   });
 
   it("bug O: gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
-    const parsed = parseSettings(LANDING_SETTINGS);
+    const parsed = parseSettings(landingSettings());
     assert.notEqual(typeof parsed, "string", String(parsed));
     assert.equal(typeof parsed === "string" ? null : parsed.stories, 1);
   });

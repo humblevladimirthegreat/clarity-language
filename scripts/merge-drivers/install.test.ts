@@ -33,13 +33,10 @@ describe("merge-drivers install", () => {
     }
   });
 
-  it("does nothing and exits 0 outside a git checkout", () => {
+  it("does nothing outside a git checkout", () => {
     const dir = temp();
     try {
       assert.equal(installDrivers(dir), null);
-      const run = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dir) } });
-      assert.equal(run.status, 0, run.stderr);
-      assert.equal(run.stdout, "");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

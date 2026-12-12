@@ -69,6 +69,8 @@ function holder(name: string, mode: "hold" | "go", env: Record<string, string> =
   return spawnHeld([join(dir, "holder.mjs"), name, mode], cwd, env);
 }
 
+// Spawned on purpose, once a holder: a lock is taken by re-running the process under flock and exiting with its code,
+// so each holder, waiter and killed holder is a real process racing the others for the lock or a slot.
 /** Runs `node <args>` in `cwd` with the test's lock env and `env` over it, as a Holder that release() lets end. */
 function spawnHeld(args: string[], cwd: string, env: Record<string, string>): Holder {
   const child = spawn(process.execPath, args, {
@@ -542,6 +544,8 @@ describe("harness run file", () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
+  // Spawned on purpose, once a test: recordHarnessRun writes the run file on the process's exit, which only a process
+  // of its own can show.
   /** Runs `body` after recordHarnessRun(<run file>, ["--diff"]) in a plain node process; returns its stdout and the run file. */
   const recorded = (body: string) => {
     const file = join(dir, "run.json");

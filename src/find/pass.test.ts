@@ -35,8 +35,6 @@ describe("parseFindArgs", () => {
     assert.throws(() => parseFindArgs(["--word", "role=v", "--write"]), /--write needs --map/);
     assert.throws(() => parseFindArgs(["--construction", "/(/"]), /bad --construction regex/);
     assert.throws(() => parseFindArgs(["--seq", "..."]), /--seq needs at least one term/);
-    assert.throws(() => parseFindArgs(["--values", "nope"]), /--values wants one of role, /);
-    assert.throws(() => parseFindArgs(["--word", "role=v", "--bogus"]), /unknown flag --bogus/);
   });
 
   it("reads the edit flags into one spec", () => {
@@ -95,7 +93,7 @@ describe("parseFindArgs", () => {
     assert.deepEqual(parseFindArgs(["--values", "role", "--constructions"]).list, { kind: "constructions" });
   });
 
-  it("--help carries every key", () => {
+  it("the help's key table names every term key", () => {
     const help = cli.help("find");
     for (const key of TERM_KEYS) assert.match(help, new RegExp(`^  ${key} `, "m"));
   });

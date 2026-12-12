@@ -45,7 +45,6 @@ scripts/outline.test.ts	14
 scripts/run-queue-parallel.test.ts	2
 scripts/run-queue.test.ts	2
 scripts/runner-ui.test.ts	11
-scripts/script-help.test.ts	37
 scripts/unit-worktree.test.ts	5
 scripts/verify.test.ts	4
 src/claritish-editor/data.test.ts	4

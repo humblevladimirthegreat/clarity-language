@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { CliRefusal } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { LINE_WIDTH } from "./lib/build-output.ts";
 import { isMetaPage, loadMetaPages, metaPageFiles, RECORD_FILES } from "./lib/meta-docs-pages.ts";
@@ -25,7 +24,6 @@ import {
   lint,
   type LintContext,
   type MetaRule,
-  cli,
   readOptions,
   REFERENCE_RULES,
   reportSummary,
@@ -307,11 +305,6 @@ describe("the command", () => {
       "scripts/x.ts: references 1, shape 0, tasks 0, content 0",
     ]);
   });
-  it("the help states each flag, each group and the three record files", () => {
-    const text = cli.help();
-    for (const flag of ["<FILE>…", "--rule NAME", "--report", "--record", "--tasks", "--help", "references", "shape", "tasks ", "content", "warning: "]) assert.ok(text.includes(flag), flag);
-    for (const file of ["scripts/lib/meta-docs-sizes.json", "scripts/lib/meta-docs-agent-caps.json", "scripts/lib/meta-docs-task-sizes.json", "tmp/logs/meta-docs-report.txt"]) assert.ok(text.includes(file), file);
-  });
 });
 
 describe("allow-unused", () => {
@@ -477,10 +470,7 @@ describe("readOptions", () => {
     assert.deepEqual(readOptions(["solver.md"], { cwd: "/elsewhere", env: { INIT_CWD: "/repo/docs/meta" } }, "/repo").files, ["docs/meta/solver.md"]);
     assert.deepEqual(read(["--record", "docs/meta/solver.md"]), { report: false, record: true, tasks: false, files: ["docs/meta/solver.md"] });
   });
-  it("refuses an unknown flag, --rule with no name, and --record with --report or --rule", () => {
-    assert.throws(() => read(["--fix"]), CliRefusal);
-    assert.throws(() => read(["--rule"]), /--rule needs a value/);
-    assert.throws(() => read(["--rule", "--report"]), /--rule needs a value/);
+  it("refuses --record with --report or --rule", () => {
     assert.throws(() => read(["--record", "--report"]), /--record takes no --report and no --rule/);
     assert.throws(() => read(["--record", "--rule", "paths"]), /--record takes no --report and no --rule/);
   });

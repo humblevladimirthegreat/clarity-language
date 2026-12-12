@@ -1,7 +1,6 @@
 # Test files allowed past the test cost budget (docs/meta/testing.md#test-cost), one `path<TAB>reason` row each.
 # The reason names what the file covers that a cheaper test could not. `npm test` warns on a row with no reason, and on
 # one whose file now runs well under the budget.
-scripts/script-help.test.ts	spawns every package.json script once with --help under the write guard: that nothing a script loads does work or writes a file before defineCli reads the line is only shown by running the script itself
 scripts/lib/heavy-lock.test.ts	runs holders under real flock locks and slots in temp folders: lock order, waiting, signals and the slot cap are only shown by real processes contending
 scripts/lib/verify-snapshot.test.ts	runs the snapshot baseline in a throwaway git repository with the real verify --wait and --changed waiting on its locks: that they wait is only shown by running them
 src/round-trip/round-trip-ratchet.test.ts	round-trips every doc example in docs/grammar against the stored ratchet: that no listed ok trip fails and no key at 0 gains a failure is only shown by realizing and rereading the whole corpus
@@ -11,3 +10,6 @@ src/interpret/solve-rounds.test.ts	asks the real clingo solver each round's rows
 src/parse/allstar/fast-first.test.ts	checks the memoized first tokens against chevrotain's getLookaheadPaths and the ATN's firstSet at every decision of the sentence grammar (over 1000): one wrong decision misparses, and only the reference computation over all of them shows none is
 src/parse/gloss-inverse.test.ts	glosses every morph-glossed doc line once and spells it back with the bare index, then any line that does not come back exactly with the index that holds the docs' own forms: that every line spells, and none loses anything in its gloss, is only shown over the whole corpus
 scripts/unit-worktree.test.ts	makes real worktrees, branches and cherry-picks in temp git repositories, with the merge drivers and the script run while a heavy run holds the lock: that add, merge, remove and list keep each run's units, links and unit records right is only shown by real git
+scripts/grammar-rows.test.ts	its one spawn of grammar-rows --render is the script's wiring (it reads its arguments, loads the grammar tables and prints), which only running the script shows; every other test runs in process
+scripts/hooks/procedure-at-edit.test.ts	its one spawn runs the hook as Claude Code does, stdin to stdout in a git checkout, which only running the hook shows; every other test calls decide in process
+scripts/lib/token-report.test.ts	its one spawn runs token-report.mjs under plain node, which shows the loader the backlog store's modules need is registered; only running the script shows that

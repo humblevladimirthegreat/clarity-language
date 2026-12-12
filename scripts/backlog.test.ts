@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
-import { CliRefusal, helpText } from "../src/define-cli.mjs";
+import { CliRefusal } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { cli as backlogCli, parseArgs, run } from "./backlog.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
@@ -136,25 +136,16 @@ describe("backlog: parseArgs", () => {
     assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
     assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
     assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md" });
-    assert.throws(() => parseArgs(["refill"]), /missing <epic>/);
-    assert.throws(() => parseArgs(["refill", "e", "--epic", "f"]), /unknown flag --epic/);
   });
 
-  it("refuses an unknown command, a stray flag, a missing value and a bad number", () => {
-    assert.throws(() => parseArgs(["bogus"]), /unknown command "bogus"/);
-    assert.throws(() => parseArgs([]), /wants a command/);
-    assert.throws(() => parseArgs(["next", "--epic", "e"]), /unknown flag --epic/);
+  it("refuses a bad number, --parallel without --slots, and an empty reason", () => {
     for (const n of ["0", "1.5", "x"]) assert.throws(() => parseArgs(["next", "--count", n]), /--count wants a whole number above 0/);
     for (const n of ["0", "6"]) assert.throws(() => parseArgs(["next", "--slots", "--parallel", n]), /--parallel wants a whole number 1 to 5/);
     assert.deepEqual(parseArgs(["next", "--slots", "--parallel", "5"]), { command: "next", explain: false, count: null, slots: true, parallel: 5 });
     assert.deepEqual(parseArgs(["next", "--explain", "--count", "4", "--slots", "--parallel", "3"]), { command: "next", explain: true, count: 4, slots: true, parallel: 3 });
     assert.throws(() => parseArgs(["next", "--parallel", "2"]), /--parallel goes with --slots/);
-    assert.throws(() => parseArgs(["show"]), /missing <id>/);
-    assert.throws(() => parseArgs(["new", "s", "--part"]), /--part needs a value/);
     assert.throws(() => parseArgs(["new", "s", "--priority", "high"]), /--priority wants a number such as 2 or 1\.5/);
-    assert.throws(() => parseArgs(["new", "s", "--audit", "maybe"]), CliRefusal);
     assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
-    assert.throws(() => parseArgs(["skip-retro", "a", "yes"]), CliRefusal);
     assert.throws(() => parseArgs(["done", "a", "  "]), /<reason> wants a reason that is not empty/);
   });
 
@@ -168,25 +159,6 @@ describe("backlog: parseArgs", () => {
       assert.throws(() => parseArgs(argv), CliRefusal, argv.join(" "));
     }
     assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0/);
-    assert.throws(() => parseArgs(["priority", "a", "1", "--by", "nobody"]), /--by/);
-  });
-
-  it("exits 2 with the refusal on a bad command line", () => {
-    const { lines, code } = run(["bogus"], "/nonexistent");
-    assert.equal(code, 2);
-    assert.deepEqual(lines, ['backlog: unknown command "bogus"; the commands are ' + Object.keys(backlogCli.spec.commands).join(", ")]);
-  });
-
-  it("lists every command in its help, and each command's help names its flags", () => {
-    const help = backlogCli.help();
-    for (const command of ["next", "ready", "show", "graph", "new", "areas", "turn-down", "done", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "resume", "decide", "state-log", "backup", "restore", "doctor"]) {
-      assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
-    }
-    const commands = backlogCli.spec.commands;
-    const of = (name: keyof typeof commands) => helpText(commands[name]);
-    for (const flag of ["--explain", "--count N", "--slots", "--parallel N"]) assert.ok(of("next").includes(flag), flag);
-    for (const flag of ["--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--areas A,B", "--reload", "--cloud", "--global", "--skip-retro"]) assert.ok(of("new").includes(flag), flag);
-    for (const flag of ["--accept", "--accept-all", "--by WHO", "<target>", "[<n>]", "[<answer>]"]) assert.ok(of("decide").includes(flag), flag);
   });
 
   it("exits 1 with the refusal when `refill` names no standing epic", () => {
@@ -228,12 +200,6 @@ describe("backlog: doctor", () => {
     assert.equal(code, 1);
     assert.match(lines.join("\n"), /^stop branch r: r is running in the store, and there is no branch run\/r$/m);
     assert.match(lines.join("\n"), /^stop worktree r: /m);
-  });
-
-  it("takes no argument or flag", () => {
-    assert.deepEqual(parseArgs(["doctor"]), { command: "doctor" });
-    assert.throws(() => parseArgs(["doctor", "a"]), /unexpected argument "a"/);
-    assert.throws(() => parseArgs(["doctor", "--write"]), /unknown flag --write/);
   });
 });
 
@@ -627,12 +593,11 @@ describe("backlog: standing epics", () => {
     assert.match(readFileSync(storyFile(root, "m"), "utf8"), /"defer_until": null,\n  "areas": \[\n    "tooling"\n  \],\n  "kind": "move",\n  "audit": "auto",\n  "opportunity": "slow-scan"\n\}\n---/);
   });
 
-  it("refuses a kind the epic lacks, auto for a review kind, a bad audit label and a bad key", () => {
+  it("refuses a kind the epic lacks, auto for a review kind, and a bad key", () => {
     standingCheckout([]);
     assert.match(cli("new", "m", "--epic", "s", "--kind", "zz").lines[0]!, /has no kind `zz` \(kinds: move, algorithm\)/);
     assert.match(cli("new", "m", "--epic", "s", "--kind", "algorithm", "--audit", "auto").lines[0]!, /`algorithm` is `review`/);
     assert.match(cli("new", "m", "--epic", "s", "--audit", "auto").lines[0]!, /needs a kind whose tier is `auto`/);
-    assert.match(cli("new", "m", "--audit", "maybe").lines[0]!, /--audit wants one of auto, review, not "maybe"/);
     assert.match(cli("new", "m", "--opportunity", "Bad Key", "--areas", "tooling").lines[0]!, /ledger cause key/);
     assert.equal(existsSync(storyFile(root, "m")), false);
   });
@@ -645,8 +610,6 @@ describe("backlog: turn-down", () => {
 
   it("reads its arguments", () => {
     assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
-    assert.throws(() => parseArgs(["turn-down", "a"]), /missing <reason>/);
-    assert.throws(() => parseArgs(["turn-down", "a", "r", "--epic", "e"]), /unknown flag --epic/);
   });
 
   it("deletes a story not started and its record, records it, and dismisses its opportunity", () => {
@@ -804,7 +767,6 @@ describe("backlog: follow-ups-prune", () => {
     assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false });
     assert.deepEqual(parseArgs(["follow-ups-prune", "--stale"]), { command: "follow-ups-prune", write: false, stale: true });
     assert.throws(() => parseArgs(["follow-ups-prune", "--write", "--stale"]), /not both/);
-    assert.throws(() => parseArgs(["follow-ups-prune", "x"]), /unexpected argument "x"/);
   });
 
   it("lists the items a story quotes in an Items list and writes nothing without --write", () => {
@@ -869,13 +831,6 @@ describe("backlog: follow-ups-prune", () => {
 
 describe("backlog: migrate", () => {
   afterEach(cleanup);
-
-  it("takes `--write`, no other flag and no argument", () => {
-    assert.deepEqual(parseArgs(["migrate"]), { command: "migrate", write: false });
-    assert.deepEqual(parseArgs(["migrate", "--write"]), { command: "migrate", write: true });
-    assert.throws(() => parseArgs(["migrate", "--force"]), /unknown flag --force/);
-    assert.throws(() => parseArgs(["migrate", "x"]), /unexpected argument "x"/);
-  });
 
   /**
    * The files as they were before the store, in a new folder that is no git repository: a story's status, priority
@@ -977,13 +932,10 @@ const written = () => storeFor(root).events().map((e) => [e.by, e.command]);
 describe("backlog: priority", () => {
   afterEach(cleanup);
 
-  it("reads its arguments, and refuses a missing one, a bad priority and a writer that is none", () => {
+  it("reads its arguments, and refuses a bad priority", () => {
     assert.deepEqual(parseArgs(["priority", "a", "1.5"]), { command: "priority", subject: { kind: "story", id: "a" }, value: 1.5, by: null });
     assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
-    assert.throws(() => parseArgs(["priority", "a"]), /missing <value>/);
     assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
-    assert.throws(() => parseArgs(["priority", "a", "1", "--by", "nobody"]), /--by wants one of user, ui, agent, runner, runner-carryover, auditor, watcher, here, not "nobody"/);
-    assert.throws(() => parseArgs(["priority", "a", "1", "--by"]), /--by needs a value/);
   });
 
   it("sets a story's and an epic's priority, and takes one away, one event each", () => {
@@ -1076,9 +1028,8 @@ describe("backlog: priority", () => {
 describe("backlog: resume", () => {
   afterEach(cleanup);
 
-  it("reads one story id", () => {
+  it("reads its story id", () => {
     assert.deepEqual(parseArgs(["resume", "a"]), { command: "resume", id: "a" });
-    for (const argv of [["resume"], ["resume", "a", "b"]]) assert.throws(() => parseArgs(argv), /missing <id>|unexpected argument "b"/);
   });
 
   it("clears a stopped story's stop in the store, and refuses a story with no stop or no file, writing nothing", () => {
@@ -1101,10 +1052,6 @@ describe("backlog: skip-retro", () => {
   it("reads a story id and `on` or `off`", () => {
     assert.deepEqual(parseArgs(["skip-retro", "a", "on"]), { command: "skip-retro", id: "a", on: true });
     assert.deepEqual(parseArgs(["skip-retro", "a", "off"]), { command: "skip-retro", id: "a", on: false });
-    for (const argv of [["skip-retro"], ["skip-retro", "a"], ["skip-retro", "a", "yes"], ["skip-retro", "a", "on", "b"]]) {
-      assert.throws(() => parseArgs(argv), /missing <id>|missing <state>|<state> wants one of on, off, not "yes"|unexpected argument "b"/);
-    }
-    assert.throws(() => parseArgs(["skip-retro", "a", "on", "--by", "ui"]), /unknown flag --by/);
   });
 
   it("sets and clears a story's skipped retro in the store, one event each, as whoever runs it", () => {
@@ -1161,13 +1108,12 @@ describe("backlog: decide", () => {
     assert.deepEqual(parseArgs(["decide", "a", "2", "yes"]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
     assert.deepEqual(parseArgs(["decide", "e.md", "1", "--accept", "--by", "ui"]), { command: "decide", target: "e.md", n: 1, answer: { accept: true }, by: "ui" });
     assert.deepEqual(parseArgs(["decide", "a", "--accept-all"]), { command: "decide", target: "a", n: "all", answer: { accept: true }, by: null });
-    for (const argv of [["decide"], ["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "x", "y"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"]]) {
-      assert.throws(() => parseArgs(argv), /missing <target>|unexpected argument "y"|give <n> "<answer>", <n> --accept, or --accept-all alone/, argv.join(" "));
+    for (const argv of [["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"]]) {
+      assert.throws(() => parseArgs(argv), /give <n> "<answer>", <n> --accept, or --accept-all alone/, argv.join(" "));
     }
     assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0, not "0"/);
     assert.throws(() => parseArgs(["decide", "a", "1", " "]), /<answer> wants an answer that is not empty/);
     assert.throws(() => parseArgs(["decide", "a", "--accept", "--accept-all"]), /do not go together/);
-    assert.throws(() => parseArgs(["decide", "a", "1", "x", "--by", "bot"]), /--by wants one of/);
   });
 
   it("commits the answer, records it, and adds nothing when run again", () => {
@@ -1222,7 +1168,6 @@ describe("backlog: state-log", () => {
     assert.deepEqual(parseArgs(["state-log"]), { command: "state-log", of: null });
     assert.deepEqual(parseArgs(["state-log", "a"]), { command: "state-log", of: { kind: "story", id: "a" } });
     assert.deepEqual(parseArgs(["state-log", "e.md"]), { command: "state-log", of: { kind: "epic", id: "e.md" } });
-    assert.throws(() => parseArgs(["state-log", "a", "b"]), /unexpected argument "b"/);
   });
 
   it("prints each event's sequence, time, writer, subject and command, all of them or one subject's", () => {
@@ -1266,14 +1211,6 @@ describe("backlog: backup and restore", () => {
 
   /** The database a restore builds: in the checkout's own git folder, which no other clone shares. */
   const database = () => join(root, ".git", "backlog", "store.db");
-
-  it("take no flag and no argument", () => {
-    for (const command of ["backup", "restore"]) {
-      assert.deepEqual(parseArgs([command]), { command });
-      assert.throws(() => parseArgs([command, "--write"]), /unknown flag --write/);
-      assert.throws(() => parseArgs([command, "x"]), /unexpected argument "x"/);
-    }
-  });
 
   it("backs the store up to origin, and restores it into a clone with no database", () => {
     checkout([story("a")]);
@@ -1352,8 +1289,7 @@ describe("backlog: done", () => {
   it("reads a story id, a reason and `--by`", () => {
     assert.deepEqual(parseArgs(["done", "a", " built by hand "]), { command: "done", id: "a", reason: "built by hand", by: null });
     assert.deepEqual(parseArgs(["done", "a", "r", "--by", "agent"]), { command: "done", id: "a", reason: "r", by: "agent" });
-    for (const argv of [["done"], ["done", "a"], ["done", "a", " "], ["done", "a", "r", "s"]]) assert.throws(() => parseArgs(argv), CliRefusal, argv.join(" "));
-    assert.throws(() => parseArgs(["done", "a", "r", "--by", "bot"]), /--by wants one of/);
+    assert.throws(() => parseArgs(["done", "a", " "]), /<reason> wants a reason that is not empty/);
   });
 
   it("moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {

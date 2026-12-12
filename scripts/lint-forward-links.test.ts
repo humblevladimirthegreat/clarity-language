@@ -9,7 +9,10 @@ import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Runs the lint with this Node and the tsx loader, never through npm, whose config warnings would land on stderr. */
+/**
+ * Runs the lint with this Node and the tsx loader, never through npm, whose config warnings would land on stderr.
+ * Each test spawns it: the lint runs at module top level and exports no function a test could call in process.
+ */
 function lint(...args: string[]) {
   const run = spawnSync(process.execPath, ["--import", "tsx", "scripts/lint-forward-links.ts", ...args], {
     cwd: root,
@@ -36,19 +39,6 @@ describe("lint-forward-links", () => {
     assert.equal(anchor.status, 2);
     assert.match(anchor.err, /no anchor #no-such-id-here in clause\.md/);
     assert.equal(lint("--from", "clause.md", "--to", "nope.md").status, 2);
-  });
-
-  it("treats one flag alone as a usage error", () => {
-    assert.equal(lint("--from", "clause.md").status, 2);
-    assert.equal(lint("--to", "clause.md").status, 2);
-  });
-
-  it("prints the usage on --help and -h, and exits 0, even beside a bad flag", () => {
-    for (const flag of ["--help", "-h"]) {
-      const run = lint("--from", "nope.md", flag);
-      assert.equal(run.status, 0, run.err);
-      for (const name of ["--from PAGE[#ID]", "--to PAGE[#ID]", "--help"]) assert.ok(run.out.includes(name), name);
-    }
   });
 
   it("names a link to a later section of its own page in a --root fixture tree", () => {

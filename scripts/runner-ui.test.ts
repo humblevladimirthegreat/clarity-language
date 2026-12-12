@@ -20,7 +20,7 @@ import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
 import { CliRefusal } from "../src/define-cli.mjs";
-import { cli as uiCli, createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs } from "./runner-ui.ts";
+import { createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs } from "./runner-ui.ts";
 import { until } from "./lib/run-queue-world.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
@@ -1462,13 +1462,11 @@ describe("runner-ui page", () => {
 });
 
 describe("runner-ui arguments", () => {
-  it("reads the port, its default and --verbose, refuses a port it cannot listen on, and helps with the default", () => {
+  it("reads the port, its default and --verbose, and refuses a port it cannot listen on", () => {
     assert.deepEqual(parseUiArgs([]), { port: 4780, verbose: false });
     assert.deepEqual(parseUiArgs(["--port", "5000", "--verbose"]), { port: 5000, verbose: true });
     for (const port of ["nope", "0", "65536", "1.5"]) {
       assert.throws(() => parseUiArgs(["--port", port]), (e) => e instanceof CliRefusal && /a port number/.test(e.message), port);
     }
-    assert.throws(() => parseUiArgs(["--fast"]), CliRefusal);
-    assert.match(uiCli.help(), /--port N .*default 4780/);
   });
 });

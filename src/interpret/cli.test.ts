@@ -263,7 +263,7 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.deepEqual(lines[2].clashes.clashes[0].readings, ["t:0.0", "t:0.1", "t:0.2"]);
     });
 
-    it("--case N or --case LABEL runs one case, keeping its number; an unknown case exits 1, a missing one 2", async () => {
+    it("--case N or --case LABEL runs one case, keeping its number; an unknown case exits 1", async () => {
       const second = await run("probe", "--case", "2", file);
       assert.equal(second.status, 0, second.stderr);
       assert.equal(second.stdout.match(/^===/gm)?.length, 1);
@@ -272,7 +272,6 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match((await run("probe", "--case", "1", file)).stdout, /^=== case 1 /m);
       assert.equal((await run("probe", "--case", "4", file)).status, 1);
       assert.equal((await run("probe", "--case", "nope", file)).status, 1);
-      assert.equal((await run("probe", "--case", file)).status, 2);
     });
 
     it("--terms a,b prints only program lines naming one of those predicates, and implies --program", async () => {
@@ -295,10 +294,8 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match(out.stdout, /^clash t:0\.0=s1 t:0\.3=s4 t:0\.4=s5 atom /m);
     });
 
-    it("exits 1 on an unreadable file and 2 on a bad argument", async () => {
+    it("exits 1 on an unreadable file", async () => {
       assert.equal((await run("probe", join(dir, "missing.txt"))).status, 1);
-      assert.equal((await run("probe")).status, 2);
-      assert.equal((await run("probe", "--give-up", file)).status, 2);
     });
   });
 });

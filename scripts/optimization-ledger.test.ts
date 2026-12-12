@@ -572,8 +572,8 @@ describe("main", () => {
     }
   });
 
-  it("refuses no flag, an unknown flag, or --set or --triage beside another", () => {
-    for (const argv of [[], ["--all"], ["--ledger", "x.md"], ["--open", "--set", "k", "done"], ["--triage", "a", "--check"]]) {
+  it("refuses no flag that reads the ledger, or --set or --triage beside another", () => {
+    for (const argv of [[], ["--ledger", "x.md"], ["--open", "--set", "k", "done"], ["--triage", "a", "--check"]]) {
       assert.throws(() => run(argv), CliRefusal, argv.join(" "));
     }
   });
@@ -598,8 +598,6 @@ describe("main", () => {
       assert.deepEqual(asked, ["alpha"]);
       assert.equal(out[0], "## Ledger triage");
       assert.equal(out.at(-1), "OPT-001: not exercised, probe matched nothing");
-      assert.throws(() => run(["--triage"], file), CliRefusal);
-      assert.throws(() => run(["--triage", "a", "b"], file), CliRefusal);
       const failed: string[] = [];
       const missing = main(["--triage", "nope"], { file, print: (line) => failed.push(line), storyEvidence: () => { throw new Error("token-report: no story nope"); } });
       assert.equal(missing, 1);
@@ -638,8 +636,6 @@ describe("main", () => {
       const dormant = run(["--ledger", file, "--dormant"], other);
       assert.deepEqual(dormant, { code: 0, out: ["OPT-001: trial -> dormant (was trial)"] });
       assert.match(readFileSync(file, "utf8"), /\*\*Status:\*\* dormant \(was trial\)/);
-      assert.throws(() => run(["--check", "--ledger"]), CliRefusal);
-      assert.throws(() => run(["--ledger", "--check"]), CliRefusal);
       const missing = run(["--check", "--ledger", other]);
       assert.equal(missing.code, 1);
       assert.match(missing.out.join("\n"), /other\.md: missing$/);

@@ -31,7 +31,7 @@ export type MoveResult =
 type Piece = { names: string[]; stmts: ts.Statement[]; start: number; end: number; startLine: number; endLine: number; text: string };
 
 const TS_FILE = /\.[cm]?ts$/;
-const FORMAT: ts.FormatCodeSettings = { ...ts.getDefaultFormatCodeSettings(), indentSize: 2, tabSize: 2, convertTabsToSpaces: true };
+const format = (): ts.FormatCodeSettings => ({ ...ts.getDefaultFormatCodeSettings(), indentSize: 2, tabSize: 2, convertTabsToSpaces: true });
 const PREFERENCES: ts.UserPreferences = { allowTextChangesInNewFiles: true, preferTypeOnlyAutoImports: true, importModuleSpecifierEnding: "auto", quotePreference: "double" };
 
 function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
@@ -674,7 +674,7 @@ export function planMove(opts: MoveOptions): MoveResult {
   // Same-length blanks: the refactor's changes to FROM still apply to `gathered` as written.
   const hidden = unparentedImports(service, from, gathered.length, gathered.length + block.length);
   if (hidden.length) set(from, blankSpans(`${gathered}${block}\n`, hidden));
-  const edits =service.getEditsForRefactor(from, FORMAT, { pos: gathered.length, end: gathered.length + block.length }, "Move to file", "Move to file", PREFERENCES, { targetFile: to });
+  const edits =service.getEditsForRefactor(from, format(), { pos: gathered.length, end: gathered.length + block.length }, "Move to file", "Move to file", PREFERENCES, { targetFile: to });
   if (!edits || edits.edits.length === 0) return { ok: false, refused: ["TypeScript's Move to file refactor does not apply here"] };
   // Every change to one file is against its text before the refactor, even across entries.
   const changes = new Map<string, ts.TextChange[]>();

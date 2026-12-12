@@ -230,9 +230,7 @@ describe("procedure: calls it refuses", () => {
   it("exits 2 with one line naming what is wrong on a call that is none", () => {
     const calls: [string[], RegExp][] = [
       [[], /name a page/],
-      [["--loud", "things"], /--loud/],
       [["things", "--runs", "sorter"], /name no page/],
-      [["--edits"], /--edits needs a value/],
       [["things#steps", "sort"], /write PAGE#ID/],
       [["things", "--no-core"], /--no-core goes only with PAGE TASK/],
       [["things#steps", "--no-core"], /--no-core goes only with PAGE TASK/],

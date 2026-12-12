@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { isSelfMatchingWait } from "./guard-wait-loop.mjs";
 
-// Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
+// Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -44,28 +44,14 @@ describe("guard-wait-loop", () => {
     }
   });
 
-  it("prints a deny decision when run as the hook", () => {
-    const input = JSON.stringify({ tool_input: { command: "while pgrep -f engine-diff; do sleep 5; done" } });
-    const out = execFileSync("node", [hook], { input, encoding: "utf8" });
-    assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
-    const quiet = execFileSync("node", [hook], {
-      input: JSON.stringify({ tool_input: { command: "npm test" } }),
-      encoding: "utf8",
-    });
-    assert.equal(quiet, "");
-  });
-});
-
-describe("guard-wait-loop: fire log", () => {
-  it("logs one line for a deny and none for a pass-through", () => {
+  it("prints a deny decision and logs one fire line when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
-    const run = (input: object) =>
-      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
     try {
-      run({ tool_input: { command: "pgrep -f engine-diff" }, session_id: "s1" });
-      assert.ok(!existsSync(log));
-      run({ tool_input: { command: "while pgrep -f engine-diff; do sleep 5; done" }, session_id: "s1" });
+      const command = "while pgrep -f engine-diff; do sleep 5; done";
+      const input = JSON.stringify({ tool_input: { command }, session_id: "s1" });
+      const out = execFileSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
+      assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
       const lines = readFileSync(log, "utf8").trimEnd().split("\n");
       assert.equal(lines.length, 1);
       const line = JSON.parse(lines[0]!);

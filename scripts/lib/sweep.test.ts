@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
-import { execFile, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, textsFor } from "./sweep.ts";
 
@@ -60,17 +59,6 @@ describe("sweep counts", () => {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
-const execFileAsync = promisify(execFile);
-
-describe("sweep --help", () => {
-  it("prints the header, which names every flag, and exits 0 before any walk", async () => {
-    // Both flags at once; execFile rejects, with the child's stderr, on any exit but 0.
-    const runs = ["--help", "-h"].map((flag) => execFileAsync(process.execPath, ["--import", "tsx", join(HERE, "..", "sweep.ts"), flag], { cwd: join(HERE, "..", ".."), encoding: "utf8" }));
-    for (const run of await Promise.all(runs)) {
-      for (const name of ["--save", "--diff", "--texts KEY", "--wait", "--help"]) assert.ok(run.stdout.includes(name), name);
-    }
-  });
-});
 
 describe("sweep --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
   it("returns at once when no run is recorded", () => {

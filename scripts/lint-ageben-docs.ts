@@ -122,7 +122,8 @@ import { defineCli } from "../src/define-cli.mjs";
  * learning-order check covers every entry; the page-level coverage check covers
  * the static registry.
  */
-const CONSTRUCTIONS = orderRegistry(loadDefaultTables().overlays.values());
+let constructions: ReturnType<typeof orderRegistry> | undefined;
+const allConstructions = () => (constructions ??= orderRegistry(loadDefaultTables().overlays.values()));
 const grammarDir = join(REPO_ROOT, "docs", "grammar");
 const cheatSheetsDir = join(grammarDir, "cheat-sheets");
 const isSittingFile = (file: string) => relative(grammarDir, file).replaceAll("\\", "/") === pageRelPath(basename(file));
@@ -214,7 +215,7 @@ function reportLearningOrder(
 ): number {
   const { unresolved, unbandedHomes, notAtHome, unbandedUses, forward, links, failures } = learningOrderFindings(
     order,
-    CONSTRUCTIONS,
+    allConstructions(),
     uses,
     pageMarkdown,
     scope,
@@ -274,7 +275,7 @@ function reportLearningOrder(
  * print. Returns the number of findings.
  */
 function reportDrillCoverage(order: LearningOrder, uses: readonly ConstructionUse[]): number {
-  const homes = constructionHomes(order, CONSTRUCTIONS);
+  const homes = constructionHomes(order, allConstructions());
   const skips = drillSkips(loadAllowlist(grammarDir));
   const checked = uses.filter((u) => !u.section.ignored);
   const { missing, uncovered, covered } = drillCoverage(order, constructionFamilies(homes), checked, skips);
@@ -340,7 +341,7 @@ function reportCheckpointInventory(orderPages: readonly string[]): number {
  */
 function printDependencies(order: LearningOrder, uses: readonly ConstructionUse[]): void {
   const at = (page: string) => order.readingOrder.indexOf(page);
-  const rows = pageDependencies(order, CONSTRUCTIONS, uses, pageMarkdown).sort(
+  const rows = pageDependencies(order, allConstructions(), uses, pageMarkdown).sort(
     (a, b) => at(a.from) - at(b.from) || at(a.to) - at(b.to),
   );
   console.log(["from", "to", "uses", "links", "constructions", "link_lines"].join("\t"));

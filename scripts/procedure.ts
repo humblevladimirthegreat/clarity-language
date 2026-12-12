@@ -219,6 +219,10 @@ export function deliver(lines: readonly string[], limit = PRINT_TOKEN_LIMIT, fil
 function main(): void {
   const argv = process.argv.slice(2);
   cli.parse(argv);
+  process.stdout.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EPIPE") process.exit(0);
+    throw err;
+  });
   const result = runProcedure(argv, REPO_ROOT);
   for (const line of result.errors) console.error(line);
   for (const line of deliver(result.lines)) console.log(line);
@@ -226,9 +230,5 @@ function main(): void {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.stdout.on("error", (err: NodeJS.ErrnoException) => {
-    if (err.code === "EPIPE") process.exit(0);
-    throw err;
-  });
   main();
 }
