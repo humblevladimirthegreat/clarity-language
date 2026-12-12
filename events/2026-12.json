@@ -18291,5 +18291,535 @@
       "id": "fail-loudly-find-realize",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T13:25:12.094Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 71
+      },
+      "session": "47a24b50-f18d-40ef-82c1-5e97e95ef36a",
+      "worktree": ".claude/worktrees/fail-loudly-baseline-zero"
+    },
+    "seq": 1024,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:07.717Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-section-stamp",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 1025,
+    "subject": {
+      "id": "prose-in-step-section-stamp",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:09.221Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-teaching-witnesses",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 1026,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:10.810Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-witness-examples",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 1027,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:12.024Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-summary-verdicts",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 1028,
+    "subject": {
+      "id": "prose-in-step-summary-verdicts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:13.546Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-beginner",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 1029,
+    "subject": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:14.732Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-intermediate",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 1030,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:15.927Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-advanced",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 1031,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:17.127Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-table-checks",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 1032,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:18.294Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-table-generate",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 1033,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:28:19.474Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-fresh-reader",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 1034,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:30:54.499Z",
+    "by": "ui",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 1035,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:33:11.656Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-cli-lint",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 71
+      },
+      "session": "1b44e761-4230-41de-a8a7-09c5138aaf10",
+      "worktree": ".claude/worktrees/lean-tests-cli-lint"
+    },
+    "seq": 1036,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:43:17.517Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-landing-failed",
+      "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a.jsonl:911: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+    },
+    "seq": 1037,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:43:28.410Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-landing-failed",
+      "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a.jsonl:911: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+    },
+    "seq": 1038,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:45:09.781Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-landing-failed",
+      "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a.jsonl:911: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+    },
+    "seq": 1039,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:45:49.680Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-landing-failed",
+      "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a/subagents/agent-a40102760403fb164.jsonl:177: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+    },
+    "seq": 1040,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:47:34.197Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-landing-failed",
+      "reason": "the build's cost was not recorded: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+    },
+    "seq": 1041,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:14.862Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 71
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 20.175531799999995
+      }
+    },
+    "seq": 1042,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:14.898Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "finishing"
+    },
+    "seq": 1043,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:14.920Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:49:14.913Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
+      "step": "rebase",
+      "tip": "f7517cad3ae482964c81d7949107b177809b7748"
+    },
+    "seq": 1044,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:14.941Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:49:14.934Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "here-landing-begun",
+      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
+      "step": "merged",
+      "tip": "f7517cad3ae482964c81d7949107b177809b7748"
+    },
+    "seq": 1045,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:14.971Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:49:14.961Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
+      "step": "rebase",
+      "tip": "f7517cad3ae482964c81d7949107b177809b7748"
+    },
+    "seq": 1046,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:15.077Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:49:15.073Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
+      "step": "rebase",
+      "tip": "285400cd5d7c9e9b7d14a42939969c3d4baaa36d"
+    },
+    "seq": 1047,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:49:18.085Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:49:18.081Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
+      "step": "verify",
+      "tip": "f20c7096e7d2ba49227b4b4dc4c9d844cfcf5bc0"
+    },
+    "seq": 1048,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:52:55.686Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1049,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:53:00.416Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1050,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:53:00.456Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:53:00.447Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "2d847bd5ab0ebcbefb8cb1f62ec4bc2008b4894c",
+      "step": "merge",
+      "tip": "fade0893229abb1592ab252d8b9733f64d60250f"
+    },
+    "seq": 1051,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:53:00.687Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:53:00.680Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "984aefd2da3dd269e0888a0a5d5f55d9d6cddac9",
+      "step": "fold",
+      "tip": "fade0893229abb1592ab252d8b9733f64d60250f"
+    },
+    "seq": 1052,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:53:04.173Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:53:04.165Z",
+      "id": "fail-loudly-baseline-zero",
+      "kind": "step-begun",
+      "main": "984aefd2da3dd269e0888a0a5d5f55d9d6cddac9",
+      "step": "cleanup",
+      "tip": "fade0893229abb1592ab252d8b9733f64d60250f"
+    },
+    "seq": 1053,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:53:04.524Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "done"
+    },
+    "seq": 1054,
+    "subject": {
+      "id": "fail-loudly-baseline-zero",
+      "kind": "story"
+    }
   }
 ]

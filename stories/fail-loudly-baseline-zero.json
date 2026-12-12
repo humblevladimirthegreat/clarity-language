@@ -1,13 +1,81 @@
 {
   "created": "2026-12-11T21:36:13.442Z",
+  "interactive": {
+    "claimed": "2026-12-12T13:25:12.094Z",
+    "landingBegun": {
+      "at": "2026-12-12T13:49:14.934Z",
+      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
+      "step": "merged",
+      "tip": "f7517cad3ae482964c81d7949107b177809b7748"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 72
+    },
+    "sessions": [
+      "47a24b50-f18d-40ef-82c1-5e97e95ef36a"
+    ],
+    "stop": "the build's cost was not recorded: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON",
+    "worktree": ".claude/worktrees/fail-loudly-baseline-zero"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "47a24b50-f18d-40ef-82c1-5e97e95ef36a"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 71
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 20.175531799999995
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "id": "here-3",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-12T13:25:12.094Z"
   },
   "priority": {
     "at": "2026-12-11T21:36:13.442Z",
     "by": "agent",
     "value": 11
   },
-  "skipRetro": false,
+  "skipRetro": true,
   "staged": {}
 }
