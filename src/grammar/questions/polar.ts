@@ -66,7 +66,6 @@ export const grammar = {
       ],
       accept: ["yel zazozon vowurol. yaol yuol.", "yel zawan venumul huvum. yuol yual.", "yaol yuom.", "zazozon vowurol. yel yaol yuol."],
       reject: [],
-      differ: [["yel zazozon vowurol. yaol yuol.", "yel zazozon vowurol. yuol yaol."]],
     },
     {
       id: "token.polar",
