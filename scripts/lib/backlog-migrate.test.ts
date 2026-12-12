@@ -536,24 +536,16 @@ describe("migrateWrite undoes a move that went wrong", () => {
 });
 
 describe("migrateWrite on a clone with nothing to move, or with a database", () => {
-  /** A clone with one new-format story committed, built once and copied into each test's `root`. */
-  let template: MainCheckout;
+  /** A clone with one new-format story, its git mocked: the store in its `.git` folder, and no state file tracked. */
   let root: MainCheckout;
+  let run: GitMock;
   let made = false;
 
-  before(() => {
-    template = tempCheckout("backlog-migrate-write-template-");
-    sh(template, "init", "-q", "-b", "main");
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"], ["maintenance.auto", "false"]]) sh(template, "config", key!, value!);
-    mkdirSync(join(template, STORIES_DIR), { recursive: true });
-    writeFileSync(join(template, STORIES_DIR, "fresh.md"), NEW_FILE);
-    sh(template, "add", "-A");
-    sh(template, "commit", "-q", "-m", "a story");
-  });
-  after(() => rmSync(template, { recursive: true, force: true }));
   beforeEach(() => {
     root = tempCheckout("backlog-migrate-write-");
-    cpSync(template, root, { recursive: true });
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "fresh.md"), NEW_FILE);
+    run = mockGit({ "rev-parse --git-common-dir": ".git\n", "rev-parse --is-inside-work-tree": "true\n", "rev-parse --verify": `${"1".repeat(40)}\n`, log: "", "branch -r": "", "ls-files": "" });
     made = false;
   });
   afterEach(() => drop(root, made));
@@ -563,22 +555,20 @@ describe("migrateWrite on a clone with nothing to move, or with a database", () 
     createStore(dbOf(root), backlogRules, { version, stories: { fresh: { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} } }, epics: {}, events: [] }, { version }).close();
   };
 
-  it("makes an empty store when no file holds an old-format value", () => {
-    const head = sh(root, "rev-parse", "HEAD");
-    const outcome = migrateWrite(root, { now, views: storyView });
+  it("makes an empty store when no file holds an old-format value, and commits nothing", () => {
+    const outcome = migrateWrite(root, { now, views: storyView, git: run });
     made = outcome.did === "empty";
     assert.deepEqual([outcome.did, outcome.code], ["empty", 0], outcome.lines.join("\n"));
     assert.deepEqual(outcome.lines, [`the backlog's files hold no status, priority or state file to move: made an empty store at ${dbOf(root)}`]);
     assert.deepEqual(storeFor(root).all(), { stories: {}, epics: {}, settings: {} });
     assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
-    assert.equal(sh(root, "rev-parse", "HEAD"), head);
-    assert.equal(sh(root, "status", "--porcelain"), "");
+    assert.deepEqual(gitCalls(run).filter((c) => /^(add|commit|reset|update-index)\b/.test(c)), []);
   });
 
   it("upgrades a store of an older version with the steps, when no runner is alive", () => {
     database(STORE_VERSION);
     const steps = { [STORE_VERSION]: (store: StoreUpgrade) => store.put({ kind: "story", id: "added" }, { by: "the step" }) };
-    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps, runnerAlive: () => false });
+    const outcome = migrateWrite(root, { now, views: storyView, git: run, version: STORE_VERSION + 1, steps, runnerAlive: () => false });
     assert.deepEqual(outcome, { did: "upgraded", lines: [`upgraded the backlog store at ${dbOf(root)} from version ${STORE_VERSION} to ${STORE_VERSION + 1}`], code: 0 });
     assert.equal(storeVersion(dbOf(root)), STORE_VERSION + 1);
   });
@@ -588,25 +578,25 @@ describe("migrateWrite on a clone with nothing to move, or with a database", () 
     const seen: string[] = [];
     const steps = { [STORE_VERSION]: () => void seen.push("store") };
     const failing = { [STORE_VERSION]: () => assert.fail("a file is dirty") };
-    const failed = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps, checkoutSteps: failing, runnerAlive: () => false });
+    const failed = migrateWrite(root, { now, views: storyView, git: run, version: STORE_VERSION + 1, steps, checkoutSteps: failing, runnerAlive: () => false });
     assert.deepEqual([failed.did, failed.code, seen, storeVersion(dbOf(root))], ["failed", 1, [], STORE_VERSION]);
     assert.match(failed.lines[0]!, /failed, and the store is as it was: a file is dirty$/);
     const checkoutSteps = { [STORE_VERSION]: ({ root: at }: { root: string }) => (seen.push(`checkout ${at === root}`), ["moved the files"]) };
-    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps, checkoutSteps, runnerAlive: () => false });
+    const outcome = migrateWrite(root, { now, views: storyView, git: run, version: STORE_VERSION + 1, steps, checkoutSteps, runnerAlive: () => false });
     assert.deepEqual(outcome.lines, ["moved the files", `upgraded the backlog store at ${dbOf(root)} from version ${STORE_VERSION} to ${STORE_VERSION + 1}`]);
     assert.deepEqual(seen, ["checkout true", "store"]);
   });
 
   it("leaves an older store alone while a runner is alive", () => {
     database(STORE_VERSION);
-    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => true });
+    const outcome = migrateWrite(root, { now, views: storyView, git: run, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => true });
     assert.deepEqual(outcome, { did: "refused", lines: [`the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: a runner is alive, and it upgrades the store at its next reload`], code: 1 });
     assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
   });
 
   it("reports an upgrade with no step as failed, the store as it was", () => {
     database(STORE_VERSION);
-    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => false });
+    const outcome = migrateWrite(root, { now, views: storyView, git: run, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => false });
     assert.deepEqual([outcome.did, outcome.code], ["failed", 1]);
     assert.match(outcome.lines[0]!, /there is no upgrade step from store version/);
     assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
@@ -614,7 +604,7 @@ describe("migrateWrite on a clone with nothing to move, or with a database", () 
 
   it("refuses a store newer than the code", () => {
     database(STORE_VERSION + 1);
-    const outcome = migrateWrite(root, { now, views: storyView });
+    const outcome = migrateWrite(root, { now, views: storyView, git: run });
     assert.deepEqual(outcome, { did: "refused", lines: [`the backlog store is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`], code: 1 });
   });
 });

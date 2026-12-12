@@ -1288,44 +1288,10 @@ describe("backlog: done", () => {
     writeFileSync(join(root, "docs/plans/active/a.md"), "# a\n");
   }
 
-  /** {@link doneFiles} as a git checkout, all committed, with an unrelated change left dirty. */
-  function doneCheckout(stories: Story[]): void {
-    doneFiles(stories);
-    writeFileSync(join(root, "TODO.md"), "before\n");
-    writeFileSync(join(root, ".gitignore"), "tmp/\n.claude/worktrees/\n");
-    assert.ok(git(root, "init", "-q", "-b", "main").ok);
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) assert.ok(git(root, "config", k, v).ok);
-    assert.ok(git(root, "add", "-A").ok);
-    assert.ok(git(root, "commit", "-q", "-m", "fixture").ok);
-    writeFileSync(join(root, "TODO.md"), "after\n");
-  }
-  const must = (...args: string[]): string => {
-    const r = git(root, ...args);
-    assert.ok(r.ok, r.out);
-    return r.out.trim();
-  };
-
   it("reads a story id, a reason and `--by`", () => {
     assert.deepEqual(parseArgs(["done", "a", " built by hand "]), { command: "done", id: "a", reason: "built by hand", by: null });
     assert.deepEqual(parseArgs(["done", "a", "r", "--by", "agent"]), { command: "done", id: "a", reason: "r", by: "agent" });
     assert.throws(() => parseArgs(["done", "a", " "]), /<reason> wants a reason that is not empty/);
-  });
-
-  it("moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {
-    doneCheckout([lone("a"), story("b")]);
-    const r = gitCli("done", "a", "built and merged by hand");
-    assert.equal(r.code, 0, r.lines.join("\n"));
-    assert.equal(r.lines[0], "story a is done, by user: built and merged by hand");
-    assert.match(r.lines[1]!, new RegExp(`^ {2}committed [0-9a-f]{12}: ${STORIES_DIR}/a\\.md → ${DONE_STORIES_DIR}/a\\.md, deleted docs/plans/active/a\\.md$`));
-    assert.equal(r.lines.length, 2);
-    assert.ok(existsSync(join(root, DONE_STORIES_DIR, "a.md")) && !existsSync(join(root, STORIES_DIR, "a.md")) && !existsSync(join(root, "docs/plans/active/a.md")));
-    assert.equal(must("log", "-1", "--format=%s"), `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted`);
-    assert.deepEqual(must("show", "--no-renames", "--name-only", "--format=", "HEAD").split("\n").sort(), [`${DONE_STORIES_DIR}/a.md`, `${STORIES_DIR}/a.md`, "docs/plans/active/a.md"]);
-    assert.equal(must("status", "--porcelain"), "M TODO.md", "an unrelated change stays uncommitted");
-    assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
-    const event = storeFor(root).events().at(-1)!;
-    assert.deepEqual([event.command, event.by], [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
-    assert.deepEqual(cli("done", "a", "again"), refused(["backlog: story `a` is done already"], 2));
   });
 
   /**
@@ -1347,6 +1313,23 @@ describe("backlog: done", () => {
   const FROM = `${STORIES_DIR}/a.md`;
   const TO = `${DONE_STORIES_DIR}/a.md`;
   const HANDOFF = "docs/plans/active/a.md";
+
+  it("moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {
+    doneFiles([lone("a"), story("b")]);
+    const fake = doneGit();
+    const r = run(["done", "a", "built and merged by hand"], root, {}, fake);
+    assert.deepEqual(r, { lines: ["story a is done, by user: built and merged by hand", `  committed c0ffee: ${FROM} → ${TO}, deleted ${HANDOFF}`], errors: [], code: 0 });
+    assert.ok(existsSync(join(root, TO)) && !existsSync(join(root, FROM)) && !existsSync(join(root, HANDOFF)));
+    assert.deepEqual(gitCalls(fake), [
+      "ls-files -- docs/plans/run-state/a",
+      ...committed([TO, FROM, HANDOFF], `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted`),
+      "rev-parse --verify --quiet refs/heads/run/a",
+    ]);
+    assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
+    const event = storeFor(root).events().at(-1)!;
+    assert.deepEqual([event.command, event.by], [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
+    assert.deepEqual(run(["done", "a", "again"], root, {}, doneGit()), refused(["backlog: story `a` is done already"], 2));
+  });
 
   it("sets the story's ledger opportunity to done in the same commit, and says so when the ledger refuses", () => {
     doneFiles([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], LEDGER);

@@ -1,8 +1,7 @@
-// Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts): in this
-// process, through its tokenReport export with a mocked git, and spawned once in a real `git init` repo, for what a
-// spawn alone shows (the loader the script registers under plain node, the real git, and the exit code it passes on).
+// Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts), in this
+// process, through its tokenReport export with a mocked git. Its one spawn, in a real `git init` repo, is
+// token-report-script.test.ts.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +11,6 @@ import { CliRefusal } from "../../src/define-cli.mjs";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { cli, tokenReport } from "../token-report.mjs";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
-import { git } from "./git-run.ts";
 
 type Call = { name: string; input: Record<string, unknown>; result: string };
 
@@ -390,8 +388,6 @@ describe("token-report --story and --retro", () => {
   before(() => {
     root = realpathSync(mkdtempSync(join(tmpdir(), "story-cli-root-")));
     projects = mkdtempSync(join(tmpdir(), "story-cli-projects-"));
-    // A real repo, for the spawned script's real git; the in-process runs mock it.
-    assert.ok(git(root, "init", "-q").ok);
     const done = join(root, "docs", "backlog", "done");
     mkdirSync(done, { recursive: true });
     writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ status: "done", epic: null })}\n---\n\nBody.\n`);
@@ -414,13 +410,6 @@ describe("token-report --story and --retro", () => {
     const out = await report(["--retro"], root, env());
     assert.equal(out.status, 2);
     assert.match(out.stderr, /--retro needs --story/);
-  });
-
-  it("runs as a script under plain node, registering the loader the backlog store's modules need, and exits with the report's code", async () => {
-    const script = (...args: string[]) => spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...env() } });
-    const out = script("--story", "demo");
-    assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stdout, /^Token report for story demo\n1 sessions, 0 subagents/);
   });
 
   it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", async () => {

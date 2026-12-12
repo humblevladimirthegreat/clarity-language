@@ -13,7 +13,7 @@ import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-stor
 import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedSessionBuild, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
-import { git as realGit, type GitRun } from "./lib/git-run.ts";
+import type { GitRun } from "./lib/git-run.ts";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./lib/git-mock.ts";
 import { parallelRefusal, parseSettings, STOP_WHENS, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
@@ -52,8 +52,8 @@ let cancelAnswer = { code: 0, out: "" };
 let releases: string[] = [];
 let releaseAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
-/** The git the server runs: `mockedGit()`'s, unless a test sets the real one. */
-let gitRun: GitRun = realGit;
+/** The git the server runs: `mockedGit()`'s, unless a test sets another mock. */
+let gitRun: GitRun = mockGit();
 /** The commit a mocked `git rev-parse HEAD` answers. */
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
 
@@ -137,20 +137,8 @@ async function tearDown(): Promise<void> {
   }
 }
 
-/** git's trimmed output in the test's root, or a throw when it fails. */
-function gitIn(...args: string[]): string {
-  const r = realGit(root, ...args);
-  if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.out}`);
-  return r.out;
-}
-
-/** Makes the test's root a git repo on `main`, with no hooks and no signing, and everything in it committed as `fixture`. */
-function gitRepo(): void {
-  gitIn("init", "-q", "-b", "main");
-  for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) gitIn("config", k!, v!);
-  gitIn("add", "-A");
-  gitIn("commit", "-q", "-m", "fixture");
-}
+/** The commands the server's mocked git was asked for that start with one of `verbs`. */
+const ran = (...verbs: string[]): string[] => gitCalls(gitRun as GitMock).filter((c) => verbs.some((v) => c.startsWith(`${v} `)));
 
 /** A request to the server with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
 function send(method: string, path: string, body?: string, headers: Record<string, string | undefined> = {}): Promise<Got> {
@@ -596,9 +584,6 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_DIR, "opt.md"), "# Opt\n\n**Status:** READY\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
     writeFileSync(join(root, EPICS_DIR, "plain.md"), "# Plain\n\n**Status:** READY\n\n**Design authority:** none\n\n## Stories\n");
-    // The server's one test against a real repo: its git reaches the refill's commit.
-    gitRun = realGit;
-    gitRepo();
     const refill = (epic: unknown): Promise<Got> => send("POST", "/api/control/refill", JSON.stringify({ epic }));
     const first = await refill("opt.md");
     assert.equal(first.status, 200);
@@ -607,16 +592,14 @@ describe("runner-ui server", () => {
     assert.ok(id, message);
     const rel = `${STORIES_DIR}/${id}.md`;
     assert.ok(existsSync(join(root, rel)));
-    assert.equal(gitIn("log", "-1", "--format=%s"), `refill ${id}: written for opt.md (runner UI)`);
-    assert.equal(gitIn("show", "--name-only", "--format=", "HEAD"), rel);
-    assert.equal(gitIn("status", "--porcelain"), "");
+    assert.deepEqual(ran("add", "commit"), [`add --all -- ${rel}`, `commit --only --quiet -m refill ${id}: written for opt.md (runner UI) -- ${rel}`]);
     const second = await refill("opt.md");
     assert.equal(second.status, 409);
     assert.deepEqual(JSON.parse(second.text), { ok: false, message: `open refill ${id}` });
     assert.deepEqual(JSON.parse((await refill("plain.md")).text), { ok: false, message: "not a standing epic" });
     assert.equal((await refill("../x")).status, 400);
     assert.equal((await refill(3)).status, 400);
-    assert.equal(gitIn("rev-list", "--count", "HEAD"), "2");
+    assert.equal(ran("commit").length, 1, "the refusals commit nothing");
     const items = JSON.parse((await send("GET", "/api/backlog")).text).items as { kind: string; name: string; priority: number | null; refill: { open: string | null; refusal: string | null } | null }[];
     const epic = items.find((item) => item.name === "opt.md");
     assert.equal(epic?.refill?.refusal, `open refill ${id}`);

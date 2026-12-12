@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "aa347b3c3f37",
+    "hash": "03672f7b000f",
     "reads": []
   },
   "scripts/cheat-sheet-blocks.test.ts": {
@@ -240,7 +240,7 @@
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "42469b940152",
+    "hash": "424ae8570814",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
@@ -1323,6 +1323,10 @@
     "hash": "f60cb4d42cd3",
     "reads": []
   },
+  "scripts/lib/token-report-script.test.ts": {
+    "hash": "c249bae271b5",
+    "reads": []
+  },
   "scripts/lib/token-report-session-cost.test.ts": {
     "hash": "db5d7b783391",
     "reads": []
@@ -1332,7 +1336,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "50d9fbe3ac77",
+    "hash": "551849eb6356",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -1608,7 +1612,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "0d460e92d343",
+    "hash": "5a2712001b20",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
