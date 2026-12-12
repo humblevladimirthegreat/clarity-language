@@ -4,7 +4,8 @@
  * the edit-time hook). Wired in .claude/settings.json. With no plan to name a session's paths in advance, it delivers
  * each procedure section tagged for what the session edits or runs, the first time it does, once per session:
  *
- * - an edit of a repo path that a tagged page's `edits` glob matches, or a Bash call that runs (`npm run NAME`) a
+ * - an edit of a repo path that a tagged page's `edits` glob matches (a Bash call that writes a path, `bashEdits`,
+ *   edits it too), or a Bash call that runs (`npm run NAME`) a
  *   script a tag's `runs` names, gets those sections (`matchSections` of scripts/lib/procedure-sections.ts, the tag
  *   matching the briefs used);
  * - an edit of a path, or a Bash call that runs a script, that a warning is for gets that warning once (`WARNINGS`):
@@ -162,6 +163,20 @@ export function runNames(command) {
   return [...new Set([...command.matchAll(/\bnpm\s+run(?:-script)?\s+(?:(?:-s|--silent)\s+)*([A-Za-z0-9:_.-]+)/g)].map((m) => m[1]))];
 }
 
+/** Whether a Bash command writes files: `sed -i`, `perl -i`, `writeFileSync`, `open(…, 'w')`, or a `>` / `tee` into a relative path or `root`. */
+function writes(command, root) {
+  if (/\b(?:sed|perl)\s+(?:-\S+\s+)*-[A-Za-z]*i/.test(command) || /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]/.test(command)) return true;
+  const targets = [...command.matchAll(/(?:^|[^>&0-9=-])>>?\s*([^\s&|;<>]+)|\btee\s+(?:-\S+\s+)*([^\s&|;<>]+)/g)].map((m) => m[1] ?? m[2]);
+  return targets.some((t) => !/^[/~$&]/.test(t) || t.startsWith(`${root}/`));
+}
+
+/** The repo-relative paths under docs/, src/, data/ or scripts/ that a Bash command writes, with the checkout `root` its cwd is in. */
+export function bashEdits(command, root) {
+  if (typeof command !== "string" || !writes(command, root)) return [];
+  const text = command.split(`${root}/`).join("");
+  return [...new Set([...text.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+}
+
 /** The git checkout holding `path` (a file or folder, which need not exist yet), or null. */
 function checkoutOf(path) {
   let dir = path;
@@ -188,8 +203,10 @@ export function callOf(input) {
   if (tool === "Bash") {
     const runs = runNames(args.command);
     const cwd = typeof input?.cwd === "string" ? input.cwd : process.cwd();
-    const root = runs.length ? checkoutOf(cwd) : null;
-    return root ? { root, edits: [], runs } : null;
+    const named = typeof args.command === "string" && /\b(?:docs|src|data|scripts)\//.test(args.command);
+    const root = runs.length || named ? checkoutOf(cwd) : null;
+    const edits = root ? bashEdits(args.command, root) : [];
+    return root && (runs.length || edits.length) ? { root, edits, runs } : null;
   }
   if (!["Edit", "Write", "MultiEdit"].includes(tool) || typeof args.file_path !== "string") return null;
   const file = isAbsolute(args.file_path) ? args.file_path : resolve(typeof input?.cwd === "string" ? input.cwd : process.cwd(), args.file_path);
