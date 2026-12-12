@@ -2128,3 +2128,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /crash/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-082 test-times names the main checkout's times and reads them with --dir
+
+- **Tier:** unattended
+- **Applied:** 2026-12-12, `3cc30646e`, `tips-from_lean-tests-mock-clock.md` #4
+- **Cause:** `verify --baseline --reuse` reused main's full run, so the run worktree had no `tmp/logs/test-times-*.json`; `test-times --areas` exited with *no full npm test has run*, and the phase owner searched `tmp/` and copied main's files across (P1 calls 29 to 32, about 65k)
+- **Change:** `scripts/test-times.ts` (in a worktree with no times, the exit-1 message names the main checkout's newest `test-times-*.json` and the command to read them; a `--dir PATH` flag reads the times from PATH)
+- **Expected:** about 50k weighted tokens per run whose worktree reused a baseline and then reads test times
+- **Watch:** sessions and owners in a worktree whose `test-times` found no times: whether they rerun it with `--dir` at once, rather than `find` over `tmp/` or copying main's files
+- **Harm:** a `--dir` read of stale times from the main checkout taken as the branch's own, such as a `--write` from them that moves rows the branch's tests never ran
+- **Probe:** `bash /find .*test-times|cp .*test-times-\*\.json|test-times .*--dir/`
+- **Status:** trial
+- **Runs:**
