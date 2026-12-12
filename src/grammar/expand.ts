@@ -2,7 +2,7 @@
 // into its member rows, a row's cites as a list, and a pair exception's sides as frame refs. Pure, with no Node API:
 // the parser's and the reader's loaders are in the browser bundle. A member's job comes in as an argument, since the
 // job tables are the reader's (`MEMBER_JOBS`, src/interpret/read-rows.ts) and the parser does not read them.
-import { GRAMMAR_SETS } from "./sets.generated.js";
+import { membersOf } from "./sets.generated.js";
 import type { AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
@@ -12,8 +12,6 @@ export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string
 export const MEMBER = "{member}";
 /** What a set row's `same` or `differ` pair writes where a second member's spelling goes: each member after the row's own, in the set's order. */
 export const OTHER = "{other}";
-
-const membersOf = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
 
 /** A member row's id: the set row's `memberId` with the member filled in, else `<id>.<member>`. */
 const memberRowId = (row: ConstructionRow, member: string): string => (row.memberId ? row.memberId.split(MEMBER).join(member) : `${row.id}.${member}`);

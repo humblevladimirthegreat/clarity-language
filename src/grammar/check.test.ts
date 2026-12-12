@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
-import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
+import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, wordFailure, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { grammar as holder } from "./knowing/holder.js";
-import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SlotTemplate, TranslationRow } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, SlotTemplate, TranslationRow } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -750,5 +750,44 @@ describe("grammar row coverage", () => {
     assert.deepEqual(named(undefined), []);
     assert.deepEqual(named([{ cites, with: ["hinge"] }]), ["hinge×holder"]);
     assert.deepEqual(named([{ cites, except: ["binder"] }]), ["hinge×holder", "holder×say", "holder×holder"]);
+  });
+});
+
+describe("grammar row check: a crash is never a verdict", () => {
+  /** Parser tables whose every read throws a TypeError: a parser bug, not a rejection. */
+  const crashing = new Proxy(tables, {
+    get() {
+      throw new TypeError("boom");
+    },
+  });
+
+  it("rethrows a crash in a witness's parse instead of reporting it as does not parse or as rejected", () => {
+    assert.throws(() => checkGrammarFiles([fileWith(base)], { tables: crashing, readPage }), /boom/);
+    assert.throws(() => checkGrammarFiles([fileWith({ ...base, accept: [] })], { tables: crashing, readPage }), /boom/);
+  });
+
+  it("counts a rejection as not accepted and rethrows a crash", () => {
+    assert.equal(acceptedWith(tables)("zazozon vowurol?"), false);
+    assert.equal(acceptedWith(tables)("zazozon vowurol."), true);
+    assert.throws(() => acceptedWith(crashing)("zazozon vowurol."), /boom/);
+  });
+
+  it("sees a word grammar failure and a lexicon miss, and rethrows a crash", () => {
+    assert.equal(wordFailure("zazozon", tables), undefined);
+    assert.equal(wordFailure("qqq", tables), "grammar");
+    assert.equal(missesLexicon("qqq", tables), false);
+    assert.throws(() => missesLexicon("zazozon", crashing), /boom/);
+    assert.throws(() => wordFailure("zazozon", crashing), /boom/);
+  });
+
+  it("throws on a decision row when the decisions page cannot be read", () => {
+    const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "closed", decision: "D-7", accept: [], reject: ["zazozon vowurol?"] };
+    const noDecisions = (page: string) => (page === "fixture.md" ? PAGE : undefined);
+    assert.throws(() => checkGrammarFiles([fileWith(open)], { tables, readPage: noDecisions }), /design-decisions\.md: no such page/);
+  });
+
+  it("throws on member English for a set that does not exist", () => {
+    const file: GrammarFile = { ...fileWith(base), memberEnglish: [{ set: "parser.NO_SUCH_SET" as SetName, member: "may", english: "maybe" }] };
+    assert.throws(() => checkGrammarFiles([file], { tables, readPage }), /no grammar set parser\.NO_SUCH_SET/);
   });
 });

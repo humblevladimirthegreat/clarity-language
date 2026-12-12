@@ -28,7 +28,7 @@
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { citesOf, compareList, rowSite, sideString, solvesOf } from "./expand.js";
-import { GRAMMAR_SETS } from "./sets.generated.js";
+import { membersOf } from "./sets.generated.js";
 import type {
   ActCondition,
   AtPosition,
@@ -283,6 +283,16 @@ const rejectString = (r: Reject): string => (typeof r === "string" ? r : `${r.te
 // ---------------------------------------------------------------- forms
 
 /**
+ * A parser set's member as a form line shows it. `memberEnglish` is optional per member (most parser-set members, such
+ * as the `JOIN_SERIES` vowels, have no row): a member with none is written as itself with no English, and one whose row
+ * has no `form` is written as itself.
+ */
+function memberEntry(member: string, given: MemberEnglish | undefined): InventoryEntry {
+  // fallback: optional data, a parser-set member with no memberEnglish row shows its spelling and no English
+  return given ? { member, form: given.form ?? member, english: given.english } : { member, form: member, english: "" };
+}
+
+/**
  * The inventory members a slot names: by set and root; a root with no set is shown as itself. A parser set has no
  * inventory row, so its members take their form and English from the file's `memberEnglish`.
  */
@@ -293,9 +303,8 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
       const entries = rows.filter((e) => (!slot.root || e.member === slot.root) && (!slot.letters || slot.letters.some((l) => e.form.startsWith(l) || e.form === e.member)));
       return [{ set: slot.set, entries }];
     }
-    const members = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[slot.set]?.members ?? [];
     const given = (m: string) => english.find((e) => e.set === slot.set && e.member === m);
-    return [{ set: slot.set, entries: members.filter((m) => !slot.root || m === slot.root).map((m) => ({ member: m, form: given(m)?.form ?? m, english: given(m)?.english ?? "" })) }];
+    return [{ set: slot.set, entries: membersOf(slot.set).filter((m) => !slot.root || m === slot.root).map((m) => memberEntry(m, given(m))) }];
   }
   if (slot.root) return [{ set: "", entries: [{ member: slot.root, form: slot.root, english: "" }] }];
   return [];

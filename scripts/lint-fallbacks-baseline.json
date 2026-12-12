@@ -255,19 +255,6 @@
   "src/find/worker.ts": {
     "catch-all": 1
   },
-  "src/grammar/check-word-shape.ts": {
-    "catch-all": 2
-  },
-  "src/grammar/check.ts": {
-    "catch-all": 4,
-    "literal-default": 2
-  },
-  "src/grammar/expand.ts": {
-    "literal-default": 1
-  },
-  "src/grammar/render.ts": {
-    "literal-default": 1
-  },
   "src/lint/ageben-docs.ts": {
     "catch-all": 7
   },
