@@ -515,22 +515,10 @@ describe("unit-worktree arguments", () => {
 });
 
 describe("unit-worktree CLI, as a script", () => {
-  /** Runs the script itself, as `npm run unit-worktree` does. */
-  const script = (...args: string[]) => spawnSync(process.execPath, ["--import", TSX_LOADER, SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
-
-  it("runs as a script: add prints the absolute path and no warning, even with a baseline and an engine-diff record from another tree", () => {
+  // The lock is held by a real process, and add must not wait on it.
+  it("runs as a script: add makes the worktree at once while a heavy run holds the checkout lock, printing the absolute path and no warning, even with a baseline and an engine-diff record from another tree", { skip: HAS_FLOCK ? false : "no flock on this system" }, async () => {
     useRepo();
     write(join(repo, "tmp", "state", "engine-diff.json"), JSON.stringify({ head: "b".repeat(40) }));
-    const add = script("add", "U1");
-    assert.equal(add.status, 0, add.stderr);
-    assert.equal(add.stdout, join(repo, "tmp", "worktrees", "U1") + "\n");
-    assert.equal(add.stderr, "");
-    commit(join(repo, "tmp", "worktrees", "U1"), "b.txt", "b\n");
-  });
-
-  // A second spawn: the lock is held by a real process, and add must not wait on it.
-  it("runs as a script: add makes the worktree at once while a heavy run holds the checkout lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, async () => {
-    useRepo();
     const locks = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-lock-")));
     // The temp lock and slots, so the test never contends with a real build; the HELD variables are
     // cleared, since a check that runs this test holds the real lock and sets them.

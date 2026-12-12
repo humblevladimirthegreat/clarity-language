@@ -1359,8 +1359,12 @@
     "hash": "1261bc729258",
     "reads": []
   },
+  "scripts/lib/verify-snapshot-repo.test.ts": {
+    "hash": "a458fc24606f",
+    "reads": []
+  },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "51adc77d561c",
+    "hash": "a7f80186ca2f",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1612,7 +1616,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "d20e5b0fc663",
+    "hash": "7103a24e0fe4",
     "reads": []
   },
   "scripts/verify.test.ts": {
