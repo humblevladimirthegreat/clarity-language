@@ -77,7 +77,19 @@ The guard is coverage: Node's test coverage (`npm test -- <files> -- --experimen
 ### Result cache
 <a id="result-cache"></a>
 
-A full `npm test` skips a test file whose inputs are unchanged since its last passing run. Its inputs are every file under the repo root that it read in that run (recorded by a read hook beside `no-write-guard.mjs`, its import closure included), Node's version and `package-lock.json`; a file with no record runs. A skipped file's times and keys carry over from its last run, and the run's summary counts the files skipped. `--no-cache` runs every file; `npm run release` and `verify --baseline` run with it, and any environment variable passed through to the tests (`UPDATE_GOLDEN=1`) turns the cache off for that run. The cache lives under `tmp/`, by `tmpPath()`.
+A full `npm test` skips a test file whose inputs are unchanged since its last passing run. The check runs in `scripts/test.mjs` before the shards are packed, loads no test code, and costs well under a second: `git ls-files -s` (4 ms) gives the content hash of every tracked file, `git status --porcelain` (9 ms) names the edited ones, and only those are hashed (all of `src`, `scripts`, `docs` and `data` hash in 80 ms).
+
+A test file's **key** hashes three parts:
+
+1. **Its import closure**, from a scan of each source file's static `import` and `export … from` lines. Each file's imports are cached by its blob hash, so a run scans only the files edited since the cache was written. A dynamic `import()` whose path is not a string literal, or a path the scan cannot resolve, makes the file uncacheable: it always runs.
+2. **The files it reads that are not imported**, from the doc-reads map (`scripts/lib/test-doc-reads.json`, `scripts/lib/doc-reads.ts`), extended from `docs/` to `data/` and every other tracked file a test reads. The map is recorded in its own run, one test file a process (`npm run test-doc-reads -- --write`), so a read is never credited to the wrong file, as it would be in a shard's shared process; a full run records nothing. A test whose record is missing, or whose source has changed since it was recorded, runs, as `verify --changed` already treats it.
+3. **What every test depends on:** Node's version, `package-lock.json`, `scripts/test.mjs`, `scripts/lib/test-shards.ts` and the reporter.
+
+The last passing key of each test file is kept under `tmp/`, by `tmpPath()`, with its times and its test keys. A skipped file's times and keys carry over, and the run's summary counts the files skipped. A file runs when its key differs, it has no passing key, or it failed last time.
+
+The shards are packed from the files that run, so a run whose skipped files include every parser-building file never builds the parser (`lean-tests.md#shard-load`).
+
+**Guards.** `--no-cache` runs every file; `npm run release` and `verify --baseline` pass it. Any environment variable passed through to the tests (`UPDATE_GOLDEN=1`) turns the cache off for that run. A test that reads what no key holds (git history, `tmp/`, the network, the clock as data) is already barred by the no-live-state rule ([test cost](../../meta/code-layout.md#test-cost)); a test found to depend on one is fixed, never given a key part of its own.
 
 ## Open decisions
 

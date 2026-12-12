@@ -16,10 +16,14 @@ A full `npm test` skips a test file whose inputs are unchanged since it passed: 
 
 ## Definition of Done
 
-- A read hook records every file under the repo root each test file reads in a passing full run, its import closure included, and a full run skips a file whose recorded inputs, Node version and `package-lock.json` are unchanged (`lean-tests.md#result-cache`).
-- A file with no record runs; a skipped file's times and keys carry over; the run's summary counts the files skipped.
+- A test file's key hashes its import closure, the non-imported files the doc-reads map records for it, and the inputs every test shares, from `git ls-files -s` and the hashes of edited files only (`lean-tests.md#result-cache`).
+- The import scan caches each file's imports by blob hash; a non-literal dynamic `import()` or an unresolved path makes a test file uncacheable, and it always runs. Each case has a test.
+- The doc-reads map records reads under `data/` and every other tracked file, not only `docs/`, recorded one test file a process; a full run records nothing.
+- A file runs when its key differs, it has no passing key, its doc-reads record is missing or stale, or it failed last time; a skipped file's times and keys carry over; the run's summary counts the files skipped.
+- The shards are packed from the files that run, and a run that skips every parser-building file builds no parser.
 - `--no-cache` runs every file; `npm run release` and `verify --baseline` pass it; a passed-through environment variable turns the cache off. Each has a test.
-- A test edits a file one cached test reads and shows that test runs again, and the others skip.
-- A second full run with no change takes under 20 s of test time; the handoff gives both runs' seconds.
-- `docs/meta/code-layout.md` describes the cache, `--no-cache`, and where it lives.
+- A test edits a source one cached test imports, and a data file another reads, and shows those two run again and the rest skip.
+- The check, from start to the packed shards, takes under 1 s on a full checkout with a warm cache and under 3 s with a cold one; the handoff gives both.
+- A second full run with no change takes under 20 s in all; the handoff gives both runs' seconds.
+- `docs/meta/code-layout.md` describes the cache, its key, `--no-cache`, and where it lives.
 - `npm run verify -- --since main` passes.
