@@ -14,7 +14,7 @@ import type { Cloud, CloudHeld, LandingStep, StoryRecord } from "./backlog-recor
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { recordsOf, storeFor } from "./backlog-store-for.ts";
+import { recordsOf, StoreRecordError, storeFor } from "./backlog-store-for.ts";
 import { storyFile, storyId } from "./plan-paths.ts";
 import { parkOf, phaseOf } from "./run-queue-life.ts";
 import { liveWatchers, watcherPid } from "./run-story-record.ts";
@@ -56,7 +56,8 @@ export function storyRecords(root: Checkout): Record<string, StoryRecord> {
   const store = storeFor(root);
   try {
     return store.all().stories;
-  } catch { // fallback: the one-by-one read below skips only a record that does not parse and rethrows any other failure
+  } catch (e) {
+    if (!(e instanceof StoreRecordError)) throw e;
   }
   return recordsOf(root, Object.keys(store.dump().stories).map(storyId), []).records.stories;
 }
