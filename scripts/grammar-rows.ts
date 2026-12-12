@@ -12,7 +12,7 @@ import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitA
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
-import { BLOCK_START, blockSite, headingLines, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
+import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
@@ -165,7 +165,7 @@ function selectFiles(names: string[]): GrammarFile[] {
 function runCheck(names: string[]): boolean {
   const files = selectFiles(names);
   const tables = loadDefaultTables();
-  // A grammar page by name, else a meta page (every-program.ts cites solver.md).
+  // A grammar page by name, else a meta page (every-program.ts cites solver.md); undefined is `CheckDeps`'s "no such page", which the check reports as a finding on each cite to it.
   const readPage = (page: string) => {
     for (const path of [grammarFile(page), join(REPO_ROOT, "docs/meta", page)]) if (existsSync(path)) return readFileSync(path, "utf8");
     return undefined;
@@ -357,10 +357,20 @@ export function driftLines(page: string, drift: Pick<BadgeDrift, "missing" | "st
 }
 
 /**
+ * The anchors of the blocks the render cannot show: one under no heading of its grammar page (`unplaced`), and one on
+ * no grammar page (`off`) whose page is no meta page either, a cite to a page that is gone. A block with no cite
+ * ({@link NO_CITE}) or on a meta page is shown on no page by design, and is no loss.
+ */
+export function lostBlocks(off: readonly { anchor: string }[], unplaced: readonly string[], isMetaPage: (page: string) => boolean): string[] {
+  const gone = off.filter((b) => b.anchor !== NO_CITE && !isMetaPage(blockSite(b.anchor).page)).map((b) => b.anchor);
+  return [...gone, ...unplaced];
+}
+
+/**
  * Each grammar page a block's anchor names gets its blocks beside its headings' summaries (src/grammar/render.ts),
  * and each badge `pageBadges` gives under its heading. Without `--write`, a page prints a line for its missing badges
  * and one when it is stale ({@link badgeDrift}); a block on no grammar page (a cite on a meta page, a bare cite, a row
- * with only a note) is counted, never a failure: the check reports a bare cite.
+ * with only a note) is counted, never a failure: the check reports a bare cite. A block {@link lostBlocks} names fails.
  */
 function runRender(args: string[], write: boolean): boolean {
   const inventory = loadInventory();
@@ -406,7 +416,6 @@ function runRender(args: string[], write: boolean): boolean {
     if (write) writeFileSync(path, drift.markdown);
   }
   const offNote = off.length ? `; ${off.length} on no grammar page (${[...new Set(off.map((b) => blockSite(b.anchor).page || b.anchor))].join(", ")})` : "";
-  const unplacedNote = unplaced.length ? `; ${unplaced.length} under no heading (${unplaced.join(", ")})` : "";
   const offBadges = [...badgesByPage].filter(([p]) => !grammarPath(p)).flatMap(([, bs]) => bs.map((b) => b.anchor));
   lostBadges.push(...offBadges.filter((a) => !names.length || names.includes(blockSite(a).page)));
   if (lostBadges.length) {
@@ -415,8 +424,13 @@ function runRender(args: string[], write: boolean): boolean {
     );
     return false;
   }
+  const lost = lostBlocks(off, unplaced, (page) => existsSync(join(REPO_ROOT, "docs/meta", page)));
+  if (lost.length) {
+    console.error(`Grammar row blocks on no page or under no heading (${lost.length}): ${lost.join(", ")}; fix the row's anchor in src/grammar/`);
+    return false;
+  }
   if (write || problems.length === 0) {
-    console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${written} page(s) written` : "up to date"}, ${missing} missing${offNote}${unplacedNote}`);
+    console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${written} page(s) written` : "up to date"}, ${missing} missing${offNote}`);
     return true;
   }
   console.error(`Grammar row blocks (${problems.length}):`);

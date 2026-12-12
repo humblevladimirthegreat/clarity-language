@@ -69,7 +69,7 @@
     "reads": []
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "158c40bb5124",
+    "hash": "5ec1e96cfd93",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
