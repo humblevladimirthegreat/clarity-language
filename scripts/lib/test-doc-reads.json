@@ -1307,6 +1307,10 @@
     "hash": "37040ed14bc3",
     "reads": []
   },
+  "scripts/lib/test-repo.test.ts": {
+    "hash": "79ce9c27313d",
+    "reads": []
+  },
   "scripts/lib/test-shards.test.ts": {
     "hash": "e1516ab90bea",
     "reads": []
