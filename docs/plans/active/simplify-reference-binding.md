@@ -1,6 +1,6 @@
 # simplify-reference-binding: handoff
 
-**Status:** IN PROGRESS, 2026-12-11, phase 1 (preflight). Decided by agent: none yet.
+**Status:** IN PROGRESS, 2026-12-11, phase 1. Decided by agent: none.
 
 ## Work map
 
@@ -18,24 +18,20 @@
 
 ## Done items that hold
 
-None yet.
+- D2: phase 1 C1 (`src/parse/resolve.test.ts`, topic tests).
+- D3: phase 1 C1 (`resumeUnbound` gone; `resolve.content.unbound` accepts `zamananur vowurol.`; `darth` / `er` fallback cited on `word.reading.standInBack` and `hookJob.resume`).
+- D6: no entry to record (`npm run unassigned-rows -- --taken "zamananur vowurol."`: no row rejects it).
 
 ## Closed files
 
-None yet.
+`src/parse/resolve.ts`, `src/parse/enforce-binding.ts`, `src/parse/resolve.test.ts`, `src/parse/invalid-forms.test.ts`, `src/grammar/pronouns/{resume,pointers}.ts`, `src/grammar/topic.ts`, `src/grammar/dependents/stand-in-vowels.ts`, `src/grammar/hooks/in-clause.ts`, `docs/grammar/beginner/pronouns.md`, `docs/grammar/intermediate/{topic,stand-in-vowels,in-clause-hooks}.md`, `docs/grammar/cheat-sheets/people-pointing.md`, `docs/grammar/terminology.md`.
 
 ## Clusters left
 
-1. **C1, decisions 1 to 3 in parser, rows and pages** (~57k). Settles D2, D3, D4 (parser and pages), D6, and D1's sentences on pronouns, topic, stand-in-vowels and in-clause-hooks.
-   - Parser: `src/parse/resolve.ts` (`resetStretch` at 335-338 and its call in `considerLinker` at ~373; `enterMove` at ~391-410, where a new conversation clears tags but not the resume history or `ctx.anchors`; a cite's resolve starts from nothing at ~1155), `src/parse/enforce-binding.ts` (the `resumeUnbound` call and `isLexiconStemResume`), `src/parse/resolve.test.ts`, `src/parse/invalid-forms.test.ts` (268-269).
-   - Rows: `src/grammar/pronouns/resume.ts` (`resumeUnbound` row at ~89-102 and its `noise` entry at ~160; `resolve.content.unbound` at ~66-82 gains a name accept), `src/grammar/pronouns/pointers.ts` (cite at ~228 "Only a topic change ... stops it"), `src/grammar/topic.ts`, `src/grammar/dependents/stand-in-vowels.ts` (`word.reading.standInBack` ~193, `standInBack` ~235), `src/grammar/hooks/in-clause.ts` (hook-resume row ~80-110; solver row 39 says "With no hook before it, the reading stays `unused`"), `src/grammar/ids.generated.ts` (regenerated), the reader `src/interpret/read.ts` (`pointBackLinks` ~988-1075) and the solver where an unbound `darth` / `er` must read as the shared one.
-   - Pages: `docs/grammar/beginner/pronouns.md` (#resume-r 43-157, its read-by line 67 `row resumeUnbound`, line 156; #role-pointers 158-288, line 285 "Only a topic change ... stops it"), `docs/grammar/intermediate/topic.md` (#topic-resets 195-232, #topic-dependents, #topic-pronoun's cite case), `docs/grammar/intermediate/stand-in-vowels.md` (#stand-in-back 259-390), `docs/grammar/intermediate/in-clause-hooks.md` (#hook-resume 213-333), `docs/meta/unassigned-reserved.md`.
-2. **C2, the binding table and the carry slots** (~30k; a leaf: it shares no file with C1). Settles D1 (table and the three remaining pages' sentences), D4 and D5 in the carry slots.
-   - `src/parse/discourse-slots.ts` and its test: new slot rows for whole-stem resume, role pointers and tags (goodbye ends each; a quote blocks each; shared between speakers), cells citing pronouns.md#resume-r, pronouns.md#role-pointers, tag-pronouns.md#naming-with-a-tag.
-   - `docs/grammar/intermediate/word-reach.md` carry section (#past-the-period, 283-367): the key / selector / window / fallback table; the role-pointer row's "a topic change" end goes.
-   - `docs/grammar/cheat-sheets/word-reach.md` (~100-130): its generated block regenerates from the slot table (`npm run cheat-sheet-blocks -- --write`), and the hand table "Three more pointers carry on too" goes once its rows are generated.
-   - One sentence each on `docs/grammar/intermediate/tag-pronouns.md#naming-with-a-tag`, `docs/grammar/intermediate/sentence-linkers.md` (#past-a-period, #sentence-linkers), `docs/grammar/intermediate/resume-sense.md#resume-sense`.
-3. **End:** D7, D8, D9.
+1. **C2 merge**, settles D1, D4 and D5 in the carry slots (leaf done, committed as `23f249a25` on the worktree branch, not merged): `npm run unit-worktree -- merge C2 --generate simplify-reference-binding --trailer "Co-Authored-By: …"` after step 2's fix is in, or merge first and fix the generator failure. Files: `src/parse/discourse-slots.ts`, its test, `docs/meta/interpreter.md`, `docs/grammar/intermediate/{word-reach,tag-pronouns,resume-sense,sentence-linkers}.md`.
+2. **C3, after the merge:** `scripts/cheat-sheet-blocks.ts` `SLOT_NAMES` (~line 317) needs `resume: { what: "The most recent word with each stem", readBy: "A resume on \`-r\`" }`, `rolePointer: { what: "The latest sentence with someone in each part", readBy: "A role pointer" }`, `tag: { what: "Who each tag names", readBy: "A tag on \`-r\`" }` (tsc fails without them); then `cheat-sheet-blocks --write`, `page-readers --write`, each committed alone; delete the hand table "Three more pointers carry on too" in `docs/grammar/cheat-sheets/word-reach.md` (~116-122).
+3. **C4, the sentence-before readers:** the leaf wrote on `sentence-linkers.md#past-a-period` that a linker, discourse hook, polar word or short reply with no sentence before it is not a sentence, and the binding table's row 9 says *None: not a sentence*; the parser accepts `yaol.` and `xezem zazozon vehohel.` as first sentences (`har.` is rejected). Either soften both to what the parser does, or make it a parser rejection (new rejection: review-later). Recommendation: soften now, note the rejection as a follow-up.
+4. **End:** D7, D8 (`verify --changed`, then the full verify), D9.
 
 ## Open files
 
@@ -43,13 +39,12 @@ None.
 
 ## Facts
 
-- Today's parser (checked 2026-12-11): `zamananur vowurol.` and `zalazun vowurol. zelur vehohel.` are rejected `resumeUnbound`; `zazozon dalazun vayebel. xazozor zalen veruvol. zwuder vehohel.` is rejected `pointerUnbound` (the topic reset); `alazuxan. zazozon dalazun vayebel. yaol alazuxun. zwuder vehohel.` parses (the pointer reaches past the goodbye); `zazozon vezuyol darth.` and `zalazun vehohel er.` parse as first sentences.
-- The carry table on word-reach already lists resume, role pointers, tags and sentence-start `xan`, and already states that a goodbye ends every row and a quote begins with nothing carried in.
-- `DISCOURSE_SLOTS` (`src/parse/discourse-slots.ts`) has the slots `carriedFrame`, `topic`, `standInBack`, `hookResume`, `supposition`, `sentenceBefore`, `answer`, `listener`, `addressees`; no row for resume, pointers or tags.
-- The reader links an unbound `zodozer` as `anaphor:content` with no `to` (row `resolve.content.unbound`, reach `none`).
+- New `SlotId`s (after `topic` in `SLOT_IDS`): `resume` (links `anaphor anaphor:content`), `rolePointer` (`anaphor anaphor:pointer`), `tag` (`anaphor anaphor:tag`, bound tags too); a new value and a goodbye end each (plain `ends`), quote blocks, aside passes, shared.
+- A new conversation after a goodbye clears `ctx.antecedents`, `ctx.anchors` and `ctx.turns` in `enterMove`; a cite already resolves on its own, so the quote windows held before.
+- `src/retie/verify.ts:119` names a dead rejection id `shortResumeUnbound` (pre-existing; a follow-up).
 
 ## Decisions settled
 
 - **Where the table goes** (autonomous, writing): a second table in word-reach's carry section, after the carry table, one row per mechanism with the columns *Key*, *Selector*, *Window*, *Fallback*; it links back only.
 - **`unassigned-reserved.md` and the name resumes** (autonomous, pages and tools in line): the page holds no entry for a name resume, since `resumeUnbound` was a ruled rejection and not a reservation row. C1 confirms with `npm run unassigned-rows -- --taken` and adds a note under *Pronouns and plurality* only if the page's own rules call for one.
-- **The shared fallback's reading key** (autonomous, following the grammar): an unbound `darth` and `er` keep their link keys (`lexReading:standInBack`, `hookJob:resume`), each with a row of reach `none` stating the fallback, as `resolve.content.unbound` does for `zodozer`.
+- **The shared fallback's reading key** (autonomous, following the grammar): an unbound `darth` and `er` keep their link keys (`lexReading:standInBack`, `hookJob:resume`) with no `to`; the fallback is cited on their existing rows, since the parser cannot trace a reach row for a binding the reader makes.
