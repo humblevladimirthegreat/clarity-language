@@ -108,31 +108,50 @@ export const grammar = {
       accept: ["zazozon vehohel ael blehohel.", "ael zalazun vowurol.", "zazozon vehohel aem bledohel."],
       reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
     },
-    // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. Only `ul` + a
-    // stand-in of series `a` (`barl`) has a reading: the partner's `except` names that pair. The loose hook `uom` with a
-    // stance after it is the site's case, not this row's: `enforceUnitList` (enforce-structure.ts) runs the row only on a
-    // hook other than `uom` + a stance.
+    // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. A hook with a
+    // time reading on the `/h/` hooked join takes the stand-in of series `a` (`blarl`) with that reading: the exact
+    // `al` `uel` `el` `ul` `oel` and the loose `am` `em` `oem`, the partner's two `except` pairs. The loose hook `uom`
+    // with a stance after it is the site's case, not this row's: `enforceUnitList` (enforce-structure.ts) runs the row
+    // only on a hook other than `uom` + a stance.
     {
       id: "hookStandIn",
       shape: "partner",
       rejection: "hookStandIn",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", vowels: ["u"], endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: { kind: "standIn" },
+        except: [
+          { host: { kind: "hook", vowels: ["a", "ue", "e", "u", "oe"], endings: ["l"] }, partner: { kind: "standIn", root: "a" } },
+          { host: { kind: "hook", vowels: ["a", "e", "oe"], endings: ["m"] }, partner: { kind: "standIn", root: "a" } },
+        ],
+      },
       status: "open",
-      note: "A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom blarl`.",
-      advice: "For *contrary to* an event, use `thezem blarl`.",
-      message: "the only hook that takes a stand-in is `ul blarl` (since); contrary to an event is `thezem blarl`",
+      note: "A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.",
+      advice: "Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.",
+      message: "only a hook with a time reading takes a stand-in, and only `blarl` (al uel el ul oel am em oem); contrary to an event is `thezem blarl`",
       cite: [
-        { anchor: "hooks.md#since", quote: "`ul` is the only hook that takes the stand-in `blarl`." },
-        { anchor: "hooks.md#since", quote: "Every other hook takes a `bl-` noun, or `blar` when you ask (`el blar` *where?*), and never a sentence." },
+        { anchor: "hooks.md#since", quote: "A hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time." },
+        { anchor: "hooks.md#since", quote: "`ol` has no time reading, so it takes no `blarl`." },
+        { anchor: "hooks.md#since", quote: "Without `blarl`, a hook takes a `bl-` noun, or `blar` when you ask (`el blar` *where?*), and never a sentence." },
+        { anchor: "hooked-joins.md#hooked-joins-time", quote: "Every other hook, and every other stand-in, takes no sentence." },
       ],
-      accept: ["zazozon vowurol ul blarl zalazun vezuvel.", "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel."],
-      reject: [
-        "zazozon vowurol al blarl zalazun vezuvel.",
+      accept: [
+        "zazozon vowurol ul blarl zalazun vezuvel.",
+        "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.",
         "zazozon vowurol el blarl zalazun vezuvel.",
+        "zazozon vowurol al blarl zalazun vezuvel.",
+        "zazozon vowurol oel blarl zalazun vezuvel.",
+        "zazozon vowurol em blarl zalazun vezuvel.",
+      ],
+      reject: [
+        "zazozon vowurol ol blarl zalazun vezuvel.",
         "zazozon vowurol uom blarl zalazun vezuvel.",
         "zazozon vowurol ul blerl zalazun vezuvel.",
-        "al blarl zalazun vezuvel.",
+        "zazozon vowurol um blarl zalazun vezuvel.",
+        "ol blarl zalazun vezuvel.",
       ],
     },
     // A hook + a plain `/b/` that is no between-pair (the job `plainLandmark`, `hookJob` in hook-jobs.ts), raised by

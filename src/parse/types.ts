@@ -568,8 +568,11 @@ export type ParseResult = {
 
 // ── Stage 4 resolve ─────────────────────────────────────────────────────────
 
-/** The kind of word that points back, which sets how its antecedent is found. */
-export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark";
+/**
+ * The kind of word that points back, which sets how its antecedent is found. `asOf`: an as-of resume (`henar`), bound
+ * to the snapshot of the latest as-of pair of its letter (as-of.md#as-of).
+ */
+export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf";
 
 /** A word that points back, and what it binds to or why it cannot. */
 export type AnaphorBind = {

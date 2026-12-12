@@ -593,8 +593,8 @@ describe("parse — as-of hinges", () => {
   });
 
   it("parses as-of resume without /b/", () => {
-    const result = parseText("zazozon henar vowurol.");
-    const h = result.utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "h");
+    const result = parseText("zalazun henam bl_#22,7 vudurul. zazozon henar vowurol.");
+    const h = result.utterances[0]!.bodies[1]!.clause.units.find((u) => u.kind === "h");
     assert.ok(h && h.kind === "h");
     assert.equal(h.unit.word.raw, "henar");
     assert.equal(h.unit.hosted, undefined);
@@ -639,7 +639,7 @@ describe("parse — as-of hinges", () => {
   });
 
   it("parses a /w/ likeness pair before an adjective, its model a bl- word", () => {
-    for (const [word, gloss] of [["wewem", "like"], ["wewel", "exactly-like"]] as const) {
+    for (const [word, gloss] of [["wewem", "like"]] as const) {
       const result = parseText(`zodozel ${word} blohahal gelazem vowurol.`);
       const np = result.utterances[0]!.bodies[0]!.clause.units[0];
       assert.ok(np && np.kind === "np");
@@ -652,6 +652,8 @@ describe("parse — as-of hinges", () => {
       assert.equal(g?.likeness?.bound?.raw, "blohahal");
       assert.equal(g?.asOf, undefined);
     }
+    // `wewel` is reserved: a closed degree match has no reading (row `likenessDegreeClosed`).
+    assert.throws(() => parseText("zodozel wewel blohahal gelazem vowurol."));
     // With nothing graded after the pair, the `/w/` word has no adjective to grade.
     assert.throws(() => parseText("zodozel wewem blohahal vowurol."));
   });
@@ -693,8 +695,8 @@ describe("parse — as-of hinges", () => {
   });
 
   it("parses /w/ as-of resume immediately before the adjective", () => {
-    const result = parseText("zazozon zalazun zol wenar gamahum.");
-    const np = result.utterances[0]!.bodies[0]!.clause.units[0];
+    const result = parseText("zazozon zalazun zol wenam b_#22,7 gamahum. zazozon zalazun zol wenar gamahum.");
+    const np = result.utterances[0]!.bodies[1]!.clause.units[0];
     assert.ok(np && np.kind === "np");
     const shared = np.coord.parts[0]!.shared[0];
     assert.ok(shared && "asOf" in shared);

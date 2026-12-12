@@ -8,6 +8,7 @@ export type RejectionId =
   | "asOfOffset"
   | "asOfPerHost"
   | "asOfResumeBound"
+  | "asOfResumeUnbound"
   | "barCount"
   | "barKind"
   | "blListItem"
@@ -72,6 +73,7 @@ export type RejectionId =
   | "labelReachStem"
   | "landmarkLateralBound"
   | "leftFence"
+  | "likenessDegreeClosed"
   | "likenessIntroduceModel"
   | "linkerAlone"
   | "linkerMidSentence"
@@ -167,8 +169,8 @@ export type RejectionId =
 
 /** Every rejection id, sorted by code point. */
 export const REJECTION_IDS = [
-  "abilitySlot", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound", "barCount", "barKind",
-  "blListItem", "blNoHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
+  "abilitySlot", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound", "asOfResumeUnbound", "barCount",
+  "barKind", "blListItem", "blNoHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
   "citationFragmentOnePhrase", "citationInClause", "citationTurn", "clauseSingleItem", "closedSpanBracket",
   "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay", "directiveMirative",
   "discourseHookCall", "emotionTail", "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun",
@@ -178,20 +180,21 @@ export const REJECTION_IDS = [
   "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
   "intentionHost", "islandBinder", "islandOneSlot", "islandSlotRole", "islandStrayClose", "islandUnclosed",
   "joinDetail", "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot", "labelReachStem",
-  "landmarkLateralBound", "leftFence", "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "listHookNotLast",
-  "looseIdentityNoLabel", "nameInstanceSlot", "numberPlural", "numberResumeUnbound", "pluralInterjection",
-  "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid",
-  "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural", "pointerShareSelf", "pointerSlot",
-  "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind",
-  "rankJoinNumberManner", "replyLetterMismatch", "respectivePartner", "retiredChannelRoot", "retiredDeonticRoot",
-  "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge", "retiredSomeone",
-  "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding",
-  "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries",
-  "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume",
-  "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber", "standInClause", "standInHost", "standInHostUndo",
-  "standInRole", "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNameHeld", "tagNegatedEvery",
-  "tagPairAssign", "tagPairMixed", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree",
-  "toneStack", "toneTarget", "topicOfTopic", "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordModifier",
-  "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wNoHost",
-  "wReplyHostless", "ySpanType", "zoneKind",
+  "landmarkLateralBound", "leftFence", "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone",
+  "linkerMidSentence", "listHookNotLast", "looseIdentityNoLabel", "nameInstanceSlot", "numberPlural",
+  "numberResumeUnbound", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos",
+  "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot",
+  "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb",
+  "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "replyLetterMismatch",
+  "respectivePartner", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot",
+  "retiredNotYet", "retiredPurposeHinge", "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding",
+  "sakeSlot", "sakeStackedVowel", "sameRoleEnding", "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker",
+  "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker",
+  "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber",
+  "standInClause", "standInHost", "standInHostUndo", "standInRole", "tagBoundExpired", "tagBoundRebind",
+  "tagConstantBound", "tagEnding", "tagNameHeld", "tagNegatedEvery", "tagPairAssign", "tagPairMixed", "tagPlural",
+  "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic",
+  "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordModifier", "unpickedContent", "unpickedEnding",
+  "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wNoHost", "wReplyHostless", "ySpanType",
+  "zoneKind",
 ] as const satisfies readonly RejectionId[];

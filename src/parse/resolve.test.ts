@@ -656,6 +656,37 @@ describe("resolve — hooked-join point-back (hooked-joins.md#hooked-joins-point
   });
 });
 
+describe("resolve — as-of resume (as-of.md#as-of)", () => {
+  const snapshotsOf = (text: string) => resolveOf(text).anaphors.filter((bind) => bind.kind === "asOf").map((bind) => `${bind.pronoun.raw}→${bind.antecedent?.raw}`);
+
+  it("takes the snapshot of the latest pair of its letter, in any later sentence", () => {
+    assert.deepEqual(snapshotsOf("zalazun henam bl_#22,7 vudurul. xazozon henar vowurol."), ["henar→bl_#22,7"]);
+    assert.deepEqual(snapshotsOf("zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel."), ["henar→bl_#22,7"]);
+    // Either word, ledger or bookmark: the resume's own word says whether it claims the snapshot.
+    assert.deepEqual(snapshotsOf("zalazun hunom bl_#22,7 vudurul. xazozon henar vowurol."), ["henar→bl_#22,7"]);
+    assert.deepEqual(snapshotsOf("zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel."), ["genar→bl_#22,7"]);
+    assert.deepEqual(snapshotsOf("zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."), ["wenar→b_#22,7"]);
+    assert.deepEqual(snapshotsOf("zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol."), ["thunor→bl_#23,7"]);
+  });
+
+  it("takes a new pair of its letter in place of the old one, and leaves another letter's pair alone", () => {
+    assert.deepEqual(snapshotsOf("zalazun henam bl_#22,7 vudurul. zazozon henam bl_#23,7 vowurol. zahelan henar vehohel."), ["henar→bl_#23,7"]);
+    assert.deepEqual(snapshotsOf("zalazun henam bl_#22,7 vudurul. zazozon thenam bl_#23,7 thomam vowurol. zahelan henar vehohel."), ["henar→bl_#22,7"]);
+  });
+
+  it("reads the pair outside an aside", () => {
+    assert.deepEqual(snapshotsOf("zalazun henam bl_#22,7 vudurul th(zazozon henar vowurol)."), []);
+    const { asides } = resolveOf("zalazun henam bl_#22,7 vudurul th(zazozon henar vowurol).");
+    assert.equal([...(asides?.values() ?? [])][0]?.asOf.get("h")?.snapshot?.raw, "bl_#22,7");
+  });
+
+  it("is not a sentence with no earlier pair of its letter, or after a goodbye", () => {
+    assert.throws(() => parseText("zazozon henar vowurol."), /as-of resume/);
+    assert.throws(() => parseText("zalazun henam bl_#22,7 vudurul. xazozon thenar thomam vowurol."), /as-of resume/);
+    assert.throws(() => parseText("azozon. alazun. zalazun henam bl_#22,7 vudurul. azozon. alazun. zazozon henar vowurol."), /as-of resume/);
+  });
+});
+
 describe("resolve — fill answers (questions.md#fill-ask)", () => {
   const answersOf = (text: string) => (resolveOf(text).answers ?? []).map((a) => `${a.form}:${a.blanks.map((b) => b.raw).join(",")}`);
 

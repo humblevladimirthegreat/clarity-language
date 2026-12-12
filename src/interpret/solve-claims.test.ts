@@ -30,10 +30,10 @@ describe("solve: what a named thing's words claim", () => {
     assert.equal(await verdict(["zazozon vezuvel hewem blodozel gadamul."], "zazozon gadamul."), "unknown");
   });
 
-  it("an adjective after wewem / wewel claims only the match, not the quality (relations.md#likeness)", async () => {
+  it("an adjective after wewem, graded by wuhuram or not, claims only the match, not the quality (relations.md#likeness)", async () => {
     assert.equal(await verdict(["zazozon wewem bladozal gelazem vowurol."], "zazozon gelazem."), "unknown");
     assert.equal(await verdict(["zazozon wewem bladozal gelazem."], "zazozon gelazem."), "unknown");
-    assert.equal(await verdict(["zazozon wewel bladozal gelazem."], "zazozon gelazem."), "unknown");
+    assert.equal(await verdict(["zazozon wuhuram wewem bladozal gelazem."], "zazozon gelazem."), "unknown");
     assert.equal(await verdict(["zazozon wewem bladozal gelazem."], "zazozon wewem bladozal gelazem."), "yes");
     assert.equal(await verdict(["zazozon gelazem vowurol."], "zazozon gelazem."), "yes");
   });

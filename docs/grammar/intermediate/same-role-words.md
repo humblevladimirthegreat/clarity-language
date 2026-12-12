@@ -20,7 +20,7 @@ Sections named by data:
 - #same-role-words: 1 grammar row cite (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
-- #same-role-like: 2 overlay rows, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter class, 5 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
@@ -247,11 +247,11 @@ With `erom`, the walking may not be the only time Azozon talks.
 **Compare with:** [closed hinges](/because-and-iff#closed-hinges) close the same way. The *while* hinge `herol` is *during B and at no other time* (`zazozon vowurol herol blozulul.` *Azozon walks only while the thunderstorm lasts.*). Closing *if* keeps *enough* and adds *no other route*, so `thohel` is *if and only if*. A condition that is only needed, English *only if*, is `thebem`.
 
 ### Like (`ewem`) {#same-role-like}
-<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `ewel` ≠ *exactly like*: an exact match = `hewel` + a `bl-` model, which says how the act is done (`zazozon hewel blahelan vowurol.` = Azozon walks exactly like Ahelan). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
+<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `hewel` + a `bl-` model has the same closed `-l` but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else). Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/same-role.ts)
 form hewem / gewem / wewem / citeewem = like | set overlay.likeness
-form hewel / gewel / wewel = exactly-like | set overlay.likeness
+form hewel / gewel = like.closed | set overlay.likeness
 form citeewel = like | set overlay.likeness
 row overlay.ewem.cite | word | allowed
   slot: root ewem {overlay.likeness}
@@ -280,13 +280,15 @@ With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the s
 >
 > "Azozon, like Ahelan, walks." (Ahelan alone, no others)
 
-`ewel` isn't *exactly like*. An exact match is [`hewel`](/relations#exactly-like) with a `bl-` model, which describes how Azozon walks:
+[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B. It takes a `bl-` model, though, and describes how Azozon walks. Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:
 
 > `zazozon hewel blahelan vowurol.`
 >
-> z-Azozon | [h-exactly-like | bl-Ahelan] | v-walk
+> z-Azozon | [h-like.closed | bl-Ahelan] | v-walk
 >
-> "Azozon walks exactly like Ahelan."
+> "Azozon walks like Ahelan, and like no one else."
+
+Neither word says *exactly like*. For that, grade `hewem` with *completely*: [`wuhuram hewem`](/relations#exactly-like).
 
 To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h` and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`.
 

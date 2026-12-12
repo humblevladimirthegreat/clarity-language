@@ -108,6 +108,7 @@ export const GLOSS_READER = {
     ".sure": "the change is firmly expected: but it will",
     ".fault": "and the reason broke a norm (blame)",
     ".share": "one reason among others",
+    ".closed": "the model named is the only one (like B and nothing else)",
     ".ledger": "as of a stated time, as the records stood then",
     ".bookmark": "as of a supposed time the speaker is not claiming",
     ".only": "closed: B is the whole of it (only while B, only so that B)",

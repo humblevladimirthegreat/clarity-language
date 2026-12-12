@@ -12,7 +12,7 @@
  */
 
 /** The slots. */
-export type SlotId = "carriedFrame" | "topic" | "resume" | "rolePointer" | "tag" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
+export type SlotId = "carriedFrame" | "topic" | "resume" | "rolePointer" | "tag" | "standInBack" | "hookResume" | "asOfResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
 
 /**
  * What may end a slot's value. A cell says whether the sentence that is the event, and those after it, still read the
@@ -66,7 +66,7 @@ export type SlotRow = {
 };
 
 /** Every slot, in the table's row order. */
-export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "resume", "rolePointer", "tag", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
+export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "resume", "rolePointer", "tag", "standInBack", "hookResume", "asOfResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
 
 /** The end events, each with the English of what it is. */
 export const END_EVENTS: Readonly<Record<EndEvent, string>> = {
@@ -87,6 +87,7 @@ const POINTERS = "pronouns.md#role-pointers";
 const TAG = "tag-pronouns.md#naming-with-a-tag";
 const BACK = "stand-in-vowels.md#stand-in-back";
 const RESUME = "in-clause-hooks.md#hook-resume";
+const AS_OF = "as-of.md#as-of";
 const LINKERS = "sentence-linkers.md#sentence-linkers";
 const PAST = "sentence-linkers.md#past-a-period";
 const FILL = "questions.md#fill-ask";
@@ -192,6 +193,17 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
     quote: { verdict: "blocks", anchor: RESUME },
     aside: asidePasses(ASIDES),
     anchors: [RESUME],
+  },
+  {
+    id: "asOfResume",
+    what: "the latest as-of pair of each letter (`/h/`, `/ɡ/`, `/w/`, `/th/`), ledger or bookmark, with its `/b/` snapshot",
+    setBy: "an as-of word on `-m` and its snapshot (`henam bl_#22,7`, `hunom …`)",
+    readBy: { what: "an as-of word on `-r` of the same letter (`henar`, `hunor`)", links: ["anaphor anaphor:asOf"] },
+    endedBy: { newValue: ends(AS_OF), statementWord: keeps(AS_OF), byTheWay: keeps(AS_OF), next: keeps(AS_OF), goodbye: goodbyeEndsAfter(AS_OF) },
+    kept: { verdict: "shared", anchor: AS_OF },
+    quote: { verdict: "blocks", anchor: AS_OF },
+    aside: asidePasses(ASIDES),
+    anchors: [AS_OF, "as-of.md#stance-as-of"],
   },
   {
     id: "supposition",

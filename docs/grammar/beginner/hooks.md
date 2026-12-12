@@ -32,7 +32,7 @@ Sections named by data:
 - #closed-open: 3 construction homes
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
 - #extra-noun: 1 rejection, 6 grammar row cites (src/grammar/)
-- #since: 1 rejection, 4 grammar row cites (src/grammar/)
+- #since: 1 rejection, 5 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
@@ -489,18 +489,18 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 
 **Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. In `al zazozon vowurol` (*Additionally, Azozon walks*), the next word is *not* a `bl-` word, so the hook is glue.
 
-### Since (`ul` on a time) {#since}
-<!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in a `bl-` word (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul blarl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul blarl zalazun vezuvel.`). As a short answer, `ul blarl` and the starting event can stand alone. `ul` is the only hook that takes `blarl`; every other hook takes a `bl-` noun, or `blar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
+### Since, while, at the moment when (a hook on a time) {#since}
+<!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in a `bl-` word (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). One rule when the time is an event: a hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time: `ul blarl` since, `el blarl` at the moment when, `al blarl` while / during (`zazozon vowurol ul blarl zalazun vezuvel.`, `zazozon vehohel al blarl zalazun vowurol.`). The pair goes after the main clause, because the sentence after `blarl` runs to the period; as a short answer, the pair and the event can stand alone. `ol` has no time reading and takes no `blarl`; without `blarl`, a hook takes a `bl-` noun, or `blar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent, except hook vowels u -l + standIn root a]
-  note: A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom blarl`.
-  advice: For *contrary to* an event, use `thezem blarl`.
-  also cites: hooks.md#since
+  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root a, except hook vowels a|e|oe -m + standIn root a]
+  note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
+  advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
+  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
   accept: zazozon vowurol ul blarl zalazun vezuvel.
-  reject: zazozon vowurol al blarl zalazun vezuvel.
+  reject: zazozon vowurol ol blarl zalazun vezuvel.
 -->
 
 English *since* names a starting point and says the event is still true now. Use `ul` *from* with a time where a place would go: *from the thunderstorm on*. (cue: think of `u` as *undo*: you leave the starting point behind)
@@ -519,7 +519,13 @@ English *since* names a starting point and says the event is still true now. Use
 >
 > "Azozon sits after the thunderstorm."
 
-When the starting point is an event, English puts a sentence after *since*. Put `barl` after `ul`, and the starting event after it.
+When the time is an event, English puts a sentence after the small word: *since Alazun fell asleep*, *while Alazun walks*. Ageben uses one rule for the hooks that can be read as a time (hooks with a *time reading*). A hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time. Three hooks on this page have one:
+
+| Hook + `blarl` | Reading |
+|----------------|---------|
+| `ul blarl` | *since*: from that event on, and still true now |
+| `el blarl` | *at the moment when* |
+| `al blarl` | *while*, *during* |
 
 > `zazozon vowurol ul blarl zalazun vezuvel.`
 >
@@ -527,15 +533,21 @@ When the starting point is an event, English puts a sentence after *since*. Put 
 >
 > "Azozon has been walking since Alazun fell asleep."
 
-English often puts *since* first (*Since Alazun fell asleep, Azozon has been walking*). In Ageben, `ul blarl` stays after the main clause, because the sentence after `barl` runs to the period. As a short answer to a question, the pair and the starting event can stand alone:
+> `zazozon vehohel al blarl zalazun vowurol.`
+>
+> z-Azozon | v-sit | [in | bl-that-clause] | z-Alazun | v-walk
+>
+> "Azozon sits while Alazun walks."
+
+`ol` has no time reading, so it takes no `blarl`. Without `blarl`, a hook takes a `bl-` noun, or `blar` when you ask (`el blar` *where?*), and never a sentence.
+
+English often puts the time first (*Since Alazun fell asleep, Azozon has been walking*). In Ageben, the hook and `blarl` stay after the main clause, because the sentence after `blarl` runs to the period. As a short answer to a question, the pair and the event can stand alone:
 
 > `yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.`
 >
 > y-question | z-Azozon | v-walk | [from | bl-wh] . [from | bl-that-clause] | z-Alazun | v-sleep
 >
 > "Since when has Azozon been walking?" "Since Alazun fell asleep."
-
-`ul` is the only hook that takes the stand-in `blarl`. Every other hook takes a `bl-` noun, or `blar` when you ask (`el blar` *where?*), and never a sentence.
 
 **Compare with:** English *since* can also mean *because*. That meaning is `thahum blarl`, and `ul` gives only the time meaning.
 

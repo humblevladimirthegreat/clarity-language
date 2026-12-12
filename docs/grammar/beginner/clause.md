@@ -484,12 +484,12 @@ row sentence.hUnitRule.G | placement | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/relations/core.ts)
-form hewel = exactly-like | set overlay.likeness
+form hewel = like.closed | set overlay.likeness
 row overlay.ewel.h | word | allowed
   slot: h root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
   prefer: slot detailsBefore | realizer likenessDetail
-  also cites: relations.md#exactly-like
+  also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like
   accept: zazozon hewel bladozal vowurol.
 -->
 

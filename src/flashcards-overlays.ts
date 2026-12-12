@@ -88,7 +88,7 @@ export function slotNoteKey(senseForm: string, page: string): string {
  * True when a row's slot is taught by its ending set's `-m` form: an `-l` / `-r` sense form whose `-m`
  * sibling of the same kind takes the same slot, and whose reading carries over (its gloss there is one of
  * `taughtGlosses`, its glosses in slots already taught). A form whose gloss changes in the new slot keeps
- * its own slot note (`ewel` cite: *like*, taught as *exactly-like*).
+ * its own slot note (`ewel` cite: *like*, taught as *like.closed*).
  */
 export function slotTaughtByMForm(
   row: Pick<OverlayRow, "senseForm" | "pos" | "kind" | "gloss">,

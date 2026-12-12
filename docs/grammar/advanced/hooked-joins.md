@@ -28,7 +28,7 @@ Sections named by data:
 - #hooked-joins-hooks: 2 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 4 grammar row cites (src/grammar/)
 - #hooked-joins-point-back: 3 rejections, 6 grammar row cites (src/grammar/)
-- #hooked-joins-time: 2 rejections, 9 grammar row cites (src/grammar/)
+- #hooked-joins-time: 2 rejections, 10 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 3 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)
@@ -271,7 +271,7 @@ A [goodbye](/word-endings#greeting) takes a landmark out of play for a free hook
 > "Hello. Azozon sits at the house. Goodbye. Everyone there sleeps."
 
 ### Bounding a time (`/h/`) {#hooked-joins-time}
-<!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h` of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a` within the landmark's span (`haxual` always, during), `ue` every part of the span (`huexual` always, throughout), `e` at that moment (`hexar` at some point at), `u` from that point on (`huxal` never since), `oe` up to that point (`hoexual` always, until). Loose (`-m`) bounds: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`, `ar`, `er`, `ur` also point back, by the same carry rule with time as the kind (#hooked-joins-point-back), to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either; a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
+<!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h` of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a` within the landmark's span (`haxual` always, during), `ue` every part of the span (`huexual` always, throughout), `e` at that moment (`hexar` at some point at), `u` from that point on (`huxal` never since), `oe` up to that point (`hoexual` always, until). Loose (`-m`) bounds: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). The same eight hooks are the free hooks with a time reading: a free hook + the stand-in `blarl` takes the hook's time reading, and the sentence after it names the time (`al blarl` while, `uel blarl` throughout, `el blarl` at the moment when, `ul blarl` since, `oel blarl` until, `am blarl` in the thick of, `em blarl` around the time, `oem blarl` in the run-up to; `zazozon vowurol oel blarl zalazun vezuvel.`); every other hook and every other stand-in takes no sentence; the `/h/` hooked join adds the restrictor that says how often. Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`, `ar`, `er`, `ur` also point back, by the same carry rule with time as the kind (#hooked-joins-point-back), to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either; a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/hooks/joined.ts)
 form al / am / ar / er / or / ual / uam / ur | set parser.TIME_JOINS
@@ -360,6 +360,16 @@ A loose bound is often the honest one: *you always get like this at the holidays
 >
 > "Azozon always sings in the thick of the thunderstorm."
 
+Used alone as free hooks, these eight hooks also have a time reading. With that reading, a free hook takes the stand-in `blarl`, and the sentence after it names the time: `al blarl` *while*, `uel blarl` *throughout*, `el blarl` *at the moment when*, `ul blarl` *since*, `oel blarl` *until*, `am blarl` *in the thick of*, `em blarl` *around the time*, and `oem blarl` *in the run-up to*. Every other hook, and every other stand-in, takes no sentence. As with `ul blarl`, the sentence runs to the period, so the pair comes last in the main clause.
+
+> `zazozon vowurol oel blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [toward | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walked until Alazun fell asleep."
+
+A free hook says over which stretch but not how often; the `/h/` hooked join adds a restrictor that says how often over the same stretch.
+
 With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. The [same rule](#hooked-joins-point-back) holds, with time as the kind: they point to the latest *time* landmark, which is the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either. A place landmark does not count.
 
 > `zazozon vowurol halam blozulul. zawan vebal hurxal.`
@@ -369,7 +379,7 @@ With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. Th
 > "Azozon walked after the thunderstorm. You haven't listened since then."
 
 ### Bounded by a clause {#hooked-joins-clause}
-<!-- Agent summary: a sentence as the time bound: the stand-in `blarl` after an `/h/` hooked join, then the sentence that names the time (as `ul blarl` takes one for since); that sentence runs to the period, so the hooked join comes last in the main clause: `zawan vebal huxal blarl zayan vavobol al blohahal.` = you haven't listened since we moved into the house. Near miss, the hook prefix (`guoxuvuvul` = anti-fighting): a root after `x` → a prefix, and the stem is its landmark; only vowels and an ending after `x` → a hooked join, the join is the head and the landmark is the `bl-` word (`zuoxual bluwen` = everyone against me). Prefix for a kind of member that can enter the dictionary (`zual gexohahal` everyone at-home); hooked join for one landmark (`zexual blohahal` everyone at that house), which may be a name, a special pronoun, a resume, a standalone join or a clause, and may be pointed back to. -->
+<!-- Agent summary: a sentence as the time bound: the stand-in `blarl` after an `/h/` hooked join, then the sentence that names the time (as a free time hook takes one, #hooked-joins-time); that sentence runs to the period, so the hooked join comes last in the main clause: `zawan vebal huxal blarl zayan vavobol al blohahal.` = you haven't listened since we moved into the house. Near miss, the hook prefix (`guoxuvuvul` = anti-fighting): a root after `x` → a prefix, and the stem is its landmark; only vowels and an ending after `x` → a hooked join, the join is the head and the landmark is the `bl-` word (`zuoxual bluwen` = everyone against me). Prefix for a kind of member that can enter the dictionary (`zual gexohahal` everyone at-home); hooked join for one landmark (`zexual blohahal` everyone at that house), which may be a name, a special pronoun, a resume, a standalone join or a clause, and may be pointed back to. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/joined.ts)
 row hookedJoinClause | partner | open | rejects hookedJoinClause
@@ -380,7 +390,7 @@ row hookedJoinClause | partner | open | rejects hookedJoinClause
   reject: zexual blarl zazozon vowurol.
 -->
 
-A noun landmark names the stretch with a thing: `huxal blozulul` is *never since the thunderstorm*. To name it with a sentence (*never, in all the time since we moved in*), put the stand-in `blarl` after an `/h/` hooked join, as [`ul blarl`](/hooks#since) takes one for *since*. `blarl` fills the landmark's slot, and the sentence after it is the time that bounds the restrictor. That sentence runs to the period, so the hooked join comes last in the main clause.
+A noun landmark names the stretch with a thing: `huxal blozulul` is *never since the thunderstorm*. To name it with a sentence (*never, in all the time since we moved in*), put the stand-in `blarl` after an `/h/` hooked join, as a [free hook with a time reading](#hooked-joins-time) takes one. `blarl` fills the landmark's slot, and the sentence after it is the time that bounds the restrictor. That sentence runs to the period, so the hooked join comes last in the main clause.
 
 > `zawan vebal huxal blarl zayan vavobol al blohahal.`
 >

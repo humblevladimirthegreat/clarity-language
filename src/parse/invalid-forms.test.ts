@@ -307,7 +307,9 @@ const ROWS: Row[] = [
   { invalid: "zalazun { hogugem gorel } blazozon.", rejection: "blNoHost", valid: "zalazun { hogugem gorel } bazozon" },
   { invalid: "zalazun gorel { blazozon }.", rejection: "blNoHost", valid: "zalazun gorel { bazozon balazun bal }" },
   { invalid: "zazozon henam vowurol.", rejection: "asOfIntroduceBound", valid: "zazozon henam bl_#22,7 vowurol." },
-  { invalid: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound", valid: "zazozon henar vowurol." },
+  { invalid: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound", valid: "zalazun henam bl_#22,7 vudurul. zazozon henar vowurol." },
+  // An as-of resume takes the latest pair of its letter, so it needs one earlier (as-of.md#as-of).
+  { invalid: "zazozon henar vowurol.", rejection: "asOfResumeUnbound", valid: "zalazun henam bl_#22,7 vudurul. zazozon henar vowurol." },
   { invalid: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel", valid: "zodozel wewem blohahal gelazem vowurol." },
   { invalid: "zazozon henam blrul vowurol.", rejection: "asOfOffset", valid: "zawan thenam blrul thudathem vezuyol." },
   { invalid: "zazozon zalazun zol wenam brul gamahum.", rejection: "asOfOffset", valid: "zazozon zalazun zol wenam b_#22,7 gamahum." },
@@ -398,9 +400,9 @@ const ROWS: Row[] = [
   // An in-clause hook pairs two phrases in the same clause role (hooks.md#including-am-al).
   { invalid: "zazozon al vowurol.", rejection: "hookSameRole", valid: "zuvayal al zazozon vowurol." },
   { invalid: "zazozon vowurol al heguyom.", rejection: "hookSameRole", valid: "zazozon vowurol uom theguyom." },
-  // Only `ul` takes `barl` (hooks.md#since); *contrary to* an event is `thezem blarl`.
+  // Only a hook with a time reading takes `blarl` (hooks.md#since); *contrary to* an event is `thezem blarl`.
   { invalid: "zazozon vowurol uom blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol thezem blarl zalazun vezuvel." },
-  { invalid: "zazozon vowurol el blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol ul blarl zalazun vezuvel." },
+  { invalid: "zazozon vowurol ol blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol el blarl zalazun vezuvel." },
   // Two verbs in one clause take a join, even with other words between them (joins.md#right-close).
   { invalid: "zazozon vowurol hadurom veruvol.", rejection: "joinlessRun", valid: "zazozon vowurol hadurom veruvol val." },
   // Each role is filled once in a clause, and it has one verb: a second one with other words between the two is a list
@@ -426,7 +428,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon d[ azozon d[hugowul |] alazun ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon d[hugowul] alazun ] vezuyol." },
   { invalid: "zazozon d[ azozon th(hugowul |)] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul |) vezuyol." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
-  { invalid: "al blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul blarl zalazun vezuvel" },
+  { invalid: "ol blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul blarl zalazun vezuvel" },
   // The sentence after `barl` needs more than a stance word (dependents.md#hinges).
   { invalid: "zazozon vowurol thezem blarl hwavul.", rejection: "dependentStanceOnly", valid: "zazozon vowurol uom hwuvul." },
   { invalid: "zazozon vowurol thezem blarl hwavul thebam.", rejection: "dependentStanceOnly", valid: "zazozon vowurol thezem blarl thuwathuruer." },

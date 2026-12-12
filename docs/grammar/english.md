@@ -192,7 +192,7 @@ When the point is who legally owns the dog, use `gegunum` with the owner in a `b
 > "Azozon sees a book about Alazun."
 
 ### *as*
-<!-- Agent summary: *as* → pick the job. Kind / role = classification /ɡ/; same one = IDENTITY + /b/. Before a sentence: same time = `herom blarl` (`zazozon vozuyel herom blarl zalazun vowurol.`); reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuyol.`); grounds = `theyom blarl` / `thubom blarl`. Degree: equal = equative `oe`; falls short = reverse rank `ue`; *as … as possible* = ABIL bar `hodaxal` + tie `oe`. *As for* = `hehugom` + /b/. Role one acts in = role compound on /h/ (`hwozeduyol`); not in that role = `hwuozeduyol`. Resemblance = `hewem` + /b/; exact match = `hewel`; graded = /w/ before `hewem`; to an event = `hewem blarl` + the event. Pretense (*as if*) = NOTIONAL. *As of* = `henam` / `hunom` + /b/. -->
+<!-- Agent summary: *as* → pick the job. Kind / role = classification /ɡ/; same one = IDENTITY + /b/. Before a sentence: same time = `herom blarl` (`zazozon vozuyel herom blarl zalazun vowurol.`); reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuyol.`); grounds = `theyom blarl` / `thubom blarl`. Degree: equal = equative `oe`; falls short = reverse rank `ue`; *as … as possible* = ABIL bar `hodaxal` + tie `oe`. *As for* = `hehugom` + /b/. Role one acts in = role compound on /h/ (`hwozeduyol`); not in that role = `hwuozeduyol`. Resemblance = `hewem` + /b/; graded = /w/ before `hewem`, exact match = `wuhuram hewem`; to an event = `hewem blarl` + the event. Pretense (*as if*) = NOTIONAL. *As of* = `henam` / `hunom` + /b/. -->
 
 Find the job *as* does in your sentence. The rows go in this order: what someone is (a kind, or the same one); *as* before a second sentence (same time, reason, grounds); degree; *as for*; a role; resemblance; and last *as if* and *as of*.
 
@@ -210,7 +210,7 @@ Find the job *as* does in your sentence. The rows go in this order: what someone
 | role one acts in (*as a teacher, I …*) | role compound on `/h/`: `hwozeduyol` | [Acting as](/role-parts#acting-as) |
 | not in that role (*not as a teacher*, off duty) | reach `ue` on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
 | resemblance (*walks as / like a duck*) | **`hewem`** + `/b/` | [Likeness](/relations#likeness) |
-| how close (*exactly like*, *a bit like*) | **`hewel`** for an exact match (`hewel bladozal`), or `/w/` before **`hewem`**: `wubugem hewem bladozal` (*precisely*), `wamezem hewem bladozal` (*a bit*) | [Exactly like](/relations#exactly-like), [likeness](/relations#likeness), [degree words](/very-and-slightly#grading-a-quality) |
+| how close (*exactly like*, *a bit like*) | `/w/` before **`hewem`**: `wuhuram hewem bladozal` (*exactly*), `wubugem hewem bladozal` (*precisely*), `wamezem hewem bladozal` (*a bit*) | [Exactly like](/relations#exactly-like), [likeness](/relations#likeness), [degree words](/very-and-slightly#grading-a-quality) |
 | resemblance to an event (*walks the way a duck swims*, *as a hand moves through hair*) | **`hewem blarl`** + the event | [Likeness](/relations#likeness) |
 | pretense (*as if they walk*) | **NOTIONAL** | [Notional](/notional#notional) |
 | dated books (*as of Friday*) | **`henam` / `hunom`** + `/b/` | [*As-of*](/as-of#as-of) |

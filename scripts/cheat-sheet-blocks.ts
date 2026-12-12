@@ -322,6 +322,7 @@ const SLOT_NAMES: Record<SlotId, { what: string; readBy: string }> = {
   tag: { what: "Who each tag names", readBy: "A tag on `-r`" },
   standInBack: { what: "The latest content of each kind", readBy: "A stand-in on `-rth`" },
   hookResume: { what: "The latest landmark", readBy: "A hook on `-r`" },
+  asOfResume: { what: "The latest as-of pair of each letter", readBy: "An as-of word on `-r` (`henar`)" },
   supposition: { what: "The NOTIONAL supposition", readBy: "A question with NOTIONAL" },
   sentenceBefore: { what: "The sentence before", readBy: "A sentence linker, a discourse hook, or a polar word" },
   answer: { what: "A question's blank", readBy: "The sentence right after the question" },

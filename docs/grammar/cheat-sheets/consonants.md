@@ -87,7 +87,6 @@ On these words the ending does not follow its trait. Each row links the section 
 | `zem` | [menu](/joins#choice-e): *optional*, the listener may pick none | *optional* is plain `zem` only; on [inverted menus](/rank-joins#invert-u-stacks) `-m` leaves the list open | B |
 | `zuem` | [standalone](/set-joins#set-joins-with-one-item-or-none): *anything offered* | every other standalone `-m` says *as far as I know*; with `zem`, the two exceptions on a [join's endings](/joins#join-endings) | I |
 | `aor` | [range](/ranges#ranges) hook: *whose turn it is now* | on the other range hooks `-r` is one member not named | I |
-| `hewel`, `ewel` | [exactly like](/relations#exactly-like); [same-role](/same-role-words#same-role-like) *like B, and B alone* | one likeness root: `-l` is exact on the relation, but *B alone* on the same-role word | I |
 | `om` | [hook](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m): *used by* (*B's*) | the other `-m` hooks name a setting | B |
 | `hrawum`, `hruwum` | [felt effort](/special-values#special-number-as-verb-and-adverb): *managed to, just*, *tried hard and didn't quite* | `-m` reports the effort, not a softer margin | A |
 | `yemel`, `yalazun` | [reaction](/speech-moves#interjections-reactions): *What a surprise!*; [call](/speech-moves#vocative): *Alazun!* | a `/y/` root word keeps its root's endings, and `/y/` + `-n` makes a call | B |

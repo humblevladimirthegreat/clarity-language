@@ -247,7 +247,7 @@ export type Slot = {
 };
 
 /** The kinds of binding a row's `bind` names: resolve's {@link AnaphorKind}s. */
-export const BIND_KINDS = ["content", "number", "role", "pointer", "tag", "topic", "landmark"] as const satisfies readonly AnaphorKind[];
+export const BIND_KINDS = ["content", "number", "role", "pointer", "tag", "topic", "landmark", "asOf"] as const satisfies readonly AnaphorKind[];
 
 /**
  * The states of a resolved binding a row's `bind` names: `rebind`, a bound tag assigned again while it is live

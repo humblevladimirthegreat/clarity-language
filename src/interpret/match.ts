@@ -134,7 +134,7 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   return raws(query.words) === raws(target.words);
 }
 
-/** An adjective graded by `wewem` / `wewel`: it names the scale and claims only the match (relations.md#likeness). */
+/** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */
 const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some((x) => x.key === "slot:likeness");
 
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {

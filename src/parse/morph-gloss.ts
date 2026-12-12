@@ -493,6 +493,9 @@ export function sensePieces(
     if (family.kind === "x" && family.xFamily === "pointer") {
       return [`←${pointerFront(family.reachVowel, family.part)}.${POINTER_VOWEL[family.pointerVowel ?? ""] ?? "pointer"}${POINTER_ENDING[word.ending ?? ""] ?? ""}`];
     }
+    // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
+    // or bookmark, with the arrow (`h-←as-of.ledger`), never the snapshot it takes; a hosted `henam` is not a resume.
+    if (family.kind === "content" && isAsOfOverlay(word)) return [`←${word.overlay!.gloss}`];
     if (ctx.antecedent) {
       // The antecedent's own stem gloss, never its plural `-x`: the resume adds only its own marking (`v-←sing-x`; glosses.md § Anaphors).
       const antecedent: LexWord = { ...ctx.antecedent, plural: false };
@@ -523,9 +526,6 @@ export function sensePieces(
         if (body === stem) return [`←${quotePayload(stem)}${pinMark(word)}`];
         return [`←${body}${pinMark(word)}`];
       }
-      // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) is a resume of the
-      // as-of word before it, so it glosses with the arrow (`h-←as-of.ledger`), apart from a hosted `henam`.
-      if (isAsOfOverlay(word)) return [`←${word.overlay!.gloss}`];
     }
   }
   switch (family.kind) {

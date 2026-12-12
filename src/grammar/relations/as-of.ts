@@ -132,7 +132,7 @@ export const grammar = {
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "enar" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
-      cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+      cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
       accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol."],
       reject: [],
     },
@@ -143,8 +143,8 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
       accept: ["zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel."],
       reject: [],
@@ -156,8 +156,8 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
       accept: ["zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.", "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."],
       reject: [],
@@ -169,8 +169,8 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next `/x/` clause keeps the same stance-now." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
       accept: ["zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol."],
       reject: [],
@@ -231,7 +231,7 @@ export const grammar = {
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "unor" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
-      cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+      cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
       accept: ["zalazun hunom bl_#22,7 vudurul. xazozon hunor vowurol."],
       reject: [],
     },
@@ -242,8 +242,8 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
       accept: ["zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel."],
       reject: [],
@@ -255,8 +255,8 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
       accept: ["zalazun dohahal wunom b_#22,7 gamahum vayebel. xazozon dohahal wunor gamahum vayebel."],
       reject: [],
@@ -268,8 +268,8 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next `/x/` clause keeps the same stance-now." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
       accept: ["zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol."],
       reject: [],
@@ -297,8 +297,7 @@ export const grammar = {
         { text: "zazozon thenam thomam vudurul.", rejection: "asOfIntroduceBound" },
       ],
     },
-    // An as-of word ending `-r` takes no `/b/`. Whether an earlier clause set the snapshot is not
-    // checked (run-state R5, Differences D4).
+    // An as-of word ending `-r` takes no `/b/`; whether an earlier pair set its snapshot is the row `asOfResumeUnbound`.
     {
       id: "asOfResumeBound",
       shape: "partner",
@@ -308,9 +307,9 @@ export const grammar = {
       status: "allowed",
       message: "an as-of resume (-r) takes no /b/",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
-        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next `/x/` clause keeps the same stance-now." },
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
+        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
       accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol."],
       reject: [
@@ -321,6 +320,48 @@ export const grammar = {
         { text: "zalazun wenar b_#22,7 gamahum vudurul.", rejection: "asOfResumeBound" },
         { text: "zalazun henam bl_#22,7 vudurul. xazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
       ],
+    },
+    // A binding rule (enforce-binding.ts, bind kind `asOf`): an as-of resume binds the snapshot of the latest pair of its
+    // letter, ledger or bookmark, in any earlier sentence, until a new pair of that letter or a goodbye (resolve.ts
+    // `considerAsOf`, the discourse slot `asOfResume`); with none, it has no reading.
+    {
+      id: "asOfResumeUnbound",
+      shape: "predicate",
+      rejection: "asOfResumeUnbound",
+      bind: { kind: "asOf", state: "unbound" },
+      status: "allowed",
+      message: "an as-of resume (-r) takes the snapshot of an earlier as-of pair of its letter, and there is none: start with the pair (henam + /b/)",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "A resume with no earlier pair of its letter is not a sentence, because it has no snapshot of its own: say the pair first, `henam` and a `/b/`." },
+        { anchor: "as-of.md#as-of", quote: "A resume takes the latest pair of its letter, `henam` or `hunom`, in any earlier sentence, by either speaker, until a new pair of that letter replaces it or a goodbye ends the conversation." },
+      ],
+      accept: [
+        "zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.",
+        "zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.",
+        "zalazun hunom bl_#22,7 vudurul. xazozon henar vowurol.",
+      ],
+      reject: [
+        "zazozon henar vowurol.",
+        "zazozon dohahal genar vayebel.",
+        "zalazun thenar thomam vudurul.",
+        "zalazun henam bl_#22,7 vudurul. xazozon thenar thomam vowurol.",
+        "azozon. alazun. zalazun henam bl_#22,7 vudurul. azozon. alazun. zazozon henar vowurol.",
+      ],
+    },
+    {
+      id: "resolve.asOf.bound",
+      shape: "reach",
+      summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
+      reach: "antecedent",
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["r"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["r"] }],
+      reads: { class: "link", classKey: "anaphor:asOf", classNote: "An as-of resume taking the latest pair's snapshot" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "A resume takes the latest pair of its letter, `henam` or `hunom`, in any earlier sentence, by either speaker, until a new pair of that letter replaces it or a goodbye ends the conversation." },
+        { anchor: "as-of.md#as-of", quote: "It goes on every clause it covers, so a clause without one is measured from speech-now." },
+      ],
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol."],
+      reject: [],
     },
     // `enforceUnitList` (enforce-structure.ts) counts the as-of words per letter over a clause's unit list: at most one
     // on `/h/` and one on `/th/`. A noun's pairs are not counted (run-state R5, Differences D2).
@@ -383,6 +424,7 @@ export const grammar = {
       { anchor: "as-of.md#as-of", quote: "A moment that didn't happen, or may never come, takes `hunom`.", why: "It is advice on choosing between the two as-of words; it states no rule on forms." },
       { anchor: "as-of.md#as-of", quote: "Every example so far has a date as its snapshot.", why: "It is about the page's examples." },
       { anchor: "as-of.md#as-of", quote: "The speaking only sets the now.", why: "It explains one example's reading." },
+      { anchor: "as-of.md#as-of", quote: "Here the middle sentence has no resume, and the third takes the 22 July now again:", why: "It explains one example's reading." },
       { anchor: "as-of.md#as-of", quote: "A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now:", why: "It states another construction's reading (digit-strings.md), which that page's rows state." },
       { anchor: "as-of.md#as-of", quote: "*Before the departure* places the sitting itself, and *as of 22 July* only sets the now the clause is measured from.", why: "It explains one example's reading." },
       { anchor: "as-of.md#as-of", quote: "[FORMER](/residue-and-former#former-climate) means the pattern no longer held *at* that now.", why: "It is a meaning counted from whose-now; it states no rule on forms." },
@@ -393,7 +435,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "as-of.md#as-of", quote: "It is never a bare person either, to mean “from Alazun’s now.”", why: "the parser accepts a bare person as the snapshot (`zazozon henam blalazun vehohel.`; run-state R5, Differences D3)" },
-      { anchor: "as-of.md#as-of", quote: "Write `henar` only after a clause that set whose-now with `henam` and a `/b/`, because it has no snapshot of its own and takes the one that clause set.", why: "the parser accepts a resume with nothing to resume (`zalazun henar vudurul.`), and no field states a cross-sentence check (run-state R5, Differences D4)" },
     ],
   },
 } satisfies GrammarFile;
