@@ -92,6 +92,13 @@ describe("edit flag values", () => {
 });
 
 describe("planEdits", () => {
+  it("throws on a hit index past the example's words instead of dropping the edit", () => {
+    const { example } = fixture("edits.md", PLAIN);
+    const past = example.words.length;
+    assert.throws(() => planEdits(example, [[past]], spec(), parseMap("series=o:e")), /hit index \d+ is past the example's/);
+    assert.throws(() => rewriteExample(example, [past], parseMap("series=o:e")), /hit index \d+ is past the example's/);
+  });
+
   it("gives rewriteExample's result with an empty spec", () => {
     for (const name of FIXTURES) {
       const { example } = fixture(name, JOIN);

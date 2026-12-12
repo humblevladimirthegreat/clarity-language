@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { CLOSED } from "../closed-roots.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
-import { analyzeEnglish, type JobSuggestion, type RootSuggestion, type Slot } from "./analyze.js";
+import { analyzeEnglish, type HelperData, type JobSuggestion, type RootSuggestion, type Slot } from "./analyze.js";
 import { loadHelperData } from "./load.js";
 import { readsOrNoParse, verifyDraft } from "./verify.js";
 
@@ -47,12 +47,36 @@ describe("verifyDraft: someone else's stance", () => {
   });
 });
 
+describe("verifyDraft: a helper bug", () => {
+  it("throws a helper's TypeError instead of reporting it as the draft's parse error", () => {
+    const english = "Alazun wants to walk.";
+    const broken = { ...data, lexicon: { values: () => { throw new TypeError("stub helper bug"); } } } as unknown as HelperData;
+    const draft = `${wordOf(english, "Alazun")} ${wordOf(english, "walk")}.`;
+    assert.throws(() => verifyDraft(english, draft, tables, broken, analyzeEnglish(data, english)), TypeError);
+  });
+
+  it("still reports a draft the parser rejects as its error", () => {
+    const out = verifyDraft("Alazun walks.", "xqq", tables);
+    assert.ok(out.error && !out.gloss, JSON.stringify(out).slice(0, 200));
+  });
+
+  it("reports a word the parse takes but the gloss cannot read as the draft's error", () => {
+    const out = verifyDraft("Azozon walks.", "zazozon vowurom.", tables);
+    assert.match(out.error ?? "", /unknown word: vowurom/);
+  });
+});
+
 describe("readsOrNoParse", () => {
   const context = loadPromptContext(tables);
 
   it("gives a draft the reading refuses (no verb) a readError, not a prompt", () => {
     const out = readsOrNoParse("zazozon", tables, context);
     assert.ok("readError" in out, JSON.stringify(out).slice(0, 200));
+  });
+
+  it("throws a TypeError from the reading instead of scoring it as a no-parse", () => {
+    const broken = new Proxy(tables, { get: () => { throw new TypeError("stub reading bug"); } });
+    assert.throws(() => readsOrNoParse("zazozon geyel.", broken, context), TypeError);
   });
 
   it("gives a draft that reads its back-translation prompt", () => {

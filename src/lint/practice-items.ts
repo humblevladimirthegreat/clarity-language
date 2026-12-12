@@ -248,7 +248,7 @@ function readItem(
     const body = moved && /^`[^`]+`$/.test(trimmed.slice(moved.length)) ? trimmed.slice(moved.length) : trimmed;
     const index = starts[i]! + lines[i]!.indexOf(trimmed) + trimmed.length - body.length;
     const kind = spoilerKind(body);
-    spoiler.push({ text: kind === "ageben" ? body.slice(1, -1) : body, index, kind });
+    spoiler.push({ text: kind === "ageben" ? agebenAnswer(body) : body, index, kind });
     if (kind === "also") alsoCorrect.push(...spans(trimmed, index));
   }
   return {
@@ -264,8 +264,18 @@ function readItem(
   };
 }
 
+/** A loan fence's answer is written `<code>…&lt;…&gt;…</code>`, since a real `<` in backticks fails Vue (grammar-docs.md). */
+const HTML_ANSWER_RE = /^<code>([^<]+)<\/code>$/;
+
+/** An Ageben answer line's text: inside its backticks, or its `<code>` with the entities decoded. */
+function agebenAnswer(body: string): string {
+  const html = HTML_ANSWER_RE.exec(body);
+  if (!html) return body.slice(1, -1);
+  return html[1]!.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+}
+
 function spoilerKind(trimmed: string): SpoilerLineKind {
-  if (/^`[^`]+`$/.test(trimmed)) return "ageben";
+  if (/^`[^`]+`$/.test(trimmed) || HTML_ANSWER_RE.test(trimmed)) return "ageben";
   if (ALSO_RE.test(trimmed)) return "also";
   if (RULE_RE.test(trimmed)) return "rule";
   if (trimmed.startsWith(SPEECH_MARK)) return "speech";

@@ -8,8 +8,10 @@ import { describe, it } from "node:test";
 // The entry file loads first, before its consumer, so a load-time read across the cycle fails here.
 import { NUMBER_TERMS } from "./terms-number.js";
 import { loadDefaultTables } from "../parse/index.js";
+import type { NumberStem } from "../parse/types.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
+import { markerSymbol, numberTermLeaf } from "./numbers.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
 
@@ -88,5 +90,13 @@ describe("realizer: the number term entry", () => {
     assert.equal(realized("zazozon drar vayebel.").out.join(" "), "zazozon drar vayebel.");
     // The realizer writes the object after the verb here; the text reads the same (its round trip is `ok`).
     assert.equal(realized("yel dogozelx grar zazozon vayebel.").out.join(" "), "yel zazozon vayebel dogozelx grar.");
+  });
+
+  // code-layout.md#fail-loudly: a marker neither written nor spoken is a bug, not a gloss.
+  it("throws on a stem marker missing from SPEECH_MARKER, and maps the spoken and written ones", () => {
+    assert.equal(markerSymbol("ru"), "-");
+    assert.equal(markerSymbol("#-"), "#-");
+    const stem = { marker: "rx", groups: [{ mantissa: "3" }] } as unknown as NumberStem;
+    assert.throws(() => numberTermLeaf({ kind: "number", stem, values: { ending: "l" } }, "d"), /number marker rx is neither written nor in SPEECH_MARKER/);
   });
 });

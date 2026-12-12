@@ -6,7 +6,7 @@
  * that is exactly an old root is a root id and moves.
  */
 import { isAgebenLintCandidate } from "../lint/ageben-docs.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord } from "../parse/try-parse.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { retieCore } from "./rebuild.js";
@@ -31,12 +31,8 @@ export function unreadableOldRoot(core: string, map: ReadonlyMap<string, string>
   if (!/[a-z]{3,}/.test(core) || !isAgebenLintCandidate(core)) return undefined;
   // A bare root or dictionary stem (`ebaheha`) moves with the map's own pairs; a PoS letter on a root is rewritten without a parse.
   if (isAgebenRootShape(core) || retieCore(core, map) != null) return undefined;
-  try {
-    parseWord(core);
-    return undefined;
-  } catch {
-    // a form the word grammar rejects: the retie cannot split it
-  }
+  if (tryParseWord(core)) return undefined;
+  // A form the word grammar rejects: the retie cannot split it.
   return oldRootsOf(map).find((root) => core.includes(root));
 }
 

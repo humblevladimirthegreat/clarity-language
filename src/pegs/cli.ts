@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { emptyCells, isDigitInput, pegBank, suggestPegs, wordDigits } from "../digit-pegs.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
-import { classifyAll, loadDefaultTables, parseWords } from "../parse/index.js";
+import { classifyAll, isParseRejection, loadDefaultTables, parseWords } from "../parse/index.js";
 import { dataPath } from "../repo-paths.js";
 import { cli } from "./cli-args.js";
 
@@ -27,7 +27,8 @@ const results = inputs.map((input) => {
   try {
     return { input, words: classifyAll(parseWords(input), loadDefaultTables()).map(wordDigits) };
   } catch (error) {
-    return { input, error: (error as Error).message };
+    if (!isParseRejection(error)) throw error;
+    return { input, error: error.message };
   }
 });
 

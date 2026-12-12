@@ -11,7 +11,7 @@ import { sameReadings } from "../interpret/equal.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { expandRows } from "../grammar/expand.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
-import { readTurn } from "./corpus.js";
+import { readTurn, TurnRejected } from "./corpus.js";
 import { tripEntry } from "./round-trip.js";
 import { project } from "../realize/meaning.js";
 
@@ -29,13 +29,14 @@ const plain = (text: string): string => text.normalize("NFC").trim().replace(/\s
 
 /** The round trip of one text (`tripEntry`, as the variant corpus runs it): what it writes, or why it writes nothing. */
 export function writeBack(text: string, tables: ClassifyTables): Written {
-  let trip;
+  let readings;
   try {
-    const readings = readTurn(plain(text), tables);
-    trip = tripEntry({ ageben: plain(text), source: "prefer", readings, meanings: project(readings, tables) }, tables);
+    readings = readTurn(plain(text), tables);
   } catch (error) {
-    return { failed: `noParse: ${(error as Error).message.split("\n")[0]}` };
+    if (!(error instanceof TurnRejected)) throw error;
+    return { failed: `noParse: ${error.message.split("\n")[0]}` };
   }
+  const trip = tripEntry({ ageben: plain(text), source: "prefer", readings, meanings: project(readings, tables) }, tables);
   if (trip.realized === undefined) return { failed: `${trip.verdict} ${trip.key}${trip.detail ? `: ${trip.detail}` : ""}` };
   return { realized: plain(trip.realized) };
 }

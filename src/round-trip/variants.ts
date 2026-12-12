@@ -8,15 +8,17 @@
 import { sameReadings } from "../interpret/equal.js";
 import { allReadings } from "../interpret/read.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { glossFamily, type SpellMiss } from "../parse/gloss-doc-misses.js";
 import { buildGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import type { LexWord } from "../parse/types.js";
 import { parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
 import { MAP_FIELDS, mapSlot, replacePositionCore, spliceWord, type MapField } from "../find/rewrite.js";
 import { project } from "../realize/meaning.js";
-import { corpus, isPhrase, readTurn, type CorpusEntry } from "./corpus.js";
+import { corpus, isPhrase, readTurn, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
@@ -58,7 +60,7 @@ export function slotDomains(texts: readonly string[], tables: ClassifyTables): M
 }
 
 /** One candidate text: the example with one word's slot changed. */
-type Candidate = { text: string; change: string };
+export type Candidate = { text: string; change: string };
 
 /**
  * An example's candidate texts, one (word, slot) group at a time in turn (round-robin), so a cap keeps changes spread
@@ -86,17 +88,22 @@ function candidates(text: string, words: readonly FoundWord[], domains: Map<stri
   return out;
 }
 
-/** The variant a candidate makes, or undefined when it does not read as one turn, has an `unread` entry, or does not project or gloss. */
-function variantOf(entry: CorpusEntry, candidate: Candidate, tables: ClassifyTables): Variant | undefined {
+/**
+ * The variant a candidate makes, or undefined when it does not read as one turn (`TurnRejected`) or has an `unread`
+ * entry. A throw from the reader, `project` or the gloss of a text that read is a bug and passes through.
+ */
+export function variantOf(entry: CorpusEntry, candidate: Candidate, tables: ClassifyTables): Variant | undefined {
+  let readings;
   try {
-    const readings = readTurn(candidate.text, tables, entry.source);
-    if (allReadings(readings).some((r) => r.unread.length)) return undefined;
-    const meanings = project(readings, tables);
-    const gloss = morphGlossLine(candidate.text, tables, { strict: true });
-    return { ageben: candidate.text, source: `${entry.source} (${candidate.change})`, readings, meanings, original: entry.ageben, gloss, change: candidate.change };
-  } catch {
-    return undefined;
+    readings = readTurn(candidate.text, tables, entry.source);
+  } catch (error) {
+    if (error instanceof TurnRejected) return undefined;
+    throw error;
   }
+  if (allReadings(readings).some((r) => r.unread.length)) return undefined;
+  const meanings = project(readings, tables);
+  const gloss = morphGlossLine(candidate.text, tables, { strict: true });
+  return { ageben: candidate.text, source: `${entry.source} (${candidate.change})`, readings, meanings, original: entry.ageben, gloss, change: candidate.change };
 }
 
 /**
@@ -127,8 +134,9 @@ export function variantCorpus(tables: ClassifyTables): Variant[] {
   for (const entry of entries) {
     try {
       seen.add(morphGlossLine(entry.ageben, tables));
-    } catch {
-      // An original that does not gloss dedupes nothing.
+    } catch (error) {
+      // An original the parser rejects dedupes nothing; anything else is a bug.
+      if (!isParseRejection(error)) throw error;
     }
   }
   const out = entries.flatMap((entry) => exampleVariants(entry, domains, tables, seen));
@@ -157,7 +165,9 @@ export function variantSpellMisses(tables: ClassifyTables): SpellMiss[] {
     try {
       glossToAgeben(variant.gloss, tables, index);
     } catch (error) {
-      const leaf = (error as Error).message.match(/^no Ageben form glosses as (.*)$/)?.[1] ?? "";
+      // A gloss no Ageben form spells, or a spelling the parser rejects, is a miss to report; anything else is a bug.
+      if (!(error instanceof GlossSpellError) && !isParseRejection(error)) throw error;
+      const leaf = error.message.match(/^no Ageben form glosses as (.*)$/)?.[1] ?? "";
       out.push({ source: variant.source, ageben: variant.ageben, gloss: variant.gloss, leaf, family: glossFamily(leaf) });
     }
   }

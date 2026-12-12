@@ -25,6 +25,16 @@ describe("practiceItems", () => {
     assert.equal(PRACTICE.slice(fix.promptSpans[0]!.index, fix.promptSpans[0]!.index + fix.promptSpans[0]!.text.length), fix.promptSpans[0]!.text);
   });
 
+  it("reads a loan fence's <code> answer line as Ageben, with its entities decoded", () => {
+    const [first] = practiceItems(PRACTICE).items;
+    const answer = first!.spoiler.find((line) => line.kind === "ageben")!.text;
+    const html = `<code>${answer.replace(".", " b@&lt;Sam&gt;.")}</code>`;
+    const [item] = practiceItems(PRACTICE.replace(`\`${answer}\``, html)).items;
+    const line = item!.spoiler[0]!;
+    assert.equal(line.kind, "ageben");
+    assert.equal(line.text, answer.replace(".", " b@<Sam>."));
+  });
+
   it("skips legacy checkpoints", () => {
     assert.deepEqual(practiceItems(PRACTICE.replace("### Practice", "### Translation practice")).items, []);
   });

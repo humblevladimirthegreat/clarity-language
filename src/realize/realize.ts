@@ -8,7 +8,7 @@ import { checkLine, spell } from "../interpret/reply.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { claimGloss } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
-import { collecting, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
+import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
 import { saidPart } from "./replies.js";
 
 /**
@@ -101,7 +101,9 @@ export function spellGloss(gloss: string, key: string, tables: ClassifyTables, o
   try {
     line = glossToAgeben(gloss, tables, index);
   } catch (error) {
-    return { gap: { kind: "noSpell", key, detail: `${gloss}: ${(error as Error).message.split("\n")[0]}` } };
+    // A gloss no form spells is the line's gap; any other throw is a bug.
+    if (!isSpellMiss(error)) throw error;
+    return { gap: { kind: "noSpell", key, detail: `${gloss}: ${error.message.split("\n")[0]}` } };
   }
   const closedLine = options.phrase || /[.?!]$/.test(line) ? line : `${line}.`;
   const check = checkLine(options.before?.trim() ? `${options.before.trim()} ${closedLine}` : closedLine, tables);
@@ -181,7 +183,9 @@ function spellsAlone(word: string, tables: ClassifyTables): boolean {
   let ok = true;
   try {
     glossToAgeben(word, tables, index);
-  } catch {
+  } catch (error) {
+    // A unit no form spells is a gap; any other throw is a bug.
+    if (!isSpellMiss(error)) throw error;
     ok = false;
   }
   seen.set(word, ok);

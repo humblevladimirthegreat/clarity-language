@@ -6,6 +6,7 @@ import type { Reading } from "../interpret/types.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { wordConstructions } from "../parse/construction-trace.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { parseWord } from "../parse/word.js";
 import { fillSelf, hasSelfSlot } from "../learner-name.js";
 import { classifyAgebenSpan, isAgebenLintCandidate, peelLintChunk, walkAgebenSpans } from "../lint/ageben-docs.js";
@@ -63,12 +64,21 @@ type ParsedShape = {
   resolve?: { anaphors?: { pronoun: LexWord; antecedent?: unknown; kind?: string }[] };
 };
 
-/** The readings of a parse; a reader that throws gives none, and the example still counts for its words. */
-function readingsOf(result: unknown, tables: ClassifyTables, read: FindRead): Reading[] {
+/** The names of the parse rejections: a REV bundle's parser throws its own copies of the classes, so `instanceof` misses them. */
+const REJECTION_NAMES = new Set(["WordParseError", "SentenceParseError", "ConstructionError", "UnknownWordError"]);
+
+/** True when `error` is a parse rejection, from the current parser or a REV bundle's (`isParseRejection`, or by class name). */
+export function isFindRejection(error: unknown): boolean {
+  return isParseRejection(error) || (error instanceof Error && REJECTION_NAMES.has(error.name));
+}
+
+/** Runs `run`; a parse rejection becomes `undefined`, and any other throw (a bug, a reader crash) is rethrown. */
+function unlessFindRejected<T>(run: () => T): T | undefined {
   try {
-    return read(result, tables);
-  } catch {
-    return [];
+    return run();
+  } catch (error) {
+    if (isFindRejection(error)) return undefined;
+    throw error;
   }
 }
 
@@ -111,31 +121,29 @@ export function parseExample(
   tables: ClassifyTables,
   parser: FindParser = CURRENT_PARSER,
 ): Omit<Example, "text" | "index" | "cls" | "source"> | null {
-  try {
-    if (cls === "word") {
-      const { core } = peelLintChunk(text.trim());
-      if (!isAgebenLintCandidate(core)) return null;
-      const word = classify(parseWord(core), tables);
-      return { words: [{ word, unit: "", position: 0 }], constructions: wordConstructions(word), boundResumes: new Set(), readings: [], allReadings: [] };
-    }
-    const result = parser.parse(text.trim(), tables, { constructions: true }) as ParsedShape;
-    const readings = readingsOf(result, tables, parser.read);
-    const boundResumes = new Set<LexWord>();
-    for (const bind of result.resolve?.anaphors ?? []) {
-      // A topic pronoun spells its own root, not a cut of its antecedent's, so it counts as a use.
-      if (bind.antecedent && bind.kind !== "topic") boundResumes.add(bind.pronoun);
-    }
-    return {
-      words: flattenWords(result, chunksOf(text), readings),
-      constructions: result.constructions ?? [],
-      boundResumes,
-      readings,
-      allReadings: readingsOf(readings, tables, (r) => parser.all(r as Reading[])),
-    };
-  } catch {
-    // The docs lint reports spans that do not parse.
-    return null;
+  // A span the parser rejects is null (the docs lint reports it); any other throw, in the parse or in the work after it, is a bug.
+  if (cls === "word") {
+    const { core } = peelLintChunk(text.trim());
+    if (!isAgebenLintCandidate(core)) return null;
+    const word = unlessFindRejected(() => classify(parseWord(core), tables));
+    if (!word) return null;
+    return { words: [{ word, unit: "", position: 0 }], constructions: wordConstructions(word), boundResumes: new Set(), readings: [], allReadings: [] };
   }
+  const result = unlessFindRejected(() => parser.parse(text.trim(), tables, { constructions: true }) as ParsedShape);
+  if (!result) return null;
+  const readings = parser.read(result, tables);
+  const boundResumes = new Set<LexWord>();
+  for (const bind of result.resolve?.anaphors ?? []) {
+    // A topic pronoun spells its own root, not a cut of its antecedent's, so it counts as a use.
+    if (bind.antecedent && bind.kind !== "topic") boundResumes.add(bind.pronoun);
+  }
+  return {
+    words: flattenWords(result, chunksOf(text), readings),
+    constructions: result.constructions ?? [],
+    boundResumes,
+    readings,
+    allReadings: parser.all(readings),
+  };
 }
 
 export type PageSpans = { examples: Example[]; unparsed: UnparsedSpan[] };

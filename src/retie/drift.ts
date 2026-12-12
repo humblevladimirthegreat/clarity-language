@@ -13,7 +13,7 @@ import { lintRetieFormat } from "../lint/retie-format.js";
 import { formatWordBankFinding, lintWordBankMarkdown } from "../lint/word-bank-docs.js";
 import { hasClosedOverlay, type ClassifyTables } from "../parse/classify.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import { retieCore } from "./rebuild.js";
 import { antecedentStemRoots } from "./resume.js";
 import { fillSelfFor, type RetieTables } from "./tables.js";
@@ -28,11 +28,10 @@ export function rootsInUse(texts: string[]): Set<string> {
   for (const text of texts) {
     forEachMarkdownCodeToken(text, ({ chunk }) => {
       const { core } = peelChunk(chunk);
-      try {
-        for (const root of antecedentStemRoots(parseWord(core))) roots.add(root);
-      } catch {
-        // not an Ageben word
-      }
+      const word = tryParseWord(core);
+      // Not an Ageben word.
+      if (!word) return;
+      for (const root of antecedentStemRoots(word)) roots.add(root);
     });
   }
   return roots;
@@ -61,13 +60,8 @@ export function bareResumeDrift(
     for (const token of tokens) perBlock.set(token.block, (perBlock.get(token.block) ?? 0) + 1);
     return new Map(tokens.filter((token) => perBlock.get(token.block) === 1).map((token) => [token.block, token]));
   };
-  const gloss = (core: string, t: ClassifyTables) => {
-    try {
-      return morphGlossLine(`${core}.`, t);
-    } catch {
-      return "(does not parse)";
-    }
-  };
+  // A spelling the parser rejects is reported as such; any other failure is a bug and throws.
+  const gloss = (core: string, t: ClassifyTables) => unlessRejected(() => morphGlossLine(`${core}.`, t)) ?? "(does not parse)";
   const beforeBare = bare(before);
   const out: BareResumeDrift[] = [];
   for (const [block, token] of bare(after)) {
@@ -75,26 +69,18 @@ export function bareResumeDrift(
     const previous = beforeBare.get(block);
     const from = previous ? peelChunk(previous.chunk).core : "";
     if (!core || !from || english.has(core) || ENGLISH_IN_CODE.has(core)) continue;
-    try {
-      const word = parseWord(core);
-      if (word.ending !== "r" || word.family.kind !== "content" || hasClosedOverlay(word, tables.current)) continue;
-    } catch {
-      continue;
-    }
+    const word = tryParseWord(core);
+    if (!word || word.ending !== "r" || word.family.kind !== "content" || hasClosedOverlay(word, tables.current)) continue;
     const was = gloss(from, tables.old);
     const reads = gloss(core, tables.current);
     // Nothing to keep when the old spelling did not parse (a coined form in a proposal).
     if (renamed(was) === reads || was === "(does not parse)") continue;
     // The spelling that keeps the old reading when that reading was the stem's own root (`zerar` ←ear → `zemar`).
     let keep: string | undefined;
-    try {
-      const old = parseWord(from);
-      if (old.family.kind === "content" && old.family.roots.every((root) => tables.old.published.has(root))) {
-        const next = retieCore(from, map);
-        if (next && next !== core && gloss(next, tables.current) === was) keep = next;
-      }
-    } catch {
-      // keep stays undefined
+    const old = tryParseWord(from);
+    if (old && old.family.kind === "content" && old.family.roots.every((root) => tables.old.published.has(root))) {
+      const next = retieCore(from, map);
+      if (next && next !== core && gloss(next, tables.current) === was) keep = next;
     }
     out.push({ index: token.index, from, to: core, was, reads, keep });
   }

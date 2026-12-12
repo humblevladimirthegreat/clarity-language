@@ -8,16 +8,6 @@
   "scripts/conduct.ts": {
     "catch-all": 1
   },
-  "scripts/english-helper-eval.ts": {
-    "catch-all": 4,
-    "literal-default": 1
-  },
-  "scripts/english-helper-recall.ts": {
-    "catch-all": 1
-  },
-  "scripts/english-helper-wordnet.ts": {
-    "literal-default": 1
-  },
   "scripts/fold-run-state.ts": {
     "catch-all": 2
   },
@@ -195,95 +185,5 @@
   },
   "scripts/test.mjs": {
     "catch-all": 2
-  },
-  "src/english-helper/analyze.ts": {
-    "literal-default": 1
-  },
-  "src/english-helper/browser.ts": {
-    "catch-all": 1
-  },
-  "src/english-helper/coverage.ts": {
-    "catch-all": 1,
-    "switch-default": 1
-  },
-  "src/english-helper/llm-prompt.ts": {
-    "switch-default": 1
-  },
-  "src/english-helper/load.ts": {
-    "catch-all": 1
-  },
-  "src/english-helper/verify.ts": {
-    "catch-all": 2,
-    "switch-default": 1
-  },
-  "src/find/english.ts": {
-    "catch-all": 1
-  },
-  "src/find/examples.ts": {
-    "catch-all": 2
-  },
-  "src/find/rev-parser.ts": {
-    "catch-all": 1
-  },
-  "src/find/walk.ts": {
-    "catch-all": 1
-  },
-  "src/find/worker.ts": {
-    "catch-all": 1
-  },
-  "src/pegs/cli.ts": {
-    "catch-all": 1
-  },
-  "src/realize/numbers.ts": {
-    "catch-all": 2,
-    "literal-default": 1
-  },
-  "src/realize/realize.ts": {
-    "catch-all": 2
-  },
-  "src/realize/terms-literal.ts": {
-    "catch-all": 1
-  },
-  "src/retie/binds.ts": {
-    "catch-all": 1
-  },
-  "src/retie/derived.ts": {
-    "catch-all": 1
-  },
-  "src/retie/drift.ts": {
-    "catch-all": 4
-  },
-  "src/retie/follow.ts": {
-    "catch-all": 2
-  },
-  "src/retie/initials.ts": {
-    "catch-all": 2
-  },
-  "src/retie/markdown.ts": {
-    "catch-all": 1
-  },
-  "src/retie/rebuild.ts": {
-    "catch-all": 1
-  },
-  "src/retie/source.ts": {
-    "catch-all": 4
-  },
-  "src/retie/unreadable.ts": {
-    "catch-all": 1
-  },
-  "src/retie/verify.ts": {
-    "catch-all": 1
-  },
-  "src/round-trip/corpus.ts": {
-    "catch-all": 2
-  },
-  "src/round-trip/prefer-witnesses.ts": {
-    "catch-all": 1
-  },
-  "src/round-trip/round-trip.ts": {
-    "catch-all": 1
-  },
-  "src/round-trip/variants.ts": {
-    "catch-all": 3
   }
 }

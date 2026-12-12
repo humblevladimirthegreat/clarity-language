@@ -23,7 +23,7 @@ import {
   type CoreRewrite,
   type RetieChange,
 } from "./tokens.js";
-import { loadDefaultTables, parse } from "../parse/index.js";
+import { loadDefaultTables, tryParse } from "../parse/index.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { morphPairsMatching, reglossMarkdown, type ReglossEdit } from "../regloss.js";
 import { followPairs, followProse, mergeFollowPairs, type FollowPairs } from "./follow.js";
@@ -93,14 +93,7 @@ export function rewriteMarkdown(
   const english = options.english ?? ENGLISH_IN_CODE;
   const keep = options.keep ?? new Set<string>();
   const guard = (rewrite: CoreRewrite): CoreRewrite => (core, at) => (keep.has(core) ? null : rewrite(core, at));
-  const parses = (text: string): boolean => {
-    try {
-      parse(text.trim(), parseTables);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const parses = (text: string): boolean => tryParse(text.trim(), parseTables) !== undefined;
 
   const wouldChange = (text: string): boolean => {
     const probe: RetieChange[] = [];

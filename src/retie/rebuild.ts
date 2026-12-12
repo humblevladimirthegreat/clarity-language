@@ -6,7 +6,7 @@
 
 import { hookCompoundFromMorph, parseHookCompoundCite } from "../parse/hook-compounds.js";
 import { peelWordChunk } from "../parse/peel.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord } from "../parse/try-parse.js";
 import { writingSpanEnd } from "../parse/span-scan.js";
 import type { MorphWord, MorphWordFamily, WritingBracket } from "../parse/types.js";
 import { isAgebenRootShape } from "../root-shape.js";
@@ -44,12 +44,9 @@ export function retieCore(
       return next === core ? null : next;
     }
   }
-  try {
-    const parsed = parseWord(core);
-    return rewriteParsedWord(scope?.reshape?.(parsed) ?? parsed, map, scope);
-  } catch {
-    return null;
-  }
+  const parsed = tryParseWord(core);
+  if (!parsed) return null;
+  return rewriteParsedWord(scope?.reshape?.(parsed) ?? parsed, map, scope);
 }
 
 function posPrefix(word: MorphWord): string {

@@ -8,6 +8,8 @@ import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection } from "../parse/try-parse.js";
+import type { ParseResult } from "../parse/types.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
 import { type MeaningReading, project } from "../realize/meaning.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
@@ -30,22 +32,31 @@ const SPEAKER = "A";
  */
 export const isPhrase = (text: string): boolean => !/[.?!]$/.test(text.trim());
 
+/** A turn the log (or, for a phrase, the parser) rejects: the text does not parse. Its message is the first line of why. */
+export class TurnRejected extends Error {
+  override name = "TurnRejected";
+}
+
 /**
  * A text's top-level readings, read as one turn of a log (`buildLog`), so links and pronouns cross its sentences. Throws
- * with the log's reason when the turn is rejected. A phrase is read as written: the log closes a turn with `.`, which
- * would make the phrase a sentence. One turn has one speaker, as a parse with no `speakers` reads it.
+ * `TurnRejected` with the log's reason when the turn is rejected; any other throw (a reader bug) passes through. A phrase
+ * is read as written: the log closes a turn with `.`, which would make the phrase a sentence. One turn has one speaker,
+ * as a parse with no `speakers` reads it.
  */
 export function readTurn(text: string, tables: ClassifyTables, source?: string): Reading[] {
   if (text.trim() && isPhrase(text)) {
+    let parsed: ParseResult;
     try {
-      return readParse(parseWithTables(text.trim(), tables), { tables, text: source ?? "t" });
+      parsed = parseWithTables(text.trim(), tables);
     } catch (error) {
-      throw new Error((error as Error).message.split("\n")[0]);
+      if (!isParseRejection(error)) throw error;
+      throw new TurnRejected(error.message.split("\n")[0]);
     }
+    return readParse(parsed, { tables, text: source ?? "t" });
   }
   const log = buildLog([{ speaker: SPEAKER, at: 0, text }], tables, source === undefined ? {} : { text: source });
   const rejected = log.rejected[0];
-  if (rejected) throw new Error(rejected.error.split("\n")[0]);
+  if (rejected) throw new TurnRejected(rejected.error.split("\n")[0]);
   return log.readings;
 }
 
@@ -61,11 +72,13 @@ export function corpus(tables: ClassifyTables = loadDefaultTables()): Corpus {
     try {
       readings = readTurn(example.ageben, tables, example.source);
     } catch (error) {
+      if (!(error instanceof TurnRejected)) throw error;
       out.unparsed.push({ ageben: example.ageben, source: example.source, error: (error as Error).message });
       continue; // The reader sweep reports these too.
     }
     try {
       out.entries.push({ ageben: example.ageben, source: example.source, readings, meanings: project(readings, tables) });
+      // fallback: a reading that does not project is reported, not hidden: the round trip files it as `skipped:project` and the meaning-view test fails on any.
     } catch (error) {
       out.failures.push(`${example.source} ${example.ageben}: ${(error as Error).message}`);
     }

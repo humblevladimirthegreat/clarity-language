@@ -7,6 +7,7 @@ import { basename, join, relative, sep } from "node:path";
 
 import { classify, type ClassifyTables } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
+import { unlessRejected } from "../parse/try-parse.js";
 import { parseWord } from "../parse/word.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { reservedEntries } from "../grammar/render-reserved.js";
@@ -163,17 +164,13 @@ export function collectFileSpans(file: string, text: string, tables: ClassifyTab
 }
 
 function chunkMightHit(core: string, queries: FindQuery[], maps: FieldMaps | undefined, tables: ClassifyTables): boolean {
-  try {
-    const word = classify(parseWord(core), tables);
-    const item = { word, unit: "", position: 0 };
-    for (const query of queries) {
-      if (query.kind === "word" && matchesTerm(item, query.term)) return true;
-    }
-    if (maps && spliceWord(word, maps).kind === "changed") return true;
-  } catch {
-    return false;
+  const word = unlessRejected(() => classify(parseWord(core), tables));
+  if (!word) return false;
+  const item = { word, unit: "", position: 0 };
+  for (const query of queries) {
+    if (query.kind === "word" && matchesTerm(item, query.term)) return true;
   }
-  return false;
+  return !!maps && spliceWord(word, maps).kind === "changed";
 }
 
 /**

@@ -38,4 +38,11 @@ describe("placeDetail", () => {
     assert.deepEqual([...placed.named], ["d"]);
     assert.equal(placed.attached.has("v"), false);
   });
+  // code-layout.md#fail-loudly: a same-role word keeps its ending's suffix, and one on an ending with none is a gap.
+  it("suffixes a same-role hook by its ending, and throws on an unexpected ending", () => {
+    const ctx = context();
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { gloss: "near", ending: "m" }, HOSTED), out(), ctx), true);
+    assert.deepEqual(ctx.extraNouns, [["[near.open | bl-x]"]]);
+    assert.throws(() => placeDetail(detail("place", "hookJob:extraNoun", { gloss: "near", ending: "r" }, HOSTED), out(), context()), /a same-role word near on -r/);
+  });
 });

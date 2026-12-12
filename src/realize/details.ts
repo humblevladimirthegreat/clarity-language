@@ -166,11 +166,21 @@ export function detailRealizers(): Readonly<Partial<Record<string, DetailRealize
 
 export const unit = (pieces: string[]): string => (pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`);
 
+/** A same-role word's form suffix by its ending (same-role-words.md): closed on -l, open on -m, named on -n. */
+const SAME_ROLE_SUFFIX: Record<string, string> = { l: ".closed", m: ".open", n: ".named" };
+
+/** A same-role word's label: its own sense with its ending's suffix; an ending with no suffix throws. */
+function sameRoleLabel(gloss: string, ending: string | undefined): string {
+  const suffix = ending === undefined ? undefined : SAME_ROLE_SUFFIX[ending];
+  if (suffix === undefined) throw noRule(`a same-role word ${gloss} on -${ending ?? "(no ending)"}`);
+  return `${gloss}${suffix}`;
+}
+
 /** A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). */
 export function hookWord(detail: MeaningDetail, table: Record<string, string>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
-  const label = gloss ? `${gloss}${{ l: ".closed", m: ".open", n: ".named" }[ending ?? ""] ?? ""}` : table[`${series ?? "?"}${ending ?? "?"}`];
+  const label = gloss ? sameRoleLabel(gloss, ending) : table[`${series ?? "?"}${ending ?? "?"}`];
   if (!label) throw noRule(`${detail.key} on the hook ${series ?? "?"}${ending ?? "?"}`);
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);

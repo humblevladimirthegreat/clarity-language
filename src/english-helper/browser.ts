@@ -7,6 +7,7 @@
 import type { EnglishEntry } from "../find/english.js";
 import { parseCompoundCsv, parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { classifyAll, type ClassifyTables } from "../parse/classify.js";
+import { unlessRejected } from "../parse/try-parse.js";
 import { parseWords } from "../parse/word.js";
 import type { HelperData, SectionInfo, SectionSummary } from "./analyze.js";
 import type { GrammarJob } from "./cues.js";
@@ -59,13 +60,7 @@ export type LexiconCsvText = { published: string; overlays: string; compounds: s
 
 /** Word shape and lexicon only: the sentence parser takes seconds to build, and one word needs no clause. */
 export function wordParsesWith(tables: ClassifyTables): (word: string) => boolean {
-  return (word) => {
-    try {
-      return classifyAll(parseWords(word), tables).every((w) => w.reading !== "unknown");
-    } catch {
-      return false;
-    }
-  };
+  return (word) => unlessRejected(() => classifyAll(parseWords(word), tables).every((w) => w.reading !== "unknown")) ?? false;
 }
 
 export function createHelperData(payload: HelperPayload, csv: LexiconCsvText, tables: ClassifyTables): HelperData {

@@ -1912,7 +1912,7 @@
     ]
   },
   "src/english-helper/coverage.test.ts": {
-    "hash": "38318f4b5203",
+    "hash": "1f3d7ec1c75c",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1940,6 +1940,10 @@
       "docs/grammar/"
     ]
   },
+  "src/english-helper/load.test.ts": {
+    "hash": "522854223156",
+    "reads": []
+  },
   "src/english-helper/paradigms.test.ts": {
     "hash": "20491a6bd462",
     "reads": [
@@ -1959,7 +1963,7 @@
     "reads": []
   },
   "src/english-helper/verify.test.ts": {
-    "hash": "cf607464968d",
+    "hash": "6ad75b2ca974",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1981,7 +1985,7 @@
     "reads": []
   },
   "src/find/edits.test.ts": {
-    "hash": "ef9f2f622dbd",
+    "hash": "059edf8e9e1a",
     "reads": []
   },
   "src/find/english.test.ts": {
@@ -1990,6 +1994,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/find/examples.test.ts": {
+    "hash": "1abba29e7535",
+    "reads": []
   },
   "src/find/frames.test.ts": {
     "hash": "d70ddfa46cc4",
@@ -3020,7 +3028,7 @@
     "reads": []
   },
   "src/lint/practice-items.test.ts": {
-    "hash": "fa370e8b5a4f",
+    "hash": "b50098200564",
     "reads": []
   },
   "src/lint/practice-sections.test.ts": {
@@ -3334,7 +3342,7 @@
     "reads": []
   },
   "src/realize/details-place.test.ts": {
-    "hash": "c104ed3ccb14",
+    "hash": "e84d0f3526c3",
     "reads": []
   },
   "src/realize/details-range.test.ts": {
@@ -3505,7 +3513,7 @@
     "reads": []
   },
   "src/realize/terms-number.test.ts": {
-    "hash": "da8b3bb2dd1e",
+    "hash": "7d36e9fb6909",
     "reads": []
   },
   "src/realize/terms-pronoun.test.ts": {
@@ -3549,7 +3557,7 @@
     "reads": []
   },
   "src/retie/derived.test.ts": {
-    "hash": "67282d5d293f",
+    "hash": "4e43ad642e50",
     "reads": []
   },
   "src/retie/drift.test.ts": {
@@ -3602,11 +3610,11 @@
     ]
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "db2722133364",
+    "hash": "ecde849ebed2",
     "reads": []
   },
   "src/round-trip/variants.test.ts": {
-    "hash": "33bd8bdb84ed",
+    "hash": "bd0716249b7d",
     "reads": []
   },
   "src/sound-names.test.ts": {

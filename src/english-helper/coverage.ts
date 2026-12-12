@@ -9,8 +9,11 @@
  * (a closed row, a name, a hook, a number) needs a shown word of the same family and ending, so
  * only its role letter differs.
  */
-import type { MorphWordFamily } from "../parse/types.js";
-import { parseWord } from "../parse/word.js";
+import { assertNever } from "../assert.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection, tryParseWord } from "../parse/try-parse.js";
+import type { MorphWordFamily, ParseResult } from "../parse/types.js";
 import type { Analysis, Suggestion } from "./analyze.js";
 
 export type Coverage = "word" | "pattern" | "missing";
@@ -60,12 +63,9 @@ export function promptShows(prompt: string, analyses: readonly Analysis[]): Prom
   const families = new Map<string, Set<string>>();
   const xFamilies = new Set<string>();
   for (const w of words) {
-    let parsed;
-    try {
-      parsed = parseWord(w);
-    } catch {
-      continue;
-    }
+    // A backtick span is not always Ageben: a word the word grammar rejects shows nothing.
+    const parsed = tryParseWord(w);
+    if (!parsed) continue;
     for (const r of familyRoots(parsed.family)) roots.add(r);
     if (parsed.family.kind === "x") xFamilies.add(parsed.family.xFamily);
     const key = familyKey(parsed.family);
@@ -88,9 +88,30 @@ function suggestionRoots(s: Suggestion): string[] {
       return s.parts.map((p) => p.form);
     case "class":
       return [s.animal?.form, s.qualifier?.form].filter((f): f is string => !!f);
-    default:
+    case "job":
+    case "entry":
+    case "detector":
       return [];
+    default:
+      return assertNever(s, "suggestion kind");
   }
+}
+
+/** Reference answers, parsed with their constructions: the trees, and the answers the parser rejects with its message. */
+export type ParsedAnswers = { parsed: { answer: string; tree: ParseResult }[]; rejected: { answer: string; error: string }[] };
+
+/** Parses each reference answer; a rejection is listed for the caller to report, and any other throw (a bug) propagates. */
+export function parseAnswers(answers: readonly string[], tables: ClassifyTables): ParsedAnswers {
+  const out: ParsedAnswers = { parsed: [], rejected: [] };
+  for (const answer of answers) {
+    try {
+      out.parsed.push({ answer, tree: parseWithTables(answer, tables, { constructions: true }) });
+    } catch (error) {
+      if (!isParseRejection(error)) throw error;
+      out.rejected.push({ answer, error: error.message });
+    }
+  }
+  return out;
 }
 
 export function coverWord(word: TreeWord, shows: PromptShows): Coverage {

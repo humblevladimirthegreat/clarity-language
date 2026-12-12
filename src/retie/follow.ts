@@ -7,7 +7,7 @@
 import { ENGLISH_IN_CODE } from "../lint/ageben-docs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 
 import { asRetieTables, type RetieTables } from "./tables.js";
 import type { RetieChange } from "./tokens.js";
@@ -28,12 +28,9 @@ export type FollowPairs = {
 
 const NAME_RE = /(?<![A-Za-z])[A-Z][a-z]+(?![A-Za-z])/g;
 
+/** The morph gloss, or `null` when the parser rejects the text. */
 function gloss(text: string, tables: ClassifyTables): string | null {
-  try {
-    return morphGlossLine(text, tables);
-  } catch {
-    return null;
-  }
+  return unlessRejected(() => morphGlossLine(text, tables)) ?? null;
 }
 
 /** Pairs implied by a page's code changes (old spellings gloss against `old`, new against `current`). */
@@ -76,22 +73,19 @@ export function followPairs(changes: readonly RetieChange[], tables: ClassifyTab
 }
 
 function plainName(word: string): string[] {
-  try {
-    const parsed = parseWord(word);
-    if (parsed.ending !== "n" || parsed.plural) return [];
-    if (parsed.family.kind === "content" && parsed.family.roots.length === 1) {
-      const stem = `${parsed.family.roots[0]!}n`;
-      return [stem.charAt(0).toUpperCase() + stem.slice(1)];
-    }
-    // An x-compound name is one name in English, spelled as the word without its role letter (`zohuxaluden` → *Ohuxaluden*).
-    if (parsed.family.kind === "x" && parsed.family.xFamily === "compound") {
-      const stem = word.slice(parsed.pos?.length ?? 0);
-      return /^[a-z]+$/.test(stem) ? [stem.charAt(0).toUpperCase() + stem.slice(1)] : [];
-    }
-    return [];
-  } catch {
-    return [];
+  const parsed = tryParseWord(word);
+  if (!parsed) return [];
+  if (parsed.ending !== "n" || parsed.plural) return [];
+  if (parsed.family.kind === "content" && parsed.family.roots.length === 1) {
+    const stem = `${parsed.family.roots[0]!}n`;
+    return [stem.charAt(0).toUpperCase() + stem.slice(1)];
   }
+  // An x-compound name is one name in English, spelled as the word without its role letter (`zohuxaluden` → *Ohuxaluden*).
+  if (parsed.family.kind === "x" && parsed.family.xFamily === "compound") {
+    const stem = word.slice(parsed.pos?.length ?? 0);
+    return /^[a-z]+$/.test(stem) ? [stem.charAt(0).toUpperCase() + stem.slice(1)] : [];
+  }
+  return [];
 }
 
 export function mergeFollowPairs(...all: FollowPairs[]): FollowPairs {

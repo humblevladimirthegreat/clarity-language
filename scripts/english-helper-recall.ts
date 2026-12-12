@@ -69,23 +69,23 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
+import { invariant } from "../src/assert.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import { analyzeEnglish, patternForm, suggestionLinks, TIERS, type Analysis, type Slot, type Suggestion } from "../src/english-helper/analyze.js";
-import { coverWord, familyRoots, promptShows, treeWords, type Coverage, type PromptShows, type TreeWord } from "../src/english-helper/coverage.js";
+import { coverWord, familyRoots, parseAnswers, promptShows, treeWords, type Coverage, type PromptShows, type TreeWord } from "../src/english-helper/coverage.js";
 import { buildHelperPrompt, promptLinks } from "../src/english-helper/llm-prompt.js";
-import { loadCanonicalAnchors, loadHelperData, loadParadigmBlocks } from "../src/english-helper/load.js";
+import { checkpointAnswers, loadCanonicalAnchors, loadHelperData, loadParadigmBlocks } from "../src/english-helper/load.js";
 import { paradigmLines, REACHES, type CapFill, type Reach } from "../src/english-helper/paradigms.js";
 import { PLANT_KINDS, plantErrors, plantFlagged, type PlantKind } from "../src/english-helper/plant.js";
 import { verifyDraft, type Verified } from "../src/english-helper/verify.js";
 import { tagEnglish } from "../src/english-helper/tag.js";
-import { fillSelf } from "../src/learner-name.js";
 import { BANDS, pageSections, type Band } from "../src/lint/learning-order.js";
 import { grammarPath } from "../src/english-helper/cues.js";
 import { practiceItems } from "../src/lint/practice-items.js";
 import { docExamples, examplePair, loadPromptContext, tableExamples } from "../src/parse/llm-examples.js";
 import { constructionRegistry } from "../src/grammar/registry.js";
-import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/index.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { clip } from "./lib/build-output.ts";
 import { holdRecallLock } from "./lib/heavy-lock.mjs";
@@ -260,11 +260,10 @@ function checkpointSentences(): Sentence[] {
     const markdown = markdownOf.get(page)!;
     for (const item of practiceItems(markdown, { review: page === "review.md" }).items) {
       if (item.type !== "en-ag" || !item.promptEnglish) continue;
-      const main = item.spoiler.find((line) => line.kind === "ageben");
-      if (!main) continue;
       const line = markdown.slice(0, item.index).split("\n").length;
       const stage = bandOfPage.get(page);
-      out.push({ set: "checkpoint", source: `${page}:${line}`, english: item.promptEnglish, answers: [main.text, ...item.alsoCorrect.map((span) => span.text)].map((a) => fillSelf(a)), ...(stage ? { stage } : {}) });
+      const source = `${page}:${line}`;
+      out.push({ set: "checkpoint", source, english: item.promptEnglish, answers: checkpointAnswers(item, source), ...(stage ? { stage } : {}) });
     }
   }
   return out;
@@ -373,7 +372,8 @@ const JOINED_PROSE = /`[^`|]+`\**\s+(?:and|then|plus|with|before|after)\s+\**`/;
 /** The source rows (`page.md:line`) whose form cell joins code spans with prose. */
 function joinedProseRow(source: string): boolean {
   const [page, line] = source.split(":");
-  const text = markdownOf.get(page!)?.split("\n")[Number(line) - 1] ?? "";
+  const text = markdownOf.get(page!)?.split("\n")[Number(line) - 1];
+  invariant(text !== undefined, `a grammar row's source names no line of a grammar page: ${source}`);
   return JOINED_PROSE.test(text);
 }
 
@@ -408,6 +408,8 @@ type Scored = { answer: string; tree: unknown; words: TreeWord[]; coverage: Cove
 
 const rows: Row[] = [];
 const misses: Miss[] = [];
+/** Accepted answers the parser rejects: left out of the metrics, and listed in the report. */
+const rejectedAnswers: { set: SetName; source: string; answer: string; error: string }[] = [];
 
 /** A sentence's share of one metric: [counted, of]. */
 type Pair = [number, number];
@@ -637,13 +639,9 @@ for (const set of sets) {
     const shows = promptShows(prompt, [analysis]);
     let best: Scored | undefined;
     const parsed: TreeWord[][] = [];
-    for (const answer of sentence.answers) {
-      let tree: unknown;
-      try {
-        tree = parseWithTables(answer, tables, { constructions: true });
-      } catch {
-        continue;
-      }
+    const answers = parseAnswers(sentence.answers, tables);
+    rejectedAnswers.push(...answers.rejected.map((r) => ({ set, source: sentence.source, ...r })));
+    for (const { answer, tree } of answers.parsed) {
       const words = treeWords(tree);
       parsed.push(words);
       const coverage = words.map((w) => coverWord(w, shows));
@@ -1288,6 +1286,11 @@ if (reachBaseline.sentences) {
   report.push("", `Closed words on some sheet, but on none the analysis links (${unreached.length}): ${byWord(unreached).join(", ")}`);
   report.push("", `Closed words on no sheet (${absent.length}): ${byWord(absent).join(", ")}`);
   writeFileSync(join(TMP, "english-helper-paradigm-reach.csv"), serializeCsv(["english", "word", "closed", "reach", "kind"], reachMisses.map((m) => ({ ...m, closed: m.closed ? "yes" : "" }))));
+}
+if (rejectedAnswers.length) {
+  report.push("", "## Accepted answers the parser rejects", "", "Left out of every metric; a sentence none of whose answers parses is left out whole.", "");
+  for (const r of rejectedAnswers) report.push(`- ${r.set} ${r.source}: \`${r.answer}\`: ${r.error.replace(/\s+/g, " ").slice(0, 300)}`);
+  console.warn(`${rejectedAnswers.length} accepted answer(s) the parser rejects, left out of the metrics: listed in tmp/out/english-helper-report.md`);
 }
 if (ngsl.size === 0) report.push("", "NGSL ranks are blank: run `npx tsx scripts/frequency-coverage.ts` once to download the list.");
 writeFileSync(join(TMP, "english-helper-report.md"), report.join("\n") + "\n");

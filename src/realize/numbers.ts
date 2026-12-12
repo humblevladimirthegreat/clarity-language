@@ -35,6 +35,17 @@ export const ENDING_SUFFIX: Record<string, string> = { l: "", m: ".about", n: ".
 /** Spoken markers by their written symbol (number-markers.md#markers). */
 const SPEECH_MARKER: Record<string, string> = { ra: "+", ro: "#", ru: "-", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
 
+/** The written marker symbols (number-markers.md#markers), which a stem keeps as they are. */
+const WRITTEN_MARKERS: ReadonlySet<string> = new Set(["+", "-", "#", "#-", "_", "+-", "_-"]);
+
+/** A stem's marker as its written symbol: a written one as it is, a spoken one by {@link SPEECH_MARKER}; any other throws. */
+export function markerSymbol(marker: string): string {
+  if (WRITTEN_MARKERS.has(marker)) return marker;
+  const symbol = SPEECH_MARKER[marker];
+  if (symbol === undefined) throw new Error(`number marker ${marker} is neither written nor in SPEECH_MARKER`);
+  return symbol;
+}
+
 const PLAIN_MARKERS: ReadonlySet<string> = new Set(["+", "#", "-", "#-"]);
 
 /** One digit group as the gloss writes it: its digits or code, its exponent, its percent closer. */
@@ -48,7 +59,7 @@ function groupText(group: NumberStem["groups"][number]): string {
 
 /** A number term's stem as its parts; a calendar date takes the marker `_#` (digit-strings.md#time). */
 function numOfStem(stem: NumberStem): Num {
-  return { marker: stem.calendarOrdinal ? "_#" : SPEECH_MARKER[stem.marker] ?? stem.marker, exp: stem.digitlessExp ?? "", groups: stem.groups.map(groupText) };
+  return { marker: stem.calendarOrdinal ? "_#" : markerSymbol(stem.marker), exp: stem.digitlessExp ?? "", groups: stem.groups.map(groupText) };
 }
 
 /**
@@ -318,7 +329,7 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
   if (term.values?.["gloss"]) throw noRule("a number with a reading of its own");
   // `blral` *some time after now*, `blrul` *some time before now* (evidentiality.md#forecast).
   const stem = term.stem;
-  const offset = pos === "b" && term.values?.["ending"] !== "r" && !stem.groups.length && stem.digitlessExp === undefined && !stem.calendarOrdinal ? OFFSET[SPEECH_MARKER[stem.marker] ?? stem.marker] : undefined;
+  const offset = pos === "b" && term.values?.["ending"] !== "r" && !stem.groups.length && stem.digitlessExp === undefined && !stem.calendarOrdinal ? OFFSET[markerSymbol(stem.marker)] : undefined;
   if (offset) {
     const ending = term.values?.["ending"];
     if (ending !== "l" && ending !== "m") throw noRule(`an offset on -${ending}`);
@@ -367,7 +378,9 @@ export function isPlainCount(detail: MeaningDetail): boolean {
   if (detail.key !== "lexReading:number" || detail.values["ending"] !== "l" || detail.values["gloss"] || detail.values["built"]) return false;
   try {
     return fromBody(detail.values["number"]).marker === "+";
-  } catch {
+  } catch (error) {
+    // A number that is not one run of digits after a plain marker is not a plain count; any other error is a bug.
+    if (!(error instanceof Unrealized)) throw error;
     return false;
   }
 }
@@ -382,7 +395,9 @@ export function fractionLeaf(detail: MeaningDetail): string | undefined {
   let number: Plain;
   try {
     number = fromBody(detail.values["number"]);
-  } catch {
+  } catch (error) {
+    // A number that is not one run of digits after a plain marker is no fraction; any other error is a bug.
+    if (!(error instanceof Unrealized)) throw error;
     return undefined;
   }
   const n = Number(number.digits);
@@ -415,12 +430,13 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
     if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
     return numberDetailLeaf(detail);
   }
-  const [pos, name] = SCALE[scale] ?? [];
+  const entry = SCALE[scale];
   const suffix = ENDING_SUFFIX[detail.values["ending"] ?? ""];
-  if (!pos || suffix === undefined) throw noRule(`a ${scale} scale on -${detail.values["ending"] ?? "?"}`);
+  if (!entry || suffix === undefined) throw noRule(`a ${scale} scale on -${detail.values["ending"] ?? "?"}`);
   // The scale pages give the scale reading to the count marker only (`gral`, `hral`, `bral`); the label drops any other.
   if (detail.values["marker"] !== "+") throw noRule(`a scale word with marker ${detail.values["marker"] ?? "?"}`);
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
+  const [pos, name] = entry;
   return `${pos}-${name}${suffix}`;
 }
 

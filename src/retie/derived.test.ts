@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { respellDerived, syllableHint, wordPairsOf } from "./derived.js";
+import { ipaPairs, respellDerived, syllableHint, wordPairsOf } from "./derived.js";
 
 const NAMES = new Map([
   ["a", "a"], ["e", "e"], ["o", "o"], ["u", "u"],
@@ -54,5 +54,18 @@ describe("respellDerived", () => {
     const { text: out, fixes } = respellDerived(text, pairs, NAMES);
     assert.equal(out, "Pause: `egazo` is `e` `ga` `a` `ze` `o`. And `egazo` is `e` `ga` `a` `ze` `o`.");
     assert.equal(fixes.length, 1);
+  });
+});
+
+describe("ipaPairs", () => {
+  it("skips a pair with a spelling that is not native", () => {
+    assert.deepEqual(ipaPairs(new Map([["zazawan", "zuzazon"], ["cat", "zazawan"]])), [["zä.zä.wän", "zʉ.zä.zo̞n"]]);
+  });
+
+  it("rethrows a phoneme failure on a native spelling instead of dropping the pair", () => {
+    const broken = (): { ipa: string } => {
+      throw new TypeError("stub phoneme bug");
+    };
+    assert.throws(() => ipaPairs(new Map([["zazawan", "zuzazon"]]), broken), TypeError);
   });
 });
