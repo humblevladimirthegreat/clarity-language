@@ -10,7 +10,6 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { forgetStore, stateOf } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedSessionBuild, seedRoot } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
-import { git as realGit } from "./git-run.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { makeWorktree, worktreePath } from "./run-queue-procs.ts";
@@ -118,17 +117,23 @@ describe("run-story --session", () => {
     assert.deepEqual(w.lines, ["run-story: a not claimed: RUN_STORY_SESSION is unset: test", "run-story: a not claimed: RUN_STORY_SESSION is unset: test"]);
   });
 
-  it("keeps a run worktree already at the path, commits included", async () => {
+  it("keeps a run worktree already at the path, and its work: no second worktree add", async () => {
     put(root, [lone("k")]);
-    for (const a of [["init", "-q", "-b", "main"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base"]]) assert.ok(realGit(root, ...a).ok);
-    assert.ok(makeWorktree("k", root).ok);
     const wt = worktreePath("k", root);
+    // git's worktree add: it makes the folder, with the `.git` file pointing at the main checkout's entry for it.
+    const run = mockGit({
+      "worktree add": () => {
+        mkdirSync(wt, { recursive: true });
+        writeFileSync(join(wt, ".git"), `gitdir: ${root}/.git/worktrees/k\n`);
+        return "HEAD is now at 1a76eef base";
+      },
+    });
+    assert.ok(makeWorktree("k", root, "run/k", "main", run).ok);
     writeFileSync(join(wt, "work.txt"), "kept\n");
-    for (const a of [["add", "work.txt"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "work"]]) assert.ok(realGit(wt, ...a).ok);
-    const w = fakes(root, { makeWorktree: (id) => makeWorktree(id, root) });
+    const w = fakes(root, { makeWorktree: (id) => makeWorktree(id, root, "run/k", "main", run) });
     assert.equal(await sessionBuild(root, args("k"), w.deps), 0, w.lines.join("\n"));
     assert.ok(existsSync(join(wt, "work.txt")));
-    assert.equal(realGit(root, "log", "-1", "--format=%s", "run/k").out.trim(), "work");
+    assert.deepEqual(gitCalls(run), [`worktree add --no-track -b run/k ${wt} main`]);
   });
 
   /** Stories of each kind under way beside `c`, of epic `e.md`: `a` fired in the cloud, `b` stopped, `d` a held launch, and `r` a refill when `refill`. */
