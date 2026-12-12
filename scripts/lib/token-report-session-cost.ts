@@ -1,10 +1,10 @@
 // The Dollars and commits section of `npm run token-report -- --session <id or title>`, and the title lookup: what each
 // named session cost, with its subagents, and the commits it and they landed on main.
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 import { readRunLines, type RunLine } from "./full-runs-line.ts";
+import { gitInput, gitRaw, type GitInputRun, type GitResult, type GitRun } from "./git-run.ts";
 import type { Transcript } from "./token-report-parse.ts";
 import { priceTranscript } from "./token-report-story.ts";
 
@@ -90,22 +90,26 @@ export function commitCalls(t: Pick<Transcript, "lines">): CommitCall[] {
  * `sizes`, since `--numstat` costs seconds over a long history; without it `lines` is 0. `until` filters by author date
  * here, not with git's `--until`, which reads the commit date: a branch rebased after its session ends keeps its commits.
  */
-export function mainCommits(root: string, since: Date | null, { ref = "main", until = null, sizes = true }: { ref?: string; until?: Date | null; sizes?: boolean } = {}): Commit[] | null {
-  const git = (args: string[], input?: string) =>
-    execFileSync("git", ["-C", root, ...args], { encoding: "utf8", input, maxBuffer: 512 * 1024 * 1024, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "ignore"] });
+export function mainCommits(
+  root: string,
+  since: Date | null,
+  { ref = "main", until = null, sizes = true, run = gitRaw, runInput = gitInput }: { ref?: string; until?: Date | null; sizes?: boolean; run?: GitRun; runInput?: GitInputRun } = {},
+): Commit[] | null {
+  const out = (r: GitResult, args: readonly string[]): string => {
+    if (!r.ok) throw new Error(`git ${args.join(" ")} in ${root}: ${r.out}`);
+    return r.out;
+  };
   const args = ["log", ref, "--abbrev=10", "--format=%h%x00%aI%x00%s"];
   if (since) args.push(`--since=${since.toISOString()}`);
   if (!ref.startsWith("-")) {
-    try {
-      git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
-    } catch (error) {
-      // fallback: a probe whose failure is the answer: `--verify --quiet` exits 1 when `ref` is not there; any other failure throws
-      if ((error as { status?: number }).status === 1) return null;
-      throw error;
-    }
+    const probe = ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`];
+    const r = run(root, ...probe);
+    // fallback: a probe whose failure is the answer: `--verify --quiet` fails with no message when `ref` is not there; any other failure throws
+    if (!r.ok && r.out === "") return null;
+    out(r, probe);
   }
-  const out = git(args);
-  const commits = out
+  const listed = out(run(root, ...args), args);
+  const commits = listed
     .split("\n")
     .filter(Boolean)
     .map((line) => {
@@ -115,7 +119,8 @@ export function mainCommits(root: string, since: Date | null, { ref = "main", un
     .filter((c) => !until || Date.parse(c.at) <= until.getTime());
   if (!sizes || !commits.length) return commits;
   const sizeOf = new Map<string, number>();
-  const stats = git(["log", "--stdin", "--no-walk=unsorted", "--abbrev=10", "--format=%x01%h", "--numstat"], commits.map((c) => c.hash).join("\n") + "\n");
+  const statArgs = ["log", "--stdin", "--no-walk=unsorted", "--abbrev=10", "--format=%x01%h", "--numstat"];
+  const stats = out(runInput(root, commits.map((c) => c.hash).join("\n") + "\n", ...statArgs), statArgs);
   for (const block of stats.split("\x01").slice(1)) {
     const [hash = "", ...stat] = block.split("\n");
     const lines = stat.reduce((n, s) => {

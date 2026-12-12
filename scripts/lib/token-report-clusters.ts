@@ -1,13 +1,13 @@
 // The *Cluster growth* section of `token-report --session` and `--story`, and of the retro pack: how much each cluster of
 // a phase owner's work grew its context, against the tokens `outline --cluster` gives the files it read or edited, so
 // `CLUSTER_FACTOR` (cluster-size.ts) is set from runs. A cluster's commits name it (`<id> C2: …`).
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 import { invariant } from "../../src/assert.ts";
 import { CLUSTER_FACTOR, tokensOf } from "./cluster-size.ts";
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { repoPath } from "./ledger-probe.ts";
 import { PLANS_ROOT } from "./plan-paths.ts";
 import { callReads, shareable } from "./token-report-closure.ts";
@@ -180,24 +180,22 @@ const SUBJECT_CHARS = 40;
  * the oldest commit on any ref since the sessions began whose subject's start its command holds, each commit to one
  * call; a call with no match, or a file its commit does not hold, reads the file in `mainRoot` as it is now.
  */
-export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[]): TextAt {
+export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], run: GitRun = gitRaw): TextAt {
   const starts = sessions.map((s) => s.analysis.start).filter(Boolean).sort();
   const since = starts.length ? new Date(Date.parse(starts[0]!) - 86_400_000) : null;
   // A git failure throws; `--all` is not probed as a ref, so the list is never null (an empty one is no commits).
-  const listed = mainCommits(mainRoot, since, { ref: "--all", sizes: false });
+  const listed = mainCommits(mainRoot, since, { ref: "--all", sizes: false, run });
   invariant(listed !== null, `git log --all in ${mainRoot} gave no list`);
   const commits = [...listed].reverse();
   const taken = new Set<string>();
   const hashOf = new Map<ToolCallRow, string | null>();
   const texts = new Map<string, string | null>();
   const show = (hash: string, file: string): string | null => {
-    try {
-      return execFileSync("git", ["-C", mainRoot, "show", `${hash}:${file}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
-    } catch (error) {
-      // fallback: optional data, a file its commit does not hold reads as it is now; any other git failure throws
-      if (MISSING_PATH.test(String((error as { stderr?: unknown }).stderr ?? ""))) return null;
-      throw error;
-    }
+    const r = run(mainRoot, "show", `${hash}:${file}`);
+    if (r.ok) return r.out;
+    // fallback: optional data, a file its commit does not hold reads as it is now; any other git failure throws
+    if (MISSING_PATH.test(r.out)) return null;
+    throw new Error(`git show ${hash}:${file} in ${mainRoot}: ${r.out}`);
   };
   const now = (file: string): string | null => {
     try {

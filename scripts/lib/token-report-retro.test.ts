@@ -2,12 +2,12 @@
 // each section's cap, the procedure misses over a page built here, the phase reports' lines, and the epic's stories
 // that skipped their retro.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import { git } from "./git-run.ts";
 import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
 import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
@@ -147,7 +147,7 @@ describe("token-report --retro reports and skipped stories", () => {
   before(() => {
     root = tempCheckout("retro-root-");
     // A real repository: the cluster growth section reads its commits with git, and a git failure throws.
-    execFileSync("git", ["init", "-q", root]);
+    assert.ok(git(root, "init", "-q").ok);
     projects = mkdtempSync(join(tmpdir(), "retro-projects-"));
     const done = join(root, "docs", "backlog", "done");
     const open = join(root, "docs", "backlog", "stories");

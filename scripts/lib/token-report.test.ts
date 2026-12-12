@@ -2,7 +2,7 @@
 // process, through its tokenReport export, and spawned once, for what a spawn alone shows (the loader the script
 // registers under plain node, and the exit code it passes on).
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +11,7 @@ import { after, before, describe, it } from "node:test";
 import { CliRefusal } from "../../src/define-cli.mjs";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { cli, tokenReport } from "../token-report.mjs";
+import { git } from "./git-run.ts";
 
 type Call = { name: string; input: Record<string, unknown>; result: string };
 
@@ -53,7 +54,7 @@ function mainTranscript(): string {
  */
 function throwawayCheckout(): string {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "ageben-token-report-checkout-")));
-  execFileSync("git", ["init", "-q"], { cwd: root });
+  assert.ok(git(root, "init", "-q").ok);
   return root;
 }
 
@@ -378,7 +379,7 @@ describe("token-report --story and --retro", () => {
   before(() => {
     root = realpathSync(mkdtempSync(join(tmpdir(), "story-cli-root-")));
     projects = mkdtempSync(join(tmpdir(), "story-cli-projects-"));
-    execFileSync("git", ["init", "-q"], { cwd: root });
+    assert.ok(git(root, "init", "-q").ok);
     const done = join(root, "docs", "backlog", "done");
     mkdirSync(done, { recursive: true });
     writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ status: "done", epic: null })}\n---\n\nBody.\n`);
@@ -432,7 +433,7 @@ describe("token-report --session without --dir", () => {
   before(() => {
     root = realpathSync(mkdtempSync(join(tmpdir(), "session-cli-root-")));
     projects = mkdtempSync(join(tmpdir(), "session-cli-projects-"));
-    execFileSync("git", ["init", "-q"], { cwd: root });
+    assert.ok(git(root, "init", "-q").ok);
     const slug = root.replace(/[^A-Za-z0-9]/g, "-");
     for (const [folder, session] of [[slug, "r1000000-1"], [`${slug}--claude-worktrees-demo`, "c1000000-1"]] as const) {
       mkdirSync(join(projects, folder), { recursive: true });
