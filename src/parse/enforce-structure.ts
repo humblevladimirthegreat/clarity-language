@@ -552,15 +552,19 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
 }
 
 /**
- * Checks a turn's left edge: a call takes no act or polar series on `-n` (speech-moves.md#vocative), and there is at most
- * one polar word, none before the act word (questions.md#polar-particle). Throws `polarOrder` for the polar order.
+ * Checks a turn's left edge: a call takes no act or polar series on `-n` (speech-moves.md#vocative), and there are at
+ * most two polar words, side by side, none before the act word (questions.md#polar-particle). Throws `polarOrder` for
+ * the polar order.
  */
 export function enforceForcePair(left: LeftEdge, tables: ClassifyTables): void {
-  // A polar word is one answer or one tag: not two in a row, and not before an act word (questions.md § polar particle).
-  // An act or polar series with **-n** names no one to call (speech-moves.md#vocative).
+  // Two polar words stand side by side, as two act words do: the same one twice insists, and in two different ones the
+  // first is the answer. A third, a word between the two, or a polar word before an act word is not one answer
+  // (questions.md#polar-particle). An act or polar series with **-n** names no one to call (speech-moves.md#vocative).
   for (const call of left.vocatives) enforceWordRow("turnSeriesCall", call, tables);
   const act = actWord(left);
-  if (left.polars.length > 1 || (act && left.polars.some((polar) => (polar.at ?? 0) < (act.at ?? 0)))) {
+  const [first, second] = left.polars;
+  const apart = first && second && (second.at ?? 0) - (first.at ?? 0) !== 1;
+  if (left.polars.length > 2 || apart || (act && left.polars.some((polar) => (polar.at ?? 0) < (act.at ?? 0)))) {
     throw new ConstructionError("polarOrder", left.polars.map((polar) => polar.raw).join(" "));
   }
 }

@@ -65,6 +65,8 @@ describe("construction registry", () => {
       ["yel har zahelan vowurol. hal.", "reading.blankAnswer"],
       ["zuan gogozel guzemel.", "reading.kind"],
       ["yel.", "reading.bareQuestion"],
+      ["yuol yuol.", "polar.doubled"],
+      ["yaol yuom.", "polar.pair"],
       ["zazozon vowurol thomam.", "overlay.omam.th"],
       // A sake or ability word uses the sake / hostless-ability row of its host.
       ["zazozon vowurol thawethem.", "overlay.awem.th"],

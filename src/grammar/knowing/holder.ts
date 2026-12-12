@@ -290,6 +290,8 @@ export const grammar = {
           quote: "After a holder, your bare claims go on giving that person's view, until a new frame",
         },
       },
+      // The seam word is the speaker's own, so a short reply drops it with the act word; a reply that keeps the holder's
+      // view says a seam word of its own (holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies).
       inShortReply: "dropped",
       asks: true,
       wrap: [{ kind: "view", premises: "wrapped" }],

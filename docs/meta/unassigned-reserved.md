@@ -456,7 +456,7 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 <!-- /generated -->
 
 <!-- generated:unassigned-rows questions -->
-- **closed ([D-31](design-decisions.md)):** An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`). Spellings: `yael yal.`, `yael yuel.`, `yaol yel zazozon vowurol.`, `yaol yuol.`, `yaol yaol.`; parser: `polarOrder`. Row `polarOrder`.
+- **closed ([D-31](design-decisions.md)):** An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`). Spellings: `yael yal.`, `yaol yel zazozon vowurol.`, `yaol yuol yaol.`, `yael yuel yaol.`, `yaol yalazun yuol.`; parser: `polarOrder`. Row `polarOrder`.
 - **closed ([D-31](design-decisions.md)):** For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was. No spelling: the rule rejects a shape. Row `reserved.topicOnlyQuestion`.
 - **open:** The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one. End the check-back with a period (`zazozon vowurol. yol yael.`). Spellings: `yol yael zazozon vowurol.`, `yel yaol zazozon vowurol.`, `zazozon vowurol. yel yael zazozon vowurol.`; parser: `checkBackBody`. Row `checkBackBody`.
 <!-- /generated -->

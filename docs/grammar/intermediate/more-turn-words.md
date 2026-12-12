@@ -423,14 +423,14 @@ A call takes none: the person you call is not more or less called. The degree wo
 To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol blazozon.` `ol` is the hook for *for*, so `ol blazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
 
 ### Insisting on any turn word {#insisting}
-<!-- Agent summary: how each kind of `/y/` word insists, beyond a tone mark (voice only, on any turn word): act word said twice (#doubled-act, `yul yul vozuyul.`); polar word only with a tone mark in front, never twice, because a polar word is one answer (D-31); reaction a degree word before it, as a content word (`welazem yemem.`); call nothing more, the person called is not more or less called. -->
+<!-- Agent summary: how each kind of `/y/` word insists, beyond a tone mark (voice only, on any turn word): act word said twice (#doubled-act, `yul yul vozuyul.`); polar word a tone mark in front or the same word twice (`yuol yuol.`, questions#polar-particle); reaction a degree word before it, as a content word (`welazem yemem.`); call nothing more, the person called is not more or less called. -->
 
 A tone mark, like the [question tone](/questions#question-tone) `?`, changes only your voice, and any turn word can take one. Beyond the voice, each kind of `/y/` word insists in its own way:
 
 | Turn word | How it insists | Example |
 |-----------|----------------|---------|
 | act word | say it twice ([doubling an act word](#doubled-act)) | `yul yul vozuyul.` |
-| polar word | a tone mark in front of it; a polar word is one answer, so it is never said twice | — |
+| polar word | say it twice ([polar particle](/questions#polar-particle)), or put a tone mark in front of it | `yuol yuol.` |
 | reaction | a [degree word](/very-and-slightly#grading-a-quality) before it, as on any content word | `welazem yemem.` |
 | call | only a louder voice: the person you call is not more or less called | `yalazun.` |
 

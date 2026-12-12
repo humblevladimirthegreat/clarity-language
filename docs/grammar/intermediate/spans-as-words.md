@@ -24,7 +24,7 @@ Page shape read by code:
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
 - #written-only: 1 grammar row cite (src/grammar/)
-- #mention: 1 construction home, 2 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
+- #mention: 1 construction home, 2 overlay rows, 2 interpreter classes, 14 grammar row cites (src/grammar/)
 - #span-noun: 2 grammar row cites (src/grammar/)
 - #one-of-a-title: 1 construction home, 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
@@ -56,7 +56,7 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 > "Alazun writes “kimchi.”"
 
 ### Mention {#mention}
-<!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span; anywhere else the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.`). No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
+<!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mention | rows f2cf9370fc39 | prose e5103894d341 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/spans/words.ts)
@@ -66,14 +66,14 @@ row overlay.egol.g | word | allowed
   slot: g root egol {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   reject: wegol z[odoze] gamezem.
 row overlay.egon.g | word | allowed
   slot: g root egon {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
 row word.reading.mention | word | allowed
   slot: g {overlay.mention}
@@ -147,7 +147,9 @@ A cite with `@` is the work itself, and that span is for a title of several word
 >
 > "Azozon dislikes Onuren Alazun." (the work)
 
-The marker is read as a marker only when it stands directly before a span. Anywhere else the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes the dog. A mention marker does not go under `/y/`, because a call or a reaction is not about a spelling. A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun.
+The marker is read as a marker only when it stands directly before a span. The reason is its root: `ego` is *letters*, and a span is already a string of letters, so *lettered* on a span can only pick out its spelling. Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it. `glegon` works the same way for a name: on a span it can only pick out the name's spelling.
+
+A mention marker does not go under `/y/`, because a call or a reaction is not about a spelling. A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun.
 
 A marker before a topic span works the same way:
 

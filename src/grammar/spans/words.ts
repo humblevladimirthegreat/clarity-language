@@ -2,7 +2,8 @@
 // what the engines do today (filled in P2 of grammar-tables-spans-causation).
 //
 // The mention marker is the `overlay.mention` set (`egol`, `egon`) on `/ɡ/`. `markMentions` (classify.ts) reads a `gl-`
-// word as the marker only right before a writing span; anywhere else the spelling stays the ordinary word. No slot field
+// word as the marker only right before a writing span; anywhere else the spelling stays the ordinary word, because the root
+// is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling. No slot field
 // picks out a span, so the rule stays code, named as each row's `predicate` (run-state R2, Fields). The two members read
 // differently (MENTION, NAME.MENTION) and each has its own sentence, so each is a plain row. The span mark `^@` is a
 // token with no parser set, so `span.mark.^@` is a plain `word` row with no slot, as `span.mark.@` and `span.mark.~`.
@@ -24,6 +25,8 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker." },
         { anchor: "spans-as-words.md#mention", quote: "Use `glegol` for an ordinary word or phrase." },
         { anchor: "spans-as-words.md#mention", quote: "The marker is read as a marker only when it stands directly before a span." },
+        { anchor: "spans-as-words.md#mention", quote: "The reason is its root: `ego` is *letters*, and a span is already a string of letters, so *lettered* on a span can only pick out its spelling." },
+        { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." },
         { anchor: "spans-as-words.md#mention", quote: "A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun." },
       ],
       accept: ["glegol z[odoze] gamezem.", "glegol z[zazozon vozuyel] gamezem.", "glegol z<kimchi> gamezem."],
@@ -48,6 +51,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
         { anchor: "spans-as-words.md#mention", quote: "Use `glegon` when the spelling is a name." },
         { anchor: "spans-as-words.md#mention", quote: "`glegon d[onuren]` is only the name:" },
+        { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." },
       ],
       accept: ["zazozon glegon d[onuren] vegugum."],
       reject: [],

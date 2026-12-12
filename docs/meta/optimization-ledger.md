@@ -432,6 +432,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, its `kill` clause matched P2 call 45, which stopped a slow `find.mjs` loop (six queries, about 7 s each with stdin closed) with no empty file variable; no owner idled after its report
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -831,6 +832,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -886,6 +888,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -943,6 +946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, a queue run has no runner session
   - fail-loudly-find-realize 2026-12-12: not exercised, a session build with no runner session
   - lean-tests-mock-clock 2026-12-12: not exercised, a queue run and a session build with no runner session
+  - simplify-speech-spans-replies 2026-12-12: not exercised, a queue run with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -996,6 +1000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1300,6 +1305,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1336,6 +1342,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1371,6 +1378,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1474,6 +1482,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1505,6 +1514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1600,6 +1610,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: helped, `diagnose-background` fired once at P1's start (03:30:04) with no `ps` or poll after it; 0 `deny-stdin-read` fires and no hang over P1's 14 heredoc calls and P2's 2
   - fail-loudly-find-realize 2026-12-12: no effect, 10 `diagnose-background` fires: the session 5, on the recall checks, full verify and landing it started in the background on purpose, each followed by one read of the saved output; C5 5, on its background recall runs, followed by 5 poll calls of 170 to 270 s (about 75k); 0 `deny-stdin-read` fires, no heredoc call timed out
   - lean-tests-mock-clock 2026-12-12: harm, at 18:49:48, `deny-stdin-read` denied session call 42 for `grep -c Pss $W`, though `W=` was set at the head of the same command, so the read was never unfed. That cost one retry (call 43, about 20k). The 7 `diagnose-background` fires were each followed by other work and one read of the output, with no poll
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1672,6 +1683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1746,6 +1758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1772,6 +1785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1798,6 +1812,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1822,6 +1837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1864,6 +1880,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: no verdict, mean ratio 6.14 over 5 spans in 2 phases (P1 C1 4.8, C2 5.3, C5 4.0; P2 C4 7.3, C6 9.3) against 2.5, no span under half or over twice the mean; with this run the ledger's runs hold 11 phases, span-weighted mean about 5.3, which supports the raise to 3.75 already proposed in `tips-from_simplify-joins-grammar-changes.md` #2
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner; the session build's *Cluster growth* (`token-report --session`: mean ratio 14.73 over 2 spans, C1 7.9 and C6 21.5, in 1 session) includes the user conversation and is left out of the factor
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1887,6 +1904,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: no effect, `lookup-chain` fired in P1 at 03:30:54 (after the calls 9 to 11 chain) and P1 then made two more flagged chains (calls 29 to 31, 42k; 57 to 59, 44k); P2's fire (03:55:02) was followed by no flagged chain; three exercised runs in a row with no effect, but its revert of `b6335c93f` conflicted in `scripts/hooks/context-threshold.mjs` and its test with OPT-067's `e723b3be1` and the fail-closed change, so it stays, for the user
   - fail-loudly-find-realize 2026-12-12: not exercised, `lookup-chain` fired only in the session build (11:56:44) and the run-merger (13:00:41), no phase owner
   - lean-tests-mock-clock 2026-12-12: not exercised, `lookup-chain` fired only in the session build (18:24:34), no phase owner
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1898,7 +1916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runs whose full verify or a `npm test -- scripts/token-report.test.ts` call waits on the `token-report` shard, and how long it takes
 - **Harm:** a test that no longer covers cluster growth, or a fixture repository left behind
 - **Probe:** `bash /token-report\.test\.ts/`
-- **Status:** deferred: a later retro finds the `token-report` shard on a critical path again
+- **Status:** dormant (was deferred: a later retro finds the `token-report` shard on a critical path again)
 - **Runs:**
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
@@ -1909,6 +1927,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, the landing's full verify shards ran 8 to 18 s, no wait on the `token-report` shard
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -1951,6 +1970,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no worker waited on a backgrounded verify; C5's `until grep` loops waited on recall output
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -1970,6 +1990,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no `move-heading` run
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -1989,6 +2010,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no `verify --changed` on a clean tree and no `verify -- --since`
   - lean-tests-mock-clock 2026-12-12: not exercised, no `verify --changed` ran on a clean tree. Calls 65 and 101 ran it on uncommitted edits. After committing, call 83 ran `verify -- --since 2c602b35f` directly
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
@@ -2008,6 +2030,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: promote, P1's one-lookup chains after its 03:30:54 `lookup-chain` fire cost 86k weighted (calls 29 to 31, 57 to 59), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner
   - lean-tests-mock-clock 2026-12-12: not exercised, no phase owner; the session build had no flagged chain after its 18:24:34 fire
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2025,6 +2048,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no test timing
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2042,6 +2066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no `test-times --compare`
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2058,6 +2083,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner and no respelling
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2074,6 +2100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner; no scripted rewrite was reverted or rerun
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2089,6 +2116,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-turn-words 2026-12-11: helped, the gate after P1's HANDOFF reused the owner's full verify (`the full npm test is skipped`, 32 s against 2 to 8 min before); P2's one test failure (`backlog-store-backup.test.ts`, ENOENT in /tmp, 6/6 alone) is a flake the skipped run would not have caught
   - fail-loudly-find-realize 2026-12-12: not exercised, no runner `HANDOFF` gate
   - lean-tests-mock-clock 2026-12-12: helped, the P1 gate reused the owner's full run: *the full npm test is skipped*, in 28 s at 12:43 ET, against 2 to 8 min before. P2's failure was its own new test, not something the skipped run would have caught
+  - simplify-speech-spans-replies 2026-12-12: not exercised, the only phase ended `DONE`, so there was no `HANDOFF` gate to reuse a verify at
 
 ### OPT-077 Bash calls that write a path get its edit-time warnings
 
@@ -2104,6 +2132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - fail-loudly-find-realize 2026-12-12: not exercised, no edit under `docs/grammar/`
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
@@ -2119,6 +2148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - fail-loudly-find-realize 2026-12-12: not exercised, no `grammar-markdown` warning
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: helped, both owners ran `lint:agent-summaries` after their summary edits (8ddd6217 call 40; 21f506b8 calls 19, 41, 43) and needed one scoped verify each for all their grammar clusters (calls 52 and 54); neither ran `lint:ageben` before committing, so C1's unused rows `polar.doubled` and `polar.pair` were found only by 21f506b8's baseline
 
 ### OPT-079 lint-fallbacks warning says which keys are drops
 
@@ -2146,6 +2176,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2159,6 +2190,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /crash/i`
 - **Status:** trial
 - **Runs:**
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2172,6 +2204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /find .*test-times|cp .*test-times-\*\.json|test-times .*--dir/`
 - **Status:** trial
 - **Runs:**
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2185,3 +2218,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /mem-guard|crash|out of memory/i` or `bash /MEM_GUARD/`
 - **Status:** trial
 - **Runs:**
+  - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing

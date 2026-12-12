@@ -25,7 +25,7 @@ Sections named by data:
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 19 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
 - #fill-all: 4 grammar row cites (src/grammar/)
-- #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
+- #polar-particle: 5 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -362,18 +362,26 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 
 ### Polar particle (*yes* / *no* / *sure*) {#polar-particle}
 <a id="answers"></a>
-<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. One polar word per turn: no stacking, none before an act word. `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
+<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol.` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol.` *Yes, but partly no*). `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows c417800dc714 | prose 6c20e105f3b1 | first stamp by agent 2026-12-12
-rows: 5 (src/grammar/questions/polar.ts)
+stamp: #polar-particle | rows daa91064e758 | prose 36e2985ab263 | confirmed by agent 2026-12-12, prose unchanged
+rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed
-  template: [sentence] calls:(y -n)* polar:{parser.POLAR_CONSTRUCTIONS} body:…*
+  template: [sentence] calls:(y -n)* polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…*
   at: turn
   reads: link | key edge:polar
   prefer: slot polar
-  also cites: questions.md#polar-particle, questions.md#polar-particle
+  also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs
   accept: yaol.
+row polar.doubled | word | allowed
+  slot: {parser.POLAR_CONSTRUCTIONS}
+  also cites: polar-inventory.md#polar-pairs
+  accept: yuol yuol.
+row polar.pair | word | allowed
+  slot: {parser.POLAR_CONSTRUCTIONS}
+  also cites: polar-inventory.md#polar-pairs, polar-inventory.md#polar-pairs, polar-inventory.md#check-backs
+  accept: yel zazozon vowurol. yaol yuol.
 row token.polar | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   reads: link | key edge:polar
@@ -390,7 +398,7 @@ row polarOrder | predicate | closed | rejects polarOrder
   predicate: enforceForcePair (kept as code)
   decision: D-31
   advice: An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).
-  also cites: questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#answer-command
+  also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs
   accept: yaol. yel zazozon vowurol.
   reject: yael yal.
 row reserved.topicOnlyQuestion | word | closed
@@ -448,7 +456,23 @@ When a sentence body follows *yes*, write `yaol` then the body. You don't also w
 >
 > "Does Azozon walk?" "Yes, Azozon walks."
 
-A turn has one polar word. Don't stack two, and don't put one before an act word: an answer followed by a question is two turns.
+A turn can have two polar words, side by side, and no more. Say the same word twice to insist, as English says *no, no*:
+
+> `yel zazozon vowurol. yuol yuol.`
+>
+> y-question | z-Azozon | v-walk . y-no | y-no
+>
+> "Does Azozon walk?" "No, no!"
+
+Two different polar words give one answer with a catch. The first word is your answer, and the second qualifies it:
+
+> `yel zazozon vowurol. yaol yuol.`
+>
+> y-question | z-Azozon | v-walk . y-yes | y-no
+>
+> "Does Azozon walk?" "Yes, but partly no."
+
+Nothing goes between the two words. Don't put a polar word before an act word either: an answer followed by a question is two turns.
 
 A polar word can also follow your own statement, and what it does there depends on whether `yel` stands in front of it. To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol.`
 
