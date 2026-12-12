@@ -127,28 +127,50 @@ function linkName(link: CrossLink, label: string, where: string): string {
       >
         {{ pairMark }}
       </button>
-      <button
-        v-if="canInspect && hasWords"
-        type="button"
-        class="info"
-        tabindex="-1"
-        title="More about this node (I)"
-        aria-label="more about this node"
-        @click.stop="emit('inspect')"
-      >
-        ⓘ
-      </button>
-      <button
-        v-if="canZoom && node.children.length"
-        type="button"
-        class="zoom"
-        tabindex="-1"
-        title="Show only this branch (Z)"
-        aria-label="show only this branch"
-        @click.stop="emit('zoom')"
-      >
-        ⤢
-      </button>
+      <span v-if="(canInspect && hasWords) || node.children.length" class="tools">
+        <button
+          v-if="canInspect && hasWords"
+          type="button"
+          class="info"
+          tabindex="-1"
+          title="More about this node (I)"
+          aria-label="more about this node"
+          @click.stop="emit('inspect')"
+        >
+          ⓘ
+        </button>
+        <button
+          v-if="canZoom && node.children.length"
+          type="button"
+          class="zoom"
+          tabindex="-1"
+          title="Show only this branch (Z)"
+          aria-label="show only this branch"
+          @click.stop="emit('zoom')"
+        >
+          ⤢
+        </button>
+        <button
+          v-if="folded && node.count > 0"
+          type="button"
+          class="more"
+          tabindex="-1"
+          :aria-label="`unfold ${node.count} more`"
+          @click.stop="emit('toggle')"
+        >
+          +{{ node.count }}
+        </button>
+        <button
+          v-else-if="node.children.length"
+          type="button"
+          class="fold"
+          tabindex="-1"
+          aria-label="fold"
+          @click.stop="emit('toggle')"
+        >
+          −
+        </button>
+      </span>
     </div>
     <div v-if="node.gloss && node.gloss !== node.label" class="gloss">{{ node.gloss }}</div>
     <ul v-if="badgeItems.length" class="badges" aria-label="frames">
@@ -180,26 +202,6 @@ function linkName(link: CrossLink, label: string, where: string): string {
         </button>
       </li>
     </ul>
-    <button
-      v-if="folded && node.count > 0"
-      type="button"
-      class="more"
-      tabindex="-1"
-      :aria-label="`unfold ${node.count} more`"
-      @click.stop="emit('toggle')"
-    >
-      +{{ node.count }}
-    </button>
-    <button
-      v-else-if="node.children.length"
-      type="button"
-      class="fold"
-      tabindex="-1"
-      aria-label="fold"
-      @click.stop="emit('toggle')"
-    >
-      −
-    </button>
   </div>
 </template>
 
@@ -208,7 +210,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
   position: relative;
   box-sizing: border-box;
   max-width: calc(18rem * var(--mm-scale, 1));
-  padding: calc(0.3rem * var(--mm-scale, 1)) calc(1.6rem * var(--mm-scale, 1)) calc(0.35rem * var(--mm-scale, 1)) calc(0.55rem * var(--mm-scale, 1));
+  padding: calc(0.3rem * var(--mm-scale, 1)) calc(0.3rem * var(--mm-scale, 1)) calc(0.35rem * var(--mm-scale, 1)) calc(0.55rem * var(--mm-scale, 1));
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
   background: var(--vp-c-bg-soft);
@@ -335,24 +337,41 @@ button {
   font-size: calc(0.72rem * var(--mm-scale, 1));
   font-weight: 400;
 }
-.info + .zoom {
-  margin-left: 0;
+/* The node's controls: one row at the right end of the head, each the same box, its glyph centred. */
+.tools {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  gap: calc(0.2rem * var(--mm-scale, 1));
+  margin-left: auto;
 }
 .info,
-.zoom {
-  flex: none;
-  margin-left: auto;
+.zoom,
+.more,
+.fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(1.1rem * var(--mm-scale, 1));
+  min-width: calc(1.1rem * var(--mm-scale, 1));
   padding: 0 calc(0.2rem * var(--mm-scale, 1));
-  border: none;
-  background: none;
-  color: var(--vp-c-text-3);
-  font-size: calc(0.75rem * var(--mm-scale, 1));
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: calc(0.7rem * var(--mm-scale, 1));
+  font-weight: 400;
   line-height: 1;
 }
 .info:hover,
 .info:focus-visible,
 .zoom:hover,
-.zoom:focus-visible {
+.zoom:focus-visible,
+.fold:hover,
+.more:hover {
+  border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
 }
 .link.folded-away {
@@ -366,21 +385,6 @@ button {
 .link:focus-visible,
 .pair:focus-visible {
   border-color: var(--vp-c-brand-1);
-}
-.more,
-.fold {
-  position: absolute;
-  top: calc(0.25rem * var(--mm-scale, 1));
-  right: calc(0.25rem * var(--mm-scale, 1));
-  min-width: calc(1.2rem * var(--mm-scale, 1));
-  padding: 0 calc(0.2rem * var(--mm-scale, 1));
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 4px;
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-2);
-  font-size: calc(0.7rem * var(--mm-scale, 1));
-  font-weight: 400;
-  line-height: 1.3;
 }
 .more {
   color: var(--vp-c-brand-1);
