@@ -44,6 +44,7 @@ Put the sake word on `/ɡ/` after the noun for something you keep, to say how th
 ### Sake inventory {#sake-inventory}
 <!-- Agent summary: Nine sake roots, a closed set; no other root takes the sake form: `una` autonomy, `uwa` competence, `owe` understanding, `uro` purpose, `awe` relatedness, `ewa` beneficence, `ode` pleasure, `oba` physical, `uda` unspecified (a sake without picking among the eight). Sake reading only with mid-word `th` + stance vowel; without it the root is its everyday object: `zunal` ballot, `gunal` ballot-like. Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #sake-inventory | rows 80ecbcbd8634 | prose a4a406cd6933 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/sakes/core.ts)
 row reserved.sakeSlot | word | open | rejects sakeSlot
   slot: z|d|b|v|h|x|y
@@ -104,6 +105,7 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 ### Met (`tha`): serves the sake {#met}
 <!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `a` + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`, the most common, is *for a while*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #met | rows 3b23b8800e5c | prose 54119a759dc5 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/sakes/core.ts)
 form stance.a / ending.a.m | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
@@ -138,6 +140,7 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 <a id="sake-contact"></a>
 <!-- Agent summary: Ending on a `tha` word = time horizon of the payoff: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. Same order as the settled-to-passing scale from MAY (`-l` settled end, `-m` middle and most common, `-r` passing end); other sake endings reuse it. Horizon unsure → `…tham`, the best guess (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #time-horizon-endings-on-met | rows b73a5d7b9c8c | prose 242365293a17 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/sakes/core.ts)
 form ending.a.l / ending.a.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.a.l | word | allowed
@@ -191,6 +194,7 @@ An immediate payoff is often exactly what is needed:
 <a id="sake-changeability"></a>
 <!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how lasting the harm is, on the same settled-to-passing scale: `…thul` irreversible (fixed as far as you can tell), `…thum` modifiable (effort or circumstance may soften it; use when unknown), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). Without `gal`, only the last word is the predicate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #unmet-thu-detracts-from-the-sake | rows ea97be8a312f | prose 96cbcc26c777 | first stamp by agent 2026-12-12
 rows: 4 (src/grammar/sakes/core.ts)
 form stance.u / ending.u.l / ending.u.m / ending.u.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.u | word | allowed
@@ -251,6 +255,7 @@ One noun can take both a `tha` word and a `thu` word. The pair can go either way
 <a id="sake-stake"></a>
 <!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). Ending `-l`, `-m` or `-r` with the meaning from that stance's table, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #word-shape | rows 44a698514e8e | prose 9b590e336c8c | first stamp by agent 2026-12-12
 rows: 8 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | set overlay.sake
@@ -355,6 +360,7 @@ Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-lik
 <a id="stimulus"></a>
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-` word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #personal-possession | rows 4ef608c15999 | prose 5eb7c2646d97 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/sakes/core.ts)
 form wunam = autonomy | set overlay.sake
 form wuwam = competence | set overlay.sake

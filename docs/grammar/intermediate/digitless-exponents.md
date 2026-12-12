@@ -196,6 +196,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 ### Exponents {#exponents}
 <!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #exponents | rows de239a0f43cc | prose 186f023dc609 | first stamp by agent 2026-12-12
 rows: 4 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
@@ -298,6 +299,7 @@ When you write an exponent, the default is **engineering notation**: exponents a
 <a id="bare-oom-bands"></a>
 <!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya` (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #bare-oom | rows 17e20dae8736 | prose bd8dc71084bd | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/exponents.ts)
 form exp.bareOom | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.bareOom | word | allowed
@@ -335,6 +337,7 @@ A bare OoM never gives a count. For an exact count inside a band, write a mantis
 ### Group separator {#group-separator}
 <!-- Agent summary: a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`). A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #group-separator | rows 8ea3fdde9c89 | prose ab2e03b879b0 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/exponents.ts)
 row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   slot: body(markers ra|ru, groups)

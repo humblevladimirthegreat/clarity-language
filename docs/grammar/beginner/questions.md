@@ -42,6 +42,7 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 ### Ask (`yel` / `yem`) {#question}
 <!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #question | rows 849ee3d1571c | prose c229fb008c2c | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
@@ -121,6 +122,7 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a who/what blank (`zar`, `dar`) = citation: no role letter, no `-r`. As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #fill-ask | rows 64faaf2f1483 | prose 5a869547d443 | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/questions/core.ts)
 row link.answer | predicate | allowed
   reads: link | key answer:answer
@@ -290,6 +292,7 @@ Every blank so far has the join vowel `a` and asks *who* or *what*. To ask *who 
 ### Question tone (`?`) {#question-tone}
 <!-- Agent summary: tone mark `?` = the raised voice of a question, in writing. Never required (`yel` / `yem` already makes the sentence a question); optional, and leaving it out gives the same question. Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`). Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`). The sentence still ends in a period. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #question-tone | rows 68a5f6e840ee | prose ddf35d1ff18f | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/questions/core.ts)
 row tone.mark.unsure | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
@@ -361,6 +364,7 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. One polar word per turn: no stacking, none before an act word. `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #polar-particle | rows c417800dc714 | prose 6c20e105f3b1 | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed

@@ -49,6 +49,7 @@ Inbound links: npm run page-refs -- knowing.md
 
 # Knowing {#knowing}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #knowing | rows a93cd064dde0 | prose f85e74ab28db | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/knowing/core.ts)
 family stance | seat body | order text | forms overlay:evidential:th/clause, overlay:evidential:w/adjective, overlay:may:th/clause, overlay:may:w/adjective, joinSeries:a:standalone/clause, joinSeries:o:standalone/clause, joinSeries:ao:standalone/clause, joinSeries:ua:standalone/clause, joinSeries:uo:standalone/clause, joinSeries:e:standalone/clause, joinSeries:ae:standalone/clause, joinSeries:oe:standalone/clause, joinSeries:ue:standalone/clause, lexReading:number:th/clause
   carries: carriedFrame channel
@@ -61,6 +62,7 @@ English *I think* can be a guess, a memory, or a conclusion from clues, and the 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #may | rows ea78a99157a7 | prose 6c777e0adfc1 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/knowing/may.ts)
 form thomam = MAY | set overlay.may
 form thomal = MAY-find-out | set overlay.may
@@ -112,6 +114,7 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #follow-up-endings-may | rows 2fbc742d84b9 | prose 3fab2a3a0c8e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | set overlay.may
 form thomal = MAY-find-out | set overlay.may
@@ -182,6 +185,7 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 ### When you're not sure {#when-unsure}
 <!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l` / `-m` / `-r` set: use `-m`. On a scale such as settled-to-passing, `-m` is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m` is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m` reading: put the unpicked marker `wohevem` (`w` + joker root `oheve` + `-m`, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m` (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m` stays the form when simply unsure. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #when-unsure | rows 9e1d0269271f | prose bff93d8eb7e6 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/knowing/core.ts)
 form wohevem = UNPICKED | set overlay.unpicked
 row overlay.ohevem.w | word | allowed

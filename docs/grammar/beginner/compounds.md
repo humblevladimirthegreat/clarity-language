@@ -39,6 +39,7 @@ English names many things by putting two words together (*peanut butter*, *doorb
 ### Two roots, one word
 <!-- Agent summary: two roots in one word with `x` between them = one thing: one role letter in front, one ending for the whole word, on the last root, as in any word of several roots; no ending on the root before `x` (`uwedal` + `ubudal` → `zuwedaxubudal` = peanut butter). The last root = the kind of thing; the root before `x` specifies it (its field, an extra label): `zodozexohahal` = a dog house, `zohahaxodozel` = a house dog. The word fills one role under any role letter: `zazozon dodozexohahal vayebel.` = Azozon sees a dog house; `gagamaxolamal` = in love (the crush kind). Two names join the same way: `zazozoxalazun` = one person. Not this: a role compound (`zwuzeduyol`: opens with `w`, a reach vowel and a part consonant; only a noun inside its stem takes `x`, before the event: `zwuzodozexowurol veruvol.` = someone who walks dogs runs, `zwozodozexowurol` = a dog walker; the noun's part in the event is open, exact part → a hook or a second sentence); a word that starts with `x` (continues the speech move); mid-word `th` (the second piece is your view: `guwathal`). Cue: `x` ≈ plus. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #two-roots-one-word | rows 182266de2f88 | prose 15f051d71c42 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/compounds.ts)
 row word.family.x | word | allowed
   slot: *

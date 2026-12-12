@@ -32,6 +32,7 @@ Inbound links: npm run page-refs -- word-endings.md
 
 # Word endings
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #word-endings | rows 4f68520f1b49 | prose 94f4ad1ae122 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: *
@@ -51,6 +52,7 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 <a id="literal-l"></a>
 <!-- Agent summary: `-l` = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`: `azozo` → `azozol` *swan*. Cue: `l` ≈ look. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #concrete-l | rows b66db672ad92 | prose aaa4ca84e53c | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
 row word.ending.l | word | allowed
   slot: -l
@@ -68,6 +70,7 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 <a id="metaphor-m"></a>
 <!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m` word (`ovemel` *face*, nothing on `-m`). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #abstract-m | rows 0a404f687902 | prose 9fd70640ff25 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
 row word.ending.m | word | allowed
   slot: -m
@@ -99,6 +102,7 @@ A root with no published abstract has no `-m` word at all. `oveme`, the face roo
 <a id="named-n-beginner"></a>
 <!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #named-n-beginner | rows 823ba352b72f | prose a0742e88ee69 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
 row word.ending.n | word | allowed
   slot: -n
@@ -122,6 +126,7 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #greeting | rows eb7ad7f1a714 | prose 973c1d815dbd | first stamp by agent 2026-12-12
 rows: 11 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
@@ -195,6 +200,7 @@ Since the greeting doesn't name the other person, it works the same for a strang
 <a id="prefix-less-citation"></a>
 <!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). Table: the three endings on `azozo`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #citation-forms | rows 372a18eaef9b | prose b72e8d8ca8b0 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
 row token.citationFallback | word | allowed
   slot: *
