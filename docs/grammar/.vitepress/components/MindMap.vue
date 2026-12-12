@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
 import { useMapSize } from '../composables/useMapSize.ts'
-import { bracketLabel, foldedBelow, layoutMap, linkView, pathTo, type Size } from '../lib/mind-map-layout.ts'
+import { bracketLabel, bracketTitle, foldedBelow, layoutMap, linkView, pathTo, type Size } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
 
@@ -266,7 +266,12 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
     <nav v-if="zoomId !== null" class="mm-crumbs" aria-label="Branch shown">
       <template v-for="(node, i) in zoomPath" :key="node.id">
         <span v-if="i > 0" class="mm-sep" aria-hidden="true">›</span>
-        <button v-if="i < zoomPath.length - 1" type="button" @click="zoomTo(node.id)">
+        <button
+          v-if="i < zoomPath.length - 1"
+          type="button"
+          :title="i === 0 ? 'Back to the whole map' : 'Show only this branch'"
+          @click="zoomTo(node.id)"
+        >
           {{ i === 0 ? 'Whole map' : node.label }}
         </button>
         <span v-else aria-current="location">{{ node.label }}</span>
@@ -303,6 +308,7 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
           v-for="b in layout.brackets"
           :key="`bl:${b.parent}:${b.bracket.from}`"
           class="mm-bracket-label"
+          :title="bracketTitle(b.bracket)"
           :style="{ left: `${b.labelX}px`, top: `${b.labelY}px`, height: `${bracketLabelHeight}px` }"
         >
           {{ bracketLabel(b.bracket) }}

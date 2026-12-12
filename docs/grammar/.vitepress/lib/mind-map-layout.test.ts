@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
-import { alsoIn, foldedBelow, layoutMap, linkView, pathTo, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
+import { alsoIn, bracketTitle, foldedBelow, layoutMap, linkView, pathTo, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
 
 function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}): MapNode {
   return {
@@ -248,5 +248,13 @@ describe('foldedBelow', () => {
     const c1 = root.children[0]!
     assert.deepEqual([...foldedBelow(c1, 1)].sort(), ['d', 'd3'])
     assert.deepEqual([...foldedBelow(c1, 2)].sort(), ['d3'])
+  })
+})
+
+describe('bracketTitle', () => {
+  it('names the join, its kind and what every item shares', () => {
+    const bracket: Bracket = { from: 0, to: 1, join: 'and', badges: ['set'], shared: [] }
+    assert.equal(bracketTitle(bracket), 'A list joined by and (set)')
+    assert.equal(bracketTitle({ ...bracket, badges: [], shared: [node('dog')] }), 'A list joined by and; every item takes dog')
   })
 })

@@ -162,7 +162,13 @@ onBeforeUnmount(() => {
       />
       <FrameNotes v-if="!framesFirst" :frames="frames" :notes="notes" :tokens="tokens" />
       <div class="actions">
-        <button type="button" class="btn" :disabled="!indices.length" @click="emit('showInGloss', indices[0]!)">
+        <button
+          type="button"
+          class="btn"
+          title="Open this word in the Gloss view, pinned"
+          :disabled="!indices.length"
+          @click="emit('showInGloss', indices[0]!)"
+        >
           Show in Gloss
         </button>
         <button type="button" class="btn" :disabled="!raw" @click="copyRaw">

@@ -117,7 +117,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
         v-if="pairMark"
         type="button"
         class="pair"
-        :title="`respectively, pair ${node.pairMarker}`"
+        :title="`Goes with the item marked ${pairMark} in the other list (respectively)`"
         :aria-label="`respectively, pair ${node.pairMarker}: show its partners`"
         @mouseenter="emit('point', { pair: node.pairMarker! })"
         @mouseleave="emit('point', null)"

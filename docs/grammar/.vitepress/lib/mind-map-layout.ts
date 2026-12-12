@@ -268,6 +268,14 @@ export function bracketLabel(bracket: Bracket): string {
   return parts.join(' · ')
 }
 
+/** A bracket's hover text: what the line over the items means, in words. */
+export function bracketTitle(bracket: Bracket): string {
+  const shared = bracket.shared.map((s) => s.label).filter(Boolean)
+  const kind = bracket.badges.length ? ` (${bracket.badges.join(', ')})` : ''
+  const join = bracket.join ? `A list joined by ${bracket.join}${kind}` : `A list${kind}`
+  return shared.length ? `${join}; every item takes ${shared.join(', ')}` : join
+}
+
 /**
  * Where a cross-link's target sits when a fold hides it, or when it lies outside the branch shown (`view`, the id of
  * the node the view starts at; the whole map by default): the labels on its path between the root and the target

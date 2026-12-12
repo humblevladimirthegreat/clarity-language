@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
-import { bracketLabel, linkView, pathTo } from '../lib/mind-map-layout.ts'
+import { bracketLabel, bracketTitle, linkView, pathTo } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 
 /** The phone view: the same tree as an indented outline, with the same folding, zooming, badges and markers, and no layout. */
@@ -115,7 +115,7 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
       @focus="focusId = node.id"
       @keydown="onKey($event, node.id)"
     >
-      <p v-if="bracketAt.get(node.id)" class="bracket">{{ bracketLabel(bracketAt.get(node.id)!) }}</p>
+      <p v-if="bracketAt.get(node.id)" class="bracket" :title="bracketTitle(bracketAt.get(node.id)!)">{{ bracketLabel(bracketAt.get(node.id)!) }}</p>
       <div class="row" :class="{ 'in-bracket': inBracket.has(node.id) }">
         <button
           v-if="node.children.length"
