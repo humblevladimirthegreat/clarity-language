@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, afterEach, before, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { run } from "../backlog.ts";
 import { backlogRules } from "./backlog-commands.ts";
@@ -10,7 +10,7 @@ import { createStore, openStore, STORE_VERSION, type StoreUpgrade, storeVersion 
 import { upgradeDryRun } from "./backlog-store-upgrade-dry-run.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git } from "./git-run.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { storyId } from "./plan-paths.ts";
 import { processStartTicks, writeLock } from "./runner-lock.ts";
 
@@ -22,17 +22,29 @@ const V = STORE_VERSION;
 const HEADER = `dry run of the store upgrade from version ${V} to ${V + 1}; nothing is written`;
 
 describe("upgradeDryRun", () => {
-  /** One real git repository, so the store sits where `storePath` finds it: `.git/backlog/store.db`. */
+  /** A folder with a `.git` folder, the store where `storePath` finds it: `.git/backlog/store.db`. */
   let root: MainCheckout;
   let file: string;
-  before(() => {
+  /** Git as it answers in a main checkout: `rev-parse --git-common-dir` prints `.git`. Any other command throws. */
+  const inRepo = () => mockGit({ "rev-parse --git-common-dir": ".git\n" });
+  /** A folder that `mainCheckout` takes: with `init`, a real repository, else only its `.git` folder. */
+  const checkout = (init?: GitRun): MainCheckout => {
     const dir = mkdtempSync(join(tmpdir(), "backlog-store-upgrade-dry-run-"));
-    const init = git(dir, "init", "-q", "-b", "main");
-    assert.ok(init.ok, init.out);
-    root = mainCheckout(dir);
+    if (init) assert.deepEqual(init(dir, "init", "-q", "-b", "main"), { ok: true, out: "" });
+    else mkdirSync(join(dir, ".git"));
+    return mainCheckout(dir);
+  };
+  /** Makes `at` the checkout the helpers below seed and read. */
+  const use = (at: MainCheckout): void => {
+    root = at;
     file = join(root, ".git", "backlog", "store.db");
+  };
+  let mocked: MainCheckout;
+  before(() => {
+    mocked = checkout();
   });
-  after(() => rmSync(root, { recursive: true, force: true }));
+  beforeEach(() => use(mocked));
+  after(() => rmSync(mocked, { recursive: true, force: true }));
   afterEach(() => rmSync(join(root, ".git", "backlog"), { recursive: true, force: true }));
 
   /** A closed store at `version` with story `a` and one event about it. */
@@ -60,7 +72,8 @@ describe("upgradeDryRun", () => {
         },
       };
       const checkoutSteps = { [V]: function moveTheFiles(): string[] { throw new Error("a checkout step ran in a dry run"); } };
-      assert.deepEqual(upgradeDryRun(root, { version: V + 1, steps, checkoutSteps, settingsFile: null }), {
+      const run = inRepo();
+      assert.deepEqual(upgradeDryRun(root, { version: V + 1, steps, checkoutSteps, settingsFile: null, git: run }), {
         lines: [
           HEADER,
           "  rewrote story a and event 1",
@@ -75,6 +88,7 @@ describe("upgradeDryRun", () => {
         code: 0,
       });
       assert.deepEqual([bytes(), storeVersion(file)], [was, V]);
+      assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir", "rev-parse --git-common-dir"], "the clone is asked for, then the store's folder");
     } finally {
       writer.close();
     }
@@ -82,28 +96,29 @@ describe("upgradeDryRun", () => {
 
   it("exits 1 naming a record the upgrade leaves unreadable, or the message of a step that throws", () => {
     seed(V);
-    const broken = upgradeDryRun(root, { version: V + 1, steps: { [V]: (store: StoreUpgrade) => store.put({ kind: "story", id: "a" }, { bad: true }) }, settingsFile: null });
+    const broken = upgradeDryRun(root, { version: V + 1, steps: { [V]: (store: StoreUpgrade) => store.put({ kind: "story", id: "a" }, { bad: true }) }, settingsFile: null, git: inRepo() });
     assert.deepEqual([broken?.code, broken?.lines.slice(0, 2)], [1, [HEADER, "1 record(s) of the upgraded copy do not read:"]]);
     assert.match(broken?.lines[2] ?? "", /^ {2}the stored story a is not valid: /);
-    const thrown = upgradeDryRun(root, { version: V + 1, steps: { [V]: () => assert.fail("the step broke") }, settingsFile: null });
+    const thrown = upgradeDryRun(root, { version: V + 1, steps: { [V]: () => assert.fail("the step broke") }, settingsFile: null, git: inRepo() });
     const why = "an upgrade step failed, so `migrate --write` would leave the store as it is: the step broke";
     assert.deepEqual(thrown, { lines: [HEADER, why], errors: [why], code: 1 });
   });
 
   it("gives one line for a store at the code's version or newer, and none for a clone with no store or a folder in no repository", () => {
-    assert.equal(upgradeDryRun(root), null);
+    assert.equal(upgradeDryRun(root, { git: inRepo() }), null);
     const none = mockGit({ "rev-parse": gitFail("fatal: not a git repository") });
     assert.equal(upgradeDryRun(root, { git: none }), null);
     assert.deepEqual(gitCalls(none), ["rev-parse --git-common-dir"]);
     seed(V);
-    assert.deepEqual(upgradeDryRun(root), { lines: [`the backlog store is at version ${V}, the code's; nothing to upgrade`], errors: [], code: 0 });
+    assert.deepEqual(upgradeDryRun(root, { git: inRepo() }), { lines: [`the backlog store is at version ${V}, the code's; nothing to upgrade`], errors: [], code: 0 });
     rmSync(join(root, ".git", "backlog"), { recursive: true, force: true });
     seed(V + 1);
     const newer = `the store is at version ${V + 1} and this code is at version ${V}`;
-    assert.deepEqual(upgradeDryRun(root), { lines: [newer], errors: [newer], code: 1 });
+    assert.deepEqual(upgradeDryRun(root, { git: inRepo() }), { lines: [newer], errors: [newer], code: 1 });
   });
 
-  it("runs from `migrate` with a runner alive, with the code's own steps, while `migrate --write` is refused", () => {
+  it("runs from `migrate` in a real repository with a runner alive, with the code's own steps, while `migrate --write` is refused", () => {
+    use(checkout(git));
     seed(V - 1);
     const pidStart = processStartTicks(process.ppid);
     writeLock(root, { pid: process.ppid, ...(pidStart === null ? {} : { pidStart }), started: AT, merged: [], stories: [] });
@@ -114,7 +129,7 @@ describe("upgradeDryRun", () => {
       assert.deepEqual([write.code, write.lines], [1, [`the backlog store is at version ${V - 1} and this code is at version ${V}: a runner is alive, and it upgrades the store at its next reload`]]);
       assert.equal(storeVersion(file), V - 1);
     } finally {
-      rmSync(join(root, "tmp"), { recursive: true, force: true });
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });
