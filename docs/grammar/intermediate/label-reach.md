@@ -106,7 +106,7 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
 form ore
-row identity.looseHostless | word | allowed
+row reading.looseIdentityHostless | word | allowed
   slot: g root ore -m
   accept: zalazun danal gorem varuyol.
 -->
