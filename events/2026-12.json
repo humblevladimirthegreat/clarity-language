@@ -21997,5 +21997,496 @@
       "id": "engine-small-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T16:56:36.104Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:56:36.101Z",
+      "id": "simplify-speech-spans-boxes",
+      "kind": "taken-up"
+    },
+    "seq": 1234,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:36.563Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1235,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:36.578Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "run-started"
+    },
+    "seq": 1236,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:02:01.146Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-12T17:02:01.092Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "lean-tests-git-mocks",
+        "kind": "story"
+      },
+      "text": "(b), medium confidence. The 15 s was 30 % of a 12-file measure, and full-run seconds move with the machine's load (about 9 in this run)."
+    },
+    "seq": 1237,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:02:01.154Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-12T17:02:01.092Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "lean-tests-git-mocks",
+        "kind": "story"
+      },
+      "text": "(a), medium confidence. D2 keeps one real-repo test per module, and each costs less than the budget when run alone."
+    },
+    "seq": 1238,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:02:22.067Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step.md",
+        "kind": "epic"
+      },
+      "value": null
+    },
+    "seq": 1239,
+    "subject": {
+      "id": "prose-in-step.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-12T17:03:55.178Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-12T17:03:55.131Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "grammar-leftovers",
+        "kind": "story"
+      },
+      "text": "a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source."
+    },
+    "seq": 1240,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:11:28.604Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "phase-started",
+      "session": "cc305e5e-8274-453f-9601-dca30a055ef7"
+    },
+    "seq": 1241,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:11:31.115Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.01
+      },
+      "finished": "1",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.01
+      }
+    },
+    "seq": 1242,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:11:31.518Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "finishing"
+    },
+    "seq": 1243,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:11:31.566Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:11:31.559Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "retro",
+      "tip": "fe45d0ab81b973feebe06141e928d4495dc80564"
+    },
+    "seq": 1244,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:12:28.072Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.24
+      }
+    },
+    "seq": 1245,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:12:28.114Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:12:28.105Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "rebase",
+      "tip": "fe45d0ab81b973feebe06141e928d4495dc80564"
+    },
+    "seq": 1246,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:12:28.259Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:12:28.250Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "rebase",
+      "tip": "26657bc748842eb457460edc32ddf90c38df23c1"
+    },
+    "seq": 1247,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:12:30.828Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:12:30.816Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "verify",
+      "tip": "5a189237389d2f7175a5c98485563f9ebaf552fa"
+    },
+    "seq": 1248,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:13:22.663Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "phase-started",
+      "session": "a9a84ec3-4b5a-4fc7-9c49-822a4f902918"
+    },
+    "seq": 1249,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:13:25.876Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.02
+      },
+      "finished": "1",
+      "id": "simplify-speech-spans-boxes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.02
+      }
+    },
+    "seq": 1250,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:13:26.111Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "finishing"
+    },
+    "seq": 1251,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:13:26.191Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:13:26.187Z",
+      "id": "simplify-speech-spans-boxes",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "retro",
+      "tip": "ffb4a38e2eb1e7090c2f32a88f8c2437af71bd14"
+    },
+    "seq": 1252,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:14:50.107Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.37
+      }
+    },
+    "seq": 1253,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:14:50.144Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:14:50.137Z",
+      "id": "simplify-speech-spans-boxes",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "rebase",
+      "tip": "08cc3700e2081b4f6f13ca353e827da35d5fd7ce"
+    },
+    "seq": 1254,
+    "subject": {
+      "id": "simplify-speech-spans-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:15:14.642Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1255,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:15:14.669Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:15:14.666Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "7638afa8c98b8ced0073885ef5a3f13ed6604dc4",
+      "step": "merge",
+      "tip": "5a189237389d2f7175a5c98485563f9ebaf552fa"
+    },
+    "seq": 1256,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:15:14.789Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:15:14.785Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "0a21b41534014058a1b40a19b7716166ce772d10",
+      "step": "fold",
+      "tip": "5a189237389d2f7175a5c98485563f9ebaf552fa"
+    },
+    "seq": 1257,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:15:15.055Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:15:15.050Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "step-begun",
+      "main": "0a21b41534014058a1b40a19b7716166ce772d10",
+      "step": "cleanup",
+      "tip": "5a189237389d2f7175a5c98485563f9ebaf552fa"
+    },
+    "seq": 1258,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:15:15.260Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "done"
+    },
+    "seq": 1259,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
   }
 ]
