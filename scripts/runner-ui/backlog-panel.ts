@@ -233,11 +233,12 @@ export function renderBacklog(view: BacklogView): void {
       const quiet = !live && cell.word === "todo" && cell.where === null;
       const word = !quiet && badge(cell.word, cell.tone, cell.title);
       const where = cell.where !== null && whereBadge(cell.where);
-      // The story the runner takes up next once the stories under way finish (`nextUp`) has a `next` badge and a
+      // A story the runner starts next in one of `next`'s cases has a `next` badge, titled with each case, and a
       // yellow edge on each of its lines.
-      const next = story.id === view.nextUp;
+      const cases = view.next.filter((c) => c.id === story.id);
+      const next = cases.length > 0;
       const parts: Child[] = [word, word && where && " ", where];
-      for (const mark of [next && nextBadge(), ...storyMarks(story)]) if (mark) parts.push(parts.some(Boolean) && " ", mark);
+      for (const mark of [next && nextBadge(cases), ...storyMarks(story)]) if (mark) parts.push(parts.some(Boolean) && " ", mark);
       const status = parts.some(Boolean) && el("span", "story-status", ...parts);
       // The shown story and a story under way are highlighted on each of their lines.
       const marks = [story.id === shownStory && "shown", live && "live", next && "next-up"].filter(Boolean);

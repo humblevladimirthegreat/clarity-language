@@ -257,24 +257,33 @@ describe("backlog: next, ready, show", () => {
 
   it("lists the next stories, each taken counted as merged before the next", () => {
     checkout([story("a", { status: "running" }), story("b"), story("d", { after: ["b"] }), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
-    assert.deepEqual(cli("next", "--count", "4").lines, ["under way: a (e.md, p1)", "1. b (e.md, p1)", "2. d (e.md, p1)", "3. g (f.md, p1)", "4. c (lone, p5)"]);
+    const assuming = "assuming a ends first (the one story in a slot); after it, every story under way counts as merged";
+    assert.deepEqual(cli("next", "--count", "4").lines, ["under way: a (e.md, p1)", assuming, "1. b (e.md, p1)", "2. d (e.md, p1)", "3. g (f.md, p1)", "4. c (lone, p5)"]);
     assert.deepEqual(cli("next", "--count", "9").lines.slice(-2), ["4. c (lone, p5)", "then no story is ready"]);
-    assert.match(cli("next", "--count", "1", "--explain").lines.join("\n"), /^under way: a \(e\.md, p1\)\n1\. b \(e\.md, p1\)\n {4}epic e\.md \(p1\): 2 open/);
+    assert.match(cli("next", "--count", "1", "--explain").lines.join("\n"), /^under way: a \(e\.md, p1\)\nassuming a ends first [^\n]*\n1\. b \(e\.md, p1\)\n {4}epic e\.md \(p1\): 2 open/);
   });
 
-  it("names one story as next in `next` and the runner UI, `prioritize` counted, never one after a story under way", () => {
-    // `e` waits for `a`, under way, so no view names it, though `prioritize` largest would take it (size 5) first;
-    // `prioritize` largest takes `d` (size 4) before the smaller `b`.
+  it("names what starts when each story under way ends, the same in `next`, `next --count` and the runner UI, `prioritize` counted", () => {
+    // `e` waits for `a`, under way, so it comes up when `a` ends; `prioritize` largest then takes it (size 5) first.
     checkout([story("a", { status: "running", size: 3 }), story("b", { size: 1 }), story("d", { size: 4 }), story("e", { after: ["a"], size: 5 }), lone("c", { priority: 5, size: 3 })]);
-    const views = () => [cli("next").lines[0], cli("next", "--count", "1").lines.at(-1), backlogView(loadBacklog(root, new Date()), join(root, "no-ledger.md")).nextUp];
-    assert.deepEqual(views(), ["b (e.md, p1)", "1. b (e.md, p1)", "b"]);
+    const views = () => [cli("next").lines[0], cli("next", "--count", "1").lines.at(-1), backlogView(loadBacklog(root, new Date()), join(root, "no-ledger.md")).next];
+    assert.deepEqual(views(), ["when a ends: b (e.md, p1)", "1. b (e.md, p1)", [{ ends: "a", id: "b" }]]);
     const settings = join(root, "tmp/state/queues/runner.settings.json");
     mkdirSync(join(settings, ".."), { recursive: true });
     writeFileSync(settings, JSON.stringify({ stories: 1, prioritize: "largest" }));
-    // `--count` forecasts with `a` merged, so `e` heads it.
-    assert.deepEqual(views(), ["d (e.md, p1)", "1. e (e.md, p1)", "d"]);
-    assert.match(cli("next", "--explain").lines.join("\n"), /prioritize largest: taking d \(size 4\) before b \(size 1\)/);
-    assert.equal(cli("next", "--explain").lines[0], "passed over e: after a, still under way");
+    assert.deepEqual(views(), ["when a ends: e (e.md, p1)", "1. e (e.md, p1)", [{ ends: "a", id: "e" }]]);
+    assert.equal(cli("next").lines[1], "    prioritize largest: taking e (size 5) before b (size 1)");
+  });
+
+  it("names each case on a line of its own, and with `--explain` each story it skips for an `after` on a story still under way", () => {
+    checkout([story("a", { status: "running" }), lone("u", { status: "running", priority: 2 }), story("e", { after: ["a"] }), lone("c", { priority: 5 })]);
+    const settings = join(root, "tmp/state/queues/runner.settings.json");
+    mkdirSync(join(settings, ".."), { recursive: true });
+    writeFileSync(settings, JSON.stringify({ parallel: 2 }));
+    assert.deepEqual(cli("next").lines, ["when a ends: e (e.md, p1), sharing area tooling with u", "when u ends: c (lone, p5), sharing area tooling with a"]);
+    const explained = cli("next", "--explain").lines;
+    assert.ok(explained.includes("when u ends: c (lone, p5), sharing area tooling with a"));
+    assert.ok(explained.includes("    skipped e: after a, still under way"), explained.join("\n"));
   });
 
   it("shows what each runner slot holds or would start, with the slot checks", () => {
@@ -337,7 +346,12 @@ describe("backlog: next, ready, show", () => {
   it("bug P: puts a story held at todo off its slot, as the runner does, and counts it for the slot checks", () => {
     checkout([lone("x", { status: "running" }), story("b"), story("h"), lone("c", { priority: 5 })], { h: { held: { by: "x", paths: ["src/a.ts"], why: "footprint", at: "2026-12-07" } } });
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: x (lone, p1, areas tooling) under way", "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with x", "off slot: h (e.md, p1) held for x"]);
-    assert.deepEqual(cli("next", "--count", "1").lines, ["under way: x (lone, p1)", "under way: h (e.md, p1), held off a slot for x", "1. b (e.md, p1)"]);
+    assert.deepEqual(cli("next", "--count", "1").lines, [
+      "under way: x (lone, p1)",
+      "under way: h (e.md, p1), held off a slot for x",
+      "assuming x ends first (the one story in a slot); after it, every story under way counts as merged",
+      "1. b (e.md, p1)",
+    ]);
   });
 
   it("bug P: counts a story in the cloud for the slot checks, but not a held one against the story it waits for", () => {
@@ -911,7 +925,7 @@ describe("backlog: migrate", () => {
       assert.deepEqual(parseStoryFile(storyId("b"), readFileSync(join(root, STORIES_DIR, "b.md"), "utf8"), false).legacy, []);
       assert.ok(!existsSync(join(root, STORIES_DIR, "c.state.json")));
       // The commands read the store the move left for the checkout.
-      assert.deepEqual(cli("next"), { lines: ["a (e.md, p2)"], errors: [], code: 0 });
+      assert.deepEqual(cli("next"), { lines: ["when c ends: a (e.md, p2)"], errors: [], code: 0 });
       assert.deepEqual(cli("migrate", "--write").code, 0);
     } finally {
       if (out.code === 0) storeFor(root).close();

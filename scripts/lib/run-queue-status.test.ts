@@ -258,26 +258,20 @@ describe("run-queue status", () => {
     assert.deepEqual(shape("f"), [false, ["epic has no priority"], true]);
   });
 
-  it("names the runner's next pick as `nextUp`", () => {
-    assert.equal(backlogView(checkout(), noLedger()).nextUp, "z");
+  it("names the runner's pick now as `next`, with nothing under way", () => {
+    assert.deepEqual(backlogView(checkout(), noLedger()).next, [{ ends: null, id: "z" }]);
   });
 
-  it("never names a story `after` one under way in `nextUp`, nor one after a stopped or parked one", () => {
+  it("names a story `after` one under way only when that one ends, none for a stopped one, and nothing after a parked one", () => {
     checkout();
     put(lone("z", { status: "done" }));
     put(story("a", { status: "running" }), PLAN);
-    assert.equal(backlogView(load(), noLedger()).nextUp, null);
+    assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: "a", id: "b" }]);
     setState("a", { ...PLAN, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
-    assert.equal(backlogView(load(), noLedger()).nextUp, null);
+    assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: "a", id: null }]);
     setState("a", PLAN);
     parkIn({ id: "a" }, TWO);
-    assert.equal(backlogView(load(), noLedger()).nextUp, null);
-  });
-
-  it("passes over a stopped story that is not under way in `nextUp`", () => {
-    checkout();
-    setState("z", { stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
-    assert.equal(backlogView(load(), noLedger()).nextUp, "a");
+    assert.deepEqual(backlogView(load(), noLedger()).next, []);
   });
 
   it("marks a story whose front matter sets `reload` and no other", () => {

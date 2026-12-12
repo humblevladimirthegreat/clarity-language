@@ -10,7 +10,7 @@ import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
-import { nextUp as nextStory, pickSettings, underWayStories } from "./backlog-queue.ts";
+import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
@@ -167,10 +167,16 @@ export type BacklogItemView = {
 };
 
 /**
- * The product backlog as `--status` and the runner UI show it: the open top-level items by priority, the ledger's open
- * opportunities, and `nextUp`, the story the runner takes up once the stories under way finish, as `next` names it (`nextUp`).
+ * One line of `next` as the runner UI shows it (`whenEachEnds`): `ends`, the story in a slot whose end starts `id`, null
+ * for a pick now; `id` null when the case starts nothing, or its story is stopped.
  */
-export type BacklogView = { items: BacklogItemView[]; opportunities: string[]; nextUp: string | null };
+export type NextView = { ends: string | null; id: string | null };
+
+/**
+ * The product backlog as `--status` and the runner UI show it: the open top-level items by priority, the ledger's open
+ * opportunities, and `next`, what the runner starts when each story in a slot ends, as `next` names it (`nextViews`).
+ */
+export type BacklogView = { items: BacklogItemView[]; opportunities: string[]; next: NextView[] };
 
 /** The reason a launch of story `id` would hold on now (the slot checks'), or null when it would fire or refuse. */
 function holdWhy(backlog: Backlog, id: string): string | null {
@@ -252,18 +258,23 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );
-  return { items, opportunities: openOpportunities(ledgerFile), nextUp: nextUp(backlog, reads) };
+  return { items, opportunities: openOpportunities(ledgerFile), next: nextViews(backlog, reads) };
 }
 
 /**
- * The story the runner takes up once the stories under way finish, as `next` names it (`nextUp` in backlog-queue.ts):
- * the first of `queueAhead`'s list after every story under way (`underWayStories`, with no runner lock, since the
- * backlog view reads none) that waits on none of them through `after`, so it is the runner's own pick (`pickStory`)
- * under the settings file's `parallel` and `prioritize`. Null when none would be ready.
+ * What the runner starts when each story in a slot ends, as `next` names it (`whenEachEnds` in backlog-queue.ts, the
+ * runner's own pick under the settings file's `parallel` and `prioritize`), over the stories under way with no runner
+ * lock, since the backlog view reads none. A pick now that starts nothing is left out; a story in a slot keeps its line
+ * with `id` null.
  */
-function nextUp(backlog: Backlog, reads: StoreReads): string | null {
+function nextViews(backlog: Backlog, reads: StoreReads): NextView[] {
   const stateOf = (s: Story) => reads.stateOf(s.id);
-  return nextStory(backlog, underWayStories(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root) }).pick?.story.id ?? null;
+  const cases = whenEachEnds(backlog, underWayOf(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root) });
+  return cases.flatMap((c): NextView[] => {
+    const id = c.kind !== "stopped" && c.pick.kind === "story" ? c.pick.story.id : null;
+    if (c.kind === "now") return id === null ? [] : [{ ends: null, id }];
+    return [{ ends: c.ends.id, id }];
+  });
 }
 
 /** Whether a story with `status` is under way: `running` or `finishing`. */
