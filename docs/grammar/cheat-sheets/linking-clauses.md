@@ -179,7 +179,7 @@ The relation word takes the other noun as a `bl-` word right after it. Use `/h/`
 | Event / noun | Use | English | Stage |
 |--------------|-----|---------|-------|
 | [`hewem` / `gewem`](/relations#likeness) | resemblance to a model | *like* | B |
-| [`hewel` / `gewel`](/relations#exactly-like) | an exact match | *exactly like* | I |
+| [`hewel` / `gewel`](/relations#like-nothing-else) | the model and nothing else | *like … and nothing else* | I |
 | [`heham` / `geham`](/relations#exchange) | the other side of a swap | *in exchange for* | B |
 | [`hanem` / `ganem`](/relations#proxy) | acting for someone, with their authority | *on behalf of* | B |
 
@@ -191,7 +191,7 @@ The relation word takes the other noun as a `bl-` word right after it. Use `/h/`
 | [Like, on a noun](/relations#likeness) | `zohahal gewem blazozon` | *a house like Azozon's* | B |
 | [Like an event](/relations#likeness): `blarl` | `zazozon vowurol hewem blarl zadozal vazuvol.` | *Azozon walks the way a duck swims.* | B |
 | [Alike](/relations#likeness) | `zazozon zalazun zal gewem.` | *Azozon and Alazun are alike.* | B |
-| [Exactly like](/relations#exactly-like) | `zazozon hewel bladozal vowurol.` | *Azozon walks exactly like a duck.* | I |
+| [Exactly like](/relations#exactly-like) | `zazozon wuhuram hewem bladozal vowurol.` | *Azozon walks exactly like a duck.* | I |
 | [In exchange](/relations#exchange) | `zazozon danal heham blohowel veham.` | *Azozon trades a book for a hammer.* | B |
 | [On behalf of](/relations#proxy) | `zazozon hanem blalazun vezuyol.` | *Azozon speaks on behalf of Alazun.* | B |
 
@@ -326,7 +326,7 @@ Each hinge, linker, and relation word is the abstract sense of an ordinary root.
 | `thovam blarl` *so that* ([your aim, not claimed](/dependents#so-that)) | | `hahom blarl` *so … that* ([the result happened](/more-hinges#result-hinge)) |
 | `thohem blarl` *if* ([a condition](/causation#if)) | | `derl` *whether* ([an open question](/dependents#dependent-clauses)) |
 | `xahom` *therefore* ([starts a sentence](/speech-moves#continue-x)) | | `thezem blarl` *although* ([attaches a clause](/dependents#hinges)) |
-| `hewem` *like* ([resembles, and is real](/relations#likeness)) | | `hewel` *exactly like* ([a perfect match](/relations#exactly-like)) |
+| `hewem` *like* ([resembles, and is real](/relations#likeness)) | | `hewel` *like, and nothing else* ([the only model](/relations#like-nothing-else)) |
 | `gadam` *contents of* ([what a vessel holds](/of-relations#of-relations)) | | `al` *in* ([a place hook](/extra-noun-hooks#extra-noun-intermediate)) |
 | `hanem` *on behalf of* ([an agent](/relations#proxy)) | | `heham` *in exchange for* ([the other half of a swap](/relations#exchange)) |
 | `henam` *as of* ([a dated now](/as-of#as-of)) | | `halam` *after* ([a time for the event](/dependents#time-hinges)) |

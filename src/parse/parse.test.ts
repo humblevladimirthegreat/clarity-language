@@ -639,7 +639,7 @@ describe("parse — as-of hinges", () => {
   });
 
   it("parses a /w/ likeness pair before an adjective, its model a bl- word", () => {
-    for (const [word, gloss] of [["wewem", "like"], ["wewel", "exactly-like"]] as const) {
+    for (const [word, gloss] of [["wewem", "like"]] as const) {
       const result = parseText(`zodozel ${word} blohahal gelazem vowurol.`);
       const np = result.utterances[0]!.bodies[0]!.clause.units[0];
       assert.ok(np && np.kind === "np");
@@ -652,6 +652,8 @@ describe("parse — as-of hinges", () => {
       assert.equal(g?.likeness?.bound?.raw, "blohahal");
       assert.equal(g?.asOf, undefined);
     }
+    // `wewel` is reserved: a closed degree match has no reading (row `likenessDegreeClosed`).
+    assert.throws(() => parseText("zodozel wewel blohahal gelazem vowurol."));
     // With nothing graded after the pair, the `/w/` word has no adjective to grade.
     assert.throws(() => parseText("zodozel wewem blohahal vowurol."));
   });
