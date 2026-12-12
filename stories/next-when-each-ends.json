@@ -1,22 +1,5 @@
 {
   "created": "2026-12-12T00:11:51.980Z",
-  "interactive": {
-    "claimed": "2026-12-12T00:13:02.617Z",
-    "landingBegun": {
-      "at": "2026-12-12T00:33:10.082Z",
-      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
-      "step": "merged",
-      "tip": "fc01793272588720216f4a98fefc5e0b830a09f5"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 65
-    },
-    "sessions": [
-      "7ce11441-6b5f-465b-9afd-6966ee7d8244"
-    ],
-    "worktree": ".claude/worktrees/next-when-each-ends"
-  },
   "life": {
     "finished": [],
     "phases": [
