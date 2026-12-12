@@ -1,11 +1,10 @@
 /** Binding checks on what resolve bound: tags, pointers and resumes. */
 import type { ClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { parseHookCompoundCite } from "./hook-compounds.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { enforceWordRow } from "./enforce-rows.js";
 import { enforceBindRow } from "./enforce-bind-rows.js";
-import type { AnaphorBind, LexWord } from "./types.js";
+import type { AnaphorBind } from "./types.js";
 
 /**
  * What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. In a cite (`cite`), an
@@ -24,8 +23,7 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     // In a cite an unbound topic pronoun is the quoted speaker's topic: the row runs only outside one.
     if (!cite) enforceBindRow("topicUnbound", bind);
     if (bind.kind === "landmark") throw new ConstructionError("hookedJoinUnbound", bind.pronoun.raw);
-    // A lexicon stem's -r is the one you both already know: the row runs only on another stem.
-    if (!isLexiconStemResume(bind.pronoun, tables)) enforceBindRow("resumeUnbound", bind);
+    // A content -r with no earlier match, a name's included, is the one you both already know (pronouns.md#resume-r).
   }
 }
 
@@ -51,17 +49,3 @@ export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void 
   }
 }
 
-/**
- * With no antecedent, **-r** on a lexicon stem is the one you both already know: a published root,
- * a listed compound, or a hook compound on a published root (`vowogalar`). Any other stem needs an
- * earlier word with that whole stem, so the readings never compete.
- */
-function isLexiconStemResume(word: LexWord, tables: ClassifyTables): boolean {
-  if (word.family.kind !== "content") return true;
-  const stem = word.family.roots.join("");
-  if (tables.published.has(stem) || tables.compounds.has(stem)) return true;
-  return ["l", "m"].some((ending) => {
-    const parts = parseHookCompoundCite(stem + ending);
-    return Boolean(parts && tables.published.has(parts.leftRoot) && parts.stem === stem + ending);
-  });
-}

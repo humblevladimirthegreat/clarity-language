@@ -40,6 +40,7 @@ export const grammar = {
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
         { anchor: "pronouns.md#resume-r", quote: "The role letter is the word's role in the new sentence, so it doesn't have to match the antecedent's." },
+        { anchor: "pronouns.md#resume-r", quote: "Quoted words are kept apart the same way, so a resume inside a quote finds only what the quote says, and one outside it never finds a word inside it." },
         { anchor: "pronouns.md#resume-r", quote: "A word built from two roots resumes with its whole stem too." },
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "Like every resume, it takes the most recent word with its stem, so after `welazem` *very*, `welazer` is *very* once more:" },
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "The noun roles `/z/`, `/d/` and `/b/` count as one kind, and every other role letter is a kind of its own." },
@@ -65,7 +66,7 @@ export const grammar = {
       ],
     },
     {
-      // A resume of a lexicon stem with no earlier match: the one you both know (`isLexiconStemResume`,
+      // A resume with no earlier match, a name's included: the one you both know (`enforceBindings` lets it pass,
       // src/parse/enforce-binding.ts).
       id: "resolve.content.unbound",
       shape: "reach",
@@ -79,26 +80,14 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
-        { anchor: "pronouns.md#resume-r", quote: "When nothing earlier matches, `-r` on a word from the lexicon means the one you both already know (*the dog*, meaning the household's dog)." },
+        { anchor: "pronouns.md#resume-r", quote: "When nothing earlier matches, `-r` means the one you both already know (*the dog*, meaning the household's dog)." },
+        { anchor: "pronouns.md#resume-r", quote: "A name works the same way, even one the lexicon doesn't list, such as a new person's or a pet's." },
+        { anchor: "pronouns.md#resume-r", quote: "A resume looks back through the whole conversation, across any change of topic, but never past a [goodbye](word-endings.md#greeting): after one, it finds only what was said since, or else the one you both know." },
         { anchor: "pronouns.md#resume-r", quote: "`debaher` is *the bed* and never points at a bedroom, and here nobody has mentioned a bed:" },
         { anchor: "resume-sense.md#resume-sense", quote: "A pinned resume with no earlier word of that sense works the way plain `-r` does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know." },
       ],
-      accept: ["zodozer vowurol.", "zazozon debahehal vayebel. zalazun debaher vayebel.", "zodozerm vowurol."],
+      accept: ["zodozer vowurol.", "zazozon debahehal vayebel. zalazun debaher vayebel.", "zodozerm vowurol.", "zamananur vowurol.", "zalazun vowurol. zelur vehohel."],
       reject: [],
-    },
-    // A content resume with no antecedent whose stem is no lexicon stem (a name not yet said): `enforceBindings`
-    // (src/parse/enforce-binding.ts) keeps the lexicon lookup and runs this row, a content binding with no antecedent, only
-    // when the lookup fails. A taught rule, so ruled.
-    {
-      id: "resumeUnbound",
-      shape: "predicate",
-      rejection: "resumeUnbound",
-      bind: { kind: "content", state: "unbound" },
-      status: "allowed",
-      message: "an -r resume spells an earlier word's whole stem, or a lexicon stem",
-      cite: { anchor: "pronouns.md#resume-r", quote: "On a name it doesn't list, `-r` needs the name earlier in the conversation." },
-      accept: ["zalazun vowurol. zalazur vehohel."],
-      reject: ["zabubur vowurol.", "zalazun vowurol. zelur vehohel."],
     },
     {
       // The class row of `anaphor:number`; the construction is homed on number-markers.md#number-endings.
@@ -157,7 +146,6 @@ export const grammar = {
     judged: ["pronouns.md", "resume-sense.md"],
     noise: [
       { anchor: "pronouns.md#resume-r", quote: "Ageben has no separate article, and `-r` does that job.", why: "a comparison with English; the rule is `word.ending.r`" },
-      { anchor: "pronouns.md#resume-r", quote: "**Compare with:** the lexicon doesn't list every name (a new person, a pet's name).", why: "a fact of the lexicon; the rule is the next sentence, `resumeUnbound`" },
       { anchor: "pronouns.md#generic-pronoun", quote: "English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening.", why: "describes English" },
       { anchor: "pronouns.md#beginner-fix-it", quote: "Generic *you* is **`eyen`**; **`awan`** is always the person actually listening.", why: "a practice answer" },
       { anchor: "resume-sense.md#resume-further", quote: "These sections take the whole-stem resume from Beginner further: the English it stands for in each role, how to refer back to one sense of a root that has two, and how to change only the role letter to recast the same thing as a doing, a kind, or a manner.", why: "a page overview" },

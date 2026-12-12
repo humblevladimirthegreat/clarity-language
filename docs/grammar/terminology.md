@@ -1112,7 +1112,7 @@ What the talk is about from here on, set only by an `/x/` word: introduce (`xazo
 
 ### Topic stretch
 
-The talk between two topic changes. Each stretch starts the [role pointer](#role-pointer) anchors over, and [tags](#tag-pronoun) carry across.
+The talk between two topic changes, which the topic pronoun reads. [Role pointers](#role-pointer) and [tags](#tag-pronoun) carry across.
 
 [Topic](/topic#topic-resets)
 

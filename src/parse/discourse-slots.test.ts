@@ -51,8 +51,8 @@ describe("discourse slot table", () => {
   it("ends every slot at a goodbye, the carried frame and the supposition for every speaker", () => {
     // A goodbye ends the conversation (word-endings.md#greeting): nothing after it reads a value set before it.
     for (const id of DISCOURSE_SLOTS.map((row) => row.id)) assert.equal(endsAt(id, "goodbye"), true, id);
-    // The goodbye sentence itself still reads the point-backs, the sentence before and the question it answers, so you
-    // can answer, agree or point back as you leave; the carried frame, the topic and the supposition end there.
+    // The goodbye sentence itself still reads `-rth`, hook `-r`, the sentence before and the question it answers, so you
+    // can answer, agree or point back as you leave; for the other slots no page states the goodbye sentence, so they end there.
     const event = DISCOURSE_SLOTS.filter((row) => eventSentenceReads(row.id, "goodbye")).map((row) => row.id);
     assert.deepEqual(event, ["standInBack", "hookResume", "sentenceBefore", "answer"]);
   });
@@ -61,7 +61,13 @@ describe("discourse slot table", () => {
     assert.equal(slotOfLink("carriedFrame carry:channel"), "carriedFrame");
     assert.equal(slotOfLink("standInBack lexReading:standInBack"), "standInBack");
     assert.equal(slotOfLink("polar edge:polar"), "sentenceBefore");
+    assert.equal(slotOfLink("anaphor anaphor:content"), "resume");
+    assert.equal(slotOfLink("anaphor anaphor:pointer"), "rolePointer");
+    assert.equal(slotOfLink("anaphor anaphor:tag"), "tag");
+    assert.equal(slotOfLink("anaphor anaphor:topic"), "topic");
     assert.equal(slotOfLink("standIn lexReading:standIn"), undefined);
+    // Assigning a tag sets the slot; it reads none.
+    assert.equal(slotOfLink("tag slot:tag"), undefined);
   });
 
   it("ends who *you* is only at a new call or anyone's goodbye, and keeps one per speaker", () => {
@@ -79,10 +85,14 @@ describe("discourse slot table", () => {
   });
 
   it("lets only point-backs, the topic and who *you* is into an aside", () => {
+    // spans.md#asides-th: a pronoun or other pointer in an aside may point back to the outer sentence or before it.
     const aside = DISCOURSE_SLOTS.map((row) => `${row.id}: ${slotCellLabel(row.aside)}`);
     assert.deepEqual(aside, [
       "carriedFrame: blocks",
       "topic: passes",
+      "resume: passes",
+      "rolePointer: passes",
+      "tag: passes",
       "standInBack: passes",
       "hookResume: passes",
       "supposition: blocks",

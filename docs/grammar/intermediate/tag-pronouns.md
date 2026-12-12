@@ -23,7 +23,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #naming-with-a-tag: 5 construction homes, 6 rejections, 3 interpreter classes, 32 grammar row cites (src/grammar/)
+- #naming-with-a-tag: 5 construction homes, 6 rejections, 3 interpreter classes, 8 discourse slot cells, 32 grammar row cites (src/grammar/)
 - #tag-pairs: 2 rejections, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tag-pronouns.md
 -->
@@ -262,7 +262,7 @@ Tags fill `/z/`, `/d/`, and `/b/` only. The reason is the one for [role pointers
 
 The [topic pronoun](/topic#topic-pronoun) `zalen` behaves as the recall of a tag that the `/x/` word assigns. It names a participant, takes `-x` (`zalenx`), and takes neither `-r` nor a tag.
 
-A tag on a phrase, a list, or nothing lasts until it is assigned again or the conversation ends with a [goodbye](/word-endings#greeting). It stays assigned however many sentences come between, and a [topic change](topic.md#topic-resets), which a role pointer can't reach back across, does not reset it. So you can reason with a placeholder through other sentences, or through a side topic, and then come back to it. A tag assigned inside a [dependent](/dependents#dependent-clauses), a whole sentence that fills one role in another, holds after it, because the dependent is part of the same conversation. A quote keeps its own tags.
+A tag on a phrase, a list, or nothing lasts until it is assigned again or the conversation ends with a [goodbye](/word-endings#greeting). It stays assigned however many sentences come between, and a [topic change](topic.md#topic-resets) does not reset it. So you can reason with a placeholder through other sentences, or through a side topic, and then come back to it. A tag assigned inside a [dependent](/dependents#dependent-clauses), a whole sentence that fills one role in another, holds after it, because the dependent is part of the same conversation. A quote keeps its own tags.
 
 ### Two tags at once {#tag-pairs}
 <!-- Agent summary: pair = role letter + `w` + two stacked tag vowels + ending: one word for two tagged people or things together. Six stacks, one spelling each whichever tag you name first: `zwaor` A+O (the everyday pair), `zwaer` A+E, `zwoer` O+E, `zwuar` U+A, `zwuor` U+O, `zwuer` U+E (memory aid: `u` first, otherwise `a` before `o` before `e`). `-r` = both together: `zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.` says what `zodozel zwal zogozel zwol zam vowurol. zwar zwor zam veruvol.` says. `-m` (`zwaom`) = their parts in the latest earlier event both took part in. `zwaorx` = A, O, and associates. On `-r` and `-m` both tags must already be assigned. A pair never names a phrase → tag each item (`zodozel zwal zogozel zwol zam`) or the group as one (`zodozel zogozel zam zwal`). `-n` (`zwaon`) = two pseudonyms: both tags free → brings in two real people, and each letter then recalls its own person (`zwaon vowurol. zwan dwon vayebel.`); a `zwan` holds each → recalls both; one held and one free = not a sentence → recall the one and tag the other (`zwan zeyel zwon zam`); a `-l` holds either tag = not a sentence. -->

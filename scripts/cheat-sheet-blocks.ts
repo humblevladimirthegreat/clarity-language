@@ -317,6 +317,9 @@ function boundaryRows(): string {
 const SLOT_NAMES: Record<SlotId, { what: string; readBy: string }> = {
   carriedFrame: { what: "Your frame: a channel, a holder, or NOTIONAL", readBy: "Your later statements with no frame of their own" },
   topic: { what: "The topic", readBy: "A topic pronoun" },
+  resume: { what: "The most recent word with each stem", readBy: "A resume on `-r`" },
+  rolePointer: { what: "The latest sentence with someone in each part", readBy: "A role pointer" },
+  tag: { what: "Who each tag names", readBy: "A tag on `-r`" },
   standInBack: { what: "The latest content of each kind", readBy: "A stand-in on `-rth`" },
   hookResume: { what: "The latest landmark", readBy: "A hook on `-r`" },
   supposition: { what: "The NOTIONAL supposition", readBy: "A question with NOTIONAL" },

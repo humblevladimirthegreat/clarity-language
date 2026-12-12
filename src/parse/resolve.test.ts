@@ -52,7 +52,9 @@ describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
   });
 
   it("never binds a short cut of the root", () => {
-    assert.throws(() => parseText("zululon vuwalal. zulur vayul."), /whole stem/);
+    // With no word of its own stem earlier, `zulur` is the one you both know, never Ululon.
+    const { anaphors } = resolveOf("zululon vuwalal. zulur vayul.");
+    assert.equal(anaphors.find((a) => a.pronoun.raw === "zulur")?.antecedent, undefined);
   });
 
   it("binds zudavar to the dog, skipping the book", () => {
@@ -449,13 +451,24 @@ describe("resolve — topic (topic.md#topic)", () => {
     assert.throws(() => parseText("azozon. alazun. xazozon zalen vowurol. azozon. alazun. zalen vehohel."), /topic pronoun/);
   });
 
-  it("restarts the role pointers at every topic change", () => {
-    assert.throws(() => parseText("zazozon vowurol. xalazun zwuzer vehohel."), /role pointer/);
+  it("keeps the role pointers across a topic change (pronouns.md#role-pointers)", () => {
+    assert.deepEqual(pointers("zazozon vowurol. xalazun zwuzer vehohel."), ["zwuzer→zazozon"]);
     assert.deepEqual(pointers("zazozon vowurol. xazozor zalazun veruvol. zwuzer vehohel."), ["zwuzer→zalazun"]);
+    // A return to the current topic clears nothing either.
+    assert.deepEqual(pointers("xazozon zalazun vowurol. xazozor zwuzer vehohel."), ["zwuzer→zalazun"]);
   });
 
-  it("starts a new stretch when the current topic is returned to", () => {
-    assert.throws(() => parseText("xazozon zalazun vowurol. xazozor zwuzer vehohel."), /role pointer/);
+  it("ends the role pointers and the resumes at a goodbye (pronouns.md#resume-r, pronouns.md#role-pointers)", () => {
+    assert.throws(() => parseText("alazuxan. zazozon vowurol. yaol alazuxun. zwuzer vehohel."), /role pointer/);
+    const resume = (text: string) => resolveOf(text).anaphors.find((a) => a.pronoun.raw === "zazozor");
+    assert.equal(resume("alazuxan. zazozon vowurol. zazozor vehohel. yaol alazuxun.")?.antecedent?.raw, "zazozon");
+    // After the goodbye nothing earlier matches, so the resume is the Azozon you both know.
+    assert.equal(resume("alazuxan. zazozon vowurol. yaol alazuxun. zazozor vehohel.")?.antecedent, undefined);
+  });
+
+  it("keeps a quote's words out of a resume's and a pointer's reach", () => {
+    assert.equal(resolveOf("zalazun vezuyol d[zodozel vowurol]. zodozer vehohel.").anaphors.find((a) => a.pronoun.raw === "zodozer")?.antecedent, undefined);
+    assert.deepEqual(pointers("zalazun vezuyol d[zazozon vowurol]. zwuzer vehohel."), ["zwuzer→zalazun"]);
   });
 
   it("lets a return to a linker stand as that linker again", () => {
@@ -474,9 +487,9 @@ describe("resolve — topic (topic.md#topic)", () => {
     assert.deepEqual(topics("zarowel gerulol. xerulor zalen gelazem."), ["zalen→xerulor"]);
     assert.deepEqual(topics("zarowel welazem gerulol. xelazer zalen gelazem."), ["zalen→xelazer"]);
     assert.deepEqual(topics("zalazun hewem blazozon vemowul. xewer zalen gelazem."), ["zalen→xewer"]);
-    // It replaces an earlier topic and starts a new stretch, and a later return brings the earlier topic back.
+    // It replaces an earlier topic, a role pointer reaches across it, and a later return brings the earlier topic back.
     assert.deepEqual(topics("xazozon zalen vemowul. zalazun vabuvul. xemowur zalen vozumul."), ["zalen→xazozon", "zalen→xemowur"]);
-    assert.throws(() => parseText("xazozon zalazun vemowul. xemowur zwuzer vozumul."), /role pointer/);
+    assert.deepEqual(pointers("xazozon zalazun vemowul. xemowur zwuzer vozumul."), ["zwuzer→zalazun"]);
     assert.deepEqual(topics("zazozon vemowul. xemowur zalen gelazem. xazozor zalen vozumul."), ["zalen→xemowur", "zalen→xazozor"]);
   });
 

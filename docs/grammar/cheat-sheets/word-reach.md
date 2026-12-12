@@ -104,6 +104,9 @@ Most words stop at the period ([what carries past a period](/word-reach#past-the
 |--------------|---------|-----------|----------|--------------|---------------|-------|
 | Your frame: a channel, a holder, or NOTIONAL | Your later statements with no frame of their own | [a new one](/evidentiality#carry-forward), [a written statement word](/evidentiality#carry-forward), [*by the way*](/evidentiality#carry-forward), [a goodbye by either speaker](/evidentiality#carry-forward) | [each their own](/evidentiality#carry-forward) | [no](/evidentiality#carry-forward) | [no](/spans#asides-th) | I |
 | The topic | A topic pronoun | [a new one](/topic#topic), [*by the way*](/topic#topic), [*next*](/topic#topic), [a goodbye](/topic#topic) | [shared](/topic#topic) | [no](/topic#topic-dependents) | [yes](/quote-contents#topic-quotes) | I |
+| The most recent word with each stem | A resume on `-r` | [a new one](/pronouns#resume-r), [a goodbye](/pronouns#resume-r) | [shared](/pronouns#resume-r) | [no](/pronouns#resume-r) | [yes](/spans#asides-th) | B |
+| The latest sentence with someone in each part | A role pointer | [a new one](/pronouns#role-pointers), [a goodbye](/pronouns#role-pointers) | [shared](/pronouns#role-pointers) | [no](/pronouns#role-pointers) | [yes](/spans#asides-th) | B |
+| Who each tag names | A tag on `-r` | [a new one](/tag-pronouns#naming-with-a-tag), [a goodbye](/tag-pronouns#naming-with-a-tag) | [shared](/tag-pronouns#naming-with-a-tag) | [no](/tag-pronouns#naming-with-a-tag) | [yes](/spans#asides-th) | I |
 | The latest content of each kind | A stand-in on `-rth` | [a new one](/stand-in-vowels#stand-in-back), [a goodbye, for the sentences after it](/stand-in-vowels#stand-in-back) | [shared](/stand-in-vowels#stand-in-back) | [no](/stand-in-vowels#stand-in-back) | [yes](/spans#asides-th) | I |
 | The latest landmark | A hook on `-r` | [a new one](/in-clause-hooks#hook-resume), [a goodbye, for the sentences after it](/in-clause-hooks#hook-resume) | [shared](/in-clause-hooks#hook-resume) | [no](/in-clause-hooks#hook-resume) | [yes](/spans#asides-th) | I |
 | The NOTIONAL supposition | A question with NOTIONAL | [a new one](/notional#follow-up-endings-notional), [a written statement word](/evidentiality#carry-forward), [*by the way*](/evidentiality#carry-forward), [a goodbye by either speaker](/evidentiality#carry-forward) | [shared](/notional#notional-as-if-framing) | [no](/notional#notional-as-if-framing) | [no](/spans#asides-th) | I |
@@ -112,13 +115,5 @@ Most words stop at the period ([what carries past a period](/word-reach#past-the
 | Who *you* is | `zawan` (*you*) in a turn with no call | [a new one](/speech-moves#vocative), [a goodbye by either speaker](/speech-moves#vocative) | [each their own](/speech-moves#vocative) | [no](/spans#exact-approximate-proper) | [yes](/spans#asides-th) | B |
 | Who *you all* is: everyone you have called | `zawanx` (*you all*) | [a goodbye by either speaker](/collectives#addressing-several-people) | [each their own](/collectives#addressing-several-people) | [no](/collectives#addressing-several-people) | [yes](/collectives#addressing-several-people) | I |
 <!-- /generated -->
-
-Three more pointers carry on too:
-
-| What carries | Read by | Ends with | Stage |
-|--------------|---------|-----------|-------|
-| The most recent word with each stem | A resume on `-r`, such as `zazozor` | [a newer word with that stem](/pronouns#resume-r) | B |
-| The latest sentence with someone in each part | A role pointer, such as `zwuzer` | [a topic change](/pronouns#role-pointers) | B |
-| Who each tag names | A tag on `-r`, such as `zwar` | [a newer `zwal`](/tag-pronouns#naming-with-a-tag), [a goodbye](/tag-pronouns#naming-with-a-tag) | I |
 
 A sentence that starts with `xan` reads as one that starts with *next* (`xevewom`), so it ends the topic too ([sentence linkers](/sentence-linkers#sentence-linkers)).

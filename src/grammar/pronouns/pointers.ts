@@ -225,10 +225,11 @@ export const grammar = {
       message: "a role pointer needs an earlier predicate with that role filled (a: with someone else in it; u: with that role unsaid)",
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence." },
-        { anchor: "pronouns.md#role-pointers", quote: "Only a topic change (an `/x/` word that says what the talk is about from here on) stops it." },
+        { anchor: "pronouns.md#role-pointers", quote: "Only a [goodbye](word-endings.md#greeting) stops it." },
+        { anchor: "pronouns.md#role-pointers", quote: "Quoted words are kept apart: a pointer inside a quote finds only a sentence the quote holds, and one outside it never finds a sentence inside it." },
       ],
-      accept: ["zazozon vowurol. zwuzer vehohel."],
-      reject: ["zwuzer vehohel.", "zalazun vowurol. zwuzar vehohel.", "zalazun vowurol. zwuzur vehohel.", "zazozon vowurol. xodozel. zwuzer vehohel."],
+      accept: ["zazozon vowurol. zwuzer vehohel.", "zazozon vowurol. xodozel. zwuzer vehohel."],
+      reject: ["zwuzer vehohel.", "zalazun vowurol. zwuzar vehohel.", "zalazun vowurol. zwuzur vehohel.", "alazuxan. zazozon vowurol. yaol alazuxun. zwuzer vehohel."],
     },
     {
       id: "pointerOwnSlot",
