@@ -22612,5 +22612,270 @@
       "id": "simplify-speech-spans-boxes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T17:17:22.965Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "park-cleared"
+    },
+    "seq": 1267,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:17:24.579Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 1268,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:17:29.871Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "park-cleared"
+    },
+    "seq": 1269,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:17:31.553Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase before phase 4, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 1270,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:24:28.614Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-started",
+      "session": "f024ce7c-e416-43b6-9c77-796e52e3e9a9"
+    },
+    "seq": 1271,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:24:30.396Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 1.54
+      },
+      "finished": "4",
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 1.54
+      }
+    },
+    "seq": 1272,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:24:30.549Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "finishing"
+    },
+    "seq": 1273,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:24:30.577Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:24:30.574Z",
+      "id": "lean-tests-git-mocks",
+      "kind": "step-begun",
+      "main": "6d3d012705a85f87f2440d935c72f0ee0319ccf5",
+      "step": "retro",
+      "tip": "d21bf66dcaa4e3ed6290c5bc91f6e78df3ed1264"
+    },
+    "seq": 1274,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:13.811Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2
+      }
+    },
+    "seq": 1275,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:13.836Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:30:13.831Z",
+      "id": "lean-tests-git-mocks",
+      "kind": "step-begun",
+      "main": "6d3d012705a85f87f2440d935c72f0ee0319ccf5",
+      "step": "rebase",
+      "tip": "4dfafd66d3919fe93c113506aa8a871bf4ebeb27"
+    },
+    "seq": 1276,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:17.241Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:30:17.236Z",
+      "id": "lean-tests-git-mocks",
+      "kind": "step-begun",
+      "main": "6d3d012705a85f87f2440d935c72f0ee0319ccf5",
+      "step": "merge",
+      "tip": "eb6455629dbfe7c0310879dd4d24fd9fd6c07c6c"
+    },
+    "seq": 1277,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:17.490Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:30:17.486Z",
+      "id": "lean-tests-git-mocks",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "fold",
+      "tip": "eb6455629dbfe7c0310879dd4d24fd9fd6c07c6c"
+    },
+    "seq": 1278,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:17.761Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:30:17.758Z",
+      "id": "lean-tests-git-mocks",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "cleanup",
+      "tip": "eb6455629dbfe7c0310879dd4d24fd9fd6c07c6c"
+    },
+    "seq": 1279,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:17.956Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "done"
+    },
+    "seq": 1280,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
   }
 ]

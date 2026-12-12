@@ -10,25 +10,6 @@
       }
     ],
     "finished": [],
-    "park": {
-      "at": "2026-12-12T16:44:04.916Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-12T17:03:55.131Z",
-            "text": "a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source."
-          },
-          "confidence": null,
-          "n": 1,
-          "recommendation": "a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source.",
-          "text": "How Part 1 gets `resolve.carry.channel`, `resolve.carry.holder`, `resolve.carry.notional` and `resolve.supposition` counted. The story assumed the pages lacked an example; they have one, and the gap is in the construction trace.\n   a. Extend `addResolveConstructions` in `src/parse/construction-trace.ts` to add `resolve.carry.<kind>` for each frame in `ResolveInfo.carried`, and `resolve.supposition` for a NOTIONAL question asked inside a supposition in force before it (from `carriedFrames` in `src/parse/carry.ts`). Then add the story's drill items to the three Practice sections.\n   b. Leave the trace alone and have `scripts/lint-ageben-docs.ts` run the reader on multi-sentence spans and collect the link keys.\n   c. Drop the coverage requirement for the four rows (a weaker check).\n   **Recommendation:** a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source."
-        }
-      ],
-      "lifted": "2026-12-12T17:03:55.131Z",
-      "phase": "1"
-    },
     "phase": "1",
     "phases": [
       "1"
@@ -52,6 +33,20 @@
         "shared": true,
         "step": "phase 1",
         "usd": 1.46
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
       }
     ],
     "status": "running",
