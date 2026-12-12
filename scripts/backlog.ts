@@ -27,7 +27,7 @@ import { CLOUD_OWNED, type Command, SESSION_OWNED } from "./lib/backlog-commands
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
-import { upgradeDryRun } from "./lib/backlog-upgrade-dry-run.ts";
+import { upgradeDryRun } from "./lib/backlog-store-upgrade-dry-run.ts";
 import { allUnderWay, fillSlots, forceNextWaits, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";

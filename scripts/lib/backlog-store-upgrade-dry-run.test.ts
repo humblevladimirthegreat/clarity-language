@@ -3,14 +3,14 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { run } from "../backlog.ts";
 import { backlogRules } from "./backlog-commands.ts";
-import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
-import { upgradeDryRun } from "./backlog-upgrade-dry-run.ts";
+import { createStore, openStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
+import { upgradeDryRun } from "./backlog-store-upgrade-dry-run.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
+import { storyId } from "./plan-paths.ts";
 import { processStartTicks, writeLock } from "./runner-lock.ts";
 
 // test-process: own
@@ -25,7 +25,7 @@ describe("upgradeDryRun", () => {
   let root: MainCheckout;
   let file: string;
   before(() => {
-    const dir = mkdtempSync(join(tmpdir(), "backlog-upgrade-dry-run-"));
+    const dir = mkdtempSync(join(tmpdir(), "backlog-store-upgrade-dry-run-"));
     execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
     root = mainCheckout(dir);
     file = join(root, ".git", "backlog", "store.db");
@@ -43,12 +43,12 @@ describe("upgradeDryRun", () => {
 
   it("upgrades a copy that holds a commit still in the WAL file, prints what would change, and leaves the store's files as they were", () => {
     seed(V);
-    // A writer that never checkpoints: its commit is in store.db-wal and not in store.db, as a live runner's may be.
-    const writer = new DatabaseSync(file);
+    // A writer left open: its small commit stays in store.db-wal, short of SQLite's automatic checkpoint, and is not in
+    // store.db, as a live runner's may be. The store's module alone opens SQLite, so the commit goes through it.
+    const writer = openStore(file, backlogRules);
     try {
-      writer.exec("PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;");
-      writer.prepare("INSERT INTO records (kind, id, json) VALUES ('story', 'late', ?)").run(JSON.stringify(RECORD));
-      writer.prepare("INSERT INTO events (seq, at, by, kind, id, command) VALUES (2, ?, 'user', 'story', 'late', '{}')").run(AT);
+      const marked = writer.apply({ kind: "marked-done", id: storyId("late"), reason: "a commit still in the WAL file" }, "user");
+      assert.equal(marked.ok, true, JSON.stringify(marked));
       const was = bytes();
       const steps = {
         [V]: (store: StoreUpgrade) => {
