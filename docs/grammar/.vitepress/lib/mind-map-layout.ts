@@ -218,8 +218,11 @@ export function layoutMap(
   const crossLines: CrossLine[] = []
   for (const p of nodes) {
     for (const link of p.node.crossLinks) {
+      // The path runs from the whole map's root; a view of one branch starts it at that branch.
+      const start = link.path.indexOf(root.id)
+      if (start < 0) continue
       let end: PlacedNode | undefined
-      for (const id of link.path) {
+      for (const id of link.path.slice(start)) {
         const hit = byId.get(id)
         if (!hit) break
         end = hit
@@ -266,12 +269,14 @@ export function bracketLabel(bracket: Bracket, english: boolean): string {
 }
 
 /**
- * Where a cross-link's target sits when a fold hides it: the labels on its path between the root and the target
- * (the root's own label when there are none), or `null` while no node above the target is folded. The CLI's
- * *also in: A > B* reads the same way.
+ * Where a cross-link's target sits when a fold hides it, or when it lies outside the branch shown (`view`, the id of
+ * the node the view starts at; the whole map by default): the labels on its path between the root and the target
+ * (the root's own label when there are none), or `null` while the target shows. The CLI's *also in: A > B* reads the
+ * same way.
  */
-export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean): string[] | null {
-  if (!link.path.slice(0, -1).some((id) => folded.has(id))) return null
+export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean, view = root.id): string[] | null {
+  const start = link.path.indexOf(view)
+  if (start >= 0 && !link.path.slice(start, -1).some((id) => folded.has(id))) return null
   const byId = new Map<string, MapNode>()
   const walk = (node: MapNode) => {
     byId.set(node.id, node)
@@ -289,12 +294,36 @@ export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLi
 /** A cross-link as a card shows it: its label (the target's gloss in English mode) and `alsoIn` while a fold hides the target. */
 export type LinkView = { label: string; alsoIn: string[] | null }
 
-export function linkView(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean): LinkView {
+export function linkView(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean, view = root.id): LinkView {
   let label = link.label
   if (english) {
     const find = (node: MapNode): MapNode | undefined =>
       node.id === link.to ? node : node.children.reduce<MapNode | undefined>((hit, c) => hit ?? find(c), undefined)
     label = find(root)?.gloss || label
   }
-  return { label, alsoIn: alsoIn(root, folded, link, english) }
+  return { label, alsoIn: alsoIn(root, folded, link, english, view) }
+}
+
+/**
+ * The nodes from the root down to the node `id`, both ends included, or `null` when the tree has no such node. The
+ * last is the branch a zoomed view shows; the ones before it are its breadcrumb.
+ */
+export function pathTo(root: MapNode, id: string): MapNode[] | null {
+  if (root.id === id) return [root]
+  for (const child of root.children) {
+    const below = pathTo(child, id)
+    if (below) return [root, ...below]
+  }
+  return null
+}
+
+/** The ids a view starting at `root` folds to show `layers` layers below it, counted from `root`, not the whole map. */
+export function foldedBelow(root: MapNode, layers: number): Set<string> {
+  const out = new Set<string>()
+  const walk = (node: MapNode) => {
+    if (node.depth - root.depth >= layers && node.count > 0) out.add(node.id)
+    node.children.forEach(walk)
+  }
+  walk(root)
+  return out
 }

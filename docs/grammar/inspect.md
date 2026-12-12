@@ -9,18 +9,11 @@ Inbound links: npm run page-refs -- inspect.md
 
 # Inspect
 
-Paste Ageben into the box, then click or highlight a word. A floating inspect card shows its part of speech, reference ending, lexicon or overlay gloss, and morph chips. A word that fails stays in the text and gets an error card. To inspect a construction, highlight a join, a span fence, or an island brace (`{` / `}`). To link to a sentence, end this page's address with ?text= followed by the URL-encoded Ageben.
+Paste Ageben into the box below to analyze its gloss.
 
-Some words frame the whole clause, such as a stance or an intention. When the sentence parses, the card for such a word also names its kind, how far it reaches, and which other framing words it covers or is covered by. Each kind links to its entry in the terminology page, and the card links to the section that teaches the word. When a sentence has two or more framings over the whole clause, a short list under it says which one covers which, which pairs no rule orders (*not settled*), and which framings carry over from an earlier sentence. Use the list to check that several framings together mean what you meant before you rely on the word order.
+<GlossViewer>
 
-| Control | What it does |
-|---------|--------------|
-| **IPA:** | Shows a transcription of the spoken forms below the input, using the phonology letter table, with syllable dots. Writing shorthand and span brackets expand to their spoken forms first. Foreign `<>` interiors and compact loan words are skipped, because they are not Ageben phonology. |
-| **Copy Translation Prompt** | Copies a prompt that asks an LLM (an AI language model) to translate the input into English, one numbered line per input line. Use a capable model, such as a recent Claude model. |
-
-<GlossViewer />
-
-Click **Map** to see the passage drawn as a tree of boxes, called nodes, that you can fold. The tree starts at the passage's topic. Under the topic each sentence has one node, and under each sentence are its roles (subject, object and so on). Those two layers show at first, and the details below them start folded.
+The **Map View** shows the passage drawn as a tree of nodes, starting from the passage's topic.
 
 | On the map | What it shows |
 |------------|---------------|
@@ -30,12 +23,7 @@ Click **Map** to see the passage drawn as a tree of boxes, called nodes, that yo
 | A numbered marker (①, ②) | Pairs a member of one list with the member of another list that goes with it. Both carry the same number. |
 | Raw text in a node | Holds a sentence that doesn't parse, in its place in the tree. |
 
-| Control | What it does |
-|---------|--------------|
-| **Gloss** / **Map** | Switches between the word-by-word gloss and the tree. |
-| **Layers** | Sets how many layers show, from 1 to 3, with the rest folded. It starts at 2. Your browser remembers the choice. |
-| **English labels** | Shows each node's English gloss in place of the Ageben word. |
-| A node | Folds or unfolds when you click its fold button, or press Enter or Space on it. The arrow keys move between nodes. |
+</GlossViewer>
 
 ## English helper
 <!-- Agent summary: Input = English. Output, clause by clause = the roots and grammar sections that could express each word; suggestions only, never the finished sentence. Word with several jobs (by, for, could) → all shown side by side; pick by meaning. Dashed suggestion = not a dictionary match: a related WordNet word, a pattern the lessons teach, or a compound built for this word. Words with no suggestion are listed at the end. Force a reading with a suffix: saw/n, saw/v, light/adj, fast/adv. -->

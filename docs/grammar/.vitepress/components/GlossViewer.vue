@@ -158,6 +158,10 @@ onBeforeUnmount(() => {
       aria-label="Ageben text"
       :disabled="status !== 'ready'"
     />
+    <p v-if="status === 'ready' && morphLine" class="morph">
+      <span class="morph-label">Morph gloss</span>
+      <code>{{ morphLine }}</code>
+    </p>
     <p v-if="ipaPreview" class="ipa" lang="und-Latn-fonipa">IPA: {{ ipaPreview }}</p>
     <div class="prompt-row">
       <button type="button" class="prompt-button" :disabled="!canCopyPrompt" @click="copyPrompt">
@@ -169,14 +173,6 @@ onBeforeUnmount(() => {
       </span>
     </div>
     <p v-if="promptError" class="warn" role="status">{{ promptError }}</p>
-    <p class="hint">
-      Hover for a short gloss. The morph gloss below shows phrase structure: <code>[ … ]</code> groups a unit, and labels such as <code>NAME[…]</code> or <code>CITE[…]</code> mark packages. Click or highlight a word for a floating inspect card. Highlight a
-      join or span fence, or click a <code>SCOPE</code> label, to inspect the construction. Pin or press Enter for the
-      full breakdown beside the stream. Copy uses the romanized surface form (not English). Arrow
-      keys walk words; <kbd>g</kbd> opens Why; <kbd>Esc</kbd>
-      closes the card. IPA expands number shorthand and span brackets. Foreign
-      <code>&lt;&gt;</code> interiors and compact loans are skipped.
-    </p>
     <p v-if="status === 'error'" class="warn">Could not load lexicon. {{ errorMessage }}</p>
     <p v-else-if="deferredParseError" class="warn" role="status">{{ deferredParseError }}</p>
     <div v-if="status === 'ready'" class="view-switch" role="group" aria-label="View">
@@ -187,10 +183,17 @@ onBeforeUnmount(() => {
     <ClientOnly v-if="status === 'ready' && view === 'map' && tree">
       <MindMap :tree="tree" />
     </ClientOnly>
-    <p v-if="status === 'ready' && morphLine" class="morph">
-      <span class="morph-label">Morph gloss</span>
-      <code>{{ morphLine }}</code>
+    <p v-if="view === 'gloss'" class="hint">
+      Hover for a short gloss. The morph gloss above shows phrase structure: <code>[ … ]</code> groups a unit, and labels such as <code>NAME[…]</code> or <code>CITE[…]</code> mark packages. Click or highlight a word for a floating inspect card. Highlight a
+      join or span fence, or click a <code>SCOPE</code> label, to inspect the construction. Pin or press Enter for the
+      full breakdown beside the stream. Copy uses the romanized surface form (not English). Arrow
+      keys walk words; <kbd>g</kbd> opens Why; <kbd>Esc</kbd>
+      closes the card. IPA expands number shorthand and span brackets. Foreign
+      <code>&lt;&gt;</code> interiors and compact loans are skipped.
     </p>
+    <div v-if="view === 'map'" class="map-help">
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -290,6 +293,10 @@ textarea:focus {
   margin: 0.65rem 0 1rem;
   color: var(--vp-c-text-2);
   font-size: 0.9rem;
+}
+
+.map-help {
+  margin-top: 1rem;
 }
 
 .morph {

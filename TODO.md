@@ -10,6 +10,7 @@ https://discord.gg/CAMGw2Akhc
 npm run run-queue -- --ceiling 99
 npm run run-queue -- --resume
 npm run runner-ui
+npm run release
 
 # TODO
 -cool features mind map
