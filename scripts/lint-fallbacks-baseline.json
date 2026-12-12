@@ -66,9 +66,6 @@
   "scripts/lib/cluster-size.ts": {
     "catch-all": 1
   },
-  "scripts/lib/deps.ts": {
-    "catch-all": 2
-  },
   "scripts/lib/doc-reads-preload.cjs": {
     "catch-all": 3
   },
@@ -104,15 +101,6 @@
   },
   "scripts/lib/main-commit.ts": {
     "catch-all": 2
-  },
-  "scripts/lib/meta-docs-identifiers.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/meta-docs-paths.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/meta-docs-retired.ts": {
-    "catch-all": 1
   },
   "scripts/lib/node-modules-sync.ts": {
     "catch-all": 2
@@ -168,9 +156,6 @@
   "scripts/lib/verify.ts": {
     "catch-all": 1
   },
-  "scripts/lint-cheat-sheets.ts": {
-    "catch-all": 1
-  },
   "scripts/lint-md-balance.mjs": {
     "catch-all": 1
   },
@@ -201,9 +186,6 @@
   },
   "scripts/rename-language.ts": {
     "catch-all": 1
-  },
-  "scripts/retie-docs.ts": {
-    "catch-all": 3
   },
   "scripts/runner-ui.ts": {
     "catch-all": 5

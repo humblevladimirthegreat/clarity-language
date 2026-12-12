@@ -199,6 +199,7 @@ describe("the command", () => {
     const root = mkdtempSync(join(tmpdir(), "lint-meta-docs-"));
     try {
       mkdirSync(join(root, "scripts/lib"), { recursive: true });
+      mkdirSync(join(root, "src"));
       const records = ["meta-docs-sizes.json", "meta-docs-task-sizes.json", "meta-docs-agent-caps.json"].map((name) => `scripts/lib/${name}`);
       for (const file of ["package.json", ...records]) copyFileSync(join(REPO_ROOT, file), join(root, file));
       writeFileSync(join(root, "scripts/a.ts"), "// see docs/meta/glosses.md#nope\nexport const A = 1;\n");

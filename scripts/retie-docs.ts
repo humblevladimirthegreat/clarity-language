@@ -7,18 +7,17 @@
  * their Ageben: named-word names, quoted payloads, morph lines, and heading anchors.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../src/claritish-keywords.js";
 import { CLOSED_ENTRIES, HOUSE_CAST, closedRootsIn, namedEnglish } from "../src/closed-roots.js";
 import { parseCompoundCsv, validateCompoundRows } from "../src/lexicon-compounds.js";
-import { ensureFrequencyFile, loadFrequencyRanks } from "../src/lexicon-place.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { ENGLISH_IN_CODE } from "../src/lint/ageben-docs.js";
 import { loadDefaultTables } from "../src/parse/index.js";
-import { parseWord } from "../src/parse/word.js";
+import { tryParseWord } from "../src/parse/try-parse.js";
 import { headingIdRenames, relinkMarkdown, relinkOverlayAnchors, type AnchorRenames } from "../src/retie/anchors.js";
 import { mergeFollowPairs } from "../src/retie/follow.js";
 import { finishFollow, rewriteMarkdown, type RetieMarkdownResult } from "../src/retie/markdown.js";
@@ -38,6 +37,7 @@ import { lexiconConverted, retieTables } from "../src/retie/tables.js";
 import { verifyRetiedSpans } from "../src/retie/verify.js";
 import { REPO_ROOT, dataPath, grammarFile } from "../src/repo-paths.js";
 import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "./lib/plan-paths.js";
+import { commonEnglish, rebuildGoldens } from "./lib/retie-steps.ts";
 import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf, listFixtures } from "../src/retie/fixtures.js";
 import { applyResumeKeeps, bareResumeDrift, newLintFindings, rootsInUse } from "../src/retie/drift.js";
 
@@ -72,8 +72,6 @@ const SOURCE_SKIP = [
 const fixtureDir = join(REPO_ROOT, "src", "interpret", "fixtures");
 /** Spec fixtures: the same line format (parseProbe's), retied the same way. */
 const specFixtureDir = join(REPO_ROOT, "src", "spec", "fixtures");
-/** Frequency rank below which a word counts as common English for review. */
-const COMMON_ENGLISH_RANK = 30000;
 
 const cli = defineCli({
   summary:
@@ -139,20 +137,6 @@ function listSource(dir: string): string[] {
     }
   }
   return out.sort();
-}
-
-async function commonEnglish(): Promise<Set<string>> {
-  try {
-    await ensureFrequencyFile();
-  } catch {
-    console.warn("English word list unavailable; English-word review limited to the doc lint's list.");
-    return new Set(ENGLISH_IN_CODE);
-  }
-  const words = new Set(ENGLISH_IN_CODE);
-  for (const [word, rank] of loadFrequencyRanks()) {
-    if (rank <= COMMON_ENGLISH_RANK) words.add(word);
-  }
-  return words;
 }
 
 type MapFileState = { appliedAt?: string };
@@ -222,14 +206,7 @@ async function main(): Promise<void> {
     block(`map  already applied at ${mapState.appliedAt}; a second retie would chain old → new → newer`);
   }
   // Old spellings the word grammar cannot read would be skipped silently.
-  for (const oldRoot of unreadableOldRoots(map, (word) => {
-    try {
-      parseWord(word);
-      return true;
-    } catch {
-      return false;
-    }
-  })) {
+  for (const oldRoot of unreadableOldRoots(map, (word) => tryParseWord(word) !== undefined)) {
     block(`map  old root ${oldRoot} is not a legal spelling now; do spelling-rule passes before convert-word --lexicon or after the retie`);
   }
   // A collision only a backlog file or plan sees (a coined form there) is its to fix, not a block.
@@ -513,15 +490,7 @@ async function main(): Promise<void> {
     const golden = fixtureRaw.has(file) ? goldenOf(file) : null;
     return golden && existsSync(golden) ? [golden] : [];
   });
-  if (goldens.length > 0) {
-    for (const golden of goldens) unlinkSync(golden);
-    console.log(`rebuilding ${goldens.length} solver golden(s): ${goldens.map((golden) => relative(REPO_ROOT, golden)).join(", ")}`);
-    try {
-      execFileSync("npx", ["--no-install", "tsx", "--test", "src/interpret/translate.test.ts"], { cwd: REPO_ROOT, stdio: "ignore" });
-    } catch {
-      console.warn("translate.test.ts failed after the rebuild: a retied fixture has a reading with no row; read npm test");
-    }
-  }
+  if (goldens.length > 0) rebuildGoldens(goldens);
 
   // Files generated from the lexicon, and each heading's row block (from the retied rows under
   // src/grammar/): regenerate rather than retie.

@@ -223,4 +223,8 @@ describe("loadDeclared", () => {
     const d = loadDeclared(REPO_ROOT);
     assert.ok(d.names.has("loadDeclared") && d.names.has("IDENTIFIER_ALLOW") && d.members.has("libraries"));
   });
+
+  it("throws on a source folder that is missing, rather than checking fewer files", () => {
+    assert.throws(() => listSources(REPO_ROOT, ["no-such-folder"]), /identifiers: cannot list .*no-such-folder/);
+  });
 });

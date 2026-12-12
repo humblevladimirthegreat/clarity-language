@@ -207,8 +207,9 @@ function decodes(id: string): boolean {
   try {
     decodeURIComponent(id);
     return true;
-  } catch {
-    return false;
+  } catch (e) {
+    if (e instanceof URIError) return false;
+    throw e;
   }
 }
 

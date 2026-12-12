@@ -93,7 +93,9 @@ function loadPage(page: string) {
     try {
       const path = existsSync(join(grammarDir, page)) ? join(grammarDir, page) : grammarFile(basename(page));
       markdown = readFileSync(path, "utf8");
-    } catch {
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      // fallback: a link to a missing page is reported by the caller as landing in no section
       pageCache.set(page, null);
       return null;
     }

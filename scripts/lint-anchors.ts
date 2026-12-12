@@ -132,7 +132,7 @@ export function linkTargetFile(file: string, href: string): string | undefined {
   if (href === "") return file;
   const path = href.split("?")[0]!;
   if (path.startsWith("/")) {
-    if (!isGrammar(file)) return;
+    if (!isGrammar(file) || (/\.\w+$/.test(path) && !/\.(?:md|html)$/.test(path))) return;
     const key = resolveLinkPage(file, path);
     return key ? pageKeyFile(key) : undefined;
   }
@@ -177,6 +177,7 @@ export function deadAnchors(files: readonly string[], read: (file: string) => st
       const target = linkTargetFile(file, link.href);
       if (!target) continue;
       const published = idsOf(target);
+      // fallback: a target page that does not exist is deadPageLinks' finding, reported once there
       if (!published || published.has(link.id) || redirected(target, link.id)) continue;
       out.push({ file, line: link.line, target, id: link.id });
     }
@@ -185,9 +186,9 @@ export function deadAnchors(files: readonly string[], read: (file: string) => st
 }
 
 /**
- * Relative `.md` links in the given files whose target page does not exist (`read` returns
- * `undefined`). A grammar link resolves the way the site does (`resolveLinkPage`, or its plain
- * path), so one the site reaches is not dead.
+ * Page links in the given files whose target page does not exist (`read` returns `undefined`): every link
+ * `linkTargetFile` reads as a page, site-absolute and extensionless grammar links included. A grammar link
+ * resolves the way the site does (`resolveLinkPage`, or its plain path), so one the site reaches is not dead.
  */
 export function deadPageLinks(files: readonly string[], read: (file: string) => string | undefined): DeadPageLink[] {
   const out: DeadPageLink[] = [];
@@ -197,11 +198,10 @@ export function deadPageLinks(files: readonly string[], read: (file: string) => 
     const text = blankCode(markdown);
     for (const m of text.matchAll(/\]\(<?([^)\s#>]*)(?:#[^)\s>]*)?>?(?:\s+"[^"]*")?\)/g)) {
       const href = m[1]!;
-      const path = href.split("?")[0]!;
-      if (path.startsWith("/") || EXTERNAL.test(path) || !path.endsWith(".md")) continue;
+      if (href === "") continue;
       const target = linkTargetFile(file, href);
       // The site also reaches a grammar page by its plain path (a cheat sheet's bare same-folder name).
-      if (!target || read(target) !== undefined || read(resolve(dirname(file), path)) !== undefined) continue;
+      if (!target || read(target) !== undefined || read(resolve(dirname(file), href.split("?")[0]!)) !== undefined) continue;
       out.push({ file, line: text.slice(0, m.index).split("\n").length, href, target });
     }
   }

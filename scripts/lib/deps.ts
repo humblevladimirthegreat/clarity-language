@@ -590,15 +590,20 @@ export function findUses(service: ts.LanguageService, name: string, inFile?: str
 const SOURCE_FILE = /\.(?:[cm]?ts|[cm]?js|vue)$/;
 const SKIP_DIR = /(?:^|\/)(?:node_modules|dist|cache|\.git|\.temp)(?:\/|$)/;
 
-/** Source files that may import a module: under src/, scripts/ and the site's .vitepress folder. */
+/**
+ * Source files that may import a module: under src/, scripts/ and the site's .vitepress folder. Throws when `root`
+ * has no src/ (run from the wrong folder, every importer would be missed) or a folder cannot be read.
+ */
 export function projectSourceFiles(root = process.cwd()): string[] {
   const out: string[] = [];
   for (const dir of ["src", "scripts", "docs/grammar/.vitepress"]) {
     let entries: import("node:fs").Dirent[];
     try {
       entries = readdirSync(join(root, dir), { recursive: true, withFileTypes: true });
-    } catch {
-      continue;
+    } catch (e) {
+      // fallback: optional data, a small project (a test's) may hold src/ alone; src/ itself is required
+      if (dir !== "src" && (e as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw new Error(`cannot list ${join(root, dir)}: is ${root} the repo root? ${(e as Error).message}`, { cause: e });
     }
     for (const e of entries) {
       // `*.timestamp-*.mjs`: the site build's temp files.
@@ -744,7 +749,8 @@ export function filesOver(n: number, paths: string[] = ["src", "scripts"], root 
     let entries: import("node:fs").Dirent[] | null = null;
     try {
       entries = readdirSync(abs, { recursive: true, withFileTypes: true });
-    } catch {
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOTDIR") throw e;
       consider(abs);
       continue;
     }

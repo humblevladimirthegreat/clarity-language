@@ -289,8 +289,8 @@ function sourceFiles(root: string, dir: string, out: string[]): void {
   let entries;
   try {
     entries = readdirSync(join(root, dir), { withFileTypes: true });
-  } catch {
-    return;
+  } catch (e) {
+    throw new Error(`identifiers: cannot list ${join(root, dir)}, so the check would pass on fewer files: ${(e as Error).message}`, { cause: e });
   }
   for (const e of entries) {
     const rel = `${dir}/${e.name}`;

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { GRAMMAR_DIR } from "../../src/repo-paths.js";
-import { pageKeyArg, pageKeyFile, pageKeyOf, resolveLinkPage } from "./link-rewrite.ts";
+import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
+import { pageKeyArg, pageKeyFile, pageKeyOf, resolveLinkPage, rewriteTargets } from "./link-rewrite.ts";
 import { findPageReferences } from "./retarget-id.ts";
 
 describe("cheat-sheet page keys", () => {
@@ -26,5 +26,17 @@ describe("cheat-sheet page keys", () => {
     const stage = findPageReferences(text, join(GRAMMAR_DIR, "beginner", "clause.md"), "roles.md").map((r) => r.id);
     assert.deepEqual(sheet, ["a", "c"]);
     assert.deepEqual(stage, ["b"]);
+  });
+});
+
+describe("rewriteTargets", () => {
+  it("scans the given files and folders", () => {
+    const files = rewriteTargets([join(REPO_ROOT, "AGENTS.md")], [join(REPO_ROOT, "docs/meta/procedures")]);
+    assert.ok(files.includes(join(REPO_ROOT, "AGENTS.md")) && files.includes(join(REPO_ROOT, "docs/meta/procedures/lexicon.md")));
+  });
+
+  it("throws on a scan folder or file that is missing, whose links would go stale", () => {
+    assert.throws(() => rewriteTargets([], [join(REPO_ROOT, "no-such-folder")]), /link rewrite: cannot scan .*no-such-folder/);
+    assert.throws(() => rewriteTargets([join(REPO_ROOT, "NO-SUCH.md")], []), /cannot scan .*NO-SUCH\.md/);
   });
 });

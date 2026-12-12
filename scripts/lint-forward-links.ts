@@ -121,6 +121,8 @@ for (const name of stages) {
     const target = targetPage(file, name);
     if (!target) continue;
     const targetParsed = pages.get(target);
+    // fallback: a page outside the stage list (orientation, review, recipe, cheat sheet, lesson) has no place in the
+    // reading order, so no link to it is forward; a link to a missing page fails the site build's dead-link check
     if (!targetParsed) continue;
     const from = sectionAt(sections.sections, m.index!);
     if (from.ignored) continue;
