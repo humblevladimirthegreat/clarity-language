@@ -102,18 +102,13 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 **Related form:** *not a dog* uses [negation `u`](/joins#negation-u) (`gul`): a join with the vowel `u` after one item denies that item, and here the item is the kind.
 
 ### The same, or basically the same {#identity-endings}
-<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l` pinned, `-m` open). `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same; bare `gorem` with no `bl-` label is not a sentence. Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
+<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l` pinned, `-m` open). `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-` word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
 form ore
-row reserved.looseIdentityNoLabel | partner | open | rejects looseIdentityNoLabel
+row identity.looseHostless | word | allowed
   slot: g root ore -m
-  partner: after b bl [required, adjacent]
-  note: A loose match needs the other side to match; *the same as each other* would have to guess it.
-  advice: Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).
-  also cites: label-reach.md#identity-endings
-  accept: zalazun gorem blazozon.
-  reject: zalazun gorem.
+  accept: zalazun danal gorem varuyol.
 -->
 
 To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l` you stand behind it: the two names pick out one person. With the ending `-m` instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
@@ -141,7 +136,13 @@ These two sentences use the same two names. Watch the ending of the middle word:
 
 Use `-l` when you claim the match outright, and `-m` when you mean only *basically*.
 
-`gorem` always takes its `bl-` label right after it: with no other side there is nothing to match, so a name followed by `gorem` alone is not a sentence.
+With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*. Put it after the noun, as you put [`gorel`](/predication#identity).
+
+> `zahelan danal gorem varuyol.`
+>
+> z-Ahelan | [d-book | g-same] | v-write
+>
+> "Ahelan is writing basically the same book." (much like the book already mentioned)
 
 `gorem` is not a denial: it still says the two are basically the same. `gul` after a `gorem` pair denies only the loose match (*not basically the same*). To deny the match outright, keep `gorel` and add `gul` (*not*) after the pair:
 
@@ -164,6 +165,7 @@ After a noun inside a longer sentence, the pair describes that noun, as any adje
 |---------|---------|
 | `zalazun gorel blazozon` | *Alazun is Azozon* (the same person) |
 | `zalazun gorem blazozon` | *Alazun is basically Azozon* |
+| `danal gorem` | *basically the same book* (the one already mentioned) |
 | `zalazun gorel blazozon gul` | *Alazun is not Azozon* (not the same person) |
 | `zeyel gorel blazozon` | inside a noun phrase: *the person who is Azozon* |
 
@@ -190,9 +192,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *Ahelan* | `ahelan` |
 | **IDENTITY** | `orel` |
 | *guard* | `agayul` |
-| *quiet* | `ugowul` |
 | *kind of* | `waburom` |
 | *very* | `welazem` |
+| *see* | `ayebel` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -246,12 +248,12 @@ z-Alazun | g-guard | h-always
 *Alazun is always a guard.*
 :::
 
-**2.** `zahelan gugowul hual.`
+**2.** `zalazun dezahel vayebel. zahelan dezahel gorem vayebel.`
 
 ::: details Show answer
-z-Ahelan | g-quiet | h-always
+z-Alazun | d-statue | v-see . z-Ahelan | [d-statue | g-same] | v-see
 
-*Ahelan is always quiet.*
+*Alazun sees a statue. Ahelan sees basically the same statue.*
 :::
 
 **3.** `zezahel waburom gagayul.`
@@ -300,14 +302,14 @@ z-Azozon | [[g-IDENTITY | bl-Alazun] | g-not]
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *Ahelan is basically the guard.* <!-- lint: error -->`zahelan gorem.`
+**1.** *Ahelan is basically the guard.* <!-- lint: error -->`zahelan gorem zagayul.`
 
 ::: details Show answer
 `zahelan gorem blagayul.`
 
 z-Ahelan | [g-same | bl-guard]
 
-**`gorem`** needs the other label right after it: with nothing to match, the sentence is not finished.
+The other label goes on **`bl-`** right after **`gorem`**: a **`/z/`** word there would be a second subject.
 :::
 
 #### What changes {#intermediate-what-changes}

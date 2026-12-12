@@ -383,6 +383,11 @@ function isExistenceVerb(word: LexWord): boolean {
   return word.pos === "v" && word.ending === "m" && word.family.kind === "content" && word.family.roots.join("") === "uzuve";
 }
 
+/** `gorem`, the open identity word: the root `ore` on `/ɡ/` and `-m` (label-reach.md#identity-endings). */
+function isLooseIdentity(word: LexWord): boolean {
+  return word.pos === "g" && word.ending === "m" && word.family.kind === "content" && word.family.roots.join("") === "ore";
+}
+
 /** Urges with no landmark: STAYING, HELD, UNPLACED. After one of these a `bl-` word is whose stake (how-you-feel.md#urge-landmark). */
 const STAKE_URGES = new Set(["a", "ae", "ue"]);
 
@@ -485,6 +490,7 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
         }
       }
       if (node.kind === "gPackage") addFeelingHost([node.pkg.word, ...node.pkg.modifiers], node.pkg.hosted, out);
+      if (node.kind === "gPackage" && !node.pkg.hosted && isLooseIdentity(node.pkg.word)) out.add("reading.looseIdentityHostless");
       if (node.kind === "hUnit") addFeelingHost([node.unit.word], node.unit.hosted, out);
       if (node.kind === "clauseCoord" && covaryingScales(node.coord)) out.add("reading.covarying");
       if (node.kind !== "shared" || !isScaleShared(node.item)) return;

@@ -69,7 +69,7 @@ import { actWord } from "./series.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
-import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -133,7 +133,6 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     const prevPayload = tokens[i - 1]?.payload as TokenPayload | undefined;
     enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
     enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
-    enforceLooseIdentity(payload, tokens, i, tables);
     enforceUnpicked(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);

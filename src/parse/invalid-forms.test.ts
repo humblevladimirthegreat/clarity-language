@@ -99,7 +99,6 @@ const ROWS: Row[] = [
   { invalid: "zabowam wawethel goyom.", rejection: "prescriptionSlot", valid: "zalazun vabuyol thawethel." },
   // A feeling word takes one bl-: its landmark or whose stake, never both (how-you-feel.md#urge-landmark).
   { invalid: "thudathumem blazozon blalazun.", rejection: "blNoHost", valid: "thudathumem blazozon." },
-  { invalid: "zalazun gorem.", rejection: "looseIdentityNoLabel", valid: "zalazun gorem blazozon." },
   // The unpicked marker goes before a stance word on -m, never an act word, another ending, or a content word (knowing.md#when-unsure).
   { invalid: "zazozon wohevem yamul.", rejection: "unpickedHost", valid: "zazozon wohevem thomam vudurul." },
   { invalid: "zalazun wohevem zazozon.", rejection: "unpickedHost", valid: "zalazun wohevem thomam vudurul." },

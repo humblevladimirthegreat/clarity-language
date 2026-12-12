@@ -4,8 +4,8 @@
 // Four groups. The clause-level `/ɡ/` unit (`unit:predicate`) and its reading on the subject. Existence: the
 // `reading.existence` trace mark on `vuzuvem`, and the verbless feeling clause it rules out (`enforceVerbless`).
 // Identity: the IDENTITY overlay on `gorel`, the hosted `/b/` label after it, and the reservations of the Identity
-// section of unassigned-reserved.md. The two rules no field holds stay named predicates: a `/ɡ/` right after the verb
-// (`enforceVerbPredicate`) and `gorem` with no `bl-` label (`enforceLooseIdentity`).
+// section of unassigned-reserved.md, and the hostless `gorem`. The rule no field holds stays a named predicate: a `/ɡ/`
+// right after the verb (`enforceVerbPredicate`).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -145,26 +145,23 @@ export const grammar = {
     },
 
     {
-      // `gorem` with no `bl-` word right after it. Its site (`enforceLooseIdentity`, enforce-word.ts) still runs the
-      // code; it can call `enforceAfterRow` on this row with the next token's word as `after`.
-      id: "reserved.looseIdentityNoLabel",
-      shape: "partner",
-      rejection: "looseIdentityNoLabel",
+      // A hostless `gorem` after a noun: the ordinary root `ore` on `-m` with no `bl-` word, read as any `/ɡ/`
+      // adjective (`slot:adj`), the open twin of the hostless `gorel` (`overlay.orel.g`); a trace mark
+      // (`addReadingConstructions`, construction-trace.ts). Like `gorel` it needs no earlier noun of that kind to parse.
+      id: "reading.looseIdentityHostless",
+      idKey: "slot:adj",
+      shape: "word",
+      summary: "hostless gorem: basically the same one already mentioned",
       slots: [{ letters: ["g"], root: "ore", endings: ["m"] }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"], bl: true } },
-      status: "open",
-      note: "A loose match needs the other side to match; *the same as each other* would have to guess it.",
-      advice: "Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).",
-      message: "`gorem` (basically the same as) takes its `bl-` label right after it (`zalazun gorem blazozon.`)",
+      status: "allowed",
       cite: [
         {
           anchor: "label-reach.md#identity-endings",
-          quote: "`gorem` always takes its `bl-` label right after it: with no other side there is nothing to match, so a name followed by `gorem` alone is not a sentence.",
+          quote: "With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*.",
         },
-        { anchor: "label-reach.md#identity-endings", quote: "`gul` after a `gorem` pair denies only the loose match (*not basically the same*)." },
       ],
-      accept: ["zalazun gorem blazozon.", "zalazun gorem blazozon gul."],
-      reject: ["zalazun gorem."],
+      accept: ["zalazun danal gorem varuyol.", "zalazun gorem."],
+      reject: [],
     },
 
     // ---- reserved: Identity (`IDENTITY`) (unassigned-reserved.md) ----
@@ -229,12 +226,11 @@ export const grammar = {
       { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "In English, *sort of*, *always* and *not* can all come before *a dog*.", why: "about English order; no form is ruled out" },
       { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "**Related form:** habitual *always* uses [`hual`](/restrictors), the restrictor that says a claim holds at every time.", why: "a pointer to restrictors.md; no form is ruled out" },
       { anchor: "label-reach.md#identity-endings", quote: "Use `-l` when you claim the match outright, and `-m` when you mean only *basically*.", why: "advice on choosing the ending; both `gorel` and `gorem` are accepted" },
+      { anchor: "label-reach.md#identity-endings", quote: "`gul` after a `gorem` pair denies only the loose match (*not basically the same*).", why: "the reading of `gul` after a `gorem` pair (`zalazun gorem blazozon gul.` parses); no form is ruled out" },
       { anchor: "label-reach.md#intermediate-english-to-ageben", quote: "*The statue is never a guard.*", why: "a practice prompt" },
       { anchor: "label-reach.md#intermediate-english-to-ageben", quote: "z-statue | [g-guard | g-not] | h-always :::", why: "a practice answer's gloss" },
       { anchor: "label-reach.md#intermediate-ageben-to-english", quote: "::: details Show answer z-Alazun | g-guard | h-always", why: "a practice answer's gloss" },
       { anchor: "label-reach.md#intermediate-ageben-to-english", quote: "*Alazun is always a guard.* :::", why: "a practice answer" },
-      { anchor: "label-reach.md#intermediate-ageben-to-english", quote: "::: details Show answer z-Ahelan | g-quiet | h-always", why: "a practice answer's gloss" },
-      { anchor: "label-reach.md#intermediate-ageben-to-english", quote: "*Ahelan is always quiet.* :::", why: "a practice answer" },
     ],
     pending: [
       { anchor: "predication.md#in-progress", quote: "Only a sense that is an event has this meaning.", why: "a reading rule (a thing root on `/ɡ/` stays a kind): no row reads a root's sense as an event, and no field can state it" },
