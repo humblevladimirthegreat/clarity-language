@@ -4,7 +4,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { parse } from "../parse/index.js";
+import { isParseRejection, parse } from "../parse/index.js";
 
 import { bindDrift, contentBinds } from "./binds.js";
 import type { RetiedSpan } from "./markdown.js";
@@ -65,8 +65,10 @@ function tryParse(
     const value = parse(fillSelfFor(text, tables).trim(), tables);
     return { shape: shapeOf(value), value };
   } catch (error) {
+    // A rejection is the verdict this check reports; anything else is a bug.
+    if (!isParseRejection(error)) throw error;
     const rejection = error instanceof ConstructionError ? error.rejection : undefined;
-    return { error: (error instanceof Error ? error.message : String(error)).split("\n")[0]!, rejection };
+    return { error: error.message.split("\n")[0]!, rejection };
   }
 }
 

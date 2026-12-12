@@ -3,7 +3,7 @@
  * same antecedent (respelled).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { parse } from "../parse/index.js";
+import { tryParse } from "../parse/index.js";
 
 import { contentStemRoots } from "./resume.js";
 import { fillSelfFor } from "./tables.js";
@@ -19,13 +19,10 @@ export type ContentBind = {
 
 /** Content-resume binds in text order, or `null` when the text does not parse. */
 export function contentBinds(text: string, tables: ClassifyTables): ContentBind[] | null {
-  let resolved;
-  try {
-    // The learner-name slot is filled as the lint fills it, or a span with `zSELFn` never parses.
-    resolved = parse(fillSelfFor(text, tables).trim(), tables).resolve;
-  } catch {
-    return null;
-  }
+  // The learner-name slot is filled as the lint fills it, or a span with `zSELFn` never parses.
+  const parsed = tryParse(fillSelfFor(text, tables).trim(), tables);
+  if (!parsed) return null;
+  const resolved = parsed.resolve;
   if (!resolved) return [];
   const byRaw = new Map<string, string[][]>();
   const out: ContentBind[] = [];

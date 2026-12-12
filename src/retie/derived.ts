@@ -4,7 +4,7 @@
  * The retie moves the Ageben; this pass makes each copy follow its word, using the page's own
  * word changes, so text that never spelled a moved word is left alone.
  */
-import { toPhonemeWord } from "../tts/phonemes.js";
+import { isNativeSurface, toPhonemeWord } from "../tts/phonemes.js";
 
 import { spellOut } from "./letter-names.js";
 import type { RetieChange } from "./tokens.js";
@@ -69,17 +69,20 @@ function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Old → new IPA, longest first, so a short word's IPA never matches inside a longer one. */
-function ipaPairs(pairs: ReadonlyMap<string, string>): [string, string][] {
+/**
+ * Old → new IPA, longest first, so a short word's IPA never matches inside a longer one. A pair with
+ * a spelling that is not native has no IPA to follow; `phonemeOf` is a seam for tests.
+ */
+export function ipaPairs(
+  pairs: ReadonlyMap<string, string>,
+  phonemeOf: (raw: string) => { ipa: string } = toPhonemeWord,
+): [string, string][] {
   const out: [string, string][] = [];
   for (const [from, to] of pairs) {
-    try {
-      const a = toPhonemeWord(from).ipa;
-      const b = toPhonemeWord(to).ipa;
-      if (a && b && a !== b) out.push([a, b]);
-    } catch {
-      // not a native spelling: no IPA to follow
-    }
+    if (!isNativeSurface(from) || !isNativeSurface(to)) continue;
+    const a = phonemeOf(from).ipa;
+    const b = phonemeOf(to).ipa;
+    if (a && b && a !== b) out.push([a, b]);
   }
   return out.sort((x, y) => y[0].length - x[0].length);
 }

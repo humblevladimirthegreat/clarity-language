@@ -11,7 +11,7 @@ import { fillSelf } from "../learner-name.js";
 import { namedEnglish } from "../closed-roots.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord } from "../parse/try-parse.js";
 
 import { followPairs, type FollowPairs } from "./follow.js";
 import { retieOverlayForm } from "./lexicon.js";
@@ -458,11 +458,7 @@ function keepFileConsistent(results: LiteralResult[], ctx: SourceRetieContext): 
 }
 
 function isHook(word: string): boolean {
-  try {
-    return parseWord(word).family.kind === "hook";
-  } catch {
-    return false;
-  }
+  return tryParseWord(word)?.family.kind === "hook";
 }
 
 function isEnglish(word: string, ctx: SourceRetieContext): boolean {
@@ -483,11 +479,7 @@ function rewritableClass(body: string, isTest: boolean, ctx: SourceRetieContext)
   if (words.some((word) => isEnglish(word, ctx))) return undefined;
   if (cls !== "word") return cls;
   if (!isTest) return undefined;
-  try {
-    return parseWord(body.trim().replace(/[.?!,]$/, "")).pos !== undefined ? cls : undefined;
-  } catch {
-    return undefined;
-  }
+  return tryParseWord(body.trim().replace(/[.?!,]$/, ""))?.pos !== undefined ? cls : undefined;
 }
 
 /** Report old-root spellings left in a literal (`written`: words the retie just produced, already new). */
@@ -533,21 +525,15 @@ function reusedNote(root: string, ctx: SourceRetieContext): string {
 function staleRoot(word: string, ctx: SourceRetieContext): string | undefined {
   const moved = (root: string) => ctx.map.has(root);
   if (moved(word)) return word;
-  try {
-    const parsed = parseWord(word);
-    return contentStemRoots(parsed).find(moved);
-  } catch {
-    return undefined;
-  }
+  const parsed = tryParseWord(word);
+  return parsed ? contentStemRoots(parsed).find(moved) : undefined;
 }
 
 /** The one content root a word is built on (`zegevan` → `egeva`), or the word itself when it is a bare root. */
 function nameRoot(word: string): string | undefined {
   if (isAgebenRootShape(word)) return word;
-  try {
-    const roots = contentStemRoots(parseWord(word));
-    return roots.length === 1 ? roots[0] : undefined;
-  } catch {
-    return undefined;
-  }
+  const parsed = tryParseWord(word);
+  if (!parsed) return undefined;
+  const roots = contentStemRoots(parsed);
+  return roots.length === 1 ? roots[0] : undefined;
 }
