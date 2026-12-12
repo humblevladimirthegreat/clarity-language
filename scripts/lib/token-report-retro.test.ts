@@ -7,7 +7,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import type { Story, StoryState } from "./backlog.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { phaseStep } from "./backlog-schemas.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
 import { git } from "./git-run.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
 import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
@@ -146,8 +151,6 @@ describe("token-report --retro reports and skipped stories", () => {
   let projects = "";
   before(() => {
     root = tempCheckout("retro-root-");
-    // A real repository: the cluster growth section reads its commits with git, and a git failure throws.
-    assert.ok(git(root, "init", "-q").ok);
     projects = mkdtempSync(join(tmpdir(), "retro-projects-"));
     const done = join(root, "docs", "backlog", "done");
     const open = join(root, "docs", "backlog", "stories");
@@ -156,11 +159,17 @@ describe("token-report --retro reports and skipped stories", () => {
     const state = join(root, "tmp", "state");
     mkdirSync(state, { recursive: true });
     const runs: object[] = [];
-    /** A story with one phase conductor session from `from` to `to`, recording `usd`, and a `retro` entry (skipped with `skipped`). */
+    const stories: Story[] = [];
+    const states: Record<string, StoryState> = {};
+    /**
+     * A story with one phase conductor session from `from` to `to`, recording `usd`, and a `retro` entry (skipped with
+     * `skipped`): its file, and its record for the store, where its run is read from.
+     */
     const story = (dir: string, id: string, epic: string | null, from: string, to: string, usd: number, skipped?: string) => {
-      writeFileSync(join(dir, `${id}.md`), `---\n${JSON.stringify({ status: dir === done ? "done" : "ready", epic })}\n---\n\nBody.\n`);
+      writeFileSync(join(dir, `${id}.md`), `---\n${JSON.stringify({ epic })}\n---\n\nBody.\n`);
       const retro = skipped === undefined ? { step: "retro", points: 1 } : { step: "retro", points: 0, usd: 0, skipped };
-      writeFileSync(join(dir, `${id}.state.json`), JSON.stringify({ phases: ["1", "2"], spent: [{ step: "phase 1", points: 1 }, retro], sessions: [`${id}-s`] }));
+      stories.push({ id: storyId(id), status: dir === done ? "done" : "finishing", epic, priority: 1, after: [], related: [], size: null, defer_until: null, body: "Body.\n" });
+      states[id] = { phases: ["1", "2"], spent: [{ step: phaseStep(phaseName("1")), points: 1 }, retro], sessions: [`${id}-s`] };
       runs.push({ proposal: `${id}.md`, phase: "1", session: `${id}-s`, start: at(from), end: at(to), exit: 0, cost_usd: usd });
     };
     story(done, "early-skip", "big.md", "08:00", "08:30", 1, "small: $1.00, no incident");
@@ -173,8 +182,11 @@ describe("token-report --retro reports and skipped stories", () => {
     story(open, "alone", null, "13:00", "13:30", 6);
     writeFileSync(join(state, "full-runs.jsonl"), runs.map((r) => JSON.stringify(r)).join("\n") + "\n");
     mkdirSync(join(state, "full-runs"), { recursive: true });
+    // The store is seeded, so reading a story's run asks git for no clone's store.
+    seedRoot(root, stories, states);
   });
   after(() => {
+    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
     rmSync(projects, { recursive: true, force: true });
   });
@@ -203,6 +215,9 @@ describe("token-report --retro reports and skipped stories", () => {
   });
 
   it("follows the gaps between calls with the gaps between the run's sessions", () => {
+    // The module's one test against a real repository, with the real git: the cluster growth section reads its
+    // commits, and a git failure throws.
+    assert.ok(git(root, "init", "-q").ok);
     const run = resolveStory(root, "current", projects);
     const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root, mainRoot: root });
     const gaps = lines.findIndex((l) => l.startsWith("\n## Gaps over 2 min between calls"));
