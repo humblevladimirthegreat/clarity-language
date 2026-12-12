@@ -1,22 +1,5 @@
 {
   "created": "2026-12-12T12:05:14.097Z",
-  "interactive": {
-    "claimed": "2026-12-12T13:33:11.656Z",
-    "landingBegun": {
-      "at": "2026-12-12T14:04:42.494Z",
-      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
-      "step": "merged",
-      "tip": "f984aefe84503de27c768187f390e1c7640c661c"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 72
-    },
-    "sessions": [
-      "1b44e761-4230-41de-a8a7-09c5138aaf10"
-    ],
-    "worktree": ".claude/worktrees/lean-tests-cli-lint"
-  },
   "life": {
     "finished": [],
     "phases": [
