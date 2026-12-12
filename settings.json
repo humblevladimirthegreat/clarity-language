@@ -9,9 +9,9 @@
   "parallel": 2,
   "phaseCap": null,
   "prioritize": "largest",
-  "reload": true,
+  "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-12T03:30:00.000Z",
+  "stopAt": null,
   "stories": null
 }

@@ -1,0 +1,50 @@
+{
+  "created": "2026-12-12T15:16:36.563Z",
+  "life": {
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "05178216-0e6d-44f5-a218-d9fc1785e195"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 74
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 3.9251268
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-12T15:17:32.685Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-12T15:17:32.685Z",
+    "landingBegun": {
+      "at": "2026-12-12T15:40:43.671Z",
+      "main": "c8a1143a504d900f3673adddc3ba2cda0ea7c82f",
+      "step": "merged",
+      "tip": "9e6730c1f9231a3ad895a82fdee487574c810ad5"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 75
+    },
+    "sessions": [
+      "05178216-0e6d-44f5-a218-d9fc1785e195"
+    ],
+    "worktree": ".claude/worktrees/store-upgrade-dry-run"
+  },
+  "skipRetro": false,
+  "staged": {}
+}

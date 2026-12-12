@@ -20339,5 +20339,398 @@
       "id": "prose-in-step-section-stamp",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T15:06:18.678Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-12T15:06:18.668Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 93,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 1148,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T15:06:19.077Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:06:19.073Z",
+      "id": "grammar-wording",
+      "kind": "taken-up"
+    },
+    "seq": 1149,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:06:19.140Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:06:19.137Z",
+      "id": "lean-tests-git-mocks",
+      "kind": "taken-up"
+    },
+    "seq": 1150,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:06:20.078Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1151,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:06:20.102Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1152,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:06:20.109Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "run-started"
+    },
+    "seq": 1153,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:06:20.116Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "run-started"
+    },
+    "seq": 1154,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:16:36.563Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "store-upgrade-dry-run",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 1155,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:16:52.832Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "store-upgrade-dry-run",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 1156,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:17:32.685Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 74
+      },
+      "session": "05178216-0e6d-44f5-a218-d9fc1785e195",
+      "worktree": ".claude/worktrees/store-upgrade-dry-run"
+    },
+    "seq": 1157,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:36:21.338Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "phase-started",
+      "session": "f8d39c9e-8798-48df-be8b-11c584ef4622"
+    },
+    "seq": 1158,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:36:24.742Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.69
+      },
+      "finished": "1",
+      "id": "grammar-wording",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 8.69
+      }
+    },
+    "seq": 1159,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:36:25.907Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-wording",
+      "kind": "finishing"
+    },
+    "seq": 1160,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:36:25.976Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:36:25.959Z",
+      "id": "grammar-wording",
+      "kind": "step-begun",
+      "main": "c8a1143a504d900f3673adddc3ba2cda0ea7c82f",
+      "step": "retro",
+      "tip": "c06412a27c7c79d14e30cb0546897e2380b673d5"
+    },
+    "seq": 1161,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.555Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 74
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 3.9251268
+      }
+    },
+    "seq": 1162,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.612Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "finishing"
+    },
+    "seq": 1163,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.641Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:43.632Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "step-begun",
+      "main": "c8a1143a504d900f3673adddc3ba2cda0ea7c82f",
+      "step": "rebase",
+      "tip": "9e6730c1f9231a3ad895a82fdee487574c810ad5"
+    },
+    "seq": 1164,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.679Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:43.671Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "session-landing-begun",
+      "main": "c8a1143a504d900f3673adddc3ba2cda0ea7c82f",
+      "step": "merged",
+      "tip": "9e6730c1f9231a3ad895a82fdee487574c810ad5"
+    },
+    "seq": 1165,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.712Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:43.703Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "step-begun",
+      "main": "c8a1143a504d900f3673adddc3ba2cda0ea7c82f",
+      "step": "rebase",
+      "tip": "9e6730c1f9231a3ad895a82fdee487574c810ad5"
+    },
+    "seq": 1166,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.797Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:43.787Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "step-begun",
+      "main": "c8a1143a504d900f3673adddc3ba2cda0ea7c82f",
+      "step": "merge",
+      "tip": "4eb431754d4ffb6cb19973c78fce97e44e69a591"
+    },
+    "seq": 1167,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:43.975Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:43.964Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "step-begun",
+      "main": "b70c384c28dc353eca81dcdd8eabd8c0c1e1d64f",
+      "step": "fold",
+      "tip": "4eb431754d4ffb6cb19973c78fce97e44e69a591"
+    },
+    "seq": 1168,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:44.615Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:44.609Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "step-begun",
+      "main": "b70c384c28dc353eca81dcdd8eabd8c0c1e1d64f",
+      "step": "cleanup",
+      "tip": "4eb431754d4ffb6cb19973c78fce97e44e69a591"
+    },
+    "seq": 1169,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:45.853Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "done"
+    },
+    "seq": 1170,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
   }
 ]
