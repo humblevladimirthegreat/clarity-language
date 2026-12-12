@@ -3,9 +3,8 @@
  * no database, that a database rebuilt from its backup answers as the lost one did, which commands it takes on a story
  * in the cloud, and that a database newer than the code stops every command before it writes. Each test runs in a temp
  * folder with a `.git` folder of its own, so the database is in that folder's git folder and in no other clone's. The
- * backup and restore test and the newer-version test make the folder a real git repository; the others answer git from
- * a mock (`mocked`), each answer what git printed for that command in a repository holding the same files in one
- * commit on `main`.
+ * backup and restore test makes the folder a real git repository; the others answer git from a mock (`mocked`), each
+ * answer what git printed for that command in a repository holding the same files in one commit on `main`.
  */
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -24,7 +23,7 @@ import { type GitAnswer, gitCalls, type GitMock, mockGit } from "./git-mock.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
-import { testClone, testRepo, writeFiles as writeTexts } from "./test-repo.ts";
+import { testClone, writeFiles as writeTexts } from "./test-repo.ts";
 
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
 const MIGRATE = "`npm run backlog -- migrate --write`";
@@ -50,13 +49,6 @@ const tearDown = (): void => {
 
 /** The command line as the user runs it in the temp checkout: no Claude Code session in the environment. */
 const cli = (...argv: string[]) => run(argv, root, {}, via);
-
-/** Runs git in the temp checkout and returns what it printed; fails the test when git does. */
-function must(...args: string[]): string {
-  const r = git(root, ...args);
-  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-  return r.out;
-}
 
 type StorySpec = Partial<Omit<Story, "id" | "body">>;
 
@@ -90,16 +82,13 @@ function writeFiles(stories: Story[]): void {
 
 /**
  * Makes the temp checkout a git repository of its own in place of the plain folder, the backlog's files
- * (`backlogTexts`) all committed on `main`, with both story folders made; with `origin`, a bare `origin` it tracks,
- * holding its `main`, whose path it returns. No database.
+ * (`backlogTexts`) all committed on `main`, with both story folders made, and a bare `origin` it tracks, holding its
+ * `main`. No database.
  */
-function checkout(stories: Story[], origin = false): string | null {
+function checkout(stories: Story[]): void {
   rmSync(root, { recursive: true, force: true });
-  const opts = { files: backlogTexts(stories), message: "fixture" };
-  const clone = origin ? testClone(opts) : { root: testRepo(opts), origin: null };
-  root = mainCheckout(clone.root);
+  root = mainCheckout(testClone({ files: backlogTexts(stories), message: "fixture" }).root);
   for (const done of [false, true]) mkdirSync(join(root, storyDir(done)), { recursive: true });
-  return clone.origin;
 }
 
 /**
@@ -218,7 +207,7 @@ describe("the backlog command line after a restore", () => {
   const views = () => ({ next: cli("next", "--explain"), refine: cli("refine"), log: cli("state-log") });
 
   it("prints next --explain and refine as before the database was deleted", () => {
-    checkout(STORIES, true);
+    checkout(STORIES);
     makeStore(STORIES, { c: { phases: ["P1", "P2"], phase: "P2", rest: true, finished: ["P1"] } });
     // Two writes through the command line, so the store holds events and a state its seed did not.
     assert.equal(cli("priority", "u", "3").code, 0);
@@ -294,9 +283,10 @@ describe("the backlog command line on a store of a newer version", () => {
 
   it("refuses each command with the line that says to rebase, and writes nothing", () => {
     const stories = [story("a"), story("b", { priority: 2 })];
-    // A real repository: `refine`, `priority`, `skip-retro` and `new` open the store with no git but the real one, and a
-    // store that refuses to open is opened again by each command.
-    checkout(stories);
+    // Each command opens the store with the mock, and a store that refuses to open is opened again by each command.
+    // `main` holds the story's file, so `cat-file -e` prints nothing and exits 0.
+    const fake = mocked(stories, { "cat-file -e": "" });
+    const files = backlogFiles();
     const newer = STORE_VERSION + 1;
     const dump = makeStore(stories, {}, newer);
     const file = database();
@@ -319,8 +309,9 @@ describe("the backlog command line on a store of a newer version", () => {
 
     assert.deepEqual(readFileSync(file), bytes, "the database is byte for byte as it was");
     assert.deepEqual(storeFiles(), ["store.db"], "with no log left beside it");
-    assert.equal(must("status", "--porcelain"), "", "no story file was written or changed");
-    assert.equal(must("for-each-ref", "refs/backlog/"), "", "and no snapshot was taken");
+    assert.deepEqual(backlogFiles(), files, "no story file was written or changed");
+    // `priority` asks where the story's file is before it opens the store; no command got as far as a snapshot.
+    assert.deepEqual(ran(fake), ["rev-parse --git-common-dir", "cat-file -e main:docs/backlog/stories/a.md"], "and no snapshot was taken");
     // Read as code of that version would: the records and the event log are the ones it was made with.
     const store = openStore(file, backlogRules, { version: newer });
     try {

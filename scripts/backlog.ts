@@ -919,9 +919,12 @@ function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]
 /** Who a write from this command line is by when no flag names one: an agent inside a Claude Code session, else the user. */
 const writerOf = (env: NodeJS.ProcessEnv): Who => (env["CLAUDECODE"] ? "agent" : "user");
 
-/** Sends `command` to the store of the checkout at `root` as `by`. A refusal changes nothing and throws its line. */
-function send(root: Checkout, command: Command, by: Who): void {
-  const result = storeFor(root).apply(command, by);
+/**
+ * Sends `command` to the store of the checkout at `root` as `by`. A refusal changes nothing and throws its line. `git`
+ * finds the store when none is open (`storeFor`), the real one by default.
+ */
+function send(root: Checkout, command: Command, by: Who, git?: GitRun): void {
+  const result = storeFor(root, { git }).apply(command, by);
   if (!result.ok) throw new Error(result.refusal);
 }
 
@@ -1244,12 +1247,12 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
   const { kind, id } = args.subject;
   if (kind === "epic") {
     if (findEpic(root, epicFile(id)) === null) throw new Error(`no epic \`${id}\` in an epic folder`);
-    send(root, { kind: "priority-set", subject: args.subject, value: args.value }, by);
+    send(root, { kind: "priority-set", subject: args.subject, value: args.value }, by, git);
     return [`set epic ${id} to ${p(args.value)}, by ${by}`];
   }
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
   const command = storyPriority(root, id, args.value, git);
-  send(root, command, by);
+  send(root, command, by, git);
   if (command.kind !== "priority-staged") return [`set story ${id} to ${p(args.value)}, by ${by}`];
   return [`staged story ${id}'s ${p(args.value)} on ${command.id}, by ${by}: it is set when ${command.id} is done`];
 }
@@ -1273,11 +1276,14 @@ function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
   return lines;
 }
 
-/** Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice is then made. */
-function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who): string[] {
+/**
+ * Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice
+ * is then made. `git` finds the store.
+ */
+function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who, git: GitRun): string[] {
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
-  if ((stateOf(root, storyId(id)).spent ?? []).some((e) => e.step === "retro")) throw new Error(`story \`${id}\`'s retro has run, so \`skip-retro\` no longer changes it`);
-  send(root, { kind: "skip-retro-set", id, on }, by);
+  if ((stateOf(root, storyId(id), git).spent ?? []).some((e) => e.step === "retro")) throw new Error(`story \`${id}\`'s retro has run, so \`skip-retro\` no longer changes it`);
+  send(root, { kind: "skip-retro-set", id, on }, by, git);
   return [`story ${id} ${on ? "skips" : "runs"} its retro and optimize, by ${by}`];
 }
 
@@ -1411,12 +1417,12 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "restore") return restore(root, git);
     if (args.command === "doctor") return doctorRun(root, git);
     if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
-    if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
+    if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env, git), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
-    const backlog = loadBacklog(root, new Date());
+    const backlog = loadBacklog(root, new Date(), git);
     switch (args.command) {
       case "next":
         if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
