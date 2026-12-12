@@ -791,3 +791,11 @@ describe("grammar row check: a crash is never a verdict", () => {
     assert.throws(() => checkGrammarFiles([file], { tables, readPage }), /no grammar set parser\.NO_SUCH_SET/);
   });
 });
+
+describe("word shape witnesses: a matcher crash is never a finding", () => {
+  it("throws on a shape the matcher cannot read instead of reporting it", () => {
+    const unreadable = { scope: "word", positions: [{ name: "x", slot: { set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] } as unknown as SlotTemplate;
+    const row = { ...base, id: "shape.fixture", wordShape: unreadable, reject: ["zazozon"] };
+    assert.throws(() => checkShapeWitnesses(row, [row], () => {}), /a slot reads only `letters`/);
+  });
+});
