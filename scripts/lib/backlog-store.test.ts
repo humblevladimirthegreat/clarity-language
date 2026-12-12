@@ -758,14 +758,14 @@ describe("the upgrade from version 8 to 9", () => {
     event(2, "here", { kind: "here-spent", id: "c", spent: { step: "phase 1", usd: 4, interactive: true } }),
     event(3, "here", { kind: "here-session-added", id: "c", session: "s2", reading: null }),
     event(4, "runner", { kind: "session-added", id: "c", session: "r1" }),
-    event(5, "user", { kind: "marked-done", id: "c", reason: "built in an interactive session" }),
+    event(5, "user", { kind: "marked-done", id: "c", reason: "built here, interactively" }),
   ];
   const newEvents = [
     event(1, "session", { kind: "session-claimed", id: "c", session: "s1", worktree: ".claude/worktrees/c", reading: null }),
     event(2, "session", { kind: "session-spent", id: "c", spent: { step: "phase 1", usd: 4, sessionBuild: true } }),
     event(3, "session", { kind: "session-joined", id: "c", session: "s2", reading: null }),
     event(4, "runner", { kind: "session-added", id: "c", session: "r1" }),
-    event(5, "user", { kind: "marked-done", id: "c", reason: "built in an interactive session" }),
+    event(5, "user", { kind: "marked-done", id: "c", reason: "built here, interactively" }),
   ];
 
   it("renames a claim, its spent entries, its commands and its writer, keeping its sessions, spend and free text", () => {
