@@ -16616,5 +16616,217 @@
       "id": "simplify-joins-grammar-changes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T03:29:47.906Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:29:47.900Z",
+      "id": "simplify-speech-spans-turn-words",
+      "kind": "taken-up"
+    },
+    "seq": 928,
+    "subject": {
+      "id": "simplify-speech-spans-turn-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:29:52.282Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-turn-words",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 929,
+    "subject": {
+      "id": "simplify-speech-spans-turn-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:29:52.315Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-turn-words",
+      "kind": "run-started"
+    },
+    "seq": 930,
+    "subject": {
+      "id": "simplify-speech-spans-turn-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:29:56.247Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-checks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 69
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.36
+      }
+    },
+    "seq": 931,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:29:56.273Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:29:56.268Z",
+      "id": "fail-loudly-checks",
+      "kind": "step-begun",
+      "main": "798cf2e166238e2815edd5041c3f961dc5b422b1",
+      "step": "rebase",
+      "tip": "74c2eeda6473ea45cc52924cad43874944595fe9"
+    },
+    "seq": 932,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:29:56.345Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:29:56.342Z",
+      "id": "fail-loudly-checks",
+      "kind": "step-begun",
+      "main": "798cf2e166238e2815edd5041c3f961dc5b422b1",
+      "step": "rebase",
+      "tip": "b416df63859701f5e7dfdabe479b5b1ce3f49886"
+    },
+    "seq": 933,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:29:58.072Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:29:58.068Z",
+      "id": "fail-loudly-checks",
+      "kind": "step-begun",
+      "main": "798cf2e166238e2815edd5041c3f961dc5b422b1",
+      "step": "verify",
+      "tip": "8655d68bae15e8a38ca652bec1c340773751c2d2"
+    },
+    "seq": 934,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:32:45.297Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-checks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 69
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 935,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:32:45.336Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:32:45.330Z",
+      "id": "fail-loudly-checks",
+      "kind": "step-begun",
+      "main": "798cf2e166238e2815edd5041c3f961dc5b422b1",
+      "step": "merge",
+      "tip": "8655d68bae15e8a38ca652bec1c340773751c2d2"
+    },
+    "seq": 936,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:32:45.456Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:32:45.450Z",
+      "id": "fail-loudly-checks",
+      "kind": "step-begun",
+      "main": "545cb41fef21ba8580dcf0e143e4051d79e4c76a",
+      "step": "fold",
+      "tip": "8655d68bae15e8a38ca652bec1c340773751c2d2"
+    },
+    "seq": 937,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:32:45.879Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T03:32:45.874Z",
+      "id": "fail-loudly-checks",
+      "kind": "step-begun",
+      "main": "545cb41fef21ba8580dcf0e143e4051d79e4c76a",
+      "step": "cleanup",
+      "tip": "8655d68bae15e8a38ca652bec1c340773751c2d2"
+    },
+    "seq": 938,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T03:32:46.080Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-checks",
+      "kind": "done"
+    },
+    "seq": 939,
+    "subject": {
+      "id": "fail-loudly-checks",
+      "kind": "story"
+    }
   }
 ]
