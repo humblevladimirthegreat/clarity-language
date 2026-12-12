@@ -75,6 +75,7 @@ export async function runCheck(options: RunOptions): Promise<RunSummary> {
       const base = { check: check.id, key: subject.key, variant, model, cacheKey, ts: now().toISOString() };
       try {
         store.append({ ...base, ...(await ask(messages)) });
+        // fallback: model input that is reported, a failed call is stored as an error record (status "error") and retried next run
       } catch (err) {
         summary.errors++;
         store.append({ ...base, error: err instanceof Error ? err.message : String(err) });

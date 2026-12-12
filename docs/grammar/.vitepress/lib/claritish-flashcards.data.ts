@@ -1,5 +1,5 @@
 import { claritishLessons } from './reading-order.ts'
-import { loadClaritishPack } from '../../../../src/flashcards-claritish.ts'
+import { claritishReleaseTag, loadClaritishPack } from '../../../../src/flashcards-claritish.ts'
 
 /** Where `publish-docs-extras.mjs` writes the pack, relative to the grammar site's base. */
 export const CLARITISH_APKG_PATH = '/flashcards/claritish.apkg'
@@ -38,7 +38,7 @@ export default {
       total: pack.notes.length,
       decks: pack.decks.map((d) => ({ title: d.title, slug: d.slug, deck: d.name, count: d.notes.length })),
       releaseId: pack.releaseId,
-      releaseTag: pack.notes[0]?.tags.find((t) => t.endsWith(`::${pack.releaseId}`)) ?? '',
+      releaseTag: claritishReleaseTag(pack),
     }
   },
 }

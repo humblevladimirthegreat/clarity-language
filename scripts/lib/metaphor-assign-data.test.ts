@@ -6,6 +6,7 @@ import {
   enrichPass2Candidates,
   isValidLemma,
   mergePass1Picks,
+  publishedRowsFromCsv,
   seededShuffle,
   slugLemma,
   splitIntoChunks,
@@ -13,6 +14,7 @@ import {
   type PublishedRow,
   type StagingFile,
 } from "./metaphor-assign-data.js";
+import { parsePass1Response, parsePass2Response } from "./metaphor-assign-prompts.js";
 
 function row(emoji: string, literal: string, abstract = ""): PublishedRow {
   return {
@@ -127,5 +129,23 @@ for (let i = 0; i < 20; i++) {
   const n = rng();
   assert.ok(n >= 0 && n < 1);
 }
+
+// publishedRowsFromCsv: optional columns may be empty, a required one may not, and every column must exist
+const header = "emoji,concrete,root,abstract,mnemonic";
+assert.deepEqual(publishedRowsFromCsv(`${header}\n,grin,gra,,\n`, "p.csv"), [
+  { emoji: "", literal: "grin", root: "gra", abstract: "", mnemonic: "", group: "", subgroup: "" },
+]);
+assert.throws(() => publishedRowsFromCsv(`${header}\n😀,grin,,,\n`, "p.csv"), /p\.csv:2: required column root is empty/);
+assert.throws(() => publishedRowsFromCsv("concrete,root,abstract\ngrin,gra,\n", "p.csv"), /p\.csv: header has no column emoji, mnemonic/);
+
+// Model replies missing a field throw, naming it
+assert.throws(() => parsePass1Response([{ emoji: "😀", score: 3 }]), /Pass 1 item 0 missing rationale/);
+const candidate = { rank: 1, emoji: "😀", mnemonic: "m", teachability: 3, rationale: "r" };
+assert.equal(parsePass2Response({ candidates: [candidate], recommend_review: false }).candidates.length, 1);
+assert.throws(
+  () => parsePass2Response({ candidates: [{ ...candidate, mnemonic: undefined }], recommend_review: false }),
+  /Pass 2 candidate 0 missing mnemonic/,
+);
+assert.throws(() => parsePass2Response({ candidates: [candidate] }), /missing recommend_review/);
 
 console.log("metaphor-assign-data tests passed");

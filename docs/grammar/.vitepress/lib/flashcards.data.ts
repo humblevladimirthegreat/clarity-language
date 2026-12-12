@@ -2,6 +2,7 @@ import { lessonPages, levelReviewPages } from './reading-order.ts'
 import { buildNotes, checkpointTag, loadFlashcardInputs, releaseTag, type FlashcardNote, type LexiconPackId } from '../../../../src/flashcards.ts'
 import { buildPack, checkpointNotes, noteCards, unitDeckName } from '../../../../src/flashcards-packs.ts'
 import type { Band } from '../../../../src/lint/learning-order.ts'
+import { invariant } from '../../../../src/assert.ts'
 
 /** Ageben pack keys, as `scripts/flashcards.ts --pack` names them, in page order. */
 export const AGEBEN_PACK_IDS = ['beginner', 'intermediate', 'advanced', 'everything'] as const satisfies readonly LexiconPackId[]
@@ -116,13 +117,16 @@ export function loadAgebenFlashcards(): AgebenFlashcardsData {
       const unit = units.find((u) => u.pages.includes(checkpoint.page))
       if (!unit) throw new Error(`${checkpoint.anchor}: page is in no ${band} unit`)
       const cpTag = checkpointTag(checkpoint.page, band)
-      const id = checkpoint.anchor.split('#')[1] ?? ''
+      const id = checkpoint.anchor.split('#')[1]
+      invariant(id, `${checkpoint.anchor}: checkpoint anchor has no section id`)
+      const title = titles.get(checkpoint.page)
+      invariant(title, `${checkpoint.anchor}: page is not in the reading order, so it has no title`)
       byUnit.set(unit, [
         ...(byUnit.get(unit) ?? []),
         {
-          title: titles.get(checkpoint.page) ?? checkpoint.page,
+          title,
           page: checkpoint.page,
-          link: `/${checkpoint.page.replace(/\.md$/, '')}${id ? `#${id}` : ''}`,
+          link: `/${checkpoint.page.replace(/\.md$/, '')}#${id}`,
           tag: cpTag,
           search: `deck:Ageben* tag:${cpTag}`,
           notes: here.length,

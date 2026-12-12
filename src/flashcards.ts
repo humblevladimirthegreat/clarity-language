@@ -4,9 +4,8 @@
  * decks. The CSVs stay canonical: nothing here adds or rewrites a sense.
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
+import { readRequired } from "./fs-required.js";
 import { loadClosedWords, type ClosedWordRow } from "./closed-words.js";
 import { stageCheckpoints, type Checkpoint } from "./core-vocabulary.js";
 import { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
@@ -21,7 +20,7 @@ import { overlaySetNotes } from "./flashcards-sets.js";
 import { pageSections, type Band, type PageSections } from "./lint/learning-order.js";
 import { loadDefaultTables } from "./parse/index.js";
 import { loadSoundNames, type SoundNameRow } from "./sound-names.js";
-import { grammarFile, readData, REPO_ROOT } from "./repo-paths.js";
+import { grammarFile, readData } from "./repo-paths.js";
 
 export type NoteSource = "root" | "compound" | "closed" | "overlay" | "set";
 
@@ -318,18 +317,11 @@ export function loadFlashcardInputs(
   pages: readonly { page: string; title: string }[],
   reviewPages: string | readonly string[],
 ): FlashcardInputs {
-  const grammarDir = join(REPO_ROOT, "docs", "grammar");
   const markdown = new Map<string, string>();
-  for (const { page } of pages) {
-    try {
-      markdown.set(page, readFileSync(grammarFile(page), "utf8"));
-    } catch {
-      // Off-disk sidebar pages have no checkpoints.
-    }
-  }
+  for (const { page } of pages) markdown.set(page, readRequired(grammarFile(page)));
   const sections = new Map<string, PageSections>();
   const pageText = (page: string) => {
-    if (!markdown.has(page)) markdown.set(page, readFileSync(grammarFile(page), "utf8"));
+    if (!markdown.has(page)) markdown.set(page, readRequired(grammarFile(page)));
     return markdown.get(page)!;
   };
   const sectionsOf = (page: string) => {

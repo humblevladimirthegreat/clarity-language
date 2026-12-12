@@ -5,6 +5,7 @@
  * with the index grown one root at a time.
  */
 import { classify, type ClassifyTables } from "../parse/classify.js";
+import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { glossToAgeben, indexRootForms, seriesGlossIndex, type GlossIndex } from "../parse/gloss-inverse.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
@@ -86,8 +87,10 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
       if (ageben === undefined) {
         try {
           ageben = glossToAgeben(gloss, tables, index);
-        } catch {
-          return undefined;
+        } catch (error) {
+          // fallback: a line whose gloss no Ageben form spells yet is not said (the caller falls back to another line); any other throw is a bug
+          if (error instanceof GlossSpellError) return undefined;
+          throw error;
         }
       }
       return spoken(closed(ageben), gloss, english, tables);

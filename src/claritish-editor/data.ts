@@ -151,6 +151,14 @@ function gapSentences(gap: string): string[] {
   return gap.replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[\p{Lu}*])/u);
 }
 
+/**
+ * True for a data error: a plain `Error`, as the sheet, pattern and word-list readers throw on bad data, which the
+ * caller collects as a problem. Anything else (a `TypeError`, a bug) is rethrown by the caller.
+ */
+function isDataError(err: unknown): err is Error {
+  return err instanceof Error && err.constructor === Error;
+}
+
 function splitList(cell: string | undefined): string[] {
   return (cell ?? "").split("|").map((s) => s.trim()).filter(Boolean);
 }
@@ -226,7 +234,8 @@ function refPiece(
     try {
       values[dependsKey(reads, answers)] = resolveRef(sheet, ref, answers);
     } catch (err) {
-      onError(pathName(answers), (err as Error).message);
+      if (!isDataError(err)) throw err;
+      onError(pathName(answers), err.message);
     }
   }
   return { reads, values };
@@ -276,7 +285,8 @@ function buildFlow(sheet: Sheet, id: string, spec: FlowSpec, problems: string[])
               const label = resolveRef(sheet, q.labelFrom, { ...combo, [q.id]: c.value });
               if (label) labels[dependsKey(dependsOn, combo)] = label;
             } catch (err) {
-              problems.push(`${where}: choice ${q.id}=${c.value}: ${(err as Error).message}`);
+              if (!isDataError(err)) throw err;
+              problems.push(`${where}: choice ${q.id}=${c.value}: ${err.message}`);
             }
           }
         }
@@ -289,7 +299,8 @@ function buildFlow(sheet: Sheet, id: string, spec: FlowSpec, problems: string[])
             if (!ref) throw new Error("no ref reads this question");
             label = resolveRef(sheet, ref, { [q.id]: c.value });
           } catch (err) {
-            problems.push(`${where}: choice ${q.id}=${c.value} has no label: ${(err as Error).message}`);
+            if (!isDataError(err)) throw err;
+            problems.push(`${where}: choice ${q.id}=${c.value} has no label: ${err.message}`);
             label = c.value;
           }
         }
@@ -312,7 +323,8 @@ function buildFlow(sheet: Sheet, id: string, spec: FlowSpec, problems: string[])
       try {
         pieces.push(...partPieces(sheet, part, piece));
       } catch (err) {
-        problems.push(`${where}: ${(err as Error).message}`);
+        if (!isDataError(err)) throw err;
+        problems.push(`${where}: ${err.message}`);
       }
     });
     return {
@@ -351,7 +363,8 @@ function buildEditorDataFrom(sources: EditorSources): { data: EditorData; proble
   try {
     flowSpecs = JSON.parse(sources.flowsJson) as Record<string, FlowSpec>;
   } catch (err) {
-    problems.push(`claritish-flows.json: ${(err as Error).message}`);
+    if (!(err instanceof SyntaxError)) throw err;
+    problems.push(`claritish-flows.json: ${err.message}`);
   }
   const flows: Record<string, EditorFlow> = {};
   for (const [id, spec] of Object.entries(flowSpecs)) {
@@ -386,7 +399,8 @@ function buildEditorDataFrom(sources: EditorSources): { data: EditorData; proble
       exclude = splitList(row["exclude"]).map((p) => expandLists(p, lists));
       for (const p of [...cues, ...exclude]) parsePattern(p);
     } catch (err) {
-      problems.push(`${where}: ${(err as Error).message}`);
+      if (!isDataError(err)) throw err;
+      problems.push(`${where}: ${err.message}`);
       continue;
     }
     if (!markdown) {

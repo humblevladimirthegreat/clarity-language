@@ -109,6 +109,13 @@ function poolToTsv(row: PoolEntry): string {
   return `${row.emoji}\t${row.literal}\t${row.root}\t${row.subgroup}\t${row.score}`;
 }
 
+/** A string field of a model reply; throws, naming `where` and the field, when it is absent or not a string. */
+function replyString(obj: Record<string, unknown>, field: string, where: string): string {
+  const value = obj[field];
+  if (typeof value !== "string") throw new Error(`${where} missing ${field}`);
+  return value.trim();
+}
+
 export function parsePass1Response(value: unknown): Pass1Pick[] {
   if (!Array.isArray(value)) {
     throw new Error("Pass 1 response must be a JSON array");
@@ -118,9 +125,9 @@ export function parsePass1Response(value: unknown): Pass1Pick[] {
       throw new Error(`Pass 1 item ${i} is not an object`);
     }
     const obj = item as Record<string, unknown>;
-    const emoji = String(obj["emoji"] ?? "").trim();
+    const emoji = replyString(obj, "emoji", `Pass 1 item ${i}`);
     const score = Number(obj["score"]);
-    const rationale = String(obj["rationale"] ?? "").trim();
+    const rationale = replyString(obj, "rationale", `Pass 1 item ${i}`);
     if (!emoji) throw new Error(`Pass 1 item ${i} missing emoji`);
     if (!Number.isFinite(score)) throw new Error(`Pass 1 item ${i} invalid score`);
     return { emoji, score, rationale };
@@ -152,10 +159,10 @@ export function parsePass2Response(value: unknown): Pass2Response {
     }
     const c = item as Record<string, unknown>;
     const rank = Number(c["rank"]);
-    const emoji = String(c["emoji"] ?? "").trim();
-    const mnemonic = String(c["mnemonic"] ?? "").trim();
+    const emoji = replyString(c, "emoji", `Pass 2 candidate ${i}`);
+    const mnemonic = replyString(c, "mnemonic", `Pass 2 candidate ${i}`);
     const teachability = Number(c["teachability"]);
-    const rationale = String(c["rationale"] ?? "").trim();
+    const rationale = replyString(c, "rationale", `Pass 2 candidate ${i}`);
     if (!Number.isInteger(rank) || rank < 1) {
       throw new Error(`Pass 2 candidate ${i} invalid rank`);
     }
@@ -165,8 +172,12 @@ export function parsePass2Response(value: unknown): Pass2Response {
     }
     return { rank, emoji, mnemonic, teachability, rationale };
   });
+  const recommendReview = obj["recommend_review"];
+  if (typeof recommendReview !== "boolean") {
+    throw new Error("Pass 2 response missing recommend_review boolean");
+  }
   return {
     candidates,
-    recommend_review: Boolean(obj["recommend_review"]),
+    recommend_review: recommendReview,
   };
 }

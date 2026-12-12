@@ -6,10 +6,12 @@
 import { CLOSED } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
+import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { errorShape, inspectErrorFrom } from "../parse/inspect.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection, tryParseWithTables, unlessRejected } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { WordParseError } from "../parse/word.js";
 import { readQuestion } from "../interpret/log.js";
@@ -70,6 +72,8 @@ function attempt(text: string, tables: ClassifyTables): Attempt {
     const result = parseWithTables(text, tables, { constructions: true });
     return { ok: true, result, unknown: unknownWordsIn(result) };
   } catch (error) {
+    // fallback: the player's line is refused, and the refusal is reported to them as an error card
+    if (!isParseRejection(error)) throw error;
     const info = inspectErrorFrom(error);
     const kind = error instanceof ConstructionError ? error.rejection : error instanceof WordParseError ? "word" : "sentence";
     // A failed word's reservation row (after-the-tables.md#words): its text is in the message, and its page is the anchor.
@@ -151,30 +155,25 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     }
     try {
       return glossToAgeben(gloss, tables, voice.index);
-    } catch {
-      return undefined;
+    } catch (error) {
+      // fallback: a near miss whose gloss no Ageben line spells is not offered; any other throw is a bug
+      if (error instanceof GlossSpellError) return undefined;
+      throw error;
     }
   }
 
   /** A near miss counts only if it parses one way, every noun resolves in the scene, and its grammar is unlocked. */
   function viable(ctx: Ctx, ageben: string): { spoken: Spoken; result: ParseResult } | undefined {
-    let result: ParseResult;
-    try {
-      result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true });
-    } catch {
-      return undefined;
-    }
+    // fallback: a near miss the parser refuses is not offered
+    const result = tryParseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true });
+    if (!result) return undefined;
     if (result.ambiguity?.length || unknownWordsIn(result).length) return undefined;
     const readings = readingsOf(ctx, ageben);
     if (!readings) return undefined;
     const roots = lineRoots(result);
     if (!gate(data.gate, engine.progress, result.constructions ?? [], roots).ok) return undefined;
-    let gloss = "";
-    try {
-      gloss = morphGlossLine(ageben, tables);
-    } catch {
-      // A gloss is shown when it can be made; the candidate still runs.
-    }
+    // fallback: a gloss is shown when it can be made; a candidate whose gloss is refused still runs, shown without one
+    const gloss = unlessRejected(() => morphGlossLine(ageben, tables)) ?? "";
     return { spoken: { ageben, gloss, english: "", constructions: result.constructions ?? [], roots }, result };
   }
 
@@ -183,12 +182,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const lines: Line[] = [];
     const ctx = ctxFor(lines);
     engine.world.turn += 1;
-    let gloss: string | undefined;
-    try {
-      gloss = morphGlossLine(text, tables);
-    } catch {
-      gloss = undefined;
-    }
+    // fallback: the player's line is shown without a gloss when the parser refuses it (the error card reports why)
+    const gloss = unlessRejected(() => morphGlossLine(text, tables));
     lines.push({ kind: "player", ageben: text, ...(gloss ? { gloss } : {}) });
     const tried = attempt(text, tables);
     let outcome: Outcome;
@@ -250,13 +245,10 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
    * unordered, nothing the host does not accept, and (with `refer`) every role found in the scene.
    */
   function readingsOf(ctx: Ctx, ageben: string, refer = true): Reading[] | undefined {
-    let readings: Reading[];
     current = ctx;
-    try {
-      readings = readQuestion(session.log, ageben, tables, { speaker: session.speaker });
-    } catch {
-      return undefined;
-    }
+    // fallback: a line the parser refuses has no readings, so the game cannot act on it
+    const readings = unlessRejected(() => readQuestion(session.log, ageben, tables, { speaker: session.speaker }));
+    if (!readings) return undefined;
     for (const reading of readings) {
       if (reading.unread.length || reading.unordered.length || host.accepts!(reading).length) return undefined;
       if (!refer) continue;
@@ -271,12 +263,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   /** A reply the game's voice cannot spell (its roots not yet learned): the interpreter's own spelled and checked line. */
   function speakReply(ctx: Ctx, speaker: EntityId, reply: Reply): void {
     if (!reply.ageben || !reply.gloss) return;
-    let result: ParseResult;
-    try {
-      result = parseWithTables(reply.ageben, tables, { constructions: true });
-    } catch {
-      return;
-    }
+    // The interpreter spelled and checked the line, so a refusal here is a bug and throws.
+    const result = parseWithTables(reply.ageben, tables, { constructions: true });
     const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions: result.constructions ?? [], roots: lineRoots(result) };
     ctx.lines.push({ kind: "speech", speaker, spoken, gate: gate(data.gate, engine.progress, spoken.constructions, spoken.roots) });
   }

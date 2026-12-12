@@ -1,10 +1,4 @@
 {
-  "docs/grammar/.vitepress/composables/useClassifyTables.ts": {
-    "catch-all": 1
-  },
-  "docs/grammar/.vitepress/composables/useLearnerName.ts": {
-    "catch-all": 2
-  },
   "scripts/backlog.ts": {
     "catch-all": 5
   },
@@ -134,12 +128,6 @@
   },
   "scripts/lib/ledger-probe.ts": {
     "catch-all": 1
-  },
-  "scripts/lib/lexicon-review-runner.ts": {
-    "catch-all": 1
-  },
-  "scripts/lib/lexicon-review-subjects.ts": {
-    "literal-default": 1
   },
   "scripts/lib/live-log.ts": {
     "catch-all": 2
@@ -319,9 +307,6 @@
   "scripts/machine-load.ts": {
     "catch-all": 1
   },
-  "scripts/merge-drivers/sidebar.ts": {
-    "catch-all": 1
-  },
   "scripts/optimization-ledger.ts": {
     "catch-all": 3
   },
@@ -379,15 +364,6 @@
   "scripts/token-report.mjs": {
     "catch-all": 2
   },
-  "src/assert.ts": {
-    "catch-all": 1
-  },
-  "src/claritish-editor/data.ts": {
-    "catch-all": 6
-  },
-  "src/digit-pegs.ts": {
-    "literal-default": 1
-  },
   "src/english-helper/analyze.ts": {
     "literal-default": 1
   },
@@ -423,36 +399,6 @@
   "src/find/worker.ts": {
     "catch-all": 1
   },
-  "src/flashcards-claritish.ts": {
-    "catch-all": 1
-  },
-  "src/flashcards-examples.ts": {
-    "catch-all": 1
-  },
-  "src/flashcards-letters.ts": {
-    "literal-default": 5
-  },
-  "src/flashcards.ts": {
-    "catch-all": 1
-  },
-  "src/game/build.ts": {
-    "catch-all": 2
-  },
-  "src/game/engine.ts": {
-    "catch-all": 7
-  },
-  "src/game/host.ts": {
-    "switch-default": 2
-  },
-  "src/game/lint.ts": {
-    "catch-all": 3
-  },
-  "src/game/recast.ts": {
-    "catch-all": 1
-  },
-  "src/game/voice.ts": {
-    "catch-all": 1
-  },
   "src/grammar/check-word-shape.ts": {
     "catch-all": 2
   },
@@ -465,9 +411,6 @@
   },
   "src/grammar/render.ts": {
     "literal-default": 1
-  },
-  "src/lexicon-place.ts": {
-    "catch-all": 1
   },
   "src/lint/ageben-docs.ts": {
     "catch-all": 7
@@ -581,9 +524,6 @@
   "src/realize/terms-literal.ts": {
     "catch-all": 1
   },
-  "src/regloss.ts": {
-    "catch-all": 2
-  },
   "src/retie/binds.ts": {
     "catch-all": 1
   },
@@ -625,15 +565,5 @@
   },
   "src/round-trip/variants.ts": {
     "catch-all": 3
-  },
-  "src/tmp-paths.ts": {
-    "catch-all": 1
-  },
-  "src/tts/plan.ts": {
-    "catch-all": 3,
-    "switch-default": 1
-  },
-  "src/tts/spans.ts": {
-    "catch-all": 1
   }
 }

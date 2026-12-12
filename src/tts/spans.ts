@@ -1,5 +1,5 @@
 import type { MorphWord } from "../parse/types.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord } from "../parse/try-parse.js";
 import type { SpeechToken } from "./plan.js";
 
 function interiorTokens(payload: string): string[] {
@@ -14,12 +14,10 @@ function expandInterior(
 ): SpeechToken[] {
   const tokens: SpeechToken[] = [];
   for (const text of interiorTokens(payload)) {
-    try {
-      const inner = parseWord(text);
-      tokens.push(...expandWord(inner));
-    } catch {
-      tokens.push({ kind: "skip", raw: text, reason: "foreign" });
-    }
+    // An interior word the word grammar rejects is foreign text, skipped as such.
+    const inner = tryParseWord(text);
+    if (inner) tokens.push(...expandWord(inner));
+    else tokens.push({ kind: "skip", raw: text, reason: "foreign" });
   }
   return tokens;
 }

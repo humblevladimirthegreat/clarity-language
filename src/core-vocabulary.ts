@@ -5,6 +5,7 @@
  * order, whose bank uses the root. {@link lintCoreCounts} checks converted checkpoints against
  * the column (docs/meta/translation-exercises.md#core-vocabulary).
  */
+import { invariant } from "./assert.js";
 import { CLOSED } from "./closed-roots.js";
 import { DEFAULT_SELF_ROOT, fillSelf } from "./learner-name.js";
 import { bankUses, findRootsTable, practiceBank, type BankRow } from "./lint/word-bank-docs.js";
@@ -424,7 +425,10 @@ export function lookAlikeMoves(
   gap: number = LOOK_ALIKE_GAP,
 ): LookAlikeMove[] {
   const order = new Map(checkpoints.map((c, i) => [c.anchor, i]));
-  const from = order.get(core.get(root) ?? "") ?? 0;
+  const cell = core.get(root);
+  invariant(cell !== undefined, `lookAlikeMoves: \`${root}\` is not a core root`);
+  const from = order.get(cell);
+  invariant(from !== undefined, `lookAlikeMoves: core cell ${cell} of \`${root}\` names no checkpoint`);
   const uses = checkpoints.flatMap((c, i) => (i >= from && c.entries.some((e) => e.root === root) ? [i] : []));
   const moves: LookAlikeMove[] = [];
   for (let k = 1; k <= uses.length; k++) {

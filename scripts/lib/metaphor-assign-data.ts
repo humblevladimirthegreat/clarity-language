@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { invariant } from "../../src/assert.js";
 import { parseCsv } from "../../src/csv.js";
 import { concreteAbstractCollide } from "../../src/lexicon-published-lint.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
@@ -100,14 +101,25 @@ export function publishedPath(): string {
 }
 
 export function loadPublishedRows(): PublishedRow[] {
-  const content = readFileSync(publishedPath(), "utf8");
-  const { rows } = parseCsv(content, publishedPath());
+  const file = publishedPath();
+  return publishedRowsFromCsv(readFileSync(file, "utf8"), file);
+}
+
+/** Columns a published row may leave empty: a few rows have no emoji, and an unassigned row no abstract or mnemonic. */
+const PUBLISHED_OPTIONAL_COLS = ["emoji", "abstract", "mnemonic"] as const;
+
+/** Parses `lexicon-published.csv` content; throws, naming `file`, on a missing column or an empty concrete or root. */
+export function publishedRowsFromCsv(content: string, file: string): PublishedRow[] {
+  const { headers, rows } = parseCsv(content, file, { requireCols: ["concrete", "root"] });
+  const absent = PUBLISHED_OPTIONAL_COLS.filter((col) => !headers.includes(col));
+  invariant(absent.length === 0, () => `${file}: header has no column ${absent.join(", ")}`);
+  // parseCsv gives every row every header column, so the lookups below hit.
   return rows.map((row) => ({
-    emoji: row["emoji"] ?? "",
-    literal: (row["concrete"] ?? "").trim(),
-    root: (row["root"] ?? "").trim(),
-    abstract: (row["abstract"] ?? "").trim(),
-    mnemonic: (row["mnemonic"] ?? "").trim(),
+    emoji: row["emoji"]!,
+    literal: row["concrete"]!.trim(),
+    root: row["root"]!.trim(),
+    abstract: row["abstract"]!.trim(),
+    mnemonic: row["mnemonic"]!.trim(),
     group: "",
     subgroup: "",
   }));
@@ -186,7 +198,7 @@ export function mergePass1Picks(
       best.set(emoji, {
         emoji,
         score,
-        rationale: (pick.rationale ?? "").trim(),
+        rationale: pick.rationale.trim(),
       });
     }
   }
@@ -355,6 +367,7 @@ export function validateApply(
     );
   }
 
+  // fallback: optional data, a human mnemonic overrides the candidate's only when set
   const mnemonic = (staging.human.mnemonic_final ?? candidate.mnemonic).trim();
   if (!mnemonic) {
     errors.push("Mnemonic is empty — set human.mnemonic_final or ensure candidate has mnemonic");
@@ -389,9 +402,9 @@ export function enrichPass2Candidates(
         literal: row.literal,
         root: row.root,
         subgroup: row.subgroup,
-        mnemonic: (c.mnemonic ?? "").trim(),
+        mnemonic: c.mnemonic.trim(),
         teachability: Number(c.teachability),
-        rationale: (c.rationale ?? "").trim(),
+        rationale: c.rationale.trim(),
       };
     })
     .filter((c): c is Pass2Candidate => c !== null)

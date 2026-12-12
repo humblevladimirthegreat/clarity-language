@@ -4,6 +4,7 @@
  * build time) and token edit distance over the player's unlocked roots. This file only proposes; the
  * engine keeps a candidate only if it parses to one tree and its nouns resolve in the scene.
  */
+import { unlessRejected } from "../parse/try-parse.js";
 import { parseWords } from "../parse/word.js";
 
 /**
@@ -89,14 +90,11 @@ const render = (toks: Tok[]) => toks.map((t) => t.word + t.tail).join(" ");
 
 /** The content root of one word, if it reads as a content word. */
 function contentRoot(word: string): string | undefined {
-  try {
-    const words = parseWords(word);
-    const only = words[0];
-    if (words.length !== 1 || only?.family.kind !== "content" || only.family.roots.length !== 1) return undefined;
-    return only.family.roots[0];
-  } catch {
-    return undefined;
-  }
+  // fallback: a word of the player's line the word grammar refuses has no content root
+  const words = unlessRejected(() => parseWords(word));
+  const only = words?.[0];
+  if (words?.length !== 1 || only?.family.kind !== "content" || only.family.roots.length !== 1) return undefined;
+  return only.family.roots[0];
 }
 
 export type RecastOptions = {

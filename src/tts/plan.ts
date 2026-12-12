@@ -1,7 +1,7 @@
-import { parse as peggyParse } from "../generated/word-parser.js";
+import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
 import { segmentUtterance, type TokenizeSegment } from "../parse/tokenize.js";
 import type { MorphWord, PunctKind } from "../parse/types.js";
-import { parseWord } from "../parse/word.js";
+import { tryParseWord } from "../parse/try-parse.js";
 import {
   isNativeSurface,
   toPhonemeWord,
@@ -10,6 +10,7 @@ import {
 } from "./phonemes.js";
 import { numberWordToSpeechStressed } from "./numbers.js";
 import { expandWritingSpan } from "./spans.js";
+import { assertNever } from "../assert.js";
 
 export type SkipReason = "foreign" | "writing" | "punct" | "error" | "shorthand";
 
@@ -114,14 +115,10 @@ function speechSegmentsFromText(text: string): SpeechSegment[] {
     try {
       const parsed = peggyParse(joined, { startRule: "words" }) as MorphWord[];
       for (const word of parsed) out.push({ kind: "word", word });
-    } catch {
-      for (const text of wordBatch) {
-        try {
-          out.push({ kind: "word", word: parseWord(text) });
-        } catch {
-          out.push({ kind: "error", raw: text });
-        }
-      }
+    } catch (error) {
+      // A batch the word grammar rejects is reparsed word by word, so only the rejected words become error skips.
+      if (!(error instanceof PeggySyntaxError)) throw error;
+      for (const text of wordBatch) out.push(wordSegment(text));
     }
     wordBatch = [];
   }
@@ -154,14 +151,16 @@ function tokenizeSegmentsToSpeechSegments(segments: TokenizeSegment[]): SpeechSe
       out.push({ kind: "islandEdge" });
       continue;
     }
-    try {
-      out.push({ kind: "word", word: parseWord(segment.text) });
-    } catch {
-      out.push({ kind: "error", raw: segment.text });
-    }
+    out.push(wordSegment(segment.text));
   }
 
   return out;
+}
+
+/** A word segment, or an error segment (reported as an `error` skip) when the word grammar rejects the word. */
+function wordSegment(text: string): SpeechSegment {
+  const word = tryParseWord(text);
+  return word ? { kind: "word", word } : { kind: "error", raw: text };
 }
 
 function speechTokensFromSegments(segments: SpeechSegment[]): SpeechToken[] {
@@ -249,8 +248,10 @@ function boundaryToPhoneme(tag: BoundaryTag): string {
       return ",";
     case "yTurn":
       return "...";
-    default:
+    case "period":
       return ".";
+    default:
+      return assertNever(tag, "boundary tag");
   }
 }
 

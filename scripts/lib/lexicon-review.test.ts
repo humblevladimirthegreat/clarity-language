@@ -10,6 +10,7 @@ import { scoreCalibration, sampleForGold } from "./lexicon-review-calibrate.js";
 import {
   clusterPairs,
   cosine,
+  countByKind,
   embeddingPairs,
   exactPairs,
   topPairs,
@@ -17,6 +18,7 @@ import {
 } from "./lexicon-review-pairs.js";
 import {
   buildTriage,
+  describe,
   evaluate,
   rankFindings,
   serializeTriage,
@@ -325,4 +327,16 @@ test("country and territory flag rows are excluded from loaded lexicon data", ()
   assert.equal(isCountryRow({ emoji: "🇦🇲" }), true);
   assert.equal(isCountryRow({ emoji: "⚙️" }), false);
   assert.ok(!loadLexiconData().published.some(isCountryRow));
+});
+
+test("a malformed review subject or record throws, naming what is missing", () => {
+  const pair: Subject = { kind: "pair", key: "A|B", label: "exact", protected: false, data: { aText: "a", bText: "b" } };
+  assert.throws(() => countByKind(new Map([["A|B", pair]])), /review subject A\|B \(pair\) has no pairKind/);
+  assert.throws(() => describe({ ...pair, data: { aText: "a", pairKind: "exact" } }), /has no bText/);
+  assert.equal(describe({ ...pair, data: { aText: "a", bText: "b", pairKind: "exact" } }), "a  ↔  b");
+  const base = { check: "leap", key: "A", variant: 0 as const, model: "m", cacheKey: "k", ts: "t" };
+  assert.throws(() => aggregate(leap, [base, undefined]), /review record k \(leap A\) has neither an error nor a score and reason/);
+  assert.throws(() => aggregate(leap, [{ ...base, score: 3 }, undefined]), /neither an error nor a score and reason/);
+  const failed = aggregate(leap, [{ ...base, error: "boom" }, { ...base, variant: 1, score: 3, reason: "r" }]);
+  assert.deepEqual([failed.status, failed.reasons], ["error", ["boom"]]);
 });

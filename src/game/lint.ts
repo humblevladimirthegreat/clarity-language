@@ -28,7 +28,7 @@ function checkAuthored(where: string, authored: string, tables: ClassifyTables, 
   try {
     gloss = expandGloss(authored, gameLexicon(tables));
     ageben = glossToAgeben(gloss, tables, bareGlossIndex(tables));
-  } catch (error) {
+  } catch (error) { // fallback: an authored line that does not spell is reported as a finding, which fails the lint
     findings.push({ where, detail: `${gloss}: does not spell (${(error as Error).message})` });
     return undefined;
   }
@@ -56,14 +56,14 @@ export function lintGame(tables: ClassifyTables, gate: GateData): GameFinding[] 
   for (const [concrete, where] of concretes) {
     try {
       lex.root(concrete);
-    } catch {
+    } catch { // fallback: a concrete sense no published row has is reported as a finding, which fails the lint
       findings.push({ where, detail: `no published row has the concrete sense "${concrete}"` });
     }
   }
 
   try {
     spellFixed(tables);
-  } catch (error) {
+  } catch (error) { // fallback: a fixed line that does not spell is reported as a finding, which fails the lint
     findings.push({ where: "generate.ts FIXED", detail: (error as Error).message });
   }
   for (const [name, line] of Object.entries(FIXED)) checkAuthored(`generate.ts FIXED.${name}`, line.gloss, tables, findings);

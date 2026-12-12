@@ -10,7 +10,7 @@ import { classifyAgebenSpan, walkAgebenSpans } from "./lint/ageben-docs.js";
 import { visitResult } from "./parse/ast-walk.js";
 import type { ClassifyTables } from "./parse/classify.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
-import { parseWithTables } from "./parse/parse-core.js";
+import { tryParseWithTables } from "./parse/try-parse.js";
 import type { LexWord } from "./parse/types.js";
 
 /** A page span that parses, with the overlay slots (`sense_form@pos`) its words use. */
@@ -48,16 +48,15 @@ function parsedSpans(text: string, tables: ClassifyTables): ParsedSpan[] {
   const visit = (span: string, index: number) => {
     const cls = classifyAgebenSpan(span);
     if (cls !== "sentence" && cls !== "phrase") return;
+    // A span the parser rejects is no example; any other parse failure throws.
+    const parsed = tryParseWithTables(span.trim(), tables);
+    if (!parsed) return;
     const slots = new Set<string>();
-    try {
-      const add = (word: LexWord) => {
-        const slot = wordSlot(word);
-        if (slot) slots.add(slot);
-      };
-      visitResult(parseWithTables(span.trim(), tables), { word: add, join: add });
-    } catch {
-      return;
-    }
+    const add = (word: LexWord) => {
+      const slot = wordSlot(word);
+      if (slot) slots.add(slot);
+    };
+    visitResult(parsed, { word: add, join: add });
     if (slots.size) out.push({ text: span.trim(), index, slots });
   };
   walkAgebenSpans(text, { text: visit, moved: visit });

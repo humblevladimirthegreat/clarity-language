@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { claritishLessons } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { readFormula, readSheet, readSwap } from "./claritish-editor/sheet.js";
 import { loadClaritishKeywords, parseClaritishKeywords } from "./claritish-keywords.js";
-import { buildClaritishPack, claritishGuid, endingVariants, claritishLessonList, claritishTsv, loadClaritishPack, type ClaritishLessonPage } from "./flashcards-claritish.js";
+import { buildClaritishPack, claritishGuid, claritishReleaseTag, endingVariants, claritishLessonList, claritishTsv, loadClaritishPack, type ClaritishLessonPage } from "./flashcards-claritish.js";
 import { spans } from "./lint/cheat-sheet-tables.js";
 import { REPO_ROOT } from "./repo-paths.js";
 
@@ -160,5 +160,17 @@ una,"ooh, <nah> & co",you turn it down
 
   it("takes the real file's rows on every keyed note", () => {
     for (const row of keywords) for (const form of row.forms) assert.match(plainBack(form).fields.meaning, /<div class="also">sounds like <i>/, form);
+  });
+});
+
+describe("claritishReleaseTag", () => {
+  it("is the release tag the first note carries", () => {
+    assert.equal(claritishReleaseTag(pack), `claritish::release::${pack.releaseId}`);
+  });
+
+  it("throws when the pack has no notes or its notes lack the release tag", () => {
+    assert.throws(() => claritishReleaseTag({ ...pack, notes: [] }), /no notes/);
+    const untagged = pack.notes.map((n) => ({ ...n, tags: n.tags.filter((t) => !t.endsWith(`::${pack.releaseId}`)) }));
+    assert.throws(() => claritishReleaseTag({ ...pack, notes: untagged }), /no release tag/);
   });
 });
