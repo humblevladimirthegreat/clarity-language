@@ -8,17 +8,23 @@ import { extractMorphPairs, type MorphPair } from "./lint/morph-gloss-docs.js";
 import type { ClassifyTables } from "./parse/classify.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
 import { normalizeMorphLine } from "./parse/morph-gloss-blocks.js";
+import { unlessRejected } from "./parse/try-parse.js";
 
 export const sepMorph = (line: string): string =>
   normalizeMorphLine(line.replace(/\s+·\s+/g, " | ").replace(/\s+;\s+/g, " | "));
 
 export type ReglossEdit = { line: number; from: string; to: string };
 
+/** A pair left as documented because the parser rejects its Ageben (0-based line of the Ageben). */
+export type ReglossRejected = { line: number; ageben: string };
+
 export type ReglossResult = {
   text: string;
   edits: ReglossEdit[];
   /** Pairs whose documented line could not be found to replace (0-based line of the Ageben). */
   unplaced: ReglossEdit[];
+  /** Pairs not rewritten because the parser rejects their Ageben; any other parse failure throws. */
+  rejected: ReglossRejected[];
 };
 
 function lineAt(markdown: string, index: number): number {
@@ -52,17 +58,17 @@ export function reglossMarkdown(
   const lines = markdown.split(/\r?\n/);
   const edits: ReglossEdit[] = [];
   const unplaced: ReglossEdit[] = [];
+  const rejected: ReglossRejected[] = [];
   extractMorphPairs(markdown).forEach((pair, index) => {
     if (!keep(pair, index)) return;
-    let next: string;
-    try {
-      next = morphGlossLine(pair.ageben, tables);
-    } catch {
+    const start = lineAt(markdown, pair.index);
+    const next = unlessRejected(() => morphGlossLine(pair.ageben, tables));
+    if (next === undefined) {
+      rejected.push({ line: start, ageben: pair.ageben });
       return;
     }
     const old = sepMorph(pair.morph);
     if (old === next) return;
-    const start = lineAt(markdown, pair.index);
     let placed = false;
     if (pair.source === "table") {
       const row = retable(lines[start]!, old, next);
@@ -84,16 +90,13 @@ export function reglossMarkdown(
     }
     (placed ? edits : unplaced).push({ line: start, from: old, to: next });
   });
-  return { text: lines.join("\n"), edits, unplaced };
+  return { text: lines.join("\n"), edits, unplaced, rejected };
 }
 
-/** Whether each morph pair on the page matches the parser (by `extractMorphPairs` order). */
+/** Whether each morph pair on the page matches the parser (by `extractMorphPairs` order); a pair the parser rejects does not match. */
 export function morphPairsMatching(markdown: string, tables: ClassifyTables): boolean[] {
   return extractMorphPairs(markdown).map((pair) => {
-    try {
-      return sepMorph(pair.morph) === morphGlossLine(pair.ageben, tables);
-    } catch {
-      return false;
-    }
+    const next = unlessRejected(() => morphGlossLine(pair.ageben, tables));
+    return next !== undefined && sepMorph(pair.morph) === next;
   });
 }

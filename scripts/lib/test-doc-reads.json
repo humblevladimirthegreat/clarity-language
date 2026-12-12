@@ -1770,7 +1770,7 @@
     "reads": []
   },
   "src/core-vocabulary.test.ts": {
-    "hash": "bdf93399fca5",
+    "hash": "e266c9a84e8f",
     "reads": [
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -2023,7 +2023,7 @@
     "reads": []
   },
   "src/flashcards-claritish.test.ts": {
-    "hash": "7106826c86a7",
+    "hash": "9f6f73ca350e",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
@@ -2041,7 +2041,7 @@
     ]
   },
   "src/flashcards.test.ts": {
-    "hash": "1f6e6697c923",
+    "hash": "33804ae9c05b",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -2167,7 +2167,8 @@
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
-      "docs/grammar/introduction.md"
+      "docs/grammar/introduction.md",
+      "docs/grammar/no-such-page"
     ]
   },
   "src/fs-required.test.ts": {
@@ -3516,6 +3517,10 @@
   },
   "src/realize/variants-scale.test.ts": {
     "hash": "bebc77664e7f",
+    "reads": []
+  },
+  "src/regloss.test.ts": {
+    "hash": "4f50be7cb1df",
     "reads": []
   },
   "src/retie/comments.test.ts": {

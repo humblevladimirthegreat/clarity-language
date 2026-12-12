@@ -17,6 +17,7 @@ export const ONSET_DIGITS: ReadonlyMap<string, string> = new Map(
 /** The digits a root stem spells: its onset letters in order. Empty when the root carries no digit. */
 export function rootPayload(root: string): string {
   let digits = "";
+  // fallback: optional data: a letter that is no digit onset (a vowel, a filler, a coda) is silent and adds no digit.
   for (const letter of root) digits += ONSET_DIGITS.get(letter) ?? "";
   return digits;
 }

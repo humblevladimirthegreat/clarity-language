@@ -646,4 +646,22 @@ describe("overlayExamples", () => {
     assert.equal(example?.text, "zazozon thomam");
     assert.equal(example?.from, "page");
   });
+
+  it("skips a span the parser rejects", () => {
+    const rejected = page.replace("Sentence: `zalazun", "Rejected: `qqqq thomam vudurul.` Sentence: `zalazun");
+    const row = { ...may, anchor: "p.md#taught" };
+    const example = overlayExamples([row], { ...fake, pageText: () => rejected }, tables).get(overlayRowKey(row));
+    assert.equal(example?.text, "zalazun thomam dahelan vudurul.");
+  });
+
+  it("throws when a span parse fails with anything but a rejection", () => {
+    const row = { ...may, anchor: "p.md#taught" };
+    assert.throws(() => overlayExamples([row], fake, {} as typeof tables), TypeError);
+  });
+});
+
+describe("loadFlashcardInputs", () => {
+  it("throws, naming the path, when a reading-order page cannot be read", () => {
+    assert.throws(() => loadFlashcardInputs([{ page: "no-such-page", title: "None" }], levelReviewPages), /cannot read .*no-such-page/);
+  });
 });

@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { invariant } from "./assert.js";
 import { keywordFor, loadClaritishKeywords, type ClaritishKeyword } from "./claritish-keywords.js";
 import { cellEnglish, plain, readFormula, readSheet, type Sheet } from "./claritish-editor/sheet.js";
 import { spans, swapEnding } from "./lint/cheat-sheet-tables.js";
@@ -220,6 +221,7 @@ function sakePlaces(sheet: Sheet, headingLink: string | undefined, endingLabel: 
     try {
       readFormula(l);
       return true;
+      // fallback: optional data: a line readFormula refuses is section prose, not the formula; a section with none throws below.
     } catch {
       return false;
     }
@@ -373,6 +375,15 @@ export function buildClaritishPack(sheetMarkdown: string, lessons: readonly Clar
     .slice(0, 8);
   for (const note of ordered) note.tags = [TAG_ROOT, `${TAG_ROOT}::lesson::${note.lesson.slug}`, `${TAG_ROOT}::release::${releaseId}`];
   return { notes: ordered, decks, releaseId };
+}
+
+/** The release tag every note of the pack carries; throws when the pack has no note or its first note lacks the tag. */
+export function claritishReleaseTag(pack: ClaritishPack): string {
+  const first = pack.notes[0];
+  invariant(first, `Claritish pack ${pack.releaseId} has no notes, so no release tag`);
+  const tag = first.tags.find((t) => t.endsWith(`::${pack.releaseId}`));
+  invariant(tag, `Claritish note ${first.form} carries no release tag for release ${pack.releaseId}`);
+  return tag;
 }
 
 /** Reads the cheat sheet, the lesson pages and the keyword file: pass the Claritish sidebar (`claritishLessons`). */

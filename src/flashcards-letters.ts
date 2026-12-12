@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { invariant } from "./assert.js";
 import { SCALE_ENDING_KINDS } from "./flashcards.js";
 import type { CompoundRow } from "./lexicon-compounds.js";
 import type { PublishedRow } from "./lexicon-search.js";
@@ -185,16 +186,23 @@ function endingLine(ending: string, pos: string | undefined, host: Pick<Publishe
   return undefined;
 }
 
+/** The gloss of `key` in a closed vowel table; a vowel the table lacks throws, naming the table. */
+function vowelGloss(table: Readonly<Record<string, string>>, key: string, what: string): string {
+  const gloss = table[key];
+  invariant(gloss !== undefined, `${what} vowel \`${key}\` has no gloss`);
+  return gloss;
+}
+
 /** Vowel lines of a `/y/` word or a join word. */
 function seriesLines(series: string, pos: string | undefined): LetterLine[] {
-  if (pos === "y" && series.length === 1) return [{ letters: series, text: `act: ${ACT_VOWELS[series] ?? ""}` }];
+  if (pos === "y" && series.length === 1) return [{ letters: series, text: `act: ${vowelGloss(ACT_VOWELS, series, "act")}` }];
   if (pos === "y" && series.length === 2) {
     return [
-      { letters: series[0]!, text: `family: ${POLAR_FAMILY[series[0]!] ?? ""}` },
-      { letters: series[1]!, text: `answering: ${POLAR_ANSWERS[series[1]!] ?? ""}` },
+      { letters: series[0]!, text: `family: ${vowelGloss(POLAR_FAMILY, series[0]!, "polar family")}` },
+      { letters: series[1]!, text: `answering: ${vowelGloss(POLAR_ANSWERS, series[1]!, "polar answering")}` },
     ];
   }
-  return [...series].map((v) => ({ letters: v, text: `join: ${JOIN_VOWELS[v] ?? ""}` }));
+  return [...series].map((v) => ({ letters: v, text: `join: ${vowelGloss(JOIN_VOWELS, v, "join")}` }));
 }
 
 /**
@@ -221,7 +229,7 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   else if (family.kind === "joinMarker") lines.push(...seriesLines(family.series, pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
     const vowels = family.form.slice(0, -parsed.ending.length);
-    lines.push({ letters: vowels, text: `hook: ${HOOK_VOWELS[vowels] ?? ""}` }, { letters: parsed.ending, text: HOOK_ENDINGS[parsed.ending]! });
+    lines.push({ letters: vowels, text: `hook: ${vowelGloss(HOOK_VOWELS, vowels, "hook")}` }, { letters: parsed.ending, text: HOOK_ENDINGS[parsed.ending]! });
     return lines;
   }
   else if (family.kind === "x" && family.leftRoots.length === 1 && family.stanceVowel && STANCE_SERIES[family.xFamily]) {

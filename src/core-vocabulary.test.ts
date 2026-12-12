@@ -259,6 +259,12 @@ describe("lookAlikeMoves", () => {
     ]);
     assert.deepEqual(lookAlikeMoves(checkpoints, core, "abavu"), [{ replaceAt: [0], newCount: 0, clashes: [] }]);
   });
+
+  it("throws on a root it cannot place: not a core root, or a core cell naming no checkpoint", () => {
+    const checkpoints = [cp("a.md#p", true, [entry("abovu", "new")])];
+    assert.throws(() => lookAlikeMoves(checkpoints, new Map(), "abovu"), /not a core root/);
+    assert.throws(() => lookAlikeMoves(checkpoints, new Map([["abovu", "gone.md#p"]]), "abovu"), /names no checkpoint/);
+  });
 });
 
 describe("coreReport", () => {
