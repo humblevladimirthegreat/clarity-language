@@ -19216,5 +19216,176 @@
       "id": "lean-tests-cli-lint",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T14:20:29.879Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-wording",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 1079,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:12.962Z",
+    "by": "here",
+    "command": {
+      "id": "areas-major-only",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 8.472718600000002
+      }
+    },
+    "seq": 1080,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.008Z",
+    "by": "here",
+    "command": {
+      "id": "areas-major-only",
+      "kind": "finishing"
+    },
+    "seq": 1081,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.032Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:31:13.025Z",
+      "id": "areas-major-only",
+      "kind": "step-begun",
+      "main": "bc91f8249d4912542b7995b2d47dd37472427874",
+      "step": "rebase",
+      "tip": "49f91ad82dddef69098f5ee6ee5febfb45d7182b"
+    },
+    "seq": 1082,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.057Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:31:13.049Z",
+      "id": "areas-major-only",
+      "kind": "here-landing-begun",
+      "main": "bc91f8249d4912542b7995b2d47dd37472427874",
+      "step": "merged",
+      "tip": "49f91ad82dddef69098f5ee6ee5febfb45d7182b"
+    },
+    "seq": 1083,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.093Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:31:13.082Z",
+      "id": "areas-major-only",
+      "kind": "step-begun",
+      "main": "bc91f8249d4912542b7995b2d47dd37472427874",
+      "step": "rebase",
+      "tip": "49f91ad82dddef69098f5ee6ee5febfb45d7182b"
+    },
+    "seq": 1084,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.173Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:31:13.165Z",
+      "id": "areas-major-only",
+      "kind": "step-begun",
+      "main": "bc91f8249d4912542b7995b2d47dd37472427874",
+      "step": "merge",
+      "tip": "56ca57e57ad44443ca6844dc9ad4c72b6b95e664"
+    },
+    "seq": 1085,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.322Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:31:13.317Z",
+      "id": "areas-major-only",
+      "kind": "step-begun",
+      "main": "f9aa9609d6a962f366913cccf7e73808406416cb",
+      "step": "fold",
+      "tip": "56ca57e57ad44443ca6844dc9ad4c72b6b95e664"
+    },
+    "seq": 1086,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.616Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:31:13.612Z",
+      "id": "areas-major-only",
+      "kind": "step-begun",
+      "main": "f9aa9609d6a962f366913cccf7e73808406416cb",
+      "step": "cleanup",
+      "tip": "56ca57e57ad44443ca6844dc9ad4c72b6b95e664"
+    },
+    "seq": 1087,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:31:13.858Z",
+    "by": "here",
+    "command": {
+      "id": "areas-major-only",
+      "kind": "done"
+    },
+    "seq": 1088,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
   }
 ]
