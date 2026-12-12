@@ -50,18 +50,17 @@ export function firstFire(dir, agentId) {
   return true;
 }
 
+/** Whether hook input `input` gets the nudge: a subagent's first single-file read, by its marker in `dir`. */
+export function nudgeDue(input, dir) {
+  const agentId = input?.agent_id;
+  const command = input?.tool_input?.command;
+  return typeof agentId === "string" && !!agentId && typeof command === "string" && bashReadFile(command) !== null && firstFire(dir, agentId);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
-    const agentId = input?.agent_id;
-    const command = input?.tool_input?.command;
-    if (
-      typeof agentId === "string" &&
-      agentId &&
-      typeof command === "string" &&
-      bashReadFile(command) !== null &&
-      firstFire(process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge"), agentId)
-    ) {
+    if (nudgeDue(input, process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge"))) {
       logFire("nudge-read-before-edit", "nudge", input);
       process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: TEXT } }));
     }

@@ -65,6 +65,7 @@ describe("deny-pattern-kill", () => {
     }
   });
 
+  // Spawned on purpose, once; what passes is `patternKill`'s, tested above.
   it("prints a deny decision that names the stop by id, and logs one fire line, when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
@@ -78,7 +79,6 @@ describe("deny-pattern-kill", () => {
       assert.equal(lines.length, 1);
       const line = JSON.parse(lines[0]!);
       assert.deepEqual([line.hook, line.kind, line.session], ["deny-pattern-kill", "deny", "s1"]);
-      assert.equal(execFileSync("node", [hook], { input: JSON.stringify({ tool_input: { command: "kill 1234" } }), encoding: "utf8" }), "");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

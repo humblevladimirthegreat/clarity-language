@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { bashReadFile, firstFire, TEXT } from "./nudge-read-before-edit.mjs";
+import { bashReadFile, firstFire, nudgeDue, TEXT } from "./nudge-read-before-edit.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -15,6 +15,7 @@ process.env["HOOK_FIRE_LOG"] = devNull;
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "nudge-read-before-edit.mjs");
 
+// Spawned once, by the one test of the hook as a script.
 const run = (input: object, dir: string): string =>
   spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, READ_NUDGE_DIR: dir } }).stdout.toString();
 
@@ -47,11 +48,11 @@ describe("nudge-read-before-edit", () => {
     const dir = mkdtempSync(join(tmpdir(), "read-nudge-"));
     try {
       const input = { agent_id: "a1", agent_type: "worker", tool_input: { command: "cat scripts/lib/run-queue-life.ts" } };
-      const first = JSON.parse(run(input, dir));
-      assert.equal(first.hookSpecificOutput.additionalContext, TEXT);
-      assert.equal(first.hookSpecificOutput.permissionDecision, undefined);
-      assert.equal(run(input, dir), "");
-      assert.equal(run({ tool_input: input.tool_input }, dir), "");
+      assert.deepEqual(JSON.parse(run(input, dir)), { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: TEXT } });
+      assert.equal(nudgeDue(input, dir), false, "once an agent");
+      assert.equal(nudgeDue({ tool_input: input.tool_input }, dir), false, "never the main session");
+      assert.equal(nudgeDue({ ...input, agent_id: "a4", tool_input: { command: "npm test" } }, dir), false);
+      assert.equal(nudgeDue({ ...input, agent_id: "a4" }, dir), true);
       assert.equal(firstFire(dir, "a2"), true);
       assert.equal(firstFire(dir, "a2"), false);
     } finally {

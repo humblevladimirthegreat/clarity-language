@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHAIN_TEXT, chainDue, commitDue, DEFAULT_THRESHOLD, due, isCommit, lookupChain, threshold, THRESHOLD_ENV } from "./context-threshold.mjs";
+import { CHAIN_TEXT, chainDue, commitDue, DEFAULT_THRESHOLD, due, isCommit, lookupChain, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "context-threshold.mjs");
 
@@ -89,7 +89,7 @@ describe("context-threshold", () => {
     }
   });
 
-  it("reads the session's transcript and answers with PostToolUse additionalContext, once", () => {
+  it("reads the session's transcript and answers with PostToolUse additionalContext", () => {
     const dir = mkdtempSync(join(tmpdir(), "context-threshold-"));
     const session = `test-${process.pid}-${Date.now()}`;
     const marker = tmpPath("cache", "context-threshold", session);
@@ -97,13 +97,10 @@ describe("context-threshold", () => {
       const transcript = join(dir, "t.jsonl");
       writeFileSync(transcript, [call(500), call(2000), ""].join("\n"));
       const env = { ...process.env, [THRESHOLD_ENV]: "1500", HOOK_FIRE_LOG: join(dir, "fires.jsonl") };
-      const run = () => spawnSync("node", [hook], { input: JSON.stringify({ session_id: session, transcript_path: transcript }), env, encoding: "utf8" });
-      const first = run();
-      assert.equal(first.status, 0);
-      const out = JSON.parse(first.stdout);
-      assert.equal(out.hookSpecificOutput.hookEventName, "PostToolUse");
-      assert.match(out.hookSpecificOutput.additionalContext, /context is at 2k tokens/);
-      assert.equal(run().stdout, "");
+      // Spawned on purpose, once; that a second call says nothing is `due`'s, tested above.
+      const ran = spawnSync("node", [hook], { input: JSON.stringify({ session_id: session, transcript_path: transcript }), env, encoding: "utf8" });
+      assert.equal(ran.status, 0);
+      assert.deepEqual(JSON.parse(ran.stdout), { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: warning(2000, 1500) } });
     } finally {
       rmSync(dir, { recursive: true, force: true });
       rmSync(marker, { force: true });

@@ -78,9 +78,9 @@ describe("deny-release", () => {
     }
   });
 
-  it("prints a deny decision for a release, nothing otherwise", () => {
-    const run = (command: string) => execFileSync("node", [hook], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }), encoding: "utf8" });
-    assert.equal(JSON.parse(run("git tag v1")).hookSpecificOutput.permissionDecisionReason, REASON);
-    assert.equal(run("git tag -l"), "");
+  // Spawned on purpose, once; what passes is `releases`'s, tested above.
+  it("prints a deny decision for a release when run as the hook", () => {
+    const out = execFileSync("node", [hook], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "git tag v1" } }), encoding: "utf8" });
+    assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecisionReason, REASON);
   });
 });
