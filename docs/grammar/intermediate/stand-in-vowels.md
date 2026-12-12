@@ -26,7 +26,7 @@ This page adds to what a stand-in word says. In the first section its vowel says
 
 ### Stand-in vowels (`-rl` / `-rm`) {#stand-in}
 <a id="clause-member"></a>
-<!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl` the whole content, open `-rm` only the gist or not the only thing: `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm` (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). Inner `/z/` may be left out only when all three hold: the stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told) → the missing subject is that `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). Otherwise write it: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than that `/b/` (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
+<!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl` the whole content, open `-rm` only the gist or not the only thing: `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm` (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`); the one exception to the inner sentence naming its own `/z/` (dependents.md#dependent-clauses). A stand-in is an instruction to the one told only when all three hold: it is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told). Otherwise write the inner `/z/`: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than the person told (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 7 (src/grammar/dependents/stand-in-vowels.ts)
 form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
@@ -144,13 +144,13 @@ With `o`, what Azozon tells Alazun is an instruction, and the dependent clause c
 >
 > "Azozon tells Alazun to sit."
 
-No `/z/` word follows `dorl` here. You may leave out the dependent clause's `/z/` only when all of these hold:
+No `/z/` word follows `dorl` here. When a stand-in gives the person told an instruction, you may leave out the inner `/z/`, and the one who is to do it is then the one told, never the listener and never the outer `/z/`. In `dorl vehohel`, the sitter is Alazun. This is the one exception to the rule that a [dependent clause](/dependents#dependent-clauses) names its own `/z/`. A stand-in gives the person told an instruction only when all three of these hold:
 
 1. The stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*.
 2. It fills the outer sentence's `/d/` role.
-3. The outer sentence has one plain `/b/` (the person told).
+3. The outer sentence has one plain `/b/`, the person told.
 
-The missing subject is then that `/b/`, never the listener and never the outer `/z/`. In `dorl vehohel`, the sitter is Alazun. The outer sentence stays a statement: you're reporting Azozon's instruction and giving none yourself.
+The outer sentence stays a statement: you're reporting Azozon's instruction and giving none yourself.
 
 In every other case, write the inner `/z/`: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/` (*wishes to sit*). Here the outer sentence has no plain `/b/`, so you write the sitter:
 
@@ -160,7 +160,7 @@ In every other case, write the inner `/z/`: after `darl` / `derl`, after any hin
 >
 > "Azozon wishes to sit."
 
-When the doer is someone other than that `/b/`, write them too, using resume `-r` if the name would repeat. Here Alazun is told, and Ahelan is the one who is to sit:
+When the doer is someone other than the person told, write them too, using resume `-r` if the name would repeat. Here Alazun is told, and Ahelan is the one who is to sit:
 
 > `zazozon vezuyol balazun dorl zahelan vehohel.`
 >
@@ -178,7 +178,7 @@ The ending is a separate choice from the vowel. In *Azozon tells Alazun to sit* 
 
 `darm`, `derm` and `durm` do the same for a statement, a question, and something to avoid. To quote someone's exact words instead, use a [span](/spans).
 
-English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`. The list above says when the inner `/z/` may be left out: the person told (`/b/`) can be the missing subject, as with `dorl`.
+English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`. Telling someone *not to* is an instruction to them too, so the same rule holds: you may leave out the inner `/z/`, and the one told is the one who is not to do it.
 
 > `zazozon vezuyol balazun durl vehohel.`
 >
