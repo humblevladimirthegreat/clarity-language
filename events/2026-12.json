@@ -14036,5 +14036,261 @@
       "id": "fail-loudly-data-site",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T00:54:58.793Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 790,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:00.417Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "run-started"
+    },
+    "seq": 791,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:00.482Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T00:55:00.477Z",
+      "id": "fail-loudly-runner-reports",
+      "kind": "taken-up"
+    },
+    "seq": 792,
+    "subject": {
+      "id": "fail-loudly-runner-reports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:03.001Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-runner-reports",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 793,
+    "subject": {
+      "id": "fail-loudly-runner-reports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:03.017Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-runner-reports",
+      "kind": "run-started"
+    },
+    "seq": 794,
+    "subject": {
+      "id": "fail-loudly-runner-reports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:07.222Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-binding",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.58
+      }
+    },
+    "seq": 795,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:07.245Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T00:55:07.241Z",
+      "id": "simplify-reference-binding",
+      "kind": "step-begun",
+      "main": "1f48807fc3df124a2fefa2a885af80ac1383a1e2",
+      "step": "rebase",
+      "tip": "f184897e774f7ed581958b7eb26596414b34b7f5"
+    },
+    "seq": 796,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:07.320Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T00:55:07.317Z",
+      "id": "simplify-reference-binding",
+      "kind": "step-begun",
+      "main": "1f48807fc3df124a2fefa2a885af80ac1383a1e2",
+      "step": "rebase",
+      "tip": "02424cb14d0881bca2ddc78a9e201780ff585416"
+    },
+    "seq": 797,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:55:09.394Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T00:55:09.391Z",
+      "id": "simplify-reference-binding",
+      "kind": "step-begun",
+      "main": "1f48807fc3df124a2fefa2a885af80ac1383a1e2",
+      "step": "verify",
+      "tip": "8937e812e893a5de928e5bfe3bc59145edcb5cb5"
+    },
+    "seq": 798,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:59:27.784Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-binding",
+      "kind": "session-added",
+      "session": "001e6343-3cef-4580-b3bb-3fb8cf039cc3"
+    },
+    "seq": 799,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:01:44.384Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-binding",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.23
+      }
+    },
+    "seq": 800,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:01:44.419Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:01:44.412Z",
+      "id": "simplify-reference-binding",
+      "kind": "step-begun",
+      "main": "1f48807fc3df124a2fefa2a885af80ac1383a1e2",
+      "step": "merge",
+      "tip": "8937e812e893a5de928e5bfe3bc59145edcb5cb5"
+    },
+    "seq": 801,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:01:44.583Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:01:44.577Z",
+      "id": "simplify-reference-binding",
+      "kind": "step-begun",
+      "main": "31c19482b508f2dcd594807bb41a36badd5ca830",
+      "step": "fold",
+      "tip": "8937e812e893a5de928e5bfe3bc59145edcb5cb5"
+    },
+    "seq": 802,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:01:44.901Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:01:44.894Z",
+      "id": "simplify-reference-binding",
+      "kind": "step-begun",
+      "main": "31c19482b508f2dcd594807bb41a36badd5ca830",
+      "step": "cleanup",
+      "tip": "8937e812e893a5de928e5bfe3bc59145edcb5cb5"
+    },
+    "seq": 803,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:01:45.148Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-binding",
+      "kind": "done"
+    },
+    "seq": 804,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
   }
 ]
