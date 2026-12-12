@@ -23,6 +23,11 @@ export interface HoldOptions {
   env?: NodeJS.ProcessEnv;
   sys?: Partial<HeavyLockSys>;
 }
+/** The process recordHarnessRun records: its stdout's `write`, which it wraps, and its `exit` event. */
+export interface HarnessRunProcess {
+  stdout: { write: (chunk: string | Uint8Array, ...rest: unknown[]) => boolean };
+  on(event: "exit", listener: (code: number) => void): unknown;
+}
 export const UNIT_OWNER_FILE: string;
 /** The exit code of a heavy run stopped at HEAVY_RUN_TIMEOUT_MS. */
 export const TIMED_OUT: number;
@@ -30,6 +35,8 @@ export function unitOwner(root: string, run?: GitRun): UnitOwnerRecord | null;
 export function recordUnitOwner(unit: string, from: string, run?: GitRun): void;
 export function heavyLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function mainCheckoutRoot(root: string, run?: GitRun): string | null;
+/** Whether the system has `flock`; runs one `flock --version`. */
+export function hasFlock(sys?: Pick<HeavyLockSys, "spawnSync">): boolean;
 export function heavySlotCount(env?: NodeJS.ProcessEnv): number;
 export function heavySlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
@@ -39,6 +46,6 @@ export function recallLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitR
 export function holdRecallLock(root: string, options?: HoldOptions): Promise<void>;
 export function harnessLockPath(root: string, name: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function holdHarnessLock(root: string, name: string, options?: { shared?: boolean }): Promise<void>;
-export function recordHarnessRun(file: string, args?: string[]): void;
+export function recordHarnessRun(file: string, args?: string[], proc?: HarnessRunProcess): void;
 export function harnessRunLine(name: string, file: string): string;
 export function waitHarnessRun(root: string, name: string, file: string): Promise<void>;

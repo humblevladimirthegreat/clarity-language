@@ -58,9 +58,8 @@ describe("sweep counts", () => {
 });
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
-
-describe("sweep --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+// No flock is asked for first: on a system with none the script takes no lock and prints the same line.
+describe("sweep --wait", () => {
   it("returns at once when no run is recorded", () => {
     const dir = mkdtempSync(join(tmpdir(), "sweep-wait-"));
     try {

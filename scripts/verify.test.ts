@@ -1,16 +1,16 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
+import { hasFlock } from "./lib/heavy-lock.mjs";
 import { readOptions } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
 /** A child's output so far and its exit, waited on by event, never by a set time. */
 function watch(child: ChildProcess) {
@@ -71,7 +71,7 @@ describe("verify's command line", () => {
   });
 });
 
-describe("verify --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+describe("verify --wait", () => {
   let dir = "";
   const lock = () => join(dir, "heavy.lock");
   const env = () => ({ ...process.env, HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "", HEAVY_LOCK_PATH: lock() });
@@ -83,7 +83,8 @@ describe("verify --wait", { skip: HAS_FLOCK ? false : "no flock on this system" 
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   // The timeout only fails a run that never prints the line it waits for; no step waits on a set time.
-  it("blocks while a baseline holds the lock, and prints the baseline's line once it ends", { timeout: 120_000 }, async () => {
+  it("blocks while a baseline holds the lock, and prints the baseline's line once it ends", { timeout: 120_000 }, async (t) => {
+    if (!hasFlock()) return t.skip("no flock on this system");
     const holder = watch(spawn("flock", [lock(), "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
     try {
       await holder.printed(/^held$/m);

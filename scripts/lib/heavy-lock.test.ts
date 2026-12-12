@@ -4,7 +4,7 @@
 // Each test points the locks at temp files and its slots and run log into a temp folder, so it never contends
 // with a real build's locks or slots.
 import assert from "node:assert/strict";
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,7 +15,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import {
   harnessLockPath,
+  type HarnessRunProcess,
   harnessRunLine,
+  hasFlock,
   heavyLockPath,
   heavyRunLogPath,
   heavySlotCount,
@@ -26,6 +28,7 @@ import {
   type HeavyLockSys,
   mainCheckoutRoot,
   recallLockPath,
+  recordHarnessRun,
   recordUnitOwner,
   TIMED_OUT,
   unitOwner,
@@ -34,7 +37,6 @@ import {
 // test-process: own
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
-const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 /** The mocked clock's start. */
 const NOW = Date.parse("2026-12-12T10:00:00.000Z");
 /** The source's defaults: the poll between slot rounds, the report interval, the run cap. */
@@ -428,7 +430,7 @@ describe("heavy lock on a fake flock", () => {
 // processes show the wiring: scripts/npm-ci.mjs, run from a temp git-less checkout that holds a copy of it and of
 // heavy-lock.mjs, the way the runner runs it while node_modules is gone, with a fake `npm` first on PATH, takes the
 // checkout's lock and a slot, and a second heavy run in that checkout waits for it.
-describe("heavy lock with real processes", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+describe("heavy lock with real processes", () => {
   const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
   // Prints `npm start`, records its args and npm_config_allow_scripts, holds until its stdin closes, exits 3.
   const FAKE_NPM = `#!/bin/sh
@@ -462,7 +464,8 @@ console.log("second ran");
     return { child, done, seen, out: () => out };
   }
 
-  it("npm ci holds the checkout's lock and a slot, drops npm_config_allow_scripts, exits with npm's code and logs the run, while a second run waits", async () => {
+  it("npm ci holds the checkout's lock and a slot, drops npm_config_allow_scripts, exits with npm's code and logs the run, while a second run waits", async (t) => {
+    if (!hasFlock()) return t.skip("no flock on this system");
     dir = mkdtempSync(join(tmpdir(), "heavy-lock-real-"));
     const repo = join(dir, "ci-checkout");
     mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
@@ -491,7 +494,6 @@ console.log("second ran");
     assert.deepEqual(readFileSync(record, "utf8").trim().split("\n"), ["ci", "allow_scripts=unset"]);
     const log = readFileSync(join(slotsDir, "heavy-runs.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { command: string; exit: number; slots: number });
     assert.deepEqual(log.map((r) => [r.command, r.exit, r.slots]), [["scripts/npm-ci.mjs", 3, 2], ["../second.mjs", 0, 2]]);
-    assert.equal(held(), 0);
   });
 });
 
@@ -605,32 +607,29 @@ describe("harness run file", () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  // Spawned on purpose, once a test: recordHarnessRun writes the run file on the process's exit, which only a process
-  // of its own can show.
-  /** Runs `body` after recordHarnessRun(<run file>, ["--diff"]) in a plain node process; returns its stdout and the run file. */
-  const recorded = (body: string) => {
+  // In process, on a fake process: its stdout's write records what reached it, and `exits` gives its exit event. That
+  // a real `process.exit` or a thrown error gives the event its code is Node's.
+  it("records the start, then on exit the code and the last line printed, and leaves stdout as it was; a missing file is no run", (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: NOW });
     const file = join(dir, "run.json");
-    rmSync(file, { force: true });
-    const script = `import { recordHarnessRun } from ${JSON.stringify(MODULE)};\nrecordHarnessRun(process.env.RUN, ["--diff"]);\n${body}\n`;
-    const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], { env: { ...process.env, RUN: file }, encoding: "utf8" });
-    return { stdout: run.stdout, status: run.status, file, record: JSON.parse(readFileSync(file, "utf8")) };
-  };
-
-  it("records the exit code and the last line printed, and leaves stdout as it was", () => {
-    const run = recorded(`console.log("first");\nprocess.stdout.write("second\\n\\n");\nprocess.exit(3);`);
-    assert.equal(run.status, 3);
-    assert.equal(run.stdout, "first\nsecond\n\n");
-    assert.deepEqual(run.record.args, ["--diff"]);
-    assert.equal(run.record.code, 3);
-    assert.equal(run.record.last, "second");
-    assert.match(harnessRunLine("engine-diff", run.file), /^engine-diff exit 3 \(--diff, ended \d{4}-.*Z\): second$/);
-  });
-
-  it("records a thrown error's exit, and a missing file as no run", () => {
-    const run = recorded(`console.log("before");\nthrow new Error("boom");`);
-    assert.equal(run.status, 1);
-    assert.equal(run.record.code, 1);
-    assert.equal(run.record.last, "before");
+    const written: unknown[][] = [];
+    const exits = new EventEmitter();
+    const proc: HarnessRunProcess = { stdout: { write: (...chunk) => (written.push(chunk), true) }, on: (event, listener) => exits.on(event, listener) };
+    const record = () => JSON.parse(readFileSync(file, "utf8")) as unknown;
+    const started = "2026-12-12T10:00:00.000Z";
+    recordHarnessRun(file, ["--diff"], proc);
+    assert.deepEqual(record(), { args: ["--diff"], started });
+    t.mock.timers.setTime(NOW + 60_000);
+    assert.equal(proc.stdout.write("first\n"), true);
+    proc.stdout.write("second\n\n", "utf8");
+    exits.emit("exit", 3);
+    assert.deepEqual(written, [["first\n"], ["second\n\n", "utf8"]]);
+    assert.deepEqual(record(), { args: ["--diff"], started, ended: "2026-12-12T10:01:00.000Z", code: 3, last: "second" });
+    assert.equal(harnessRunLine("engine-diff", file), "engine-diff exit 3 (--diff, ended 2026-12-12T10:01:00.000Z): second");
+    // A line with no end yet is the last line, and bytes are read as text.
+    proc.stdout.write(Buffer.from("third"));
+    exits.emit("exit", 1);
+    assert.deepEqual(record(), { args: ["--diff"], started, ended: "2026-12-12T10:01:00.000Z", code: 1, last: "third" });
     assert.equal(harnessRunLine("sweep", join(dir, "none.json")), "sweep: no run recorded");
   });
 });

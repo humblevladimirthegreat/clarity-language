@@ -215,7 +215,8 @@ function slotTaken(file, sys = REAL_SYS) {
   return sys.spawnSync("flock", ["-n", "-E", String(BUSY), file, "true"], { stdio: "ignore" }).status === BUSY;
 }
 
-function hasFlock(sys = REAL_SYS) {
+/** Whether the system has `flock`: one `flock --version`, so a test asks inside the one test that needs a real lock, never at import. */
+export function hasFlock(sys = REAL_SYS) {
   return !sys.spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 }
 
@@ -364,8 +365,9 @@ export async function holdHarnessLock(root, name, { shared = false } = {}) {
  * Records the calling script's harness run in `file`: `{ args, started }` now, and when the process
  * exits (an end, a `process.exit`, a thrown error) the same with `ended`, `code` and `last`, the
  * last line it printed on stdout. What it prints is unchanged; a file it cannot write costs a warning.
+ * `proc` is the process whose stdout and exit are recorded; a test passes a fake.
  */
-export function recordHarnessRun(file, args = process.argv.slice(2)) {
+export function recordHarnessRun(file, args = process.argv.slice(2), proc = process) {
   const run = { args, started: new Date().toISOString() };
   const save = (record) => {
     try {
@@ -378,15 +380,15 @@ export function recordHarnessRun(file, args = process.argv.slice(2)) {
   save(run);
   let last = "";
   let partial = "";
-  const write = process.stdout.write.bind(process.stdout);
-  process.stdout.write = (chunk, ...rest) => {
+  const write = proc.stdout.write.bind(proc.stdout);
+  proc.stdout.write = (chunk, ...rest) => {
     const lines = (partial + (typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))).split("\n");
     partial = lines.pop() ?? "";
     const line = lines.filter((l) => l.trim()).at(-1);
     if (line !== undefined) last = line;
     return write(chunk, ...rest);
   };
-  process.on("exit", (code) => save({ ...run, ended: new Date().toISOString(), code, last: partial.trim() ? partial : last }));
+  proc.on("exit", (code) => save({ ...run, ended: new Date().toISOString(), code, last: partial.trim() ? partial : last }));
 }
 
 /** The line `--wait` prints for the run file `file` of the harness `name`. */
