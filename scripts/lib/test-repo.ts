@@ -2,9 +2,10 @@
  * Real git repositories for the tests that need one ([lean tests](../../docs/meta/testing.md#lean-tests)), each a copy
  * of a template: the first `testRepo` in a process runs one `git init` and writes its identity and settings into the
  * config file, and the first with given files writes and commits them once; every later call with the same files is
- * a `cpSync`, with no process. The templates and every copy are removed when the process exits.
+ * a `cpSync`, with no process. `testClone` adds a bare `origin` the repo tracks, and `builtRepo` copies a longer
+ * history a test file builds once. The templates and every copy are removed when the process exits.
  */
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -121,4 +122,42 @@ export function testRepo(opts: TestRepoOptions = {}): string {
 /** A new bare repository on `main` in a temp folder, with no commit: a remote for a {@link testRepo}'s `origin`. */
 export function testBareRepo(prefix = "test-remote-"): string {
   return copyOf(emptyTemplate(true), prefix);
+}
+
+/** The commit `main` names in the repo at `root`: read from its loose ref, as no command here packs refs. */
+function mainTip(root: string): string {
+  return readFileSync(join(root, ".git/refs/heads/main"), "utf8").trim();
+}
+
+/**
+ * A {@link testRepo} and a bare `origin` holding its commit, as `git clone` leaves them: `main` tracks `origin/main`,
+ * which names the same commit, and `origin/HEAD` points at it. Made with no process once the templates are built: the
+ * bare repo is a copy of the repo's git folder, and the remote's config and refs are written as files.
+ */
+export function testClone(opts: TestRepoOptions & { files: Readonly<Record<string, string>> }): { root: string; origin: string } {
+  const origin = tempDir("test-origin-");
+  const root = testRepo({ ...opts, origin });
+  cpSync(join(root, ".git"), origin, { recursive: true, preserveTimestamps: true });
+  rmSync(join(origin, "index"), { force: true });
+  writeFileSync(join(origin, "config"), readFileSync(join(origin, "config"), "utf8").replace(/\tbare = false\n/, "\tbare = true\n").replace(/\[remote "origin"\][^[]*/, ""));
+  mkdirSync(join(root, ".git/refs/remotes/origin"), { recursive: true });
+  writeFileSync(join(root, ".git/refs/remotes/origin/main"), `${mainTip(root)}\n`);
+  writeFileSync(join(root, ".git/refs/remotes/origin/HEAD"), "ref: refs/remotes/origin/main\n");
+  appendFileSync(join(root, ".git/config"), '[branch "main"]\n\tremote = origin\n\tmerge = refs/heads/main\n');
+  return { root, origin };
+}
+
+/**
+ * A copy of the repo `build` made from a new {@link testRepo} the first time this process asked for `name`: for a
+ * history of several commits or branches that each test of a file starts from. `name` must say what `build` makes.
+ */
+export function builtRepo(name: string, build: (root: string) => void, prefix = "test-repo-"): string {
+  const key = `built:${name}`;
+  let from = templates.get(key);
+  if (from === undefined) {
+    from = testRepo();
+    build(from);
+    templates.set(key, from);
+  }
+  return copyOf(from, prefix);
 }
