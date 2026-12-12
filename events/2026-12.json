@@ -21133,5 +21133,869 @@
       "id": "grammar-wording",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T15:53:15.313Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T15:53:15.307Z",
+      "id": "engine-small-fixes",
+      "kind": "taken-up"
+    },
+    "seq": 1192,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:17.791Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1193,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:17.819Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "run-started"
+    },
+    "seq": 1194,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:53:55.487Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "simplify-joins.md",
+        "kind": "epic"
+      },
+      "value": null
+    },
+    "seq": 1195,
+    "subject": {
+      "id": "simplify-joins.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-12T16:26:35.051Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-started",
+      "session": "e5af2a26-196f-494c-812e-c6c4864b474b"
+    },
+    "seq": 1196,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:27:05.451Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 20.37
+      },
+      "finished": "2",
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 20.37
+      }
+    },
+    "seq": 1197,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:27:09.487Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 1198,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:32:42.193Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 95
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1199,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T16:38:45.314Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-12T20:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1200,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T16:39:19.189Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "phase-started",
+      "session": "e686b2df-76b4-495a-a106-17e191670841"
+    },
+    "seq": 1201,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:39:20.911Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.98
+      },
+      "id": "engine-small-fixes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 76
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 8.98
+      }
+    },
+    "seq": 1202,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:39:20.956Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-12T16:39:20.917Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(b). The rows are a feature of their own, with a reading per join to check against the pages, and the rest of this story can land now.",
+            "text": "**Part 8 step 1, a clause island after a sequence join.** The solver has no reading for any set join between clauses (`xel`, `xam`), not only inside a sequence, so letting a sequence member be an island only moves the `noRow clauseJoin` inside it.\n   (a) Add solver rows for the set joins between clauses in this story, from the readings `set-joins.md` and `joins.md` give, then let a sequence take an island.\n   (b) Move the item to its own story (clause set-join rows, then islands in a sequence) and drop D24 from this one.\n   (c) Drop the item.\n   **Recommendation:** (medium) (b). The rows are a feature of their own, with a reading per join to check against the pages, and the rest of this story can land now."
+          },
+          {
+            "confidence": "medium",
+            "n": 2,
+            "recommendation": "(c). One designed row serves both keys and the 44 built-in ability verbs; (b) would leave half the frame unread.",
+            "text": "**Part 6 step 2, the ability frame's solver row.** 5 of the 8 `noRow overlay:ability:h` sentences are verbless (`zazozon hodaxol.`), with no solver encoding, and the rest need new predicates per ability vowel.\n   (a) Leave ability out of the solver for now and drop D18's `noRow` clause.\n   (b) Wrap the 3 verb sentences in the intention style and leave the bare ones.\n   (c) Design one ability row for both keys, including what a verbless claim says, as its own story, and drop D18's `noRow` clause from this one.\n   **Recommendation:** (medium) (c). One designed row serves both keys and the 44 built-in ability verbs; (b) would leave half the frame unread."
+          },
+          {
+            "confidence": "medium",
+            "n": 3,
+            "recommendation": "(a). It keeps the check scripted and repeatable for later theme changes; (b) is as good for this one change.",
+            "text": "**Part 3 step 2, the browser check.** Headless Chromium cannot start here (`libnspr4.so` missing).\n   (a) Install the libraries (`npx playwright install-deps chromium`, needs root) so the next phase runs the scripted check in the handoff's Facts.\n   (b) The user opens the three cases in the handoff's Facts in a browser and reports the result.\n   (c) Waive the bullet and rely on the type check.\n   **Recommendation:** (medium) (a). It keeps the check scripted and repeatable for later theme changes; (b) is as good for this one change."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      }
+    },
+    "seq": 1203,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:39:22.697Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:39:22.693Z",
+      "id": "grammar-leftovers",
+      "kind": "taken-up"
+    },
+    "seq": 1204,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:39:24.082Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1205,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:39:24.095Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "run-started"
+    },
+    "seq": 1206,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:40:30.264Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-started",
+      "session": "d51d26c2-d76e-43bb-a4fb-493826a1d555"
+    },
+    "seq": 1207,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:42:59.198Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-12T16:42:59.082Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      },
+      "text": "(b). The rows are a feature of their own, with a reading per join to check against the pages, and the rest of this story can land now."
+    },
+    "seq": 1208,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:42:59.218Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-12T16:42:59.082Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      },
+      "text": "(c). One designed row serves both keys and the 44 built-in ability verbs; (b) would leave half the frame unread."
+    },
+    "seq": 1209,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:42:59.232Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-12T16:42:59.082Z",
+      "kind": "decision-answered",
+      "n": 3,
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      },
+      "text": "(a). It keeps the check scripted and repeatable for later theme changes; (b) is as good for this one change."
+    },
+    "seq": 1210,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:43:49.447Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 3.32
+      },
+      "finished": "3",
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 3.32
+      }
+    },
+    "seq": 1211,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:43:56.400Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 1212,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:44:03.214Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "phase-started",
+      "session": "d8f6f98b-190d-4e37-82fb-bed567219f03"
+    },
+    "seq": 1213,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:44:04.913Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.46
+      },
+      "id": "grammar-leftovers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.46
+      }
+    },
+    "seq": 1214,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:44:04.946Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-12T16:44:04.916Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": "a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source.",
+            "text": "How Part 1 gets `resolve.carry.channel`, `resolve.carry.holder`, `resolve.carry.notional` and `resolve.supposition` counted. The story assumed the pages lacked an example; they have one, and the gap is in the construction trace.\n   a. Extend `addResolveConstructions` in `src/parse/construction-trace.ts` to add `resolve.carry.<kind>` for each frame in `ResolveInfo.carried`, and `resolve.supposition` for a NOTIONAL question asked inside a supposition in force before it (from `carriedFrames` in `src/parse/carry.ts`). Then add the story's drill items to the three Practice sections.\n   b. Leave the trace alone and have `scripts/lint-ageben-docs.ts` run the reader on multi-sentence spans and collect the link keys.\n   c. Drop the coverage requirement for the four rows (a weaker check).\n   **Recommendation:** a, high confidence. The parser already computes the frames, construction ids come only from the trace, and this keeps the lint and the reader on one source."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "grammar-leftovers",
+        "kind": "story"
+      }
+    },
+    "seq": 1215,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:44:08.444Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "park-cleared"
+    },
+    "seq": 1216,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:44:10.054Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 1217,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:52:22.030Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "phase-started",
+      "session": "103a4fcd-41d1-4e98-82b7-bd6ee7fc7052"
+    },
+    "seq": 1218,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:52:23.719Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.35
+      },
+      "finished": "1",
+      "id": "engine-small-fixes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.35
+      }
+    },
+    "seq": 1219,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:52:23.877Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "finishing"
+    },
+    "seq": 1220,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:52:23.910Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:52:23.905Z",
+      "id": "engine-small-fixes",
+      "kind": "step-begun",
+      "main": "a1d31b30e8fad57c76a810a626d547d302bb75a0",
+      "step": "retro",
+      "tip": "96ddb26a43cd63511781cd5e4dcc60376b5746be"
+    },
+    "seq": 1221,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:01.084Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-started",
+      "session": "62b8ae97-63b1-48e8-99b5-18761cf14b50"
+    },
+    "seq": 1222,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:02.918Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 3.5
+      },
+      "id": "lean-tests-git-mocks",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 3.5
+      }
+    },
+    "seq": 1223,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:02.954Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-12T16:56:02.922Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": "(b), medium confidence. The 15 s was 30 % of a 12-file measure, and full-run seconds move with the machine's load (about 9 in this run).",
+            "text": "**How to read D5.** This measure counts every test file that runs `git init` or `git clone`: 37 files, 92.9 s before the story. It is now 18.4 s across 34 files. The story's 15 s is 30 % of the epic's 50 s; 30 % of 92.9 s is 27.9 s.\n   - (a) Hold this measure to 15 s. Another phase cuts about 3.5 s more, from backlog-migrate (4.0 s), unit-worktree (2.8 s) and the files near 1 s.\n   - (b) Hold this measure to 30 % of its before figure, 27.9 s. D5 holds at 18.4 s.\n   **Recommendation:** (b), medium confidence. The 15 s was 30 % of a 12-file measure, and full-run seconds move with the machine's load (about 9 in this run)."
+          },
+          {
+            "confidence": null,
+            "n": 2,
+            "recommendation": "(a), medium confidence. D2 keeps one real-repo test per module, and each costs less than the budget when run alone.",
+            "text": "**How to read D6.** These story tests are in the per-test warnings at load 9:\n   - `backlog.test.ts` backup/restore, 1.1 s.\n   - Three modules' one real-repo tests, 0.5 to 0.6 s each, all under 0.4 s when run alone.\n   - (a) A module's one real-repo test may show in the warnings when it is under 0.5 s alone. Backup/restore moves onto a mocked git, since `backlog-store-backup.test.ts` already tests the real clone. That needs `backlog.ts`'s `snapshotGit` to take its `input` from the caller.\n   - (b) All of them may show.\n   - (c) None may show: (a), plus allow rows or further cuts for the three.\n   **Recommendation:** (a), medium confidence. D2 keeps one real-repo test per module, and each costs less than the budget when run alone."
+          }
+        ],
+        "phase": "4"
+      },
+      "subject": {
+        "id": "lean-tests-git-mocks",
+        "kind": "story"
+      }
+    },
+    "seq": 1224,
+    "subject": {
+      "id": "lean-tests-git-mocks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:04.646Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:56:04.642Z",
+      "id": "prose-in-step-fresh-reader",
+      "kind": "taken-up"
+    },
+    "seq": 1225,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:05.213Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1226,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:05.226Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "run-started"
+    },
+    "seq": 1227,
+    "subject": {
+      "id": "prose-in-step-fresh-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:30.741Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.4
+      }
+    },
+    "seq": 1228,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:30.767Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:56:30.763Z",
+      "id": "engine-small-fixes",
+      "kind": "step-begun",
+      "main": "a1d31b30e8fad57c76a810a626d547d302bb75a0",
+      "step": "rebase",
+      "tip": "e6b9b037207a85c58c52b843c8489d6db0ddc9c5"
+    },
+    "seq": 1229,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:30.849Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:56:30.845Z",
+      "id": "engine-small-fixes",
+      "kind": "step-begun",
+      "main": "a1d31b30e8fad57c76a810a626d547d302bb75a0",
+      "step": "merge",
+      "tip": "8441e78e5c3c216b6418470ab4701fbb69b31084"
+    },
+    "seq": 1230,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:31.006Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:56:31.003Z",
+      "id": "engine-small-fixes",
+      "kind": "step-begun",
+      "main": "e57eda482147736f3a6ae15dc4d9489a4d5e7898",
+      "step": "fold",
+      "tip": "8441e78e5c3c216b6418470ab4701fbb69b31084"
+    },
+    "seq": 1231,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:31.358Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T16:56:31.354Z",
+      "id": "engine-small-fixes",
+      "kind": "step-begun",
+      "main": "e57eda482147736f3a6ae15dc4d9489a4d5e7898",
+      "step": "cleanup",
+      "tip": "8441e78e5c3c216b6418470ab4701fbb69b31084"
+    },
+    "seq": 1232,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T16:56:31.553Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-small-fixes",
+      "kind": "done"
+    },
+    "seq": 1233,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
   }
 ]

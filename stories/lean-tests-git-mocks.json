@@ -7,19 +7,63 @@
         "phase": "1",
         "units": 0,
         "usd": 16.25
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 20.37
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 3.32
+      },
+      {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 3.5
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2",
+      "3"
     ],
-    "phase": "2",
+    "park": {
+      "at": "2026-12-12T16:56:02.922Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": null,
+          "n": 1,
+          "recommendation": "(b), medium confidence. The 15 s was 30 % of a 12-file measure, and full-run seconds move with the machine's load (about 9 in this run).",
+          "text": "**How to read D5.** This measure counts every test file that runs `git init` or `git clone`: 37 files, 92.9 s before the story. It is now 18.4 s across 34 files. The story's 15 s is 30 % of the epic's 50 s; 30 % of 92.9 s is 27.9 s.\n   - (a) Hold this measure to 15 s. Another phase cuts about 3.5 s more, from backlog-migrate (4.0 s), unit-worktree (2.8 s) and the files near 1 s.\n   - (b) Hold this measure to 30 % of its before figure, 27.9 s. D5 holds at 18.4 s.\n   **Recommendation:** (b), medium confidence. The 15 s was 30 % of a 12-file measure, and full-run seconds move with the machine's load (about 9 in this run)."
+        },
+        {
+          "confidence": null,
+          "n": 2,
+          "recommendation": "(a), medium confidence. D2 keeps one real-repo test per module, and each costs less than the budget when run alone.",
+          "text": "**How to read D6.** These story tests are in the per-test warnings at load 9:\n   - `backlog.test.ts` backup/restore, 1.1 s.\n   - Three modules' one real-repo tests, 0.5 to 0.6 s each, all under 0.4 s when run alone.\n   - (a) A module's one real-repo test may show in the warnings when it is under 0.5 s alone. Backup/restore moves onto a mocked git, since `backlog-store-backup.test.ts` already tests the real clone. That needs `backlog.ts`'s `snapshotGit` to take its `input` from the caller.\n   - (b) All of them may show.\n   - (c) None may show: (a), plus allow rows or further cuts for the three.\n   **Recommendation:** (a), medium confidence. D2 keeps one real-repo test per module, and each costs less than the budget when run alone."
+        }
+      ],
+      "phase": "4"
+    },
+    "phase": "4",
     "phases": [
       "1",
-      "2"
+      "2",
+      "3",
+      "4"
     ],
-    "rest": false,
+    "rest": true,
     "sessions": [
-      "568b45e2-9bc5-4535-aa8e-ea4effa03125"
+      "568b45e2-9bc5-4535-aa8e-ea4effa03125",
+      "e5af2a26-196f-494c-812e-c6c4864b474b",
+      "d51d26c2-d76e-43bb-a4fb-493826a1d555",
+      "62b8ae97-63b1-48e8-99b5-18761cf14b50"
     ],
     "spent": [
       {
@@ -50,6 +94,79 @@
         "shared": true,
         "step": "rebase before phase 2",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 75
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 20.37
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 3.32
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 77
+        },
+        "id": "runner-7",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 3.5
       }
     ],
     "status": "running",
