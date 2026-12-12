@@ -53,7 +53,7 @@ describe("the ceiling check", () => {
     assert.deepEqual(w.started, ["alpha:1"]);
   });
 
-  it("reads the ceiling at each phase, so lowering it in the settings file stops the story at its next phase", async () => {
+  it("reads the ceiling at each phase, so lowering it in the settings stops the story at its next phase", async () => {
     const w = at(30);
     w.afterPhase = (n) => n === 1 && (w.limits = limitsOf({ ceiling: 30 }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);

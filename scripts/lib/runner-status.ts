@@ -13,7 +13,8 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { parkOf, saveParts, type StorySpec } from "./run-queue-life.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { handoffProgress, type DoneProgress } from "./handoff-progress.ts";
-import { phaseCapOf, readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { phaseCapOf, type RunnerSettings } from "./run-queue-settings.ts";
+import { pendingReload, type PendingReload, storedSettings } from "./runner-settings-store.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
 import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
@@ -44,7 +45,7 @@ export type ParkView = { on: "story" | "epic"; park: Park };
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
  * null when its story file does not parse; `phase` is null before the first phase; `size` is its forecast in phases,
- * null with none, and `cap` the settings file's phase cap; `done` is how many of its Done items its handoff lists as
+ * null with none, and `cap` the settings' phase cap; `done` is how many of its Done items its handoff lists as
  * holding (`handoffProgress` in its run worktree), null with no handoff; `held` is null unless its state holds it; `step` is the step the lock says it
  * is in (an in-phase step: rebase, gate, fix; or an end step: audit, retro, optimize, merge), null with none; `reload` is whether its front
  * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`; `since` is when it entered its
@@ -78,10 +79,10 @@ export type RunnerSlot = {
  * The runner's status. `pid`, `started`, `stories` and `merged` come from the lock, and only while the runner is
  * running (null and empty otherwise). `stories` holds the stories under way, one per slot, in the lock's order.
  * `held` holds each held story that waits off a slot for another to merge (`waitingStories`), while the runner runs.
- * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
- * the parser's message). `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
+ * `settings` is the runner's settings in the backlog's store, null while it holds none; `reload` is the reload they
+ * ask for, with who asked and why (`pendingReload`), null when none is pending. `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
  * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
- * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
+ * `parallel` is the settings' `parallel` (1 when unset); `workers` is the unit cap's line for it.
  * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive.
  * `here` holds each story an interactive session has claimed (`claimViews`), sorted by id, with its last activity. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
@@ -105,7 +106,7 @@ export type RunnerStatus = {
   held: RunnerSlot[];
   idle: RunnerSlot[];
   settings: RunnerSettings | null;
-  settingsError: string | null;
+  reload: PendingReload | null;
   lockError: string | null;
   merged: string[];
   parallel: number;
@@ -148,7 +149,7 @@ function loadOf(root: string): RunnerLoad | null {
  * priority, the skip-retro mark. Every other command on a story moves it on (planned, a phase started or ended, held,
  * stopped, finishing, a merge step, a cloud run's progress).
  */
-const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-added", "refill-recorded", "priority-set", "priority-staged", "skip-retro-set", "reload-owed", "decision-answered"]);
+const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-added", "refill-recorded", "priority-set", "priority-staged", "skip-retro-set", "decision-answered"]);
 
 /**
  * When each story entered its current stage, from the store of `root`: the later of its last command that moves it on
@@ -289,7 +290,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const stateOf = reads.stateOf;
   const parkFor = (id: string, epic: string | null): ParkView | null => parkViewOf(reads.blockersOf(id, epic));
   const sinceOf = stageSince(root);
-  const phaseCap = phaseCapOf(readSettings(settingsPath(root)));
+  const read = storedSettings(root, { readOnly: true });
+  const phaseCap = phaseCapOf(read);
   const progressOf = (id: string): DoneProgress | null => handoffProgress(runCheckout(worktreePath(id, root)), id);
   // Every card's story, in a slot or not, reads the same facts from its file and the store; `parts` sets what differs.
   const slotOf = (spec: Story | undefined, id: string, parts: Pick<RunnerSlot, "step" | "stop" | "held" | "park" | "since">): RunnerSlot => {
@@ -338,9 +340,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     if (park?.on === "story") parked.push({ id: s.id, ...park });
   }
   for (const { file, park } of reads.epicParks()) parked.push({ id: file, on: "epic", park });
-  const read = readSettings(settingsPath(root));
-  const parallel = typeof read === "string" ? 1 : (read?.parallel ?? 1);
-  const skipRetro = typeof read !== "string" && !!read?.skipRetro;
+  const parallel = read?.parallel ?? 1;
+  const skipRetro = !!read?.skipRetro;
   // A story in the cloud or claimed here carries its file's and the store's facts too, so its card shows the badges a
   // slot's does. Its stop and hold are its record's or its claim's, which its card reads instead.
   const storyOf = (id: string): RunnerSlot | null => {
@@ -370,8 +371,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     stories,
     held: heldOff,
     idle,
-    settings: typeof read === "string" ? null : read,
-    settingsError: typeof read === "string" ? read : null,
+    settings: read,
+    reload: pendingReload(root),
     lockError: checked.ok ? null : checked.why,
     merged: lock?.merged ?? [],
     parallel,

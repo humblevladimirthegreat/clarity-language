@@ -57,6 +57,11 @@ export function stopText(stop: Stop): string {
   return stop.reason;
 }
 
+/** The Runner panel's `reload` row for a pending reload: who asked for it (the event's writer) and why. */
+export function reloadText(reload: { by: string; reason: string }): string {
+  return `asked by ${reload.by} (${reload.reason})`;
+}
+
 /** A park's row text: how many decisions it waits on, `2 decisions`, then `, 1 answered` once any is answered. */
 export function parkText(park: CardPark): string {
   const n = park.decisions.length;

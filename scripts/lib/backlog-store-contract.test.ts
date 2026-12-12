@@ -41,6 +41,7 @@ describe("a database file that holds a record its status does not allow", () => 
   const lenient: StoreRules<unknown, unknown, never> = {
     story: (_id, value) => value,
     epic: (_file, value) => value,
+    setting: (_key, value) => value,
     apply: () => ({ ok: false, refusal: "these rules apply no command" }),
   };
   const created = "2026-12-01T08:00:00.000Z";

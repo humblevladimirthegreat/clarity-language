@@ -8,18 +8,17 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { EPICS_DIR, storyId } from "./plan-paths.ts";
-import { parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
+import type { RunnerSettings } from "./run-queue-settings.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { addLone, limitsOf, world, type World, putStory } from "./run-queue-world.ts";
 
 /** A moment an hour after the world's clock at launch. */
 const LATER = "2026-12-05T01:00:00.000Z";
 
-/** The settings file as the world holds it. */
+/** The settings as the world's store holds them. */
 function settingsIn(w: World): RunnerSettings {
-  const parsed = parseSettings(w.limits!);
-  assert.notEqual(typeof parsed, "string", String(parsed));
-  return parsed as RunnerSettings;
+  assert.ok(w.limits, "the store holds settings");
+  return w.limits;
 }
 
 /** The world's log lines with each slot's `[<id>] ` prefix taken off. */
@@ -197,7 +196,7 @@ describe("force next", () => {
     assert.deepEqual(w.merges, ["gamma", "alpha", "beta"]);
     assert.equal(settingsIn(w).forceNext, null);
     assert.ok(w.lines.includes("run-queue: force next: taking gamma before alpha"), w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: force next gamma is taken up; cleared it in the settings file"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: force next gamma is taken up; cleared it in the settings"), w.lines.join("\n"));
   });
 
   it("a marked story with no priority is started first all the same, through its take-up's readiness check", async () => {

@@ -558,7 +558,7 @@ describe("migrateWrite on a clone with nothing to move, or with a database", () 
     made = outcome.did === "empty";
     assert.deepEqual([outcome.did, outcome.code], ["empty", 0], outcome.lines.join("\n"));
     assert.deepEqual(outcome.lines, [`the backlog's files hold no status, priority or state file to move: made an empty store at ${dbOf(root)}`]);
-    assert.deepEqual(storeFor(root).all(), { stories: {}, epics: {} });
+    assert.deepEqual(storeFor(root).all(), { stories: {}, epics: {}, settings: {} });
     assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
     assert.equal(sh(root, "rev-parse", "HEAD"), head);
     assert.equal(sh(root, "status", "--porcelain"), "");

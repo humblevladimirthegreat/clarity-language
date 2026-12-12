@@ -12,7 +12,8 @@ import { type Backlog, cloudReadiness, type NextResult, readiness, type Story, t
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { DEFAULT_PARALLEL, type Prioritize, readSettings, settingsPath } from "./run-queue-settings.ts";
+import { DEFAULT_PARALLEL, type Prioritize } from "./run-queue-settings.ts";
+import { storedSettings } from "./runner-settings-store.ts";
 import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type RankedNext, rankedNext, slotBlock, waitingStories } from "./run-queue-slots.ts";
 import { cloudHeldBy, cloudIds } from "./run-story-cloud.ts";
 import { claimIds, elsewhere } from "./run-story-claim.ts";
@@ -294,12 +295,11 @@ export function forceNextWaits(backlog: Backlog, forceNext: string, held: (s: St
 }
 
 /**
- * The settings `pickStory` reads, from the settings file of `root`: the standing keys `parallel` (its default with no
- * file, or one that does not parse) and `prioritize` (plain priority order then), and the run key `forceNext`.
+ * The settings `pickStory` reads, from the runner's settings in the store of `root`: the standing keys `parallel` (its
+ * default with no settings) and `prioritize` (plain priority order then), and the run key `forceNext`.
  */
 export function pickSettings(root: string): { parallel: number; prioritize: Prioritize | null; forceNext: string | null } {
-  const read = readSettings(settingsPath(root));
-  const settings = read === null || typeof read === "string" ? null : read;
+  const settings = storedSettings(root, { readOnly: true });
   return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null, forceNext: settings?.forceNext ?? null };
 }
 

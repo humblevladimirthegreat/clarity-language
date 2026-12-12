@@ -235,8 +235,8 @@ describe("opening a clone's store", () => {
       const store = openClone(root, opts);
       open.push(store);
       assert.equal(stepped, 1, "the copy was upgraded");
-      assert.deepEqual(store.all(), { stories: {}, epics: {} });
-      const applied = store.apply({ kind: "reloaded", id: storyId("a") }, "runner");
+      assert.deepEqual(store.all(), { stories: {}, epics: {}, settings: {} });
+      const applied = store.apply({ kind: "settings-merge-counted" }, "runner");
       assert.ok(!applied.ok && /opened for reading only/.test(applied.refusal), JSON.stringify(applied));
       assert.deepEqual(bytes(file), before, "the store itself is only read");
       assert.equal(storeVersion(file), STORE_VERSION);
@@ -278,6 +278,7 @@ describe("a write that finds the database locked", () => {
       story: (id) => inner.story(id),
       epic: (file) => inner.epic(file),
       all: () => inner.all(),
+      settings: () => inner.settings(),
       apply(command, by) {
         calls++;
         const failure = failures.shift();

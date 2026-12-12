@@ -15,7 +15,7 @@ import { type PhaseName, runBranch } from "./plan-paths.ts";
  * - `story-stop`: a story stop is recorded on this story only; the runner goes on with the other slots and the next
  *   story, as after a park (`StopScope`);
  * - `parked`: the story waits on a user decision, and the runner goes on with the next one;
- * - `reload`: at a phase boundary the settings file asks for a reload; nothing is half done and no stop is recorded;
+ * - `reload`: at a phase boundary the settings ask for a reload; nothing is half done and no stop is recorded;
  * - `no-stories-left`: at a step boundary the runner's own count of merges has brought `stories` to 0; the run ends
  *   there, no stop recorded;
  * - `requested`: at a step boundary `stories` reads 0 for another reason (a `--stop`, the runner UI, a hand edit, or a

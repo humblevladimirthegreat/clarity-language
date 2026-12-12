@@ -2,14 +2,14 @@
 // (docs/meta/procedures/queues.md); or asks the running runner to stop or to reload, or prints the backlog's and the
 // runner's status. The command line's spec, which the help prints, is in scripts/lib/run-queue-args.ts.
 //
-// Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `prioritize`;
-// null or missing is the default) and the run keys. A file that still holds an older runner's `planner` loads, the key ignored and logged.
-// A launch's limits only write the run keys, each standing setting given only its own key, every launch clears the
-// reload and sets a `stories` of 0 to null (a launch a reload made keeps the 0), a stop request writes its `stories`, and
-// a reload request its reload. The running runner reads it again at each
-// point that checks a limit or uses a standing setting, so an edit takes effect there; a file that does not parse is
-// logged and the last good settings stand. A run needs a limit in the file or on the command line.
+// Every setting lives in the backlog's store, one row per key (scripts/lib/run-queue-settings.ts,
+// scripts/lib/runner-settings-store.ts): the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`,
+// `phaseCap`, `contextThreshold`, `prioritize`; null is the default) and the run keys. Each change is one settings
+// command, computed from the settings the store holds when it applies: a launch writes the run keys and each standing
+// setting its flag gives, clears the reload and sets a `stories` of 0 to null (a launch a reload made keeps the 0), a
+// stop request writes its `stories`, a reload request its reload, and the runner its count of merges. The running
+// runner reads the settings again at each point that checks a limit or uses a standing setting, so a change takes
+// effect there. A run needs a limit in the store or on the command line.
 //
 // Before each story the runner carries on a story already under way (a stopped one only on a resume), then a story parked mid-run whose decisions are settled, else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
@@ -33,16 +33,18 @@
 // one `after-story` lowers it to the stories under way, and the runner's own count reaches it at the last merge).
 // The end line says which: `N stories merged, no story left in the stories limit`, or that the run was stopped on
 // request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
-// writing the file. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
+// writing the settings. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
 // and `stopAfter` (a story) end no slot: from the time, or once the marked story is under way, no new story starts
 // (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired. The
 // settings' `forceNext` (a story) is the story the next start takes first once it is ready, cleared once taken up. With the
 // standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
-// Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
+// Reload: `reload` in the settings ends the child at the next phase boundary (before the next phase or the run's
 // start), or between stories, never at the other step boundaries, with no stop recorded and the story's record saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
-// far, for the status; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
-// A story's `"reload": true` ends the child between stories the same way. Nothing else reloads it: a merge that
+// far, for the status; the stories left are in the settings), and the launcher starts a new child with no flags, which keeps the settings' `stories`.
+// A merged story's `"reload": true` sets `reload` (the process that merged it does, with the reason `story flag: <id>`),
+// so it reloads the same way; a merge that raises the store's version reloads once the stories under way have merged.
+// Nothing else reloads it: a merge that
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log that it goes on with its
 // launch code until a reload, and keep a stale-code note in the lock, which the status and the runner UI show as
 // `runner code changed since launch (by <id>: <files>); reload to pick it up` until any reload, whose new child starts
@@ -93,30 +95,12 @@ import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib
 import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
-import { clearOwedReloads, owedReload, owedReloads, storeRaised } from "./lib/run-queue-reload.ts";
+import { storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
-import {
-  clearedStops,
-  launchSettings,
-  leftoverKeys,
-  limitsLine,
-  markStopAfter,
-  NO_RUN_KEYS,
-  NO_STANDING,
-  parseSettings,
-  readSettings,
-  runKeys,
-  settingsPath,
-  settingsStatusLines,
-  standingKeys,
-  standingLine,
-  standingOf,
-  storyStanding,
-  writeSettings,
-  type LaunchFlags,
-  type QueueSettings,
-  type RunnerSettings,
-} from "./lib/run-queue-settings.ts";
+import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
+import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
+import { forgetStore } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy } from "./lib/run-story-cloud.ts";
@@ -171,10 +155,10 @@ export type Deps = {
   tick(ms: number): Promise<void>;
   /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
-  /** The settings file's text, or null when there is none. */
-  limits(): string | null;
-  /** Writes the settings file: the runner does so only to count a merged story off `stories`. */
-  writeLimits(text: string): void;
+  /** The runner's settings as the store holds them, read at each check; null while it holds none. */
+  settings(): RunnerSettings | null;
+  /** Sends a settings command as this run's runner: its count of merges, its clearing of a mark. */
+  setSettings(command: SettingsCommand): SettingsSent;
   /** Told the story's id each time this run merges a plan. */
   merged(id: string): void;
   /** Told the stories under way, one per slot, each time that list changes; empty once none is. */
@@ -228,16 +212,17 @@ export class QueueRun {
   private storyStopped: string | null = null;
   /** Each stop `pickNext` has logged as passed over, by story id and when it was recorded, so it is logged once. */
   private readonly passedStops = new Set<string>();
-  /** The last good settings read from the settings file, and the text they were read from. */
+  /** The last settings read from the store (`refreshLimits`); every key its default until a read finds some. */
   current: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS };
   /**
    * Stories merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
-   * The stories limit counts down in the settings file itself (`countMerge`), so a reload carries it with no help.
+   * The stories limit counts down in the stored settings themselves (`countMerge`), so a reload carries it with no help.
    */
   merged: number;
-  limitsText: string | null | undefined = undefined;
+  /** The settings the last read found, as JSON, so a read that finds the same logs nothing; undefined before the first. */
+  readKey: string | undefined = undefined;
   readonly deps: Deps;
-  /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
+  /** The ceiling while the settings set none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
   readonly open = new Map<string, { id: string; cwd: string; step: SpentStep; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
@@ -249,20 +234,18 @@ export class QueueRun {
   readonly holding = new AsyncLocalStorage<boolean>();
   /** The runner's code as it stood at launch: a merge that changes one of these files leaves a stale-code note. */
   readonly runnerFiles: ReadonlySet<string>;
-  /** The merged story whose record owes a reload before the next story, and why, whichever process merged it; null when none does. */
-  get reloadAfter(): { id: string; reason: string } | null {
-    return owedReload(this.deps.root);
-  }
   /**
-   * The stories under way but those whose records owe a reload: while a story's reload flag owes one, each ends at its
-   * next phase, as a reload asked in the file ends it. None while a raised store version owes one (`storeRaised`):
-   * the stories under way then finish and merge first, so the reloaded runner finds none under way and upgrades the
-   * store.
+   * Whether `main` holds a store version above the one this process loaded (`storeRaised`), as after a merge that
+   * raised it: the runner then starts no new story and reloads once every story under way has merged, since the
+   * reloaded runner upgrades the store only with none under way. No setting says so: `main` does.
    */
-  get reloadSlots(): ReadonlySet<string> {
-    if (storeRaised(this.deps.root, this.deps.git)) return new Set();
-    const owing = new Set(owedReloads(this.deps.root).map((o) => o.id));
-    return new Set(this.busy.map((s) => s.id).filter((id) => !owing.has(id)));
+  storeRaised(): boolean {
+    return storeRaised(this.deps.root, this.deps.git);
+  }
+  /** The pending reload as the log shows it, with who asked for it and why (`pendingReload`). */
+  reloadWhy(): string {
+    const pending = pendingReload(this.deps.root);
+    return pending ? reloadLine(pending) : "reload asked in the settings";
   }
   /** The stories under way, one per slot, in the order they were first taken up (`seq`). */
   readonly busy: Slot[] = [];
@@ -274,7 +257,7 @@ export class QueueRun {
   stopping = false;
   /**
    * True while the settings' `stories` 0 is the runner's own count (`countMerge` brought it there), so the end line
-   * says the limit ran out rather than that the run was stopped on request; a new file the runner did not write clears it.
+   * says the limit ran out rather than that the run was stopped on request; a change the runner did not make clears it.
    */
   countedOut = false;
   /** The last line `logHold` wrote, so a hold is logged once; cleared once a free slot may take a story again. */
@@ -291,9 +274,9 @@ export class QueueRun {
   readonly writer: Who;
 
   /**
-   * The settings come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
+   * The settings come from `base.settings()`, read again at each check; `resume` clears the stopped story's stop, and
    * each parked story's whose decision is settled;
-   * `merged` is the stories this run merged before a reload; `defaultCeiling` is the ceiling while the settings file sets
+   * `merged` is the stories this run merged before a reload; `defaultCeiling` is the ceiling while the settings set
    * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given; `single`, the one story a
    * cloud session runs (`CloudMode`), the local runner (`LocalMode`) when not given; `fired`, the `stopAfter` story a
    * reload's lock recorded as seen under way, none when not given; `writer`, who `apply` writes as, `runner` when not given.
@@ -311,34 +294,34 @@ export class QueueRun {
   }
 
   /**
-   * Reads the settings file again. A changed file's limits and standing settings are logged and stand from here on; a
-   * missing or bad one is logged once and the last good settings stand. The workers line is logged when `parallel`
-   * becomes a new value above 1: at launch (the constructor's first read, after `main()`'s settings lines) and on a change mid-run.
+   * Reads the settings again. Changed limits and standing settings are logged and stand from here on; no settings in
+   * the store are logged once and the last read settings stand. The workers line is logged when `parallel` becomes a
+   * new value above 1: at launch (the constructor's first read, after `main()`'s settings lines) and on a change mid-run.
    * Once a signal asked for a graceful stop, `stories` reads 0 from then on, so every check, `fill` and the hold reasons
-   * end the run as a `stories` 0 would; the file is not written, and `current` keeps what it holds.
+   * end the run as a `stories` 0 would; the store is not written, and `current` keeps what it holds.
    */
   refreshLimits(): RunnerSettings {
     const read = this.readLimits();
     return this.deps.stopRequested() ? { ...read, stories: 0 } : read;
   }
 
-  /** `refreshLimits` without the signal's `stories` 0: the settings as the file, or the last good one, holds them. */
+  /** `refreshLimits` without the signal's `stories` 0: the settings as the store, or the last read, holds them. */
   private readLimits(): RunnerSettings {
-    const text = this.deps.limits();
-    if (text === this.limitsText) return this.current;
-    this.limitsText = text;
-    const parsed = text === null ? "the file is missing" : parseSettings(text);
-    if (typeof parsed === "string") {
-      this.deps.log(`run-queue: the settings file is not usable (${parsed}); keeping ${limitsLine(this.current, this.defaultCeiling)}; ${standingLine(this.current)}`);
+    const read = this.deps.settings();
+    const key = JSON.stringify(read);
+    if (key === this.readKey) return this.current;
+    this.readKey = key;
+    if (read === null) {
+      this.deps.log(`run-queue: the store holds no runner settings; keeping ${limitsLine(this.current, this.defaultCeiling)}; ${standingLine(this.current)}`);
       return this.current;
     }
-    if (JSON.stringify(runKeys(parsed)) !== JSON.stringify(runKeys(this.current))) this.deps.log(`run-queue: limits: ${limitsLine(parsed, this.defaultCeiling)}`);
-    if (JSON.stringify(standingKeys(parsed)) !== JSON.stringify(standingKeys(this.current))) this.deps.log(`run-queue: settings: ${standingLine(parsed)}`);
-    const parallel = standingOf(parsed).parallel;
+    if (JSON.stringify(runKeys(read)) !== JSON.stringify(runKeys(this.current))) this.deps.log(`run-queue: limits: ${limitsLine(read, this.defaultCeiling)}`);
+    if (JSON.stringify(standingKeys(read)) !== JSON.stringify(standingKeys(this.current))) this.deps.log(`run-queue: settings: ${standingLine(read)}`);
+    const parallel = standingOf(read).parallel;
     if (parallel > 1 && standingOf(this.current).parallel !== parallel) this.deps.log(`run-queue: ${workersLine(parallel, this.deps.unitCap)}`);
-    this.current = parsed;
+    this.current = read;
     this.countedOut = false;
-    return parsed;
+    return read;
   }
 
   /**
@@ -348,7 +331,7 @@ export class QueueRun {
   storiesEnd(): { kind: "no-stories-left" | "requested"; why: string } {
     if (this.deps.stopRequested()) return { kind: "requested", why: `the run was stopped on request (a signal), ${mergedWord(this.merged)} merged` };
     if (this.countedOut) return { kind: "no-stories-left", why: `${mergedWord(this.merged)} merged, no story left in the stories limit` };
-    return { kind: "requested", why: `the run was stopped on request (stories 0 in the settings file), ${mergedWord(this.merged)} merged` };
+    return { kind: "requested", why: `the run was stopped on request (stories 0 in the settings), ${mergedWord(this.merged)} merged` };
   }
 
   /**
@@ -460,7 +443,7 @@ export class QueueRun {
     }
   }
 
-  /** The standing settings, defaults filled in, read again from the settings file at each use. */
+  /** The standing settings, defaults filled in, read again from the store at each use. */
   get settings(): QueueSettings {
     return standingOf(this.refreshLimits());
   }
@@ -474,7 +457,7 @@ export class QueueRun {
   /**
    * Runs stories until none is open, or `stories` reads 0 (the limit counted down, a stop on request, or a signal),
    * which ends each slot at its next step boundary or the run between stories, with no stop recorded (0); it stops
-   * (3), no open story is ready (3, with no stop recorded), or a reload in the settings file ends it at a phase or story
+   * (3), no open story is ready (3, with no stop recorded), or a reload in the settings ends it at a phase or story
    * boundary (RELOAD_EXIT). Up to `parallel` stories run at once, one per slot (`fill`); the loop waits for whichever
    * slot finishes first and handles its end (`settle`), or for `parallel` to rise (`raised`), when it fills again. Once a slot's end ends the run, no new story starts, and the
    * run returns when no slot is busy. A store at another version than this code ends the run where it is, with nothing
@@ -558,7 +541,7 @@ export class QueueRun {
   }
 
   /**
-   * Reads the settings file every `PARALLEL_POLL_MS` until `parallel` rises above the slots busy and above the lowest
+   * Reads the settings every `PARALLEL_POLL_MS` until `parallel` rises above the slots busy and above the lowest
    * value read since `fill` last ran, then settles null; `cancel` ends the reads once a slot ends first. A `parallel`
    * that does not rise never wakes the loop, so a slot left free for want of a ready story is not asked again.
    */
@@ -584,7 +567,7 @@ export class QueueRun {
 
   /**
    * Starts stories while a slot is free: the first always, another while fewer than `parallel` (read again here) are
-   * busy and `stories`, when set, is above the number busy (a signal reads it as 0), and while the settings file asks
+   * busy and `stories`, when set, is above the number busy (a signal reads it as 0), and while the settings ask
    * for no reload and no merge asked for one. A passed `stopAt` or a fired `stopAfter` holds a start but never a story
    * taken up (`stopHold`, `takenUp`). Returns null once no more may start now, or the run's exit code when it ends here:
    * with none busy, as a lone runner ends between stories (0 when `stories` reads 0, its end line saying why, as
@@ -597,8 +580,9 @@ export class QueueRun {
       if (busy) {
         const { stories, reload } = this.refreshLimits();
         const full = busy >= this.settings.parallel;
-        if (full || (stories !== null && stories <= busy) || reload || this.reloadAfter) {
-          if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories, this.reloadAfter !== null && this.reloadSlots.size === 0));
+        const raised = this.storeRaised();
+        if (full || (stories !== null && stories <= busy) || reload || raised) {
+          if (!full) this.logHold(heldReason(reload ? this.reloadWhy() : null, raised, stories));
           return null;
         }
       }
@@ -616,10 +600,11 @@ export class QueueRun {
           return 0;
         }
         // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
-        // A merged story's reload flag reloads here too, so the next story runs on its code.
-        if ((reload || this.reloadAfter) && !stopOf(this.get(id).life)) {
-          if (this.reloadAfter) this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}`);
-          if (reload) this.deps.log(`run-queue: reload in the settings file; starting again before ${id}`);
+        // A merged story's reload flag set `reload`, so the next story runs on its code; so does a raised store version.
+        const raised = this.storeRaised();
+        if ((reload || raised) && !stopOf(this.get(id).life)) {
+          if (raised) this.deps.log(`run-queue: main holds a store version above this runner's; starting again before ${id}`);
+          if (reload) this.deps.log(`run-queue: ${this.reloadWhy()}; starting again before ${id}`);
           return RELOAD_EXIT;
         }
       }
@@ -1054,8 +1039,9 @@ export class QueueRun {
    * its step is measured, its record saved with it at `next`, and no stop recorded, so the next launch carries it
    * on from there; the end line says why (`storiesEnd`), and the run exits 0 once no slot is busy. 1 waits for the top
    * of the loop, after the merge has counted it down. A reload waits for a phase (`phase` true): the story's state
-   * file already holds it at that phase, so the reloaded runner starts it, and so does a merge in another slot that
-   * asks for one (`reloadSlots`). Once a stop in another slot ends the run, any step ends this slot, with no stop
+   * record already holds it at that phase, so the reloaded runner starts it, whoever set the reload (a person, or a
+   * merged story's flag); while `main` holds a raised store version none ends here, since the stories under way finish
+   * and merge first (`storeRaised`). Once a stop in another slot ends the run, any step ends this slot, with no stop
    * recorded (`halt`).
    */
   async checkStop(id: string, next: string, phase = false): Promise<void> {
@@ -1068,14 +1054,9 @@ export class QueueRun {
       this.deps.log(`run-queue: ${end.why}; ${id} goes on at ${next}`);
       throw new SlotEnd(end.kind);
     }
-    if (reload && phase) {
+    if (reload && phase && !this.storeRaised()) {
       this.flush(id);
-      this.deps.log(`run-queue: reload in the settings file; starting again before ${id} ${next}`);
-      throw new SlotEnd("reload");
-    }
-    if (this.reloadAfter && this.reloadSlots.has(id) && phase) {
-      this.flush(id);
-      this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}; starting again before ${id} ${next}`);
+      this.deps.log(`run-queue: ${this.reloadWhy()}; starting again before ${id} ${next}`);
       throw new SlotEnd("reload");
     }
   }
@@ -1186,12 +1167,16 @@ async function main(): Promise<void> {
     return;
   }
   if (args.mode === "stop" && args.stopAfter !== undefined) {
-    const marked = markStopAfter(REPO_ROOT, args.stopAfter, storyStanding(loadBacklog(checkoutAt(REPO_ROOT), new Date()), args.stopAfter) === "open");
-    if (typeof marked === "string") {
-      console.error(marked);
+    if (storyStanding(loadBacklog(checkoutAt(REPO_ROOT), new Date()), args.stopAfter) !== "open") {
+      console.error(`run-queue: no open story ${args.stopAfter}`);
       process.exit(2);
     }
-    console.log(`run-queue: stop after ${args.stopAfter}, in ${relative(REPO_ROOT, settingsPath(REPO_ROOT))}: ${limitsLine(marked)}`);
+    const marked = sendSettings(REPO_ROOT, { kind: "settings-mark", key: "stopAfter", id: args.stopAfter, on: true }, settingsWriter());
+    if (!marked.ok) {
+      console.error(`run-queue: ${marked.refusal}`);
+      process.exit(2);
+    }
+    console.log(`run-queue: stop after ${args.stopAfter}: ${limitsLine(marked.settings)}`);
     return;
   }
   if (args.mode === "reload" || args.mode === "stop") {
@@ -1209,15 +1194,17 @@ async function main(): Promise<void> {
     console.error(refusal);
     process.exit(2);
   }
-  const settingsFile = settingsPath(REPO_ROOT);
-  const settingsRel = relative(REPO_ROOT, settingsFile);
-  const existing = readSettings(settingsFile);
-  // launchRefusal passed, so there is a limit to run with.
-  let limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded, args.resume)!;
+  // The launch's settings command, but for where each marked story stands, which the child reads once the store is ready.
+  const launch = (standings: Record<string, StoryStanding>, runCeiling: number | null): Extract<SettingsCommand, { kind: "settings-launch" }> => {
+    const now = new Date();
+    const given = Object.fromEntries(Object.entries(flags).filter(([, v]) => v !== undefined));
+    const stopAt = args.stopAt === undefined ? null : nextTimeOfDay(args.stopAt, now)!.toISOString();
+    return { kind: "settings-launch", flags: given, reloaded, resumed: args.resume, now: now.toISOString(), standings, stopAt, runCeiling };
+  };
   if (process.env[QUEUE_CHILD_ENV] !== "1") {
     // The runner runs in the foreground, in a child whose output (its children's included) this process copies to the
     // terminal and to the runner's log; the checks above already ran here. A child that exits RELOAD_EXIT is started
-    // again with no arguments, so it loads the code as it now stands and keeps the settings file as it is.
+    // again with no arguments, so it loads the code as it now stands and keeps the settings as they are.
     const log = runnerLogPath();
     mkdirSync(dirname(log), { recursive: true });
     const out = createWriteStream(log, { flags: "a" });
@@ -1241,7 +1228,8 @@ async function main(): Promise<void> {
     let argv = process.argv.slice(2);
     // Read even when the file sets a ceiling, so a ceiling cleared mid-run falls back to this run's default.
     const fallback = launchCeiling();
-    if (limits.ceiling === null) emit(`${logStamp()} run-queue: default ceiling ${fallback.ceiling}% (${fallback.why})\n`);
+    // launchRefusal passed, so there is a limit to run with.
+    if (launchApplied(storedSettings(REPO_ROOT, { readOnly: true }), launch({}, null)).settings?.ceiling === null) emit(`${logStamp()} run-queue: default ceiling ${fallback.ceiling}% (${fallback.why})\n`);
     let env: NodeJS.ProcessEnv = { ...process.env, [QUEUE_CHILD_ENV]: "1", [QUEUE_DEFAULT_CEILING_ENV]: String(fallback.ceiling) };
     let code: number;
     for (;;) {
@@ -1289,24 +1277,25 @@ async function main(): Promise<void> {
     rmSync(lock, { force: true });
     process.exit(2);
   }
-  // A runner just started is on the checkout's code, so no reload a merge owed is owed any longer.
-  for (const id of clearOwedReloads(REPO_ROOT, "runner")) console.log(`run-queue: ${id}'s reload is done: this runner started on the current code`);
+  // The launch's checks read the store before it was ready, perhaps from an upgraded copy: read it again from here on.
+  forgetStore(REPO_ROOT);
   const mergedBefore = held.lock.merged.length;
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
-  const cleared = clearedStops(limits, { now: new Date(), reloaded, storyStatus: (id) => storyStanding(loadBacklog(checkout, new Date()), id) });
-  for (const note of cleared.notes) console.log(`run-queue: ${settingsRel}: ${note}`);
-  limits = cleared.limits;
-  if (args.stopAt !== undefined) limits.stopAt = nextTimeOfDay(args.stopAt, new Date())!.toISOString();
-  if (typeof existing !== "string" && existing?.stories === 0 && limits.stories === null) console.log(`run-queue: ${settingsRel} held stories 0; this launch set it to null (no cap)`);
-  const leftover = existsSync(settingsFile) ? leftoverKeys(readFileSync(settingsFile, "utf8")) : [];
-  if (leftover.length) console.log(`run-queue: dropped ${leftover.join(", ")} from ${settingsRel}: this runner no longer reads ${leftover.length === 1 ? "it" : "them"}`);
-  // With neither limit left (a stories 0 taken back, or a file whose only limit was a leftover plans), the file takes
-  // the run's default ceiling, so the user sees the ceiling the run keeps to.
-  if (limits.ceiling === null && limits.stories === null && validCeiling(runCeiling)) limits.ceiling = runCeiling;
-  writeSettings(REPO_ROOT, limits);
-  console.log(`run-queue: settings in ${settingsRel}: ${standingLine(limits)}`);
-  console.log(`run-queue: limits in ${settingsRel}: ${limitsLine(limits, runCeiling)}`);
+  const before = storedSettings(REPO_ROOT);
+  const backlog = loadBacklog(checkout, new Date());
+  const marked = [before?.stopAfter, before?.forceNext].filter((id): id is string => typeof id === "string");
+  const command = launch(Object.fromEntries(marked.map((id) => [id, storyStanding(backlog, id)])), validCeiling(runCeiling) ? runCeiling : null);
+  for (const note of launchApplied(before, command).notes) console.log(`run-queue: settings: ${note}`);
+  // A launch from the terminal is the user's; a reload's child is the runner's own, which clears the reload.
+  const sent = sendSettings(REPO_ROOT, command, reloaded ? "runner" : settingsWriter());
+  if (!sent.ok) {
+    console.error(`run-queue: ${sent.refusal}`);
+    rmSync(lock, { force: true });
+    process.exit(2);
+  }
+  console.log(`run-queue: settings: ${standingLine(sent.settings)}`);
+  console.log(`run-queue: limits: ${limitsLine(sent.settings, runCeiling)}`);
   let asked = false;
   // Set once the sampler starts, just before the run.
   let stopSampler = (): void => {};

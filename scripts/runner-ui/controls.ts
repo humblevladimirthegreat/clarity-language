@@ -26,7 +26,7 @@ export const reloadButton = byId<HTMLButtonElement>("reload");
 export const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
 export const stopAfterMark = byId<HTMLButtonElement>("stop-after-mark");
 
-/** Each settings field's input, by its key in the settings file. */
+/** Each settings field's input, by its key in the settings. */
 export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement> = {
   ceiling: ceilingInput,
   stories: storiesInput,

@@ -438,12 +438,14 @@ describe("run-queue parallel slots", () => {
     const releaseTwo = w.gate("two", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.merges.includes("one"));
-    const hold = "run-queue: a slot is free, but no story starts beside two: reload after one (story flag; the merge changed scripts/lib/runner-lock.ts); the runner reloads at their next phase";
-    await until(() => w.lines.includes(hold));
+    const hold = /^run-queue: a slot is free, but no story starts beside two: reload asked by runner \(story flag: one\) at .*; the runner reloads at their next phase$/;
+    await until(() => w.lines.some((l) => hold.test(l)));
+    assert.ok(w.lines.some((l) => l.endsWith(" one asks the runner to reload: story flag; the merge changed scripts/lib/runner-lock.ts")), w.lines.join("\n"));
     assert.ok(await pending(run), "the run waits for two's running phase");
     releaseTwo();
     assert.equal(await run, RELOAD_EXIT);
-    assert.equal(w.lines.filter((l) => l === hold).length, 1, "the hold is logged once");
+    assert.equal(w.lines.filter((l) => hold.test(l)).length, 1, "the hold is logged once");
+    assert.ok(!w.phases.includes("two:2"), "two is set down at its next phase boundary");
     assert.equal(w.story("three").status, "todo", "three never started");
   });
 

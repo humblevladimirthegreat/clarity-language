@@ -134,7 +134,8 @@ export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
   if (waits.length) return `${versions}, and the store is upgraded only with no story in flight (${waits.join("; ")})`;
   try {
     for (const line of upgradeCheckout({ root: mainCheckout(root), git }, stored, expected, deps.checkoutSteps)) deps.log(line);
-    const { from, to } = upgradeStore(file, { ...(deps.steps ? { steps: deps.steps } : {}), version: expected });
+    const { from, to, lines } = upgradeStore(file, { ...(deps.steps ? { steps: deps.steps } : {}), version: expected });
+    for (const line of lines) deps.log(line);
     deps.log(`upgraded the backlog store at ${file} from version ${from} to ${to}`);
     return null;
     // fallback: a failed upgrade is returned as the refusal, with its error, the store left as it was

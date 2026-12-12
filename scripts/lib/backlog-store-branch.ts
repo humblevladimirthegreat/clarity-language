@@ -11,7 +11,7 @@ import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { memoryStore, type Records, type Store, type StoreDump, type StoreEvent, StoreMissingError, type StoreOptions, StoreVersionError, STORE_VERSION, type Subject } from "./backlog-store.ts";
 import type { EpicFile, StoryId } from "./plan-paths.ts";
-import { writeAtomic } from "./run-queue-settings.ts";
+import { writeAtomic } from "./write-atomic.ts";
 
 type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
@@ -27,7 +27,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 
 /**
  * `text` read as a dump, or what keeps it from being one. Only the dump's own parts are checked: a whole number as
- * its version, its two groups of records and its list of events. Its version is the caller's to compare, and the
+ * its version, its groups of records (the settings only when there are any) and its list of events. Its version is the caller's to compare, and the
  * rules check each record.
  */
 function dumpOfText(text: string): StoreDump | string {
@@ -39,12 +39,13 @@ function dumpOfText(text: string): StoreDump | string {
     return `it is not JSON (${e.message})`;
   }
   if (!isObject(value)) return "it is not a store's dump: it is not a JSON object";
-  const { version, stories, epics, events } = value;
+  const { version, stories, epics, settings, events } = value;
   if (typeof version !== "number" || !Number.isInteger(version)) return `it is not a store's dump: "version" is ${JSON.stringify(version)}, not a whole number`;
   if (!isObject(stories)) return `it is not a store's dump: "stories" is not an object`;
   if (!isObject(epics)) return `it is not a store's dump: "epics" is not an object`;
+  if (settings !== undefined && !isObject(settings)) return `it is not a store's dump: "settings" is not an object`;
   if (!Array.isArray(events)) return `it is not a store's dump: "events" is not a list`;
-  return { version, stories, epics, events: events as StoreEvent[] };
+  return { version, stories, epics, ...(settings ? { settings } : {}), events: events as StoreEvent[] };
 }
 
 /** The store over one file: the in-memory store holds the records, and the file holds its last dump. */
@@ -72,6 +73,10 @@ class BranchStore implements BacklogStore {
 
   all(): Records<StoryRecord, EpicRecord> {
     return this.inner.all();
+  }
+
+  settings(): Record<string, unknown> {
+    return this.inner.settings();
   }
 
   apply(command: Command, by: string): { ok: true; event: StoreEvent<Command> } | { ok: false; refusal: string } {

@@ -21,8 +21,8 @@ export type MakeBacklogStore = (now: () => Date) => BacklogStore;
 const START = Date.parse("2026-12-07T10:00:00.000Z");
 const MINUTE = 60_000;
 
-const story = (id: string): Subject => ({ kind: "story", id: storyId(id) });
-const epic = (file: string): Subject => ({ kind: "epic", id: epicFile(file) });
+const story = (id: string): Extract<Subject, { kind: "story" }> => ({ kind: "story", id: storyId(id) });
+const epic = (file: string): Extract<Subject, { kind: "epic" }> => ({ kind: "epic", id: epicFile(file) });
 
 /** A record that holds `life` and nothing else, made at `created`. */
 const record = (life: Life, created: string, more: Partial<StoryRecord> = {}): StoryRecord => ({ life, priority: null, skipRetro: false, created, staged: {}, ...more });
@@ -83,11 +83,11 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
         sent.push(command);
         created ||= event.at;
         assert.deepEqual(event.subject, story("s"));
-        assert.deepEqual(store.all(), { stories: { s: record(life, created) }, epics: {} }, `after ${command.kind}`);
+        assert.deepEqual(store.all(), { stories: { s: record(life, created) }, epics: {}, settings: {} }, `after ${command.kind}`);
         assert.deepEqual(store.story(storyId("s")), record(life, created));
       };
 
-      assert.deepEqual(store.all(), { stories: {}, epics: {} });
+      assert.deepEqual(store.all(), { stories: {}, epics: {}, settings: {} });
       assert.deepEqual(store.events(), []);
       step({ kind: "planned", id: "s", phases: [phaseName("1"), phaseName("2")], small: false }, { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false });
       step({ kind: "run-started", id: "s" }, { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] });

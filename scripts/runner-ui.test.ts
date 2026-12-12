@@ -11,10 +11,12 @@ import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { doctor } from "./lib/backlog-doctor.ts";
-import { seedCloud, seedDump, seedHere, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { seedCloud, seedDump, seedHere, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/git-run.ts";
-import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { parallelRefusal, parseSettings, STOP_WHENS, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
+import { storyFlagReason } from "./lib/runner-settings-commands.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
@@ -29,7 +31,7 @@ import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type 
 import { buildHerePrompt, buildHereShown, hereActivity, hereRows, hereStage, type HereView, releaseAction } from "./runner-ui/here-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
+import { type CardSlot, epicSummary, itemReadiness, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
@@ -190,13 +192,25 @@ describe("runner-ui server", () => {
     assert.deepEqual(liveBodySchema.parse(JSON.parse(live.text)), []);
   });
 
+  it("shows a pending reload's writer and reason in the status, and none once it is taken back", async () => {
+    const reloadOf = async (): Promise<unknown> => JSON.parse((await send("GET", "/api/status")).text).reload;
+    assert.equal(await reloadOf(), null, "no settings, no reload");
+    seedSettings(root, parseSettings('{"ceiling": 80}') as RunnerSettings);
+    assert.ok(sendSettings(root, { kind: "settings-reload", on: true, reason: storyFlagReason("lone") }, "watcher").ok);
+    const pending = (await reloadOf()) as { by: string; reason: string; at: string };
+    assert.deepEqual([pending.by, pending.reason], ["watcher", "story flag: lone"]);
+    assert.equal(reloadText(pending), "asked by watcher (story flag: lone)");
+    assert.ok(sendSettings(root, { kind: "settings-reload", on: false }, "user").ok);
+    assert.equal(await reloadOf(), null);
+  });
+
   it("refuses a write without its own Origin or JSON, and writes nothing", async () => {
     const body = JSON.stringify({ ceiling: 80, stories: 2 });
     assert.equal((await send("POST", "/api/control/settings", body, { Origin: undefined })).status, 403);
     assert.equal((await send("POST", "/api/control/settings", body, { Origin: "http://evil.example" })).status, 403);
     assert.equal((await send("POST", "/api/control/settings", body, { "Content-Type": "text/plain" })).status, 415);
     assert.equal((await send("POST", "/api/control/start", "{}", { Origin: "http://evil.example" })).status, 403);
-    assert.equal(existsSync(settingsPath(root)), false);
+    assert.equal(storedSettings(root), null);
     assert.deepEqual(launches, []);
   });
 
@@ -216,7 +230,7 @@ describe("runner-ui server", () => {
     assert.equal((await send("GET", "/api/status", undefined, { Host: `evil.example:${ui!.port}` })).status, 403);
     const post = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: 2 }), { Host: "evil.example" });
     assert.equal(post.status, 403);
-    assert.equal(existsSync(settingsPath(root)), false);
+    assert.equal(storedSettings(root), null);
   });
 
   it("reads only a log the list names", async () => {
@@ -251,21 +265,21 @@ describe("runner-ui server", () => {
     const ok = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: 2 }));
     assert.equal(ok.status, 200);
     assert.equal(JSON.parse(ok.text).ok, true);
-    const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+    const written = storedSettings(root)!;
     assert.ok(typeof written !== "string");
     assert.equal(written.ceiling, 80);
     assert.equal(written.stories, 2);
     const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 150, stories: null }));
     assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "ceiling must be null or a percentage above 0 and at most 100" });
-    const kept = parseSettings(readFileSync(settingsPath(root), "utf8"));
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: ceiling must be null or a percentage above 0 and at most 100` });
+    const kept = storedSettings(root)!;
     assert.ok(typeof kept !== "string");
     assert.equal(kept.ceiling, 80);
   });
 
   it("writes skipRetro with the run keys, keeps it when the body leaves it out, and refuses a non-boolean", async () => {
     const read = () => {
-      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      const written = storedSettings(root)!;
       assert.ok(typeof written !== "string");
       return written;
     };
@@ -277,14 +291,14 @@ describe("runner-ui server", () => {
     assert.equal(read().skipRetro, false);
     const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null, skipRetro: "yes" }));
     assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "skipRetro must be true or false" });
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: skipRetro must be true or false` });
   });
 
   it("bug K: writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
     const file = '{"ceiling": 80, "stories": 1, "parallel": 2, "skipRetro": true}';
-    writeSettings(root, parseSettings(file) as RunnerSettings);
+    seedSettings(root, parseSettings(file) as RunnerSettings);
     const read = () => {
-      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      const written = storedSettings(root)!;
       assert.ok(typeof written !== "string");
       return written;
     };
@@ -297,54 +311,54 @@ describe("runner-ui server", () => {
     assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, stories: null }, "null clears stories");
   });
 
-  it("writes prioritize as a standing key, answers with it, clears it with null, and refuses a bad one leaving the file as it was", async () => {
-    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 1}') as RunnerSettings);
-    const prioritize = () => (parseSettings(readFileSync(settingsPath(root), "utf8")) as RunnerSettings).prioritize;
+  it("writes prioritize as a standing key, answers with it, clears it with null, and refuses a bad one leaving the settings as they were", async () => {
+    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 1}') as RunnerSettings);
+    const prioritize = () => storedSettings(root)!.prioritize;
     const set = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: "largest" }));
     assert.equal(set.status, 200);
-    assert.match(JSON.parse(set.text).message, /set prioritize in .*: prioritize largest$/);
+    assert.match(JSON.parse(set.text).message, /set prioritize: prioritize largest$/);
     assert.equal(prioritize(), "largest");
     const bad = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: "smallest" }));
     assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: 'prioritize must be null, "largest" or "widest"' });
-    assert.equal(prioritize(), "largest", "a refused value leaves the file");
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: prioritize must be null, "largest" or "widest"` });
+    assert.equal(prioritize(), "largest", "a refused value leaves the settings");
     const cleared = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: null }));
     assert.match(JSON.parse(cleared.text).message, /prioritize priority \(default\)$/);
     assert.equal(prioritize(), null);
   });
 
-  it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
+  it("writes parallel through the settings parser, and refuses a bad one leaving the settings as they were", async () => {
     // The run keys first, as the page sends them.
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: null }))).status, 200);
     for (const n of [2, 3, 4, 5]) {
       const ok = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
       assert.equal(ok.status, 200);
-      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      const written = storedSettings(root)!;
       assert.ok(typeof written !== "string");
       assert.equal(written.parallel, n);
       assert.equal(written.ceiling, 80);
     }
-    const before = readFileSync(settingsPath(root), "utf8");
+    const before = JSON.stringify(storedSettings(root));
     for (const n of [0, 6]) {
       const bad = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
       assert.equal(bad.status, 409);
-      assert.deepEqual(JSON.parse(bad.text), { ok: false, message: parallelRefusal(n) });
+      assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: ${parallelRefusal(n)}` });
       assert.equal(parallelRefusal(n), `parallel must be 1, 2, 3, 4 or 5, not ${n}`);
-      assert.equal(readFileSync(settingsPath(root), "utf8"), before);
+      assert.equal(JSON.stringify(storedSettings(root)), before);
     }
   });
 
-  it("writes fableOverride true and false, keeps it when the body leaves it out, and refuses a non-boolean leaving the file as it was", async () => {
-    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 1, "parallel": 2}') as RunnerSettings);
+  it("writes fableOverride true and false, keeps it when the body leaves it out, and refuses a non-boolean leaving the settings as they were", async () => {
+    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 1, "parallel": 2}') as RunnerSettings);
     const read = () => {
-      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      const written = storedSettings(root)!;
       assert.ok(typeof written !== "string");
       return written;
     };
     const asked = read();
     const on = await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: true }));
     assert.equal(on.status, 200);
-    assert.match(JSON.parse(on.text).message, /set fableOverride in .*: fableOverride on$/);
+    assert.match(JSON.parse(on.text).message, /set fableOverride: fableOverride on$/);
     assert.deepEqual(read(), { ...asked, fableOverride: true }, "fableOverride alone keeps the run keys and parallel");
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }))).status, 200);
     assert.deepEqual(read(), { ...asked, parallel: 3, fableOverride: true }, "parallel alone keeps fableOverride");
@@ -352,19 +366,19 @@ describe("runner-ui server", () => {
     assert.equal(read().fableOverride, true, "a run key alone keeps fableOverride");
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: false }))).status, 200);
     assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, fableOverride: false });
-    const before = readFileSync(settingsPath(root), "utf8");
+    const before = JSON.stringify(storedSettings(root));
     for (const bad of ["yes", 1]) {
       const refused = await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: bad }));
       assert.equal(refused.status, 409);
-      assert.deepEqual(JSON.parse(refused.text), { ok: false, message: "fableOverride must be null, true or false" });
-      assert.equal(readFileSync(settingsPath(root), "utf8"), before);
+      assert.deepEqual(JSON.parse(refused.text), { ok: false, message: `the runner's settings: settings-set refused: fableOverride must be null, true or false` });
+      assert.equal(JSON.stringify(storedSettings(root)), before);
     }
   });
 
   it("writes stopAt through the settings parser, clears it sent as null, and refuses a bad one", async () => {
-    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
     const read = () => {
-      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      const written = storedSettings(root)!;
       assert.ok(typeof written !== "string");
       return written;
     };
@@ -375,8 +389,8 @@ describe("runner-ui server", () => {
     assert.deepEqual(read(), { ...asked, stopAt: at }, "stopAt alone keeps the other keys");
     const bad = await send("POST", "/api/control/settings", JSON.stringify({ stopAt: "18:00" }));
     assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z" });
-    assert.equal(read().stopAt, at, "a refused stopAt leaves the file as it was");
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z` });
+    assert.equal(read().stopAt, at, "a refused stopAt leaves the settings as they were");
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ stopAt: null }))).status, 200);
     assert.deepEqual(read(), asked, "null clears stopAt");
   });
@@ -386,10 +400,10 @@ describe("runner-ui server", () => {
       mkdirSync(join(root, STORIES_DIR), { recursive: true });
       const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
       put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
-      writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+      seedSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
       const mark = (body: unknown): Promise<Got> => send("POST", `/api/control/${path}`, JSON.stringify(body));
       const read = () => {
-        const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+        const written = storedSettings(root)!;
         assert.ok(typeof written !== "string");
         return written;
       };

@@ -9,7 +9,7 @@ import { blockers } from "./backlog-blockers.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./node-modules-sync.ts";
-import { readSettings, settingsPath } from "./run-queue-settings.ts";
+import { storedSettings } from "./runner-settings-store.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 import type { Checkout } from "./checkouts.ts";
 
@@ -42,7 +42,7 @@ function resumeRefusal(root: Checkout): string | null {
 
 /**
  * Starts the runner under `root` (with `--resume` when `o.resume`), detached, after the checks `npm run run-queue`
- * makes with no flags: the run keys come from the settings file. A Start passes `--skip-retro` when the file sets
+ * makes with no flags: the run keys come from the runner's settings. A Start passes `--skip-retro` when they set
  * `skipRetro`, which a launch without `--resume` would otherwise clear. A refusal returns the runner's message and
  * starts nothing; so does a Resume when no open story has a stop, or when a record in the store does not parse, which
  * the message names. `o.spawn` stands in for `node:child_process`'s in tests.
@@ -59,8 +59,7 @@ export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeo
   const env = { ...process.env };
   delete env[QUEUE_CHILD_ENV];
   delete env[QUEUE_RELOAD_ENV];
-  const settings = readSettings(settingsPath(root));
-  const skipRetro = !o.resume && typeof settings === "object" && settings !== null && settings.skipRetro;
+  const skipRetro = !o.resume && !!storedSettings(root, { readOnly: true })?.skipRetro;
   const args = ["scripts/run-queue.ts", ...(o.resume ? ["--resume"] : []), ...(skipRetro ? ["--skip-retro"] : [])];
   const logRel = relative(root, runnerLogPath(root));
   let child: ReturnType<typeof spawn>;

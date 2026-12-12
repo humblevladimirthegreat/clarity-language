@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -24,12 +24,13 @@ import {
   upgradeStore,
 } from "./backlog-store.ts";
 import { git } from "./git-run.ts";
+import { NO_RUN_KEYS, NO_STANDING, SETTING_KEYS } from "./run-queue-settings.ts";
 import { storyId, epicFile } from "./plan-paths.ts";
 
 // --- Toy rules: every record is a counter, and the counters of the whole set may not sum past a ceiling. ---
 
 type Counter = { n: number };
-type Kind = Subject["kind"];
+type Kind = Exclude<Subject["kind"], "settings">;
 type Command =
   | { type: "add"; kind: Kind; id: string; amount: number }
   | { type: "remove"; kind: Kind; id: string }
@@ -49,8 +50,9 @@ function counter(what: string, id: string, value: unknown): Counter {
 const rules: StoreRules<Counter, Counter, Command> = {
   story: (id, value) => counter("story", id, value),
   epic: (file, value) => counter("epic", file, value),
+  setting: (key, value) => value,
   apply(records, command) {
-    const next: Records<Counter, Counter> = { stories: { ...records.stories }, epics: { ...records.epics } };
+    const next: Records<Counter, Counter> = { stories: { ...records.stories }, epics: { ...records.epics }, settings: { ...records.settings } };
     if (command.type === "boom") throw new Error("boom");
     if (command.type === "spoil") {
       const good = storyId(command.good);
@@ -76,6 +78,7 @@ const rules: StoreRules<Counter, Counter, Command> = {
 const laxRules: StoreRules<unknown, unknown, Command> = {
   story: (_id, value) => value,
   epic: (_file, value) => value,
+  setting: (_key, value) => value,
   apply: () => ({ ok: false, refusal: "the lax rules change nothing" }),
 };
 
@@ -132,7 +135,7 @@ for (const { name, make } of implementations) {
 
     it("lands a command with one event whose seq rises by one", () => {
       const store = make(null);
-      assert.deepEqual(store.all(), { stories: {}, epics: {} });
+      assert.deepEqual(store.all(), { stories: {}, epics: {}, settings: {} });
       assert.equal(store.story(storyId("a")), null);
       const first = store.apply(add("a", 2), "user");
       const event: StoreEvent<Command> = { seq: 1, at: "2026-01-01T00:00:00.000Z", by: "user", subject: { kind: "story", id: storyId("a") }, command: add("a", 2) };
@@ -145,7 +148,7 @@ for (const { name, make } of implementations) {
       assert.equal(second.event.at, "2026-01-01T00:00:01.000Z");
       assert.deepEqual(store.epic(epicFile("e.md")), { n: 1 });
       assert.equal(store.epic(epicFile("a")), null);
-      assert.deepEqual(store.all(), { stories: { a: { n: 2 } }, epics: { "e.md": { n: 1 } } });
+      assert.deepEqual(store.all(), { stories: { a: { n: 2 } }, epics: { "e.md": { n: 1 } }, settings: {} });
       assert.deepEqual(store.events().map((e) => e.seq), [1, 2]);
     });
 
@@ -240,7 +243,7 @@ describe("a store's file", () => {
     assert.equal(storeVersion(file), STORE_VERSION);
     const store = track(openStore(file, rules, { now: ticking() }));
     assert.deepEqual(store.dump(), sampleDump());
-    assert.deepEqual(store.all(), { stories: { a: { n: 2 }, b: { n: 1 } }, epics: { "e.md": { n: 3 } } });
+    assert.deepEqual(store.all(), { stories: { a: { n: 2 }, b: { n: 1 } }, epics: { "e.md": { n: 3 } }, settings: {} });
   });
 
   it("is never replaced by createStore", () => {
@@ -351,7 +354,7 @@ describe("a store's version", () => {
     createStore(file, rules, sampleDump()).close();
     const first = track(openStore(file, rules));
     const to = STORE_VERSION + 1;
-    assert.deepEqual(upgradeStore(file, { version: to, steps: { [STORE_VERSION]: () => {} } }), { from: STORE_VERSION, to });
+    assert.deepEqual(upgradeStore(file, { version: to, steps: { [STORE_VERSION]: () => {} } }), { from: STORE_VERSION, to, lines: [] });
     const second = track(openStore(file, rules, { version: to }));
     const before = second.dump();
     assert.throws(
@@ -383,14 +386,14 @@ describe("a store's version", () => {
         },
       },
     });
-    assert.deepEqual(result, { from: STORE_VERSION, to });
+    assert.deepEqual(result, { from: STORE_VERSION, to, lines: [] });
     assert.equal(storeVersion(file), to);
     assert.throws(() => openStore(file, rules), StoreVersionError);
     const store = track(openStore(file, rules, { version: to }));
-    assert.deepEqual(store.all(), { stories: { a: { n: 4 } }, epics: { "e.md": { n: 3 }, "new.md": { n: 0 } } });
+    assert.deepEqual(store.all(), { stories: { a: { n: 4 } }, epics: { "e.md": { n: 3 }, "new.md": { n: 0 } }, settings: {} });
     assert.deepEqual(store.dump().events, sampleDump().events);
     // A second upgrade finds nothing to do.
-    assert.deepEqual(upgradeStore(file, { version: to, steps: {} }), { from: to, to });
+    assert.deepEqual(upgradeStore(file, { version: to, steps: {} }), { from: to, to, lines: [] });
   });
 
   it("stays, with the records and the events, when an upgrade's second step throws", () => {
@@ -423,7 +426,7 @@ describe("a store's version", () => {
     assert.deepEqual(store.dump(), sampleDump());
     store.close();
     // The table the first step made went with the rollback: the same step can make it again.
-    assert.deepEqual(upgradeStore(file, { version: STORE_VERSION + 1, steps: { [STORE_VERSION]: first } }), { from: STORE_VERSION, to: STORE_VERSION + 1 });
+    assert.deepEqual(upgradeStore(file, { version: STORE_VERSION + 1, steps: { [STORE_VERSION]: first } }), { from: STORE_VERSION, to: STORE_VERSION + 1, lines: [] });
   });
 
   it("refuses an upgrade of a store newer than the code", () => {
@@ -437,7 +440,7 @@ describe("a store's version", () => {
   it("has no upgrade step waiting at the code's version", () => {
     const file = join(tempDir(), "store.db");
     createStore(file, rules, sampleDump()).close();
-    assert.deepEqual(upgradeStore(file), { from: STORE_VERSION, to: STORE_VERSION });
+    assert.deepEqual(upgradeStore(file), { from: STORE_VERSION, to: STORE_VERSION, lines: [] });
   });
 });
 
@@ -478,7 +481,7 @@ describe("the upgrade from version 1 to 2", () => {
 
   it("numbers every spent entry in order, drops each cloud log and keeps every other value", () => {
     const file = oldStore(oldDump());
-    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 1, to: 2 });
+    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 1, to: 2, lines: [] });
     assert.equal(storeVersion(file), 2);
     const after = dumpOf(file, 2);
 
@@ -501,7 +504,7 @@ describe("the upgrade from version 1 to 2", () => {
     const file = oldStore(oldDump());
     upgradeStore(file, { version: 2 });
     const first = dumpOf(file, 2);
-    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 2, to: 2 });
+    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 2, to: 2, lines: [] });
     assert.deepEqual(dumpOf(file, 2), first);
     assert.equal(storeVersion(file), 2);
   });
@@ -556,7 +559,7 @@ describe("the upgrade from version 2 to 3", () => {
 
   it("turns each parked stop into a park, keeps its stop count and every other value", () => {
     const file = oldStore(oldDump());
-    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 2, to: 3 });
+    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 2, to: 3, lines: [] });
     assert.equal(storeVersion(file), 3);
     const after = dumpOf(file, 3);
 
@@ -592,7 +595,7 @@ describe("the upgrade from version 2 to 3", () => {
     const file = oldStore(oldDump());
     upgradeStore(file, { version: 3 });
     const first = dumpOf(file, 3);
-    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 3, to: 3 });
+    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 3, to: 3, lines: [] });
     assert.deepEqual(dumpOf(file, 3), first);
     assert.equal(storeVersion(file), 3);
   });
@@ -616,7 +619,7 @@ describe("the upgrade from version 3 to 4", () => {
     const dump: StoreDump = { ...sampleDump(), version: 3, stories };
     const file = join(tempDir(), "store.db");
     createStore(file, laxRules, dump, { version: 3 }).close();
-    assert.deepEqual(upgradeStore(file, { version: 4 }), { from: 3, to: 4 });
+    assert.deepEqual(upgradeStore(file, { version: 4 }), { from: 3, to: 4, lines: [] });
     assert.equal(storeVersion(file), 4);
     const store = openStore(file, laxRules, { version: 4 });
     try {
@@ -658,7 +661,7 @@ describe("the upgrade from version 5 to 6", () => {
     ];
     const life = (p: string) => ({ status: "running", phases: [`${p}1`, `${p}2`], phase: `${p}2`, rest: true, finished: [`${p}1`], costs: [{ phase: `${p}1`, units: 0 }], park: park(`${p}2`), spent: spent(p) });
     const { file, dump } = oldStore({ old: story(life("P")), new: story(life("")), plain: story({ status: "todo" }) });
-    assert.deepEqual(upgradeStore(file, { version: 6 }), { from: 5, to: 6 });
+    assert.deepEqual(upgradeStore(file, { version: 6 }), { from: 5, to: 6, lines: [] });
     assert.deepEqual(dumpOf(file, 6), { ...dump, version: 6, stories: { old: story(life("")), new: story(life("")), plain: story({ status: "todo" }) } });
   });
 
@@ -668,5 +671,67 @@ describe("the upgrade from version 5 to 6", () => {
     assert.throws(() => upgradeStore(file, { version: 6 }), /the stored story b: a spent entry names the step "phse 1", which no runner writes/);
     assert.equal(storeVersion(file), 5);
     assert.deepEqual(dumpOf(file, 5), dump);
+  });
+});
+
+describe("the upgrade from version 7 to 8", () => {
+  afterEach(cleanup);
+
+  const story = (life: Record<string, unknown>): Record<string, unknown> => ({ life, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {} });
+  const owed = { why: "story flag", at: "2026-01-02T00:00:00.000Z" };
+  const stories = { "a-done": story({ status: "done", reloadOwed: owed }), "b-finishing": story({ status: "finishing", reloadOwed: owed }), plain: story({ status: "todo" }) };
+  const dropped = { "a-done": story({ status: "done" }), "b-finishing": story({ status: "finishing" }), plain: story({ status: "todo" }) };
+  /** A version 7 store with `stories`, and the path of the runner's old settings file beside it, holding `text` when given. */
+  const oldStore = (text?: string): { file: string; settingsFile: string; dump: StoreDump } => {
+    const dir = tempDir();
+    const dump: StoreDump = { ...sampleDump(), version: 7, stories };
+    const file = join(dir, "store.db");
+    createStore(file, laxRules, dump, { version: 7 }).close();
+    const settingsFile = join(dir, "runner.settings.json");
+    if (text !== undefined) writeFileSync(settingsFile, text);
+    return { file, settingsFile, dump };
+  };
+  const dumpOf = (file: string): StoreDump => {
+    const store = openStore(file, laxRules, { version: 8 });
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  };
+
+  it("imports a settings file that parses, every key a row, and removes the file", () => {
+    const { file, settingsFile, dump } = oldStore('{"ceiling": 90, "stories": 2, "reload": true, "parallel": 2, "planner": {"model": "opus", "effort": "high"}}');
+    const result = upgradeStore(file, { version: 8, settingsFile });
+    assert.deepEqual(result, { from: 7, to: 8, lines: [`imported the runner's settings from ${settingsFile} into the store, and removed the file`] });
+    const settings = { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 90, stories: 2, reload: true, parallel: 2 };
+    assert.deepEqual(dumpOf(file), { ...dump, version: 8, stories: dropped, settings }, "an older runner's planner is not imported");
+    assert.deepEqual(Object.keys(dumpOf(file).settings!), [...SETTING_KEYS].sort(), "one row per key");
+    assert.equal(existsSync(settingsFile), false);
+  });
+
+  it("keeps the defaults and the file, and logs why, when the file does not parse", () => {
+    const { file, settingsFile, dump } = oldStore('{"stories": "two"}');
+    const { lines } = upgradeStore(file, { version: 8, settingsFile });
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!, new RegExp(`^the runner settings file at ${settingsFile} does not parse \\(stories must be .*\\);.* the file is left as it is$`));
+    assert.deepEqual(dumpOf(file), { ...dump, version: 8, stories: dropped }, "no settings: the store holds none until a launch");
+    assert.equal(readFileSync(settingsFile, "utf8"), '{"stories": "two"}');
+  });
+
+  it("keeps the defaults, and logs why, with no file", () => {
+    const { file, settingsFile, dump } = oldStore();
+    assert.deepEqual(upgradeStore(file, { version: 8, settingsFile }).lines, [`there is no runner settings file at ${settingsFile}; the runner's settings start at their defaults`]);
+    assert.deepEqual(dumpOf(file), { ...dump, version: 8, stories: dropped });
+  });
+
+  it("drops reloadOwed from every record, and leaves the file for a read-only copy's upgrade", () => {
+    const { file, settingsFile } = oldStore('{"ceiling": 90}');
+    upgradeStore(file, { version: 8, settingsFile, copy: true });
+    const after = dumpOf(file);
+    assert.deepEqual(after.stories, dropped);
+    assert.ok(Object.values(after.stories).every((r) => !("reloadOwed" in (r as { life: object }).life)));
+    assert.equal(after.settings?.["ceiling"], 90);
+    assert.ok(existsSync(settingsFile), "a copy's upgrade removes nothing outside it");
   });
 });

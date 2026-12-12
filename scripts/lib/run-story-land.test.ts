@@ -16,7 +16,7 @@ import { type MainCheckout, runCheckout } from "./checkouts.ts";
 import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { git as realGit, gitRaw as realGitRaw } from "./git-run.ts";
-import { parseSettings } from "./run-queue-settings.ts";
+import { parseSettingsValue } from "./run-queue-settings.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand, landStory, removeRunState, type WatchDeps } from "./run-story-land.ts";
 import { claimOf } from "./run-story-claim.ts";
@@ -24,7 +24,7 @@ import { hereSpentEntry } from "./run-story-cost.ts";
 import { landingLive, landingLockPath, writeWatcherPid } from "./run-story-record.ts";
 import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "./run-story-watch-fakes.ts";
 import { watchStory } from "./run-story-watch.ts";
-import { landingSettings } from "../run-story.ts";
+import { LANDING_SETTINGS } from "../run-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
@@ -438,10 +438,9 @@ describe("run-story landing", () => {
     assert.equal(cloudOf(root, "w"), null);
   });
 
-  it("bug O: gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
-    const parsed = parseSettings(landingSettings());
-    assert.notEqual(typeof parsed, "string", String(parsed));
-    assert.equal(typeof parsed === "string" ? null : parsed.stories, 1);
+  it("bug O: gives the landing's merge settings the store's schema takes, one story as their limit", () => {
+    assert.deepEqual(parseSettingsValue(LANDING_SETTINGS), LANDING_SETTINGS);
+    assert.equal(LANDING_SETTINGS.stories, 1);
   });
 
   it("lands a branch that holds the run's record file and log, in a real repo: the merged tree holds neither", async () => {

@@ -26,8 +26,6 @@ import {
   phaseCostSchema,
   phaseNameSchema,
   refillSchema,
-  type ReloadOwed,
-  reloadOwedSchema,
   stepCostSchema,
   stopSchema,
   storedStepCostSchema,
@@ -93,7 +91,7 @@ const runningSchema = z.strictObject({
 /**
  * Its phases done, the merge under way: `merge` is the last of its steps that ended, and `end` the journal's entry for
  * the step of the end about to run. The phase fields stay from the run until the merge ends. A drift hold is lifted
- * before the merge, so only a planning hold may be on it. `reloadOwed` once a merge owes the runner a reload.
+ * before the merge, so only a planning hold may be on it.
  */
 const finishingSchema = z.strictObject({
   status: z.literal("finishing"),
@@ -107,15 +105,14 @@ const finishingSchema = z.strictObject({
   costs: z.array(phaseCostSchema).optional(),
   refill: refillSchema.optional(),
   end: journalEntrySchema(JOURNAL_STEPS).optional(),
-  reloadOwed: reloadOwedSchema.optional(),
   stop: stopSchema.optional(),
   park: parkSchema.optional(),
   held: planHeld,
 });
 
 /**
- * Merged: the history refinement and the forecasts read, and a reload its merge owes until the runner reloads. No
- * phase, merge step, journal entry, stop, park or hold is left on it.
+ * Merged: the history refinement and the forecasts read. No phase, merge step, journal entry, stop, park or hold is
+ * left on it.
  */
 const doneSchema = z.strictObject({
   status: z.literal("done"),
@@ -126,7 +123,6 @@ const doneSchema = z.strictObject({
   trimmed: z.boolean().optional(),
   costs: z.array(phaseCostSchema).optional(),
   refill: refillSchema.optional(),
-  reloadOwed: reloadOwedSchema.optional(),
 });
 
 /**
@@ -300,7 +296,7 @@ export function toDone(run: StoryRun<Finishing>): StoryRun<Done> {
 export function markDone(run: StoryRun<Open>): StoryRun<Done> {
   const { spent, sessions, takenUp, stops, carryover } = run.life;
   const ran = run.life.status === "todo" ? {} : (run.life as Partial<Finishing>);
-  const kept = defined({ spent, sessions, takenUp, stops, carryover, phases: ran.phases, finished: ran.finished, small: ran.small, trimmed: ran.trimmed, costs: ran.costs, refill: ran.refill, reloadOwed: ran.reloadOwed });
+  const kept = defined({ spent, sessions, takenUp, stops, carryover, phases: ran.phases, finished: ran.finished, small: ran.small, trimmed: ran.trimmed, costs: ran.costs, refill: ran.refill });
   return withLife(run, { ...kept, status: "done" });
 }
 
@@ -411,18 +407,6 @@ export function beginStep(run: StoryRun<Finishing>, entry: JournalEntry): StoryR
   const recorded = run.life.end;
   if (recorded !== undefined && JOURNAL_STEPS.indexOf(entry.step) < JOURNAL_STEPS.indexOf(recorded.step)) throw new Error(`${run.id} began step ${recorded.step} already: ${entry.step} comes before it`);
   return withLife(run, { ...run.life, end: { ...entry } });
-}
-
-/** Story `run` owing the runner a reload, for `owed.why`; one owed before is replaced. */
-export function oweReload<L extends Finishing | Done>(run: StoryRun<L>, owed: ReloadOwed): StoryRun<L> {
-  return withLife(run, { ...run.life, reloadOwed: { ...owed } });
-}
-
-/** Story `run` with the reload it owed done. Throws when it owes none. */
-export function clearReload<L extends Finishing | Done>(run: StoryRun<L>): StoryRun<L> {
-  if (run.life.reloadOwed === undefined) throw new Error(`${run.id} owes no reload`);
-  const { reloadOwed: _owed, ...life } = run.life;
-  return withLife(run, life as L);
 }
 
 /** Story `run` taken up by the runner at `at` (an ISO time). */

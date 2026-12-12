@@ -11,7 +11,7 @@ import { renderControls } from "./controls.ts";
 import { byId, type Child, el, fields } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
 import { type RunnerStatus, type RunnerSlot, getJson, showStatusProblem } from "./server.ts";
-import { unitsText } from "./stage-view.ts";
+import { reloadText, unitsText } from "./stage-view.ts";
 import { when } from "./times.ts";
 
 const statusBox = byId<HTMLDivElement>("status");
@@ -21,10 +21,10 @@ export let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
- * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
+ * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings' `stopAt` (`stopNotes`), a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story an interactive session has claimed, **Here**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
- * controls, not here; only a settings file the parser refuses shows. A parked story's card lists the park's decisions
+ * controls, not here. A parked story's card lists the park's decisions
  * (`parkPanel`).
  */
 export function renderStatus(status: RunnerStatus): void {
@@ -42,7 +42,7 @@ export function renderStatus(status: RunnerStatus): void {
   const behind = status.backupBehind ?? 0;
   if (behind > 0) rows.push(["backup", el("span", "warn", `origin is ${behind} ${behind === 1 ? "snapshot" : "snapshots"} behind`)]);
   for (const note of statusStopNotes(status, "stopAt")) rows.push(["stop", el("span", "warn", note)]);
-  if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
+  if (status.reload !== null) rows.push(["reload", el("span", "warn", reloadText(status.reload))]);
   if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);
   const head = fields(rows);
   const cards = slotCards(status);
@@ -66,7 +66,7 @@ function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
   return [box];
 }
 
-/** The status words for the settings file's `stopAt` or `stopAfter` (`key`), the time in local time (`today 18:00`). */
+/** The status words for the settings' `stopAt` or `stopAfter` (`key`), the time in local time (`today 18:00`). */
 export function statusStopNotes(status: RunnerStatus, key: keyof StopKeys): string[] {
   const settings = status.settings;
   const keys: StopKeys = {
@@ -100,7 +100,7 @@ function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
 
 /**
  * The usage row: the newest reading's 7-day and 5-hour windows (`–` for one it lacks), then its time, muted. The 7-day
- * figure is orange once it reaches the settings file's `ceiling`, the window the ceiling is set in.
+ * figure is orange once it reaches the settings' `ceiling`, the window the ceiling is set in.
  */
 function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
   if (usage === null) return [el("span", "muted", "no reading")];

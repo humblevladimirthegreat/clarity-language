@@ -12,7 +12,8 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { epicFile } from "./plan-paths.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { Life } from "./run-queue-life.ts";
-import { formatSettings, parseSettings, type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
+import { type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
+import type { MarkKey } from "./runner-settings-commands.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
@@ -393,13 +394,14 @@ export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, st
 }
 
 /**
- * Why a free slot starts no story while others are under way, from the settings file's `reload` and `stories` and a
- * merge's reload (`reloadAfter`), in the order the runner acts on them. `drain` says the merge's reload waits for the
- * stories under way to merge (a raised store version) rather than ending them at their next phase.
+ * Why a free slot starts no story while others are under way, in the order the runner acts on them: a store version
+ * `main` holds above the runner's (`raised`), whose reload waits for the stories under way to merge; the settings'
+ * `reload`, as `reload` names it (`QueueRun.reloadWhy`, null when there is none), which ends them at their next phase;
+ * and `stories`.
  */
-export function heldReason(reload: boolean, reloadAfter: { id: string; reason: string } | null, stories: number | null, drain = false): string {
-  if (reload) return "reload in the settings file; the runner reloads at their next phase";
-  if (reloadAfter) return `reload after ${reloadAfter.id} (${reloadAfter.reason}); the runner reloads ${drain ? "once they merge" : "at their next phase"}`;
+export function heldReason(reload: string | null, raised: boolean, stories: number | null): string {
+  if (raised) return "main holds a store version above this runner's; the runner reloads once they merge";
+  if (reload !== null) return `${reload}; the runner reloads at their next phase`;
   return `the stories limit (${stories}) leaves no room for another`;
 }
 
@@ -457,7 +459,7 @@ export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: b
 }
 
 /**
- * Reads `stopAt` and `stopAfter` for the start check (docs/meta/procedures/queues.md#the-settings-file), at each pick
+ * Reads `stopAt` and `stopAfter` for the start check (docs/meta/procedures/queues.md#the-settings), at each pick
  * and at each slot's end: the settings again, a `stopAfter` that names no story file in `backlog` cleared (when given),
  * and the marked story recorded once it is under way in a slot (`run.fired`, and the lock through `deps.stopAfter`).
  * Why no new story may start (`startHold`), or null.
@@ -466,7 +468,7 @@ export function stopHold(run: QueueRun, backlog: Backlog | null): string | null 
   let limits = run.refreshLimits();
   if (backlog && limits.stopAfter !== null && storyStanding(backlog, limits.stopAfter) === "missing") {
     run.deps.log(`run-queue: stop after ${limits.stopAfter} names no story; cleared it`);
-    limits = clearStopAfter(run);
+    limits = clearMark(run, "stopAfter", limits.stopAfter);
   }
   const { hold, fires } = startHold(limits, { now: run.deps.now(), underWay: run.busy.map((s) => s.id), fired: run.fired });
   if (fires !== null && fires !== run.fired) {
@@ -479,44 +481,42 @@ export function stopHold(run: QueueRun, backlog: Backlog | null): string | null 
 
 /**
  * Ends the run at a start that `hold` holds with no slot busy, `next` the story picked: a fired `stopAfter` is cleared
- * from the settings file first, and logged. 0, the run's exit code.
+ * from the settings first, and logged. 0, the run's exit code.
  */
 export function stopsEnd(run: QueueRun, hold: string, next: string): number {
   const { stopAfter } = run.refreshLimits();
   if (stopAfter !== null && stopAfter === run.fired) {
-    clearStopAfter(run);
-    run.deps.log(`run-queue: stop after ${stopAfter} is done with; cleared it in the settings file`);
+    clearMark(run, "stopAfter", stopAfter);
+    run.deps.log(`run-queue: stop after ${stopAfter} is done with; cleared it in the settings`);
   }
   run.deps.log(`run-queue: ${hold}; ${next} is next`);
   return 0;
 }
 
 /**
- * Sets the settings file's `key` to null and keeps its other keys, as `setRunKeys` does, through the run's `deps` so a
- * test's settings see it; a missing file or one that does not parse is left alone. The settings read again.
+ * Clears the settings' mark `key` while it names story `id`, with one settings command as the runner (`settings-mark`)
+ * through the run's `deps`, so a mark someone moved to another story since the runner read it stands; a refusal is
+ * logged. The settings read again.
  */
-function clearRunKey(run: QueueRun, key: "stopAfter" | "forceNext"): RunnerSettings {
-  const text = run.deps.limits();
-  const parsed = text === null ? null : parseSettings(text);
-  if (parsed !== null && typeof parsed !== "string") run.deps.writeLimits(formatSettings({ ...parsed, [key]: null }));
+function clearMark(run: QueueRun, key: MarkKey, id: string): RunnerSettings {
+  const sent = run.deps.setSettings({ kind: "settings-mark", key, id, on: false });
+  if (!sent.ok) run.deps.log(`run-queue: ${key} ${id} was not cleared: ${sent.refusal}`);
   return run.refreshLimits();
 }
 
-const clearStopAfter = (run: QueueRun): RunnerSettings => clearRunKey(run, "stopAfter");
-
 /**
- * Clears the settings file's `forceNext` once the runner takes up story `id`, the story it names, and logs it; a
+ * Clears the settings' `forceNext` once the runner takes up story `id`, the story it names, and logs it; a
  * `forceNext` that names another story is left (docs/meta/procedures/queues.md#run-keys).
  */
 export function forceNextTaken(run: QueueRun, id: string): void {
   if (run.refreshLimits().forceNext !== id) return;
   run.forced.add(id);
-  clearRunKey(run, "forceNext");
-  run.deps.log(`run-queue: force next ${id} is taken up; cleared it in the settings file`);
+  clearMark(run, "forceNext", id);
+  run.deps.log(`run-queue: force next ${id} is taken up; cleared it in the settings`);
 }
 
 /**
- * The settings file's `forceNext` for a pick, read again: one that names a story `backlog` holds as `done` or has no
+ * The settings' `forceNext` for a pick, read again: one that names a story `backlog` holds as `done` or has no
  * file for is cleared and logged, and null comes back.
  */
 export function forceNextOf(run: QueueRun, backlog: Backlog): string | null {
@@ -524,7 +524,7 @@ export function forceNextOf(run: QueueRun, backlog: Backlog): string | null {
   if (forceNext === null) return null;
   const standing = storyStanding(backlog, forceNext);
   if (standing === "open") return forceNext;
-  clearRunKey(run, "forceNext");
+  clearMark(run, "forceNext", forceNext);
   run.deps.log(`run-queue: force next ${forceNext} ${standing === "done" ? "is done" : "names no story"}; cleared it`);
   return null;
 }

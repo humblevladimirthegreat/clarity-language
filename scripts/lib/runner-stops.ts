@@ -1,10 +1,10 @@
 /**
- * The runner's two graceful stops at a start, `stopAt` (a time) and `stopAfter` (a story), as the settings file holds
- * them (docs/meta/procedures/queues.md#the-settings-file): when the time comes round, whether a new story may start,
+ * The runner's two graceful stops at a start, `stopAt` (a time) and `stopAfter` (a story), as the runner's settings hold
+ * them (docs/meta/procedures/queues.md#the-settings): when the time comes round, whether a new story may start,
  * and the status words. The runner UI's page bundles this file, so it imports no Node module and touches no DOM.
  */
 
-/** The two stop keys of the settings file: an ISO timestamp with its zone, and a story id; null while unset. */
+/** The two stop keys of the runner's settings: an ISO timestamp with its zone, and a story id; null while unset. */
 export type StopKeys = { stopAt: string | null; stopAfter: string | null };
 
 const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;

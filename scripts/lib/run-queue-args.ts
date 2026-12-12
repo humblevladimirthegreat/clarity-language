@@ -40,7 +40,7 @@ export const QUEUE_SPEC = {
     "again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to by\n" +
     "each launch), exiting with its code (128 plus the signal's number when a signal ended it); a child that exits for\n" +
     "a reload is started again, with no flags, on the code as it now stands. A run needs a limit, from --stories or\n" +
-    "--ceiling or from the settings file, tmp/state/queues/runner.settings.json. --parallel, --owner, --checker and the\n" +
+    "--ceiling or from the runner's settings in the backlog's store. --parallel, --owner, --checker and the\n" +
     "fable flags each set the standing key of that name, which carries over to later launches.",
   flags: {
     resume: {
@@ -143,8 +143,8 @@ export const QUEUE_SPEC = {
     2: [
       "a bad argument",
       "the runner is already running",
-      "no limit: neither --stories nor --ceiling, and none in the settings file, or the file is not usable",
-      "--stop or --reload refused: the settings file is not usable (or missing, for --reload), or the story to stop after is not open",
+      "no limit: neither --stories nor --ceiling, and none in the runner's settings; or a Claude Code session's launch",
+      "--stop or --reload refused: the store refused the settings command (a Claude Code session's, or no settings yet for --reload), or the story to stop after is not open",
       "node_modules could not be brought in step with the lock file",
       "the backlog's store is not ready (its doctor stops), or at another version than this code",
       "MAX_WORKERS is not a whole number of at least 1",

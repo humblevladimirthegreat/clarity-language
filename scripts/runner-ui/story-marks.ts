@@ -41,7 +41,7 @@ export function storyMarkList(story: { reload: boolean; global: boolean; areas: 
 }
 
 /**
- * Whether story `id`'s **Stop after** button shows as pressed: while the settings file's `stopAfter` names it (null
+ * Whether story `id`'s **Stop after** button shows as pressed: while the settings' `stopAfter` names it (null
  * settings, a missing or refused file, press nothing).
  */
 export function stopAfterPressed(id: string, settings: Record<string, unknown> | null): boolean {
@@ -57,7 +57,7 @@ export function stopAfterBody(id: string, pressed: boolean): { name: string; on:
 }
 
 /**
- * Whether story `id`'s **Next** button shows as pressed: while the settings file's `forceNext` names it (null settings,
+ * Whether story `id`'s **Next** button shows as pressed: while the settings' `forceNext` names it (null settings,
  * a missing or refused file, press nothing). A press posts `stopAfterBody`'s shape to `/api/control/force-next`.
  */
 export function forceNextPressed(id: string, settings: Record<string, unknown> | null): boolean {

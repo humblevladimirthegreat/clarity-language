@@ -9,7 +9,8 @@ import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-st
 import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
-import { phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
+import { phaseCapOf } from "./run-queue-settings.ts";
+import { storedSettings } from "./runner-settings-store.ts";
 import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
 import { parallelEpic } from "./run-queue-slots.ts";
 import { costTotal } from "./run-queue-state.ts";
@@ -267,7 +268,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
 
 /**
  * What the runner starts when each story in a slot ends, as `next` names it (`whenEachEnds` in backlog-queue.ts, the
- * runner's own pick under the settings file's `parallel` and `prioritize`), over the stories under way with no runner
+ * runner's own pick under its `parallel` and `prioritize` settings), over the stories under way with no runner
  * lock, since the backlog view reads none. A pick now that starts nothing is left out; a story in a slot keeps its line
  * with `id` null.
  */
@@ -327,7 +328,7 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): stri
 }
 
 /**
- * What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open
+ * What `--status` prints before the settings' lines: each top-level item and its open stories, and the open
  * opportunities. A parked epic's head and a parked story's line are each followed by the park's decisions, one
  * indented line each (`decisionLines`). Throws as `backlogView` does when a record of the store does not parse.
  */
@@ -336,8 +337,8 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   const stateOf = reads.stateOf;
   const view = viewOf(backlog, ledgerFile, reads);
   const out: string[] = [];
-  const read = readSettings(settingsPath(backlog.root));
-  const skipRetro = typeof read !== "string" && !!read?.skipRetro;
+  const read = storedSettings(backlog.root, { readOnly: true });
+  const skipRetro = !!read?.skipRetro;
   const cap = phaseCapOf(read);
   const stories = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   const step = (id: string): EndStep | null => {

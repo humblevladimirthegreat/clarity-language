@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { alive } from "./runner-lock.ts";
-import { writeAtomic } from "./run-queue-settings.ts";
+import { writeAtomic } from "./write-atomic.ts";
 
 /** The folder of the pid files and landing locks: tmp/state/queues/cloud. */
 function cloudDir(root: string): string {

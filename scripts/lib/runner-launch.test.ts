@@ -9,11 +9,12 @@ import type { Checkout, MainCheckout } from "./checkouts.ts";
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
-import { seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { seedDump, seedRoot, seedSettings } from "./backlog-store-seed.ts";
+import { limitsOf } from "./run-queue-world.ts";
+import { rowsOfSettings } from "./runner-settings-commands.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { launchRunner } from "./runner-launch.ts";
 import { runnerLogPath, writeLock } from "./runner-lock.ts";
-import { setRunKeys } from "./run-queue-settings.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 type Call = { command: string; args: string[]; options: Record<string, unknown> };
@@ -52,14 +53,17 @@ const STOPPED: StoryState = { phases: ["1"], phase: "1", stop: { reason: "a test
 
 describe("launchRunner", () => {
   let root: MainCheckout;
-  const saved = { child: process.env["RUN_QUEUE_CHILD"], reloaded: process.env["RUN_QUEUE_RELOADED"] };
+  const saved = { child: process.env["RUN_QUEUE_CHILD"], reloaded: process.env["RUN_QUEUE_RELOADED"], claude: process.env["CLAUDECODE"] };
   beforeEach(() => {
     root = tempCheckout("runner-launch-");
+    seedRoot(root, []);
+    // The runner UI launches as the user; a Claude Code session's launch is refused.
+    delete process.env["CLAUDECODE"];
   });
   afterEach(() => {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
-    for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded]] as const) {
+    for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded], ["CLAUDECODE", saved.claude]] as const) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
@@ -75,19 +79,19 @@ describe("launchRunner", () => {
   });
 
   it("spawns nothing and returns the runner's message when the runner is already running", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     writeLock(root, { pid: process.pid, started: null, merged: [], stories: [] });
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: `run-queue: the runner is already running, pid ${process.pid}` });
     assert.equal(stub.calls.length, 0);
   });
 
   it("starts the launcher detached, output discarded, with the run-queue variables cleared, and unrefs it", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     process.env["RUN_QUEUE_CHILD"] = "1";
     process.env["RUN_QUEUE_RELOADED"] = "1";
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     assert.equal(stub.calls.length, 1);
@@ -104,18 +108,18 @@ describe("launchRunner", () => {
     assert.equal(stub.unrefs(), 1);
   });
 
-  it("passes --skip-retro on a start when the settings file sets skipRetro", () => {
-    setRunKeys(root, { ceiling: null, stories: 2, skipRetro: true });
+  it("passes --skip-retro on a start when the settings set skipRetro", () => {
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2, skipRetro: true }));
     assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro"]);
   });
 
   it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     const stub = stubSpawn();
     const drifts: string[] = [];
     const lockDrift = (checkout: string) => (drifts.push(checkout), { stale: true, changed: ["esbuild"] });
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
     assert.deepEqual(out, {
       ok: true,
@@ -127,17 +131,17 @@ describe("launchRunner", () => {
   });
 
   it("adds no npm ci note when node_modules is in step with the lockfile", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     const stub = stubSpawn();
     const lockDrift = () => ({ stale: false, changed: [] });
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
   });
 
   it("resumes with --resume when an open story has a stop", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     seedBacklog(root, [story("plain", "todo"), story("stopped-one", "running")], { "stopped-one": STOPPED });
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
@@ -146,16 +150,15 @@ describe("launchRunner", () => {
   });
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["1"], phase: "1" } });
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
     assert.equal(stub.calls.length, 0);
   });
 
   it("refuses a resume when the open stories have a park and no stop, and resumes one with both", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     const park = { at: "2026-12-01T00:00:00Z", by: "phase", phase: "1", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
     const seeded = seedBacklog(root, [story("parked-one", "running"), story("both", "running")], { "parked-one": { phases: ["1"], phase: "1" }, both: STOPPED }).dump();
     /** The seeded stories with a park on each id in `parked`; `both` keeps its stop unless `stopped` is false. */
@@ -166,27 +169,29 @@ describe("launchRunner", () => {
     };
     const stub = stubSpawn();
     seedDump(root, { stories: withParks(false), epics: seeded.epics });
+    seedSettings(root, limitsOf({ stories: 2 }));
     assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
     assert.equal(stub.calls.length, 0);
     seedDump(root, { stories: withParks(true), epics: seeded.epics });
+    seedSettings(root, limitsOf({ stories: 2 }));
     assert.equal(launchRunner(root, { resume: true, spawn: stub.spawn }).ok, true);
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
   });
 
   it("counts a stop only on a story the backlog lists", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     // A record with a stop and no story file: the backlog has no such story to resume.
     seedRoot(root, [story("no-file", "running")], { "no-file": STOPPED });
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
     assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
     assert.equal(stub.calls.length, 0);
   });
 
   it("refuses a resume, naming the record, when a record in the store does not parse", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     const good = seedBacklog(root, [story("stopped-one", "running")], { "stopped-one": STOPPED }).dump();
     seedDump(root, { stories: { ...good.stories, "bad-one": { life: "nope" } }, epics: good.epics });
     const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.equal(out.ok, false);
     assert.match(out.message, /^cannot resume: the stored story bad-one is not valid: \S/);
@@ -195,8 +200,8 @@ describe("launchRunner", () => {
   });
 
   it("throws a store failure that is not a record's on a resume", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     const failing = {
+      settings: () => rowsOfSettings(limitsOf({ stories: 2 })),
       all: () => {
         throw new Error("the store cannot be read");
       },
@@ -208,8 +213,8 @@ describe("launchRunner", () => {
   });
 
   it("bug O: survives a failed spawn: returns the failure and logs the error event to the runner log", async () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     // No node_modules/.bin/tsx under the temp root, so the real spawn fails with ENOENT after it returns.
+    seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false });
     assert.deepEqual(out, { ok: false, message: "the runner did not start; its log is tmp/logs/queue/runner.log" });
     const log = runnerLogPath(root);
@@ -218,10 +223,10 @@ describe("launchRunner", () => {
   });
 
   it("bug O: returns a spawn that throws as a failure", () => {
-    setRunKeys(root, { ceiling: null, stories: 2 });
     const throwing = (() => {
       throw new Error("spawn EACCES");
     }) as unknown as typeof spawn;
+    seedSettings(root, limitsOf({ stories: 2 }));
     assert.deepEqual(launchRunner(root, { resume: false, spawn: throwing }), { ok: false, message: "the runner did not start: spawn EACCES" });
   });
 });

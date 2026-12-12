@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { writeAtomic } from "./run-queue-settings.ts";
+import { writeAtomic } from "./write-atomic.ts";
 
 /** The command waiting for the next reload, and when it was set (ISO). */
 export type ReloadCommand = { command: string; setAt: string };

@@ -7,7 +7,6 @@ import { join } from "node:path";
 
 import { epicStatus } from "./lib/epic-status.ts";
 import { epicFile, epicPath, OLD_EPIC_DIRS, runStateDir, phaseName } from "./lib/plan-paths.ts";
-import { parseSettings } from "./lib/run-queue-settings.ts";
 import { parkOf, stopOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -158,7 +157,7 @@ describe("run-queue parked stories", () => {
     assert.equal(parkIn(w, "alpha")!.phase, "1");
     assert.equal(w.story("beta").status, "todo");
     assert.ok(lines.includes("run-queue: alpha parked and haltOnPark is on; no new story starts"), lines.join("\n"));
-    assert.equal((parseSettings(w.limits!) as { haltOnPark: boolean | null }).haltOnPark, true, "the key stays set");
+    assert.equal(w.limits!.haltOnPark, true, "the key stays set");
     // A park writes no stop, so the next launch goes on with beta, then exits 3 with alpha still parked.
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2"]);

@@ -51,7 +51,8 @@ import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { statusLines } from "./lib/run-queue-status.ts";
-import { isParallel, parallelWord, readSettings, settingsPath, type Parallel } from "./lib/run-queue-settings.ts";
+import { isParallel, parallelWord, type Parallel } from "./lib/run-queue-settings.ts";
+import { storedSettings } from "./lib/runner-settings-store.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { inCloud } from "./lib/run-story-cloud.ts";
@@ -109,7 +110,9 @@ const md =(name: string): string => (name.endsWith(".md") ? name : `${name}.md`)
 const FOLLOW_UPS_EPIC = epicFile("follow-ups.md");
 
 /** The story or epic a command line names: an epic by its file name, which ends `.md`, and a story by its id. */
-const subjectArg = (name: string): Key => (name.endsWith(".md") ? { kind: "epic", id: epicFile(name) } : { kind: "story", id: storyId(name) });
+const subjectArg = (name: string): Exclude<Key, { kind: "settings" }> => (name.endsWith(".md") ? { kind: "epic", id: epicFile(name) } : { kind: "story", id: storyId(name) });
+/** `state-log`'s subject: `settings` for the runner's settings, else a story or an epic as `subjectArg` reads it. */
+const keyArg = (name: string): Key => (name === "settings" ? { kind: "settings", id: "runner" } : subjectArg(name));
 
 /** A whole number above 0, as `next --count` and `decide`'s decision number take it. */
 const wholeAbove0 = (text: string): true | string => {
@@ -157,7 +160,7 @@ export const cli = defineCli({
           type: "string",
           value: "N",
           check: (text) => isParallel(parallelWord(text)) || "a whole number 1 to 5",
-          help: "with --slots only: N slots (1 to 5) in place of the settings file's `parallel` (default 1)",
+          help: "with --slots only: N slots (1 to 5) in place of the runner's `parallel` setting (default 1)",
         },
       },
       exits: {
@@ -447,9 +450,9 @@ export const cli = defineCli({
     "state-log": {
       summary:
         "The store's events, oldest first.\n" +
-        "Each with its sequence, time, who, the story or epic, and the command with its values. Past 40 events it prints\n" +
+        "Each with its sequence, time, who, the story or epic (or `settings runner`), and the command with its values. Past 40 events it prints\n" +
         "the last 40 and writes them all to `tmp/logs/backlog-state-log.txt`.",
-      args: [{ name: "subject", optional: true, help: "a story's id or an epic's file name (ending `.md`): only the events about it" }],
+      args: [{ name: "subject", optional: true, help: "a story's id, an epic's file name (ending `.md`), or `settings` for the runner's settings: only the events about it" }],
       exits: { 0: "the events printed", 2: ["a bad argument", "not a story id", STORE_REFUSED] },
     },
     backup: {
@@ -568,7 +571,7 @@ export function backlogArgs(line: Line): BacklogArgs {
       };
     }
     case "state-log":
-      return { command: "state-log", of: line.args.subject === undefined ? null : subjectArg(line.args.subject) };
+      return { command: "state-log", of: line.args.subject === undefined ? null : keyArg(line.args.subject) };
     default:
       return refuse(`wants a command: ${Object.keys(cli.spec.commands).join(", ")}`);
   }
@@ -600,7 +603,7 @@ function nextLines(backlog: Backlog, explain: boolean): string[] {
   return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases)];
 }
 
-/** The line `next` ends with when the settings file's `forceNext` names a story no case takes: why it waits. */
+/** The line `next` ends with when the runner's `forceNext` setting names a story no case takes: why it waits. */
 function forceNextLine(backlog: Backlog, forceNext: string | null, cases: readonly NextCase[]): string[] {
   if (forceNext === null || cases.some((c) => c.kind !== "stopped" && c.pick.kind !== "none" && c.pick.story.id === forceNext)) return [];
   return [`force next ${forceNext} waits: ${forceNextWaits(backlog, forceNext) ?? "held beside the stories under way"}`];
@@ -646,7 +649,7 @@ function caseLines(c: NextCase, explain: boolean): string[] {
 /** The area a pick the area preference fell back to shares, as `next` and `next --slots` print it after the pick; empty for any other. */
 const sharedText = (pick: SlotPick): string => (pick.kind === "story" && pick.fallback ? `, sharing area ${pick.fallback.shares.area} with ${pick.fallback.shares.with}` : "");
 
-/** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the settings file's `parallel`, `prioritize` and `forceNext`. */
+/** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the runner's settings `parallel`, `prioritize` and `forceNext`. */
 function pickContext(backlog: Backlog): Omit<PickContext, "busy"> {
   return { stateOf: (s) => stateOf(backlog.root, s.id), ...pickSettings(backlog.root) };
 }
@@ -710,10 +713,8 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     let parallel: number = args.parallel ?? ctx.parallel;
     let source = "--parallel";
     if (args.parallel === null) {
-      const settings = readSettings(settingsPath(backlog.root));
-      if (settings === null) source = "default, no settings file";
-      else if (typeof settings === "string") source = `default; the settings file does not parse: ${settings}`;
-      else source = settings.parallel === null ? "default" : "settings file";
+      const settings = storedSettings(backlog.root, { readOnly: true });
+      source = settings === null ? "default, no settings in the store" : settings.parallel === null ? "default" : "settings";
     }
     out.push(`parallel ${parallel} (${source})`);
     const slots = fillSlots(backlog, { ...ctx, parallel, busy: now.inSlot });
@@ -1296,7 +1297,7 @@ const STATE_LOG_LIMIT = 40;
 const STATE_LOG_FILE = "backlog-state-log.txt";
 
 /** One event as a line: its sequence number, time, writer, the story or epic, and the command with the values the subject does not already say. */
-function eventLine(e: { seq: number; at: string; by: string; subject: Subject; command: Command }): string {
+function eventLine(e: { seq: number; at: string; by: string; subject: Key; command: Command }): string {
   const { kind, subject: _subject, id: _id, ...rest } = e.command as Command & { subject?: Subject; id?: string };
   const values = Object.keys(rest).length ? ` ${JSON.stringify(rest)}` : "";
   return `${e.seq}  ${e.at}  ${e.by}  ${e.subject.kind} ${e.subject.id}  ${kind}${values}`;

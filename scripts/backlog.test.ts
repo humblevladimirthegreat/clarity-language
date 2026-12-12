@@ -12,7 +12,8 @@ import type { Story, StoryState } from "./lib/backlog.ts";
 import { CLOUD_OWNED } from "./lib/backlog-commands.ts";
 import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, provideStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot, seedSettings } from "./lib/backlog-store-seed.ts";
+import { limitsOf } from "./lib/run-queue-world.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/git-run.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
@@ -240,18 +241,14 @@ describe("backlog: next, ready, show", () => {
     checkout([story("a", { status: "running", size: 3 }), story("b", { size: 1 }), story("d", { size: 4 }), story("e", { after: ["a"], size: 5 }), lone("c", { priority: 5, size: 3 })]);
     const views = () => [cli("next").lines[0], cli("next", "--count", "1").lines.at(-1), backlogView(loadBacklog(root, new Date()), join(root, "no-ledger.md")).next];
     assert.deepEqual(views(), ["when a ends: b (e.md, p1)", "1. b (e.md, p1)", [{ ends: "a", id: "b" }]]);
-    const settings = join(root, "tmp/state/queues/runner.settings.json");
-    mkdirSync(join(settings, ".."), { recursive: true });
-    writeFileSync(settings, JSON.stringify({ stories: 1, prioritize: "largest" }));
+    seedSettings(root as MainCheckout, limitsOf({ stories: 1 }, { prioritize: "largest" }));
     assert.deepEqual(views(), ["when a ends: e (e.md, p1)", "1. e (e.md, p1)", [{ ends: "a", id: "e" }]]);
     assert.equal(cli("next").lines[1], "    prioritize largest: taking e (size 5) before b (size 1)");
   });
 
   it("names each case on a line of its own, and with `--explain` each story it skips for an `after` on a story still under way", () => {
     checkout([story("a", { status: "running" }), lone("u", { status: "running", priority: 2 }), story("e", { after: ["a"] }), lone("c", { priority: 5 })]);
-    const settings = join(root, "tmp/state/queues/runner.settings.json");
-    mkdirSync(join(settings, ".."), { recursive: true });
-    writeFileSync(settings, JSON.stringify({ parallel: 2 }));
+    seedSettings(root as MainCheckout, limitsOf({}, { parallel: 2 }));
     assert.deepEqual(cli("next").lines, ["when a ends: e (e.md, p1), sharing area tooling with u", "when u ends: c (lone, p5), sharing area tooling with a"]);
     const explained = cli("next", "--explain").lines;
     assert.ok(explained.includes("when u ends: c (lone, p5), sharing area tooling with a"));
@@ -260,7 +257,7 @@ describe("backlog: next, ready, show", () => {
 
   it("shows what each runner slot holds or would start, with the slot checks", () => {
     checkout([story("a", { status: "running" }), story("b"), story("g", { epic: "f.md" }), lone("c", { priority: 5, after: ["g"] })]);
-    assert.deepEqual(cli("next", "--slots").lines, ["parallel 1 (default, no settings file)", "slot 1: a (e.md, p1, areas tooling) under way"]);
+    assert.deepEqual(cli("next", "--slots").lines, ["parallel 1 (default, no settings in the store)", "slot 1: a (e.md, p1, areas tooling) under way"]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "2").lines, [
       "parallel 2 (--parallel)",
       "slot 1: a (e.md, p1, areas tooling) under way",
@@ -270,10 +267,8 @@ describe("backlog: next, ready, show", () => {
       "2. c (lone, p5)",
     ]);
     assert.match(cli("next", "--slots", "--parallel", "2", "--explain").lines.join("\n"), /b +blocked same epic as a/);
-    const settings = join(root, "tmp/state/queues/runner.settings.json");
-    mkdirSync(join(settings, ".."), { recursive: true });
-    writeFileSync(settings, JSON.stringify({ stories: 1, parallel: 2 }));
-    assert.equal(cli("next", "--slots").lines[0], "parallel 2 (settings file)");
+    seedSettings(root as MainCheckout, limitsOf({ stories: 1 }, { parallel: 2 }));
+    assert.equal(cli("next", "--slots").lines[0], "parallel 2 (settings)");
     cleanup();
     checkout([story("b"), lone("c", { priority: 5, areas: ["language"] })]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1, areas tooling) next", "slot 2: c (lone, p5, areas language) next"]);

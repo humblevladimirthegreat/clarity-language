@@ -21,7 +21,7 @@ import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep 
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
+import { type RunnerSettings, countedMerge, resolveModel } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type Outcome, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
@@ -69,7 +69,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (!before) return tr.stop(id, `the usage reading failed before phase ${phase}`, "runner");
     // The ceiling check (queues.md#the-window), before each phase, the story's first included: the phase starts only
     // while the reading is below the ceiling. It forecasts nothing; a phase running in another slot finishes, so a run
-    // can pass the ceiling by what its running phases spend. Read here, so lowering the ceiling in the settings file
+    // can pass the ceiling by what its running phases spend. Read here, so lowering the ceiling in the settings
     // stops a running story at its next phase.
     const { ceiling } = tr.limits;
     if (before.used >= ceiling) return tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`, "runner");
@@ -227,7 +227,7 @@ async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<st
  * parks with its handoff for the user, one decision naming what to do.
  */
 async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number): Promise<never> {
-  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the settings file and answer to let it run on, or split the rest into a story of its own.`;
+  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 
@@ -376,24 +376,21 @@ function withLandedPlan(text: string, plan: string, date: string, entries?: stri
 }
 
 /**
- * Counts a merged story off the settings file's `stories`, so the file says how many more this run may merge. The
- * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
- * drops in the last good limits only. The file's own `stories` is counted, not the 0 a signal reads, and when this
- * count brings it to 0 the run notes it (`countedOut`), so the end line says the limit ran out, not that the run was
- * stopped on request.
+ * Counts a merged story off the settings' `stories` with one settings command (`settings-merge-counted`), so the store
+ * says how many more this run may merge; the store lowers the `stories` it holds then, so a change another writer made
+ * since the runner's last read stands. A run whose settings are its own (a landing's, a cloud run's) sends nothing the
+ * store keeps, and the count drops in its own settings only. The stored `stories` is counted, not the 0 a signal reads,
+ * and when this count brings it to 0 the run notes it (`countedOut`), so the end line says the limit ran out, not that
+ * the run was stopped on request.
  */
 export function countMerge(tr: QueueRun): Promise<void> {
   return tr.onMain(() => {
     tr.refreshLimits();
     const stories = tr.current.stories;
     if (stories === null) return;
-    const next: RunnerSettings = countedMerge(tr.current);
-    const text = tr.deps.limits();
-    if (text !== null && typeof parseSettings(text) !== "string") {
-      const out = formatSettings(next);
-      tr.deps.writeLimits(out);
-      tr.limitsText = out;
-    }
+    const sent = tr.deps.setSettings({ kind: "settings-merge-counted" });
+    const next: RunnerSettings = sent.ok ? sent.settings : countedMerge(tr.current);
+    if (sent.ok) tr.readKey = JSON.stringify(next);
     tr.current = next;
     if (stories > 0 && next.stories === 0) tr.countedOut = true;
     tr.deps.log(`run-queue: stories limit: ${next.stories} more ${next.stories === 1 ? "story" : "stories"} may merge in this run`);
@@ -803,7 +800,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
  * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
  * next phase owner reads it. A resumed story whose journal is past the step skips it, reading its outcome from its `spent`
  * entry: a recorded skip skips the optimize too. Else the retro gate (`retroGate`, `queues.md#the-retro-gate`) decides, on how many
- * phases the story ran, its `spent`, stops and an older carryover, the run worktree's phase reports and the settings file read now: a
+ * phases the story ran, its `spent`, stops and an older carryover, the run worktree's phase reports and the settings read now: a
  * story done in one phase with nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its
  * `spent` gets a `retro` entry with `usd` 0 and the `skipped` reason; a story of more phases runs it. A story
  * whose file, read now from the main checkout, carries `"skipRetro": true` skips them whatever the gate says
@@ -880,7 +877,7 @@ function retroSucceeded(retro: RetroRun): boolean {
 /**
  * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --model <model> --in-place <id>`), waited for:
  * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
- * Skipped, and logged, while another slot is busy, and skipped while the settings file's `skipRetro` is set, even
+ * Skipped, and logged, while another slot is busy, and skipped while the settings' `skipRetro` is set, even
  * after a retro that ran before it was set.
  */
 async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun): Promise<void> {

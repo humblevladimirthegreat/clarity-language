@@ -51,6 +51,7 @@ describe("seedRoot", () => {
         "big.md": { priority: { value: 3, by: "user", at: SEED_AT }, created: SEED_AT },
         "vague.md": { priority: null, created: SEED_AT },
       },
+      settings: {},
     });
     assert.deepEqual(store.events(), []);
     assert.deepEqual(stateOf(root, storyId("beta")), RUNNING);

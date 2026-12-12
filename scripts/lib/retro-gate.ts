@@ -36,7 +36,7 @@ export type GateVerdict = { kind: "run"; why: string } | { kind: "skip"; reason:
  * story was done in one phase without incident and the retro is skipped.
  */
 export function retroGate(input: GateInput, settings: GateSettings): GateVerdict {
-  if (settings.skipRetro) return { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" };
+  if (settings.skipRetro) return { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" };
   if (input.phases > 1) return { kind: "run", why: `${input.phases} phases ran` };
   const unusual = unusualSignal(input);
   if (unusual !== null) return { kind: "run", why: unusual };

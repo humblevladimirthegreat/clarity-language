@@ -11,13 +11,14 @@ import { type Story, type StoryState, loadBacklog } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
-import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
+import { seedPriority, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
 import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type GitResult } from "./git-run.ts";
-import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
+import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingKeys, NO_RUN_KEYS } from "./run-queue-settings.ts";
+import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -28,7 +29,7 @@ export function handoffWith(id: string, phase: string): string {
   return `# ${id}: handoff\n\nPhase ${phase} handed off.\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
 }
 
-/** The standing settings a test world's settings file holds. */
+/** The standing settings a test world's store holds. */
 export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
     owner: { model: "opus", effort: "high" },
@@ -167,9 +168,13 @@ export type World = {
   npmCiHook: ((checkout: string, log: string) => boolean | null) | null;
   /** Each `npm ci` the run started, in order. */
   npmCis: { checkout: string; log: string }[];
-  /** The settings file's text; null when there is none. */
-  limits: string | null;
-  /** Called after each phase with the count run so far, as the user editing the settings file mid-run. */
+  /**
+   * The runner's settings in the world's store, every key; null when it holds none. Setting it writes the store's
+   * rows with no event, as a test's runner finds them; a world on a branch store keeps them in memory, as a cloud
+   * run keeps its own.
+   */
+  limits: RunnerSettings | null;
+  /** Called after each phase with the count run so far, as the user changing the settings mid-run. */
   afterPhase: ((count: number) => void) | null;
   /** The story ids the run reported after each merge. */
   merges: string[];
@@ -190,9 +195,9 @@ export type World = {
   run(id: string): StoryRun;
 };
 
-/** A settings file's text: the world's standing settings (`settingsOf(standing)`), and the limits given, unset limits as null. */
-export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): string {
-  return formatSettings({ ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits });
+/** Settings with the world's standing settings (`settingsOf(standing)`) and the limits given, unset limits as null. */
+export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): RunnerSettings {
+  return { ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits };
 }
 
 export type WorldOptions = {
@@ -222,6 +227,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     const run = runOf(root, id);
     return { ...storyOfRun(run), ...saveParts(run).state };
   };
+  let ownLimits: RunnerSettings | null = null;
   const w: World = {
     root,
     store: storeFor(root),
@@ -259,7 +265,13 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     npmHook: null,
     npmCiHook: null,
     npmCis: [],
-    limits: limitsOf({ ceiling: 98 }, opts.settings),
+    get limits(): RunnerSettings | null {
+      return opts.branchStore === undefined ? storedSettings(root) : ownLimits;
+    },
+    set limits(settings: RunnerSettings | null) {
+      if (opts.branchStore === undefined) seedSettings(root, settings);
+      else ownLimits = settings;
+    },
     afterPhase: null,
     merges: [],
     storiesMarks: [],
@@ -272,6 +284,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     run: (id) => runOf(root, id),
     deps: undefined as unknown as Deps,
   };
+  w.limits = limitsOf({ ceiling: 98 }, opts.settings);
   let stop = false;
   const mergedBranches = new Set<string>();
   const text = (cwd: string, path: string): string | null => (existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null);
@@ -418,10 +431,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     // A fresh launch has had no signal: setting `signalAfterPhase` back to null clears it.
     stopRequested: () => stop && w.signalAfterPhase !== null,
-    limits: () => w.limits,
-    writeLimits: (text) => {
-      w.limits = text;
-    },
+    settings: () => w.limits,
+    // A cloud run's settings are its own: the store keeps none of them (`ownSettings`).
+    setSettings: (command) => (opts.branchStore === undefined ? sendSettings(root, command, "runner") : { ok: false, refusal: "this run's settings are its own, and the store keeps none of them" }),
     merged: (id) => w.merges.push(id),
     stories: (ids) => w.storiesMarks.push([...ids]),
     step: (id, step) => w.stepMarks.push(`${id} ${step ?? "-"}`),

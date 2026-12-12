@@ -41,11 +41,11 @@ describe("retroGate", () => {
     assert.deepEqual(retroGate(story({ spent }), SETTINGS), SKIP);
   });
   it("skips a story of several phases under skipRetro", () => {
-    assert.deepEqual(retroGate(story({ phases: 3 }), { skipRetro: true }), { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
+    assert.deepEqual(retroGate(story({ phases: 3 }), { skipRetro: true }), { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" });
   });
   it("skips under skipRetro, even over an incident", () => {
     const verdict = retroGate(story({ stops: 2, reports: [report("1", { outcome: "HANDOFF" })] }), { skipRetro: true });
-    assert.deepEqual(verdict, { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
+    assert.deepEqual(verdict, { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" });
   });
 
   const unusual: [string, Partial<GateInput>, string][] = [

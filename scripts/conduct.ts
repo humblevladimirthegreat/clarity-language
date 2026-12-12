@@ -49,7 +49,7 @@ export const MIN_CLAUDE = "2.1.332";
 /** The environment variable the context hook reads its threshold from (`THRESHOLD_ENV` of scripts/hooks/context-threshold.mjs). */
 export const CONTEXT_ENV = "PHASE_OWNER_CONTEXT";
 
-/** The context threshold with no `--context`: the settings file's `contextThreshold` default (200k tokens). */
+/** The context threshold with no `--context`: the runner's `contextThreshold` setting's default (200k tokens). */
 export const DEFAULT_CONTEXT = DEFAULT_CONTEXT_THRESHOLD;
 
 /** Whether `claude --version` output names a version at or above `min`; false when it names none. */

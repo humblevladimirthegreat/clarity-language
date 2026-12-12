@@ -1,12 +1,10 @@
-// The runner's settings file (docs/meta/procedures/queues.md#the-settings-file): the standing settings (owner,
-// checker, parallel, the Fable override, halt on park, the phase cap, the context threshold), which carry over from one launch to the next, and the
-// run's limits (the ceiling, the stories left, a reload, skipRetro, and the stops at a time and after a story). The running runner reads it again at each point that checks one, so the user
-// changes them by editing it. The file is not in git; with none, every standing setting is its default.
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+// The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (owner, checker, parallel,
+// the Fable override, halt on park, the phase cap, the context threshold, the order of new stories), which carry over
+// from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
+// and after a story, and the story to take next). The backlog's store holds them, one row per key; this module is their
+// shape, defaults, refusals and the pure changes the store's settings commands make (`runner-settings-commands.ts`).
 import { z } from "zod";
 
-import { tmpRel } from "../../src/tmp-paths.ts";
 import type { Backlog } from "./backlog.ts";
 import { STOP_WHENS } from "./runner-api.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT_OWNER, validCeiling, type AgentSetting } from "./run-queue-state.ts";
@@ -28,7 +26,7 @@ export function logStamp(at = new Date()): string {
 }
 
 /**
- * What `--stop` writes to the file's `stories`: `now` sets it to 0, `after-story` lowers it to the stories under way,
+ * What `--stop` writes to `stories`: `now` sets it to 0, `after-story` lowers it to the stories under way,
  * and `clear` takes the cap off (null).
  */
 export { STOP_WHENS };
@@ -44,7 +42,7 @@ export function isParallel(value: unknown): value is Parallel {
 }
 
 /**
- * The message that refuses `value` as `parallel`, the same from the settings file, `--parallel`, `backlog next` and
+ * The message that refuses `value` as `parallel`, the same from a settings command, `--parallel`, `backlog next` and
  * the runner UI. The value shows as JSON, so a string `"2"` is told from the number; a missing one shows as `nothing`.
  */
 export function parallelRefusal(value: unknown): string {
@@ -69,23 +67,23 @@ export type RunLimits = { ceiling: number | null; stories: number | null; reload
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
-  /** The phase owner's model and effort; `DEFAULT_OWNER` through `resolveAgent` when the file leaves it out. */
+  /** The phase owner's model and effort; `DEFAULT_OWNER` through `resolveAgent` when the settings leave it out. */
   owner: AgentSetting;
-  /** The model and effort of the run merger, the auditor and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` through `resolveAgent` when the file leaves it out. */
+  /** The model and effort of the run merger, the auditor and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` through `resolveAgent` when the settings leave it out. */
   checker: AgentSetting;
-  /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the file leaves it out. */
+  /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the settings leave it out. */
   parallel: Parallel;
-  /** Whether `resolveModel` runs each `opus` launch on `fable`; false when the file leaves it out. */
+  /** Whether `resolveModel` runs each `opus` launch on `fable`; false when the settings leave it out. */
   fableOverride: boolean;
-  /** Whether a story that parks ends the run: no new story starts, the others finish, and the runner exits 3; false when the file leaves it out. */
+  /** Whether a story that parks ends the run: no new story starts, the others finish, and the runner exits 3; false when the settings leave it out. */
   haltOnPark: boolean;
-  /** How many phases a story may run before it parks with its handoff for the user; `DEFAULT_PHASE_CAP` when the file leaves it out. */
+  /** How many phases a story may run before it parks with its handoff for the user; `DEFAULT_PHASE_CAP` when the settings leave it out. */
   phaseCap: number;
-  /** The context size, in tokens, at which the context hook tells a phase owner to hand off; `DEFAULT_CONTEXT_THRESHOLD` when the file leaves it out. */
+  /** The context size, in tokens, at which the context hook tells a phase owner to hand off; `DEFAULT_CONTEXT_THRESHOLD` when the settings leave it out. */
   contextThreshold: number;
   /**
    * The order in which the runner starts new stories (`rankedNext`): `largest` the most phases first, `widest` the most
-   * areas first, each tie in priority order. Null, as when the file leaves it out, is plain priority order.
+   * areas first, each tie in priority order. Null, as when the settings leave it out, is plain priority order.
    */
   prioritize: Prioritize | null;
 };
@@ -94,10 +92,10 @@ export type QueueSettings = {
 export const PRIORITIZE_ORDERS = ["largest", "widest"] as const;
 export type Prioritize = (typeof PRIORITIZE_ORDERS)[number];
 
-/** The standing keys as the file holds them: null uses the default. */
+/** The standing keys as the store holds them: null uses the default. */
 export type StandingKeys = { [K in keyof QueueSettings]: QueueSettings[K] | null };
 
-/** Every key of the settings file. */
+/** Every key of the settings. */
 export type RunnerSettings = StandingKeys & RunLimits;
 
 export const DEFAULT_PARALLEL = 1;
@@ -118,7 +116,7 @@ export function resolveAgent(agent: AgentSetting, settings: { fableOverride: boo
 
 /**
  * The standing settings `keys` set, each left-out one its default. A left-out owner or checker is its default through
- * `resolveAgent`; one the file sets, `opus` included, stays as set.
+ * `resolveAgent`; one the settings set, `opus` included, stays as set.
  */
 export function standingOf(keys: StandingKeys): QueueSettings {
   const fableOverride = keys.fableOverride ?? false;
@@ -173,30 +171,6 @@ export function countedMerge<T extends RunLimits>(settings: T): T {
   return { ...settings, stories: settings.stories === null ? null : Math.max(0, settings.stories - 1) };
 }
 
-/**
- * The keys an older runner wrote that this one no longer reads: a file that holds one loads, the key ignored, and the
- * launch logs it and drops it at its write. `planner` is the planner's model and effort, from before phase owners.
- */
-export const LEFTOVER_KEYS = ["plans", "stop", "phasePrice", "planner"] as const;
-
-/** The `LEFTOVER_KEYS` a settings file's text holds, in that order; none when it is not a JSON object. */
-export function leftoverKeys(text: string): string[] {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-    // fallback: a file that is not JSON has no leftover keys; readSettings reports it as not usable
-  } catch {
-    return [];
-  }
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return [];
-  return LEFTOVER_KEYS.filter((key) => key in raw);
-}
-
-/** The runner's settings file, next to its lock. */
-export function settingsPath(root: string): string {
-  return join(root, tmpRel("state", "queues", "runner.settings.json"));
-}
-
 export function isStopWhen(word: string): word is StopWhen {
   return (STOP_WHENS as readonly string[]).includes(word);
 }
@@ -215,12 +189,12 @@ const flag = z.boolean().nullish().transform((v) => v ?? false);
 const agentSchema = z.object({ model: z.string().min(1), effort: z.string().min(1) });
 
 /**
- * The settings file, every key today's file has (`formatSettings` writes them all). A missing or null key reads as null
- * (a standing key's default, an unset limit), `reload` and `skipRetro` as false; an unknown key is dropped, so a runner
- * on older code still reads a file a newer `--stop` or `--reload` wrote (an older runner's keys, `LEFTOVER_KEYS`,
- * among them). `parseSettings` names a refused key with `SETTINGS_REFUSALS`.
+ * Every key of the settings, each as the store keeps it in a row of its own. A missing or null key reads as null (a
+ * standing key's default, an unset limit), `reload` and `skipRetro` as false; an unknown key is dropped, so the old
+ * settings file's keys an older runner wrote are left behind at its import. `parseSettingsValue` names a refused key
+ * with `SETTINGS_REFUSALS`.
  */
-export const settingsFileSchema = z.object({
+export const settingsSchema = z.object({
   owner: orNull(agentSchema),
   checker: orNull(agentSchema),
   parallel: orNull(z.literal(PARALLEL_VALUES)),
@@ -238,8 +212,18 @@ export const settingsFileSchema = z.object({
   forceNext: orNull(z.string().regex(STORY_ID)),
 });
 
-/** The message that refuses each key of the settings file, given the value the file holds. */
-const SETTINGS_REFUSALS: Record<keyof z.infer<typeof settingsFileSchema>, (value: unknown) => string> = {
+/** A key of the settings. */
+export type SettingKey = keyof z.infer<typeof settingsSchema>;
+/** Every key of the settings, in the schema's order. */
+export const SETTING_KEYS = Object.keys(settingsSchema.shape) as SettingKey[];
+
+/** Whether `key` is a key of the settings. */
+export function isSettingKey(key: string): key is SettingKey {
+  return Object.hasOwn(settingsSchema.shape, key);
+}
+
+/** The message that refuses each key of the settings, given the value it was given. */
+const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   owner: () => 'owner must be null or { "model": …, "effort": … }',
   checker: () => 'checker must be null or { "model": …, "effort": … }',
   parallel: parallelRefusal,
@@ -258,9 +242,8 @@ const SETTINGS_REFUSALS: Record<keyof z.infer<typeof settingsFileSchema>, (value
 };
 
 /**
- * The settings a file's text holds (`settingsFileSchema`), or a message naming what is wrong with it: the first
- * refused key's, in the schema's key order. A file that sets neither `ceiling` nor `stories` is usable too: it reads as the run's default ceiling and no `stories` cap, so `--stop clear`
- * on a run launched with `--stories N` alone, or a file whose only limit was a leftover `plans`, still runs.
+ * The settings the old settings file's text holds (`settingsSchema`), or a message naming what is wrong with it: the first
+ * refused key's, in the schema's key order; only the store's upgrade reads such a text (`runner-settings-import.ts`). Settings with neither `ceiling` nor `stories` are usable too: they read as the run's default ceiling and no `stories` cap.
  */
 export function parseSettings(text: string): RunnerSettings | string {
   let raw: unknown;
@@ -270,16 +253,27 @@ export function parseSettings(text: string): RunnerSettings | string {
   } catch (e) {
     return `not JSON (${(e as Error).message})`;
   }
+  return parseSettingsValue(raw);
+}
+
+/**
+ * The settings an object holds (`settingsSchema`), or the message naming the first refused key's problem, in the
+ * schema's key order: what the store checks every settings command's result with.
+ */
+export function parseSettingsValue(raw: unknown): RunnerSettings | string {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not a JSON object";
-  const parsed = settingsFileSchema.safeParse(raw);
+  const parsed = settingsSchema.safeParse(raw);
   if (parsed.success) return parsed.data;
-  const key = parsed.error.issues[0]!.path[0] as keyof typeof SETTINGS_REFUSALS;
+  const key = parsed.error.issues[0]!.path[0] as SettingKey;
   return SETTINGS_REFUSALS[key]((raw as Record<string, unknown>)[key]);
 }
 
-/** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
-export function formatSettings(settings: RunnerSettings): string {
-  return `${JSON.stringify({ ...standingKeys(settings), ...runKeys(settings) }, null, 2)}\n`;
+/** One stored setting's value parsed by its key, as the store reads a row; throws on a key that is none or a value it refuses. */
+export function parseSetting(key: string, value: unknown): unknown {
+  if (!isSettingKey(key)) throw new Error(`${JSON.stringify(key)} is not a key of the runner's settings`);
+  const parsed = settingsSchema.shape[key].safeParse(value);
+  if (!parsed.success) throw new Error(SETTINGS_REFUSALS[key](value));
+  return parsed.data;
 }
 
 /**
@@ -298,11 +292,11 @@ export type LaunchFlags = {
 
 /**
  * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--stories`
- * replaces the ceiling, `stories` and `skipRetro`, so a limit not passed is unset, and keeps the file's `stopAt`,
- * `stopAfter` and `forceNext` (`clearedStops` takes off the ones that no longer apply); with neither, the file's limits stand, except that a
+ * replaces the ceiling, `stories` and `skipRetro`, so a limit not passed is unset, and keeps the stored `stopAt`,
+ * `stopAfter` and `forceNext` (`clearedStops` takes off the ones that no longer apply); with neither, the stored limits stand, except that a
  * `stories` of 0 becomes null (no cap) in any launch but the one a reload makes, where a stop asked for before the
  * reload still stands. Either way the reload is cleared. `skipRetro` is set by `--skip-retro`; otherwise a fresh
- * start clears it, and a `--resume` or a reload keeps the file's. Null when there is no limit to run with.
+ * start clears it, and a `--resume` or a reload keeps the stored one. Null when there is no limit to run with.
  */
 export function launchSettings(existing: RunnerSettings | null, flags: LaunchFlags, reloaded = false, resumed = false): RunnerSettings | null {
   const standing: StandingKeys = {
@@ -361,119 +355,9 @@ export function clearedStops<T extends RunLimits>(limits: T, opts: { now: Date; 
   return { limits: out, notes };
 }
 
-/**
- * Writes `text` to `file` through a temp file beside it renamed over it, so a reader never sees half a file; makes the
- * folder. A rename that fails removes the temp file and throws.
- */
-export function writeAtomic(file: string, text: string): void {
-  mkdirSync(dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  writeFileSync(temp, text);
-  try {
-    renameSync(temp, file);
-  } catch (e) {
-    rmSync(temp, { force: true });
-    throw e;
-  }
-}
-
-/** The phase cap a settings file read (`readSettings`) gives: its `phaseCap`, else the default for no file, a refused file or no key. */
-export function phaseCapOf(read: RunnerSettings | string | null): number {
-  return typeof read === "string" ? DEFAULT_PHASE_CAP : (read?.phaseCap ?? DEFAULT_PHASE_CAP);
-}
-
-/** The settings file's text at `file`, parsed; null when there is no file. */
-export function readSettings(file: string): RunnerSettings | string | null {
-  return existsSync(file) ? parseSettings(readFileSync(file, "utf8")) : null;
-}
-
-/**
- * What `--stop` and `--reload` do to a running runner's settings: `change` written over the settings file, which is
- * never created here. `settings` is the file's settings after the change, or what kept it from being made: null for
- * no file, a message for one that does not parse.
- */
-export function askRunner(root: string, change: (settings: RunnerSettings) => RunnerSettings): { file: string; settings: RunnerSettings | string | null } {
-  const file = settingsPath(root);
-  const existing = readSettings(file);
-  if (existing === null || typeof existing === "string") return { file, settings: existing };
-  const settings = change(existing);
-  writeAtomic(file, formatSettings(settings));
-  return { file, settings };
-}
-
-/** The `--status` lines for the settings: the standing settings, then the limits. */
-export function settingsStatusLines(root: string): string[] {
-  const file = settingsPath(root);
-  const rel = relative(root, file);
-  const s = readSettings(file);
-  if (s === null) return [`settings: ${standingLine(NO_STANDING)}`, `limits: no ${rel}`];
-  if (typeof s === "string") return [`settings: ${rel} is not usable: ${s}`];
-  return [`settings: ${standingLine(s)}`, `limits: ${limitsLine(s)}`];
-}
-
-/** Writes `settings` to the settings file, making its folder. */
-export function writeSettings(root: string, settings: RunnerSettings): void {
-  writeAtomic(settingsPath(root), formatSettings(settings));
-}
-
-/**
- * Sets the run keys `ceiling`, `stories`, `skipRetro`, `stopAt`, `stopAfter` and `forceNext` that `keys` gives in the settings file, making the file (all
- * defaults) when there is none. An absent (or `undefined`) key keeps the file's value, and `null` clears it: the UI
- * sends only the key the user changed, so a `stories` a merge counted down is never written back. The settings the
- * file then holds, or the message naming why they are refused (nothing is written then).
- */
-export function setRunKeys(
-  root: string,
-  keys: {
-    ceiling?: number | null | undefined;
-    stories?: number | null | undefined;
-    skipRetro?: boolean | undefined;
-    stopAt?: string | null | undefined;
-    stopAfter?: string | null | undefined;
-    forceNext?: string | null | undefined;
-  },
-): RunnerSettings | string {
-  const file = settingsPath(root);
-  const existing = readSettings(file);
-  if (typeof existing === "string") return existing;
-  const base: RunnerSettings = existing ?? { ...NO_STANDING, ...NO_RUN_KEYS };
-  const skipRetro = keys.skipRetro ?? base.skipRetro;
-  const ceiling = keys.ceiling === undefined ? base.ceiling : keys.ceiling;
-  const stories = keys.stories === undefined ? base.stories : keys.stories;
-  const stopAt = keys.stopAt === undefined ? base.stopAt : keys.stopAt;
-  const stopAfter = keys.stopAfter === undefined ? base.stopAfter : keys.stopAfter;
-  const forceNext = keys.forceNext === undefined ? base.forceNext : keys.forceNext;
-  const checked = parseSettings(formatSettings({ ...base, ceiling, stories, skipRetro, stopAt, stopAfter, forceNext }));
-  if (typeof checked === "string") return checked;
-  writeAtomic(file, formatSettings(checked));
-  return checked;
-}
-
-/**
- * What `--stop after-story <id>` writes: `stopAfter` set to `id` through `setRunKeys`, whether or not the runner
- * is running, leaving `stories` alone. `open` says whether `id` names an open story; when it does not, nothing is
- * written. The settings the file then holds, or the `run-queue:` message naming why not.
- */
-export function markStopAfter(root: string, id: string, open: boolean): RunnerSettings | string {
-  if (!open) return `run-queue: no open story ${id}`;
-  const set = setRunKeys(root, { stopAfter: id });
-  return typeof set === "string" ? `run-queue: ${relative(root, settingsPath(root))} is not usable: ${set}` : set;
-}
-
-/**
- * Sets the standing keys `keys` gives in the settings file, leaving the others, making the file (all defaults) when
- * there is none. The settings the file then holds, or the message naming why they are refused (nothing is written then).
- */
-export function setStandingKeys(root: string, keys: Partial<StandingKeys>): RunnerSettings | string {
-  const file = settingsPath(root);
-  const existing = readSettings(file);
-  if (typeof existing === "string") return existing;
-  const base: RunnerSettings = existing ?? { ...NO_STANDING, ...NO_RUN_KEYS };
-  const given = Object.fromEntries(Object.entries(keys).filter(([k, v]) => k in NO_STANDING && v !== undefined));
-  const checked = parseSettings(formatSettings({ ...base, ...given }));
-  if (typeof checked === "string") return checked;
-  writeAtomic(file, formatSettings(checked));
-  return checked;
+/** The phase cap `settings` give: its `phaseCap`, else the default, as when the store holds no settings. */
+export function phaseCapOf(settings: RunnerSettings | null): number {
+  return settings?.phaseCap ?? DEFAULT_PHASE_CAP;
 }
 
 /**
