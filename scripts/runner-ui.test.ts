@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { type spawn, spawnSync } from "node:child_process";
+import type { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { request } from "node:http";
 import { dirname, join } from "node:path";
@@ -56,6 +56,9 @@ let watchers: string[] = [];
 let gitRun: GitRun = mockGit();
 /** The commit a mocked `git rev-parse HEAD` answers. */
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
+
+/** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
+const DEAD_PID = 2 ** 30;
 
 /** A mocked git with nothing staged and no backup: `rev-parse HEAD` answers `HEAD`, any other `rev-parse` fails. */
 function mockedGit(): GitMock {
@@ -730,12 +733,11 @@ describe("runner-ui server", () => {
   });
 
   it("starts a watcher on a status poll for a story in the cloud whose watcher is dead or has no pid file, and not for one with a stop", async () => {
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
     seedCloud(root, "a");
     seedCloud(root, "b", { stop: "the branch stopped" });
     seedCloud(root, "c");
-    writeWatcherPid(root, "a", dead);
-    writeWatcherPid(root, "b", dead);
+    writeWatcherPid(root, "a", DEAD_PID);
+    writeWatcherPid(root, "b", DEAD_PID);
     const status = JSON.parse((await send("GET", "/api/status")).text);
     assert.deepEqual(watchers, ["a", "c"]);
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false], ["c", true]]);
@@ -818,19 +820,17 @@ describe("runner-ui server", () => {
   });
 
   it("starts a watcher on a status poll for a held launch whose watcher is dead", async () => {
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
     const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 };
     seedCloud(root, "a", { held });
-    writeWatcherPid(root, "a", dead);
+    writeWatcherPid(root, "a", DEAD_PID);
     const status = JSON.parse((await send("GET", "/api/status")).text);
     assert.deepEqual(watchers, ["a"]);
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
   });
 
   it("bug H: starts no watcher on a status poll for a story whose landing is under way", async () => {
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
     seedCloud(root, "a");
-    writeWatcherPid(root, "a", dead);
+    writeWatcherPid(root, "a", DEAD_PID);
     const lock = landingLockPath(root, "a");
     mkdirSync(dirname(lock), { recursive: true });
     writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);

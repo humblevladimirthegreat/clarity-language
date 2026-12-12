@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
@@ -17,6 +16,9 @@ import { seedState } from "./backlog-store-seed.ts";
 import { sendCommand } from "./run-queue-store.ts";
 import type { RunCheckout } from "./checkouts.ts";
 import { phaseStep } from "./backlog-schemas.ts";
+
+/** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
+const DEAD_PID = 2 ** 30;
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -217,11 +219,10 @@ describe("merge: the merge lock and a recorded retro", () => {
 
   it("takes over a lock whose pid is dead", async () => {
     const { w, run } = finishing();
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid!;
-    lockNaming(w, dead);
+    lockNaming(w, DEAD_PID);
     await run();
     assert.equal(w.story("alpha").status, "done");
-    assert.ok(w.lines.some((l) => l.includes(`names pid ${dead}, which is not alive; taking it over`)));
+    assert.ok(w.lines.some((l) => l.includes(`names pid ${DEAD_PID}, which is not alive; taking it over`)));
     assert.equal(w.lines.some((l) => l.includes("merge lock held")), false);
     assert.equal(existsSync(mergeLockPath(w.root)), false);
   });
