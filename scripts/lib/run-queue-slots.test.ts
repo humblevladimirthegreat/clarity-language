@@ -34,26 +34,26 @@ describe("run-queue-slots", () => {
 
   const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
-  function epic(name: string): [string, string] {
-    return [`${EPICS_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n\n## Problem\n`];
+  function epic(name: string, header = ""): [string, string] {
+    return [`${EPICS_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
   }
 
   /** The lifecycle a story under way is seeded with when a test names none: one phase, not yet begun. */
   const UNDER_WAY: StoryState = { phases: ["P1"], phase: "P1" };
 
   /**
-   * A checkout with `stories` and two ready epics, `e.md` and `f.md`, each of priority 1: the stories' files, and a
-   * store seeded with each story's status and priority and each epic's priority.
+   * A checkout with `stories` and three ready epics, `e.md`, `f.md` and the parallel `p.md`, each of priority 1: the
+   * stories' files, and a store seeded with each story's status and priority and each epic's priority.
    */
   function checkout(stories: Story[]): Backlog {
     root = tempCheckout("run-queue-slots-");
-    for (const [rel, text] of [epic("e.md"), epic("f.md")]) {
+    for (const [rel, text] of [epic("e.md"), epic("f.md"), epic("p.md", "**Parallel:** yes\n")]) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
       writeFileSync(join(root, rel), text);
     }
     for (const s of stories) writeStoryFileOf(root, s);
     const states = Object.fromEntries(stories.filter((s) => s.status === "planned" || s.status === "running").map((s) => [s.id, UNDER_WAY]));
-    seedRoot(root, stories, states, { "e.md": 1, "f.md": 1 });
+    seedRoot(root, stories, states, { "e.md": 1, "f.md": 1, "p.md": 1 });
     const backlog = loadBacklog(root, new Date());
     backlog.today = "2026-12-07";
     return backlog;
@@ -200,6 +200,14 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "e2", "e1"), "same epic as e1");
     assert.equal(block(b, "e1-carry", "e2"), "same epic as e2");
     assert.equal(block(b, "f1", "e1"), null);
+  });
+
+  it("lets the stories of a parallel epic share the slots, but still holds an after path or a refill between them", () => {
+    const b = checkout([story("p1", { epic: "p.md" }), story("p2", { epic: "p.md" }), story("p3", { epic: "p.md", after: ["p1"] }), lone("p1-carry", { from: "p1" })]);
+    assert.equal(block(b, "p2", "p1"), null);
+    assert.equal(block(b, "p1-carry", "p2"), null);
+    assert.equal(block(b, "p3", "p1"), "after path to p1");
+    assert.equal(block(b, "p2", "p1", "p3"), null);
   });
 
   it("holds a story with an after path either way, through another story too", () => {

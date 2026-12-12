@@ -11,6 +11,7 @@ import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
 import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
+import { parallelEpic } from "./run-queue-slots.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
@@ -152,6 +153,8 @@ export type BacklogItemView = {
   name: string;
   priority: number | null;
   standing: boolean;
+  /** An epic whose **Parallel:** line says `yes`: its stories may run in slots at once. False for a lone story. */
+  parallel: boolean;
   /** A standing epic's refill view; null for an item that is not a standing epic. */
   refill: RefillView | null;
   /** Set when the item has no priority yet. */
@@ -251,6 +254,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       name: item.name,
       priority: item.priority,
       standing: item.kind === "epic" && !!backlog.epics.get(epicFile(item.name))?.standing,
+      parallel: item.kind === "epic" && parallelEpic(backlog, item.name),
       refill: refillView(backlog, item),
       notReady: item.priority === null,
       park: item.kind === "epic" ? reads.epicPark(item.name) : null,
@@ -343,7 +347,7 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   if (!view.items.length) out.push("no open story");
   for (const item of view.items) {
     const notReady = item.notReady ? ", not ready yet" : "";
-    const standing = item.standing ? ", standing" : "";
+    const standing = `${item.standing ? ", standing" : ""}${item.parallel ? ", parallel" : ""}`;
     const open = item.refill?.open ? `, open refill ${item.refill.open}` : "";
     const last = item.refill?.last ? `, last refill ${item.refill.last.at.slice(0, 10)}: ${item.refill.last.written} written, ${item.refill.last.auto} auto` : "";
     const parked = item.park ? `, ${parkHead(item.park)}` : "";

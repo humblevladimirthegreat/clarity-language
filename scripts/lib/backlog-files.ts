@@ -179,8 +179,8 @@ export function writeStoryFile(root: Checkout, file: StoryFile): string {
 
 /**
  * An epic as its file gives it: its folder (`null` when no epic folder has it), its **Depends on:** names, its
- * **Standing:** line (null for an epic that is not standing, or not READY), and its **Areas:** names as written (null
- * with no such line).
+ * **Standing:** line (null for an epic that is not standing, or not READY), its **Areas:** names as written (null
+ * with no such line), and the word on its **Parallel:** line (null with none).
  */
 export type EpicDoc = Omit<EpicInfo, "priority" | "created">;
 
@@ -207,7 +207,13 @@ export function readEpicFile(root: Checkout, epic: string): EpicDoc {
   const text = file === null ? null : readFileSync(file, "utf8");
   const status = text === null ? null : epicStatus(text);
   const standing = text !== null && status === "READY" ? epicStanding(text) : null;
-  return { name, found: file !== null, status, dependsOn: epicDependencies(root, name), standing, areas: text === null ? null : epicAreasLine(text) };
+  return { name, found: file !== null, status, dependsOn: epicDependencies(root, name), standing, areas: text === null ? null : epicAreasLine(text), parallel: text === null ? null : epicParallelLine(text) };
+}
+
+/** The word on epic text `text`'s **Parallel:** line, as written (`yes` is the one valid word); null with no such line. */
+export function epicParallelLine(text: string): string | null {
+  const m = /^\*\*Parallel:\*\*[ \t]*(\S*)/m.exec(text);
+  return m ? m[1]! : null;
 }
 
 const mdFiles = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : []);
@@ -331,6 +337,7 @@ export function validateFiles(files: BacklogFiles): string[] {
   }
   for (const [name, epic] of files.epics) {
     for (const area of epic.areas ?? []) if (!(AREAS as readonly string[]).includes(area)) out.push(`epic \`${name}\`: **Areas:** names \`${area}\`, no area (${AREAS.join(", ")})`);
+    if (epic.parallel != null && epic.parallel !== "yes") out.push(`epic \`${name}\`: **Parallel:** says \`${epic.parallel}\`; write \`yes\`, or leave the line out (\`planning.md#what-an-epic-holds\`)`);
   }
   out.push(...refillChecks(files, epicOf));
   out.push(...afterCycles(files));

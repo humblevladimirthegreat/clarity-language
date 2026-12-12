@@ -134,6 +134,8 @@ export type EpicInfo = {
   standing: Standing | null;
   /** The names on its **Areas:** line, as written; null or left out when it has none. */
   areas?: string[] | null;
+  /** The word on its **Parallel:** line, as written; null or left out when it has none. `yes` lets its stories share the slots (`run-queue-slots.ts`). */
+  parallel?: string | null;
   created?: string | null;
 };
 

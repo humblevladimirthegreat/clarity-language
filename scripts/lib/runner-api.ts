@@ -205,6 +205,7 @@ export const backlogItemSchema = z.object({
   name: z.string(),
   priority: z.number().nullable(),
   standing: z.boolean(),
+  parallel: z.boolean(),
   refill: z.object({ open: z.string().nullable(), refusal: z.string().nullable(), last: z.object({ at: z.string(), written: z.number(), auto: z.number() }).nullable() }).nullable(),
   notReady: z.boolean(),
   park: parkSchema.nullable(),
