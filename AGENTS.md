@@ -125,7 +125,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 | A whole story built in this session's own context, with no phases, only when the user asks: everything the runner does for it | `interactive-implementation.md` |
 | The product backlog: stories, priorities, which story is next, refinement, turning down, follow-ups | `backlog.md` |
 | Write or edit a standing epic and its refills, audit a refill's stories | `standing-epics.md` |
-| The backlog's stories unattended: the runner (`npm run run-queue`), its local page (`npm run runner-ui`), the settings file, the ceiling, stops | `queues.md` |
+| The backlog's stories unattended: the runner (`npm run run-queue`), its local page (`npm run runner-ui`), its settings, the ceiling, stops | `queues.md` |
 | One story in the cloud with `npm run run-story` | `cloud-runs.md` |
 | Measure another way of building a story against a run that built it: base, isolation, prompt, leak check, comparison | `implementation-experiments.md` |
 | Apply a retro's optimizations, or read or edit the optimization ledger | `optimizations.md` |

@@ -1,7 +1,7 @@
 # Tips from the ageben-spec run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after the `npm run run-queue` run of `ageben-spec.md` (planning and phases P1 to P4, 2026-12-07 19:33 to 21:26 UTC).
-**Related:** [read-ageben.md](../../../meta/procedures/read-ageben.md), [planning.md](../../../meta/procedures/planning.md), [conducting.md](../../../meta/procedures/conducting.md#resuming), [queues.md](../../../meta/procedures/queues.md#the-settings-file), [run-queue.ts](../../../../scripts/run-queue.ts), [conduct.ts](../../../../scripts/conduct.ts)
+**Related:** [read-ageben.md](../../../meta/procedures/read-ageben.md), [planning.md](../../../meta/procedures/planning.md), [conducting.md](../../../meta/procedures/conducting.md#resuming), [queues.md](../../../meta/procedures/queues.md#the-settings), [run-queue.ts](../../../../scripts/run-queue.ts), [conduct.ts](../../../../scripts/conduct.ts)
 
 ## Problem
 
