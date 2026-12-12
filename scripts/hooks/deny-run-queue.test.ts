@@ -13,9 +13,9 @@ import { forgetStore, storeFor } from "../lib/backlog-store-for.ts";
 import { seedSessionBuild, seedRoot } from "../lib/backlog-store-seed.ts";
 import type { MainCheckout } from "../lib/checkouts.ts";
 import { gitCalls, gitFail, mockGit } from "../lib/git-mock.ts";
-import { git } from "../lib/git-run.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
+import { testRepo } from "../lib/test-repo.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, REASON, runsQueue, runsStory, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
@@ -320,23 +320,25 @@ describe("deny-run-queue: session build's claims", () => {
   });
 
   it("reads the claim from the clone's store file, in a real repo", () => {
-    const clone = mkdtempSync(join(tmpdir(), "deny-run-queue-clone-"));
+    const clone = testRepo({ prefix: "deny-run-queue-clone-" });
     try {
-      const init = git(clone, "init", "-q");
-      assert.ok(init.ok, init.out);
       const seeded = seedRoot(clone as MainCheckout, []);
       seedSessionBuild(clone as MainCheckout, "foo", { sessions: ["session_me"] });
       const dump = seeded.dump();
       forgetStore(clone);
-      const file = storePath(clone);
+      // What git names as the common dir at a repo's root, from a real run: the store module's and the hook's lookup
+      // agree on the file. The hook's first claim asks the real git, its one real test; the others a mocked one.
+      const common = mockGit({ "rev-parse --git-common-dir": ".git" });
+      const file = storePath(clone, common);
       mkdirSync(dirname(file), { recursive: true });
       createStore(file, backlogRules, dump).close();
-      const run = (command: string, session: string) => decision({ session_id: session, cwd: clone, tool_input: { command } });
-      const own = run("npm run run-story -- foo --session --stop", "session_me");
+      const own = decision({ session_id: "session_me", cwd: clone, tool_input: { command: "npm run run-story -- foo --session --stop" } });
       assert.equal(own.permissionDecision, "allow");
       assert.equal(own.updatedInput.command, `${SESSION_ENV}='session_me' npm run run-story -- foo --session --stop`);
+      const run = (command: string, session: string) => decision({ session_id: session, cwd: clone, tool_input: { command } }, (id) => storedClaim(clone, id, common));
       assert.equal(run("npm run run-story -- foo --session --stop", "session_other").permissionDecision, "deny");
       assert.equal(run("npm run run-story -- bar --session", "session_other").permissionDecision, "allow");
+      assert.deepEqual(gitCalls(common), Array(3).fill("rev-parse --git-common-dir"));
     } finally {
       forgetStore(clone);
       rmSync(clone, { recursive: true, force: true });
