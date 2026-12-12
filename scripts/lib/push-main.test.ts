@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
 import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
 import { backupBehind, type BackupOutcome } from "./backlog-store-backup.ts";
@@ -84,44 +84,37 @@ describe("pushMain's backup", () => {
 });
 
 describe("pushMain with the real git", () => {
-  let dir: string;
-  let origin: string;
-  let root: MainCheckout;
-
   const must = (cwd: string, ...args: string[]): string => {
     const r = git(cwd, ...args);
     assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
     return r.out;
   };
 
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "push-main-"));
-    origin = join(dir, "origin.git");
+  it("pushes main and then the store's snapshot, so origin is not behind", () => {
+    const dir = mkdtempSync(join(tmpdir(), "push-main-"));
+    const origin = join(dir, "origin.git");
     must(dir, "init", "-q", "--bare", "-b", "main", origin);
     must(dir, "clone", "-q", origin, join(dir, "clone"));
-    root = mainCheckout(join(dir, "clone"));
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-    must(root, "checkout", "-q", "-B", "main");
-    writeFileSync(join(root, "a.txt"), "one\n");
-    must(root, "add", "a.txt");
-    must(root, "commit", "-q", "-m", "one");
-    must(root, "push", "-q", "origin", "main");
-  });
-
-  afterEach(() => {
-    forgetStore(root);
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  it("pushes main and then the store's snapshot, so origin is not behind", () => {
-    seedRoot(root, []);
-    writeFileSync(join(root, "a.txt"), "second\n");
-    must(root, "commit", "-q", "-am", "two");
-    const lines: string[] = [];
-    assert.equal(pushMain(root, git, { log: (l) => lines.push(l) }), null);
-    assert.deepEqual(lines, []);
-    assert.equal(must(origin, "rev-parse", "main"), must(root, "rev-parse", "main"));
-    assert.equal(must(origin, "rev-parse", "--verify", SNAPSHOT_REF), must(root, "rev-parse", "--verify", SNAPSHOT_REF));
-    assert.equal(backupBehind(root), 0);
+    const root: MainCheckout = mainCheckout(join(dir, "clone"));
+    try {
+      for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
+      must(root, "checkout", "-q", "-B", "main");
+      writeFileSync(join(root, "a.txt"), "one\n");
+      must(root, "add", "a.txt");
+      must(root, "commit", "-q", "-m", "one");
+      must(root, "push", "-q", "origin", "main");
+      seedRoot(root, []);
+      writeFileSync(join(root, "a.txt"), "second\n");
+      must(root, "commit", "-q", "-am", "two");
+      const lines: string[] = [];
+      assert.equal(pushMain(root, git, { log: (l) => lines.push(l) }), null);
+      assert.deepEqual(lines, []);
+      assert.equal(must(origin, "rev-parse", "main"), must(root, "rev-parse", "main"));
+      assert.equal(must(origin, "rev-parse", "--verify", SNAPSHOT_REF), must(root, "rev-parse", "--verify", SNAPSHOT_REF));
+      assert.equal(backupBehind(root), 0);
+    } finally {
+      forgetStore(root);
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

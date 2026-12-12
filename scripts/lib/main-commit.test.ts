@@ -18,32 +18,27 @@ function must(cwd: string, ...args: string[]): string {
 const noPause = (): void => {};
 
 describe("commitFiles in a real repo", () => {
-  let root: MainCheckout;
-
-  beforeEach(() => {
-    root = tempCheckout("main-commit-");
-    must(root, "init", "-q", "-b", "main");
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-    for (const name of ["a.md", "b.md", "c.md"]) writeFileSync(join(root, name), `${name} old\n`);
-    must(root, "add", "-A");
-    must(root, "commit", "-q", "-m", "fixture");
-  });
-
-  afterEach(() => {
-    rmSync(root, { recursive: true, force: true });
-  });
-
   it("commits only its paths while another file is dirty and another staged", () => {
-    writeFileSync(join(root, "b.md"), "b dirty\n");
-    writeFileSync(join(root, "c.md"), "c staged\n");
-    must(root, "add", "c.md");
-    const r = commitFiles(git, root, { writes: [{ path: "a.md", text: "a new\n" }, { path: "dir/new.md", text: "fresh\n" }], message: "answer", pause: noPause });
-    assert.ok(r.ok, JSON.stringify(r));
-    assert.equal(r.commit, must(root, "rev-parse", "HEAD"));
-    assert.deepEqual(must(root, "show", "--name-only", "--format=", "HEAD").split("\n").sort(), ["a.md", "dir/new.md"]);
-    assert.equal(must(root, "show", "HEAD:a.md"), "a new");
-    assert.equal(must(root, "diff", "--cached", "--name-only"), "c.md");
-    assert.equal(must(root, "diff", "--name-only"), "b.md");
+    const root = tempCheckout("main-commit-");
+    try {
+      must(root, "init", "-q", "-b", "main");
+      for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
+      for (const name of ["a.md", "b.md", "c.md"]) writeFileSync(join(root, name), `${name} old\n`);
+      must(root, "add", "-A");
+      must(root, "commit", "-q", "-m", "fixture");
+      writeFileSync(join(root, "b.md"), "b dirty\n");
+      writeFileSync(join(root, "c.md"), "c staged\n");
+      must(root, "add", "c.md");
+      const r = commitFiles(git, root, { writes: [{ path: "a.md", text: "a new\n" }, { path: "dir/new.md", text: "fresh\n" }], message: "answer", pause: noPause });
+      assert.ok(r.ok, JSON.stringify(r));
+      assert.equal(r.commit, must(root, "rev-parse", "HEAD"));
+      assert.deepEqual(must(root, "show", "--name-only", "--format=", "HEAD").split("\n").sort(), ["a.md", "dir/new.md"]);
+      assert.equal(must(root, "show", "HEAD:a.md"), "a new");
+      assert.equal(must(root, "diff", "--cached", "--name-only"), "c.md");
+      assert.equal(must(root, "diff", "--name-only"), "b.md");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

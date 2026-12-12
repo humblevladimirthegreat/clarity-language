@@ -42,29 +42,28 @@ function withoutLockEnv(body: () => void): void {
 
 // A throwaway repository in the OS temp directory, with a run checkout and its unit: the wiring, through the real git.
 describe("waveActive in a real repository", () => {
-  let repo = "";
   const run = (cwd: string, ...args: string[]): void => {
     const r = git(cwd, ...args);
     assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
   };
 
-  before(() => {
-    repo = realpathSync(mkdtempSync(join(tmpdir(), "wave-active-")));
-    run(repo, "init", "--quiet", "-b", "main");
-    run(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
-  });
-  after(() => rmSync(repo, { recursive: true, force: true }));
-
   it("counts a unit of the run checkout for it, not for the main checkout", () => {
-    const a = join(repo, "run-a");
-    const unit = join(repo, "tmp", "worktrees", "run-a.U1");
-    run(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
-    run(a, "worktree", "add", "--quiet", "-b", "unit/run-a.U1", unit);
-    recordUnitOwner(unit, a);
-    withoutLockEnv(() => {
-      assert.equal(waveActive(a), true);
-      assert.equal(waveActive(repo), false);
-    });
+    const repo = realpathSync(mkdtempSync(join(tmpdir(), "wave-active-")));
+    try {
+      run(repo, "init", "--quiet", "-b", "main");
+      run(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
+      const a = join(repo, "run-a");
+      const unit = join(repo, "tmp", "worktrees", "run-a.U1");
+      run(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
+      run(a, "worktree", "add", "--quiet", "-b", "unit/run-a.U1", unit);
+      recordUnitOwner(unit, a);
+      withoutLockEnv(() => {
+        assert.equal(waveActive(a), true);
+        assert.equal(waveActive(repo), false);
+      });
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   });
 });
 
