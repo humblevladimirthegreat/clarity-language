@@ -249,7 +249,7 @@ export const grammar = {
       advice: "Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).",
       message: "a span under /y/ is opaque <…> or a cite […]; a mention or an aside is not a call or a reaction",
       cite: [
-        { anchor: "spans.md#y-spans", quote: "Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command)." },
+        { anchor: "spans.md#y-spans", quote: "Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it takes the slot of a call or a reaction in the [opening of a turn](speech-moves.md#turn-edge), before the act word (the word that names a statement, question, or command)." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
       ],
       accept: ["y<Wow>.", "y[odoze].", "y@[azozon alazun]."],
