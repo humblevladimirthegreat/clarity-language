@@ -1,5 +1,5 @@
-// Help never builds (docs/meta/code-layout.md#script-arguments): each bundled CLI's launcher answers `--help` and
-// `-h` from src/<name>/cli-args.ts while its bundle is stale and the Peggy parser is older than its grammar, and
+// Help never builds (docs/meta/code-layout.md#script-arguments): each bundled CLI's launcher answers `--help` (and
+// `-h`, by `asksHelp`) from src/<name>/cli-args.ts while its bundle is stale and the Peggy parser is older than its grammar, and
 // writes nothing. Each runs in a copy holding only the launcher, run-bundled.mjs and the spec's own imports, with no
 // node_modules, so a launcher that tried to build (esbuild, `npm run generate:word`) or a spec that imported more
 // than leaf modules would fail there.
@@ -11,6 +11,8 @@ import { dirname, join, posix, relative } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
+// @ts-expect-error: a plain .mjs module with no type declarations
+import { asksHelp } from "./run-bundled.mjs";
 
 interface Launcher {
   /** The `package.json` script name. */
@@ -88,6 +90,15 @@ function stageCopy(launcher: Launcher): string {
   return root;
 }
 
+describe("asksHelp", () => {
+  it("is true for --help, --help=json and -h before any `--`, and false after it or without them", () => {
+    assert.deepEqual(
+      [["--help"], ["-h"], ["x", "--help=json"], ["--", "--help"], ["--helpful"], []].map((argv) => asksHelp(argv)),
+      [true, true, true, false, false, false],
+    );
+  });
+});
+
 describe("a bundled CLI's --help never builds", () => {
   after(() => {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
@@ -98,16 +109,15 @@ describe("a bundled CLI's --help never builds", () => {
   });
 
   for (const launcher of launchers) {
-    it(`${launcher.script}: --help and -h print src/${launcher.name}/cli-args.ts's help and write nothing`, async () => {
+    it(`${launcher.script}: --help prints src/${launcher.name}/cli-args.ts's help and writes nothing`, async () => {
       const { cli } = (await import(join(REPO_ROOT, "src", launcher.name, "cli-args.ts"))) as { cli: { help(usage?: string): string } };
       const root = stageCopy(launcher);
       const before = snapshot(root);
       const env = { ...process.env, INIT_CWD: root, npm_lifecycle_event: launcher.script, npm_lifecycle_script: launcher.value };
-      for (const flag of ["--help", "-h"]) {
-        const ran = spawnSync(process.execPath, [launcher.file, flag], { cwd: root, env, encoding: "utf8", timeout: 10_000 });
-        assert.equal(ran.status, 0, `${launcher.script} ${flag} exited ${ran.status}:\n${ran.stderr}`);
-        assert.equal(ran.stdout, cli.help(`npm run ${launcher.script} --`));
-      }
+      // One spawn a launcher: which flags ask for help is `asksHelp`'s, tested below in process.
+      const ran = spawnSync(process.execPath, [launcher.file, "--help"], { cwd: root, env, encoding: "utf8", timeout: 10_000 });
+      assert.equal(ran.status, 0, `${launcher.script} --help exited ${ran.status}:\n${ran.stderr}`);
+      assert.equal(ran.stdout, cli.help(`npm run ${launcher.script} --`));
       assert.deepEqual(snapshot(root), before, `${launcher.script}'s help wrote or touched a file`);
     });
   }

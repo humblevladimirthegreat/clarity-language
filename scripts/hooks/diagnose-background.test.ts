@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { type ChildProcess, execFileSync, spawn, spawnSync } from "node:child_process";
-import { closeSync, mkdtempSync, openSync, rmSync } from "node:fs";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { closeSync, existsSync, mkdtempSync, openSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -16,7 +16,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "diagnose-background.mjs");
 const dir = mkdtempSync(join(tmpdir(), "diagnose-bg-"));
 const started: ChildProcess[] = [];
-const hasFlock = spawnSync("flock", ["--version"], { stdio: "ignore" }).status === 0;
+// Looked up on the PATH, not asked for its version: importing this file starts no process.
+const hasFlock = (process.env["PATH"] ?? "").split(":").some((folder) => existsSync(join(folder, "flock")));
 const skip = process.platform !== "linux" || !(process.arch in SYSCALLS) ? "needs /proc and a known architecture" : false;
 
 after(() => {
