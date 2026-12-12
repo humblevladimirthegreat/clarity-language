@@ -16,6 +16,7 @@
       "at": "2026-12-12",
       "by": "simplify-hooks-relations-readings",
       "paths": [
+        "docs/meta/unassigned-reserved.md",
         "src/**/*.generated.ts",
         "src/grammar/ids.generated.ts",
         "src/grammar/types.ts",

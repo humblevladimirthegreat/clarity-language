@@ -14704,5 +14704,408 @@
       "id": "fail-loudly-runner-reports",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T01:38:19.240Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "phase-started",
+      "session": "e152cabc-cfa9-4917-be45-fd8e4001a2e3"
+    },
+    "seq": 827,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:38:21.137Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 13.04
+      },
+      "finished": "1",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 13.04
+      }
+    },
+    "seq": 828,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:38:21.472Z",
+    "by": "runner",
+    "command": {
+      "for": "simplify-hooks-relations-readings",
+      "id": "simplify-reference-forms",
+      "kind": "held",
+      "paths": [
+        "docs/meta/unassigned-reserved.md",
+        "src/**/*.generated.ts",
+        "src/grammar/ids.generated.ts",
+        "src/grammar/types.ts",
+        "src/parse/discourse-slots.ts",
+        "src/parse/enforce-binding.ts",
+        "src/parse/enforce-word.ts",
+        "src/parse/invalid-forms.test.ts",
+        "src/parse/morph-gloss.test.ts",
+        "src/parse/resolve.test.ts",
+        "src/parse/resolve.ts",
+        "src/parse/types.ts"
+      ],
+      "why": "drift"
+    },
+    "seq": 829,
+    "subject": {
+      "id": "simplify-reference-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:38:21.513Z",
+    "by": "runner",
+    "command": {
+      "for": "simplify-hooks-relations-readings",
+      "id": "simplify-clause-words-grammar",
+      "kind": "held",
+      "paths": [
+        "src/**/*.generated.ts",
+        "src/grammar/ids.generated.ts",
+        "src/parse/enforce-word.ts",
+        "src/parse/invalid-forms.test.ts"
+      ],
+      "why": "drift"
+    },
+    "seq": 830,
+    "subject": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:38:21.589Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "finishing"
+    },
+    "seq": 831,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:38:21.617Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:38:21.614Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e4b1ad7d1f388d270799fb437d0fa0b3fa54da1e",
+      "step": "retro",
+      "tip": "2f43823ada2365f0604b0b4dc61bede87dc28188"
+    },
+    "seq": 832,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:42:37.650Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.69
+      }
+    },
+    "seq": 833,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:42:37.709Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:42:37.699Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e4b1ad7d1f388d270799fb437d0fa0b3fa54da1e",
+      "step": "rebase",
+      "tip": "4c36f50fe82a392a175f6b562dcab0897e43a13e"
+    },
+    "seq": 834,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:42:38.008Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:42:37.999Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e4b1ad7d1f388d270799fb437d0fa0b3fa54da1e",
+      "step": "rebase",
+      "tip": "95b17fbbf18f516df10688bfb039049625ee84be"
+    },
+    "seq": 835,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:19.270Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "session-added",
+      "session": "98e8444b-c685-4cf5-bc34-dfee8041482e"
+    },
+    "seq": 836,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:19.294Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:44:19.288Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e4b1ad7d1f388d270799fb437d0fa0b3fa54da1e",
+      "step": "verify",
+      "tip": "dfed92bf0b48560f35637a7716b6239126e9dda1"
+    },
+    "seq": 837,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:32.159Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "phase-started",
+      "session": "29b035b6-39ca-4039-a2e6-55680dcec816"
+    },
+    "seq": 838,
+    "subject": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:38.873Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.18
+      },
+      "finished": "1",
+      "id": "simplify-clause-words-grammar",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.18
+      }
+    },
+    "seq": 839,
+    "subject": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:38.908Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "hold-lifted"
+    },
+    "seq": 840,
+    "subject": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:39.750Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "finishing"
+    },
+    "seq": 841,
+    "subject": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:44:39.869Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:44:39.862Z",
+      "id": "simplify-clause-words-grammar",
+      "kind": "step-begun",
+      "main": "e4b1ad7d1f388d270799fb437d0fa0b3fa54da1e",
+      "step": "retro",
+      "tip": "0f44f767f49117b562e7fee85966f4ec6972f73e"
+    },
+    "seq": 842,
+    "subject": {
+      "id": "simplify-clause-words-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:47:02.343Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.45
+      }
+    },
+    "seq": 843,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:47:02.371Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:47:02.368Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e4b1ad7d1f388d270799fb437d0fa0b3fa54da1e",
+      "step": "merge",
+      "tip": "dfed92bf0b48560f35637a7716b6239126e9dda1"
+    },
+    "seq": 844,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:47:02.541Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:47:02.537Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e0bcb26ca8083aa51b118a4415ad89affafbec7f",
+      "step": "fold",
+      "tip": "dfed92bf0b48560f35637a7716b6239126e9dda1"
+    },
+    "seq": 845,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:47:02.795Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T01:47:02.791Z",
+      "id": "simplify-hooks-relations-readings",
+      "kind": "step-begun",
+      "main": "e0bcb26ca8083aa51b118a4415ad89affafbec7f",
+      "step": "cleanup",
+      "tip": "dfed92bf0b48560f35637a7716b6239126e9dda1"
+    },
+    "seq": 846,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T01:47:02.959Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "done"
+    },
+    "seq": 847,
+    "subject": {
+      "id": "simplify-hooks-relations-readings",
+      "kind": "story"
+    }
   }
 ]
