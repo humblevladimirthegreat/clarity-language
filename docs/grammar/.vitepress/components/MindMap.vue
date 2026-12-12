@@ -243,12 +243,13 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
   <div class="mind-map" :style="{ '--mm-scale': scale }">
     <div class="mm-bar">
       <span class="mm-group" role="group" aria-label="Layers shown">
-        <span class="mm-caption">Layers</span>
+        <span class="mm-caption" title="How many layers below the root show unfolded">Layers</span>
         <button
           v-for="n in DEPTHS"
           :key="n"
           type="button"
           :aria-pressed="depth === n"
+          :title="`Show ${n} layer${n === 1 ? '' : 's'} below the root; fold the rest`"
           @click="setDepth(n)"
         >
           {{ n }}
