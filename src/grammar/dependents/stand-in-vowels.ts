@@ -214,8 +214,10 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "Nothing follows it, so the sentence ends as usual and the content is not said again." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "With nothing of its kind said before it, `-rth` stands for content you both already know, the way [resume](/pronouns#resume-r) `-r` with no earlier word means the one you both know." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "In short, `-rth` looks for content of its vowel's kind, takes the latest, looks back as far as the last goodbye, and with nothing there means the content you both know." },
       ],
-      accept: ["zalazun vehohel. zazozon vezuyol darth.", "zazozon vowurol. zarth gunugem.", "zalazun vezuyol. zazozon vowurol thahum blarth."],
+      accept: ["zalazun vehohel. zazozon vezuyol darth.", "zazozon vowurol. zarth gunugem.", "zalazun vezuyol. zazozon vowurol thahum blarth.", "zazozon vezuyol darth."],
       reject: [],
     },
     {

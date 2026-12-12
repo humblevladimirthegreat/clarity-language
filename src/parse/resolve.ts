@@ -332,11 +332,6 @@ function bindNumber(ctx: Ctx, pronoun: LexWord): void {
   ctx.anaphors.push({ pronoun, kind: "number", antecedent });
 }
 
-/** A new topic stretch: the role-pointer anchors start over; tags stay (topic.md#topic-resets). */
-function resetStretch(ctx: Ctx): void {
-  ctx.anchors.length = 0;
-}
-
 function bindTopic(ctx: Ctx, pronoun: LexWord): void {
   ctx.anaphors.push({ pronoun, kind: "topic", antecedent: ctx.topic?.word });
 }
@@ -351,8 +346,8 @@ function isLinkerAgain(ctx: Ctx, word: LexWord): boolean {
 }
 
 /**
- * A body's opening `/x/` word. Introduce and return set the topic, *next* and *by the way* clear it, and each
- * starts a new stretch (topic.md#topic). A return that resumes a published linker (`xodur` after `xodum`) is
+ * A body's opening `/x/` word. Introduce and return set the topic, *next* and *by the way* clear it (topic.md#topic);
+ * role pointers, tags and resumes reach across the change (pronouns.md#role-pointers). A return that resumes a published linker (`xodur` after `xodum`) is
  * only that linker again.
  */
 function considerLinker(ctx: Ctx, word: LexWord): void {
@@ -370,7 +365,6 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
       return;
     }
   }
-  resetStretch(ctx);
   ctx.topic = effect === "clear" ? undefined : { word, key: topicKeyOf(word) };
   harvest(ctx, word);
 }
@@ -386,7 +380,8 @@ function greetingName(body: BodyClause, left: Utterance["left"] | undefined): st
 
 /**
  * Conversation boundary (word-endings.md#greeting): a greeting from a name that already greeted is goodbye.
- * After a goodbye, the next move that is not one starts a new conversation, with no tags (pronouns.md#tag-lifetime).
+ * After a goodbye, the next move that is not one starts a new conversation, with no tags (tag-pronouns.md#naming-with-a-tag),
+ * nothing to resume (pronouns.md#resume-r) and no sentence for a role pointer (pronouns.md#role-pointers).
  */
 function enterMove(ctx: Ctx, greetings: string[]): void {
   const known = (key: string) => ctx.greeted.has(key) || (ctx.closing && ctx.named.has(key));
@@ -403,6 +398,9 @@ function enterMove(ctx: Ctx, greetings: string[]): void {
     ctx.reach = undefined;
     ctx.expired.clear();
     ctx.greeted.clear();
+    ctx.antecedents.length = 0;
+    ctx.anchors.length = 0;
+    ctx.turns.length = 0;
     ctx.closing = false;
   }
   for (const key of greetings) ctx.greeted.add(key);

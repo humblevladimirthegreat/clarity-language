@@ -47,7 +47,7 @@ A role pointer is the role letter for its role now, then `wu`, a part consonant 
 | `o` | [this sentence's own event](/pronouns#themself) | `dwuzor` | *themself* | B |
 | `u` | [the latest sentence that left the part unsaid](/pronouns#whoever-it-was) | `zwuzur` | *whoever did it* | B |
 
-Endings: `-r` the same one, `-l` [a new one](/pronouns#a-new-one) (not with `u`), `-m` [their part](/pronouns#share) (not with `o`). A pointer never names its own role. A topic change [ends its reach](/topic#topic-resets).
+Endings: `-r` the same one, `-l` [a new one](/pronouns#a-new-one) (not with `u`), `-m` [their part](/pronouns#share) (not with `o`). A pointer never names its own role. It reaches across a [topic change](/topic#topic-resets), and a [goodbye](/pronouns#role-pointers) ends its reach.
 
 <PageBreak />
 
@@ -90,7 +90,7 @@ Only an `/x/` word at the start of a sentence sets the [topic](/topic#topic). Be
 | [Clear the topic](/topic#topic) | `xevewom` / `xavedam` | *next* / *by the way* | I |
 | [The topic itself, in any slot](/topic#topic-pronoun) | `zalen` / `dalen` / `balen` | *the topic* | I |
 
-The topic pronoun is never a topic word or a resume. A dropped subject is never the topic: write `zalen`. A [topic change](/topic#topic-resets) resets role-pointer anchors and bare-number magnitude; whole-stem `-r` and tags stay.
+The topic pronoun is never a topic word or a resume. A dropped subject is never the topic: write `zalen`. A [topic change](/topic#topic-resets) resets bare-number magnitude; role pointers, whole-stem `-r` and tags carry on.
 
 <PageBreak />
 
