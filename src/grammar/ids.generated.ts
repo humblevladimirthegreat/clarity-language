@@ -138,10 +138,8 @@ export type RejectionId =
   | "tagBoundRebind"
   | "tagConstantBound"
   | "tagEnding"
-  | "tagNameHeld"
   | "tagNegatedEvery"
   | "tagPairAssign"
-  | "tagPairMixed"
   | "tagPlural"
   | "tagPronoun"
   | "tagSlot"
@@ -191,9 +189,8 @@ export const REJECTION_IDS = [
   "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker",
   "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber",
   "standInClause", "standInHost", "standInHostUndo", "standInRole", "tagBoundExpired", "tagBoundRebind",
-  "tagConstantBound", "tagEnding", "tagNameHeld", "tagNegatedEvery", "tagPairAssign", "tagPairMixed", "tagPlural",
-  "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic",
-  "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordModifier", "unpickedContent", "unpickedEnding",
-  "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wNoHost", "wReplyHostless", "ySpanType",
-  "zoneKind",
+  "tagConstantBound", "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot",
+  "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic", "topicUnbound",
+  "turnMidSentence", "turnSeriesCall", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost",
+  "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wNoHost", "wReplyHostless", "ySpanType", "zoneKind",
 ] as const satisfies readonly RejectionId[];
