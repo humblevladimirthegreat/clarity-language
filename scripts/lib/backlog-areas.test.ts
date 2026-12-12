@@ -7,9 +7,10 @@ import { doneAreasLines, measureAreas, OWN_LOG_ARGS, overTagLines, setStoryAreas
 import { storyFileText, storyFileSchema, type StoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import type { MainCheckout } from "./checkouts.ts";
+import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { testRepo } from "./test-repo.ts";
 import { git } from "./git-run.ts";
 import { gitCalls, mockGit } from "./git-mock.ts";
 
@@ -111,44 +112,49 @@ function write(path: string, text: string): void {
   writeFileSync(join(root!, path), text);
 }
 
-/**
- * The fixture backlog, with no repository: epic `e.md` (**Areas:** `tooling`) and epic `n.md` (no **Areas:** line), done
- * story `alpha` (areas `workflow`, `engine`), todo stories `beta` (in `e.md`, its own areas), `gamma` (lone) and `nu`
- * (in `n.md`), and done story `delta`.
- */
-function checkout(): Backlog {
-  root = tempCheckout("backlog-areas-");
-  rmSync(join(root, ".git"), { recursive: true });
-  write(join(EPICS_DIR, "e.md"), "# E\n\n**Status:** READY\n\n**Areas:** `tooling`\n");
-  write(join(EPICS_DIR, "n.md"), "# N\n\n**Status:** READY\n");
-  write("docs/grammar/clause.md", "# Clause\n\nText.\n");
-  write("scripts/tool.ts", "export const a = 1;\nconst b = 2;\n");
-  write(".claude/agents/worker.md", "# Worker\n");
-  const stories = [
+/** The fixture's stories: done `alpha` (areas `workflow`, `engine`), todo `beta` (in `e.md`, its own areas), `gamma` (lone) and `nu` (in `n.md`), and done `delta`. */
+function stories(): Story[] {
+  return [
     story("alpha", { status: "done", epic: null, areas: ["workflow", "engine"] }),
     story("beta", { areas: ["language"] }),
     story("gamma", { epic: null, areas: ["tooling"] }),
     story("nu", { epic: "n.md", areas: ["engine"] }),
     story("delta", { status: "done" }),
   ];
-  mkdirSync(join(root, STORIES_DIR), { recursive: true });
-  for (const s of stories) write(join(s.status === "done" ? DONE_STORIES_DIR : STORIES_DIR, `${s.id}.md`), storyFileText(fileOf(s)));
-  seedRoot(root, stories);
+}
+
+/** The fixture backlog's files, by path: epic `e.md` (**Areas:** `tooling`), epic `n.md` (no **Areas:** line), the files `alpha` touches, and the stories' files. */
+function fixtureFiles(): Record<string, string> {
+  return {
+    [join(EPICS_DIR, "e.md")]: "# E\n\n**Status:** READY\n\n**Areas:** `tooling`\n",
+    [join(EPICS_DIR, "n.md")]: "# N\n\n**Status:** READY\n",
+    "docs/grammar/clause.md": "# Clause\n\nText.\n",
+    "scripts/tool.ts": "export const a = 1;\nconst b = 2;\n",
+    ".claude/agents/worker.md": "# Worker\n",
+    ...Object.fromEntries(stories().map((s) => [join(s.status === "done" ? DONE_STORIES_DIR : STORIES_DIR, `${s.id}.md`), storyFileText(fileOf(s))])),
+  };
+}
+
+/** The fixture backlog in `at`, with no repository unless `at` is one, and its store seeded. */
+function checkout(at?: MainCheckout): Backlog {
+  if (at) root = at;
+  else {
+    root = tempCheckout("backlog-areas-");
+    rmSync(join(root, ".git"), { recursive: true });
+  }
+  for (const [path, text] of Object.entries(fixtureFiles())) write(path, text);
+  seedRoot(root, stories());
   return loadBacklog(root, new Date());
 }
 
 /**
- * `checkout()` as a git repo whose `main` holds the merge of `alpha`: its own commits add a heading to a grammar page, 50
+ * `checkout()` in a git repo whose `main` holds the merge of `alpha`: its own commits add a heading to a grammar page, 50
  * lines to a workflow script and change 2 lines of a tooling script; its optimize commit, left out, rewrites an agent
- * file. The one real repository of this file, for the wiring of `storyAreasLines`.
+ * file. The one real repository of this file, for the wiring of `storyAreasLines`; the store's `tmp/` is ignored.
  */
 function repo(): Backlog {
-  const b = checkout();
+  const b = checkout(mainCheckout(testRepo({ files: { ...fixtureFiles(), ".gitignore": "tmp/\n" }, prefix: "backlog-areas-" })));
   const r = root!;
-  must(r, "init", "-q", "-b", "main");
-  for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(r, "config", k!, v!);
-  must(r, "add", "-A");
-  must(r, "commit", "-q", "-m", "fixture");
   must(r, "checkout", "-q", "-b", "run/alpha");
   write("docs/grammar/clause.md", "# Clause\n\nText.\n\n## New\n\nMore.\n");
   write("scripts/lib/backlog-x.ts", Array.from({ length: 50 }, (_, i) => `const x${i} = ${i};\n`).join(""));
@@ -160,7 +166,6 @@ function repo(): Backlog {
   must(r, "commit", "-q", "-am", "optimization OPT-1: a tip");
   must(r, "checkout", "-q", "main");
   must(r, "merge", "-q", "--no-ff", "-m", "alpha: merge run/alpha", "run/alpha");
-  must(r, "branch", "-q", "-D", "run/alpha");
   return b;
 }
 
