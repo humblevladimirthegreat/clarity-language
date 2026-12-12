@@ -18,8 +18,8 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 73
         },
-        "id": "here-1",
-        "interactive": true,
+        "id": "session-1",
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 7.914461399999997
       }

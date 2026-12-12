@@ -18,8 +18,8 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 59
         },
-        "id": "here-1",
-        "interactive": true,
+        "id": "session-1",
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 8.958954899999998
       },
@@ -32,7 +32,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 60
         },
-        "id": "here-2",
+        "id": "session-2",
         "step": "rebase",
         "usd": 0
       }

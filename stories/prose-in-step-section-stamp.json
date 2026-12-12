@@ -1,16 +1,5 @@
 {
   "created": "2026-12-12T13:28:07.717Z",
-  "interactive": {
-    "claimed": "2026-12-12T14:47:24.034Z",
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 73
-    },
-    "sessions": [
-      "31dd7eb9-f2e2-4a49-915b-5fa9da3d715e"
-    ],
-    "worktree": ".claude/worktrees/prose-in-step-section-stamp"
-  },
   "life": {
     "finished": [],
     "phase": "1",
@@ -28,6 +17,17 @@
     "at": "2026-12-12T13:28:07.717Z",
     "by": "agent",
     "value": 1
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-12T14:47:24.034Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 73
+    },
+    "sessions": [
+      "31dd7eb9-f2e2-4a49-915b-5fa9da3d715e"
+    ],
+    "worktree": ".claude/worktrees/prose-in-step-section-stamp"
   },
   "skipRetro": false,
   "staged": {}

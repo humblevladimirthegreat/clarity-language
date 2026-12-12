@@ -7005,10 +7005,10 @@
   },
   {
     "at": "2026-12-11T17:19:53.698Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 56
@@ -7024,10 +7024,10 @@
   },
   {
     "at": "2026-12-11T17:36:59.608Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -7037,7 +7037,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 56
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 6.828234400000003
       }
@@ -7050,7 +7050,7 @@
   },
   {
     "at": "2026-12-11T17:36:59.657Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
       "kind": "finishing"
@@ -7063,7 +7063,7 @@
   },
   {
     "at": "2026-12-11T17:36:59.684Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:36:59.673Z",
       "id": "lint-mover-procedure-fixes",
@@ -7080,11 +7080,11 @@
   },
   {
     "at": "2026-12-11T17:36:59.715Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:36:59.699Z",
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
       "step": "merged",
       "tip": "24f8f91b4ebc4d53d89677a6683b61d40f315108"
@@ -7097,7 +7097,7 @@
   },
   {
     "at": "2026-12-11T17:36:59.747Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:36:59.736Z",
       "id": "lint-mover-procedure-fixes",
@@ -7114,7 +7114,7 @@
   },
   {
     "at": "2026-12-11T17:36:59.863Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:36:59.856Z",
       "id": "lint-mover-procedure-fixes",
@@ -7131,7 +7131,7 @@
   },
   {
     "at": "2026-12-11T17:37:03.034Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:37:03.029Z",
       "id": "lint-mover-procedure-fixes",
@@ -7148,7 +7148,7 @@
   },
   {
     "at": "2026-12-11T17:42:08.885Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
       "kind": "spend-recorded",
@@ -7173,7 +7173,7 @@
   },
   {
     "at": "2026-12-11T17:42:13.030Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:42:13.023Z",
       "id": "lint-mover-procedure-fixes",
@@ -7190,7 +7190,7 @@
   },
   {
     "at": "2026-12-11T17:44:45.430Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
       "kind": "spend-recorded",
@@ -7215,7 +7215,7 @@
   },
   {
     "at": "2026-12-11T17:44:48.231Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
       "kind": "spend-recorded",
@@ -7240,7 +7240,7 @@
   },
   {
     "at": "2026-12-11T17:44:48.255Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:44:48.251Z",
       "id": "lint-mover-procedure-fixes",
@@ -7257,7 +7257,7 @@
   },
   {
     "at": "2026-12-11T17:44:48.369Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:44:48.366Z",
       "id": "lint-mover-procedure-fixes",
@@ -7274,7 +7274,7 @@
   },
   {
     "at": "2026-12-11T17:44:48.633Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:44:48.629Z",
       "id": "lint-mover-procedure-fixes",
@@ -7291,7 +7291,7 @@
   },
   {
     "at": "2026-12-11T17:44:48.851Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
       "kind": "done"
@@ -7304,10 +7304,10 @@
   },
   {
     "at": "2026-12-11T17:44:51.594Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 406,
@@ -7318,11 +7318,11 @@
   },
   {
     "at": "2026-12-11T17:44:51.616Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T17:44:51.612Z",
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "8e8ff603c6918f89fe06f1a9b4f0e62fc72b19f3",
       "step": "pushed",
       "tip": "24f8f91b4ebc4d53d89677a6683b61d40f315108"
@@ -7335,10 +7335,10 @@
   },
   {
     "at": "2026-12-11T17:44:51.891Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 408,
@@ -7349,10 +7349,10 @@
   },
   {
     "at": "2026-12-11T17:44:52.082Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 409,
@@ -7363,10 +7363,10 @@
   },
   {
     "at": "2026-12-11T17:44:52.092Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lint-mover-procedure-fixes",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 410,
     "subject": {
@@ -7376,10 +7376,10 @@
   },
   {
     "at": "2026-12-11T17:47:28.070Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 56
@@ -7412,10 +7412,10 @@
   },
   {
     "at": "2026-12-11T18:20:47.561Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 57
@@ -7431,10 +7431,10 @@
   },
   {
     "at": "2026-12-11T18:29:46.259Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -7444,7 +7444,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 56
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 11.9180998
       }
@@ -7457,7 +7457,7 @@
   },
   {
     "at": "2026-12-11T18:29:46.297Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
       "kind": "finishing"
@@ -7470,7 +7470,7 @@
   },
   {
     "at": "2026-12-11T18:29:46.317Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:29:46.313Z",
       "id": "cli-spec-language-tools",
@@ -7487,11 +7487,11 @@
   },
   {
     "at": "2026-12-11T18:29:46.336Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:29:46.331Z",
       "id": "cli-spec-language-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
       "step": "merged",
       "tip": "30519391ae84fc755b3134b488059edd2d1ff6e6"
@@ -7504,7 +7504,7 @@
   },
   {
     "at": "2026-12-11T18:29:46.360Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:29:46.355Z",
       "id": "cli-spec-language-tools",
@@ -7521,7 +7521,7 @@
   },
   {
     "at": "2026-12-11T18:29:46.443Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:29:46.438Z",
       "id": "cli-spec-language-tools",
@@ -7538,7 +7538,7 @@
   },
   {
     "at": "2026-12-11T18:29:48.761Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:29:48.758Z",
       "id": "cli-spec-language-tools",
@@ -7555,7 +7555,7 @@
   },
   {
     "at": "2026-12-11T18:32:42.932Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
       "kind": "spend-recorded",
@@ -7580,7 +7580,7 @@
   },
   {
     "at": "2026-12-11T18:32:42.962Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:32:42.955Z",
       "id": "cli-spec-language-tools",
@@ -7597,7 +7597,7 @@
   },
   {
     "at": "2026-12-11T18:32:43.109Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:32:43.099Z",
       "id": "cli-spec-language-tools",
@@ -7614,7 +7614,7 @@
   },
   {
     "at": "2026-12-11T18:32:43.414Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:32:43.411Z",
       "id": "cli-spec-language-tools",
@@ -7631,7 +7631,7 @@
   },
   {
     "at": "2026-12-11T18:32:43.699Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
       "kind": "done"
@@ -7644,10 +7644,10 @@
   },
   {
     "at": "2026-12-11T18:32:46.594Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 426,
@@ -7658,11 +7658,11 @@
   },
   {
     "at": "2026-12-11T18:32:46.634Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T18:32:46.629Z",
       "id": "cli-spec-language-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "45276eb39be3c5fbd53f4522afb94d2f08f3fd32",
       "step": "pushed",
       "tip": "30519391ae84fc755b3134b488059edd2d1ff6e6"
@@ -7675,10 +7675,10 @@
   },
   {
     "at": "2026-12-11T18:32:46.914Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 428,
@@ -7689,10 +7689,10 @@
   },
   {
     "at": "2026-12-11T18:32:47.063Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 429,
@@ -7703,10 +7703,10 @@
   },
   {
     "at": "2026-12-11T18:32:47.069Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-language-tools",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 430,
     "subject": {
@@ -7773,10 +7773,10 @@
   },
   {
     "at": "2026-12-11T18:36:22.798Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 58
@@ -7823,10 +7823,10 @@
   },
   {
     "at": "2026-12-11T19:02:16.612Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -7836,7 +7836,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 57
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 6.458033799999997
       }
@@ -7849,7 +7849,7 @@
   },
   {
     "at": "2026-12-11T19:02:16.649Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
       "kind": "finishing"
@@ -7862,7 +7862,7 @@
   },
   {
     "at": "2026-12-11T19:02:16.674Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:02:16.667Z",
       "id": "baseline-snapshot",
@@ -7879,11 +7879,11 @@
   },
   {
     "at": "2026-12-11T19:02:16.700Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:02:16.692Z",
       "id": "baseline-snapshot",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "d22777ff4dbfd4200fc5037403a8f37bdf171548",
       "step": "merged",
       "tip": "2df82a95c509319080a69ab503541b1e0ac2c270"
@@ -7896,7 +7896,7 @@
   },
   {
     "at": "2026-12-11T19:02:16.733Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:02:16.722Z",
       "id": "baseline-snapshot",
@@ -7913,7 +7913,7 @@
   },
   {
     "at": "2026-12-11T19:02:16.845Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:02:16.841Z",
       "id": "baseline-snapshot",
@@ -7930,7 +7930,7 @@
   },
   {
     "at": "2026-12-11T19:03:48.924Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
       "kind": "session-added",
@@ -7944,7 +7944,7 @@
   },
   {
     "at": "2026-12-11T19:03:48.975Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:03:48.968Z",
       "id": "baseline-snapshot",
@@ -8020,7 +8020,7 @@
   },
   {
     "at": "2026-12-11T19:07:09.029Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
       "kind": "spend-recorded",
@@ -8045,7 +8045,7 @@
   },
   {
     "at": "2026-12-11T19:07:09.058Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:07:09.050Z",
       "id": "baseline-snapshot",
@@ -8062,7 +8062,7 @@
   },
   {
     "at": "2026-12-11T19:07:09.218Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:07:09.214Z",
       "id": "baseline-snapshot",
@@ -8079,7 +8079,7 @@
   },
   {
     "at": "2026-12-11T19:07:09.581Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:07:09.574Z",
       "id": "baseline-snapshot",
@@ -8096,7 +8096,7 @@
   },
   {
     "at": "2026-12-11T19:07:09.960Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
       "kind": "done"
@@ -8109,10 +8109,10 @@
   },
   {
     "at": "2026-12-11T19:07:13.129Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 453,
@@ -8123,11 +8123,11 @@
   },
   {
     "at": "2026-12-11T19:07:13.159Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:07:13.150Z",
       "id": "baseline-snapshot",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "b1e12e062146d2a089f53713dd45fa7440d49548",
       "step": "pushed",
       "tip": "2df82a95c509319080a69ab503541b1e0ac2c270"
@@ -8140,10 +8140,10 @@
   },
   {
     "at": "2026-12-11T19:07:13.411Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 455,
@@ -8154,10 +8154,10 @@
   },
   {
     "at": "2026-12-11T19:07:13.548Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 456,
@@ -8168,10 +8168,10 @@
   },
   {
     "at": "2026-12-11T19:07:13.555Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "baseline-snapshot",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 457,
     "subject": {
@@ -8181,10 +8181,10 @@
   },
   {
     "at": "2026-12-11T19:10:09.589Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -8194,7 +8194,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 58
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 5.944297
       }
@@ -8207,7 +8207,7 @@
   },
   {
     "at": "2026-12-11T19:10:09.644Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
       "kind": "finishing"
@@ -8220,7 +8220,7 @@
   },
   {
     "at": "2026-12-11T19:10:09.673Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:10:09.661Z",
       "id": "simplify-hooks-relations-merges",
@@ -8237,11 +8237,11 @@
   },
   {
     "at": "2026-12-11T19:10:09.713Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:10:09.694Z",
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "b1e12e062146d2a089f53713dd45fa7440d49548",
       "step": "merged",
       "tip": "d67d2e4d49172a5875903562e33f744cd9d1f3bb"
@@ -8254,7 +8254,7 @@
   },
   {
     "at": "2026-12-11T19:10:09.751Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:10:09.738Z",
       "id": "simplify-hooks-relations-merges",
@@ -8271,7 +8271,7 @@
   },
   {
     "at": "2026-12-11T19:10:09.868Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:10:09.861Z",
       "id": "simplify-hooks-relations-merges",
@@ -8288,7 +8288,7 @@
   },
   {
     "at": "2026-12-11T19:10:14.407Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:10:14.399Z",
       "id": "simplify-hooks-relations-merges",
@@ -8305,7 +8305,7 @@
   },
   {
     "at": "2026-12-11T19:16:13.931Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
       "kind": "session-added",
@@ -8319,7 +8319,7 @@
   },
   {
     "at": "2026-12-11T19:19:22.390Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
       "kind": "spend-recorded",
@@ -8344,7 +8344,7 @@
   },
   {
     "at": "2026-12-11T19:19:22.416Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:19:22.408Z",
       "id": "simplify-hooks-relations-merges",
@@ -8361,7 +8361,7 @@
   },
   {
     "at": "2026-12-11T19:19:22.555Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:19:22.551Z",
       "id": "simplify-hooks-relations-merges",
@@ -8378,7 +8378,7 @@
   },
   {
     "at": "2026-12-11T19:19:22.939Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:19:22.932Z",
       "id": "simplify-hooks-relations-merges",
@@ -8395,7 +8395,7 @@
   },
   {
     "at": "2026-12-11T19:19:23.144Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
       "kind": "done"
@@ -8408,10 +8408,10 @@
   },
   {
     "at": "2026-12-11T19:19:26.209Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 471,
@@ -8422,11 +8422,11 @@
   },
   {
     "at": "2026-12-11T19:19:26.227Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T19:19:26.221Z",
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "3bb599d9ccbfd4e341b31d1e38cc77689c368e0e",
       "step": "pushed",
       "tip": "d67d2e4d49172a5875903562e33f744cd9d1f3bb"
@@ -8439,10 +8439,10 @@
   },
   {
     "at": "2026-12-11T19:19:26.500Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 473,
@@ -8453,10 +8453,10 @@
   },
   {
     "at": "2026-12-11T19:19:26.653Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 474,
@@ -8467,10 +8467,10 @@
   },
   {
     "at": "2026-12-11T19:19:26.661Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-hooks-relations-merges",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 475,
     "subject": {
@@ -8497,10 +8497,10 @@
   },
   {
     "at": "2026-12-11T19:30:36.671Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 58
@@ -8860,10 +8860,10 @@
   },
   {
     "at": "2026-12-11T19:59:58.661Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 59
@@ -8879,10 +8879,10 @@
   },
   {
     "at": "2026-12-11T20:00:32.853Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -8892,7 +8892,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 58
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 17.653091999999997
       }
@@ -8905,7 +8905,7 @@
   },
   {
     "at": "2026-12-11T20:00:32.893Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
       "kind": "finishing"
@@ -8918,7 +8918,7 @@
   },
   {
     "at": "2026-12-11T20:00:32.918Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:00:32.911Z",
       "id": "cli-spec-run-tools",
@@ -8935,11 +8935,11 @@
   },
   {
     "at": "2026-12-11T20:00:32.939Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:00:32.933Z",
       "id": "cli-spec-run-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
       "step": "merged",
       "tip": "280aece07ce0558f9c9cf07938e0d07ab10d2279"
@@ -8952,7 +8952,7 @@
   },
   {
     "at": "2026-12-11T20:00:32.964Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:00:32.957Z",
       "id": "cli-spec-run-tools",
@@ -8969,7 +8969,7 @@
   },
   {
     "at": "2026-12-11T20:00:33.052Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:00:33.045Z",
       "id": "cli-spec-run-tools",
@@ -8986,7 +8986,7 @@
   },
   {
     "at": "2026-12-11T20:01:10.930Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
       "kind": "session-added",
@@ -9000,7 +9000,7 @@
   },
   {
     "at": "2026-12-11T20:01:10.953Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:01:10.950Z",
       "id": "cli-spec-run-tools",
@@ -9017,7 +9017,7 @@
   },
   {
     "at": "2026-12-11T20:05:38.407Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
       "kind": "spend-recorded",
@@ -9042,7 +9042,7 @@
   },
   {
     "at": "2026-12-11T20:05:38.454Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:05:38.444Z",
       "id": "cli-spec-run-tools",
@@ -9059,7 +9059,7 @@
   },
   {
     "at": "2026-12-11T20:06:44.049Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
       "kind": "stopped",
@@ -9073,10 +9073,10 @@
   },
   {
     "at": "2026-12-11T20:06:44.066Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "main has uncommitted changes to files the branch changes: scripts/backlog.test.ts, scripts/backlog.ts"
     },
     "seq": 509,
@@ -9087,7 +9087,7 @@
   },
   {
     "at": "2026-12-11T20:08:42.591Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
       "kind": "stop-cleared"
@@ -9100,11 +9100,11 @@
   },
   {
     "at": "2026-12-11T20:08:42.671Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:08:42.638Z",
       "id": "cli-spec-run-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
       "step": "merged",
       "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
@@ -9117,7 +9117,7 @@
   },
   {
     "at": "2026-12-11T20:08:43.121Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:08:43.089Z",
       "id": "cli-spec-run-tools",
@@ -9134,7 +9134,7 @@
   },
   {
     "at": "2026-12-11T20:08:43.866Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:08:43.859Z",
       "id": "cli-spec-run-tools",
@@ -9149,7 +9149,7 @@
   },
   {
     "at": "2026-12-11T20:08:43.944Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:08:43.936Z",
       "id": "cli-spec-run-tools",
@@ -9166,7 +9166,7 @@
   },
   {
     "at": "2026-12-11T20:08:49.652Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:08:49.644Z",
       "id": "cli-spec-run-tools",
@@ -9183,7 +9183,7 @@
   },
   {
     "at": "2026-12-11T20:08:50.629Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
       "kind": "done"
@@ -9196,10 +9196,10 @@
   },
   {
     "at": "2026-12-11T20:08:54.278Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 517,
@@ -9210,11 +9210,11 @@
   },
   {
     "at": "2026-12-11T20:08:54.372Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T20:08:54.365Z",
       "id": "cli-spec-run-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
       "step": "pushed",
       "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
@@ -9227,10 +9227,10 @@
   },
   {
     "at": "2026-12-11T20:08:55.017Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 519,
@@ -9241,10 +9241,10 @@
   },
   {
     "at": "2026-12-11T20:08:55.233Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 520,
@@ -9255,10 +9255,10 @@
   },
   {
     "at": "2026-12-11T20:08:55.249Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-run-tools",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 521,
     "subject": {
@@ -9567,10 +9567,10 @@
   },
   {
     "at": "2026-12-11T20:14:07.442Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 60
@@ -9788,10 +9788,10 @@
   },
   {
     "at": "2026-12-11T21:02:08.492Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -9801,7 +9801,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 59
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 8.958954899999998
       }
@@ -9814,7 +9814,7 @@
   },
   {
     "at": "2026-12-11T21:02:08.574Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
       "kind": "finishing"
@@ -9827,7 +9827,7 @@
   },
   {
     "at": "2026-12-11T21:02:08.616Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:02:08.598Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9844,11 +9844,11 @@
   },
   {
     "at": "2026-12-11T21:02:08.656Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:02:08.640Z",
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "d3c80c6046f9a24ff0b730fee9b73a44211ce948",
       "step": "merged",
       "tip": "d49d01132d017a67fc66d01c6395ab79a7068646"
@@ -9861,7 +9861,7 @@
   },
   {
     "at": "2026-12-11T21:02:08.711Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:02:08.701Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9878,7 +9878,7 @@
   },
   {
     "at": "2026-12-11T21:02:08.880Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:02:08.871Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9895,7 +9895,7 @@
   },
   {
     "at": "2026-12-11T21:02:14.180Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:02:14.160Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9912,7 +9912,7 @@
   },
   {
     "at": "2026-12-11T21:07:28.624Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
       "kind": "spend-recorded",
@@ -9937,7 +9937,7 @@
   },
   {
     "at": "2026-12-11T21:07:28.650Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:07:28.642Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9954,7 +9954,7 @@
   },
   {
     "at": "2026-12-11T21:07:28.784Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:07:28.775Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9971,7 +9971,7 @@
   },
   {
     "at": "2026-12-11T21:07:29.072Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:07:29.067Z",
       "id": "simplify-joins-named-phrases-merge",
@@ -9988,7 +9988,7 @@
   },
   {
     "at": "2026-12-11T21:07:29.463Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
       "kind": "done"
@@ -10001,10 +10001,10 @@
   },
   {
     "at": "2026-12-11T21:07:32.573Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 563,
@@ -10015,11 +10015,11 @@
   },
   {
     "at": "2026-12-11T21:07:32.595Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:07:32.590Z",
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "0cc03674fda84962eab2e00173ee0531cdc4efe8",
       "step": "pushed",
       "tip": "d49d01132d017a67fc66d01c6395ab79a7068646"
@@ -10032,10 +10032,10 @@
   },
   {
     "at": "2026-12-11T21:07:32.918Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 565,
@@ -10046,10 +10046,10 @@
   },
   {
     "at": "2026-12-11T21:07:33.060Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 566,
@@ -10060,10 +10060,10 @@
   },
   {
     "at": "2026-12-11T21:07:33.067Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "simplify-joins-named-phrases-merge",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 567,
     "subject": {
@@ -10073,10 +10073,10 @@
   },
   {
     "at": "2026-12-11T21:08:47.397Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 60
@@ -10106,10 +10106,10 @@
   },
   {
     "at": "2026-12-11T21:12:57.506Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -10119,7 +10119,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 60
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 0.4004752
       }
@@ -10132,7 +10132,7 @@
   },
   {
     "at": "2026-12-11T21:12:57.549Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
       "kind": "finishing"
@@ -10145,7 +10145,7 @@
   },
   {
     "at": "2026-12-11T21:12:57.574Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:12:57.563Z",
       "id": "cli-spec-lint",
@@ -10162,11 +10162,11 @@
   },
   {
     "at": "2026-12-11T21:12:57.595Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:12:57.587Z",
       "id": "cli-spec-lint",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "0cc03674fda84962eab2e00173ee0531cdc4efe8",
       "step": "merged",
       "tip": "7c4f522903fe3b6317e1f8d3fc074d74efb45cf2"
@@ -10179,7 +10179,7 @@
   },
   {
     "at": "2026-12-11T21:12:57.640Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:12:57.624Z",
       "id": "cli-spec-lint",
@@ -10196,7 +10196,7 @@
   },
   {
     "at": "2026-12-11T21:12:57.772Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:12:57.764Z",
       "id": "cli-spec-lint",
@@ -10213,7 +10213,7 @@
   },
   {
     "at": "2026-12-11T21:13:00.194Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:13:00.185Z",
       "id": "cli-spec-lint",
@@ -10289,7 +10289,7 @@
   },
   {
     "at": "2026-12-11T21:18:23.340Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
       "kind": "spend-recorded",
@@ -10314,7 +10314,7 @@
   },
   {
     "at": "2026-12-11T21:18:23.421Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:18:23.413Z",
       "id": "cli-spec-lint",
@@ -10331,7 +10331,7 @@
   },
   {
     "at": "2026-12-11T21:18:23.625Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:18:23.618Z",
       "id": "cli-spec-lint",
@@ -10348,7 +10348,7 @@
   },
   {
     "at": "2026-12-11T21:18:23.987Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:18:23.981Z",
       "id": "cli-spec-lint",
@@ -10365,7 +10365,7 @@
   },
   {
     "at": "2026-12-11T21:18:24.525Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
       "kind": "done"
@@ -10378,10 +10378,10 @@
   },
   {
     "at": "2026-12-11T21:18:28.169Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 584,
@@ -10392,11 +10392,11 @@
   },
   {
     "at": "2026-12-11T21:18:28.220Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:18:28.212Z",
       "id": "cli-spec-lint",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
       "step": "pushed",
       "tip": "7c4f522903fe3b6317e1f8d3fc074d74efb45cf2"
@@ -10409,10 +10409,10 @@
   },
   {
     "at": "2026-12-11T21:18:28.555Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 586,
@@ -10423,10 +10423,10 @@
   },
   {
     "at": "2026-12-11T21:18:28.735Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 587,
@@ -10437,10 +10437,10 @@
   },
   {
     "at": "2026-12-11T21:18:28.753Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "cli-spec-lint",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 588,
     "subject": {
@@ -10450,10 +10450,10 @@
   },
   {
     "at": "2026-12-11T21:25:13.351Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -10463,7 +10463,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 60
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 3.2838168
       }
@@ -10476,7 +10476,7 @@
   },
   {
     "at": "2026-12-11T21:25:13.399Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
       "kind": "finishing"
@@ -10489,7 +10489,7 @@
   },
   {
     "at": "2026-12-11T21:25:13.425Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:25:13.419Z",
       "id": "test-cost-engine-tests",
@@ -10506,11 +10506,11 @@
   },
   {
     "at": "2026-12-11T21:25:13.449Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:25:13.443Z",
       "id": "test-cost-engine-tests",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
       "step": "merged",
       "tip": "5ba9015307219563eb13ca6707ab288bb0ab5a0b"
@@ -10523,7 +10523,7 @@
   },
   {
     "at": "2026-12-11T21:25:13.480Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:25:13.471Z",
       "id": "test-cost-engine-tests",
@@ -10540,7 +10540,7 @@
   },
   {
     "at": "2026-12-11T21:25:13.563Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:25:13.558Z",
       "id": "test-cost-engine-tests",
@@ -10557,7 +10557,7 @@
   },
   {
     "at": "2026-12-11T21:25:16.143Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T21:25:16.139Z",
       "id": "test-cost-engine-tests",
@@ -10574,7 +10574,7 @@
   },
   {
     "at": "2026-12-11T21:30:26.082Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
       "kind": "session-added",
@@ -10588,7 +10588,7 @@
   },
   {
     "at": "2026-12-11T21:30:28.209Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
       "kind": "spend-recorded",
@@ -10613,7 +10613,7 @@
   },
   {
     "at": "2026-12-11T21:30:28.222Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
       "kind": "stopped",
@@ -10627,10 +10627,10 @@
   },
   {
     "at": "2026-12-11T21:30:28.239Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "the full verify failed after the rebase onto main, and the run merger's fix needs the user: The only new verify error is lint ageben: resolve.carry.channel (evidentiality.md#carry-forward), resolve.carry.holder (holder.md#naming-a-holder), resolve.carry.notional and resolve.supposition (notional.md#notional-as-if-framing) are used on no page, not taught in their home sections, and not practiced in the intermediate drills. These rows came from main (reader-fixes B2, 192696ba0: src/grammar/knowing/channels.ts, holder.ts, residue/core.ts). This branch changes only test files, the test-cost and test-times data and docs/meta/realizer.md, and the main checkout's own build-last.log (12:22, on main) shows the same four failures. So main fails on its own and nothing in the branch's work met a change from main. Fixing it means writing new teach examples on evidentiality.md, holder.md and notional.md, plus intermediate drill items for carried frames and suppositions. That is a teaching choice for a follow-up on main (the reader-fixes owner), not a merge fix on run/test-cost-engine-tests."
     },
     "seq": 599,
@@ -10641,10 +10641,10 @@
   },
   {
     "at": "2026-12-11T21:31:41.497Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -10654,7 +10654,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 61
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 2",
         "usd": 0.44396399999999936
       }
@@ -10667,10 +10667,10 @@
   },
   {
     "at": "2026-12-11T21:31:41.527Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-engine-tests",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 601,
     "subject": {
@@ -10694,10 +10694,10 @@
   },
   {
     "at": "2026-12-11T21:32:55.213Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 61
@@ -10973,10 +10973,10 @@
   },
   {
     "at": "2026-12-11T22:06:24.339Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -10986,7 +10986,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 61
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 13.3487854
       }
@@ -10999,7 +10999,7 @@
   },
   {
     "at": "2026-12-11T22:06:24.375Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
       "kind": "finishing"
@@ -11012,7 +11012,7 @@
   },
   {
     "at": "2026-12-11T22:06:24.396Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:24.391Z",
       "id": "test-cost-tool-tests",
@@ -11029,11 +11029,11 @@
   },
   {
     "at": "2026-12-11T22:06:24.416Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:24.409Z",
       "id": "test-cost-tool-tests",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "98625ca3c0c2aaa805e662fb55d942bc35bbb4d4",
       "step": "merged",
       "tip": "a9ea0338b1e614e0255596dbbe36df7f9cbb5beb"
@@ -11046,7 +11046,7 @@
   },
   {
     "at": "2026-12-11T22:06:24.439Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:24.432Z",
       "id": "test-cost-tool-tests",
@@ -11063,7 +11063,7 @@
   },
   {
     "at": "2026-12-11T22:06:24.520Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:24.512Z",
       "id": "test-cost-tool-tests",
@@ -11080,7 +11080,7 @@
   },
   {
     "at": "2026-12-11T22:06:28.507Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
       "kind": "spend-recorded",
@@ -11105,7 +11105,7 @@
   },
   {
     "at": "2026-12-11T22:06:28.550Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:28.545Z",
       "id": "test-cost-tool-tests",
@@ -11122,7 +11122,7 @@
   },
   {
     "at": "2026-12-11T22:06:28.675Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:28.669Z",
       "id": "test-cost-tool-tests",
@@ -11139,7 +11139,7 @@
   },
   {
     "at": "2026-12-11T22:06:28.954Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:28.950Z",
       "id": "test-cost-tool-tests",
@@ -11156,7 +11156,7 @@
   },
   {
     "at": "2026-12-11T22:06:29.166Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
       "kind": "done"
@@ -11169,10 +11169,10 @@
   },
   {
     "at": "2026-12-11T22:06:32.007Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 629,
@@ -11183,11 +11183,11 @@
   },
   {
     "at": "2026-12-11T22:06:32.045Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:06:32.040Z",
       "id": "test-cost-tool-tests",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "8712f3d9ac8d239b2d0033fb428670eb8b3e7258",
       "step": "pushed",
       "tip": "a9ea0338b1e614e0255596dbbe36df7f9cbb5beb"
@@ -11200,10 +11200,10 @@
   },
   {
     "at": "2026-12-11T22:06:32.299Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 631,
@@ -11214,10 +11214,10 @@
   },
   {
     "at": "2026-12-11T22:06:32.432Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 632,
@@ -11228,10 +11228,10 @@
   },
   {
     "at": "2026-12-11T22:06:32.439Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "test-cost-tool-tests",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 633,
     "subject": {
@@ -11258,10 +11258,10 @@
   },
   {
     "at": "2026-12-11T22:19:37.836Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 62
@@ -11291,10 +11291,10 @@
   },
   {
     "at": "2026-12-11T22:34:27.631Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -11304,7 +11304,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 62
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 1.9793587999999998
       }
@@ -11317,7 +11317,7 @@
   },
   {
     "at": "2026-12-11T22:34:27.761Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
       "kind": "finishing"
@@ -11330,7 +11330,7 @@
   },
   {
     "at": "2026-12-11T22:34:27.800Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:27.791Z",
       "id": "fail-loudly-hooks",
@@ -11347,11 +11347,11 @@
   },
   {
     "at": "2026-12-11T22:34:27.839Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:27.826Z",
       "id": "fail-loudly-hooks",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "a96538c3812b2ad3eef0869199049c361cd9769c",
       "step": "merged",
       "tip": "22d8eaf5a1ff47bfb315e5b9c721f58001ed7e19"
@@ -11364,7 +11364,7 @@
   },
   {
     "at": "2026-12-11T22:34:27.886Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:27.866Z",
       "id": "fail-loudly-hooks",
@@ -11381,7 +11381,7 @@
   },
   {
     "at": "2026-12-11T22:34:28.013Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:28.005Z",
       "id": "fail-loudly-hooks",
@@ -11398,7 +11398,7 @@
   },
   {
     "at": "2026-12-11T22:34:28.230Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:28.219Z",
       "id": "fail-loudly-hooks",
@@ -11415,7 +11415,7 @@
   },
   {
     "at": "2026-12-11T22:34:28.848Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:28.844Z",
       "id": "fail-loudly-hooks",
@@ -11432,7 +11432,7 @@
   },
   {
     "at": "2026-12-11T22:34:29.468Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
       "kind": "done"
@@ -11445,10 +11445,10 @@
   },
   {
     "at": "2026-12-11T22:34:32.955Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 646,
@@ -11459,11 +11459,11 @@
   },
   {
     "at": "2026-12-11T22:34:33.049Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:34:33.045Z",
       "id": "fail-loudly-hooks",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "614350ddbc9cfcadcf8e4e5bcc15bb67b4aa5f5c",
       "step": "pushed",
       "tip": "22d8eaf5a1ff47bfb315e5b9c721f58001ed7e19"
@@ -11476,10 +11476,10 @@
   },
   {
     "at": "2026-12-11T22:34:33.481Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 648,
@@ -11490,10 +11490,10 @@
   },
   {
     "at": "2026-12-11T22:34:33.680Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 649,
@@ -11504,10 +11504,10 @@
   },
   {
     "at": "2026-12-11T22:34:33.693Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-hooks",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 650,
     "subject": {
@@ -11517,10 +11517,10 @@
   },
   {
     "at": "2026-12-11T22:36:30.513Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 62
@@ -11609,10 +11609,10 @@
   },
   {
     "at": "2026-12-11T22:52:59.927Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -11622,7 +11622,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 62
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 2.6172368000000006
       }
@@ -11635,7 +11635,7 @@
   },
   {
     "at": "2026-12-11T22:53:00.019Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
       "kind": "finishing"
@@ -11648,7 +11648,7 @@
   },
   {
     "at": "2026-12-11T22:53:00.061Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:00.043Z",
       "id": "fail-loudly-helpers",
@@ -11665,11 +11665,11 @@
   },
   {
     "at": "2026-12-11T22:53:00.106Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:00.085Z",
       "id": "fail-loudly-helpers",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "5573508f44231a830c4d902d8acf20492a6ee165",
       "step": "merged",
       "tip": "a9a65d9d8b894f6299ea0c5539eea45e6b508409"
@@ -11682,7 +11682,7 @@
   },
   {
     "at": "2026-12-11T22:53:00.164Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:00.138Z",
       "id": "fail-loudly-helpers",
@@ -11699,7 +11699,7 @@
   },
   {
     "at": "2026-12-11T22:53:00.312Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:00.306Z",
       "id": "fail-loudly-helpers",
@@ -11716,7 +11716,7 @@
   },
   {
     "at": "2026-12-11T22:53:09.728Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
       "kind": "spend-recorded",
@@ -11741,7 +11741,7 @@
   },
   {
     "at": "2026-12-11T22:53:09.841Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:09.835Z",
       "id": "fail-loudly-helpers",
@@ -11758,7 +11758,7 @@
   },
   {
     "at": "2026-12-11T22:53:10.454Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:10.449Z",
       "id": "fail-loudly-helpers",
@@ -11775,7 +11775,7 @@
   },
   {
     "at": "2026-12-11T22:53:11.427Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:11.422Z",
       "id": "fail-loudly-helpers",
@@ -11792,7 +11792,7 @@
   },
   {
     "at": "2026-12-11T22:53:12.310Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
       "kind": "done"
@@ -11805,10 +11805,10 @@
   },
   {
     "at": "2026-12-11T22:53:19.083Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 666,
@@ -11819,11 +11819,11 @@
   },
   {
     "at": "2026-12-11T22:53:19.227Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-11T22:53:19.216Z",
       "id": "fail-loudly-helpers",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "e448b6b5ea94fd4ff92251a2de3a93ccaea01388",
       "step": "pushed",
       "tip": "a9a65d9d8b894f6299ea0c5539eea45e6b508409"
@@ -11836,10 +11836,10 @@
   },
   {
     "at": "2026-12-11T22:53:19.797Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 668,
@@ -11850,10 +11850,10 @@
   },
   {
     "at": "2026-12-11T22:53:20.087Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 669,
@@ -11864,10 +11864,10 @@
   },
   {
     "at": "2026-12-11T22:53:20.120Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-helpers",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 670,
     "subject": {
@@ -12979,10 +12979,10 @@
   },
   {
     "at": "2026-12-12T00:13:02.617Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 64
@@ -13388,10 +13388,10 @@
   },
   {
     "at": "2026-12-12T00:33:09.997Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -13401,7 +13401,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 64
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 4.2822574
       }
@@ -13414,7 +13414,7 @@
   },
   {
     "at": "2026-12-12T00:33:10.042Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
       "kind": "finishing"
@@ -13427,7 +13427,7 @@
   },
   {
     "at": "2026-12-12T00:33:10.065Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:33:10.058Z",
       "id": "next-when-each-ends",
@@ -13444,11 +13444,11 @@
   },
   {
     "at": "2026-12-12T00:33:10.089Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:33:10.082Z",
       "id": "next-when-each-ends",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
       "step": "merged",
       "tip": "fc01793272588720216f4a98fefc5e0b830a09f5"
@@ -13461,7 +13461,7 @@
   },
   {
     "at": "2026-12-12T00:33:10.116Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:33:10.111Z",
       "id": "next-when-each-ends",
@@ -13478,7 +13478,7 @@
   },
   {
     "at": "2026-12-12T00:33:10.181Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:33:10.176Z",
       "id": "next-when-each-ends",
@@ -13495,7 +13495,7 @@
   },
   {
     "at": "2026-12-12T00:33:16.444Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:33:16.436Z",
       "id": "next-when-each-ends",
@@ -13512,7 +13512,7 @@
   },
   {
     "at": "2026-12-12T00:41:36.116Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
       "kind": "spend-recorded",
@@ -13537,7 +13537,7 @@
   },
   {
     "at": "2026-12-12T00:41:36.175Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:41:36.165Z",
       "id": "next-when-each-ends",
@@ -13554,7 +13554,7 @@
   },
   {
     "at": "2026-12-12T00:41:36.350Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:41:36.335Z",
       "id": "next-when-each-ends",
@@ -13571,7 +13571,7 @@
   },
   {
     "at": "2026-12-12T00:41:36.762Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:41:36.758Z",
       "id": "next-when-each-ends",
@@ -13588,7 +13588,7 @@
   },
   {
     "at": "2026-12-12T00:41:37.033Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
       "kind": "done"
@@ -13601,10 +13601,10 @@
   },
   {
     "at": "2026-12-12T00:41:39.753Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 765,
@@ -13615,11 +13615,11 @@
   },
   {
     "at": "2026-12-12T00:41:39.777Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T00:41:39.772Z",
       "id": "next-when-each-ends",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "de0b5f03cb91ee7ef7fb4cfa1df0aa26305c8ca0",
       "step": "pushed",
       "tip": "fc01793272588720216f4a98fefc5e0b830a09f5"
@@ -13632,10 +13632,10 @@
   },
   {
     "at": "2026-12-12T00:41:40.058Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 767,
@@ -13646,10 +13646,10 @@
   },
   {
     "at": "2026-12-12T00:41:40.210Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 768,
@@ -13660,10 +13660,10 @@
   },
   {
     "at": "2026-12-12T00:41:40.217Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "next-when-each-ends",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 769,
     "subject": {
@@ -17132,10 +17132,10 @@
   },
   {
     "at": "2026-12-12T11:55:16.518Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 69
@@ -17389,10 +17389,10 @@
   },
   {
     "at": "2026-12-12T12:18:32.587Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 70
@@ -17425,7 +17425,7 @@
   },
   {
     "at": "2026-12-12T12:30:47.781Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "forced": {
         "by": [
@@ -17434,7 +17434,7 @@
         "why": "user: check whether it's safe to do doc-tools now; find-realize expected to finish within 20 minutes. Overlap is only scripts/lint-fallbacks-baseline.json and test-doc-reads.json, disjoint entries"
       },
       "id": "fail-loudly-doc-tools",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 70
@@ -17450,10 +17450,10 @@
   },
   {
     "at": "2026-12-12T12:32:37.955Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -17463,7 +17463,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 70
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 2.909992000000001
       }
@@ -17476,7 +17476,7 @@
   },
   {
     "at": "2026-12-12T12:32:38.006Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
       "kind": "finishing"
@@ -17489,7 +17489,7 @@
   },
   {
     "at": "2026-12-12T12:32:38.035Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:38.022Z",
       "id": "lean-tests-budgets",
@@ -17506,11 +17506,11 @@
   },
   {
     "at": "2026-12-12T12:32:38.069Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:38.052Z",
       "id": "lean-tests-budgets",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "ca47b0d358949d6b63f9cb79731e9c98ed6194b3",
       "step": "merged",
       "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
@@ -17523,7 +17523,7 @@
   },
   {
     "at": "2026-12-12T12:32:38.096Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:38.088Z",
       "id": "lean-tests-budgets",
@@ -17540,7 +17540,7 @@
   },
   {
     "at": "2026-12-12T12:32:38.201Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:38.191Z",
       "id": "lean-tests-budgets",
@@ -17557,7 +17557,7 @@
   },
   {
     "at": "2026-12-12T12:32:38.342Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:38.332Z",
       "id": "lean-tests-budgets",
@@ -17574,7 +17574,7 @@
   },
   {
     "at": "2026-12-12T12:32:38.849Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:38.839Z",
       "id": "lean-tests-budgets",
@@ -17591,7 +17591,7 @@
   },
   {
     "at": "2026-12-12T12:32:39.215Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
       "kind": "done"
@@ -17604,10 +17604,10 @@
   },
   {
     "at": "2026-12-12T12:32:42.034Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 982,
@@ -17618,11 +17618,11 @@
   },
   {
     "at": "2026-12-12T12:32:42.061Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:32:42.055Z",
       "id": "lean-tests-budgets",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
       "step": "pushed",
       "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
@@ -17635,10 +17635,10 @@
   },
   {
     "at": "2026-12-12T12:32:42.329Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 984,
@@ -17649,10 +17649,10 @@
   },
   {
     "at": "2026-12-12T12:32:42.465Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 985,
@@ -17663,10 +17663,10 @@
   },
   {
     "at": "2026-12-12T12:32:42.474Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-budgets",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 986,
     "subject": {
@@ -17676,10 +17676,10 @@
   },
   {
     "at": "2026-12-12T12:41:43.597Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -17689,7 +17689,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 70
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 3.455358200000001
       }
@@ -17702,7 +17702,7 @@
   },
   {
     "at": "2026-12-12T12:41:43.635Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
       "kind": "finishing"
@@ -17715,7 +17715,7 @@
   },
   {
     "at": "2026-12-12T12:41:43.660Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:41:43.652Z",
       "id": "fail-loudly-doc-tools",
@@ -17732,11 +17732,11 @@
   },
   {
     "at": "2026-12-12T12:41:43.683Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:41:43.672Z",
       "id": "fail-loudly-doc-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
       "step": "merged",
       "tip": "3c690ab1c61be284e9a39b0f9b06c456b148c4a1"
@@ -17749,7 +17749,7 @@
   },
   {
     "at": "2026-12-12T12:41:43.705Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:41:43.699Z",
       "id": "fail-loudly-doc-tools",
@@ -17766,7 +17766,7 @@
   },
   {
     "at": "2026-12-12T12:41:43.787Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:41:43.781Z",
       "id": "fail-loudly-doc-tools",
@@ -17783,7 +17783,7 @@
   },
   {
     "at": "2026-12-12T12:41:46.530Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:41:46.526Z",
       "id": "fail-loudly-doc-tools",
@@ -17800,7 +17800,7 @@
   },
   {
     "at": "2026-12-12T12:44:44.915Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
       "kind": "spend-recorded",
@@ -17825,7 +17825,7 @@
   },
   {
     "at": "2026-12-12T12:44:44.990Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:44:44.975Z",
       "id": "fail-loudly-doc-tools",
@@ -17842,7 +17842,7 @@
   },
   {
     "at": "2026-12-12T12:44:45.455Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:44:45.449Z",
       "id": "fail-loudly-doc-tools",
@@ -17859,7 +17859,7 @@
   },
   {
     "at": "2026-12-12T12:44:46.200Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:44:46.193Z",
       "id": "fail-loudly-doc-tools",
@@ -17876,7 +17876,7 @@
   },
   {
     "at": "2026-12-12T12:44:46.653Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
       "kind": "done"
@@ -17889,10 +17889,10 @@
   },
   {
     "at": "2026-12-12T12:44:49.960Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 999,
@@ -17903,11 +17903,11 @@
   },
   {
     "at": "2026-12-12T12:44:50.022Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:44:50.016Z",
       "id": "fail-loudly-doc-tools",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "65cac3391c2f5b99ae695f8bedbabe3a43b26c9d",
       "step": "pushed",
       "tip": "3c690ab1c61be284e9a39b0f9b06c456b148c4a1"
@@ -17920,10 +17920,10 @@
   },
   {
     "at": "2026-12-12T12:44:50.464Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1001,
@@ -17934,10 +17934,10 @@
   },
   {
     "at": "2026-12-12T12:44:50.679Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1002,
@@ -17948,10 +17948,10 @@
   },
   {
     "at": "2026-12-12T12:44:50.703Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-doc-tools",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1003,
     "subject": {
@@ -17961,10 +17961,10 @@
   },
   {
     "at": "2026-12-12T12:58:24.919Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -17974,7 +17974,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 69
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 11.002966799999998
       }
@@ -17987,7 +17987,7 @@
   },
   {
     "at": "2026-12-12T12:58:24.956Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
       "kind": "finishing"
@@ -18000,7 +18000,7 @@
   },
   {
     "at": "2026-12-12T12:58:24.974Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:58:24.969Z",
       "id": "fail-loudly-find-realize",
@@ -18017,11 +18017,11 @@
   },
   {
     "at": "2026-12-12T12:58:24.992Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:58:24.986Z",
       "id": "fail-loudly-find-realize",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
       "step": "merged",
       "tip": "88a25aa4acfe17b35041b40ced554c8013436b20"
@@ -18034,7 +18034,7 @@
   },
   {
     "at": "2026-12-12T12:58:25.013Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:58:25.007Z",
       "id": "fail-loudly-find-realize",
@@ -18051,7 +18051,7 @@
   },
   {
     "at": "2026-12-12T12:58:25.088Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:58:25.083Z",
       "id": "fail-loudly-find-realize",
@@ -18068,7 +18068,7 @@
   },
   {
     "at": "2026-12-12T12:58:27.596Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T12:58:27.592Z",
       "id": "fail-loudly-find-realize",
@@ -18085,7 +18085,7 @@
   },
   {
     "at": "2026-12-12T13:01:26.214Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
       "kind": "session-added",
@@ -18099,11 +18099,11 @@
   },
   {
     "at": "2026-12-12T13:20:50.241Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:20:50.224Z",
       "id": "fail-loudly-find-realize",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
       "step": "merged",
       "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
@@ -18116,7 +18116,7 @@
   },
   {
     "at": "2026-12-12T13:20:52.274Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:20:52.267Z",
       "id": "fail-loudly-find-realize",
@@ -18133,7 +18133,7 @@
   },
   {
     "at": "2026-12-12T13:23:30.532Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
       "kind": "spend-recorded",
@@ -18158,7 +18158,7 @@
   },
   {
     "at": "2026-12-12T13:23:30.568Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:23:30.558Z",
       "id": "fail-loudly-find-realize",
@@ -18175,7 +18175,7 @@
   },
   {
     "at": "2026-12-12T13:23:30.764Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:23:30.756Z",
       "id": "fail-loudly-find-realize",
@@ -18192,7 +18192,7 @@
   },
   {
     "at": "2026-12-12T13:23:31.124Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:23:31.115Z",
       "id": "fail-loudly-find-realize",
@@ -18209,7 +18209,7 @@
   },
   {
     "at": "2026-12-12T13:23:31.382Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
       "kind": "done"
@@ -18222,10 +18222,10 @@
   },
   {
     "at": "2026-12-12T13:23:34.403Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 1019,
@@ -18236,11 +18236,11 @@
   },
   {
     "at": "2026-12-12T13:23:34.431Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:23:34.424Z",
       "id": "fail-loudly-find-realize",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "4bf9f97e3e04697028dac886c8bc7a063c7a0f85",
       "step": "pushed",
       "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
@@ -18253,10 +18253,10 @@
   },
   {
     "at": "2026-12-12T13:23:34.707Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1021,
@@ -18267,10 +18267,10 @@
   },
   {
     "at": "2026-12-12T13:23:34.843Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1022,
@@ -18281,10 +18281,10 @@
   },
   {
     "at": "2026-12-12T13:23:34.854Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-find-realize",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1023,
     "subject": {
@@ -18294,10 +18294,10 @@
   },
   {
     "at": "2026-12-12T13:25:12.094Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 71
@@ -18497,10 +18497,10 @@
   },
   {
     "at": "2026-12-12T13:33:11.656Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 71
@@ -18516,10 +18516,10 @@
   },
   {
     "at": "2026-12-12T13:43:17.517Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a.jsonl:911: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
     },
     "seq": 1037,
@@ -18530,10 +18530,10 @@
   },
   {
     "at": "2026-12-12T13:43:28.410Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a.jsonl:911: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
     },
     "seq": 1038,
@@ -18544,10 +18544,10 @@
   },
   {
     "at": "2026-12-12T13:45:09.781Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a.jsonl:911: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
     },
     "seq": 1039,
@@ -18558,10 +18558,10 @@
   },
   {
     "at": "2026-12-12T13:45:49.680Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "the build's cost was not recorded: /home/node/.claude/projects/-workspaces-clarity-language/47a24b50-f18d-40ef-82c1-5e97e95ef36a/subagents/agent-a40102760403fb164.jsonl:177: not a JSON line: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
     },
     "seq": 1040,
@@ -18572,10 +18572,10 @@
   },
   {
     "at": "2026-12-12T13:47:34.197Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-failed",
+      "kind": "session-landing-failed",
       "reason": "the build's cost was not recorded: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
     },
     "seq": 1041,
@@ -18586,10 +18586,10 @@
   },
   {
     "at": "2026-12-12T13:49:14.862Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -18599,7 +18599,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 71
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 20.175531799999995
       }
@@ -18612,7 +18612,7 @@
   },
   {
     "at": "2026-12-12T13:49:14.898Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
       "kind": "finishing"
@@ -18625,7 +18625,7 @@
   },
   {
     "at": "2026-12-12T13:49:14.920Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:49:14.913Z",
       "id": "fail-loudly-baseline-zero",
@@ -18642,11 +18642,11 @@
   },
   {
     "at": "2026-12-12T13:49:14.941Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:49:14.934Z",
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
       "step": "merged",
       "tip": "f7517cad3ae482964c81d7949107b177809b7748"
@@ -18659,7 +18659,7 @@
   },
   {
     "at": "2026-12-12T13:49:14.971Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:49:14.961Z",
       "id": "fail-loudly-baseline-zero",
@@ -18676,7 +18676,7 @@
   },
   {
     "at": "2026-12-12T13:49:15.077Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:49:15.073Z",
       "id": "fail-loudly-baseline-zero",
@@ -18693,7 +18693,7 @@
   },
   {
     "at": "2026-12-12T13:49:18.085Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:49:18.081Z",
       "id": "fail-loudly-baseline-zero",
@@ -18710,7 +18710,7 @@
   },
   {
     "at": "2026-12-12T13:52:55.686Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
       "kind": "spend-recorded",
@@ -18735,7 +18735,7 @@
   },
   {
     "at": "2026-12-12T13:53:00.416Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
       "kind": "spend-recorded",
@@ -18760,7 +18760,7 @@
   },
   {
     "at": "2026-12-12T13:53:00.456Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:53:00.447Z",
       "id": "fail-loudly-baseline-zero",
@@ -18777,7 +18777,7 @@
   },
   {
     "at": "2026-12-12T13:53:00.687Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:53:00.680Z",
       "id": "fail-loudly-baseline-zero",
@@ -18794,7 +18794,7 @@
   },
   {
     "at": "2026-12-12T13:53:04.173Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:53:04.165Z",
       "id": "fail-loudly-baseline-zero",
@@ -18811,7 +18811,7 @@
   },
   {
     "at": "2026-12-12T13:53:04.524Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
       "kind": "done"
@@ -18824,10 +18824,10 @@
   },
   {
     "at": "2026-12-12T13:53:07.562Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 1055,
@@ -18838,11 +18838,11 @@
   },
   {
     "at": "2026-12-12T13:53:07.592Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T13:53:07.585Z",
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "984aefd2da3dd269e0888a0a5d5f55d9d6cddac9",
       "step": "pushed",
       "tip": "f7517cad3ae482964c81d7949107b177809b7748"
@@ -18855,10 +18855,10 @@
   },
   {
     "at": "2026-12-12T13:53:07.892Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1057,
@@ -18869,10 +18869,10 @@
   },
   {
     "at": "2026-12-12T13:53:08.064Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1058,
@@ -18883,10 +18883,10 @@
   },
   {
     "at": "2026-12-12T13:53:08.075Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "fail-loudly-baseline-zero",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1059,
     "subject": {
@@ -18896,10 +18896,10 @@
   },
   {
     "at": "2026-12-12T13:54:36.019Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 72
@@ -18915,10 +18915,10 @@
   },
   {
     "at": "2026-12-12T14:04:42.410Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -18928,7 +18928,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 71
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 10.8215478
       }
@@ -18941,7 +18941,7 @@
   },
   {
     "at": "2026-12-12T14:04:42.453Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
       "kind": "finishing"
@@ -18954,7 +18954,7 @@
   },
   {
     "at": "2026-12-12T14:04:42.478Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:04:42.471Z",
       "id": "lean-tests-cli-lint",
@@ -18971,11 +18971,11 @@
   },
   {
     "at": "2026-12-12T14:04:42.499Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:04:42.494Z",
       "id": "lean-tests-cli-lint",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
       "step": "merged",
       "tip": "f984aefe84503de27c768187f390e1c7640c661c"
@@ -18988,7 +18988,7 @@
   },
   {
     "at": "2026-12-12T14:04:42.523Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:04:42.516Z",
       "id": "lean-tests-cli-lint",
@@ -19005,7 +19005,7 @@
   },
   {
     "at": "2026-12-12T14:04:42.605Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:04:42.601Z",
       "id": "lean-tests-cli-lint",
@@ -19022,7 +19022,7 @@
   },
   {
     "at": "2026-12-12T14:04:45.182Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:04:45.176Z",
       "id": "lean-tests-cli-lint",
@@ -19039,10 +19039,10 @@
   },
   {
     "at": "2026-12-12T14:04:45.546Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 72
@@ -19058,7 +19058,7 @@
   },
   {
     "at": "2026-12-12T14:06:34.250Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
       "kind": "spend-recorded",
@@ -19083,7 +19083,7 @@
   },
   {
     "at": "2026-12-12T14:06:34.277Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:06:34.272Z",
       "id": "lean-tests-cli-lint",
@@ -19100,7 +19100,7 @@
   },
   {
     "at": "2026-12-12T14:06:34.432Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:06:34.427Z",
       "id": "lean-tests-cli-lint",
@@ -19117,7 +19117,7 @@
   },
   {
     "at": "2026-12-12T14:06:34.670Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:06:34.665Z",
       "id": "lean-tests-cli-lint",
@@ -19134,7 +19134,7 @@
   },
   {
     "at": "2026-12-12T14:06:34.882Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
       "kind": "done"
@@ -19147,10 +19147,10 @@
   },
   {
     "at": "2026-12-12T14:06:37.283Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 1074,
@@ -19161,11 +19161,11 @@
   },
   {
     "at": "2026-12-12T14:06:37.313Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:06:37.308Z",
       "id": "lean-tests-cli-lint",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "bc91f8249d4912542b7995b2d47dd37472427874",
       "step": "pushed",
       "tip": "f984aefe84503de27c768187f390e1c7640c661c"
@@ -19178,10 +19178,10 @@
   },
   {
     "at": "2026-12-12T14:06:37.581Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1076,
@@ -19192,10 +19192,10 @@
   },
   {
     "at": "2026-12-12T14:06:37.731Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1077,
@@ -19206,10 +19206,10 @@
   },
   {
     "at": "2026-12-12T14:06:37.737Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "lean-tests-cli-lint",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1078,
     "subject": {
@@ -19236,10 +19236,10 @@
   },
   {
     "at": "2026-12-12T14:31:12.962Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -19249,7 +19249,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 72
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 8.472718600000002
       }
@@ -19262,7 +19262,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.008Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
       "kind": "finishing"
@@ -19275,7 +19275,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.032Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:13.025Z",
       "id": "areas-major-only",
@@ -19292,11 +19292,11 @@
   },
   {
     "at": "2026-12-12T14:31:13.057Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:13.049Z",
       "id": "areas-major-only",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "bc91f8249d4912542b7995b2d47dd37472427874",
       "step": "merged",
       "tip": "49f91ad82dddef69098f5ee6ee5febfb45d7182b"
@@ -19309,7 +19309,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.093Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:13.082Z",
       "id": "areas-major-only",
@@ -19326,7 +19326,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.173Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:13.165Z",
       "id": "areas-major-only",
@@ -19343,7 +19343,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.322Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:13.317Z",
       "id": "areas-major-only",
@@ -19360,7 +19360,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.616Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:13.612Z",
       "id": "areas-major-only",
@@ -19377,7 +19377,7 @@
   },
   {
     "at": "2026-12-12T14:31:13.858Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
       "kind": "done"
@@ -19390,10 +19390,10 @@
   },
   {
     "at": "2026-12-12T14:31:16.595Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 1089,
@@ -19404,11 +19404,11 @@
   },
   {
     "at": "2026-12-12T14:31:16.619Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:31:16.614Z",
       "id": "areas-major-only",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "f9aa9609d6a962f366913cccf7e73808406416cb",
       "step": "pushed",
       "tip": "49f91ad82dddef69098f5ee6ee5febfb45d7182b"
@@ -19421,10 +19421,10 @@
   },
   {
     "at": "2026-12-12T14:31:16.861Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1091,
@@ -19435,10 +19435,10 @@
   },
   {
     "at": "2026-12-12T14:31:16.985Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1092,
@@ -19449,10 +19449,10 @@
   },
   {
     "at": "2026-12-12T14:31:16.992Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "areas-major-only",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1093,
     "subject": {
@@ -19462,10 +19462,10 @@
   },
   {
     "at": "2026-12-12T14:38:12.909Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -19475,7 +19475,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 72
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 20.465979600000008
       }
@@ -19488,7 +19488,7 @@
   },
   {
     "at": "2026-12-12T14:38:12.951Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
       "kind": "finishing"
@@ -19501,7 +19501,7 @@
   },
   {
     "at": "2026-12-12T14:38:12.973Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:38:12.966Z",
       "id": "runner-settings-in-store",
@@ -19518,11 +19518,11 @@
   },
   {
     "at": "2026-12-12T14:38:12.991Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:38:12.985Z",
       "id": "runner-settings-in-store",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "f9aa9609d6a962f366913cccf7e73808406416cb",
       "step": "merged",
       "tip": "b0dd3548c245f2ea679917e4d65616f3d81d8153"
@@ -19535,7 +19535,7 @@
   },
   {
     "at": "2026-12-12T14:38:13.014Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:38:13.006Z",
       "id": "runner-settings-in-store",
@@ -19552,7 +19552,7 @@
   },
   {
     "at": "2026-12-12T14:38:13.069Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:38:13.064Z",
       "id": "runner-settings-in-store",
@@ -19569,7 +19569,7 @@
   },
   {
     "at": "2026-12-12T14:39:36.755Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
       "kind": "session-added",
@@ -19583,7 +19583,7 @@
   },
   {
     "at": "2026-12-12T14:39:36.776Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:39:36.771Z",
       "id": "runner-settings-in-store",
@@ -19600,7 +19600,7 @@
   },
   {
     "at": "2026-12-12T14:41:49.751Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
       "kind": "spend-recorded",
@@ -19625,7 +19625,7 @@
   },
   {
     "at": "2026-12-12T14:41:49.780Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:41:49.773Z",
       "id": "runner-settings-in-store",
@@ -19642,7 +19642,7 @@
   },
   {
     "at": "2026-12-12T14:41:49.962Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:41:49.955Z",
       "id": "runner-settings-in-store",
@@ -19657,7 +19657,7 @@
   },
   {
     "at": "2026-12-12T14:41:49.981Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:41:49.976Z",
       "id": "runner-settings-in-store",
@@ -19674,7 +19674,7 @@
   },
   {
     "at": "2026-12-12T14:41:50.225Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:41:50.219Z",
       "id": "runner-settings-in-store",
@@ -19691,7 +19691,7 @@
   },
   {
     "at": "2026-12-12T14:41:50.580Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
       "kind": "done"
@@ -19704,10 +19704,10 @@
   },
   {
     "at": "2026-12-12T14:41:53.534Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 1108,
@@ -19718,11 +19718,11 @@
   },
   {
     "at": "2026-12-12T14:41:53.553Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T14:41:53.548Z",
       "id": "runner-settings-in-store",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
       "step": "pushed",
       "tip": "b0dd3548c245f2ea679917e4d65616f3d81d8153"
@@ -19735,10 +19735,10 @@
   },
   {
     "at": "2026-12-12T14:41:53.830Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1110,
@@ -19749,10 +19749,10 @@
   },
   {
     "at": "2026-12-12T14:41:53.958Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1111,
@@ -19763,10 +19763,10 @@
   },
   {
     "at": "2026-12-12T14:41:53.965Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "runner-settings-in-store",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1112,
     "subject": {
@@ -19776,10 +19776,10 @@
   },
   {
     "at": "2026-12-12T14:43:18.013Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 73
@@ -19812,10 +19812,10 @@
   },
   {
     "at": "2026-12-12T14:47:24.034Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "prose-in-step-section-stamp",
-      "kind": "here-claimed",
+      "kind": "session-claimed",
       "reading": {
         "resets_at": "2026-12-15T03:00:00.000Z",
         "used": 73
@@ -19876,10 +19876,10 @@
   },
   {
     "at": "2026-12-12T15:02:21.450Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
-      "kind": "here-spent",
+      "kind": "session-spent",
       "spent": {
         "after": {
           "resets_at": "2026-12-15T03:00:00.000Z",
@@ -19889,7 +19889,7 @@
           "resets_at": "2026-12-15T03:00:00.000Z",
           "used": 73
         },
-        "interactive": true,
+        "sessionBuild": true,
         "step": "phase 1",
         "usd": 7.914461399999997
       }
@@ -19902,7 +19902,7 @@
   },
   {
     "at": "2026-12-12T15:02:21.527Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
       "kind": "finishing"
@@ -19915,7 +19915,7 @@
   },
   {
     "at": "2026-12-12T15:02:21.564Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:21.548Z",
       "id": "session-builds-rename",
@@ -19932,11 +19932,11 @@
   },
   {
     "at": "2026-12-12T15:02:21.594Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:21.584Z",
       "id": "session-builds-rename",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "f6f52894b76e12d9077ec4b3712c5157b917cc86",
       "step": "merged",
       "tip": "61bfe15a2f1565c24b408fd35afdf5f8a03b9ed1"
@@ -19949,7 +19949,7 @@
   },
   {
     "at": "2026-12-12T15:02:21.632Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:21.618Z",
       "id": "session-builds-rename",
@@ -19966,7 +19966,7 @@
   },
   {
     "at": "2026-12-12T15:02:21.733Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:21.721Z",
       "id": "session-builds-rename",
@@ -19983,7 +19983,7 @@
   },
   {
     "at": "2026-12-12T15:02:22.037Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "kind": "settings-reload",
       "on": true,
@@ -19997,7 +19997,7 @@
   },
   {
     "at": "2026-12-12T15:02:22.065Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:22.057Z",
       "id": "session-builds-rename",
@@ -20014,7 +20014,7 @@
   },
   {
     "at": "2026-12-12T15:02:22.624Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:22.609Z",
       "id": "session-builds-rename",
@@ -20031,7 +20031,7 @@
   },
   {
     "at": "2026-12-12T15:02:23.153Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
       "kind": "done"
@@ -20044,10 +20044,10 @@
   },
   {
     "at": "2026-12-12T15:02:28.873Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "merged"
     },
     "seq": 1129,
@@ -20058,11 +20058,11 @@
   },
   {
     "at": "2026-12-12T15:02:28.902Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "at": "2026-12-12T15:02:28.890Z",
       "id": "session-builds-rename",
-      "kind": "here-landing-begun",
+      "kind": "session-landing-begun",
       "main": "9a265c369f3bf78e40717d4250011d73f58f1f0e",
       "step": "pushed",
       "tip": "61bfe15a2f1565c24b408fd35afdf5f8a03b9ed1"
@@ -20075,10 +20075,10 @@
   },
   {
     "at": "2026-12-12T15:02:29.191Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "pushed"
     },
     "seq": 1131,
@@ -20089,10 +20089,10 @@
   },
   {
     "at": "2026-12-12T15:02:29.342Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
-      "kind": "here-landing",
+      "kind": "session-landing",
       "step": "branch-deleted"
     },
     "seq": 1132,
@@ -20103,10 +20103,10 @@
   },
   {
     "at": "2026-12-12T15:02:29.355Z",
-    "by": "here",
+    "by": "session",
     "command": {
       "id": "session-builds-rename",
-      "kind": "here-ended"
+      "kind": "session-ended"
     },
     "seq": 1133,
     "subject": {
