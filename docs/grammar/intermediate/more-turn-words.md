@@ -132,7 +132,40 @@ A tone mark, like the [question tone](/questions#question-tone) `?`, changes onl
 ### Stacking two act words {#stacked-acts}
 <!-- Agent summary: two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act). Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). `yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. 4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act). Named cells: `yal yel` rhetorical question (`yal yel ?zar vegemal.` = Who cares?, nobody does; no reply owed), `yal yol` *Note that…*, `yal yul` said anyway, `yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer), `yel yol` question demanded as an order, `yel yul` question that hopes for *no*, `yol yal` order stated as fact, `yol yel` request (*Could you…?*), `yol yul` teasing (do), `yul yal` house rule, `yul yel` *Must you?* (forbids; no answer owed), `yul yol` sarcastic (don't). Ending pairs: `yom yel` soft request that sounds like a question; `yol yem` firm command that sounds like a gentle ask; `yol yom` a *please* that is not optional; `yom yol` soft offer; `yor yal` rule for now; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*; `yam yel` musing; `yar yel` rhetorical for now; `yal yem` sounds like idle wondering; `yal yer` sounds like a check; `yem yal` gentle quiz. ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/speech/more-turns.ts)
+row sentence.leftEdge.ForceStack | placement | allowed
+  template: [sentence] act:y sound:y
+  reads: frame:force | family force | key edge:force
+  predicate: stackKind (kept as code)
+  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
+  accept: yol yel vabuvul dubogal zawan.
+row sentence.leftEdge.ForceAnswer | placement | allowed
+  template: [sentence] statement:y question:y
+  act: when act root a, inner root e
+  reads: frame:force | family force | key edge:force
+  also cites: more-turn-words.md#stacked-acts
+  accept: yal yel ?zar vegemal.
+row sentence.leftEdge.ForceQuiz | placement | allowed
+  template: [sentence] question:y statement:y
+  act: when act root e, inner root a
+  reads: frame:force | family force | key edge:force
+  also cites: more-turn-words.md#stacked-acts
+  accept: yel yal ?zar dubogal vabuvul.
+row force.ask.rhetorical | predicate | allowed
+  slot: y
+  reads: frame:force | family force | key ask:rhetorical
+  predicate: isQuestionForce (kept as code)
+  accept: yal yel ?zar vegemal.
+row reserved.betweenStackedActs | predicate | closed | rejects turnMidSentence
+  slot: y ; y
+  predicate: diagnoseParseError (kept as code)
+  decision: D-59
+  advice: Put nothing between the two act words; a call, a reaction or a hook goes before the first.
+  reject: yel al yol zazozon vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker can take it up](/clause#which-covers-which) · Doubling: stronger*
+<!-- /trait-badge -->
 
 People often do one act while sounding like another. *Could you pass the salt?* is a request that sounds like a question. *We don't hit in this house* is a prohibition that sounds like a statement. Two different act words say both: the *first* is what you really do, and the *second* is how it sounds.
 
