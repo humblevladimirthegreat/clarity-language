@@ -188,7 +188,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
   }
 }
 
-/** A hook, or the likeness `/w/` word (`wewem`, `wewel`), takes its landmark as a `bl-` word (hooks.md#extra-noun). */
+/** A hook, or the likeness `/w/` word (`wewem`), takes its landmark as a `bl-` word (hooks.md#extra-noun). */
 function hostsLandmark(word: LexWord): boolean {
   return word.family.kind === "hook" || (word.pos === "w" && word.overlay?.kind === "likeness");
 }
@@ -303,6 +303,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   enforceWordRow("retiredIntentionRoot", word, tables);
   enforceWordRow("retiredDeonticRoot", word, tables);
   enforceWordRow("retiredPurposeHinge", word, tables);
+  // `wewel` has no closed reading (relations.md#like-nothing-else); raised here, before `enforceLocks` calls its `bl-` model hostless.
+  enforceWordRow("likenessDegreeClosed", word, tables);
   // `/th/` + number (number-roles.md#number-as-stance-by-marker): `+` likelihood, `_` source, `#N` Nth-hand from 2.
   if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
   if (word.pos === "w" && word.family.kind === "number") {

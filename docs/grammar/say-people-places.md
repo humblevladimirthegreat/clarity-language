@@ -794,9 +794,9 @@ Some English words have a second or third sense that a published root already ha
 **Compare with:** *ride* as a bus trip is `vebaval` ([sense nouns](#sense-nouns)). *Special* as *unusual* is a rank above the bar ([bar words](say-amounts.md#bar-words)). *Fair* in *a fair price* is `gulurom`, and *fairly* as *quite* is `wadowem`.
 
 ### Other, another, different {#other-different}
-<!-- Agent summary: *another* / *the other one* → `zur` (something else) after the kind, same role letter (`zazozon dodozel dur vayebel.` = sees another dog). *Similar to* = `gewem` + `/b/`; *similarly* = `hewem` + `/b/`; plain *like* stays `gewem` / `hewem`; `gewel` / `hewel` = the match is exact (*exactly like*, *just like*). Denied: `gewem blalazun gul` different, `hewem blalazun hul` differently, `zazozon zalazun zal gewem gul` differ. How much they differ → measured differential. -->
+<!-- Agent summary: *another* / *the other one* → `zur` (something else) after the kind, same role letter (`zazozon dodozel dur vayebel.` = sees another dog). *Similar to* = `gewem` + `/b/`; *similarly* = `hewem` + `/b/`; plain *like* stays `gewem` / `hewem`; `wuhuram gewem` / `wuhuram hewem` = the match is exact (*exactly like*, *just like*); `gewel` / `hewel` = like that model and nothing else. Denied: `gewem blalazun gul` different, `hewem blalazun hul` differently, `zazozon zalazun zal gewem gul` differ. How much they differ → measured differential. -->
 
-**Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Exactly like](/relations#exactly-like) · [Different from](#different)
+**Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Exactly like](/relations#exactly-like) · [Like the model and nothing else](/relations#like-nothing-else) · [Different from](#different)
 
 English *another dog* and *the other one* name something other than the ones you were already talking about. Put **`zur`** (*something else*) after the kind: `zodozel zur` is *another dog*. Both words carry the same role letter, so in `/d/` they are `dodozel dur`:
 
@@ -806,13 +806,14 @@ English *another dog* and *the other one* name something other than the ones you
 >
 > "Azozon sees another dog."
 
-Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Deny it for *different* and *differently*, closing the `gewem` phrase with **`gul`** and the `hewem` phrase with **`hul`**. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`. The `-l` forms `hewel` / `gewel` add that the match is exact, for *exactly like* and *just like*.
+Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Deny it for *different* and *differently*, closing the `gewem` phrase with **`gul`** and the `hewem` phrase with **`hul`**. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`. Put *completely*, `wuhuram`, before either one to say the match is exact, for *exactly like* and *just like*. The `-l` forms `hewel` / `gewel` say something else: the model is the only one, as in *like Alazun and no one else*.
 
 | English | Ageben |
 |---------|--------|
 | *similar* (*similar to Alazun*) | `gewem blalazun` |
 | *similarly* (*walks like Alazun*) | `hewem blalazun` |
-| *exactly like* / *just like* (*walks exactly like Alazun*) | `hewel blalazun`; on a noun, `gewel blalazun` |
+| *exactly like* / *just like* (*walks exactly like Alazun*) | `wuhuram hewem blalazun`; on a noun, `wuhuram gewem blalazun` |
+| *like … and no one else* (*walks like Alazun and no one else*) | `hewel blalazun`; on a noun, `gewel blalazun` |
 | *different* (*different from Alazun*) | `gewem blalazun gul` |
 | *differently* | `hewem blalazun hul` |
 | *differ* (*Azozon and Alazun differ*) | `zazozon zalazun zal gewem gul` |

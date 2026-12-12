@@ -487,7 +487,7 @@ function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
  * A plain content word on **-r** that resumes a relation word means that relation again (say-people-places.md: after
  * `hewem`, *like*, `zuzewel gewer` is *a studio mic is that way*, glossed `g-←like`), so its values take the resumed
  * word's gloss, through a resume of a resume to the first word, as the parser glosses the resume, not the root's own
- * sense on another ending (`ewel`, *exactly like*). A `-r` linker takes its resumed linker's gloss the same way
+ * sense on another ending (`ewel`, *like* on `-l`, closed). A `-r` linker takes its resumed linker's gloss the same way
  * (`linkerLink`, read.ts).
  */
 export function resumedRelation(word: LexWord, here: Here, values: Record<string, string> | undefined): void {

@@ -145,7 +145,7 @@ describe("buildNotes", () => {
     for (const key of ["omal@universality", "omar@universality", "eyur@universality", "eyul@universality", "evul@universality", "evur@universality"]) {
       assert.ok(!keys.has(key), key);
     }
-    // ewel reads *like* in the cite slot, taught as *exactly-like*: its own slot note.
+    // ewel reads *like* in the cite slot, taught as *like.closed*: its own slot note.
     const ewel = notes.slots.find((n) => n.key === "ewel@same-role-words");
     assert.ok(ewel);
     assert.deepEqual(ewel.tags.filter((t) => t.startsWith("ageben::pos::")), ["ageben::pos::cite"]);

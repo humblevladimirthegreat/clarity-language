@@ -196,7 +196,7 @@ Ahelan sings only if Alazun sits.	only if	form:blarl	the *only if* row spells th
 Ahelan sings if and only if Alazun sits.	if and only if	form:blarl	the *iff* row spells the whole-sentence condition
 Ahelan sings if and only if Alazun sits.	if and only if	form:thewum	*if and only if* spells the hinge that puts neither side first
 Ahelan sits and then Uzozen walks.	and then	form:xan	*and then* between clauses spells the sequence join
-Ahelan sings exactly like Alazun.	exactly like	form:hewel	*exactly like* is one slot that spells the exact-match likeness word
+Ahelan sings exactly like Alazun.	exactly like	form:wuhuram	*exactly like* is one slot that spells the degree word *completely* before the likeness word
 # Example cells are not cues: a table column headed Example gives none (only an English column does)
 Ahelan swims like a duck.	like	link:relations.md#likeness	an example phrase in a contrast table (*like a duck*) once took the whole slot
 Ahelan swims like a duck.	duck	no-gap	the noun after *like* keeps its own root

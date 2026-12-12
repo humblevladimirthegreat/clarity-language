@@ -107,7 +107,7 @@ describe("morphGlossLine — SHARED only where it can describe the join", () => 
   });
   it("reads a likeness /w/ pair as grading the adjective against its /b/ model", () => {
     expectLine("zodozel wewem blohahal gelazem vowurol.", "[z-dog | [[w-like | bl-house] | g-big]] | v-walk");
-    expectLine("zodozel wewel blohahal gelazem vowurol.", "[z-dog | [[w-exactly-like | bl-house] | g-big]] | v-walk");
+    expectLine("zodozel wuhuram wewem blohahal gelazem vowurol.", "[z-dog | [w-completely | [w-like | bl-house] | g-big]] | v-walk");
   });
   it("leaves an /h/ after a /ɡ/ join on the verb", () => {
     expectLine("zodozel gerulol gamezem gal hahunom vowurol.", "[z-dog | [g-red | g-small | g-and]] | h-intensity | v-walk");
@@ -494,9 +494,9 @@ describe("morphGlossLine — tags, xuen, hewel, pointer anchors", () => {
   it("xuen tells a sequence last first (clause-sequence.md#sequence)", () => {
     expectLine("zazozon vehohel xuon zazozor vowurol.", "[z-Azozon | v-sit | x-and-before-that | z-←Azozon | v-walk]");
   });
-  it("hewel / gewel are exactly like (relations.md#exactly-like)", () => {
-    expectLine("zazozon hewel bladozal vowurol.", "z-Azozon | [h-exactly-like | bl-duck] | v-walk");
-    expectLine("zohahal gewel blazozon.", "z-house | [g-exactly-like | bl-Azozon]");
+  it("hewel / gewel are like the model alone, closed as ewel is (relations.md#like-nothing-else)", () => {
+    expectLine("zazozon hewel bladozal vowurol.", "z-Azozon | [h-like.closed | bl-duck] | v-walk");
+    expectLine("zohahal gewel blazozon.", "z-house | [g-like.closed | bl-Azozon]");
   });
   it("a viewpoint lateral's -r resumes its facing anchor (viewpoint.md#a-side-of-a-facing-person)", () => {
     expectLine("zazozon vowurol. zalazun vehohel hewuhothazozor.", "z-Azozon | v-walk . z-Alazun | v-sit | h-west-th-←Azozon");

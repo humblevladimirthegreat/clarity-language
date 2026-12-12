@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a tool crib
   introduces: >-
-    Hosted pair for likeness **`hewem`**, exactly like **`hewel`** / **`gewel`**, exchange **`heham`**, proxy
+    Hosted pair for likeness **`hewem`**, exactly like **`wuhuram hewem`**, like and nothing else **`hewel`** / **`gewel`**, exchange **`heham`**, proxy
     **`hanem`**
   notes: >-
     Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
@@ -207,56 +207,51 @@ English *as … as* is about how far two things have a quality, and you already 
 |--------|-----|---------|--------------|-----|
 | **`hewem` / `gewem`** | resemblance to a model | *like* | `ewel` *mirror* | 🪞: the image is of the model |
 
-#### Exactly like (`hewel` / `gewel`) {#exactly-like}
-<!-- Agent summary: exact match to a model = the likeness relation word ending in `-l`: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks exactly like a duck), `gewel` on a noun (`zohahal gewel blazozon` = a house just like Azozon's). Model = the `bl-` word right after it; the event or thing is still real. `-m` (`hewem`, `gewem`) = resembles the model; `-l` = matches it exactly. *As … as* takes the same `-l`: `wewel` + model as a `bl-` word + `/ɡ/` adjective, all right after the noun = *exactly as … as* (`zodozel wewel bladozal gelazem vowurol.`), where `wewem` = *about as … as*. A degree word before `hewem` grades the match instead (`wamezem hewem bladozal` = a bit like a duck). Cue: `-l` ≈ locked. -->
+#### Exactly like (`wuhuram hewem`) {#exactly-like}
+<!-- Agent summary: *exactly like* a model = the degree word `wuhuram` *completely* (very-and-slightly#grading-a-quality) right before the likeness word, where `welazem` goes: `wuhuram hewem` on the event (`zazozon wuhuram hewem bladozal vowurol.` = Azozon walks exactly like a duck), `wuhuram gewem` on a noun (`zohahal wuhuram gewem blazozon` = a house just like Azozon's). Model = the `bl-` word right after `hewem` / `gewem`; the event or thing is still real. *Exactly as … as* = `wuhuram` before `wewem`, the `bl-` model still right after `wewem` (`zodozel wuhuram wewem bladozal gelazem vowurol.` = a dog exactly as big as a duck walks). A weaker degree word grades the match the same way (`wamezem hewem bladozal` = a bit like a duck). -->
 
-The likeness words above, `hewem` and `gewem`, end in `-m`: the event or thing resembles the model. When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun. The model still sits in a `bl-` word right after it, and the event or thing is still real, but now it matches the model exactly. (cue: think of `-l` as *locked*: the reflection matches the model line for line)
+When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), grade the likeness word with [`wuhuram`](very-and-slightly.md#grading-a-quality) *completely*. It goes right before `hewem` or `gewem`, where `welazem` went above, and it says the resemblance holds in full. The model still sits in a `bl-` word right after the likeness word, and the event or thing is still real.
 
-Here is one walk with each ending. Watch the last letter of the relation word:
-
-> `zazozon hewem bladozal vowurol.`
+> `zazozon wuhuram hewem bladozal vowurol.`
 >
-> z-Azozon | [h-like | bl-duck] | v-walk
->
-> "Azozon walks like a duck."
-
-> `zazozon hewel bladozal vowurol.`
->
-> z-Azozon | [h-exactly-like | bl-duck] | v-walk
+> z-Azozon | [[w-completely | h-like] | bl-duck] | v-walk
 >
 > "Azozon walks exactly like a duck."
 
-On a noun, `gewem` and `gewel` make the same split:
-
-> `zohahal gewem blazozon`
+> `zohahal wuhuram gewem blazozon`
 >
-> z-house | [g-like | bl-Azozon]
->
-> "A house like Azozon's."
-
-> `zohahal gewel blazozon`
->
-> z-house | [g-exactly-like | bl-Azozon]
+> z-house | [[w-completely | g-like] | bl-Azozon]
 >
 > "A house just like Azozon's."
 
-The form for *as … as* takes the same `-l`. Above, `wewem` says *about as … as*. **`wewel`** in the same place says *exactly as … as*.
+English *exactly as … as* is built the same way. `wuhuram` goes before `wewem`, and the `bl-` model still sits right after `wewem`.
 
-> `zodozel wewem bladozal gelazem vowurol.`
+> `zodozel wuhuram wewem bladozal gelazem vowurol.`
 >
-> [z-dog | [[w-like | bl-duck] | g-big]] | v-walk
->
-> "A dog about as big as a duck walks."
-
-> `zodozel wewel bladozal gelazem vowurol.`
->
-> [z-dog | [[w-exactly-like | bl-duck] | g-big]] | v-walk
+> [z-dog | [w-completely | [w-like | bl-duck] | g-big]] | v-walk
 >
 > "A dog exactly as big as a duck walks."
 
-The model after `wewel` is `bladozal`, a `bl-` word, as it is after `wewem`, `hewel` and `gewel`.
+Any degree word goes in the same place, so a weaker one says how close the resemblance is (`wamezem hewem bladozal` *a bit like a duck*).
 
-**Related form:** a degree word before `hewem` grades the match instead (`wamezem hewem bladozal` *a bit like a duck*). It says how close the resemblance is, where `-l` says the match is exact.
+#### Like the model and nothing else (`hewel` / `gewel`) {#like-nothing-else}
+<!-- Agent summary: the likeness relation word on `-l` = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's). `hewem` leaves other models open. Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like). On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`. Cue: `-l` ≈ the list of models stops at B. -->
+
+With `hewem`, the `bl-` word names one model, and the walk may resemble other things too. End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l` ends the list of models at the `bl-` word)
+
+> `zazozon hewel bladozal vowurol.`
+>
+> z-Azozon | [h-like.closed | bl-duck] | v-walk
+>
+> "Azozon walks like a duck, and like nothing else."
+
+> `zohahal gewel blazozon`
+>
+> z-house | [g-like.closed | bl-Azozon]
+>
+> "A house like Azozon's and no one else's."
+
+On `/w/`, `wewel` is not a word. A dog as big as a duck is as big as everything else of that size, so saying the duck is the only model would say nothing more. For *exactly as … as*, put `wuhuram` before `wewem` (above).
 
 ### Exchange (*for*) {#exchange}
 <a id="in-exchange-for"></a>
@@ -370,7 +365,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *hammer* | `ohowel` | 🔨 |
 | *duck* | `adozal` | 🦆 |
-| *mirror* / *like* / *exactly-like* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l` is locked, a line-for-line match |
+| *mirror* / *like* / *like, and nothing else* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l` ends the list of models at the `bl-` word |
 | *in-exchange-for* | `heham` | 💱 from *currency-exchange*: the arrows swap one side for the other |
 | *on-behalf-of* | `hanem` | 🪪 from *id*: the card stands as their face |
 
@@ -388,6 +383,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *eraser* | `erewul` |
 | *find* | `vumewel` |
 | *very* / *big* | `welazem` / `gelazem` |
+| *completely* | `wuhuram` |
 | *haste* | `hadurom` |
 | *run* | `veruvol` |
 | *tell* | `vezuyol` |
@@ -399,11 +395,11 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **1.** *Ahelan runs exactly like a guard.*
 
 ::: details Show answer
-`zahelan hewel blagayul veruvol.`
+`zahelan wuhuram hewem blagayul veruvol.`
 
-z-Ahelan | [h-exactly-like | bl-guard] | v-run
+z-Ahelan | [[w-completely | h-like] | bl-guard] | v-run
 
-**Also correct:** `zahelan veruvol hewel blagayul.`
+**Also correct:** `zahelan veruvol wuhuram hewem blagayul.`
 :::
 
 **2.** *Ahelan pays money for a knife.*
@@ -433,13 +429,13 @@ z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 **5.** *Ahelan finds a mirror exactly as big as a hammer.*
 
 ::: details Show answer
-`zahelan dewel wewel blohowel gelazem vumewel.`
+`zahelan dewel wuhuram wewem blohowel gelazem vumewel.`
 
-z-Ahelan | [d-mirror | [[w-exactly-like | bl-hammer] | g-big]] | v-find
+z-Ahelan | [d-mirror | [w-completely | [w-like | bl-hammer] | g-big]] | v-find
 
-**`wewel`** says the sizes match exactly (`wewem` would be *about as big*); the model after it is a `bl-` word, as after `wewem`.
+**`wuhuram`** says the sizes match in full (`wewem` alone would be *about as big*); the model right after `wewem` is a `bl-` word.
 
-**Also correct:** `zahelan vumewel dewel wewel blohowel gelazem.`
+**Also correct:** `zahelan vumewel dewel wuhuram wewem blohowel gelazem.`
 :::
 
 **6.** *Azozon and Ahelan walk alike.*
@@ -481,9 +477,9 @@ z-Azozon | h-haste | v-walk | [h-like | bl-that-clause] | z-duck | v-run
 **4.** `zagayul dewel gewel blahelan vumewel.`
 
 ::: details Show answer
-z-guard | [d-mirror | [g-exactly-like | bl-Ahelan]] | v-find
+z-guard | [d-mirror | [g-like.closed | bl-Ahelan]] | v-find
 
-*The guard finds a mirror just like Ahelan's.*
+*The guard finds a mirror like Ahelan's and no one else's.*
 :::
 
 **5.** `zazozon welazem gewem bladozal.`
@@ -521,7 +517,7 @@ The `bl-` word right after **`hanem`** is the one acted for; the plain `/b/` is 
 
 z-Alazun | [h-like | bl-guard] | v-walk
 
-**`hewem`** (`-m`) says the walk resembles the guard's; **`hewel`** (`-l`) would claim it matches exactly.
+**`hewem`** (`-m`) says the walk resembles the guard's; **`hewel`** (`-l`) would add that it resembles nothing else.
 :::
 
 #### Fix it {#beginner-fix-it}

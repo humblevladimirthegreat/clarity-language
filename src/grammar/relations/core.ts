@@ -1,4 +1,4 @@
-// The rows of relations.md and social-ties.md (the relations family): likeness, exchange, proxy, exactly like and social ties;
+// The rows of relations.md and social-ties.md (the relations family): likeness (exactly like among it), exchange, proxy and social ties;
 // what the engines do today (filled in P2 of grammar-tables-comparatives-relations).
 import type { GrammarFile } from "../types.js";
 
@@ -33,7 +33,7 @@ export const grammar = {
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:w",
-        classNote: "The `/w/` word of a likeness pair (`wewem`, `wewel`); the pair reads as `slot:likeness`",
+        classNote: "The `/w/` word of a likeness pair (`wewem`); the pair reads as `slot:likeness`",
       },
       status: "allowed",
       cite: [
@@ -67,7 +67,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "The sentence doesn't say the dog is big, only that its size is about a house's." },
         { anchor: "relations.md#likeness", quote: "The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk." },
       ],
-      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewem blohahal gelazem.", "zodozel wewel bladozal gelazem vowurol."],
+      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewem blohahal gelazem.", "zodozel wuhuram wewem bladozal gelazem vowurol."],
       reject: [],
       differ: [
         ["zodozel wewem blohahal gelazem vowurol.", "zodozel zohahal zoem gelazem vowurol."],
@@ -105,9 +105,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "Unlike other `/w/` words, `wewem` hosts a `bl-` word: its model, which sits between `wewem` and the adjective." },
-        { anchor: "relations.md#exactly-like", quote: "The model after `wewel` is `bladozal`, a `bl-` word, as it is after `wewem`, `hewel` and `gewel`." },
+        { anchor: "relations.md#exactly-like", quote: "`wuhuram` goes before `wewem`, and the `bl-` model still sits right after `wewem`." },
       ],
-      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewel bladozal gelazem vowurol."],
+      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wuhuram wewem bladozal gelazem vowurol."],
       reject: [],
     },
     // A likeness `/w/` word with no bound `/b/` model right after it (a `gPackage`'s likeness
@@ -124,7 +124,7 @@ export const grammar = {
       accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [
         { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
-        { text: "zodozel wewel gelazem vowurol.", rejection: "likenessIntroduceModel" },
+        { text: "zodozel wuhuram wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
         { text: "zodozel wewem bohahal gelazem vowurol.", rejection: "likenessIntroduceModel" },
       ],
     },
@@ -202,7 +202,7 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- exactly like (`ewel`, the likeness set's `-l` member): the same keys as `ewem`'s rows ----
+    // ---- like B and nothing else (`ewel`, the likeness set's `-l` member, closed as same-role `ewel` is): the same keys as `ewem`'s rows ----
     {
       id: "overlay.ewel.h",
       shape: "word",
@@ -214,7 +214,10 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
-        { anchor: "relations.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
+        { anchor: "relations.md#like-nothing-else", quote: "End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun." },
+        { anchor: "relations.md#like-nothing-else", quote: "Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model." },
+        { anchor: "same-role-words.md#same-role-like", quote: "[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B." },
+        { anchor: "same-role-words.md#same-role-like", quote: "Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:" },
       ],
       accept: ["zazozon hewel bladozal vowurol."],
       reject: [],
@@ -229,23 +232,29 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
-        { anchor: "relations.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
+        { anchor: "relations.md#like-nothing-else", quote: "End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun." },
       ],
       accept: ["zohahal gewel blazozon", "zazozon gewel bladozal."],
       reject: [],
     },
+    // `wewel` has no closed reading: the likeness root on `/w/` + `-l` (its overlay row is gone, so the word reads as
+    // the content root `ewe`), raised before the `bl-` lock check would call its model hostless.
     {
-      id: "overlay.ewel.w",
+      id: "likenessDegreeClosed",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.likeness", root: "ewel" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:w" },
-      status: "allowed",
+      rejection: "likenessDegreeClosed",
+      slots: [{ letters: ["w"], root: "ewe", endings: ["l"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing.",
+      advice: "For *exactly as … as*, use `wuhuram wewem`.",
+      message: "wewel has no reading: a degree match with B matches every other thing of that degree; for exactly as … as, write wuhuram wewem (`zodozel wuhuram wewem bladozal gelazem`)",
       cite: [
-        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun." },
-        { anchor: "relations.md#exactly-like", quote: "**`wewel`** in the same place says *exactly as … as*." },
+        { anchor: "relations.md#like-nothing-else", quote: "On `/w/`, `wewel` is not a word." },
+        { anchor: "relations.md#like-nothing-else", quote: "A dog as big as a duck is as big as everything else of that size, so saying the duck is the only model would say nothing more." },
       ],
-      accept: ["zodozel wewel bladozal gelazem vowurol."],
-      reject: [],
+      accept: ["zodozel wuhuram wewem bladozal gelazem vowurol.", "zodozel wewem bladozal gelazem vowurol."],
+      reject: ["zodozel wewel bladozal gelazem vowurol.", "zodozel wewel bladozal gelazem."],
     },
 
     // ---- whose (`om` + `/b/`, social-ties.md) ----
@@ -307,6 +316,11 @@ export const grammar = {
         anchor: "relations.md#likeness",
         quote: "Use `wewem` with a `bl-` word when the sentence is about one thing and the other is only what you measure it against.",
         why: "It is advice on choosing between two forms; it states no rule on forms.",
+      },
+      {
+        anchor: "relations.md#beginner-ageben-to-english",
+        quote: "*The guard finds a mirror like Ahelan's and no one else's.*",
+        why: "It translates one practice answer; the `overlay.ewel.g` row states the reading.",
       },
       {
         anchor: "relations.md#beginner-ageben-to-english",
