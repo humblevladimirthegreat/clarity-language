@@ -1,11 +1,11 @@
 // The git line counts of one session's `tmp/state/full-runs.jsonl` line: what was committed between the HEAD it
 // started at and the HEAD it ended at.
-import { spawnSync } from "node:child_process";
+import { git, gitRaw, type GitRun } from "./git-run.ts";
 
 /** The HEAD commit of the checkout at `cwd`, or null when git cannot read it. */
-export function gitHead(cwd: string): string | null {
-  const r = spawnSync("git", ["rev-parse", "HEAD"], { cwd, encoding: "utf8" });
-  return r.status === 0 ? r.stdout.trim() || null : null;
+export function gitHead(cwd: string, run: GitRun = git): string | null {
+  const r = run(cwd, "rev-parse", "HEAD");
+  return r.ok ? r.out || null : null;
 }
 
 /** The line counts of a diff: files changed, lines added and removed (as `git diff --numstat` counts them), and lines modified. */
@@ -40,13 +40,13 @@ export function countDiff(text: string): LineStats {
  * (`countDiff`). Uncommitted changes are left out, so a user's edits in the checkout do not count. Only `head_end`
  * when `from` is null or git fails; empty when git cannot read HEAD.
  */
-export function sessionLineStats(cwd: string, from: string | null): Record<string, unknown> {
-  const head = gitHead(cwd);
+export function sessionLineStats(cwd: string, from: string | null, run?: GitRun): Record<string, unknown> {
+  const head = gitHead(cwd, run);
   if (!head) return {};
   if (!from) return { head_end: head };
-  const r = spawnSync("git", ["diff", "-U0", "-M", "--no-color", "--no-ext-diff", from, head], { cwd, encoding: "utf8", maxBuffer: 1 << 30 });
-  if (r.status !== 0) return { head_end: head };
-  return { head_end: head, ...countDiff(r.stdout) };
+  const r = (run ?? gitRaw)(cwd, "diff", "-U0", "-M", "--no-color", "--no-ext-diff", from, head);
+  if (!r.ok) return { head_end: head };
+  return { head_end: head, ...countDiff(r.out) };
 }
 
 /** What a changed path is, for counting a diff's lines by kind. */
@@ -126,10 +126,10 @@ function diffFiles(text: string, colored: boolean): DiffFile[] {
  * `--color-moved=zebra` matched to removed ones (old-side moved lines are part of `removed`). A rename `-M` pairs
  * counts only its edits. Every kind is present, with zeros when it has no lines; null when git fails.
  */
-export function lineKinds(cwd: string, from: string, to: string): Record<LineKind, KindLines> | null {
+export function lineKinds(cwd: string, from: string, to: string, run: GitRun = gitRaw): Record<LineKind, KindLines> | null {
   const diff = (config: string[], flags: string[]) => {
-    const r = spawnSync("git", ["-c", "core.quotePath=false", ...config, "diff", "-U0", "-M", "--no-ext-diff", ...flags, from, to], { cwd, encoding: "utf8", maxBuffer: 1 << 30 });
-    return r.status === 0 ? r.stdout : null;
+    const r = run(cwd, "-c", "core.quotePath=false", ...config, "diff", "-U0", "-M", "--no-ext-diff", ...flags, from, to);
+    return r.ok ? r.out : null;
   };
   const plainText = diff([], ["--no-color"]);
   if (plainText === null) return null;

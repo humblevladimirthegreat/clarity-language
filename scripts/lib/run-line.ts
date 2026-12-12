@@ -1,12 +1,12 @@
 // The fields every session line of tmp/state/full-runs.jsonl shares at schema 2 (scripts/lib/full-runs-line.ts): who
 // the session is (`startFields`, written on the start line) and what it did (`endFields`, added at exit). The phase owner's
 // launcher (scripts/conduct.ts) writes them, and the runner's agents do.
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 import { parseStoryText } from "./backlog.ts";
 import { RUN_LINE_SCHEMA } from "./full-runs-line.ts";
 import { lineKinds } from "./git-line-stats.ts";
+import { git, gitRaw, type GitRun } from "./git-run.ts";
 import { storyFile } from "./plan-paths.ts";
 import { heavyWaitMs } from "./run-line-join.ts";
 import { agentsByType, sessionSubagents, unitCosts } from "./session-agents.ts";
@@ -35,14 +35,16 @@ export function startFields(cwd: Checkout, id: string, role: string): Record<str
 }
 
 /** The commits in `from..to`; undefined when git fails. */
-function commitCount(cwd: string, from: string, to: string): number | undefined {
-  const r = spawnSync("git", ["rev-list", "--count", `${from}..${to}`], { cwd, encoding: "utf8" });
-  if (r.status !== 0) return undefined;
-  const n = Number(r.stdout.trim());
+function commitCount(cwd: string, from: string, to: string, run: GitRun): number | undefined {
+  const r = run(cwd, "rev-list", "--count", `${from}..${to}`);
+  if (!r.ok) return undefined;
+  const n = Number(r.out);
   return Number.isInteger(n) ? n : undefined;
 }
 
 export type EndInput = {
+  /** A git runner for the commit count and the line diffs; default: the real ones. */
+  git?: GitRun;
   /** The checkout the session ran in. */
   cwd: string;
   session: string;
@@ -67,9 +69,9 @@ export type EndInput = {
 export function endFields(o: EndInput): Record<string, unknown> {
   const fields: Record<string, unknown> = { wall_ms: o.end.getTime() - o.start.getTime() };
   if (o.headStart && o.headEnd) {
-    const commits = commitCount(o.cwd, o.headStart, o.headEnd);
+    const commits = commitCount(o.cwd, o.headStart, o.headEnd, o.git ?? git);
     if (commits !== undefined) fields["commits"] = commits;
-    const lines = lineKinds(o.cwd, o.headStart, o.headEnd);
+    const lines = lineKinds(o.cwd, o.headStart, o.headEnd, o.git ?? gitRaw);
     if (lines) fields["lines"] = lines;
   }
   const wait = heavyWaitMs({ start: o.start.toISOString(), end: o.end.toISOString() }, o.cwd, readHeavyRuns(o.mainRoot));

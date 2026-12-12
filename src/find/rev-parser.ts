@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 
 import type { ClassifyTables } from "../parse/classify.js";
 import { REPO_ROOT } from "../repo-paths.js";
+import { gitRaw, type GitRun } from "../../scripts/lib/git-run.ts";
 import type { Reading } from "../interpret/types.js";
 import type { FindParse, FindRead } from "./examples.js";
 import { hasScopeRecord, type ScopeParser } from "./scope-diff.js";
@@ -35,33 +36,22 @@ const ARCHIVE_PATHS = [
   "docs/grammar/.vitepress/lib/reading-order.json",
 ];
 
-function git(args: string[], cwd: string): Buffer {
-  return execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 30 });
-}
-
 /** Whether git exits 0; a non-zero exit is the answer no, and git failing to run at all throws. */
-function gitOk(args: string[], cwd: string): boolean {
-  try {
-    git(args, cwd);
-    return true;
-  } catch (error) {
-    if (typeof (error as { status?: unknown }).status === "number") return false;
-    throw error;
-  }
+function gitOk(run: GitRun, cwd: string, ...args: string[]): boolean {
+  const r = run(cwd, ...args);
+  if (!r.ok && r.reason === "spawn") throw new Error(`git ${args.join(" ")} did not run: ${r.out}`);
+  return r.ok;
 }
 
 /** Resolves REV to a commit and refuses one before the reader's frame order. */
-export function revCommit(rev: string, cwd = REPO_ROOT, flag = "--diff"): string {
-  let sha: string;
-  try {
-    sha = git(["rev-parse", "--verify", "--quiet", `${rev}^{commit}`], cwd).toString().trim();
-  } catch {
-    throw new FindDiffError(`${flag}: ${rev} is not a commit`);
-  }
-  const floorKnown = gitOk(["cat-file", "-e", `${READING_ORDER_COMMIT}^{commit}`], cwd);
+export function revCommit(rev: string, cwd = REPO_ROOT, flag = "--diff", run: GitRun = gitRaw): string {
+  const parsed = run(cwd, "rev-parse", "--verify", "--quiet", `${rev}^{commit}`);
+  if (!parsed.ok) throw new FindDiffError(`${flag}: ${rev} is not a commit`);
+  const sha = parsed.out.trim();
+  const floorKnown = gitOk(run, cwd, "cat-file", "-e", `${READING_ORDER_COMMIT}^{commit}`);
   const after = floorKnown
-    ? gitOk(["merge-base", "--is-ancestor", READING_ORDER_COMMIT, sha], cwd)
-    : gitOk(["cat-file", "-e", `${sha}:${READER_FILE}`], cwd);
+    ? gitOk(run, cwd, "merge-base", "--is-ancestor", READING_ORDER_COMMIT, sha)
+    : gitOk(run, cwd, "cat-file", "-e", `${sha}:${READER_FILE}`);
   if (!after) {
     throw new FindDiffError(
       `${flag}: ${rev} predates the reader's frame order (${READER_FILE} copies it from ${READING_ORDER_COMMIT}); pick a later commit`,
@@ -101,11 +91,13 @@ export async function importRevParser(module: string, rev: string, flag = "--dif
 }
 
 /** Extracts and bundles the parser and reader at REV and loads their exports. Throws `FindDiffError` naming `flag`. */
-export async function loadRevParser(rev: string, cwd = REPO_ROOT, flag = "--diff"): Promise<RevParser> {
-  const sha = revCommit(rev, cwd, flag);
+export async function loadRevParser(rev: string, cwd = REPO_ROOT, flag = "--diff", run: GitRun = gitRaw): Promise<RevParser> {
+  const sha = revCommit(rev, cwd, flag, run);
+  const tarFile = join(cwd, "tmp", "scratch", "find-rev", `${sha}.tar`);
   const dir = join(cwd, "tmp", "scratch", "find-rev", sha);
   const cleanup = () => {
     rmSync(dir, { recursive: true, force: true });
+    rmSync(tarFile, { force: true });
     process.off("SIGINT", onSigint);
   };
   const onSigint = () => {
@@ -116,9 +108,10 @@ export async function loadRevParser(rev: string, cwd = REPO_ROOT, flag = "--diff
   try {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    const paths = ARCHIVE_PATHS.filter((path) => gitOk(["cat-file", "-e", `${sha}:${path}`], cwd));
-    const tar = git(["archive", "--format=tar", sha, ...paths], cwd);
-    execFileSync("tar", ["-x", "-C", dir], { input: tar, stdio: ["pipe", "ignore", "pipe"], maxBuffer: 1 << 30 });
+    const paths = ARCHIVE_PATHS.filter((path) => gitOk(run, cwd, "cat-file", "-e", `${sha}:${path}`));
+    const archived = run(cwd, "archive", "--format=tar", "-o", tarFile, sha, ...paths);
+    if (!archived.ok) throw new Error(`git archive ${sha} failed: ${archived.out}`);
+    execFileSync("tar", ["-x", "-C", dir, "-f", tarFile], { stdio: ["ignore", "ignore", "pipe"], maxBuffer: 1 << 30 });
     if (existsSync(join(cwd, "node_modules"))) symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"), "dir");
     const outfile = join(dir, "dist", "parse-rev", "index.bundle.mjs");
     const entry = join(dir, "find-rev-entry.ts");

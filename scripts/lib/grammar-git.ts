@@ -1,23 +1,19 @@
 /**
  * Git helpers for comparing grammar pages with a revision (changed-sections, wording-only).
  */
-import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { headingSlug, headingText } from "../../src/lint/grammar-anchors.js";
+import { git, gitRaw, type GitRun } from "./git-run.ts";
 
 const GRAMMAR = "docs/grammar/";
 
-function git(args: string[]): string {
-  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
-}
-
 /** Fails loudly when `rev` does not name a commit. */
-export function checkRev(rev: string): void {
-  const r = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${rev}^{commit}`], { cwd: REPO_ROOT });
-  if (r.status !== 0) throw new Error(`not a revision: ${rev}`);
+export function checkRev(rev: string, run: GitRun = git): void {
+  const r = run(REPO_ROOT, "rev-parse", "--verify", "--quiet", `${rev}^{commit}`);
+  if (!r.ok) throw new Error(`not a revision: ${rev}`);
 }
 
 function isPage(path: string): boolean {
@@ -25,9 +21,14 @@ function isPage(path: string): boolean {
 }
 
 /** Grammar pages changed since `rev` (working tree included) plus untracked ones, repo-relative. */
-export function changedPages(rev: string, opts: { includeDeleted?: boolean } = {}): string[] {
-  const changed = git(["diff", "--name-only", rev, "--", GRAMMAR]).split("\n");
-  const untracked = git(["ls-files", "--others", "--exclude-standard", "--", GRAMMAR]).split("\n");
+export function changedPages(rev: string, opts: { includeDeleted?: boolean } = {}, run: GitRun = git): string[] {
+  const lines = (...args: string[]) => {
+    const r = run(REPO_ROOT, ...args);
+    if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
+    return r.out.split("\n");
+  };
+  const changed = lines("diff", "--name-only", rev, "--", GRAMMAR);
+  const untracked = lines("ls-files", "--others", "--exclude-standard", "--", GRAMMAR);
   return [...new Set([...changed, ...untracked])]
     .filter(Boolean)
     .filter(isPage)
@@ -44,20 +45,16 @@ export function pagePath(arg: string): string {
 }
 
 /** The page's text at `rev`, or null when it did not exist there. */
-export function showAt(rev: string, path: string): string | null {
-  const r = spawnSync("git", ["show", `${rev}:${path}`], { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
-  return r.status === 0 ? r.stdout : null;
+export function showAt(rev: string, path: string, run: GitRun = gitRaw): string | null {
+  const r = run(REPO_ROOT, "show", `${rev}:${path}`);
+  return r.ok ? r.out : null;
 }
 
 /** Every H2 / H3 id on every grammar page at `rev` → the pages that had it. */
-export function idsAt(rev: string): Map<string, string[]> {
-  const r = spawnSync("git", ["grep", "-n", "-E", "^#{2,3} ", rev, "--", GRAMMAR], {
-    cwd: REPO_ROOT,
-    encoding: "utf8",
-    maxBuffer: 1 << 28,
-  });
+export function idsAt(rev: string, run: GitRun = gitRaw): Map<string, string[]> {
+  const r = run(REPO_ROOT, "grep", "-n", "-E", "^#{2,3} ", rev, "--", GRAMMAR);
   const out = new Map<string, string[]>();
-  for (const line of r.stdout.split("\n")) {
+  for (const line of (r.ok ? r.out : "").split("\n")) {
     const m = /^[^:]+:([^:]+):\d+:#{2,3}\s+(.*)$/.exec(line);
     if (!m || !isPage(m[1]!)) continue;
     const custom = /\{#([^}]+)\}\s*$/.exec(m[2]!);
