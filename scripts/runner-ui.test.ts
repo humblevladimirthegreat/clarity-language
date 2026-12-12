@@ -843,18 +843,23 @@ describe("runner-ui server", () => {
 
   it("answers /api/status with the doctor's lines, run at most once a minute, cached between and refreshed behind the answer", async () => {
     let at = Date.parse("2026-12-10T09:00:00.000Z");
-    const own = await createRunnerUi({ root, port: 0, git: mockedGit(), now: () => new Date(at), doctor: async (r) => doctor(r, { git: noRepo() }) });
+    // Each run of the doctor, so the test awaits a run behind an answer by its promise, never by a poll.
+    const runs: Promise<unknown>[] = [];
+    const ran = (r: Parameters<typeof doctor>[0]) => {
+      const run = Promise.resolve(doctor(r, { git: noRepo() }));
+      runs.push(run);
+      return run;
+    };
+    const own = await createRunnerUi({ root, port: 0, git: mockedGit(), now: () => new Date(at), doctor: ran });
     const first = ui;
     ui = own;
     try {
       // The test root is no git repo and has no backup: the backup's note is left out, and every other line kept.
       const doctor = async () => (JSON.parse((await send("GET", "/api/status")).text) as { doctor: { check: string; subject: string; fix: string; severity: string }[] }).doctor.filter((l) => l.check !== "backup");
-      /** The doctor's lines once a run behind the answers has brought them to `want`'s length, polling for at most 30 s. */
-      const settled = async (want: number) => {
-        for (const end = Date.now() + 30_000; Date.now() < end; await new Promise((r) => setTimeout(r, 100))) {
-          const lines = await doctor();
-          if (lines.length === want) return lines;
-        }
+      /** The doctor's lines once the run a stale answer started behind it, the `count`th run, has ended. */
+      const refreshed = async (count: number) => {
+        assert.equal(runs.length, count, "a stale answer starts one run behind it");
+        await runs.at(-1);
         return doctor();
       };
       assert.deepEqual(await doctor(), [], "a clean backlog has no lines: the first answer waits for the run");
@@ -863,14 +868,16 @@ describe("runner-ui server", () => {
       const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
       seedRoot(root, [lone]);
       assert.deepEqual(await doctor(), [], "a stale cache answers at once, with the last lines");
-      const lines = await settled(1);
+      const lines = await refreshed(2);
       assert.deepEqual(lines.map((l) => [l.check, l.subject, l.severity]), [["story-file", "lone", "note"]]);
       assert.match(lines[0]!.fix, /^git checkout /);
       put([lone]);
       at += 59_999;
       assert.deepEqual(await doctor(), lines, "within the minute, the cached lines");
+      assert.equal(runs.length, 2, "and no run");
       at += 1;
-      assert.deepEqual(await settled(0), [], "a minute on, the doctor runs again");
+      assert.deepEqual(await doctor(), lines, "a minute on, the cached lines once more, and a run behind them");
+      assert.deepEqual(await refreshed(3), [], "whose lines the next answer has");
     } finally {
       ui = first;
       await own.close();
