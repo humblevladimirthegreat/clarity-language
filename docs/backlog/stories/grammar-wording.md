@@ -14,7 +14,7 @@
     "simplify-numbers-magnitude-and-spelling",
     "trait-tables-boxes"
   ],
-  "size": 5,
+  "size": 6,
   "defer_until": null,
   "cloud": true,
   "areas": [
@@ -25,9 +25,9 @@
   "audit": "review"
 }
 ---
-Settle the grammar-page wording recent plans left loose: shorthand sentences and labels, the term passages that predate the ending traits and vowel series, the command wording the bounded evaluator left, and the scope wording the scope-traits plans left.
+Settle the grammar-page wording recent plans left loose: shorthand sentences and labels, the term passages that predate the ending traits and vowel series, the command wording the bounded evaluator left, the scope wording the scope-traits plans left, and where `wuhuram` is first taught, a recipe row and one restated join rule.
 
-It runs in 4 parts, in this order (1. grammar-page-wording; 2. grammar-terms-series; 3. grammar-commands-restrictors; 4. grammar-scope-wording). Each part keeps its items and its change; the story's Definition of Done lists every part's checks.
+It runs in 5 parts, in this order (1. grammar-page-wording; 2. grammar-terms-series; 3. grammar-commands-restrictors; 4. grammar-scope-wording; 5. degree-and-join-wording). Each part keeps its items and its change; the story's Definition of Done lists every part's checks.
 
 ## Part 1: grammar-page-wording
 
@@ -132,6 +132,31 @@ Settle the scope wording the scope-traits plans left loose: the `blarth` hinge's
 
 **Files:** `docs/grammar/intermediate/stand-in-vowels.md`, `scripts/cheat-sheet-blocks.ts` (and its test), `docs/grammar/cheat-sheets/word-reach.md` (its block regenerates), `docs/grammar/intermediate/contrary-to.md`, `docs/grammar/intermediate/verb-and-stance-joins.md`, `docs/grammar/intermediate/word-reach.md`, `docs/grammar/intermediate/more-turn-words.md`, `docs/grammar/advanced/stacked-markers.md`, `docs/grammar/advanced/as-of.md`, `src/grammar/residue/contrary.ts`, `src/grammar/joins/verbs.ts`, `src/grammar/word-reach.ts`, `src/grammar/numbers/roles.ts`, and the row file of any as-of sentence a row quotes.
 
+## Part 5: degree-and-join-wording
+
+Settle where `wuhuram` is first taught, check the `wubugem` row on the recipe page, and link the joins box from `hooked-joins.md` instead of restating *unsure → `-m`*.
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-12 (`simplify-hooks-relations-readings`): `relations.md` (reading path 13) now teaches `wuhuram` in *exactly like* and adds it to its word bank, while `very-and-slightly.md` (path 15) teaches the six degree words; check that the two pages agree on where `wuhuram` is first taught.
+- 2026-12-12 (`simplify-hooks-relations-readings`): `docs/grammar/english.md` L213 cites `wubugem` *precisely* beside the likeness row, which is not one of the six degree words of very-and-slightly#grading-a-quality; check it.
+- 2026-12-11 (`simplify-joins-endings-arity`): `advanced/hooked-joins.md` line 180 still restates *unsure → `-m`* with a link to `/knowing#when-unsure`; outside that story's page list, it could link the joins box (`/joins#join-endings`) like the other join pages.
+
+**State at the merge (2026-12-12):** all three hold.
+
+- Both checkpoints list `wuhuram` under `introduces`: `beginner/relations.md` (path 13, line 8) and `beginner/very-and-slightly.md` (path 15, line 8). In `reading-order.json`, `/very-and-slightly` comes before `/relations`. `relations.md#exactly-like` (line 209) links `wuhuram` to `very-and-slightly.md#grading-a-quality`, and its **New words** table (line 369) does not list it.
+- `english.md` line 213 is the only grammar page with `wubugem`, which `node scripts/parse.mjs` glosses `w-precision`, a root on `/w/`, not one of the six degree words.
+- `hooked-joins.md` line 180 and its agent summary (line 152) both say *unsure there are no exceptions → `-m`* with the `knowing.md#when-unsure` link.
+
+**The change.**
+
+1. `wuhuram`: the page that comes first in the reading order (`very-and-slightly.md`) introduces it. Take it out of `relations.md`'s checkpoint `introduces` and name it in that checkpoint's `notes` as recycled, unless the checkpoint path order says otherwise (`npm run -s procedure -- drill-generation` says which order governs). If its Practice items then use a word neither page introduces, follow that procedure.
+2. `english.md` line 213: keep `wubugem` only if *precisely* is a reading a grammar page gives a `/w/` root before a likeness word; otherwise drop it from the row, leaving `wuhuram` and `wamezem`.
+3. `hooked-joins.md` line 180 and its agent summary: link [endings on a join](/joins#join-endings) for the closed / open choice, as `universals-domains.md` line 181 and `join-limits.md` do, in place of restating the rule with the `/knowing#when-unsure` link. Change any `src/grammar/` quote of the reworded sentence with it.
+
+**Files:** `docs/grammar/beginner/relations.md`, `docs/grammar/english.md`, `docs/grammar/advanced/hooked-joins.md`, and any `src/grammar/` row file that quotes a changed sentence.
+
+
 ## Definition of Done
 
 Part 1:
@@ -172,6 +197,13 @@ Part 4:
 - `stacked-markers.md` line 46 says the number takes no digitless exponent, and the `pending` entry in `src/grammar/numbers/roles.ts` is turned into the row's accepted state or dropped.
 - `as-of.md` `#as-of` and `#stance-as-of` have had a style pass, with any row quote of a reworded sentence changed.
 - `npm run -s grammar-rows -- --prose stand-in-vowels.md contrary-to.md verb-and-stance-joins.md word-reach.md more-turn-words.md stacked-markers.md as-of.md` says `0 with no verdict` for each, and `npm run -s grammar-rows -- --check` passes.
+
+Part 5:
+
+- `wuhuram` is in the `introduces` of exactly one checkpoint, the one whose page comes first in the reading order.
+- `grep -n wubugem docs/grammar/english.md` prints nothing, or a grammar page gives *precisely* for it before a likeness word and the row links that page.
+- `grep -n 'when-unsure' docs/grammar/advanced/hooked-joins.md` prints nothing, and line 180 and the agent summary link `/joins#join-endings`.
+- `npm run -s grammar-rows -- --prose relations.md hooked-joins.md` says `0 with no verdict` for each.
 
 Every part:
 
