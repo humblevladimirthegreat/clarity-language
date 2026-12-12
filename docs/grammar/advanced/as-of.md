@@ -32,7 +32,7 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 <a id="as-of-bookmark"></a>
 <!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al blohahal.` vs `zazozon hunom bl_#22,7 vehohel al blohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume in a later clause = same word with `-r`, no `/b/` (`henar`, `hunor`), the displaced `-r` of knowing#ending-traits (the snapshot was said earlier): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A resume takes the latest pair of its letter (`henam` or `hunom`), in any earlier sentence, by either speaker, until a new pair of that letter or a goodbye; it goes on every clause it covers, and a clause with none is at speech-now (`zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.`). A resume with no earlier pair of its letter = not a sentence (say `henam` + `/b/` first). A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't stretch a pair past its own clause. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 23 (src/grammar/relations/as-of.ts)
+rows: 25 (src/grammar/relations/as-of.ts)
 form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
 form henar / genar / wenar / thenar = as-of.ledger | set overlay.clauseHinge
 form hunom / gunom / wunom / thunom = as-of.bookmark | set overlay.clauseHinge
@@ -159,6 +159,17 @@ row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   also cites: as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
+row asOfResumeUnbound | predicate | allowed | rejects asOfResumeUnbound
+  bind: asOf unbound
+  also cites: as-of.md#as-of
+  accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
+  reject: zazozon henar vowurol.
+row resolve.asOf.bound | reach | allowed
+  slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
+  reach: antecedent
+  reads: link | key anaphor:asOf
+  also cites: as-of.md#as-of
+  accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
 row asOfPerHost | predicate | allowed | rejects asOfPerHost
   slot: h|th {overlay.clauseHinge}
   predicate: enforceUnitList (kept as code)

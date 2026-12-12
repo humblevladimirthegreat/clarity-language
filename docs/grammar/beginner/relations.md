@@ -43,9 +43,9 @@ You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation 
 ### Likeness (*like*) {#likeness}
 <!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a `bl-` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-` word, its model; no `bl-` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`), the default with no verb; the sentence is about one thing and the other is only the measure → `wewem` + `bl-`. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 9 (src/grammar/relations/core.ts)
+rows: 8 (src/grammar/relations/core.ts)
 form gewem / wewem = like | set overlay.likeness
-form wewel / gewel = exactly-like | set overlay.likeness
+form gewel = like.closed | set overlay.likeness
 row overlay.ewem.g | word | allowed
   slot: g root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
@@ -85,13 +85,8 @@ row overlay.ewel.g | word | allowed
   slot: g root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
   prefer: slot afterHost | realizer relationWord
-  also cites: relations.md#exactly-like
+  also cites: relations.md#like-nothing-else
   accept: zohahal gewel blazozon
-row overlay.ewel.w | word | allowed
-  slot: w root ewel {overlay.likeness}
-  reads: detail:likeness | key overlay:likeness:w
-  also cites: relations.md#exactly-like
-  accept: zodozel wewel bladozal gelazem vowurol.
 -->
 
 When English says something resembles a model (*walks like a duck*, *a house like Azozon’s*), use the relation word **`hewem`** and put the model in a `bl-` word right after it. This is the hosted pair from the [clause](clause.md#extra-nouns) page, where a `bl-` word completes the relation word right before it. The event or thing itself is real, and the `bl-` word only names what you compare it to. (cue: same root as `ewel` *mirror*: you see a reflection, not the same object twice)
@@ -236,6 +231,17 @@ Any degree word goes in the same place, so a weaker one says how close the resem
 
 #### Like the model and nothing else (`hewel` / `gewel`) {#like-nothing-else}
 <!-- Agent summary: the likeness relation word on `-l` = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's). `hewem` leaves other models open. Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like). On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`. Cue: `-l` ≈ the list of models stops at B. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/relations/core.ts)
+form ewe
+row likenessDegreeClosed | word | open | rejects likenessDegreeClosed
+  slot: w root ewe -l
+  note: A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing.
+  advice: For *exactly as … as*, use `wuhuram wewem`.
+  also cites: relations.md#like-nothing-else
+  accept: zodozel wuhuram wewem bladozal gelazem vowurol.
+  reject: zodozel wewel bladozal gelazem vowurol.
+-->
 
 With `hewem`, the `bl-` word names one model, and the walk may resemble other things too. End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l` ends the list of models at the `bl-` word)
 

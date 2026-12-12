@@ -251,7 +251,7 @@ With `erom`, the walking may not be the only time Azozon talks.
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/same-role.ts)
 form hewem / gewem / wewem / citeewem = like | set overlay.likeness
-form hewel / gewel / wewel = exactly-like | set overlay.likeness
+form hewel / gewel = like.closed | set overlay.likeness
 form citeewel = like | set overlay.likeness
 row overlay.ewem.cite | word | allowed
   slot: root ewem {overlay.likeness}

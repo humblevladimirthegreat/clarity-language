@@ -495,12 +495,12 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent, except hook vowels u -l + standIn root a]
-  note: A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom blarl`.
-  advice: For *contrary to* an event, use `thezem blarl`.
-  also cites: hooks.md#since
+  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root a, except hook vowels a|e|oe -m + standIn root a]
+  note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
+  advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
+  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
   accept: zazozon vowurol ul blarl zalazun vezuvel.
-  reject: zazozon vowurol al blarl zalazun vezuvel.
+  reject: zazozon vowurol ol blarl zalazun vezuvel.
 -->
 
 English *since* names a starting point and says the event is still true now. Use `ul` *from* with a time where a place would go: *from the thunderstorm on*. (cue: think of `u` as *undo*: you leave the starting point behind)
