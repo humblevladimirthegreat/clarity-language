@@ -17,7 +17,7 @@ import type {
   SharedRecord,
 } from "../parse/types.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
-import { classOf, overlayClassKey } from "./classes.js";
+import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
 import { hookJob, joinRelationJob } from "./inventory-jobs.js";
 import { toneFrame } from "./tones.js";
@@ -81,6 +81,7 @@ export function wordKey(word: LexWord, closes?: number[]): string {
       if (pos === "w") return "slot:w";
       if (pos === "g") return word.gl ? "slot:gl" : "slot:adj";
       return "lexReading:ordinary";
+    // fallback: every other reading keys by its name; a key with no row is the caller's noRow (classOf)
     default:
       return `lexReading:${word.reading}`;
   }
@@ -372,8 +373,21 @@ export function framedMember(coord: NpCoord, term: Term, under: Frame, here: Her
   nestFrame("slot:newMember", head, under, here).hosted = term;
 }
 
+/** A detail whose key must have a classification row (`rowOf`): a constant key, or one a row was already found for. */
 export function detailOf(key: string, word: LexWord, kind: string): Detail {
-  const anchor = classOf(key)?.anchor ?? "";
+  return detailAt(rowOf(key).anchor, key, word, kind);
+}
+
+/**
+ * A detail for a key built from a word, which the caller looked up with `classOf` and, on a miss, recorded as `noRow`
+ * (interpreter.md#classification-table); the detail then has no anchor.
+ */
+export function wordDetailOf(key: string, word: LexWord, kind: string, row: ClassRow | undefined): Detail {
+  // fallback: a word's key with no row reads with no anchor; the caller recorded it as noRow
+  return detailAt(row?.anchor ?? "", key, word, kind);
+}
+
+function detailAt(anchor: string, key: string, word: LexWord, kind: string): Detail {
   const values = wordValues(word);
   // A plain content word's root is what the adjective, adverb or degree word says (clause.md#adjectives-ɡ).
   if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
@@ -433,7 +447,7 @@ const VALUED_LINKS: ReadonlySet<LinkKind> = new Set(["linker", "discourse", "hoo
 
 export function link(kind: LinkKind, key: string, words: LexWord[], extra: Partial<Link> = {}): Link {
   const values = VALUED_LINKS.has(kind) && words.length === 1 ? linkValues(words[0]!, kind) : undefined;
-  return { kind, key, anchor: classOf(key)?.anchor ?? "", words, ...(values ? { values } : {}), ...extra };
+  return { kind, key, anchor: rowOf(key).anchor, words, ...(values ? { values } : {}), ...extra };
 }
 
 /**

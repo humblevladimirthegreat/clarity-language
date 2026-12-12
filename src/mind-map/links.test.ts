@@ -84,6 +84,13 @@ describe("linkLayer", () => {
     assert.equal(readings.length, 1);
   });
 
+  it("throws on a link kind it does not know, never dropping the link", () => {
+    const readings = readText("zazozon vowurol. zwuzer vehohel.", tables);
+    const link = readings.flatMap((r) => r.links).find((l) => l.kind === "anaphor") ?? assert.fail("no anaphor link");
+    Object.assign(link, { kind: "bogus" });
+    assert.throws(() => linkLayer(readings), /unexpected link kind: "bogus"/);
+  });
+
   it("follows links in nested readings", () => {
     assert.deepEqual(links("zazozon vehohel thahum blarl zalazun vowurol halam blarl zahelan vezuvel."), [
       "standIn blarl -> t:0.0/d",

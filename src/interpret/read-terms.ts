@@ -2,12 +2,12 @@
 
 import { CLOSED } from "../closed-roots.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
-import { parseWithTables } from "../parse/parse-core.js";
+import { tryParseWithTables } from "../parse/try-parse.js";
 import { spanInside } from "../parse/span-scan.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
-import { classOf } from "./classes.js";
-import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
+import { classOf, rowOf } from "./classes.js";
+import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame } from "./types.js";
@@ -80,22 +80,21 @@ function quoteReadings(word: LexWord, here: Here, quiet = false): Reading[] {
     if (text && !quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
-  try {
-    // A cite's words start with nothing from outside, so a topic pronoun with no `/x/` word in them is the quoted
-    // speaker's own, left unresolved (quote-contents.md#topic-quotes); an aside's back references point out of it
-    // (spans.md#asides-th), to the terms already read there.
-    const aside = family.bracket === "(";
-    const passing = aside ? here.ctx.result.resolve?.asides?.get(word) : undefined;
-    const sub = parseWithTables(text, tables, aside ? (passing ? { aside: passing } : {}) : { cite: true });
-    const { outerTerm: _, ...options } = here.ctx.options;
-    const outerTerm = (at: LexWord): Term | undefined => here.ctx.terms.get(at) ?? here.ctx.options.outerTerm?.(at);
-    // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).
-    const step = aside ? "a" : "q";
-    return readParse(sub, { ...options, ...(aside ? { outerTerm } : {}), text: `${here.reading.id}/${step}${word.at ?? 0}` });
-  } catch {
+  // A cite's words start with nothing from outside, so a topic pronoun with no `/x/` word in them is the quoted
+  // speaker's own, left unresolved (quote-contents.md#topic-quotes); an aside's back references point out of it
+  // (spans.md#asides-th), to the terms already read there.
+  const aside = family.bracket === "(";
+  const passing = aside ? here.ctx.result.resolve?.asides?.get(word) : undefined;
+  const sub = tryParseWithTables(text, tables, aside ? (passing ? { aside: passing } : {}) : { cite: true });
+  if (!sub) {
     if (!quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
+  const { outerTerm: _, ...options } = here.ctx.options;
+  const outerTerm = (at: LexWord): Term | undefined => here.ctx.terms.get(at) ?? here.ctx.options.outerTerm?.(at);
+  // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).
+  const step = aside ? "a" : "q";
+  return readParse(sub, { ...options, ...(aside ? { outerTerm } : {}), text: `${here.reading.id}/${step}${word.at ?? 0}` });
 }
 
 /** A span: `<…>` a literal, `[…]` a cite (a quote frame with its own readings), `(…)` an aside (a nested comment). */
@@ -239,7 +238,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
     return;
   }
   if (!row) unread(here, "noRow", key, word);
-  const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree");
+  const detail = wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree", row);
   resumedRelation(word, here, detail.values);
   // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
@@ -309,7 +308,7 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   const aside = asideDetail(word, here);
   const row = aside ? undefined : classOf(key);
   if (!row && !aside) unread(here, "noRow", key, word);
-  const detail = aside ?? detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective");
+  const detail = aside ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row);
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
   if (!aside) resumedRelation(word, here, detail.values);
   for (const w of pkg.modifiers) modifier(w, here, detail);
@@ -355,7 +354,7 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
     here.reading.claim.predicate.push(claim);
   }
   if (pkg.adjCoord) {
-    const anchor = classOf("unit:gCoord")?.anchor ?? "";
+    const anchor = rowOf("unit:gCoord").anchor;
     details.push({ kind: "adjective", construction: "unit:gCoord", key: "unit:gCoord", anchor, words: [], values: {}, hosted: gTerm(pkg.adjCoord, here, clause) });
   }
   if (pkg.tag) tagLink(pkg.tag, here).tagged = term;
@@ -388,7 +387,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
   const row = classOf(key);
   if (!row) unread(here, "noRow", key, word);
   const kind = row?.cls.startsWith("detail:") ? row.cls.slice(7) : row?.cls.startsWith("frame:") ? "frame" : "adverb";
-  const detail = detailOf(key, word, kind);
+  const detail = wordDetailOf(key, word, kind, row);
   const frame = row?.cls.startsWith("frame:") ? frameOf(key, word, here) : undefined;
   if (frame) detail.frames = [frame];
   for (const w of unit.modifiers) modifier(w, here, detail);

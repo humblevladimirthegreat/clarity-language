@@ -16,9 +16,11 @@
  * a carried frame per speaker (`ResolveInfo.carried`): another speaker's reply neither takes nor ends it
  * (evidentiality.md#carry-forward).
  */
+import { invariant } from "../assert.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { segmentUtterance } from "../parse/tokenize.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
@@ -113,6 +115,12 @@ function sentenceIndex(parse: ParseResult): Map<string, number> {
   return out;
 }
 
+/** A turn's sentence range; every turn in the window has one, so a turn without one is a bug. */
+function sentencesOf(entry: LogEntry): { first: number; count: number } {
+  invariant(entry.sentences, `log entry at ${entry.at} (${entry.speaker}): a turn in the window has no sentence range`);
+  return entry.sentences;
+}
+
 /** The turns read together with the next one. */
 function windowOf(entries: readonly LogEntry[], window: number | undefined): LogEntry[] {
   return window === undefined ? [...entries] : entries.slice(Math.max(0, entries.length - window));
@@ -135,7 +143,7 @@ function absorbsCall(log: Log, context: readonly LogEntry[], parsed: ParseResult
 /** The context with its last turn's sentence handed on, when the new turn absorbs a call. */
 function handOn(context: readonly LogEntry[]): LogEntry[] {
   const last = context[context.length - 1]!;
-  return [...context.slice(0, -1), { ...last, sentences: { first: last.sentences?.first ?? 0, count: (last.sentences?.count ?? 1) - 1 } }];
+  return [...context.slice(0, -1), { ...last, sentences: { first: sentencesOf(last).first, count: sentencesOf(last).count - 1 } }];
 }
 
 /** Add one turn: parse it with the window before it; a turn that does not parse, or holds no sentence, is rejected. */
@@ -145,7 +153,8 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
   try {
     parsed = parseWithTables(transcript([...context, turn]), tables);
   } catch (error) {
-    return { ...log, rejected: [...log.rejected, { ...turn, error: error instanceof Error ? error.message : String(error) }] };
+    if (!isParseRejection(error)) throw error;
+    return { ...log, rejected: [...log.rejected, { ...turn, error: error.message }] };
   }
   let entries = log.entries;
   if (turn.text.trim() && absorbsCall(log, context, parsed, tables)) {
@@ -153,7 +162,7 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
     entries = [...entries.slice(0, -1), handed[handed.length - 1]!];
     context = handed;
   }
-  const before = context.reduce((n, e) => n + (e.sentences?.count ?? 0), 0);
+  const before = context.reduce((n, e) => n + sentencesOf(e).count, 0);
   const count = (turn.text.trim() ? sentenceIndex(parsed).size : 0) - before;
   if (count < 1) return { ...log, rejected: [...log.rejected, { ...turn, error: "the turn holds no sentence" }] };
   return reread(log, [...entries, { ...turn, readings: [] }], count, tables);
@@ -163,7 +172,7 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
 function reread(log: Log, entries: LogEntry[], lastCount: number, tables: ClassifyTables): Log {
   const window = log.options.window;
   const inWindow = window === undefined ? entries : entries.slice(Math.max(0, entries.length - window - 1));
-  const counts = inWindow.map((e) => (e === entries[entries.length - 1] ? lastCount : (e.sentences?.count ?? 0)));
+  const counts = inWindow.map((e) => (e === entries[entries.length - 1] ? lastCount : sentencesOf(e).count));
   const speakers = inWindow.flatMap((e, i) => Array<string>(counts[i]!).fill(e.speaker));
   const parse = parseWithTables(transcript(inWindow), tables, { speakers });
   const readings = readParse(parse, { tables, text: log.options.text ?? "t" });
@@ -176,7 +185,7 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
       const { sentences: _gone, words: _out, ...rest } = entry;
       return { ...rest, readings: [] };
     }
-    const count = entry === entries[entries.length - 1] ? lastCount : (entry.sentences?.count ?? 0);
+    const count = entry === entries[entries.length - 1] ? lastCount : sentencesOf(entry).count;
     const range = { first, count };
     first += count;
     const words = { first: firstWord, count: wordCount(entry) };

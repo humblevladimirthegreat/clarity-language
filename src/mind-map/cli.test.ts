@@ -14,6 +14,27 @@ const tables = createClassifyTables(
   readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
 );
 
+/** Tables whose every read throws a `TypeError`: a parse that fails through a bug, not a rejection. */
+const brokenTables = new Proxy(tables, {
+  get() {
+    throw new TypeError("broken tables");
+  },
+});
+
+describe("mapPassage", () => {
+  it("maps a passage that does not parse with each failing sentence as an unparsed leaf", () => {
+    const map = mapPassage("zodozel zwal vowurol. zodozel zodozel zodozel.", tables);
+    assert.deepEqual(
+      map.children.map((c) => c.kind),
+      ["clause", "unparsed"],
+    );
+  });
+
+  it("throws when the parse fails through a bug, never mapping the passage as unparsed", () => {
+    assert.throws(() => mapPassage("zodozel zwal vowurol.", brokenTables), TypeError);
+  });
+});
+
 describe("printMap", () => {
   const map = mapPassage("xodozel zalen vowurol. zodozel zwal dugedel dwol vayebel. zwar vowurol.", tables);
 

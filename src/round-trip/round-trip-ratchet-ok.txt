@@ -1945,14 +1945,17 @@ spans.md 8178c7af55 zazozon d<kimchi> vayebel.
 spans.md 8415b390d2 zazozon vezuyol b@<Sam>.
 spans.md 8ecb850a42 zodozel gerulol vowurol.
 spans.md 919ff49399 zazozon vowurol th(zalazun vezuvel).
+spans.md 9392739496 y@<Sam> yel zazozon vowurol.
 spans.md 9c1c7240c0 zazozon d[zalazun vezuvel] vezuyol.
 spans.md a7669a203d zazozon vowurol th(yel zalazun vezuvel).
 spans.md c010e6c783 zazozon g(zazozor vowurol) vozuyel.
 spans.md cc658170f4 y<Wow>.
 spans.md ccf7d98877 zalazun dazozon v<google>.
+spans.md df392364b5 y@<Sam>.
 spans.md e381f75298 yul zalazun v[vezohul].
 spans.md edb43293be zodozel g(gerulol) vowurol.
 spans.md f9e7fed9fb zodozel w(zazozon vezuyol) gerulol vowurol.
+spans.md fed18fac4e y@[azozon alazun].
 special-values.md 0187bcee72 yrawul. zazozon hrawul vehohel.
 special-values.md 04434ff68c zazozon hrobawal vehohel.
 special-values.md 0575f77755 yrowal. zazozon vehohel.

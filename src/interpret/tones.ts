@@ -7,19 +7,18 @@
  * A tone is voice only, so its frame holds no word (`words` is empty): word coverage is unchanged.
  */
 import type { LexWord, ToneRecord } from "../parse/types.js";
-import { classOf } from "./classes.js";
+import { rowOf } from "./classes.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 
 const KEY = "edge:tone";
 
 /** The frame of one tone mark: `values` hold the mark as written, its names, and what it colors. */
 export function toneFrame(tone: ToneRecord): Frame {
-  const row = classOf(KEY);
   return {
     family: "attitude",
     construction: `tone.scope.${tone.scope}`,
     key: KEY,
-    anchor: row?.anchor ?? "",
+    anchor: rowOf(KEY).anchor,
     words: [],
     values: { mark: tone.mark, names: tone.names.join(" "), scope: tone.scope },
   };
@@ -83,6 +82,7 @@ function placeOnWord(readings: Reading[], tone: ToneRecord, target: LexWord | un
         if (t.bound) detail(t.bound);
         t.sharedDetails?.forEach(detail);
         return;
+      // fallback: every other term kind is headed by one word, with details where it has them
       default:
         if (t.word === target) return add(t);
         if ("details" in t) t.details?.forEach(detail);

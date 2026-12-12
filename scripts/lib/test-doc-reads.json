@@ -2532,7 +2532,7 @@
     "reads": []
   },
   "src/interpret/equal.test.ts": {
-    "hash": "a7e98f35689f",
+    "hash": "81ec1a35cdc5",
     "reads": []
   },
   "src/interpret/evaluate.test.ts": {
@@ -2573,11 +2573,11 @@
     "reads": []
   },
   "src/interpret/log.test.ts": {
-    "hash": "70da92a7eede",
+    "hash": "3e6af62698f7",
     "reads": []
   },
   "src/interpret/match.test.ts": {
-    "hash": "c8d7d15410ae",
+    "hash": "7b8b1c09bd22",
     "reads": []
   },
   "src/interpret/numeric-kind.test.ts": {
@@ -2598,6 +2598,10 @@
   },
   "src/interpret/read-degree.test.ts": {
     "hash": "9f030ea26983",
+    "reads": []
+  },
+  "src/interpret/read-loud.test.ts": {
+    "hash": "173b74c7b0f6",
     "reads": []
   },
   "src/interpret/read-measure.test.ts": {
@@ -2621,11 +2625,11 @@
     "reads": []
   },
   "src/interpret/reply.test.ts": {
-    "hash": "8a5aa9244b2e",
+    "hash": "5141a69a5b7a",
     "reads": []
   },
   "src/interpret/run.test.ts": {
-    "hash": "a36815bff850",
+    "hash": "2a01fc698e4f",
     "reads": []
   },
   "src/interpret/scope-report.test.ts": {
@@ -2649,7 +2653,7 @@
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "935d30a43821",
+    "hash": "f4ffc040f566",
     "reads": []
   },
   "src/interpret/solve-fns.test.ts": {
@@ -2665,7 +2669,7 @@
     "reads": []
   },
   "src/interpret/solve-say.test.ts": {
-    "hash": "80c567c6e645",
+    "hash": "a6eb82db16b1",
     "reads": []
   },
   "src/interpret/solve.test.ts": {
@@ -2918,15 +2922,15 @@
     "reads": []
   },
   "src/mind-map/cli.test.ts": {
-    "hash": "b7fb09fa9e54",
+    "hash": "810af05090be",
     "reads": []
   },
   "src/mind-map/links.test.ts": {
-    "hash": "575e0ac3d866",
+    "hash": "11c71824aabd",
     "reads": []
   },
   "src/mind-map/map.test.ts": {
-    "hash": "3b7ee276089f",
+    "hash": "a59b87037242",
     "reads": []
   },
   "src/mind-map/place.test.ts": {
@@ -3263,7 +3267,7 @@
     ]
   },
   "src/realize/numbers-and-literals.test.ts": {
-    "hash": "ba8a46f6870f",
+    "hash": "c5052c8ea12f",
     "reads": []
   },
   "src/realize/numbers-digitless.test.ts": {
@@ -3463,7 +3467,7 @@
     "reads": []
   },
   "src/spec/check-solve.test.ts": {
-    "hash": "9d8b059785e5",
+    "hash": "7e53229a9b67",
     "reads": []
   },
   "src/spec/check.test.ts": {
@@ -3479,7 +3483,7 @@
     "reads": []
   },
   "src/spec/ir.test.ts": {
-    "hash": "534109ade0ec",
+    "hash": "087b93d5ede0",
     "reads": []
   },
   "src/spec/prompt.test.ts": {

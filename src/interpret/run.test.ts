@@ -498,6 +498,15 @@ describe("run: the other outcomes", () => {
     assert.ok(r.error);
   });
 
+  it("a read that fails through a bug throws instead of giving the parse outcome", async () => {
+    const broken = new Proxy(tables, {
+      get() {
+        throw new TypeError("stub tables");
+      },
+    });
+    await assert.rejects(run(spell(PAID), createSession(toy().host, broken)), TypeError);
+  });
+
   it("beyond: the host does not accept a part; the log is unchanged", async () => {
     const session = createSession(toy({ accepts: () => ["payment"] }).host, tables);
     const r = await run(spell(PAID), session);

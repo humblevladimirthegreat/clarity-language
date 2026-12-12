@@ -1,5 +1,6 @@
 /** `reading.mjs probe`: many independent solver cases in one file, each its own log with its own questions (docs/meta/solver.md#cli). */
 import type { ClassifyTables } from "../parse/classify.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { buildLog, readQuestion, type Log, type Turn } from "./log.js";
 import { clashes, fill, type Answer, type ClashResult, type FillAnswer, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
@@ -137,9 +138,11 @@ export async function runProbeCase(c: ProbeCase, tables: ClassifyTables, options
         else if (isFillAsk(question)) result.questions.push({ ...q, answer: await fill(log, question, { ...options, possible: q.job === "couldBe" }) });
         else result.questions.push({ ...q, answer: await (q.job === "couldBe" ? couldBe : follows)(log, question, options) });
       } catch (error) {
+        if (!isParseRejection(error)) throw error;
         result.questions.push({ ...q, error: firstLine(error) });
       }
     }
+    // fallback: a case that crashes is reported, as `error <message>` in the probe's output and the engine-diff snapshot, so one case does not stop the rest
   } catch (error) {
     result.error = firstLine(error);
   }

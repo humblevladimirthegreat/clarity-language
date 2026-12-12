@@ -83,6 +83,7 @@ export function walkAccounting(tables: ClassifyTables): Walk {
     let t: ReturnType<typeof translate>;
     try {
       t = translate({ readings: example.readings }, { lexicon: tables });
+      // fallback: a translate() throw is reported, in walk.threw and walk.silent, which the accounting guard test fails on and the sweep counts
     } catch (e) {
       const message = (e as Error).message;
       walk.threw.push({ file, text: example.text, message });

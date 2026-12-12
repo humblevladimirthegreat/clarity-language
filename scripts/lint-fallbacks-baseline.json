@@ -379,9 +379,6 @@
   "scripts/token-report.mjs": {
     "catch-all": 2
   },
-  "src/agent/ageben.ts": {
-    "catch-all": 3
-  },
   "src/assert.ts": {
     "catch-all": 1
   },
@@ -469,54 +466,6 @@
   "src/grammar/render.ts": {
     "literal-default": 1
   },
-  "src/interpret/accounting-walk.ts": {
-    "catch-all": 1
-  },
-  "src/interpret/cli-view.ts": {
-    "catch-all": 2
-  },
-  "src/interpret/cli.ts": {
-    "catch-all": 2
-  },
-  "src/interpret/equal.ts": {
-    "catch-all": 2
-  },
-  "src/interpret/labels.ts": {
-    "switch-default": 1
-  },
-  "src/interpret/log.ts": {
-    "catch-all": 1
-  },
-  "src/interpret/probe.ts": {
-    "catch-all": 2
-  },
-  "src/interpret/read-context.ts": {
-    "switch-default": 1
-  },
-  "src/interpret/read-terms.ts": {
-    "catch-all": 1
-  },
-  "src/interpret/read.ts": {
-    "switch-default": 2
-  },
-  "src/interpret/reply.ts": {
-    "catch-all": 5
-  },
-  "src/interpret/run.ts": {
-    "catch-all": 1
-  },
-  "src/interpret/solve-clingo.ts": {
-    "catch-all": 1
-  },
-  "src/interpret/solve.ts": {
-    "switch-default": 1
-  },
-  "src/interpret/tones.ts": {
-    "switch-default": 1
-  },
-  "src/interpret/view-spell.ts": {
-    "catch-all": 1
-  },
   "src/lexicon-place.ts": {
     "catch-all": 1
   },
@@ -550,15 +499,6 @@
     "catch-all": 1
   },
   "src/lint/word-order.ts": {
-    "catch-all": 1
-  },
-  "src/mind-map/build.ts": {
-    "switch-default": 2
-  },
-  "src/mind-map/cli.ts": {
-    "catch-all": 1
-  },
-  "src/mind-map/map.ts": {
     "catch-all": 1
   },
   "src/parse/ambiguity.ts": {
@@ -685,9 +625,6 @@
   },
   "src/round-trip/variants.ts": {
     "catch-all": 3
-  },
-  "src/spec/ir.ts": {
-    "catch-all": 4
   },
   "src/tmp-paths.ts": {
     "catch-all": 1

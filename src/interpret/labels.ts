@@ -78,6 +78,7 @@ function fromValues(frame: Frame): string | undefined {
     case "notional":
     case "mirative":
       return v["gloss"] ? head(v["gloss"]) : undefined;
+    // fallback: the other families name themselves by FAMILY_LABELS (frameLabel)
     default:
       return undefined;
   }

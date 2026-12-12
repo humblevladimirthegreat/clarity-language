@@ -11,6 +11,7 @@
  * gap the realizer files.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { unlessRejected } from "../parse/try-parse.js";
 import { project, type MeaningFrame, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { realize, type Line } from "../realize/realize.js";
 import type { Match } from "./ask.js";
@@ -47,13 +48,8 @@ export type Spelled = Line | { decline: SpellDecline };
 
 /** A source's `bl-` term as `project` builds it, from a carrier line that names it (`blazozon`); undefined when it does not read. */
 function sourceTerm(key: string, tables: ClassifyTables): MeaningTerm | undefined {
-  let readings;
-  try {
-    readings = readText(`zazozon thebam bl${key} vudurul.`, tables);
-  } catch {
-    return undefined;
-  }
-  if (readings.length !== 1) return undefined;
+  const readings = unlessRejected(() => readText(`zazozon thebam bl${key} vudurul.`, tables));
+  if (!readings || readings.length !== 1) return undefined;
   const frame = project(readings, tables)[0]?.frames.find((f) => f.key === CHANNEL);
   return frame?.hosted?.kind === "thing" && frame.hosted.named ? frame.hosted : undefined;
 }

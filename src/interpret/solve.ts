@@ -21,6 +21,7 @@
  * and the closed world's candidates, and a first-mention noun in it (*a cat*) stays as a witness, an arbitrary member of
  * its kind, so a closed universal reaches it as the matcher's `infer` step does.
  */
+import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
 import { match, throughAntecedent } from "./match.js";
 import { type StepLexicon } from "./steps.js";
@@ -253,8 +254,15 @@ function fillerText(term: Term): string {
       return t.payload;
     case "list":
       return t.members.map(fillerText).join(" ");
+    case "speaker":
+    case "listener":
+    case "we":
+    case "pronoun":
+      return t.word.raw;
+    case "clause":
+      return claimText(t.reading.claim);
     default:
-      return t.kind;
+      return assertNever(t, "filler term");
   }
 }
 

@@ -9,7 +9,7 @@ import { basename, dirname } from "node:path";
 
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
-import { parseWithTables } from "../parse/parse-core.js";
+import { tryParseWithTables } from "../parse/try-parse.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
 import { cli, LONG_LINES } from "./cli-args.js";
 import { mindMap, type Badge, type Bracket, type MapNode } from "./map.js";
@@ -101,13 +101,7 @@ export function splitPassages(source: string): string[] {
 
 /** One passage's map: parsed whole when it parses, else handed to `mindMap` unparsed so each failing sentence is a leaf. */
 export function mapPassage(text: string, tables: ClassifyTables): MapNode {
-  let parsed;
-  try {
-    parsed = parseWithTables(text, tables);
-  } catch {
-    parsed = undefined;
-  }
-  return mindMap(text, parsed, { tables });
+  return mindMap(text, tryParseWithTables(text, tables), { tables });
 }
 
 function main(argv: string[]): void {

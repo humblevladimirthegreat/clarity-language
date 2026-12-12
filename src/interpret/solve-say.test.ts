@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { createClassifyTables } from "../parse/classify.js";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
-import { sayStands } from "./solve-say.js";
+import { entryOf, sayStands, verdictOf } from "./solve-say.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(here, "..", "..");
@@ -130,8 +130,25 @@ describe("sayStands: what fits", () => {
   it("no say word on the act", async () => {
     assert.deepEqual(await ranked(["zazozon vowurol."]), { verdict: "none", test: undefined, holds: [], withdrawn: [], fitting: 0, readings: [] });
   });
+  it("an act the solver cannot ask about is beyond, never none", async () => {
+    // A universal's own act: its SHARED adjective is a part the bare claim cannot use.
+    const universal = "zual godozel vowurol hwuvul.";
+    const log = buildLog([{ speaker: "a", at: 0, text: universal }], tables);
+    const s = await sayStands(log, log.readings[0]!, { lexicon: tables });
+    assert.deepEqual([s.verdict, s.refused, s.left.map((l) => l.construction)], ["beyond", undefined, ["slot:adj"]]);
+  });
   it("a say word on another act does not fit", async () => {
     const r = await ranked(["p1"], readText("zalazun vowurol.", tables)[0]!);
     assert.deepEqual([r.verdict, r.fitting], ["none", 0]);
+  });
+});
+
+describe("sayStands: states the rules never give", () => {
+  it("a malformed sayAt atom throws", () => {
+    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p),x,l,act)'), /malformed sayAt atom/);
+    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p),a,l,act)'), /malformed say key/);
+  });
+  it("candidates with none holding throw", () => {
+    assert.throws(() => verdictOf([], 2), /2 say candidates and none holds/);
   });
 });

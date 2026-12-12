@@ -18,6 +18,7 @@ import type { LexWord } from "../parse/types.js";
 import { detailNumber, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
+import { invariant } from "../assert.js";
 
 export { throughAntecedent };
 
@@ -604,8 +605,12 @@ function standingOf(series: string, index: number, size: number): Pick<ListStand
       return { standing: "inOrder", rank: index + 1 };
     case "oe":
       return { standing: "equal" };
-    default:
+    case "a":
+    case "e":
+    case "ae":
       return { standing: "listed" };
+    default:
+      throw new Error(`stance list with unknown join series \`${series}\``);
   }
 }
 
@@ -613,7 +618,8 @@ function standingOf(series: string, index: number, size: number): Pick<ListStand
 export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   const out = new Map<Frame, ListStanding[]>();
   for (const list of reading.stanceLists ?? []) {
-    const series = list.values["series"] ?? "";
+    const series = list.values["series"];
+    invariant(series !== undefined, () => `stance list \`${list.key}\` has no join series`);
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";
       const frames = nested ? frameMembers(member) : [member as Frame];

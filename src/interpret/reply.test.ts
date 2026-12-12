@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import {
   cascadeStopReply,
@@ -24,6 +25,15 @@ const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
 const ageben = (gloss: string) => closed(glossToAgeben(gloss, tables, index));
 
+/** Tables whose lexicon throws a `TypeError`: a bug, not a parse rejection. */
+const broken = (tables: ClassifyTables): ClassifyTables =>
+  new Proxy(tables, {
+    get(target, prop, receiver) {
+      if (prop === "published") throw new TypeError("broken tables");
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+
 describe("checkLine", () => {
   it("passes a line that reads as one tree, with its constructions", () => {
     const check = checkLine(ageben("z-speaker | d-door | v-see"), tables);
@@ -35,6 +45,20 @@ describe("checkLine", () => {
     const check = checkLine("qqq zzz.", tables);
     assert.equal(check.ok, false);
     assert.match(check.ok ? "" : check.why, /does not parse/);
+  });
+
+  it("throws on a failure that is not a parse rejection", () => {
+    assert.throws(() => checkLine("zahelan dazozon vayebel.", broken(tables)), /broken tables/);
+  });
+});
+
+describe("spell", () => {
+  it("gives nothing for a gloss no form spells", () => {
+    assert.equal(spell({ gloss: "z-dog | v-not-a-real-sense", english: "" }, tables), undefined);
+  });
+
+  it("throws on a failure that is not a gloss the forms cannot spell", () => {
+    assert.throws(() => spell({ gloss: "y-command | d-[red | dog] | v-construct", english: "" }, tables), /unbalanced bracket/);
   });
 });
 

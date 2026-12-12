@@ -4,6 +4,7 @@
  * sits on, details and nested readings are children, a list term is a bracket over its members, and a label is the
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).
  */
+import { assertNever } from "../assert.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
 import type { Detail, Frame, Reading, Term } from "../interpret/types.js";
@@ -42,8 +43,17 @@ function termAt(term: Term): number {
       return minOf([...term.members.map(termAt), wordAt(term.join)]);
     case "clause":
       return readingAt(term.reading);
-    default:
+    case "speaker":
+    case "listener":
+    case "we":
+    case "pronoun":
+    case "blank":
+    case "literal":
+    case "number":
+    case "quote":
       return wordAt(term.word);
+    default:
+      return assertNever(term, "term kind");
   }
 }
 
@@ -78,8 +88,18 @@ function termWords(term: Term): LexWord[] {
     case "clause":
       words = term.reading.claim.verb ? termWords(term.reading.claim.verb) : term.reading.claim.predicate.flatMap(termWords);
       break;
-    default:
+    case "speaker":
+    case "listener":
+    case "we":
+    case "pronoun":
+    case "blank":
+    case "literal":
+    case "number":
+    case "quote":
       words = [term.word];
+      break;
+    default:
+      return assertNever(term, "term kind");
   }
   return words.filter((w): w is LexWord => !!w).sort((a, b) => wordAt(a) - wordAt(b));
 }

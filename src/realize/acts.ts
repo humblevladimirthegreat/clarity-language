@@ -117,6 +117,11 @@ const TALK_LENGTH: Record<string, string> = { a: "presence", o: "minutes", e: "a
  * says how long the speaker can talk (conversation-length.md#conversation-length: `yalazuxon.`, `y-Alazun-minutes`).
  */
 export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+  // A call by a span (spans.md#pos: `y@[azozon alazun].`) is its payload, as a reaction span is.
+  if (frame.values["bracket"] !== undefined) {
+    if (ownFrames(frame.inner).length || frame.content || frame.hosted || frame.details?.length) throw noRule("a call span with its own frame");
+    return marked(frame.inner, payloadGloss("y", frame.values, tables));
+  }
   const party = frame.party;
   if (party?.kind !== "thing" || party.details.length || party.frames?.length) throw noRule("a call to a party that is not one thing");
   if (frame.inner?.length || frame.content || frame.hosted) throw noRule("a call with its own frame");

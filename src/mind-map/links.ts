@@ -4,6 +4,7 @@
  * listed here, read only from the readings' links, never from the parse tree. Each link is decided by its
  * classification row (`classOf(link.key)`, a `link` row) and its kind; a link whose key has no `link` row is left out.
  */
+import { assertNever } from "../assert.js";
 import { classOf } from "../interpret/classes.js";
 import { readingTree } from "../interpret/match.js";
 import type { Link, LinkKind, Reading, Term } from "../interpret/types.js";
@@ -24,11 +25,6 @@ export type LinkLayer = {
   /** *Respectively* pairs: one per position, numbered from 1 in text order over the passage. */
   pairs: { marker: number; members: Source[] }[];
 };
-
-/** Kinds whose `to` is a cross-link from the link's own word (a stand-in, a hook word in a role). */
-const FROM_WORD: ReadonlySet<LinkKind> = new Set(["standIn", "standInBack", "hookResume"]);
-/** Kinds whose `to` is a cross-link from the reading itself (a sentence's linker, grounds, a carried or supposed frame). */
-const FROM_READING: ReadonlySet<LinkKind> = new Set(["linker", "grounds", "carriedFrame", "supposition"]);
 
 /** The link layer of the given readings and every reading nested in them. */
 export function linkLayer(readings: Reading[]): LinkLayer {
@@ -69,10 +65,29 @@ export function linkLayer(readings: Reading[]): LinkLayer {
         case "pairing":
           pairs(link, paired, layer.pairs);
           break;
+        // A stand-in or a hook word in a role: a cross-link from the link's own word.
+        case "standIn":
+        case "standInBack":
+        case "hookResume":
+          if (link.to) addLink(link.kind, link.words[0] ?? reading.id, link.to);
+          break;
+        // A sentence's linker, grounds, a carried or supposed frame: a cross-link from the reading itself.
+        case "linker":
+        case "grounds":
+        case "carriedFrame":
+        case "supposition":
+          if (link.to) addLink(link.kind, reading.id, link.to);
+          break;
+        // Not drawn: the map shows no cross-link for these.
+        case "discourse":
+        case "covarying":
+        case "polar":
+        case "topic":
+        case "listener":
+        case "addressees":
+          break;
         default:
-          if (!link.to) break;
-          if (FROM_WORD.has(link.kind)) addLink(link.kind, link.words[0] ?? reading.id, link.to);
-          else if (FROM_READING.has(link.kind)) addLink(link.kind, reading.id, link.to);
+          assertNever(link.kind, "link kind");
       }
     }
   }

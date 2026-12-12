@@ -11,9 +11,11 @@
  */
 import { CLOSED, namedEnglish } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
@@ -38,6 +40,7 @@ export function checkLine(ageben: string, tables: ClassifyTables): LineCheck {
   try {
     result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true });
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     return { ok: false, why: `does not parse (${(error as Error).message.split("\n")[0]})` };
   }
   return result.ambiguity?.length ? { ok: false, why: "reads more than one way", result } : { ok: true, result };
@@ -63,8 +66,10 @@ export function spell(draft: Draft, tables: ClassifyTables, options: SpellOption
   try {
     const line = glossToAgeben(draft.gloss, tables, bareGlossIndex(tables));
     ageben = options.phrase ? line : closed(line);
-  } catch {
-    return undefined;
+  } catch (error) {
+    // A draft may name a sense no form spells; any other throw is a bug.
+    if (error instanceof GlossSpellError) return undefined;
+    throw error;
   }
   const checked = options.before?.trim() ? `${closed(options.before.trim())} ${ageben}` : ageben;
   return checkLine(checked, tables).ok ? ageben : undefined;
@@ -186,12 +191,8 @@ const PLACE_GROUP = /\[([^[\]|]+) \| bl-wh\]/g;
  */
 export function placeBlank(questionText: string, site: BlankSite, sites: readonly BlankSite[], tables: ClassifyTables): PlaceBlank | undefined {
   if (!site.detail || !site.at.endsWith("/hosted")) return undefined;
-  let gloss: string;
-  try {
-    gloss = morphGlossLine(questionText, tables);
-  } catch {
-    return undefined;
-  }
+  const gloss = unlessRejected(() => morphGlossLine(questionText, tables));
+  if (gloss === undefined) return undefined;
   const groups = [...gloss.matchAll(PLACE_GROUP)];
   const places = sites.filter((s) => s.detail && s.at.endsWith("/hosted"));
   const nth = places.indexOf(site);
@@ -249,12 +250,8 @@ export function fillAnswerReply(answer: { verdict: string; fillers: readonly { a
     const at = f.at[0];
     const word = f.term[0];
     if (f.at.length !== 1 || !at || !word || /\s/.test(word) || !/^([zdb]|predicate\.\d+)$/.test(at)) return undefined;
-    let leaf: string;
-    try {
-      leaf = leafOf(word, tables);
-    } catch {
-      return undefined;
-    }
+    let leaf = unlessRejected(() => leafOf(word, tables));
+    if (leaf === undefined) return undefined;
     if (at.length === 1) leaf = leaf.replace(/^[zdb]-/, `${at}-`);
     if (!leaves.some((l) => l.leaf === leaf)) leaves.push({ leaf, english: leaf.replace(/^[a-z]+-/, "") });
   }
@@ -273,12 +270,8 @@ export function fillClauseDraft(
   tables: ClassifyTables,
   place?: PlaceBlank,
 ): Draft | undefined {
-  let gloss: string;
-  try {
-    gloss = morphGlossLine(questionText, tables).replace(/[.?!]\s*$/, "");
-  } catch {
-    return undefined;
-  }
+  const gloss = unlessRejected(() => morphGlossLine(questionText, tables).replace(/[.?!]\s*$/, ""));
+  if (gloss === undefined) return undefined;
   if (place) {
     const group = [...gloss.matchAll(PLACE_GROUP)][place.nth];
     if (!group || !answer.leaf.startsWith("[")) return undefined;

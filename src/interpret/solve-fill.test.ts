@@ -40,6 +40,10 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     return { verdict: a.verdict, terms: a.fillers.map((f) => f.term), because: a.fillers.map((f) => f.because) };
   };
 
+  it("a person filler is spelled by its word, never by its kind", async () => {
+    assert.deepEqual((await filled([], "yel zar vowurol.", {}, ["zuwen vowurol.", "zawan vowurol."])).terms, [["zuwen"], ["zawan"]]);
+  });
+
   it("an open blank lists every filler, each with its reading; none is unknown, or nobody under closedWorld", async () => {
     assert.deepEqual(await filled(["f1"], "yel zar vowurol."), { verdict: "filled", terms: [["zazozon"]], because: [["t:0.0"]] });
     assert.deepEqual(await filled(["f1", "f2"], "yel zar vowurol."), { verdict: "filled", terms: [["zazozon"], ["zalazun"]], because: [["t:0.0"], ["t:0.1"]] });
