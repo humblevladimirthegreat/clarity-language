@@ -251,3 +251,29 @@ Make the hook-compound and stem glosses throw on a missing sense, narrow two mar
 - Part 9: `npm test -- src/parse/classify.test.ts src/parse/morph-gloss-labels.test.ts src/lexicon-place.test.ts src/echo-metric.test.ts src/retie/retie-tokens.test.ts src/game/objects.test.ts` passes, and `npm run lint:fallbacks` passes.
 - Part 9: `npm run -s engine-diff -- --diff` shows no change in output, or each change is a row named in the commit with a follow-up item.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **Part 8 step 1, a clause island after a sequence join.** The solver has no reading for any set join between clauses (`xel`, `xam`), not only inside a sequence, so letting a sequence member be an island only moves the `noRow clauseJoin` inside it.
+   (a) Add solver rows for the set joins between clauses in this story, from the readings `set-joins.md` and `joins.md` give, then let a sequence take an island.
+   (b) Move the item to its own story (clause set-join rows, then islands in a sequence) and drop D24 from this one.
+   (c) Drop the item.
+   **Recommendation:** (medium) (b). The rows are a feature of their own, with a reading per join to check against the pages, and the rest of this story can land now.
+
+   **User decision (2026-12-12):** (b). The rows are a feature of their own, with a reading per join to check against the pages, and the rest of this story can land now.
+
+2. **Part 6 step 2, the ability frame's solver row.** 5 of the 8 `noRow overlay:ability:h` sentences are verbless (`zazozon hodaxol.`), with no solver encoding, and the rest need new predicates per ability vowel.
+   (a) Leave ability out of the solver for now and drop D18's `noRow` clause.
+   (b) Wrap the 3 verb sentences in the intention style and leave the bare ones.
+   (c) Design one ability row for both keys, including what a verbless claim says, as its own story, and drop D18's `noRow` clause from this one.
+   **Recommendation:** (medium) (c). One designed row serves both keys and the 44 built-in ability verbs; (b) would leave half the frame unread.
+
+   **User decision (2026-12-12):** (c). One designed row serves both keys and the 44 built-in ability verbs; (b) would leave half the frame unread.
+
+3. **Part 3 step 2, the browser check.** Headless Chromium cannot start here (`libnspr4.so` missing).
+   (a) Install the libraries (`npx playwright install-deps chromium`, needs root) so the next phase runs the scripted check in the handoff's Facts.
+   (b) The user opens the three cases in the handoff's Facts in a browser and reports the result.
+   (c) Waive the bullet and rely on the type check.
+   **Recommendation:** (medium) (a). It keeps the check scripted and repeatable for later theme changes; (b) is as good for this one change.
+
+   **User decision (2026-12-12):** (a). It keeps the check scripted and repeatable for later theme changes; (b) is as good for this one change.
