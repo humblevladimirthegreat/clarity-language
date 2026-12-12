@@ -343,11 +343,6 @@
   "src/parse/morph-gloss-blocks.ts": {
     "catch-all": 2
   },
-  "src/parse/morph-gloss.ts": {
-    "catch-all": 1,
-    "switch-default": 1,
-    "literal-default": 4
-  },
   "src/parse/slot-match.ts": {
     "literal-default": 1
   },

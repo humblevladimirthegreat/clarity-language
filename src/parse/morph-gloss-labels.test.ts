@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "./index.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
-import { labelOf, pointerFront, roleFront } from "./morph-gloss-tables.js";
+import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -59,9 +59,12 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => xPieces(word("x", { family: { kind: "hook", form: "oel" } }), tables), /xPieces on a hook word/);
   });
 
-  it("a root with no lexicon row or no English throws instead of glossing as itself", () => {
-    assert.throws(() => rootSense("qqqq", "l", tables), /no lexicon row for root qqqq/);
-    assert.throws(() => rootSense("qqqq", "m", tables), /no lexicon row for root qqqq/);
-    assert.throws(() => rootSense("qqqq", "n", tables, { citationEtymology: true }), /no lexicon row/);
+  it("a root with no lexicon row is an unknown word, and a row with no English throws", () => {
+    assert.throws(() => rootSense("qqqq", "l", tables), UnknownWordError);
+    assert.throws(() => rootSense("qqqq", "m", tables), UnknownWordError);
+    assert.throws(() => rootSense("qqqq", "n", tables, { citationEtymology: true }), UnknownWordError);
+    const row = tables.published.get(ROOT)!;
+    const bare = { ...tables, published: new Map([[ROOT, { ...row, concrete: "", abstract: "", posEnglish: { concrete: {}, abstract: {} } }]]) };
+    assert.throws(() => rootSense(ROOT, "l", bare as never), /has no English/);
   });
 });

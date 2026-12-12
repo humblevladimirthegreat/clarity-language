@@ -3187,11 +3187,11 @@
     ]
   },
   "src/parse/morph-gloss-labels.test.ts": {
-    "hash": "c77eb0bd9201",
+    "hash": "1c37aca02f5b",
     "reads": []
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "ded59645dd9f",
+    "hash": "478304189e36",
     "reads": [
       "docs/meta/glosses.md"
     ]
