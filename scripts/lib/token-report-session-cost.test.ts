@@ -5,7 +5,8 @@ import { describe, it, mock } from "node:test";
 
 import type { RunLine } from "./full-runs-line.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git, type GitInputRun } from "./git-run.ts";
+import type { GitInputRun } from "./git-run.ts";
+import { testRepo } from "./test-repo.ts";
 import type { Transcript } from "./token-report-parse.ts";
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -106,17 +107,8 @@ describe("mainCommits", () => {
   });
 
   it("reads a real repository's commits and their sizes", () => {
-    const root = mkdtempSync(join(tmpdir(), "main-commits-"));
-    try {
-      const run = (...args: string[]) => assert.ok(git(root, ...args).ok, args.join(" "));
-      run("init", "-q", "-b", "main");
-      writeFileSync(join(root, "a.txt"), "1\n2\n3\n");
-      run("add", "a.txt");
-      run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first");
-      assert.deepEqual(mainCommits(root, null)?.map((c) => [c.subject, c.lines]), [["first", 3]]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    const root = testRepo({ files: { "a.txt": "1\n2\n3\n" }, message: "first" });
+    assert.deepEqual(mainCommits(root, null)?.map((c) => [c.subject, c.lines]), [["first", 3]]);
   });
 });
 
