@@ -29,6 +29,11 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => hookedJoinHookLabel("qqq", "z"), /hooked-join hook/);
   });
 
+  it("a hook glossed alone, with no job, takes a label from whichever table holds it", () => {
+    assert.equal(hookLabel("uom", {}), "contrary-to");
+    assert.equal(hookLabel("aor", {}), "with.it");
+  });
+
   it("a role front with an unknown reach or part throws", () => {
     assert.throws(() => roleFront("q", "z"), /label reach/);
     assert.throws(() => pointerFront("a", "q"), /role part/);

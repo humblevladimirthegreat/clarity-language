@@ -83,9 +83,13 @@ export function hookLabel(form: string, ctx: MorphGlossContext): string {
     case "clause":
     case "stray":
     case "plainLandmark":
-    case undefined:
-      // No job (a word-level gloss of a rejected sentence) reads the hook as in a clause.
       return HOOK_IN_CLAUSE[form] ?? labelOf(HOOK_JOB, form, "hook");
+    case undefined: {
+      // No job: a word glossed alone (the inspector's word cards, a rejected sentence) reads the hook as in a clause
+      // where it has that reading, else by its first other job; the guard above says some table holds it.
+      const table = [HOOK_IN_CLAUSE, HOOK_JOB, HOOK_EXTRA_NOUN, HOOK_SPAN].find((t) => Object.hasOwn(t, form));
+      return labelOf(table!, form, "hook");
+    }
     default:
       return assertNever(job, "hook job");
   }
