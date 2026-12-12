@@ -10,13 +10,14 @@
  * machine rewrites little. Nothing needs this run for tests to pass: a stale file costs only balance.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
+import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { areaLines, areaTimes, suiteSeconds } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import {
@@ -66,11 +67,16 @@ const cli = defineCli({
     },
     rev: { type: "string", value: "REV", help: "with --compare: the revision of the old copy (default HEAD)" },
     runs: { type: "string", value: "N", check: isCount, help: "with --compare: the runs of each side (default 3)" },
+    dir: {
+      type: "string",
+      value: "PATH",
+      help: "read the test-times-*.json from PATH instead of tmp/logs: the main checkout's tmp/logs when a reused baseline\n(verify --baseline --reuse) left none here",
+    },
   },
   args: [{ name: "count", optional: true, check: isCount, help: "with --tests: how many tests to list" }],
   exits: {
     0: "the changes printed (or written), or the slowest tests listed",
-    1: ["no times in tmp/logs: no full `npm test` has run", "a --compare run whose test file left no times"],
+    1: ["no times in tmp/logs (or --dir): no full `npm test` has run; in a worktree it names the main checkout's times", "a --compare run whose test file left no times"],
   },
 });
 
@@ -109,21 +115,44 @@ function compare(file: string, rev: string, runs: number, run: GitRun = gitRaw):
   for (const line of compareLines(sides.old, sides.new, readRunTimes(tmpPath("logs")).files.get(file))) console.log(line);
 }
 
+/** When this is a worktree, the lines naming the main checkout's newest times, which a reused baseline's full run left there. */
+function mainCheckoutTimes(): string[] {
+  const root = mainCheckoutRoot(REPO_ROOT);
+  if (!root || resolve(root) === resolve(REPO_ROOT)) return [];
+  const dir = join(root, "tmp", "logs");
+  // fallback: optional data: the main checkout may have no logs folder yet.
+  if (!existsSync(dir)) return [];
+  const logs = globSync("test-times-*.json", { cwd: dir })
+    .map((log) => ({ log, mtime: statSync(join(dir, log)).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime);
+  const newest = logs[0];
+  if (newest === undefined) return [];
+  const when = new Date(newest.mtime).toISOString().slice(0, 16).replace("T", " ");
+  return [
+    `the main checkout has ${logs.length} (newest ${when} UTC): ${logs.map(({ log }) => log).sort().join(", ")} in ${dir}`,
+    `read them with: npm run test-times -- --dir ${dir}${process.argv.slice(2).length ? " " + process.argv.slice(2).join(" ") : ""}`,
+  ];
+}
+
 function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
   if ((flags.rev ?? flags.runs) !== undefined && flags.compare === undefined) cli.refuse(`--rev and --runs go with --compare`);
   const modes = [flags.compare !== undefined && "--compare", flags.tests !== undefined && "--tests", flags.areas && "--areas", (flags.write || flags["raise-record"]) && "--write"].filter(Boolean);
   if (modes.length > 1) cli.refuse(`${modes.join(" and ")} do not go together`);
+  if (flags.dir !== undefined && flags.compare !== undefined) cli.refuse(`--dir does not go with --compare`);
   if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3));
   const raise = flags["raise-record"];
   const write = flags.write || raise;
-  const run = readRunTimes(tmpPath("logs"));
+  const logsDir = flags.dir === undefined ? tmpPath("logs") : resolve(flags.dir);
+  const shownDir = flags.dir ?? tmpRel("logs");
+  const run = readRunTimes(logsDir);
   if (run.logs === 0) {
-    console.error(`no times in ${tmpRel("logs")}: run a full npm test first`);
+    console.error(`no times in ${shownDir}: run a full npm test first`);
+    if (flags.dir === undefined) for (const line of mainCheckoutTimes()) console.error(line);
     process.exit(1);
   }
-  for (const log of run.skipped) console.error(`skipped ${tmpRel("logs", log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
+  for (const log of run.skipped) console.error(`skipped ${join(shownDir, log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
   const { files: measured, tests } = run;
   if (flags.tests !== undefined) {
     const count = Number(args.count ?? flags.tests);
