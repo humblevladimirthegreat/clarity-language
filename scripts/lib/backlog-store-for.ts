@@ -13,6 +13,9 @@ import type { EpicFile, StoryId } from "./plan-paths.ts";
 import { openClone } from "./backlog-store-clone.ts";
 import { saveParts, type StorySpec } from "./run-queue-life.ts";
 
+/** The error a record that does not parse throws, for modules the importers rule keeps from the store module. */
+export { StoreRecordError };
+
 /** The backlog's store: a story's record by its id, an epic's by its file name, changed by the backlog's commands. */
 export type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 

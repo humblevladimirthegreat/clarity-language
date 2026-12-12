@@ -1372,7 +1372,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "c60bc7474cbc",
+    "hash": "16b50c2cba4b",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
