@@ -19,7 +19,6 @@ import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "./runner-lo
 import { cloudLogPath, writeWatcherPid } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus, type RunnerStatus } from "./runner-status.ts";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
-import { git } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
@@ -148,8 +147,8 @@ function noRepo(): GitMock {
 }
 
 /**
- * An environment that sets the unit cap, so the workers line does not ask git for the main checkout's `.env`: only
- * the real-repo test runs with none.
+ * An environment that sets the unit cap, so the workers line does not ask git, in this process's own checkout, for
+ * the main checkout's `.env`.
  */
 const ENV: NodeJS.ProcessEnv = { MAX_WORKERS: "4" };
 
@@ -205,14 +204,21 @@ describe("runner-status", () => {
       put(story("s-session", "running", "e.md"), PLAN);
       seedSessionBuild(root, "s-session", { stop: "its worktree is missing" });
       seedCloud(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z" });
-      // The module's one test against a real repo, with the real git throughout. A claim's view reads its
-      // transcripts by the repo's main checkout, so the checkout is a repo.
-      const init = git(root, "init", "-q");
-      assert.ok(init.ok, init.out);
+      // A claim's view reads its transcripts by the repo's main checkout, so the checkout is a repo: git's answers
+      // in a new one, with no run branch and no backup refs.
+      const commonDir = "rev-parse --path-format=absolute --git-common-dir";
+      const run = mockGit({ [commonDir]: `${root}/.git`, "rev-parse --verify": gitFail("", "other"), "for-each-ref": "" });
       const projects = mkdtempSync(join(tmpdir(), "runner-status-projects-"));
-      const s = runnerStatus(root, {}, 0, { claims: { projects } });
+      const s = runnerStatus(root, ENV, 0, { claims: { projects }, git: run });
       rmSync(projects, { recursive: true, force: true });
-      // The repo has no backup snapshot, so the real count finds none.
+      assert.deepEqual(gitCalls(run), [
+        commonDir,
+        "rev-parse --verify --quiet --short refs/heads/run/s-session",
+        commonDir,
+        commonDir,
+        "for-each-ref --format=%(refname) %(objectname) refs/backlog/state refs/backlog/origin",
+      ]);
+      // The repo has no backup snapshot, so the count finds none.
       assert.equal(s.backupBehind, null);
       assert.deepEqual(s.sessionBuilds.map((v) => v.id), ["s-session"]);
       // A claimed story carries its file's facts, as a slot does, for its card's badges.
