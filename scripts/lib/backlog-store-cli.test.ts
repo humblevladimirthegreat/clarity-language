@@ -1,12 +1,14 @@
 /**
  * The backlog command line over a clone's own store file, with no store provided: what it prints in a clone that has
  * no database, that a database rebuilt from its backup answers as the lost one did, which commands it takes on a story
- * in the cloud, and that a database newer than the code stops every command before it writes. Each test runs in a temp folder that is a git repository of its own,
- * so the database is in that folder's git folder and in no other clone's.
+ * in the cloud, and that a database newer than the code stops every command before it writes. Each test runs in a temp
+ * folder with a `.git` folder of its own, so the database is in that folder's git folder and in no other clone's. The
+ * backup and restore test and the newer-version test make the folder a real git repository; the others answer git from
+ * a mock (`mocked`), each answer what git printed for that command in a repository holding the same files in one
+ * commit on `main`.
  */
 import assert from "node:assert/strict";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
@@ -15,10 +17,11 @@ import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, CLOUD_OWNED } from "./backlog-commands.ts";
 import { type StoryFile, storyFileSchema, storyFileText } from "./backlog-files.ts";
 import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "./backlog-store.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, STORIES_DIR, storyDir, storyId } from "./plan-paths.ts";
-import { git } from "./git-run.ts";
+import { type GitAnswer, gitCalls, type GitMock, mockGit } from "./git-mock.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
@@ -27,10 +30,13 @@ const MIGRATE = "`npm run backlog -- migrate --write`";
 
 let root: MainCheckout;
 let setting: string | undefined;
+/** The git the command line and the test's own path lookups run: the real one, or a test's mock (`mocked`). */
+let via: GitRun = git;
 
 /** A temp folder, with the clone's own store allowed whatever the environment says; `tearDown` puts the setting back. */
 const setUp = (): void => {
   root = tempCheckout("backlog-store-cli-");
+  via = git;
   setting = process.env[DEFAULT_ENV];
   delete process.env[DEFAULT_ENV];
 };
@@ -42,7 +48,7 @@ const tearDown = (): void => {
 };
 
 /** The command line as the user runs it in the temp checkout: no Claude Code session in the environment. */
-const cli = (...argv: string[]) => run(argv, root, {});
+const cli = (...argv: string[]) => run(argv, root, {}, via);
 
 /** Runs git in the temp checkout and returns what it printed; fails the test when git does. */
 function must(...args: string[]): string {
@@ -67,25 +73,54 @@ function fileOf(s: Story): StoryFile {
 
 const EPICS: Record<string, number | null> = { "e.md": 1, "f.md": 2 };
 
-/**
- * Makes the temp folder a git repository of its own with a local identity and no hooks: epics `e.md` and `f.md`,
- * READY, and each story's file in the folder for its status, holding no state, all committed on `main`. No database.
- */
-function checkout(stories: Story[]): void {
-  must("init", "-q", "-b", "main");
-  for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) must("config", key, value);
+/** Writes the backlog's files in the temp folder: epics `e.md` and `f.md`, READY, and each story's file in the folder for its status, holding no state. */
+function writeFiles(stories: Story[]): void {
   mkdirSync(join(root, EPICS_DIR), { recursive: true });
   for (const name of Object.keys(EPICS)) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
   for (const done of [false, true]) mkdirSync(join(root, storyDir(done)), { recursive: true });
   for (const s of stories) writeFileSync(join(root, storyDir(s.status === "done"), `${s.id}.md`), storyFileText(fileOf(s)));
+}
+
+/**
+ * Makes the temp folder a git repository of its own with a local identity and no hooks, the backlog's files
+ * (`writeFiles`) all committed on `main`. No database.
+ */
+function checkout(stories: Story[]): void {
+  must("init", "-q", "-b", "main");
+  appendFileSync(join(root, ".git", "config"), "[user]\n\tname = Test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n[core]\n\thooksPath = /dev/null\n");
+  writeFiles(stories);
   must("add", "-A");
   must("commit", "-q", "-m", "fixture");
 }
 
+/**
+ * The backlog's files (`writeFiles`) with no repository: git is a mock that answers as `checkout`'s repository does,
+ * `rev-parse --git-common-dir` with `.git` and each command of `answers` with its text. Any other command throws.
+ */
+function mocked(stories: Story[], answers: Record<string, GitAnswer> = {}): GitMock {
+  writeFiles(stories);
+  const fake = mockGit({ "rev-parse --git-common-dir": ".git", ...answers });
+  via = fake;
+  return fake;
+}
+
+/** Each git command `fake` ran, once. */
+const ran = (fake: GitMock): string[] => [...new Set(gitCalls(fake))];
+
+/** Every file of the backlog in the temp folder with its text, by its path. */
+const backlogFiles = (): Record<string, string> =>
+  Object.fromEntries((readdirSync(join(root, "docs", "backlog"), { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => [join(e.parentPath, e.name), readFileSync(join(e.parentPath, e.name), "utf8")]));
+
+/** Each temp checkout's database, by the checkout, so git is asked for a checkout's git folder once. */
+const databases = new Map<string, string>();
+
 /** Where the temp checkout's database belongs: in its own git folder. Fails the test should that ever be elsewhere. */
 function database(): string {
-  const file = storePath(root);
+  const known = databases.get(root);
+  if (known !== undefined) return known;
+  const file = storePath(root, via);
   assert.ok(file.startsWith(join(root, ".git") + sep), `${file} is not in the temp checkout's git folder`);
+  databases.set(root, file);
   return file;
 }
 
@@ -135,17 +170,26 @@ describe("the backlog command line in a clone with no database", () => {
   afterEach(tearDown);
 
   it("stops next with the line that names the migration where the story files still hold their state", () => {
-    checkout([story("a")]);
+    const fake = mocked([story("a")]);
     // A story file with its status in its frontmatter, as a clone that was never migrated holds it.
     writeFileSync(join(root, STORIES_DIR, "b.md"), storyText(story("b", { priority: 2 })));
     const unmigrated = stopped(`, and the story files still hold their state: run ${MIGRATE} to make the store from them`);
     assert.deepEqual(cli("next"), unmigrated);
     assert.deepEqual(cli("next", "--explain"), unmigrated);
     assert.deepEqual(storeFiles(), [], "and makes no database");
+    assert.deepEqual(ran(fake), ["rev-parse --git-common-dir"], "the files answer before git is asked for a state file or a snapshot");
   });
 
   it("returns a migrate report that exits 1 in lines, with only the values not carried over in errors", () => {
-    checkout([story("a")]);
+    // A repository with commits, none of which changed a priority, and no branch on origin; each file first committed at one time.
+    mocked([story("a")], {
+      "rev-parse --is-inside-work-tree": "true",
+      "rev-parse --verify HEAD": "4b9304fd2754a65fcb09e9772d698586dc95cb75",
+      "log --relative": "",
+      "log --format=%ct": "1797106578",
+      "log --follow --format=%ct": "1797106578",
+      "branch -r": "",
+    });
     writeFileSync(join(root, STORIES_DIR, "bad.md"), "no frontmatter here\n");
     const r = cli("migrate");
     assert.equal(r.code, 1);
@@ -216,8 +260,12 @@ describe("the backlog command line on a story in the cloud", () => {
 
   it("refuses turn-down with the ownership line and changes no record, and takes priority and skip-retro with one event each", () => {
     const stories = [story("a"), story("b", { priority: 2 })];
-    checkout(stories);
+    // `main` holds the story's file, so `cat-file -e` prints nothing and exits 0.
+    const fake = mocked(stories, { "cat-file -e": "" });
+    const files = backlogFiles();
     const dump = makeStore(stories, {}, STORE_VERSION, ["a"]);
+    // This process's store for the folder, found with the mock as `next` finds it: `turn-down` would find it with the real git.
+    storeFor(root, { git: fake });
     const cloudOf = (d: StoreDump): unknown => (d.stories["a"] as { cloud?: unknown }).cloud;
     const kindOf = (d: StoreDump): unknown => (d.events.at(-1)!.command as { kind: unknown }).kind;
     assert.ok(cloudOf(dump), "the story is in the cloud");
@@ -225,7 +273,7 @@ describe("the backlog command line on a story in the cloud", () => {
     const owned = [`backlog: story a: removed refused: ${CLOUD_OWNED}`];
     assert.deepEqual(cli("turn-down", "a", "not worth it"), { lines: owned, errors: owned, code: 2 });
     assert.deepEqual(held(), dump, "no record changed and no event was logged");
-    assert.equal(must("status", "--porcelain"), "", "and neither the story's file nor its epic's was touched");
+    assert.deepEqual(backlogFiles(), files, "and neither the story's file nor its epic's was touched");
 
     assert.equal(cli("priority", "a", "3").code, 0);
     const ranked = held();
@@ -238,6 +286,7 @@ describe("the backlog command line on a story in the cloud", () => {
     assert.equal(kindOf(skipped), "skip-retro-set");
     assert.deepEqual(cloudOf(skipped), cloudOf(dump), "and the story is in the cloud as before");
     assert.deepEqual(cli("next").lines, ["no story passes the slot checks beside the stories under way (`next --explain` says why)"], "next passes over it, and over b, of its epic");
+    assert.deepEqual(ran(fake), ["rev-parse --git-common-dir", "cat-file -e main:docs/backlog/stories/a.md"], "no command committed a file");
   });
 });
 
@@ -247,6 +296,8 @@ describe("the backlog command line on a store of a newer version", () => {
 
   it("refuses each command with the line that says to rebase, and writes nothing", () => {
     const stories = [story("a"), story("b", { priority: 2 })];
+    // A real repository: `refine`, `priority`, `skip-retro` and `new` open the store with no git but the real one, and a
+    // store that refuses to open is opened again by each command.
     checkout(stories);
     const newer = STORE_VERSION + 1;
     const dump = makeStore(stories, {}, newer);
