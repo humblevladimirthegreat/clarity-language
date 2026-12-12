@@ -12,9 +12,12 @@ import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { type EpicFile, epicFile, phaseName, storyId } from "./plan-paths.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 
-/** A lone story with `status`, ready but for its status. */
+/**
+ * A lone story with `status`, ready but for its status. Every story has the one `created`, so a tie on priority is
+ * settled by the name and `next` asks git for no file's first commit.
+ */
 function story(id: string, status: StoryStatus): Story {
-  return { id: storyId(id), status, epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, body: "The spec.\n" };
+  return { id: storyId(id), status, epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, created: "2026-12-01", body: "The spec.\n" };
 }
 
 // The pick reads which stories are in the cloud or claimed from the root's store: an empty one, never the clone's own.
