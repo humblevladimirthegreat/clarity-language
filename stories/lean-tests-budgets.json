@@ -1,22 +1,5 @@
 {
   "created": "2026-12-12T12:05:13.138Z",
-  "interactive": {
-    "claimed": "2026-12-12T12:18:32.587Z",
-    "landingBegun": {
-      "at": "2026-12-12T12:32:38.052Z",
-      "main": "ca47b0d358949d6b63f9cb79731e9c98ed6194b3",
-      "step": "merged",
-      "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 70
-    },
-    "sessions": [
-      "1e5689d1-c8a1-4794-960b-c9cfdd720a50"
-    ],
-    "worktree": ".claude/worktrees/lean-tests-budgets"
-  },
   "life": {
     "finished": [],
     "phases": [

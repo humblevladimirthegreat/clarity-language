@@ -17601,5 +17601,77 @@
       "id": "lean-tests-budgets",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T12:32:42.034Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 982,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:42.061Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:32:42.055Z",
+      "id": "lean-tests-budgets",
+      "kind": "here-landing-begun",
+      "main": "8a5d4fc92ab00b5c9ccfeb69d565e21c3f5007e5",
+      "step": "pushed",
+      "tip": "07da8a0ad4d1360a35e071f865e82b95e0076e8f"
+    },
+    "seq": 983,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:42.329Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 984,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:42.465Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 985,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:32:42.474Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-budgets",
+      "kind": "here-ended"
+    },
+    "seq": 986,
+    "subject": {
+      "id": "lean-tests-budgets",
+      "kind": "story"
+    }
   }
 ]
