@@ -23559,5 +23559,380 @@
       "id": "lean-tests-mock-clock",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T20:01:24.205Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1320,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:01:32.565Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "prioritize": null
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1321,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:02:20.956Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-12T20:02:20.947Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 98,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 1322,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:02:25.753Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 80
+        },
+        "step": "rebase before phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 1323,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:02:39.806Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-13T03:30:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1324,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:02:49.768Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-13T03:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1325,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:04:15.875Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 90
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1326,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:04:25.058Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 95
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1327,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:20:07.835Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "phase-started",
+      "session": "21f506b8-b9e8-4c50-ab3e-793d04dce717"
+    },
+    "seq": 1328,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:20:09.848Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.95
+      },
+      "finished": "1",
+      "id": "simplify-speech-spans-replies",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 80
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 2.95
+      }
+    },
+    "seq": 1329,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:20:09.974Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "finishing"
+    },
+    "seq": 1330,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:20:10.012Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T20:20:10.004Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "step-begun",
+      "main": "3749a1abb981ab3cfc824ce60487c8fa43a318a5",
+      "step": "retro",
+      "tip": "8d365e17194d6764a116f3a1699548949b003764"
+    },
+    "seq": 1331,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:22:56.851Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 1332,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T20:24:58.406Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 83
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.52
+      }
+    },
+    "seq": 1333,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:24:58.431Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T20:24:58.426Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "step-begun",
+      "main": "3749a1abb981ab3cfc824ce60487c8fa43a318a5",
+      "step": "optimize",
+      "tip": "f78fd26cac43a38473ebd43b6cdfec66af2f52cd"
+    },
+    "seq": 1334,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:25:40.730Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 83
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 1335,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:25:40.750Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T20:25:40.745Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "step-begun",
+      "main": "3749a1abb981ab3cfc824ce60487c8fa43a318a5",
+      "step": "rebase",
+      "tip": "007dfe25c7e62454c7e583a98ae5a5d60f7bf067"
+    },
+    "seq": 1336,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:25:40.838Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T20:25:40.833Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "step-begun",
+      "main": "3749a1abb981ab3cfc824ce60487c8fa43a318a5",
+      "step": "merge",
+      "tip": "42fc2786b801cf7488631894853e33ad50b6c23f"
+    },
+    "seq": 1337,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:25:40.999Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T20:25:40.986Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "step-begun",
+      "main": "dfc500bf67109dc81efba23fa5759390dbaa42c6",
+      "step": "fold",
+      "tip": "42fc2786b801cf7488631894853e33ad50b6c23f"
+    },
+    "seq": 1338,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:25:41.281Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T20:25:41.277Z",
+      "id": "simplify-speech-spans-replies",
+      "kind": "step-begun",
+      "main": "dfc500bf67109dc81efba23fa5759390dbaa42c6",
+      "step": "cleanup",
+      "tip": "42fc2786b801cf7488631894853e33ad50b6c23f"
+    },
+    "seq": 1339,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T20:25:41.509Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "done"
+    },
+    "seq": 1340,
+    "subject": {
+      "id": "simplify-speech-spans-replies",
+      "kind": "story"
+    }
   }
 ]

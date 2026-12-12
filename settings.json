@@ -6,12 +6,12 @@
   "forceNext": null,
   "haltOnPark": false,
   "owner": null,
-  "parallel": 2,
+  "parallel": 1,
   "phaseCap": null,
-  "prioritize": "largest",
+  "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-12T20:00:00.000Z",
-  "stories": null
+  "stopAt": "2026-12-13T03:00:00.000Z",
+  "stories": 1
 }
