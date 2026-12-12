@@ -1,10 +1,13 @@
 // The Cluster growth measure: cluster ids in commit messages, each session's spans, start and end, the file tokens a
 // span read, and the section's lines.
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { CLUSTER_FACTOR } from "./cluster-size.ts";
-import { clusterGrowthLines, commitClusters, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type GrowthSession, type TextAt } from "./token-report-clusters.ts";
+import { clusterGrowthLines, commitClusters, gitTextAt, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type GrowthSession, type TextAt } from "./token-report-clusters.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
@@ -110,5 +113,16 @@ describe("cluster growth", () => {
     assert.equal(lines[2], "  story · s1 · C2: read 0k · growth -15k · ratio none (context fell) · 2 calls");
     assert.equal(lines[3], "  story · s1 · C3: read 0k · growth 4k · ratio none (no file read) · 2 calls");
     assert.equal(lines.at(-1), `  mean ratio 12.00 over 1 span in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`);
+  });
+});
+
+describe("gitTextAt", () => {
+  it("throws on a git failure rather than reading it as no commits", () => {
+    const dir = mkdtempSync(join(tmpdir(), "clusters-no-git-"));
+    try {
+      assert.throws(() => gitTextAt(join(dir, "not-a-checkout"), []));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

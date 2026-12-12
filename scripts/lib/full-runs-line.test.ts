@@ -48,7 +48,7 @@ describe("full-runs-line", () => {
     assert.equal(lineStory({ proposal: "demo.md", story: "other" }), "other");
   });
 
-  it("reads the lines with a session, skipping a line that is not JSON, and nothing from a missing file", () => {
+  it("reads the lines, dropping only a cut-off last line, and nothing from a missing file", () => {
     const dir = mkdtempSync(join(tmpdir(), "full-runs-line-"));
     try {
       const file = join(dir, "full-runs.jsonl");
@@ -56,10 +56,8 @@ describe("full-runs-line", () => {
         JSON.stringify({ proposal: "a.md", phase: "P1", session: "s1" }),
         JSON.stringify({ proposal: "a.md", phase: "1", session: "s2" }),
         JSON.stringify({ proposal: "a.md", phase: 1, session: "s3" }),
-        "{not json",
-        JSON.stringify({ proposal: "a.md", phase: "P2" }),
         JSON.stringify({ schema: 2, role: "phase", story: "a", proposal: "a.md", phase: "P2", session: "s4", lines: { code: { added: 1, removed: 0, moved: 0 } } }),
-        "",
+        '{"proposal":"a.md","sess',
       ];
       writeFileSync(file, lines.join("\n"));
       const read = readRunLines(file);
@@ -73,6 +71,20 @@ describe("full-runs-line", () => {
       );
       assert.deepEqual(read[3]!.lines, { code: { added: 1, removed: 0, moved: 0 } });
       assert.deepEqual(readRunLines(join(dir, "none.jsonl")), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("throws, naming the file and line, on a line mid-file that is not JSON or that the schema refuses", () => {
+    const dir = mkdtempSync(join(tmpdir(), "full-runs-line-"));
+    try {
+      const file = join(dir, "full-runs.jsonl");
+      const good = JSON.stringify({ proposal: "a.md", session: "s1" });
+      writeFileSync(file, [good, "{not json", good, ""].join("\n"));
+      assert.throws(() => readRunLines(file), /full-runs\.jsonl:2: not a JSON line/);
+      writeFileSync(file, [good, JSON.stringify({ proposal: "a.md", phase: "P2" }), ""].join("\n"));
+      assert.throws(() => readRunLines(file), /full-runs\.jsonl:2: not a run line/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

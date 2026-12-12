@@ -117,12 +117,14 @@ function storyEpic(root: string, story: string): string | null | undefined {
   for (const dir of ["stories", "done"]) {
     const file = join(root, "docs", "backlog", dir, `${story}.md`);
     if (!existsSync(file)) continue;
+    let front: Record<string, unknown>;
     try {
-      const epic = parseStoryText(readFileSync(file, "utf8")).front["epic"];
-      return typeof epic === "string" || epic === null ? epic : undefined;
-    } catch {
-      return undefined;
+      front = parseStoryText(readFileSync(file, "utf8")).front;
+    } catch (error) {
+      throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
     }
+    const epic = front["epic"];
+    return typeof epic === "string" || epic === null ? epic : undefined;
   }
   return undefined;
 }
@@ -136,12 +138,13 @@ function gitPlanPhases(root: string, story: string): string[] | undefined {
   if (!hash) return undefined;
   const show = git(["show", `${hash}:docs/plans/ready/${story}.md`]);
   if (show.status !== 0) return undefined;
+  let names: string[];
   try {
-    const names = planPhases(show.stdout).map((p) => p.name);
-    return names.length ? names : undefined;
-  } catch {
-    return undefined;
+    names = planPhases(show.stdout).map((p) => p.name);
+  } catch (error) {
+    throw new Error(`${hash}:docs/plans/ready/${story}.md: ${(error as Error).message}`, { cause: error });
   }
+  return names.length ? names : undefined;
 }
 
 /**

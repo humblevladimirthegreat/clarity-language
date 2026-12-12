@@ -10,19 +10,27 @@ import { priceTranscript } from "./token-report-story.ts";
 
 // ── Titles ──
 
-/** A session's title: the last title line of its transcript (`customTitle` from a rename, else `aiTitle`), or null. */
-export function transcriptTitle(text: string): string | null {
+/**
+ * A session's title: the last title line of its transcript (`customTitle` from a rename, else `aiTitle`), or null. Only
+ * the lines that may hold a title are parsed; one that does not parse throws naming `file` and its line, unless it is
+ * a cut-off last line (no newline after it), which a writer is still appending.
+ */
+export function transcriptTitle(text: string, file = "transcript"): string | null {
   let custom: string | null = null;
   let ai: string | null = null;
-  for (const l of text.split("\n")) {
+  const lines = text.split("\n");
+  for (const [i, l] of lines.entries()) {
     if (!l.includes('-title"')) continue;
+    let o;
     try {
-      const o = JSON.parse(l);
-      if (o.type === "custom-title" && typeof o.customTitle === "string") custom = o.customTitle;
-      if (o.type === "ai-title" && typeof o.aiTitle === "string") ai = o.aiTitle;
-    } catch {
-      /* not a title line */
+      o = JSON.parse(l);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      if (i === lines.length - 1) break;
+      throw new Error(`${file}:${i + 1}: not a JSON line: ${error.message}`, { cause: error });
     }
+    if (o.type === "custom-title" && typeof o.customTitle === "string") custom = o.customTitle;
+    if (o.type === "ai-title" && typeof o.aiTitle === "string") ai = o.aiTitle;
   }
   return custom ?? ai;
 }
@@ -39,7 +47,7 @@ export function sessionByTitle(dirs: readonly string[], entry: string): { sessio
   if (files.some((f) => path.basename(f).startsWith(entry))) return null;
   const want = entry.toLowerCase();
   for (const { f } of files.map((f) => ({ f, at: fs.statSync(f).mtimeMs })).sort((a, b) => b.at - a.at)) {
-    const title = transcriptTitle(fs.readFileSync(f, "utf8"));
+    const title = transcriptTitle(fs.readFileSync(f, "utf8"), f);
     if (title?.toLowerCase().includes(want)) return { session: path.basename(f, ".jsonl"), title };
   }
   return null;
@@ -61,12 +69,8 @@ export function commitCalls(t: Pick<Transcript, "lines">): CommitCall[] {
   const calls = new Map<string, CommitCall>();
   for (const l of t.lines) {
     if (!l.includes("tool_use") && !l.includes("tool_result")) continue;
-    let o;
-    try {
-      o = JSON.parse(l);
-    } catch {
-      continue;
-    }
+    // Each line is a JSON record (`readTranscriptLines`).
+    const o = JSON.parse(l);
     const content = o.message?.content;
     if (!Array.isArray(content) || typeof o.timestamp !== "string") continue;
     for (const b of content) {
@@ -82,7 +86,7 @@ export function commitCalls(t: Pick<Transcript, "lines">): CommitCall[] {
 
 /**
  * The commits reachable from `ref` in checkout `root` dated at or after `since` (git's commit date), less those authored
- * after `until`; null when `ref` is not there. Their sizes (`lines`) are diffed only for the commits kept, and only with
+ * after `until`; null when `ref` is not there (a `-` option such as `--all` is not probed). Any other git failure throws. Their sizes (`lines`) are diffed only for the commits kept, and only with
  * `sizes`, since `--numstat` costs seconds over a long history; without it `lines` is 0. `until` filters by author date
  * here, not with git's `--until`, which reads the commit date: a branch rebased after its session ends keeps its commits.
  */
@@ -91,12 +95,16 @@ export function mainCommits(root: string, since: Date | null, { ref = "main", un
     execFileSync("git", ["-C", root, ...args], { encoding: "utf8", input, maxBuffer: 512 * 1024 * 1024, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "ignore"] });
   const args = ["log", ref, "--abbrev=10", "--format=%h%x00%aI%x00%s"];
   if (since) args.push(`--since=${since.toISOString()}`);
-  let out: string;
-  try {
-    out = git(args);
-  } catch {
-    return null;
+  if (!ref.startsWith("-")) {
+    try {
+      git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+    } catch (error) {
+      // fallback: a probe whose failure is the answer: `--verify --quiet` exits 1 when `ref` is not there; any other failure throws
+      if ((error as { status?: number }).status === 1) return null;
+      throw error;
+    }
   }
+  const out = git(args);
   const commits = out
     .split("\n")
     .filter(Boolean)

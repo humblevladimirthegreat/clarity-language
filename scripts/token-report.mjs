@@ -80,6 +80,8 @@ import { tmpPath } from "../src/tmp-paths.ts";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** A date the window reads: any text `new Date` reads, such as 2026-12-01; empty for no bound. */
 const isDate = (value) => value === "" || !Number.isNaN(new Date(value).getTime());
+/** The header's note of the API calls no cost counts (no usage, or renamed token fields): `, 3 unpriced`; "" when none. */
+const unpricedNote = (n) => (n ? `, ${n} unpriced` : "");
 /** A `--show` value: `<agent id prefix | main[:<session id prefix>]>:<from>-<to>`, its parts, or null. */
 const showParts = (value) => {
   const m = /^([^:]+)(?::([^:]+))?:(\d+)-(\d+)$/.exec(value);
@@ -307,17 +309,12 @@ export async function tokenReport(argv, io = {}) {
   // a phase owner's transcript lies); otherwise, or when none is found, the one folder --dir names.
   function sessionDirs() {
     if (!opts.session || opts.explicitDir) return [opts.dir];
-    let dirs = [];
-    try {
-      dirs = repoProjectDirs(mainCheckoutRoot(cwd), projects);
-    } catch {
-      /* not in a git checkout */
-    }
+    const dirs = repoProjectDirs(mainCheckoutRoot(cwd), projects);
     return dirs.length ? dirs : [opts.dir];
   }
 
   // A --session entry that starts no transcript's name names a title: it becomes the id of the newest session with that
-  // title. An entry neither finds stays as given, and the "no transcript" warning names it.
+  // title. An entry neither finds stays as given, and the "no transcript" error names it.
   if (opts.session) {
     const { sessionByTitle } = await import("./lib/token-report-session-cost.ts");
     opts.session = opts.session
@@ -354,14 +351,16 @@ export async function tokenReport(argv, io = {}) {
       const others = (dir) => (prefixes.length && fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".jsonl") && !prefixes.some((p) => f.startsWith(p))).map((f) => f.slice(0, -6)) : []);
       const listed = everyFolder ? windowTranscripts(mainRoot, window, projects) : readDirs.flatMap((dir) => listTranscripts(dir, { ...window, skip: [...window.skip, ...others(dir)] }));
       if (opts.session) {
-        for (const p of prefixes) {
-          if (!listed.some((x) => x.session.startsWith(p))) err(`warning: no transcript for session ${p}`);
-        }
+        const unfound = prefixes.filter((p) => !listed.some((x) => x.session.startsWith(p)));
+        if (unfound.length) throw new Error(unfound.map((p) => `no transcript for session ${p}`).join("\n"));
         sessionTranscripts = listed.filter((x) => prefixes.some((p) => x.session.startsWith(p)));
       }
       inWindow = listed.map(analyse).filter((x) => x.n > 0);
     }
   } catch (e) {
+    // A plain Error names bad input (no transcripts, an unknown story, a bad line): its message, exit 1. A TypeError
+    // or any other class is a bug, and propagates with its stack.
+    if (!(e instanceof Error) || e.constructor !== Error) throw e;
     err(e.message);
     return 1;
   }
@@ -422,7 +421,7 @@ export async function tokenReport(argv, io = {}) {
       : `Token report ${opts.since || "the start"} → ${opts.until === "9999" ? "now" : opts.until}${opts.session ? `, session ${opts.session}` : ""}${opts.agent ? `, agent ${opts.agent}` : ""}`,
   );
   out(
-    `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens`,
+    `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens${unpricedNote(sum(all, (x) => x.unpriced))}`,
   );
 
   // --session: each session's dollars and the commits it landed on main. Loaded here, not at the top: no other view needs it.

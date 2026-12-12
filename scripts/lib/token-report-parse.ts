@@ -3,7 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { readRequired } from "../../src/fs-required.ts";
 import { clipTo } from "./build-output.ts";
+import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 
 /** The token counts of one API call, as a transcript's `message.usage` records them. */
@@ -89,6 +91,8 @@ export type Analysis = Omit<Transcript, "lines"> & {
   toolCalls: ToolCallRow[];
   n: number;
   cost: number;
+  /** The API calls left out of `cost` and the token counts: no `usage`, or one without its token fields (`isPriced`). */
+  unpriced: number;
   comp: { input: number; cacheWrite: number; cacheRead: number; output: number; above80k: number };
   w5m: number;
   w1h: number;
@@ -121,30 +125,53 @@ const AGENT_RENAMES: Record<string, string> = {
 /** An agent type under its current name. */
 export const agentType = (type: string): string => AGENT_RENAMES[type] ?? type;
 
-/** The first timestamp among a transcript's lines, or "" when none has one. */
+/**
+ * The lines of the transcript file `file`, each a JSON record (`parseJsonl`): a cut-off last line, one a writer is
+ * still appending, is dropped; any other line that does not parse throws naming the file and the line.
+ */
+export function readTranscriptLines(file: string): string[] {
+  const text = readRequired(file);
+  const count = parseJsonl(text, file).length;
+  return text.split("\n").slice(0, count);
+}
+
+/** The first timestamp among a transcript's lines (each a JSON record), or "" when none has one. */
 export function firstTimestamp(lines: string[]): string {
   for (const l of lines) {
-    try {
-      const o = JSON.parse(l);
-      if (o.timestamp) return o.timestamp;
-    } catch {
-      /* partial line */
-    }
+    const o = JSON.parse(l);
+    if (o.timestamp) return o.timestamp;
   }
   return "";
 }
 
-/** The last timestamp among a transcript's lines, or "" when none has one. */
+/** The last timestamp among a transcript's lines (each a JSON record), or "" when none has one. */
 export function lastTimestamp(lines: string[]): string {
   for (let i = lines.length - 1; i >= 0; i--) {
-    try {
-      const o = JSON.parse(lines[i]!);
-      if (o.timestamp) return o.timestamp;
-    } catch {
-      /* partial line */
-    }
+    const o = JSON.parse(lines[i]!);
+    if (o.timestamp) return o.timestamp;
   }
   return "";
+}
+
+/** A subagent's `.meta.json` beside its transcript. */
+type SubagentMeta = { description?: string; agentType?: string; parentAgentId?: string; spawnDepth?: number };
+
+/** The meta file of the subagent transcript `file`; null when there is none, as for a transcript older than meta files. */
+function subagentMeta(file: string): SubagentMeta | null {
+  const metaFile = file.replace(/\.jsonl$/, ".meta.json");
+  let text: string;
+  try {
+    text = fs.readFileSync(metaFile, "utf8");
+  } catch (error) {
+    // fallback: optional data, a transcript older than meta files has none and reads with no description
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw new Error(`cannot read ${metaFile}: ${(error as Error).message}`, { cause: error });
+  }
+  try {
+    return JSON.parse(text) as SubagentMeta;
+  } catch (error) {
+    throw new Error(`${metaFile}: not JSON: ${(error as Error).message}`, { cause: error });
+  }
 }
 
 /**
@@ -159,21 +186,19 @@ export function listTranscripts(dir: string, window: { since: Date | null; until
     const session = f.slice(0, -6);
     if (window.skip.includes(session)) continue;
     const file = path.join(dir, f);
-    const lines = fs.readFileSync(file, "utf8").split("\n").filter(Boolean);
+    const lines = readTranscriptLines(file);
+    // A session just started may have written no whole line yet: it has nothing to report.
+    if (!lines.length) continue;
     const start = firstTimestamp(lines);
-    if (!start || (window.since && Date.parse(start) < window.since.getTime()) || (window.until && Date.parse(start) >= window.until.getTime())) continue;
+    if (!start) throw new Error(`${file}: no line has a timestamp`);
+    if ((window.since && Date.parse(start) < window.since.getTime()) || (window.until && Date.parse(start) >= window.until.getTime())) continue;
     out.push({ session, sub: false, lines, start, id: "", desc: "", type: "", parent: null, depth: 0 });
     const subDir = path.join(dir, session, "subagents");
     if (!fs.existsSync(subDir)) continue;
     for (const g of fs.readdirSync(subDir)) {
       if (!g.endsWith(".jsonl")) continue;
-      let meta: { description?: string; agentType?: string; parentAgentId?: string; spawnDepth?: number } = {};
-      try {
-        meta = JSON.parse(fs.readFileSync(path.join(subDir, g.replace(/\.jsonl$/, ".meta.json")), "utf8"));
-      } catch {
-        /* no meta */
-      }
-      const subLines = fs.readFileSync(path.join(subDir, g), "utf8").split("\n").filter(Boolean);
+      const meta = subagentMeta(path.join(subDir, g)) ?? {};
+      const subLines = readTranscriptLines(path.join(subDir, g));
       out.push({ session, sub: true, id: g.replace(/^agent-|\.jsonl$/g, ""), lines: subLines, start: firstTimestamp(subLines), desc: meta.description ?? "", type: agentType(meta.agentType ?? ""), parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
     }
   }
@@ -187,6 +212,14 @@ export const weight = (u: Usage = {}): number =>
   (u.cache_creation?.ephemeral_5m_input_tokens ?? 0) * 1.25 +
   (u.cache_read_input_tokens ?? 0) * 0.1 +
   (u.output_tokens ?? 0) * 5;
+/**
+ * Whether an API call's `usage` can be priced: an object with a number in one of the token fields `weight` reads. A
+ * message with no `usage`, or one whose field names changed, is unpriced: counted apart, never weighed as 0.
+ */
+export const isPriced = (u: unknown): u is Usage =>
+  typeof u === "object" &&
+  u !== null &&
+  (["input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"] as const).some((k) => typeof (u as Usage)[k] === "number");
 /** An API call's context size: cache read, cache write and input tokens. */
 export const context = (u: Usage = {}): number => (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.input_tokens ?? 0);
 /** The characters per token the token estimates use. */
@@ -409,7 +442,8 @@ type PendingFlag = { kind: FlagKind; calls: number[]; costN: number; note: () =>
 
 /** One transcript's spend, context sizes, carried items, gaps, flags, skills and tool-call rows. */
 export function analyse(t: Transcript): Analysis {
-  const usage = new Map<string, Usage>();
+  const usage = new Map<string, Usage>(); // message id -> its usage, when it can be priced
+  const unpricedIds = new Set<string>(); // the messages whose usage cannot be priced
   const order: string[] = [];
   const tools = new Map<string, { name: string; input: ToolInput; kind: string; rec: CallRecord }>();
   const stamps = new Map<string, number>(); // message id -> first timestamp (ms)
@@ -462,12 +496,8 @@ export function analyse(t: Transcript): Analysis {
   let textBefore = ""; // assistant text since the previous tool call
   const item = (it: { kind: string; tok: number; at: number; label?: string }): Item => ({ ...it, carry: 0, early: false });
   for (const l of t.lines) {
-    let o;
-    try {
-      o = JSON.parse(l);
-    } catch {
-      continue;
-    }
+    // Each line is a JSON record: `readTranscriptLines` dropped a cut-off last line and threw on any other bad one.
+    const o = JSON.parse(l);
     // A background run's task notification marks when it finished.
     if (l.includes("<task-notification>") && o.timestamp) {
       for (const m of l.matchAll(/<tool-use-id>(\w+)<\/tool-use-id>/g)) {
@@ -477,7 +507,14 @@ export function analyse(t: Transcript): Analysis {
     }
     if (o.type === "assistant" && o.message?.id) {
       if (!usage.has(o.message.id)) msgIndex.set(o.message.id, order.push(o.message.id) - 1);
-      usage.set(o.message.id, o.message.usage);
+      // A message's last line holds its usage; one that cannot be priced is counted, not weighed as 0.
+      if (isPriced(o.message.usage)) {
+        usage.set(o.message.id, o.message.usage);
+        unpricedIds.delete(o.message.id);
+      } else {
+        usage.delete(o.message.id);
+        unpricedIds.add(o.message.id);
+      }
       if (!stamps.has(o.message.id) && o.timestamp) stamps.set(o.message.id, Date.parse(o.timestamp));
       for (const c of o.message.content ?? []) {
         if (c.type === "tool_use") {
@@ -548,7 +585,9 @@ export function analyse(t: Transcript): Analysis {
     }
   }
   const n = order.length;
+  // An unpriced call counts as an API call and in `unpriced`, but adds nothing to the token counts.
   const calls = order.map((id) => usage.get(id) ?? {});
+  const unpriced = unpricedIds.size;
   const cost = calls.reduce((a, u) => a + weight(u), 0);
   const comp = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0, above80k: 0 };
   for (const u of calls) {
@@ -596,7 +635,7 @@ export function analyse(t: Transcript): Analysis {
   flags.push(...chainFlags(callList, toolCalls, userTurns));
   flags.sort((a, b) => a.calls.at(-1)! - b.calls.at(-1)!);
   const { lines: _lines, ...rest } = t;
-  return { ...rest, toolCalls, n, cost, comp, w5m, w1h, gap, gaps, items, flags, skills, listing, ctx0: ctxs[0] ?? 0, ctxMax: Math.max(0, ...ctxs) };
+  return { ...rest, toolCalls, n, cost, unpriced, comp, w5m, w1h, gap, gaps, items, flags, skills, listing, ctx0: ctxs[0] ?? 0, ctxMax: Math.max(0, ...ctxs) };
 }
 
 /**
@@ -682,13 +721,5 @@ function gapsOf(order: string[], stamps: Map<string, number>, callList: CallReco
 /** The hook fires (hook-fires.jsonl: { t, hook, kind, session, agent, agentType }) of the sessions whose id starts with a prefix; [] when the file is missing. */
 export function hookFires(file: string, prefixes: string[]): HookFire[] {
   if (!fs.existsSync(file)) return [];
-  const fires: HookFire[] = [];
-  for (const l of fs.readFileSync(file, "utf8").split("\n")) {
-    if (!l.trim()) continue;
-    try {
-      const f = JSON.parse(l);
-      if (typeof f.session === "string" && prefixes.some((p) => f.session.startsWith(p))) fires.push(f);
-    } catch {}
-  }
-  return fires;
+  return readJsonl<HookFire>(file).filter((f) => typeof f.session === "string" && prefixes.some((p) => f.session.startsWith(p)));
 }

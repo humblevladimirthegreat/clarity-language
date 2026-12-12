@@ -2,10 +2,12 @@
 // lines (no `schema` field) hold the launch and its costs; schema 2 lines add the run's identity, the step's usage, its
 // exclusivity, lines by kind, the outcome and the session's agents. Readers take both, through the helpers here.
 // Loaded by `scripts/token-report.mjs` under plain node (type stripping only): no enums, no parameter properties, and
-// only `node:*` and package imports.
+// only `node:*` and package imports, and `./jsonl.ts`, which keeps to the same.
 import fs from "node:fs";
 
 import { z } from "zod";
+
+import { parseJsonl } from "./jsonl.ts";
 
 /** The schema a line written today carries in `schema`; a line with no `schema` is schema 1. */
 export const RUN_LINE_SCHEMA = 2;
@@ -151,29 +153,42 @@ export function lineStory(line: Pick<RunLine, "story" | "proposal" | "role">): s
   return line.role === "optimization-applier" ? id.replace(/^opt-/, "") : id;
 }
 
-/** One line of the JSONL file as `runLineSchema` reads it; null for a blank line, one that is not JSON, or one the schema refuses. */
-export function parseRunLine(text: string): RunLine | null {
-  if (!text.trim()) return null;
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return null;
-  }
+/** A parsed JSON value as `runLineSchema` reads it, in the value's key order; null when the schema refuses it. */
+function runLineOf(raw: unknown): RunLine | null {
   const parsed = runLineSchema.safeParse(raw);
   if (!parsed.success || typeof raw !== "object" || raw === null) return null;
   // The parsed line in the text's key order, so a reader that writes the line back leaves its keys where they were.
   return { ...raw, ...parsed.data };
 }
 
-/** The lines of the JSONL file `file`; [] when it is missing. A line `parseRunLine` refuses is skipped. */
+/**
+ * One line of the JSONL file as `runLineSchema` reads it; null for a blank line, one that is not JSON, or one the
+ * schema refuses. For a writer that rewrites the file (`recordEnd`, the runner's step fields), which keeps such a line
+ * as it was; a reader uses `readRunLines`, which throws on one.
+ */
+export function parseRunLine(text: string): RunLine | null {
+  if (!text.trim()) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    // fallback: a writer keeps a line it cannot read as it was, and readRunLines throws on the same line
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+  return runLineOf(raw);
+}
+
+/**
+ * The lines of the JSONL file `file`; [] when it is missing (no run has been recorded). A cut-off last line, one a
+ * writer is still appending, is dropped; any other line that is not JSON, or that the schema refuses, throws naming
+ * the file and the line.
+ */
 export function readRunLines(file: string): RunLine[] {
   if (!fs.existsSync(file)) return [];
-  return fs
-    .readFileSync(file, "utf8")
-    .split("\n")
-    .flatMap((l) => {
-      const line = parseRunLine(l);
-      return line ? [line] : [];
-    });
+  return parseJsonl(fs.readFileSync(file, "utf8"), file).map((raw, i) => {
+    const line = runLineOf(raw);
+    if (line === null) throw new Error(`${file}:${i + 1}: not a run line: ${runLineSchema.safeParse(raw).error?.message ?? "not an object"}`);
+    return line;
+  });
 }
