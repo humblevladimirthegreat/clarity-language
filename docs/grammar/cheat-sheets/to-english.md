@@ -107,7 +107,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gerom` | WHILE clause hinge (concurrent) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
-| `gewel` | likeness exactly like (type match) | [Exactly like (hewel / gewel)](/relations#exactly-like) | B |
+| `gewel` | likeness like closed (type resemblance; like B's and no one else's) | [Like the model and nothing else (hewel / gewel)](/relations#like-nothing-else) | B |
 | `gewem` | likeness like (type resemblance) | [Likeness (like)](/relations#likeness) | B |
 | `gewum` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gezem` | ALTHOUGH clause hinge (concession; NP despite) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
@@ -181,7 +181,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `herol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `herom` | WHILE clause hinge (concurrent) | [Because, although (hinges)](/dependents#hinges) | B |
 | `hevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
-| `hewel` | likeness exactly like (manner match) | [Exactly like (hewel / gewel)](/relations#exactly-like) | B |
+| `hewel` | likeness like closed (manner resemblance; like B and nothing else) | [Like the model and nothing else (hewel / gewel)](/relations#like-nothing-else) | B |
 | `hewem` | likeness like (manner resemblance) | [Extra nouns (/b/)](/clause#extra-nouns) | B |
 | `hezem` | WHEREAS clause hinge (contrast; no expectation) | [Because, although (hinges)](/dependents#hinges) | B |
 | `hobom` | of-relation part-of (constitutive piece) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
@@ -359,7 +359,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevum` | memory evidential with fair evidence (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wewel` | likeness exactly like (exact degree match on the adjective after it) | [Exactly like (hewel / gewel)](/relations#exactly-like) | B |
 | `wewem` | likeness like (degree match on the adjective after it) | [Likeness (like)](/relations#likeness) | B |
 | `wewom` | CAUSE mood (mechanism framing) | [What makes it happen](/cause#mechanism) | I |
 | `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
@@ -378,6 +377,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wubom` | pattern evidential with fair evidence (from trail of cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wubor` | pattern evidential with weak evidence (a few cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wugel` | live evidential with strong evidence (clear full view) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wugem` | live evidential with fair evidence (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 <!-- /generated -->
 
 <PageBreak />
@@ -387,7 +387,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `wugem` | live evidential with fair evidence (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `wunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
@@ -409,7 +408,7 @@ A [same-role word](/same-role-words#same-role-words) has no role letter and sits
 | `alam` | same-role after (A after or behind B in time or in a moving line; B fills the same role; maybe others too) | [Before and after (abam / alam)](/same-role-words#before-and-after) | I |
 | `erol` | same-role while closed (only while B) | [While (erom)](/same-role-words#same-role-while) | I |
 | `erom` | same-role while (A and B at the same time; both fill the role; maybe others too) | [While (erom)](/same-role-words#same-role-while) | I |
-| `ewel` | same-role like closed (like B and B alone; not exactly-like) | [Like (ewem)](/same-role-words#same-role-like) | I |
+| `ewel` | same-role like closed (like B and B alone) | [Like (ewem)](/same-role-words#same-role-like) | I |
 | `ewem` | same-role like (A like B; B fills the same role too as background; maybe others too) | [Like (ewem)](/same-role-words#same-role-like) | I |
 <!-- /generated -->
 
