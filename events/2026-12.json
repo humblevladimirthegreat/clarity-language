@@ -17958,5 +17958,266 @@
       "id": "fail-loudly-doc-tools",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T12:58:24.919Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-find-realize",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 69
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 11.002966799999998
+      }
+    },
+    "seq": 1004,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:58:24.956Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-find-realize",
+      "kind": "finishing"
+    },
+    "seq": 1005,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:58:24.974Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:58:24.969Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "rebase",
+      "tip": "88a25aa4acfe17b35041b40ced554c8013436b20"
+    },
+    "seq": 1006,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:58:24.992Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:58:24.986Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "here-landing-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "merged",
+      "tip": "88a25aa4acfe17b35041b40ced554c8013436b20"
+    },
+    "seq": 1007,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:58:25.013Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:58:25.007Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "rebase",
+      "tip": "88a25aa4acfe17b35041b40ced554c8013436b20"
+    },
+    "seq": 1008,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:58:25.088Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:58:25.083Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "rebase",
+      "tip": "74dbe185f78621e3a9cf353552ee196f6b838211"
+    },
+    "seq": 1009,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T12:58:27.596Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T12:58:27.592Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "verify",
+      "tip": "a00bc56591042f3a04d2cb28c713a44805bec9fa"
+    },
+    "seq": 1010,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:01:26.214Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-find-realize",
+      "kind": "session-added",
+      "session": "17aeea6a-9a91-49de-a1e8-ffb8dda34440"
+    },
+    "seq": 1011,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:20:50.241Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:20:50.224Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "here-landing-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "merged",
+      "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
+    },
+    "seq": 1012,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:20:52.274Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:20:52.267Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "verify",
+      "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
+    },
+    "seq": 1013,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:23:30.532Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-find-realize",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 71
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1014,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:23:30.568Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:23:30.558Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "fda1267c8d8a5af4c02add51a438dc7c47b7e95e",
+      "step": "merge",
+      "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
+    },
+    "seq": 1015,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:23:30.764Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:23:30.756Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "4bf9f97e3e04697028dac886c8bc7a063c7a0f85",
+      "step": "fold",
+      "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
+    },
+    "seq": 1016,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:23:31.124Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T13:23:31.115Z",
+      "id": "fail-loudly-find-realize",
+      "kind": "step-begun",
+      "main": "4bf9f97e3e04697028dac886c8bc7a063c7a0f85",
+      "step": "cleanup",
+      "tip": "7ce1c094c0aa2b41430a90d1bbc28c37bf34d755"
+    },
+    "seq": 1017,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T13:23:31.382Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-find-realize",
+      "kind": "done"
+    },
+    "seq": 1018,
+    "subject": {
+      "id": "fail-loudly-find-realize",
+      "kind": "story"
+    }
   }
 ]
