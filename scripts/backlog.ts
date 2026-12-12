@@ -1345,13 +1345,14 @@ function restore(root: Checkout, git: GitRun): { lines: string[]; code: number }
  * What `migrate --write` compares before and after: the lines of `next --explain`, `next --count 10`, `refine` and the
  * runner's `--status` for the checkout at `root`, read through its store with `at` as the clock. The status is the
  * backlog's lines and the runner's line without the machine load, which another process samples meanwhile. Throws
- * the store's error when a record does not parse.
+ * the store's error when a record does not parse. A `git` that is not the real one also runs the status's own git,
+ * which with the real one keeps each reader's default.
  */
 export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Record<string, string[]> {
   const root = checkoutAt(path);
   storeFor(root, { git }).all();
   const backlog = loadBacklog(root, new Date());
-  const status = runnerStatus(root, env, process.ppid, { backlog, claims: { git } });
+  const status = runnerStatus(root, env, process.ppid, { backlog, claims: { git }, ...(git === realGit ? {} : { git }) });
   return {
     "next --explain": nextLines(backlog, true),
     "next --count 10": queueLines(backlog, { explain: false, count: 10, slots: false, parallel: null }),
@@ -1360,9 +1361,13 @@ export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = 
   };
 }
 
-/** `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}, read with `opts.git`. */
-export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "views"> & { views?: MigrateWriteOptions["views"] } = {}): MigrateOutcome {
-  return migrateWrite(checkoutAt(root), { views: (checkout, at) => migrationViews(checkout, at, process.env, opts.git ?? realGit), ...opts });
+/**
+ * `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}, read with
+ * `opts.git` and `opts.env` (this process's when absent).
+ */
+export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "views"> & { views?: MigrateWriteOptions["views"]; env?: NodeJS.ProcessEnv } = {}): MigrateOutcome {
+  const { env = process.env, ...rest } = opts;
+  return migrateWrite(checkoutAt(root), { views: (checkout, at) => migrationViews(checkout, at, env, rest.git ?? realGit), ...rest });
 }
 
 /** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`, whose lines are the errors. */
@@ -1420,7 +1425,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
   const by = writerOf(env);
   try {
     if (args.command === "migrate" && args.write) {
-      const { lines, code } = migrateToStore(root, { git });
+      const { lines, code } = migrateToStore(root, { git, env });
       return { lines, code };
     }
     if (args.command === "migrate") {

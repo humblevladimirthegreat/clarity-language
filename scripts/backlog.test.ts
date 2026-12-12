@@ -872,6 +872,7 @@ describe("backlog: migrate", () => {
     const fake = mockGit(
       {
         "rev-parse --git-common-dir": ".git",
+        "rev-parse --path-format=absolute --git-common-dir": () => join(root, ".git"),
         "rev-parse --is-inside-work-tree": "true",
         "rev-parse --verify": () => head,
         "rev-parse HEAD": () => head,
@@ -881,7 +882,9 @@ describe("backlog: migrate", () => {
       },
       "",
     );
-    const out = run(["migrate", "--write"], root, {}, fake);
+    // `MAX_WORKERS` is set, so the status's workers line asks git for no `.env` of this checkout.
+    const env = { MAX_WORKERS: "4" };
+    const out = run(["migrate", "--write"], root, env, fake);
     try {
       assert.equal(out.code, 0, out.lines.join("\n"));
       assert.equal(out.lines.at(-1), "`next --explain`, `next --count 10`, `refine`, `the runner's --status` read the same before and after");
@@ -894,7 +897,7 @@ describe("backlog: migrate", () => {
       assert.ok(!existsSync(join(root, STORIES_DIR, "c.state.json")));
       // The commands read the store the move left for the checkout.
       assert.deepEqual(run(["next"], root, {}, fake), { lines: ["when c ends: a (e.md, p2)"], errors: [], code: 0 });
-      assert.deepEqual(run(["migrate", "--write"], root, {}, fake).code, 0);
+      assert.deepEqual(run(["migrate", "--write"], root, env, fake).code, 0);
     } finally {
       if (out.code === 0) storeFor(root).close();
     }
