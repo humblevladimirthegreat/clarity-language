@@ -52,6 +52,20 @@
         "shared": true,
         "step": "phase 1 fix",
         "usd": 0.4
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "id": "runner-3",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
       }
     ],
     "status": "running",

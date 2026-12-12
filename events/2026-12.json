@@ -13315,5 +13315,288 @@
       "id": "fail-loudly-interpret",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T00:32:31.404Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T00:32:31.401Z",
+      "id": "fail-loudly-data-site",
+      "kind": "taken-up"
+    },
+    "seq": 749,
+    "subject": {
+      "id": "fail-loudly-data-site",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:32:38.435Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-reference-binding",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 750,
+    "subject": {
+      "id": "simplify-reference-binding",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:32:38.453Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-data-site",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 751,
+    "subject": {
+      "id": "fail-loudly-data-site",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:32:40.257Z",
+    "by": "runner",
+    "command": {
+      "id": "fail-loudly-data-site",
+      "kind": "run-started"
+    },
+    "seq": 752,
+    "subject": {
+      "id": "fail-loudly-data-site",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:09.997Z",
+    "by": "here",
+    "command": {
+      "id": "next-when-each-ends",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 64
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 4.2822574
+      }
+    },
+    "seq": 753,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:10.042Z",
+    "by": "here",
+    "command": {
+      "id": "next-when-each-ends",
+      "kind": "finishing"
+    },
+    "seq": 754,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:10.065Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:33:10.058Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
+      "step": "rebase",
+      "tip": "fc01793272588720216f4a98fefc5e0b830a09f5"
+    },
+    "seq": 755,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:10.089Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:33:10.082Z",
+      "id": "next-when-each-ends",
+      "kind": "here-landing-begun",
+      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
+      "step": "merged",
+      "tip": "fc01793272588720216f4a98fefc5e0b830a09f5"
+    },
+    "seq": 756,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:10.116Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:33:10.111Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
+      "step": "rebase",
+      "tip": "fc01793272588720216f4a98fefc5e0b830a09f5"
+    },
+    "seq": 757,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:10.181Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:33:10.176Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
+      "step": "rebase",
+      "tip": "c6c44e4d3b7701bb5025c81ce58faec15c129808"
+    },
+    "seq": 758,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:33:16.444Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:33:16.436Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
+      "step": "verify",
+      "tip": "473f83b869cb3070571cd18df07dd4d8edae56d8"
+    },
+    "seq": 759,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:41:36.116Z",
+    "by": "here",
+    "command": {
+      "id": "next-when-each-ends",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 65
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 760,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:41:36.175Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:41:36.165Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "0b60d45a73dbf5cfa54fe5625118bff2912f5f87",
+      "step": "merge",
+      "tip": "473f83b869cb3070571cd18df07dd4d8edae56d8"
+    },
+    "seq": 761,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:41:36.350Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:41:36.335Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "de0b5f03cb91ee7ef7fb4cfa1df0aa26305c8ca0",
+      "step": "fold",
+      "tip": "473f83b869cb3070571cd18df07dd4d8edae56d8"
+    },
+    "seq": 762,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:41:36.762Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T00:41:36.758Z",
+      "id": "next-when-each-ends",
+      "kind": "step-begun",
+      "main": "de0b5f03cb91ee7ef7fb4cfa1df0aa26305c8ca0",
+      "step": "cleanup",
+      "tip": "473f83b869cb3070571cd18df07dd4d8edae56d8"
+    },
+    "seq": 763,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T00:41:37.033Z",
+    "by": "here",
+    "command": {
+      "id": "next-when-each-ends",
+      "kind": "done"
+    },
+    "seq": 764,
+    "subject": {
+      "id": "next-when-each-ends",
+      "kind": "story"
+    }
   }
 ]
