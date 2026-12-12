@@ -160,12 +160,12 @@ People often do one act while sounding like another. *Could you pass the salt?* 
 
 One rule reads every pair:
 
-- **The first word is the real act.** The listener always knows the real act from the first word, and answers that act. The body takes the first word's [default order](/speech-moves#act-word-order).
-- **The second word is how it sounds.** The second word only says how the turn sounds and never moves the verb.
-- **Each word's ending grades its own word.** The first ending says how firmly you really mean the act, and the second says how it sounds.
-- **Both words are written.** The first word is always written, even `yal`. Without the `yal` of `yal yol`, the second word would be the act, and the turn would be a plain command.
+- The listener always knows the real act from the first word, and answers that act. The body takes the first word's [default order](/speech-moves#act-word-order).
+- The second word only says how the turn sounds and never moves the verb.
+- Each word takes its own ending: the first ending says how firmly you really mean the act, and the second says how it sounds.
+- The first word is always written, even `yal`. Without the `yal` of `yal yol`, the second word would be the act, and the turn would be a plain command.
 
-A stack has two act words at most, with nothing between them. The rest of the [turn's opening](/speech-moves#turn-edge) goes before the first act word, a call, a reaction or a hook: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*)
+A stack has two act words at most, with nothing between them. The rest of the [turn's opening](/speech-moves#turn-edge) (a call, a reaction or a hook) goes before the first act word: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*)
 
 Here's a plain command, and then the same command sounding like a question:
 
@@ -197,7 +197,7 @@ The verb comes first in a command, and late in a statement or a prohibition, so 
 
 #### Every pair {#every-pair}
 
-The table goes by the first word, the real act, so each row also says what the listener owes. The diagonal is the [doubled act word](#doubled-act), the same act said more insistently.
+Each row of the table starts from a first word, the real act, so the row also says what the listener owes. The diagonal is the [doubled act word](#doubled-act), the same act said more insistently.
 
 <!-- cheat-sheet: talking -->
 | First word (owes) | sounds like a statement | like a question | like a command | like a prohibition |
@@ -221,7 +221,7 @@ A prohibition can sound like a statement, the way a house rule does in English, 
 >
 > "You'll walk." (an order)
 
-The `yal` row really states something: `yal yul` *I won't even mention that he lied* says that he lied. In `yal yel`, the **rhetorical question**, you think the answer is obvious. The body is an ordinary yes/no question or fill-ask, in a statement's default order:
+Each pair in the `yal` row really states something: `yal yul` *I won't even mention that he lied* says that he lied. In `yal yel`, the **rhetorical question**, you think the answer is obvious. The body is an ordinary yes/no question or fill-ask, in a statement's default order:
 
 > `yel zar vegemal.`
 >
@@ -271,7 +271,7 @@ Order picks the act: `yel yal ? zazozon vowurol.` asks *Does Azozon walk?* (you 
 
 #### Endings on a pair {#stacked-endings}
 
-The endings are the ones you know from single act words: with `-l` you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m` you offer it and the other person is free not to take it up, and with `-r` you [hold it for now](/firm-soft#act-for-now). So a stack can show a soft sound over a firm act, a kind of pressure that is hard to name in English. Watch the two endings in this pair:
+Each word in a pair takes one of the endings you know from single act words: with `-l` you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m` you offer it and the other person is free not to take it up, and with `-r` you [hold it for now](/firm-soft#act-for-now). Because each word has its own ending, a stack can show a soft sound over a firm act, a kind of pressure that is hard to name in English. Watch the two endings in this pair:
 
 > `yom yel vabuvul dubogal zawan.`
 >
@@ -309,7 +309,7 @@ When `yol` is first, the act is a firm command however soft the second word soun
 >
 > "Sit, sit!" (an offer)
 
-`yor yal` is a command for now that sounds like a statement, and `yum yal` is a soft prohibition that sounds like one. `yul yur` is a firm prohibition: it sounds like the *hold off* of `yur` and means *no*. With `yam yel` you muse rather than insist: you lean toward an answer but put it forward lightly. `yal yem` and `yal yer` keep the firm claim and only sound like wondering or checking, so in both you already hold the answer.
+`yor yal` is a command for now that sounds like a statement, and `yum yal` is a soft prohibition that sounds like one. `yul yur` is a firm prohibition: it sounds like the *hold off* of `yur` and means *no*. `yal yem` and `yal yer` keep the firm claim and only sound like wondering or checking, so in both you already hold the answer. With `yam yel` you muse rather than insist: you lean toward an answer but put it forward lightly.
 
 > `yam yel ?zar vegemal.`
 >

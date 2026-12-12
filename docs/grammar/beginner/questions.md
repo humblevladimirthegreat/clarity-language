@@ -210,7 +210,7 @@ A turn of one citation can also open with the question word. After a fill-ask, `
 >
 > "Alazun runs." "Alazun?"
 
-The prohibition word `yul` before a citation has one reading: *don't let it be this one*, for whatever is at hand. After a fill-ask, what is at hand is filling the blank, so it says who or what should not fill it. That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open. Anywhere else, what is at hand is the thing itself: whatever someone would do with it, they should not. In the next two examples, `yul` follows a fill-ask in the first and opens the talk in the second.
+The prohibition word `yul` before a citation has one meaning, *don't let it be this one*, about whatever is happening at that point in the talk. After a fill-ask, what is happening is the filling of the blank, so `yul` says who or what should not fill it. That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open. Anywhere else, `yul` is about the thing itself: whatever someone would do with it, they should not. In the next two examples, `yul` follows a fill-ask in the first and opens the talk in the second.
 
 > `yel zar vowurol. yul azozon.`
 >

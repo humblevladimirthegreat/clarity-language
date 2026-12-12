@@ -96,7 +96,7 @@ With `yual` you judge the question. It isn't a refusal to answer: for that, use 
 
 #### Three endings {#polar-endings}
 
-Each polar word takes one of three endings. A polar word is a closed vowel word, so, as on an [act word](/firm-soft#firm-or-soft-act), its ending grades how you hold it. The endings follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
+Each polar word takes one of three endings. A polar word is a closed vowel word, as an [act word](/firm-soft#firm-or-soft-act) is, so its ending says how you hold the word. The endings follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
 
 <!-- cheat-sheet: talking -->
 | | `-l` firm | `-m` soft | `-r` for now |

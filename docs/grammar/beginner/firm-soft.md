@@ -75,7 +75,7 @@ The vowel marks the act as before (`a` statement, `e` question, `o` command, `u`
 | **`yul`** | **prohibition**: *don’t…* (firm) | `u` undo + `-l`: take the action back |
 | **`yum`** | **soft prohibition**: *please don’t…* / *I’d rather you not…* | `u` undo + `-m`: prefer they don’t |
 
-Act words and the polar words of a reply are closed vowel words, and on them the ending grades how you hold the word, as the [ending traits](knowing.md#ending-traits) predict: `-l` pinned, `-m` open. A reaction is a root word instead, so it keeps its root's own endings, and `-n` on a `/y/` root makes a call. Those two are the `/y/` exceptions to the traits.
+Act words and the polar words of a reply are closed vowel words: a fixed set of words built from `y`, vowels and an ending, not from a root. On them the ending says how you hold the word, as the [ending traits](knowing.md#ending-traits) predict: `-l` is pinned and `-m` is open. A reaction is built on a root instead, so it keeps its root's own endings, and `-n` on a `/y/` root makes a call. Those two are the `/y/` words whose endings don't follow the traits.
 
 The firm question `yel zalazun vowurol.` (*Does Alazun walk?*) asks for an answer. With `yem` you wonder about it, or ask gently:
 
@@ -121,7 +121,7 @@ An offer made with `yem` takes it as well: `yem zayan vowurol. yael.` is *"Shall
 >
 > "Let's not sleep."
 
-A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said before (`al` / `am` / …) adds a slot to the [opening of a turn](speech-moves.md#turn-edge), right before the act word:
+A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said before (`al` / `am` / …) has its own slot in the [opening of a turn](speech-moves.md#turn-edge), right before the act word:
 
 > `al yom vowurol zayan.`
 >
