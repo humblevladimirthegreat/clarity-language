@@ -155,6 +155,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
           type="button"
           class="more"
           tabindex="-1"
+          :title="`Unfold ${node.count} more (Enter)`"
           :aria-label="`unfold ${node.count} more`"
           @click.stop="emit('toggle')"
         >
@@ -165,6 +166,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
           type="button"
           class="fold"
           tabindex="-1"
+          title="Fold this branch (Enter)"
           aria-label="fold"
           @click.stop="emit('toggle')"
         >
