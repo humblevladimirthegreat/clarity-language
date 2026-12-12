@@ -3101,7 +3101,7 @@
     "reads": []
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "5e6bb633c3db",
+    "hash": "823bb064eedc",
     "reads": [
       "docs/grammar",
       "docs/grammar/"

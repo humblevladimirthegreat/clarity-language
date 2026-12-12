@@ -460,6 +460,10 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
   result.utterances.forEach((utterance, utteranceIndex) => {
     const force = actWord(utterance.left)?.raw;
     if (utterance.bodies.length === 0 && (force === "yel" || force === "yem")) out.add("reading.bareQuestion");
+    // Two polar words side by side (questions.md#polar-particle): the same word twice insists, two different ones are
+    // the answer and a qualifier. Enforce allows no third.
+    const [answer, qualifier] = utterance.left.polars;
+    if (answer && qualifier) out.add(answer.raw === qualifier.raw ? "polar.doubled" : "polar.pair");
     utterance.bodies.forEach((body, bodyIndex) => {
       // A one-name reply after an act word is an answer, not a greeting (questions.md#fill-ask).
       if (isGreeting(body.clause)) {
