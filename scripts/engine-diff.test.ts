@@ -1,11 +1,12 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { EventEmitter } from "node:events";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { commitsSince, gitTreeState, substituteLetter } from "./engine-diff.js";
+import { fileURLToPath } from "node:url";
+import { commitsSince, gitTreeState, substituteLetter, waitForParentLock } from "./engine-diff.js";
 import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
 import { git as gitRun } from "./lib/git-run.ts";
 import {
@@ -28,10 +29,11 @@ import {
   summarize,
   textValue,
   toSaved,
+  unitRecord,
   unitRecordPath,
   type EngineRecords,
 } from "./lib/engine-diff-record.js";
-import { harnessRunLine, recordUnitOwner } from "./lib/heavy-lock.mjs";
+import { harnessRunLine, heavyLockPath, type HeavyLockSys, holdHeavyLock, recordUnitOwner } from "./lib/heavy-lock.mjs";
 
 const records = (kind: "parse" | "read", entries: Record<string, string>): EngineRecords => ({ [kind]: new Map(Object.entries(entries)) });
 
@@ -274,9 +276,10 @@ function watch(child: ChildProcess): Watched {
   return { child, out: () => out, exited: () => exited, printed, done };
 }
 
-// The suites below wait on child processes (spawned scripts and probes; the engine runs are in engine-diff-run.test.ts),
-// so they run side by side: no two share a file or a lock, and each one's tests run in order (`concurrency: false`,
-// which a suite would otherwise take from this one).
+// Of the suites below, only `engine-diff --wait` has a test on real processes (the file's one; the engine runs are in
+// engine-diff-run.test.ts); the lock waits of a unit worktree run in process on a fake flock. The suites run side by
+// side: no two share a file or a lock, and each one's tests run in order (`concurrency: false`, which a suite would
+// otherwise take from this one).
 describe("engine-diff runs and scripts", { concurrency: true }, () => {
   describe("engine-diff --wait", { concurrency: false, skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
     let dir = "";
@@ -369,102 +372,87 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
       rmSync(recordIn(run));
     });
 
-    // The script's root is its own checkout, so the test runs main's record sequence (`unitRecord`, then the
-    // heavy lock, then the read) in a probe on the temp unit. The timeout only fails a probe that never prints.
-    it("waits for a save holding the parent's lock, then reads the record it wrote", { skip: HAS_FLOCK ? false : "no flock on this system", timeout: 120_000 }, async () => {
-      const locks = join(repo, "locks");
-      mkdirSync(locks, { recursive: true });
-      const lock = join(locks, "heavy.lock");
-      const env = { ...process.env, HEAVY_LOCK_PATH: lock, HEAVY_SLOTS_DIR: join(locks, "slots"), HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "" };
-      // .mjs: the temp folder has no package.json to make a .js file an ES module, and the probe awaits at the top.
-      // Plain JavaScript, so tsx only loads the .ts files it imports, which its cache holds: a new TypeScript file
-      // costs an esbuild start of seconds.
-      const probe = join(repo, "probe.mjs");
-      const url = (path: string) => pathToFileURL(path).href;
-      writeFileSync(
-        probe,
-        [
-          `import { existsSync, readFileSync } from "node:fs";`,
-          `import { unitRecord } from ${JSON.stringify(url(join(HERE, "lib", "engine-diff-record.ts")))};`,
-          `import { holdHeavyLock } from ${JSON.stringify(url(join(HERE, "lib", "heavy-lock.mjs")))};`,
-          `const root = process.argv[2];`,
-          `const read = (path) => {`,
-          `  if (!existsSync(path)) {`,
-          "    console.error(`engine-diff: no saved run at ${path}; run --save first`);",
-          `    process.exit(2);`,
-          `  }`,
-          "  console.log(`record ${path}: head ${JSON.parse(readFileSync(path, \"utf8\")).head}`);",
-          `};`,
-          `const { path, parent } = unitRecord(root);`,
-          `if (!parent) read(path);`,
-          `await holdHeavyLock(root);`,
-          `if (parent) read(path);`,
-          ``,
-        ].join("\n"),
+    const parentLock = () => join(git(run, "rev-parse", "--absolute-git-dir"), "heavy.lock");
+
+    // Main's record sequence in a unit (`unitRecord`, then the heavy lock, then the read), in process: the lock is
+    // taken on a fake flock that is busy at the first try, as while a save in the parent checkout holds it.
+    it("waits for a save holding the parent's lock, then reads the record it wrote", async (t) => {
+      const lock = parentLock();
+      const errors = t.mock.method(console, "error", () => {});
+      const runs: { args: string[]; env: NodeJS.ProcessEnv }[] = [];
+      const exits: number[] = [];
+      const sys: Partial<HeavyLockSys> = {
+        spawnSync: (() => ({})) as unknown as HeavyLockSys["spawnSync"],
+        // The first flock (`-n`) finds the lock busy and exits 75 before the script starts; the second waits, and
+        // starts the script once the save has written its record and let the lock go.
+        spawn: ((_command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => {
+          runs.push({ args, env: options.env });
+          const fd3 = new EventEmitter();
+          const child = Object.assign(new EventEmitter(), { pid: 0, stdio: [null, null, null, fd3] });
+          const busy = runs.length === 1;
+          setImmediate(() => {
+            if (!busy) {
+              writeRecordIn(run, fork);
+              fd3.emit("data", "x");
+            }
+            child.emit("close", busy ? 75 : 0, null);
+          });
+          return child;
+        }) as unknown as HeavyLockSys["spawn"],
+        // Never the real kill: a signal that reached this process would be forwarded to the fake child's group.
+        kill: () => {},
+        exit: (code) => void exits.push(code),
+      };
+      const record = unitRecord(unit);
+      assert.deepEqual(record, { path: recordIn(run), parent: true });
+      assert.equal(existsSync(record.path), false, "no record before the lock: the read waits for it");
+      await holdHeavyLock(unit, { env: {}, sys });
+      assert.deepEqual(
+        runs.map(({ args }) => args.slice(0, args.indexOf(lock) + 1)),
+        [["-n", "-E", "75", lock], [lock]],
+        "the unit takes its parent's lock: a try, then a blocking wait",
       );
-      const holder = watch(spawn("flock", [lock, "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
-      try {
-        await holder.printed(/^held$/m);
-        const waiting = watch(spawn(process.execPath, ["--import", "tsx", probe, unit], { cwd: dirname(HERE), env, stdio: ["ignore", "pipe", "pipe"] }));
-        await waiting.printed(/^waiting for a build or checks on this lock to finish \(.*heavy\.lock\)$/m);
-        assert.equal(waiting.exited(), false, "the unit stopped while the parent's save held the lock");
-        assert.doesNotMatch(waiting.out(), /no saved run/);
-        writeRecordIn(run, fork);
-        holder.child.stdin?.end();
-        const { code, out } = await waiting.done;
-        assert.equal(code, 0, out);
-        assert.match(out, new RegExp(`^record ${recordIn(run).replace(/[.]/g, "\\.")}: head ${fork}$`, "m"));
-      } finally {
-        holder.child.stdin?.end();
-        await holder.done;
-        rmSync(recordIn(run), { force: true });
-      }
+      assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build or checks on this lock to finish (${lock})`]);
+      assert.ok(runs[1]!.env["HEAVY_LOCK_HELD"] === "1" || runs[1]!.env["HEAVY_CHECKOUT_HELD"] === "1", "the re-run under the lock is marked as holding it");
+      assert.deepEqual(exits, [0], "the run exits with the re-run's code");
+      assert.equal((JSON.parse(readFileSync(record.path, "utf8")) as { head: string }).head, fork);
+      rmSync(recordIn(run));
     });
 
     // `--save --reuse` waits before it reads: main's reuse sequence (`unitRecord`, `waitForParentLock` on the
-    // checkout's heavy lock, then the read and `reusable`) in a probe on the temp unit, as above.
-    it("in --save --reuse, waits for a save holding the parent's lock, then reuses the record it wrote", { skip: HAS_FLOCK ? false : "no flock on this system", timeout: 120_000 }, async () => {
-      const locks = join(repo, "locks");
-      mkdirSync(locks, { recursive: true });
-      const lock = join(locks, "heavy.lock");
-      const env = { ...process.env, HEAVY_LOCK_PATH: lock, HEAVY_SLOTS_DIR: join(locks, "slots"), HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "" };
-      const probe = join(repo, "probe-reuse.mjs");
-      const url = (path: string) => pathToFileURL(path).href;
-      writeFileSync(
-        probe,
-        [
-          `import { existsSync, readFileSync } from "node:fs";`,
-          `import { reusable, unitRecord } from ${JSON.stringify(url(join(HERE, "lib", "engine-diff-record.ts")))};`,
-          `import { heavyLockPath } from ${JSON.stringify(url(join(HERE, "lib", "heavy-lock.mjs")))};`,
-          `import { waitForParentLock } from ${JSON.stringify(url(join(HERE, "engine-diff.ts")))};`,
-          `const [root, head] = process.argv.slice(2);`,
-          `const record = unitRecord(root);`,
-          `if (record.parent) waitForParentLock(heavyLockPath(root));`,
-          `const saved = existsSync(record.path) ? JSON.parse(readFileSync(record.path, "utf8")) : undefined;`,
-          `if (!reusable(saved, { head, clean: true }, ["parse"])) {`,
-          "  console.error(`engine-diff: no reusable record at ${record.path}`);",
-          `  process.exit(1);`,
-          `}`,
-          "console.log(`engine-diff: record reused from ${record.path} (${saved.head})`);",
-          ``,
-        ].join("\n"),
-      );
-      const holder = watch(spawn("flock", [lock, "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
-      try {
-        await holder.printed(/^held$/m);
-        const waiting = watch(spawn(process.execPath, ["--import", "tsx", probe, unit, fork], { cwd: dirname(HERE), env, stdio: ["ignore", "pipe", "pipe"] }));
-        await waiting.printed(/^waiting for a build or checks in the parent checkout to finish \(.*heavy\.lock\)$/m);
-        assert.equal(waiting.exited(), false, "the reuse went on while the parent's save held the lock");
+    // checkout's heavy lock, then the read and `reusable`), in process on a fake flock.
+    it("in --save --reuse, waits for a save holding the parent's lock, then reuses the record it wrote", (t) => {
+      const lock = heavyLockPath(unit, {});
+      assert.equal(lock, parentLock());
+      const errors = t.mock.method(console, "error", () => {});
+      const calls: string[][] = [];
+      const record = unitRecord(unit);
+      assert.equal(record.parent, true);
+      // The lock is busy at the try (75); the blocking flock returns once the save has written its record.
+      waitForParentLock(lock, (command, args) => {
+        calls.push([command, ...args]);
+        if (calls.length === 1) return { status: 75 };
         writeRecordIn(run, fork);
-        holder.child.stdin?.end();
-        const { code, out } = await waiting.done;
-        assert.equal(code, 0, out);
-        assert.match(out, new RegExp(`^engine-diff: record reused from ${recordIn(run).replace(/[.]/g, "\\.")} \\(${fork}\\)$`, "m"));
-      } finally {
-        holder.child.stdin?.end();
-        await holder.done;
-        rmSync(recordIn(run), { force: true });
-      }
+        return { status: 0 };
+      });
+      assert.deepEqual(calls, [
+        ["flock", "-s", "-n", "-E", "75", lock!, "true"],
+        ["flock", "-s", lock!, "true"],
+      ]);
+      assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build or checks in the parent checkout to finish (${lock})`]);
+      const saved = JSON.parse(readFileSync(record.path, "utf8")) as Parameters<typeof reusable>[0];
+      assert.ok(reusable(saved, { head: fork, clean: true }, ["parse"]), "the record the save wrote is reused");
+      rmSync(recordIn(run));
+    });
+
+    it("waitForParentLock returns at once on a free lock, without flock, and without a lock", (t) => {
+      const errors = t.mock.method(console, "error", () => {});
+      let tries = 0;
+      waitForParentLock("heavy.lock", () => (tries++, { status: 0 }));
+      waitForParentLock("heavy.lock", () => (tries++, { status: null, error: new Error("spawn flock ENOENT") }));
+      waitForParentLock(null, () => assert.fail("no lock, no flock"));
+      assert.equal(tries, 2, "one try each, and no blocking wait");
+      assert.equal(errors.mock.callCount(), 0);
     });
   });
 });
