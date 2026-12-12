@@ -17,9 +17,14 @@ describe("parseJsonl", () => {
     assert.deepEqual(parseJsonl('{"a":1}\n{"a":', "x.jsonl"), [{ a: 1 }]);
   });
 
-  it("drops a line of NUL bytes a crash left mid-file", () => {
+  it("drops the NUL bytes a crash left mid-file, alone on a line or before the next record", () => {
     assert.deepEqual(parseJsonl(`{"a":1}\n${"\0".repeat(5)}\n{"a":3}\n`, "x.jsonl"), [{ a: 1 }, { a: 3 }]);
+    assert.deepEqual(parseJsonl(`{"a":1}\n${"\0".repeat(5)}{"a":2}\n{"a":3}\n`, "x.jsonl"), [{ a: 1 }, { a: 2 }, { a: 3 }]);
     assert.throws(() => parseJsonl('{"a":1}\n\0{"a":\n{"a":3}\n', "x.jsonl"), /x\.jsonl:2: not a JSON line/);
+  });
+
+  it("keeps the record a crash's next append left after a cut-off one on the same line", () => {
+    assert.deepEqual(parseJsonl('{"a":1}\n{"b":{"c":"cut{"a":2,"d":{"e":3}}\n{"a":4}\n', "x.jsonl"), [{ a: 1 }, { a: 2, d: { e: 3 } }, { a: 4 }]);
   });
 
   it("throws naming the file and line on a bad line before the last", () => {
