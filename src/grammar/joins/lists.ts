@@ -45,9 +45,9 @@ export const grammar = {
           table: {
             row: 11,
             title: "Membership; *respectively* pairs by index",
-            keys: "`joinSeries:a`, steps `memberList`, `claimMemberLists`, `collective`",
+            keys: "`joinSeries:a`, steps `memberList`, `claimMemberLists`, `collective`, `openCount`",
             anchors: "`joins.md#and-lists-a`, `list-structure.md#respectively`",
-            program: "The claim keeps its list term, and `holds(T[X]) :- member(ls(Id, z), X, G), on(Id).`; paired, `holds(T[X, Y]) :- member(ls(Id, z), X, G), member(ls(Id, d), Y, G), on(Id).` Two unpaired lists and a collective `-x` verb get no `member` facts",
+            program: "The claim keeps its list term, and `holds(T[X]) :- member(ls(Id, z), X, G), on(Id).`; paired, `holds(T[X, Y]) :- member(ls(Id, z), X, G), member(ls(Id, d), Y, G), on(Id).` Two unpaired lists, a collective `-x` verb, and a counted object with no `/h/` per-member count (`hrubal bleyel`) get no `member` facts",
           },
         },
         { fn: "Translator.verbJoin",
