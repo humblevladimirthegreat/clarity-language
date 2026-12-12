@@ -17,6 +17,11 @@ describe("parseJsonl", () => {
     assert.deepEqual(parseJsonl('{"a":1}\n{"a":', "x.jsonl"), [{ a: 1 }]);
   });
 
+  it("drops a line of NUL bytes a crash left mid-file", () => {
+    assert.deepEqual(parseJsonl(`{"a":1}\n${"\0".repeat(5)}\n{"a":3}\n`, "x.jsonl"), [{ a: 1 }, { a: 3 }]);
+    assert.throws(() => parseJsonl('{"a":1}\n\0{"a":\n{"a":3}\n', "x.jsonl"), /x\.jsonl:2: not a JSON line/);
+  });
+
   it("throws naming the file and line on a bad line before the last", () => {
     assert.throws(() => parseJsonl('{"a":1}\n{"a":\n{"a":3}\n', "run.jsonl"), /^Error: run\.jsonl:2: not a JSON line: /);
   });
