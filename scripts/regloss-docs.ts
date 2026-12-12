@@ -28,6 +28,7 @@ const tables = loadDefaultTables();
 
 let changed = 0;
 let unplaced = 0;
+let rejected = 0;
 for (const root of roots) {
   for (const file of listMarkdown(root)) {
     const result = reglossMarkdown(readFileSync(file, "utf8"), tables);
@@ -38,10 +39,14 @@ for (const root of roots) {
       unplaced += 1;
       console.warn(`${file}:${miss.line + 1} could not place: ${miss.from}`);
     }
+    for (const miss of result.rejected) {
+      rejected += 1;
+      console.warn(`${file}:${miss.line + 1} does not parse, gloss left as is: ${miss.ageben}`);
+    }
     if (result.edits.length > 0) {
       changed += result.edits.length;
       if (write) writeFileSync(file, result.text);
     }
   }
 }
-console.log(`${write ? "rewrote" : "would rewrite"} ${changed} morph gloss(es); ${unplaced} unplaced`);
+console.log(`${write ? "rewrote" : "would rewrite"} ${changed} morph gloss(es); ${unplaced} unplaced; ${rejected} rejected`);
