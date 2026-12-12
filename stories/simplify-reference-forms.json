@@ -1,7 +1,63 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.25
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "held": {
+      "at": "2026-12-12",
+      "by": "simplify-hooks-relations-readings",
+      "paths": [
+        "src/**/*.generated.ts",
+        "src/grammar/ids.generated.ts",
+        "src/grammar/types.ts",
+        "src/parse/discourse-slots.ts",
+        "src/parse/enforce-binding.ts",
+        "src/parse/enforce-word.ts",
+        "src/parse/invalid-forms.test.ts",
+        "src/parse/morph-gloss.test.ts",
+        "src/parse/resolve.test.ts",
+        "src/parse/resolve.ts",
+        "src/parse/types.ts"
+      ],
+      "why": "drift"
+    },
+    "phase": "2",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "rest": false,
+    "sessions": [
+      "f26ad146-8909-4b99-ad33-a2add02a4878"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 66
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.25
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-12T01:01:49.972Z"
   },
   "priority": {
     "at": "2026-12-08T03:22:55.000Z",
