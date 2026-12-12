@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { mainCheckout, type MainCheckout } from "./checkouts.ts";
-import { commitFiles } from "./main-commit.ts";
-import { git, type GitResult, type GitRun } from "./git-run.ts";
+import { type MainCheckout } from "./checkouts.ts";
+import { COMMIT_BUSY_PAUSE_MS, commitFiles } from "./main-commit.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { git } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 /** git's output in `cwd`, or a throw when it fails. */
@@ -17,14 +17,14 @@ function must(cwd: string, ...args: string[]): string {
 
 const noPause = (): void => {};
 
-describe("commitFiles", () => {
+describe("commitFiles in a real repo", () => {
   let root: MainCheckout;
 
   beforeEach(() => {
     root = tempCheckout("main-commit-");
     must(root, "init", "-q", "-b", "main");
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-    for (const name of ["a.md", "b.md", "c.md", "gone.md"]) writeFileSync(join(root, name), `${name} old\n`);
+    for (const name of ["a.md", "b.md", "c.md"]) writeFileSync(join(root, name), `${name} old\n`);
     must(root, "add", "-A");
     must(root, "commit", "-q", "-m", "fixture");
   });
@@ -45,39 +45,69 @@ describe("commitFiles", () => {
     assert.equal(must(root, "diff", "--cached", "--name-only"), "c.md");
     assert.equal(must(root, "diff", "--name-only"), "b.md");
   });
+});
+
+describe("commitFiles", () => {
+  let root: MainCheckout;
+
+  beforeEach(() => {
+    root = tempCheckout("main-commit-");
+    for (const name of ["a.md", "gone.md"]) writeFileSync(join(root, name), `${name} old\n`);
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
 
   it("commits a deleted path", () => {
-    const r = commitFiles(git, root, { writes: [{ path: "a.md", text: "a new\n" }], deletes: ["gone.md"], message: "drop", pause: noPause });
-    assert.ok(r.ok, JSON.stringify(r));
+    const run = mockGit({
+      "ls-files -s -z -- a.md": `100644 aaa1 0\ta.md\0`,
+      "ls-files -s -z -- gone.md": `100644 eee1 0\tgone.md\0`,
+      add: "",
+      commit: "",
+      "rev-parse HEAD": "c0ffee\n",
+    });
+    const r = commitFiles(run, root, { writes: [{ path: "a.md", text: "a new\n" }], deletes: ["gone.md"], message: "drop", pause: noPause });
+    assert.deepEqual(r, { ok: true, commit: "c0ffee" });
+    assert.equal(readFileSync(join(root, "a.md"), "utf8"), "a new\n");
     assert.ok(!existsSync(join(root, "gone.md")));
-    assert.equal(must(root, "ls-files", "gone.md"), "");
-    assert.equal(must(root, "show", "--name-status", "--format=", "HEAD"), "M\ta.md\nD\tgone.md");
-    assert.equal(must(root, "status", "--porcelain"), "");
+    assert.deepEqual(gitCalls(run), [
+      "ls-files -s -z -- a.md",
+      "ls-files -s -z -- gone.md",
+      "add --all -- a.md gone.md",
+      "commit --only --quiet -m drop -- a.md gone.md",
+      "rev-parse HEAD",
+    ]);
   });
 
   it("retries a busy index and commits once", () => {
     let commits = 0;
-    const fake: GitRun = (cwd, ...args): GitResult => {
-      if (args[0] === "commit" && ++commits <= 2) return { ok: false, out: "fatal: Unable to create '.git/index.lock': File exists.", reason: "busy" };
-      return git(cwd, ...args);
-    };
+    const run = mockGit({
+      "ls-files": "",
+      add: "",
+      commit: () => (++commits <= 2 ? gitFail("fatal: Unable to create '.git/index.lock': File exists.", "busy") : ""),
+      "rev-parse HEAD": "c0ffee",
+    });
     const pauses: number[] = [];
-    const before = must(root, "rev-list", "--count", "HEAD");
-    const r = commitFiles(fake, root, { writes: [{ path: "a.md", text: "a new\n" }], message: "answer", pause: (ms) => pauses.push(ms) });
-    assert.ok(r.ok, JSON.stringify(r));
+    const r = commitFiles(run, root, { writes: [{ path: "a.md", text: "a new\n" }], message: "answer", pause: (ms) => pauses.push(ms) });
+    assert.deepEqual(r, { ok: true, commit: "c0ffee" });
     assert.equal(commits, 3);
-    assert.equal(pauses.length, 2);
-    assert.equal(Number(must(root, "rev-list", "--count", "HEAD")), Number(before) + 1);
+    assert.deepEqual(pauses, [COMMIT_BUSY_PAUSE_MS, COMMIT_BUSY_PAUSE_MS]);
   });
 
   it("puts every path back when the commit is refused", () => {
     writeFileSync(join(root, "c.md"), "c staged\n");
-    must(root, "add", "c.md");
     writeFileSync(join(root, "a.md"), "a dirty\n");
-    const index = must(root, "ls-files", "-s");
-    const head = must(root, "rev-parse", "HEAD");
-    const fake: GitRun = (cwd, ...args): GitResult => (args[0] === "commit" ? { ok: false, out: "hook refused", reason: "other" } : git(cwd, ...args));
-    const r = commitFiles(fake, root, {
+    const run = mockGit({
+      "ls-files -s -z -- a.md": `100644 aaa1 0\ta.md\0`,
+      "ls-files -s -z -- c.md": `100644 ccc2 0\tc.md\0`,
+      "ls-files -s -z -- new.md": "",
+      "ls-files -s -z -- gone.md": `100755 eee1 0\tgone.md\0`,
+      add: "",
+      commit: gitFail("hook refused"),
+      "update-index": "",
+    });
+    const r = commitFiles(run, root, {
       writes: [{ path: "a.md", text: "a new\n" }, { path: "c.md", text: "c new\n" }, { path: "new.md", text: "fresh\n" }],
       deletes: ["gone.md"],
       message: "answer",
@@ -88,7 +118,11 @@ describe("commitFiles", () => {
     assert.equal(readFileSync(join(root, "c.md"), "utf8"), "c staged\n");
     assert.equal(readFileSync(join(root, "gone.md"), "utf8"), "gone.md old\n");
     assert.ok(!existsSync(join(root, "new.md")));
-    assert.equal(must(root, "ls-files", "-s"), index);
-    assert.equal(must(root, "rev-parse", "HEAD"), head);
+    assert.deepEqual(gitCalls(run).filter((c) => c.startsWith("update-index")), [
+      "update-index --add --cacheinfo 100644,aaa1,a.md",
+      "update-index --add --cacheinfo 100644,ccc2,c.md",
+      "update-index --force-remove -- new.md",
+      "update-index --add --cacheinfo 100755,eee1,gone.md",
+    ]);
   });
 });
