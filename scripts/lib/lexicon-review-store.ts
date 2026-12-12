@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { invariant } from "../../src/assert.js";
 import type { ChatMessage } from "./llm-client.js";
+import { readJsonl } from "./jsonl.js";
 import { REVIEW_DIR } from "./lexicon-review-subjects.js";
 import type { Aggregate, Check, ReviewRecord } from "./lexicon-review-types.js";
 
@@ -25,11 +26,7 @@ export class ReviewStore {
   ) {
     const path = storePath(checkId, dir);
     if (!existsSync(path)) return;
-    for (const line of readFileSync(path, "utf8").split("\n")) {
-      if (!line.trim()) continue;
-      const record = JSON.parse(line) as ReviewRecord;
-      this.byCacheKey.set(record.cacheKey, record);
-    }
+    for (const record of readJsonl<ReviewRecord>(path)) this.byCacheKey.set(record.cacheKey, record);
   }
 
   get(cacheKey: string): ReviewRecord | undefined {
