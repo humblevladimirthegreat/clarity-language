@@ -69,7 +69,7 @@ function write(path: string, text: string): void {
 
 let repo = "";
 
-/** Puts at `repo` a new repository with no worktrees: `a.txt` committed, and a package folder and state files untracked. */
+/** Puts at `repo` a new repository with no worktrees: `a.txt` committed, and a package folder and files under `tmp/` untracked. */
 function useRepo(): void {
   repo = testRepo({ files: { ".gitignore": "node_modules\n.venv\ntmp/\n", "a.txt": "one\n" }, prefix: "unit-worktree-" });
   mkdirSync(join(repo, "node_modules", "pkg"), { recursive: true });
