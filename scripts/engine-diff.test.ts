@@ -8,7 +8,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
-import { runEngines, substituteLetter } from "./engine-diff.js";
+import { commitsSince, gitTreeState, runEngines, substituteLetter } from "./engine-diff.js";
+import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
+import { git as gitRun } from "./lib/git-run.ts";
 import {
   compact,
   dealShares,
@@ -209,6 +211,27 @@ describe("engine-diff records", () => {
   });
 });
 
+describe("engine-diff git reads", () => {
+  it("reads HEAD and counts a tree clean when its tracked changes are all plan-only, renames by both paths", () => {
+    const planOnly = mockGit({ "rev-parse HEAD": "abc\n", status: " M docs/backlog/a.md\nR  docs/plans/b.md -> tmp/c.md\n" });
+    assert.deepEqual(gitTreeState(planOnly), { head: "abc", clean: true });
+    assert.deepEqual(gitCalls(planOnly), ["rev-parse HEAD", "status --porcelain --untracked-files=no"]);
+    const renamedOut = mockGit({ "rev-parse HEAD": "abc\n", status: "R  docs/plans/b.md -> src/c.ts\n" });
+    assert.deepEqual(gitTreeState(renamedOut), { head: "abc", clean: false });
+    const noRepo = mockGit({ "rev-parse": gitFail("not a git repository"), status: gitFail("not a git repository") });
+    assert.deepEqual(gitTreeState(noRepo), { head: "", clean: false });
+  });
+
+  it("counts the commits since the record, all and those on the engine's inputs; null when it is no ancestor", () => {
+    const ahead = mockGit({ "merge-base": "", "rev-list --count rec..HEAD": "5", "rev-list --count rec..HEAD --": "2" });
+    assert.deepEqual(commitsSince("rec", ahead), { behind: 5, touching: 2 });
+    assert.deepEqual(gitCalls(ahead), ["merge-base --is-ancestor rec HEAD", "rev-list --count rec..HEAD", "rev-list --count rec..HEAD -- docs/grammar src data"]);
+    const apart = mockGit({ "merge-base": gitFail("") });
+    assert.equal(commitsSince("rec", apart), null);
+    assert.deepEqual(gitCalls(apart), ["merge-base --is-ancestor rec HEAD"]);
+  });
+});
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
@@ -340,9 +363,9 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     let unit = "";
     let fork = "";
     const git = (cwd: string, ...args: string[]): string => {
-      const out = spawnSync("git", args, { cwd, encoding: "utf8" });
-      assert.equal(out.status, 0, `git ${args.join(" ")}: ${out.stderr}`);
-      return out.stdout.trim();
+      const out = gitRun(cwd, ...args);
+      assert.ok(out.ok, `git ${args.join(" ")}: ${out.out}`);
+      return out.out;
     };
     const recordIn = (root: string) => join(root, "tmp", "state", "engine-diff.json");
     const writeRecordIn = (root: string, head: string) => {

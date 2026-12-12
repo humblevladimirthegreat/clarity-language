@@ -88,6 +88,7 @@ import {
   type TreeState,
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
+import { git, gitRaw, type GitRun } from "./lib/git-run.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, treeInputsKey } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
@@ -301,22 +302,21 @@ function readSaved(path: string): SavedRecords | undefined {
 const ROOT = dirname(TMP_ROOT);
 const shown = (path: string): string => relative(ROOT, path);
 
-const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
-
 /**
- * HEAD's sha, whether the tree has no tracked change outside `PLAN_ONLY_PATHS` (a rename counts both its
- * paths), and HEAD's engine-inputs key; an empty head outside git.
+ * HEAD's sha and whether the tree has no tracked change outside `PLAN_ONLY_PATHS` (a rename counts both its paths),
+ * through `run` (untrimmed: a status line starts with its index column); an empty head outside git.
  */
+export function gitTreeState(run: GitRun = gitRaw): { head: string; clean: boolean } {
+  const head = run(ROOT, "rev-parse", "HEAD");
+  const status = run(ROOT, "status", "--porcelain", "--untracked-files=no");
+  const changed = status.out.split("\n").filter((line) => line !== "").flatMap((line) => line.slice(3).split(" -> "));
+  return { head: head.ok ? head.out.trim() : "", clean: status.ok && planOnly(changed) };
+}
+
+/** `gitTreeState` and HEAD's engine-inputs key. */
 function treeState(): TreeState {
-  const head = git(["rev-parse", "HEAD"]);
-  const status = git(["status", "--porcelain", "--untracked-files=no"]);
-  const changed = status.stdout.split("\n").filter((line) => line !== "").flatMap((line) => line.slice(3).split(" -> "));
   const inputs = treeInputsKey(ROOT, "HEAD", PLAN_ONLY_PATHS);
-  return {
-    head: head.status === 0 ? head.stdout.trim() : "",
-    clean: status.status === 0 && planOnly(changed),
-    ...(inputs ? { inputs } : {}),
-  };
+  return { ...gitTreeState(), ...(inputs ? { inputs } : {}) };
 }
 
 /** The shared store's record for an engine-inputs key, or undefined. */
@@ -343,10 +343,18 @@ function recordOrigin(saved: SavedRecords, head: string): RecordOrigin {
   if (inUnitWorktree(ROOT)) return { recordHead, base: forkCommit(head), inWorktree: true };
   const origin: RecordOrigin = { recordHead, base: head, inWorktree: false };
   if (!recordHead || recordHead === head) return origin;
-  const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
-  if (git(["merge-base", "--is-ancestor", recordHead, "HEAD"]).status !== 0) return { ...origin, since: null };
-  const count = (paths: string[]): number => Number(git(["rev-list", "--count", `${recordHead}..HEAD`, ...paths]).stdout.trim());
-  return { ...origin, since: { behind: count([]), touching: count(["--", "docs/grammar", "src", "data"]) } };
+  return { ...origin, since: commitsSince(recordHead) };
+}
+
+/** The commits from `recordHead` to HEAD, all and those touching the engine's inputs, through `run`; null when it is no ancestor of HEAD. */
+export function commitsSince(recordHead: string, run: GitRun = git): RecordOrigin["since"] {
+  if (!run(ROOT, "merge-base", "--is-ancestor", recordHead, "HEAD").ok) return null;
+  const count = (paths: string[]): number => {
+    const listed = run(ROOT, "rev-list", "--count", `${recordHead}..HEAD`, ...paths);
+    // fallback: best-effort provenance; a count git cannot give reads 0, as an empty stdout always did.
+    return listed.ok ? Number(listed.out) : 0;
+  };
+  return { behind: count([]), touching: count(["--", "docs/grammar", "src", "data"]) };
 }
 
 /**
