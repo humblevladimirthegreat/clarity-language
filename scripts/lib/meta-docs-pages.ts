@@ -1,8 +1,8 @@
 /** The pages the meta-docs lint scans: the tracked guidance pages under `docs/meta/`, `AGENTS.md` and the agent definitions, without the record files. */
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { gitRaw, type GitRun } from "./git-run.ts";
 import type { MetaPage } from "./meta-docs-types.ts";
 
 /** The record files (docs/meta/meta-docs.md, *Record files*): logs, not guidance, so no rule reads them. */
@@ -27,15 +27,16 @@ export function isMetaPage(file: string): boolean {
 }
 
 /** The scanned pages that git tracks and the working tree holds, repo-relative with forward slashes, sorted. */
-export function metaPageFiles(root: string): string[] {
-  const listed = execFileSync("git", ["ls-files", "-z", "--", ...PAGE_SPECS], { cwd: root, encoding: "utf8" });
-  return listed
+export function metaPageFiles(root: string, run: GitRun = gitRaw): string[] {
+  const listed = run(root, "ls-files", "-z", "--", ...PAGE_SPECS);
+  if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
+  return listed.out
     .split("\0")
     .filter((file) => file && isMetaPage(file) && existsSync(join(root, file)))
     .sort();
 }
 
 /** Every scanned page with its text. */
-export function loadMetaPages(root: string): MetaPage[] {
-  return metaPageFiles(root).map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
+export function loadMetaPages(root: string, run: GitRun = gitRaw): MetaPage[] {
+  return metaPageFiles(root, run).map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
 }

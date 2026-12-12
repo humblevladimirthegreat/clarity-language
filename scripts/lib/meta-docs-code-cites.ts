@@ -3,7 +3,6 @@
  * page that exists and an id or heading it has. Two more rules read the same sources: `cite-number`, a cite that points
  * into its section by a number (`step 3`), and `cite-backlog`, a comment that names a plan or a story.
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,6 +10,7 @@ import ts from "typescript";
 
 import { githubSlug, pageIds } from "../lint-anchors.ts";
 import { grammarHeadings } from "../../src/lint/grammar-anchors.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** What a cite resolves against. */
@@ -335,11 +335,14 @@ export function backlogNamesOf(tracked: readonly string[]): Set<string> {
 }
 
 /** The rule's inputs from the tracked files of the checkout at `root`. */
-export function loadCodeCites(root: string): { sources: MetaPage[]; targets: CodeCiteTargets } {
-  const tracked = execFileSync("git", ["ls-files", "src", "scripts", "docs"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 })
-    .split("\n")
-    .filter(Boolean);
-  const allMd = execFileSync("git", ["ls-files", "--", "*.md"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
+export function loadCodeCites(root: string, run: GitRun = gitRaw): { sources: MetaPage[]; targets: CodeCiteTargets } {
+  const lsFiles = (...args: string[]): string[] => {
+    const listed = run(root, "ls-files", ...args);
+    if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
+    return listed.out.split("\n").filter(Boolean);
+  };
+  const tracked = lsFiles("src", "scripts", "docs");
+  const allMd = lsFiles("--", "*.md");
   const page = (file: string): MetaPage => ({ file, text: readFileSync(join(root, file), "utf8") });
   const pages = tracked.filter((f) => /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/.test(f)).map(page);
   const names = new Set(pages.map((p) => baseName(p.file)));

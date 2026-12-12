@@ -6,10 +6,10 @@
  * `procedure-sections.ts`. Beside them: the loader and the writer of the task size records, which `--record` writes
  * back, and the cost table that `--tasks` prints.
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { commandRefs } from "./meta-docs-commands.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
@@ -31,8 +31,10 @@ export function loadTaskSizeRecords(root: string): TaskSizeRecords {
 }
 
 /** Every file git tracks in the checkout at `root`, repo-relative with forward slashes: what an `edits` glob must match. */
-export function loadTrackedFiles(root: string): string[] {
-  return execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean);
+export function loadTrackedFiles(root: string, run: GitRun = gitRaw): string[] {
+  const listed = run(root, "ls-files", "-z");
+  if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
+  return listed.out.split("\0").filter(Boolean);
 }
 
 /** The tagged pages among `pages`, parsed: those with a task table or a `when:` comment. */
