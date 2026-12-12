@@ -2,7 +2,6 @@
 # The reason names what the file covers that a cheaper test could not. `npm test` warns on a row with no reason, and on
 # one whose file now runs well under the budget.
 scripts/lib/heavy-lock.test.ts	its one real-process test runs npm-ci.mjs and a second heavy run under real flock locks and slots: that a lock is held by re-running the script under flock is only shown by real processes; every other test runs on a fake flock in process
-scripts/lib/verify-snapshot.test.ts	its one real-process test runs the snapshot baseline as its own process under real flock locks and a slot, with the real verify --wait and engine-diff --wait waiting on them: that a lock is held by re-running the script under flock, and that the waiters wait, is only shown by real processes; every other test runs in process on fake locks, spawn and signals
 src/round-trip/round-trip-ratchet.test.ts	round-trips every doc example in docs/grammar against the stored ratchet: that no listed ok trip fails and no key at 0 gains a failure is only shown by realizing and rereading the whole corpus
 src/interpret/accounting.test.ts	runs every grammar example the find pass reads through translate() and walks each kept reading's parts: that no reading drops a part silently is only shown over the whole corpus, and reading it is most of the time
 src/interpret/solve.test.ts	asks the real clingo solver each row's question over its fixture log (some 500 distinct programs): what the solver concludes, and why, is only shown by solving
