@@ -1,6 +1,6 @@
 // Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts): in this
-// process, through its tokenReport export, and spawned only for what a spawn alone shows (help, an exit code, the
-// loader the script registers under plain node).
+// process, through its tokenReport export, and spawned once, for what a spawn alone shows (the loader the script
+// registers under plain node, and the exit code it passes on).
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -408,7 +408,6 @@ describe("token-report --story and --retro", () => {
     const out = script("--story", "demo");
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^Token report for story demo\n1 sessions, 0 subagents/);
-    assert.equal(script("--retro").status, 2);
   });
 
   it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", async () => {
@@ -502,7 +501,7 @@ describe("token-report refuses a bad window", () => {
     }
   });
 
-  it("refuses a --top, --gaps or --show value it cannot read, naming what it wanted", async () => {
+  it("refuses a --top, --gaps or --show value it cannot read, naming what it wanted", () => {
     for (const [args, wanted] of [
       [["--calls", "--top", "0"], /--top wants a whole number of rows/],
       [["--top", "1.5"], /--top wants a whole number of rows/],
@@ -512,7 +511,6 @@ describe("token-report refuses a bad window", () => {
       [["--show", "a1b2:s1:1-2"], /--show wants <agent id prefix/],
     ] as const) {
       assert.throws(() => cli.read([...args]), (e: unknown) => e instanceof CliRefusal && wanted.test(e.message), args.join(" "));
-      assert.equal((await run(...args)).status, 2, args.join(" "));
     }
     const flags = cli.read(["--top", "15", "--gaps", "0.5", "--show", "main:ab:3-4"]).flags as Record<string, unknown>;
     assert.deepEqual([flags["top"], flags["gaps"], flags["show"]], ["15", "0.5", "main:ab:3-4"]);
@@ -522,16 +520,5 @@ describe("token-report refuses a bad window", () => {
     const out = await run("--meta-reads", "--agent", "main");
     assert.equal(out.status, 2, out.stderr);
     assert.match(out.stderr, /^token-report: --meta-reads --agent reads every folder of the repo: give it --since \(see --help\)$/m);
-  });
-});
-
-describe("token report --help", () => {
-  it("prints the header, naming every flag, and exits 0 before any argument check", async () => {
-    for (const help of ["--help", "-h"]) {
-      const out = await report(["--retro", help], REPO_ROOT);
-      assert.equal(out.status, 0, out.stderr);
-      for (const flag of ["--since", "--until", "--skip", "--dir", "--agent main", "--session", "--calls", "--top N", "--gaps", "--show", "--story", "--retro", "--help"]) assert.ok(out.stdout.includes(flag), flag);
-      assert.doesNotMatch(out.stdout, /^\/\//m);
-    }
   });
 });

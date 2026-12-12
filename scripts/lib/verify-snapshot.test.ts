@@ -132,6 +132,9 @@ function fixture(t: TestContext) {
 let PROBE = "";
 const BUILD = `printf '{"saved":"s","fast":false,"keys":["%s"]}\\n' "$(cat file.txt)" > tmp/state/verify-baseline.json`;
 
+// Spawned on purpose, more than once: snapshotBaseline takes its locks by re-running its own process under flock and
+// exiting with the run's code, so it runs only as a process of its own; the waiters are real processes racing it for
+// those locks, and a SIGTERM needs a real process to stop.
 describe("verify --snapshot", { skip: HAS_FLOCK ? false : "no flock on this system", concurrency: true }, () => {
   let probeDir = "";
   before(() => {

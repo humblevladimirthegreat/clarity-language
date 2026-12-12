@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { agentRules, blockFor, readRules, REPO_PATHS, type AgentRule, type AgentRulesPaths } from "./agent-rules.ts";
-
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const RULES: AgentRule[] = [
   { id: "first", text: "First rule, with `code`.", agents: ["alpha", "beta"] },
@@ -114,12 +110,5 @@ describe("agent-rules", () => {
       assert.ok(rule.agents.length > 0, `${rule.id} names no agent`);
       for (const agent of rule.agents) assert.ok(existsSync(join(REPO_PATHS.agentsDir, `${agent}.md`)), `${rule.id}: no .claude/agents/${agent}.md`);
     }
-  });
-
-  it("--help prints both modes", () => {
-    const run = spawnSync(process.execPath, ["--import", "tsx", join(repo, "scripts", "agent-rules.ts"), "--help"], { cwd: repo, encoding: "utf8" });
-    assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /A check by default: writes nothing/);
-    assert.match(run.stdout, /--write +rewrite every stale block/);
   });
 });

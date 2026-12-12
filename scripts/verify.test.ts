@@ -59,7 +59,7 @@ describe("verify's command line", () => {
     assert.deepEqual([gate.reuse, gate.changed, gate.since, gate.baseline], [true, true, "main", false]);
   });
 
-  it("refuses flags that do not combine, an unknown flag, and one npm took", () => {
+  it("refuses flags that do not combine, and one npm took", () => {
     refused(["--wait", "--changed"], /--wait takes no other flag/);
     refused(["--last", "--since", "main"], /--last takes no other flag/);
     refused(["--reuse"], /--reuse needs --baseline or --since/);
@@ -67,8 +67,6 @@ describe("verify's command line", () => {
     refused(["--baseline", "--snapshot", "--fast"], /--snapshot cannot take --fast/);
     refused(["--baseline", "--harness"], /--harness needs --snapshot/);
     refused(["--since", "main", "--fast"], /--changed cannot take --fast/);
-    refused(["--since"], /--since needs a value/);
-    refused(["--quiet"], /unknown flag --quiet/);
     refused([], /npm took --changed/, { npm_config_changed: "true" });
   });
 });

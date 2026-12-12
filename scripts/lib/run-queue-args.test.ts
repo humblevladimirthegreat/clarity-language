@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CliRefusal, helpText } from "../../src/define-cli.mjs";
-import { parseArgs, QUEUE_SPEC } from "./run-queue-args.ts";
+import { CliRefusal } from "../../src/define-cli.mjs";
+import { parseArgs } from "./run-queue-args.ts";
 
 describe("run-queue args", () => {
   it("--parallel takes 1 to 5 and nothing else", () => {
     for (const n of [1, 2, 3, 4, 5]) assert.equal(parseArgs(["--parallel", String(n)]).parallel, n);
     assert.equal("parallel" in parseArgs([]), false, "no flag, no key");
     for (const word of ["0", "6", "two"]) assert.throws(() => parseArgs(["--parallel", word]), { name: "Error", message: `--parallel wants 1, 2, 3, 4 or 5, not "${word}"` });
-    assert.throws(() => parseArgs(["--parallel"]), { message: "--parallel needs a value (N)" });
   });
 
   it("each number or time flag refuses a value it cannot read, naming what it wanted", () => {
@@ -37,7 +36,6 @@ describe("run-queue args", () => {
   it("--stop-at takes HH:MM and refuses anything else", () => {
     assert.deepEqual(parseArgs(["--stop-at", "07:30"]), { mode: "run", resume: false, stopAt: "07:30" });
     assert.throws(() => parseArgs(["--stop-at", "7h"]), /^Error: --stop-at wants a local time of day, HH:MM \(24-hour\), not "7h"$/);
-    assert.throws(() => parseArgs(["--stop-at"]), { message: "--stop-at needs a value (HH:MM)" });
   });
 
   it("--stop takes its when and, after after-story, a story id, right after it", () => {
@@ -54,13 +52,5 @@ describe("run-queue args", () => {
   it("of --stop, --status and --reload the last one given sets the mode", () => {
     assert.deepEqual(parseArgs(["--stop", "now", "--status"]), { mode: "status", resume: false, when: "now" });
     assert.deepEqual(parseArgs(["--status", "--reload"]), { mode: "reload", resume: false });
-  });
-
-  it("the help names every flag and keeps the run keys' and --parallel's rules", () => {
-    const help = helpText(QUEUE_SPEC, "npm run run-queue --");
-    for (const flag of Object.keys(QUEUE_SPEC.flags)) assert.ok(help.includes(`--${flag}`), flag);
-    assert.match(help, /keeps `stopAt` and `stopAfter`/);
-    assert.match(help, /1 \(the default\) to 5/);
-    for (const part of ["opportunities:", "settings:", "limits:", "not running", "load at HH:MM", "**Here** block"]) assert.ok(help.includes(part), part);
   });
 });

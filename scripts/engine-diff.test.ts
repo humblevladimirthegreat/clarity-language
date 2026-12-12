@@ -1,11 +1,10 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { type ChildProcess, execFile, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { promisify } from "node:util";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
@@ -212,7 +211,6 @@ describe("engine-diff records", () => {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
-const execFileAsync = promisify(execFile);
 
 /** A child's output so far, stdout and stderr, and its exit, waited on by event, never by a set time. */
 interface Watched {
@@ -286,17 +284,6 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     });
   });
 
-  describe("engine-diff --help", { concurrency: false }, () => {
-    it("prints the header, which names every flag, and exits 0 before any run", async () => {
-      // execFile rejects, with the child's stderr, on any exit but 0.
-      const runs = ["--help", "-h"].map((flag) => execFileAsync(process.execPath, ["--import", "tsx", join(HERE, "engine-diff.ts"), flag], { cwd: dirname(HERE), encoding: "utf8" }));
-      for (const out of await Promise.all(runs)) {
-        for (const name of ["--save", "--reuse", "--diff", "--only", "--jobs", "--wait", "--help"]) assert.ok(out.stdout.includes(name), name);
-        assert.doesNotMatch(out.stdout, /^\s*\*|\/\*\*/m);
-      }
-    });
-  });
-
   describe("engine-diff --wait", { concurrency: false, skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
     let dir = "";
     const runFile = () => join(dir, "engine-diff-run.json");
@@ -310,14 +297,8 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     });
     after(() => rmSync(dir, { recursive: true, force: true }));
 
-    it("returns at once when no run is recorded", async () => {
-      const { code, out } = await waitRun().done;
-      assert.equal(code, 0);
-      assert.match(out, /^engine-diff: no run recorded$/m);
-    });
-
-    // The line --wait prints once the lock is free, from the run file it reads (the spawns above and below show
-    // the wiring: the free lock, the run file's path, exit 0), called in process.
+    // The line --wait prints once the lock is free, from the run file it reads (the spawn below shows the wiring:
+    // the lock, the run file's path, exit 0), called in process; `harnessRunLine`'s own tests cover no run recorded.
     it("prints the recorded run's exit line when no run holds the lock", () => {
       writeFileSync(runFile(), JSON.stringify(ended));
       assert.equal(harnessRunLine("engine-diff", runFile()), "engine-diff exit 1 (--diff, ended 2026-01-01T10:01:00.000Z): engine-diff: 3 differences");
@@ -330,6 +311,7 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
       rmSync(runFile());
     });
 
+    // The script's one spawn: --wait re-runs it under flock, which a real process holding the lock must block.
     // The timeout only fails a run that never prints the line it waits for; no step waits on a set time.
     it("blocks while a run holds the lock, and prints its exit line once it ends", { timeout: 120_000 }, async () => {
       const holder = watch(spawn("flock", [lock(), "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));

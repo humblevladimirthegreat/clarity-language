@@ -31,6 +31,8 @@ interface Writer {
 /** Every child a test started, so a failed test leaves none running. */
 const started: Writer[] = [];
 
+// Spawned on purpose, two a test: the subject is two processes racing to write one SQLite store, which one process
+// with two connections would not show.
 /** Starts a child that opens the store at `file` and, once let go, applies `commands` as `by`. */
 function writer(file: string, by: string, commands: Command[]): Writer {
   const child = spawn(process.execPath, ["--import", "tsx", CHILD, file, by, JSON.stringify(commands)], { cwd: ROOT, stdio: ["pipe", "pipe", "pipe"] });
