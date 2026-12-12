@@ -27,6 +27,7 @@ import { CLOUD_OWNED, type Command, SESSION_OWNED } from "./lib/backlog-commands
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
+import { upgradeDryRun } from "./lib/backlog-upgrade-dry-run.ts";
 import { allUnderWay, fillSlots, forceNextWaits, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
@@ -368,9 +369,10 @@ export const cli = defineCli({
     },
     migrate: {
       summary:
-        "A dry run of the backlog's move into a store, or with --write the move.\n" +
-        "The dry run prints the records each story and epic would get, as counts, and each value that could not be\n" +
-        "carried over. It writes no database and changes no file (`scripts/lib/backlog-migrate.ts`).",
+        "A dry run that writes nothing, even beside a live runner; --write does it. No store: the move from the files, as\n" +
+        "counts. A store older than the code: the upgrade of a copy made with SQLite's `VACUUM INTO`, never `cp` (in WAL\n" +
+        "mode `store.db` alone may lack commits): its steps' lines, the checkout steps --write runs first, counts before\n" +
+        "and after, records and events rewritten, and any record that does not read. A current or newer store: one line.",
       flags: {
         write: {
           type: "boolean",
@@ -382,8 +384,8 @@ export const cli = defineCli({
         },
       },
       exits: {
-        0: "the dry run carried every value over, or --write made or upgraded the store",
-        1: ["the dry run found a value it could not carry over", "--write refused or failed"],
+        0: ["the dry run carried every value over, or every record of the upgraded copy reads", "the store is at the code's version", "--write made or upgraded the store"],
+        1: ["the dry run found a value it could not carry over", "an upgrade step failed, or a record of the upgraded copy does not read", "the store is newer than the code", "--write refused or failed"],
         2: ["a bad argument", STORE_REFUSED],
       },
     },
@@ -1422,6 +1424,8 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv): { 
       return { lines, code };
     }
     if (args.command === "migrate") {
+      const upgrade = upgradeDryRun(root);
+      if (upgrade) return upgrade;
       // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
       const { store, lines, errors, code } = migrateDryRun(root);
       store.close();

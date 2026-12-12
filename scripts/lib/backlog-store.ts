@@ -97,6 +97,8 @@ export type UpgradeSteps = Readonly<Record<number, (store: StoreUpgrade) => void
  * the upgrade is of a copy, which runs no `afterCommit` work, so the clone's own files stay.
  */
 export type UpgradeOptions = { steps?: UpgradeSteps; version?: number; settingsFile?: string | null; copy?: boolean };
+/** What an upgrade did: the version it found, the version it left, and the lines its steps logged. */
+export type UpgradeResult = { from: number; to: number; lines: string[] };
 
 const VERSION_FILE = join(import.meta.dirname, "backlog-store-version.json");
 
@@ -752,7 +754,7 @@ export function storeVersion(file: string): number {
  * was. Returns the version it found and the version it left; a store already at the code's version is left alone.
  * Throws `StoreVersionError` when the store is newer than the code.
  */
-export function upgradeStore(file: string, opts: UpgradeOptions = {}): { from: number; to: number; lines: string[] } {
+export function upgradeStore(file: string, opts: UpgradeOptions = {}): UpgradeResult {
   const to = opts.version ?? STORE_VERSION;
   const steps = opts.steps ?? UPGRADE_STEPS;
   const lines: string[] = [];
@@ -784,9 +786,14 @@ export function upgradeStore(file: string, opts: UpgradeOptions = {}): { from: n
  * A read of the store at `file` for a reader whose code is newer than the store: a copy of it in a temp folder
  * (`VACUUM INTO`, which only reads `file`), upgraded to the code's version (`upgradeStore`) and opened, its `apply`
  * refused. Closing the store removes the copy. Throws, and leaves no copy, where `upgradeStore` throws: a store newer
- * than the code, or one no upgrade step reaches the code's version from.
+ * than the code, or one no upgrade step reaches the code's version from. `upgraded` is given what `upgradeStore`
+ * returned for the copy, before the copy is opened: for a caller that reports the upgrade (`migrate`'s dry run).
  */
-export function openUpgradedCopy<S, E, C>(file: string, rules: StoreRules<S, E, C>, opts: StoreOptions & UpgradeOptions = {}): Store<S, E, C> {
+export function openUpgradedCopy<S, E, C>(
+  file: string,
+  rules: StoreRules<S, E, C>,
+  opts: StoreOptions & UpgradeOptions & { upgraded?: (result: UpgradeResult) => void } = {},
+): Store<S, E, C> {
   const dir = mkdtempSync(join(tmpdir(), "backlog-store-read-"));
   const remove = () => rmSync(dir, { recursive: true, force: true });
   try {
@@ -797,7 +804,8 @@ export function openUpgradedCopy<S, E, C>(file: string, rules: StoreRules<S, E, 
     } finally {
       db.close();
     }
-    upgradeStore(copy, { ...opts, settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, copy: true });
+    const result = upgradeStore(copy, { ...opts, settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, copy: true });
+    opts.upgraded?.(result);
     const store = openStore(copy, rules, opts);
     return {
       story: (id) => store.story(id),
