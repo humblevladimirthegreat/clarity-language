@@ -26,7 +26,7 @@ Sections named by data:
 - #hook-plus-a-join: 1 grammar row cite (src/grammar/)
 - #hooked-joins: 3 construction homes, 2 rejections, 2 interpreter classes, 8 grammar row cites (src/grammar/)
 - #hooked-joins-hooks: 2 grammar row cites (src/grammar/)
-- #hooked-joins-endings: 4 grammar row cites (src/grammar/)
+- #hooked-joins-endings: 3 grammar row cites (src/grammar/)
 - #hooked-joins-point-back: 3 rejections, 6 grammar row cites (src/grammar/)
 - #hooked-joins-time: 2 rejections, 10 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 3 grammar row cites (src/grammar/)
