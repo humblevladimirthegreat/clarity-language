@@ -35,13 +35,18 @@ npm run runner-ui
 -model selection and effort for planning
 -create story UI
 -investigate botched small-stories-skip-retro
--reduce decisions made by agents
 -consider encouraging more sonnet use
 -clearer view on what optimize is doing
 -view recently finished stories, have button to start retro
--consider subagent forking
 -consider haiku for large single file summarizing
 -use a tool for code health refactoring
+-review tests that have been exempted from test timing rules
+-do audit of locking logic
+-reconsider hook injecting run session id
+-are there any follow-ups that should be merged into the existing follow-ups stories before we start it?
+-distinguish minor vs major areas
+-runner ui shows all settings options in "show more", move all checkboxes to that. remove redundant "today 22:00" after stop at. move live log to be collapsible under each running card slot in the left instead of having one section for all logs.
+-downgrading parallel should take effect at the next phase boundary (unfinished story is held)
 
 epic order (used later by):
 0. shared-interpretation

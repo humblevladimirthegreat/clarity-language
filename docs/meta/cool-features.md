@@ -7,6 +7,8 @@ Use this document to see what has already been posted and as styling examples fo
 
 The sections run in this order: Ideas for future posts, Recent posts, Older posts (summaries), Style guide. Add a new post as the first `###` under Recent posts. Only the five most recent posts are kept in full. When adding a post, move the oldest full post to the top of [cool-features-archive.md](cool-features-archive.md), and add its summary as the first bullet under Older posts. The Style guide stays last; never append posts or summaries after it.
 
+**Agents never commit this file.** Leave your changes to it uncommitted for the author to review and commit.
+
 ## Ideas for future posts
 
 Not yet posted. Read the owning grammar page before drafting.
@@ -23,11 +25,11 @@ Not yet posted. Read the owning grammar page before drafting.
 
 ## Recent posts
 
-### Any Passage as a Collapsible Mind Map
+### Mind Map Generator
 
-Not a feature of the language itself but around its tooling. In my interpreter post I listed a mind map view as one of the things it would enable, and it works now: paste some Ageben into the Inspect page, click Map, and the passage is drawn as a tree you can fold.
+Not a feature of the language itself but around its tooling. Ageben is syntactically and referentially unambiguous which allows tools to accurately map out sentences. As such, any passage can be rendered as a mind map.
 
-The topic sits at the root, each sentence gets a node under it, and under each sentence are who did what to whom. Anything deeper starts folded, so a long passage stays readable.
+The grammatical topic is at the root, each sentence gets a node under it, and under each sentence are who did what to whom. Anything deeper starts folded, so a long passage stays readable.
 
 > `xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol uom thagom.`
 >
@@ -47,13 +49,11 @@ The topic sits at the root, each sentence gets a node under it, and under each s
    └─ Azozon → topic
 ```
 
-Note that in the English, "they" could be either person. Ageben pronouns point by role, so the code always knows who "they" is. That's what lets the map draw each pronoun as the person it means, with an arrow back to where they came up.
+(Azozon is a proper name derived from the word for swan, hence why the emoji is shown in the topic for easier scanning in a large map with many topics)
 
-Anything that changes the claim, like "contrary to the plan", "reportedly", "although" or a question, stays on the sentence as a badge. You can fold a branch away and still see whose claim it is and how sure they are.
+Note that in the English, "they" could be either person. Ageben pronouns point by role, so the code always knows who "they" is. This allows the map to always point to the correct referent.
 
-It only understands Ageben, and a sentence that doesn't parse just shows up as raw text in its place. It doesn't summarize or merge anything either: it's the passage, laid out so you can see its structure at a glance.
-
-Full docs: https://clarityconlang.com/grammar/inspect.html
+Site: https://clarityconlang.com/grammar/inspect.html
 
 ### Tone Marks
 
@@ -243,18 +243,20 @@ Posts are casual first-person Reddit comments for conlangers who have never seen
 ### Voice
 
 * **Write as the author.** Use first person, with opinions and plain enthusiasm: "This fixes something that annoys me about English", "some very cool applications", "This will enable an exciting new direction". A dry aside is welcome ("and hoping it gets followed").
-* **Be honest about limits.** Say what isn't done or what the feature won't do, casually: "I don't have a decent demo yet", "This isn't meant to be a proper sign language as it's probably too slow", "Albeit it will only be able to understand things written in Ageben", "I'm still iterating on the design for that".
+* **Be honest about limits that matter.** Say what isn't done, or what the feature won't do when readers would otherwise assume it does more, casually: "I don't have a decent demo yet", "This isn't meant to be a proper sign language as it's probably too slow", "Albeit it will only be able to understand things written in Ageben", "I'm still iterating on the design for that". Don't list how it handles edge cases.
 * **Use plain, conversational wording.** Write "doesn't add emphasis", not "carries no emphasis". Write "you can mix them", not "stacking two mixes them". Informal touches are fine: "Good ol' Alazun", "My bad".
+* **State a consequence once, briefly.** After the point that explains something, say what it allows in one short sentence ("This allows the map to point to the referent."). Don't describe again what the example already shows.
 
 ### Opening
 
 * **Open with the feature or with the bias it targets.** A mechanical feature opens with what Ageben does ("Ageben adds punctuation that other languages don't…", "Ageben has no set phrase for 'thanks' or 'sorry'"). A feature built against a cognitive distortion opens with that distortion in an everyday English example and its name in quotes ("In English it's easy to say things like 'He thinks I'm bad'… Psychologists call [it] 'mind reading'"). Don't open with a generic communication problem, such as texts losing tone.
 * **Flag a post that isn't about grammar.** For a tooling post, say so in the first sentence: "Not a feature of the language itself but around its tooling."
+* **Open a tooling post with what makes it possible.** After that line, name the property of Ageben the tool relies on ("Ageben is syntactically and referentially unambiguous which allows tools to accurately map out sentences."). Don't refer back to earlier posts, since readers haven't seen them, and don't walk through the interface (which page, which button).
 
 ### Content
 
-* **Cover the core and stop.** Pick the two or three ideas that make the feature interesting. Leave out secondary rules (scopes inside quotes, overrides, edge cases), even when they're neat. The docs link covers the rest.
-* **Leave out internal terms.** Don't name forms or concepts the reader hasn't been shown, such as act words, `yel` or spans. If a contrast matters, say it in plain words: "there's a separate form for that". If the post needs an Ageben term, define it on first use with its members in parentheses: "the Sake words: nine psychological payoffs (autonomy, competence, …)".
+* **Cover the core and stop.** Pick the two or three ideas that make the feature interesting. Leave out secondary rules (scopes inside quotes, overrides, edge cases), even when they're neat. The docs link covers the rest. A tooling post shows one idea: what the tool does and why Ageben makes it possible. Leave out the tool's other features.
+* **Leave out internal terms.** Don't name forms or concepts the reader hasn't been shown, such as act words, `yel` or spans. If a contrast matters, say it in plain words: "there's a separate form for that". If the post needs an Ageben term, define it on first use with its members in parentheses: "the Sake words: nine psychological payoffs (autonomy, competence, …)". If a grammar term is also an everyday word (topic, subject, mood), write "grammatical topic" so it isn't read in its everyday sense.
 * **Say what the reader would see, not how it works inside.** A mind map "of topics with items and how items relate to each other", not one "of who did what, under which condition". Give tools generic names ("Text adventure"), not project names ("Wizard adventure").
 * **Start from what the reader expects.** For example: "Tone marks don't go at the end of a sentence, instead…".
 * **Show why the feature can't be skipped, when that's true.** Evidentials: leaving the evidential off makes the sentence first person, so it's both required and meaningful.
@@ -267,11 +269,12 @@ Posts are casual first-person Reddit comments for conlangers who have never seen
 * **Each example shows the claim just before it.** If the sentence says doubling makes a mark stronger, the example doubles a mark. Don't use a more exotic mix.
 * **Use contrasting pairs.** Two examples per point that differ in one thing, such as `? zazozon` vs `?zazozon`, met vs unmet, or lasting vs immediate.
 * **Put caveats and explanations after the example.** A short "Note that…" line, or a paragraph unpacking the gloss (as in Evidentials), goes after the example it qualifies, never before it.
+* **Explain anything unexpected in an example.** If an example or a drawing shows something the post hasn't introduced (an emoji, a symbol, an odd spelling), add one parenthetical after it saying what it is and why it's there, as Mind Map Generator does for the swan emoji.
 * **Translate naturally and add a scene.** The English is what a person would really say ("Thanks, that got me through."). Then add a parenthetical with the reading or a situation: "(unsure about the whole sentence)", "(e.g. you ordered for them)".
 
 ### Format
 
-* **Title** is in Title Case and states the feature as a claim where it can: "Evidentials Required for Other People's Minds", "Thanks and Sorry Built From What Happened".
+* **Title** is in Title Case and states the feature as a claim where it can: "Evidentials Required for Other People's Minds", "Thanks and Sorry Built From What Happened". A tooling post is titled with the tool's plain name instead: "Language Interpreter", "Mind Map Generator".
 * **Bullets** have a blank line between items. A list of options or applications uses a bold label and a colon: `* **Structural search**: …`.
 * **Each example** is a blockquote: the Ageben in backticks, then (for a word built from parts) a segmentation line `th + uwa + tha + l`, then the morph gloss line, then the quoted English. Separate the lines with empty `>` lines.
-* **Last line** is `Full docs: <url>` on clarityconlang.com, with the section anchor when the feature is one section of a page.
+* **Last line** is a link on clarityconlang.com: `Full docs: <url>` for a grammar page, with the section anchor when the feature is one section of a page, or `Site: <url>` for a tool page.
