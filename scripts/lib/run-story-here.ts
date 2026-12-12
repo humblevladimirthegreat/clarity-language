@@ -205,7 +205,7 @@ async function worktreeFor(root: Checkout, story: Story, deps: HereDeps): Promis
   let pruned: { source: string; removed: number } | null;
   try {
     pruned = pruneRefillSource(wt, story.standing ?? story.epic);
-  } catch (e) {
+  } catch (e) { // fallback: the failure is returned as why the worktree was not made
     return `could not prune the refill's source: ${(e as Error).message}`;
   }
   if (!pruned?.removed || !existsSync(join(wt, pruned.source))) return null;

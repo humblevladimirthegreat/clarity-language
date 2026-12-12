@@ -478,7 +478,7 @@ async function mergeClaim(root: Checkout, id: string, deps: WatchDeps): Promise<
   if (life.status === "running") {
     try {
       here.cost(root, id);
-    } catch (e) {
+    } catch (e) { // fallback: the failure stops the landing through `failed`, with its message
       return failed(root, id, deps, `the build's cost was not recorded: ${e instanceof Error ? e.message : String(e)}`, "here");
     }
     await claimRetro(root, id, deps, cwd);

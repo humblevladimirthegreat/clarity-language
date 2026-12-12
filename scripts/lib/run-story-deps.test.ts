@@ -186,11 +186,21 @@ describe("run-story cloud deps", () => {
     put("safe", { cloud: true });
     put("fill", { kind: "refill", standing: "opt.md", cloud: true });
     put("plain", {});
-    // A file that does not parse, and no file at all, are neither.
-    writeFileSync(join(stories, "bad.md"), "no frontmatter\n");
-    const ids = ["safe", "fill", "plain", "bad", "none"];
-    assert.deepEqual(ids.map((id) => storyCloudSafe(clone, id)), [true, true, false, false, false]);
-    assert.deepEqual(ids.map((id) => storyRefill(clone, id)), [false, true, false, false, false]);
+    const ids = ["safe", "fill", "plain"];
+    assert.deepEqual(ids.map((id) => storyCloudSafe(clone, id)), [true, true, false]);
+    assert.deepEqual(ids.map((id) => storyRefill(clone, id)), [false, true, false]);
+  });
+
+  it("throws naming the file when a story file does not parse or cannot be read", () => {
+    const stories = join(clone, "docs", "backlog", "stories");
+    mkdirSync(stories, { recursive: true });
+    writeFileSync(join(stories, "broken.md"), "---\n{ \"cloud\": true,\n---\nThe spec.\n");
+    writeFileSync(join(stories, "bare.md"), "no frontmatter\n");
+    for (const id of ["broken", "bare", "none"]) {
+      const named = new RegExp(`${id}\\.md`);
+      assert.throws(() => storyCloudSafe(clone, id), named);
+      assert.throws(() => storyRefill(clone, id), named);
+    }
   });
 
   it("finds a node_modules out of step with the lockfile", () => {

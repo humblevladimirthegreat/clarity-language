@@ -91,7 +91,7 @@ export function pushBranchFiles(git: BranchGit, root: string, push: BranchPush):
   let result: BranchPushResult;
   try {
     result = commitAndPush(git, root, dir, { id, baseSha, files: inside, message });
-  } catch (e) {
+  } catch (e) { // fallback: the failure is returned as the push's refusal, and the worktree below is still dropped
     result = { ok: false, why: `the files of ${runBranch(id)} were not written: ${(e as Error).message}` };
   }
   const left = dropWorktree(git, root, dir);

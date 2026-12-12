@@ -244,9 +244,12 @@ describe("run-story-cloud", () => {
     assert.deepEqual(steps(cloudViews(root)), [["plain", "retro"], ["r", "retro"]], "with no story file, a root's view takes the story as no refill");
     mkdirSync(dirname(storyFile(root, "r")), { recursive: true });
     writeFileSync(storyFile(root, "r"), `---\n${JSON.stringify({ epic: null, standing: "opt.md", kind: "refill", after: [], related: [], size: 1, defer_until: null })}\n---\n# r\n`);
-    writeFileSync(storyFile(root, "plain"), "no frontmatter\n");
+    writeFileSync(storyFile(root, "plain"), `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null })}\n---\n# plain\n`);
     assert.deepEqual(steps(cloudViews(root)), want);
     assert.match(cloudLines(cloudViews(root))[1]!, /, branch auditing$/);
+    // A story file that does not parse throws naming the file; it never reads as no refill.
+    writeFileSync(storyFile(root, "plain"), "no frontmatter\n");
+    assert.throws(() => cloudViews(root), /plain\.md: the story file does not parse/);
   });
 
   it("a story with no `cloud` is in none of them", () => {
