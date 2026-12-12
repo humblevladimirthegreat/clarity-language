@@ -7,7 +7,6 @@
  * and new prose lines directly under an example block pass. Any other changed prose line is
  * listed for review against the subagent's strange-example report.
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -17,6 +16,7 @@ import { fillSelf } from "../src/learner-name.js";
 import { loadDefaultTables, tryParse } from "../src/parse/index.js";
 import { looksLikeMorphLine } from "../src/parse/morph-gloss-blocks.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { lineNumberAt } from "../src/retie/tokens.js";
 
 const cli = defineCli({
@@ -29,7 +29,13 @@ const { flags, args } = cli.parse(process.argv.slice(2));
 const base = flags.base;
 const pages = args.PAGE.map((page) => relative(REPO_ROOT, page));
 
-const git = (...a: string[]) => execFileSync("git", a, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
+/** The stdout of one git command in the repository; throws git's message when it fails. */
+const git = (...a: string[]) => gitOut(gitRaw, ...a);
+function gitOut(run: GitRun, ...a: string[]): string {
+  const r = run(REPO_ROOT, ...a);
+  if (!r.ok) throw new Error(`git ${a.join(" ")} failed: ${r.out}`);
+  return r.out;
+}
 const grammarDir = join("docs", "grammar");
 const isGrammarPage = (file: string) => {
   const dir = dirname(file).replaceAll("\\", "/");
@@ -72,10 +78,10 @@ const codeSpans = (line: string) => [...line.matchAll(/`([^`]+)`/g)].map((m) => 
 const isAgebenRow = (line: string) => /^\s*(?:>\s*)?(?:\*\*\d+\.\*\*\s*)?`/.test(line);
 
 type Hunk = { oldStart: number; oldLines: string[]; newStart: number; newLines: string[] };
-function hunks(file: string): Hunk[] {
+function hunks(file: string, run: GitRun = gitRaw): Hunk[] {
   const out: Hunk[] = [];
   let hunk: Hunk | null = null;
-  for (const line of git("diff", "-U0", base, "--", file).split("\n")) {
+  for (const line of gitOut(run, "diff", "-U0", base, "--", file).split("\n")) {
     const m = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
     if (m) {
       hunk = { oldStart: Number(m[1]), oldLines: [], newStart: Number(m[2]), newLines: [] };

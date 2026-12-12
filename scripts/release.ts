@@ -3,11 +3,11 @@
  *
  * The user's to run: a hook (scripts/hooks/deny-release.mjs) denies it to AI sessions.
  */
-import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
+import { git as realGit, type GitRun } from "./lib/git-run.ts";
 
 const cli = defineCli({
   summary:
@@ -60,19 +60,18 @@ export function tagMessage(tag: string, since: string | null, log: string): stri
   return lines.length ? `Release ${tag}\n\n${head}\n${shown.join("\n")}\n` : `Release ${tag}\n`;
 }
 
-const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-
-const tryGit = (...args: string[]): string | null => {
-  try {
-    return git(...args);
-  } catch (e) {
+function main(argv: string[], run: GitRun = realGit): number {
+  const git = (...args: string[]): string => {
+    const r = run(process.cwd(), ...args);
+    if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
+    return r.out;
+  };
+  const tryGit = (...args: string[]): string | null => {
+    const r = run(process.cwd(), ...args);
     // A git that ran and exited non-zero is the answer no; one that could not run at all is an error.
-    if (typeof (e as { status?: unknown }).status !== "number") throw e;
-    return null;
-  }
-};
-
-function main(argv: string[]): number {
+    if (!r.ok && r.reason === "spawn") throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
+    return r.ok ? r.out : null;
+  };
   const { flags } = cli.parse(argv);
   const dryRun = flags["dry-run"];
   const at = flags.at;

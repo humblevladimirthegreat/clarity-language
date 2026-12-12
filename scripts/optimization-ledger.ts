@@ -8,7 +8,6 @@
  * line per field, and an entry's `**Runs:**` field holds one sub-item per observed run. HTML
  * comments (the format templates) are skipped.
  */
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +16,7 @@ import { CliRefusal, defineCli, type Parsed } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
+import { git, type GitRun } from "./lib/git-run.ts";
 import { matchProbe, parseProbe, storyEvidence, type Probe, type ProbeEvidence } from "./lib/ledger-probe.ts";
 import { mainCheckoutRoot, resolveStory, storyAnalyses } from "./lib/token-report-story.ts";
 
@@ -396,14 +396,14 @@ export function parseLedger(text: string): Ledger {
 }
 
 /** Whether git knows the commit, in the checkout at `cwd`. */
-export function gitHasCommit(sha: string, cwd = REPO_ROOT): boolean {
-  return spawnSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd, stdio: "ignore" }).status === 0;
+export function gitHasCommit(sha: string, cwd = REPO_ROOT, run: GitRun = git): boolean {
+  return run(cwd, "cat-file", "-e", `${sha}^{commit}`).ok;
 }
 
 /** Whether the checkout at `cwd` is a shallow clone, which lacks the older commits. */
-export function gitIsShallow(cwd = REPO_ROOT): boolean {
-  const out = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd, encoding: "utf8" });
-  return out.status === 0 && out.stdout.trim() === "true";
+export function gitIsShallow(cwd = REPO_ROOT, run: GitRun = git): boolean {
+  const out = run(cwd, "rev-parse", "--is-shallow-repository");
+  return out.ok && out.out === "true";
 }
 
 /**
