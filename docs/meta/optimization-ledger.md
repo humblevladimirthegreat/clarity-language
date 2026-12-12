@@ -2084,3 +2084,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /hits, baseline|fix the new one|verify -- --last/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-080 english-helper-recall warning says how long a run takes
+
+- **Tier:** unattended
+- **Applied:** 2026-12-12, `ef7f3415c`, `tips-from_fail-loudly-find-realize.md` #3
+- **Cause:** a worker ran the recall check under `timeout 265`, since its rules cap a wait at 270 s, and a run takes 6 to 12 minutes, so it was killed, its empty result read, and the run started over in the background, on the run's slowest leaf
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (an `english-helper-recall` warning on edits under `src/english-helper/` and `scripts/english-helper-` and on `npm run english-helper-recall`: start a run in the background, wait for a `--check` with `--wait`, and leave `--check` to the phase owner in a unit worktree), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 57k weighted tokens and 4.5 critical-path minutes per run whose leaf runs the recall script
+- **Watch:** sessions and workers that run `english-helper-recall`: whether they start it in the background at once and wait with `--wait` or polls of at most 270 s, rather than under a short `timeout`; and whether a unit worktree runs `--check` its prompt did not ask for
+- **Harm:** a worker that ends its turn while its background recall run still runs, or a needed check skipped because the warning said to leave it to the owner
+- **Probe:** `bash /english-helper-recall/`
+- **Status:** trial
+- **Runs:**
