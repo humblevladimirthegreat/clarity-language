@@ -24,7 +24,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #naming-with-a-tag: 5 construction homes, 5 rejections, 3 interpreter classes, 8 discourse slot cells, 34 grammar row cites (src/grammar/)
-- #tag-pairs: 1 rejection, 2 grammar row cites (src/grammar/)
+- #tag-pairs: 1 rejection, 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tag-pronouns.md
 -->
 
@@ -274,6 +274,7 @@ row tagPairAssign | word | open | rejects tagPairAssign
   slot: -l 2 tags
   note: After a two-item list it could tag the items in order or the group as one, so neither reading is guessable.
   advice: Assign each tag on its own (`zodozel zwal zogozel zwol zam`).
+  also cites: tag-pronouns.md#tag-pairs
   accept: zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
   reject: zodozel zogozel zam zwael vowurol.
 -->

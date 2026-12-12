@@ -170,7 +170,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "The ending says what you're doing with the tag." },
       ],
-      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zwanx vowurol."],
+      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zeyel zwan vowurol. zwanx veruvol."],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarn veruvol."],
     },
     // ---- reservations: the tag word ----
@@ -278,7 +278,10 @@ export const grammar = {
       note: "After a two-item list it could tag the items in order or the group as one, so neither reading is guessable.",
       advice: "Assign each tag on its own (`zodozel zwal zogozel zwol zam`).",
       message: "a tag pair never names a phrase: on -r or -m it recalls or shares two tags already assigned (`zwaor`), and on -n it recalls two pseudonyms (`zwaon`); assign each tag on its own (`zodozel zwal zogozel zwol zam`)",
-      cite: { anchor: "tag-pronouns.md#tag-pairs", quote: "A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`)." },
+      cite: [
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "On every ending, both tags must already be assigned." },
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`)." },
+      ],
       accept: ["zodozel zwal zogozel zwol zam vowurol. zwaor veruvol."],
       reject: ["zodozel zogozel zam zwael vowurol."],
     },
