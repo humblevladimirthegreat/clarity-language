@@ -77,8 +77,9 @@ describe("run-queue procs: classifying git's failures", () => {
 
 describe("run-queue procs: a real repo", () => {
   let dir = "";
-  let repo = "";
+  let made = "";
   const saved: Record<string, string | undefined> = {};
+  const big = `${"x".repeat(3 * 1024 * 1024)}\n`;
 
   before(() => {
     // No GIT_* variable of the calling process (a hook's GIT_DIR, say) may leak into the temp repo.
@@ -87,17 +88,6 @@ describe("run-queue procs: a real repo", () => {
       delete process.env[key];
     }
     dir = mkdtempSync(join(tmpdir(), "run-queue-procs-"));
-    repo = join(dir, "repo");
-    mkdirSync(join(repo, "node_modules"), { recursive: true });
-    must(repo, "init", "-q", "-b", "main");
-    must(repo, "config", "user.name", "t");
-    must(repo, "config", "user.email", "t@example.com");
-    must(repo, "config", "commit.gpgsign", "false");
-    writeFileSync(join(repo, ".gitignore"), "node_modules\n");
-    writeFileSync(join(repo, "f.txt"), "one\n");
-    writeFileSync(join(repo, "node_modules", "main-pkg.txt"), "main\n");
-    must(repo, "add", "-A");
-    must(repo, "commit", "-q", "-m", "base");
   });
 
   after(() => {
@@ -105,35 +95,50 @@ describe("run-queue procs: a real repo", () => {
     Object.assign(process.env, saved);
   });
 
+  /**
+   * The one real repo, made by the first test that asks: a commit on `main` of `f.txt` and `big.txt` (3 MB), with
+   * an ignored `node_modules`. The tests here are of the real process: `git-run`'s own reading of it, and the
+   * module's one wiring test.
+   */
+  function repo(): string {
+    if (made) return made;
+    const path = join(dir, "repo");
+    mkdirSync(join(path, "node_modules"), { recursive: true });
+    must(path, "init", "-q", "-b", "main");
+    writeFileSync(join(path, ".gitignore"), "node_modules\n");
+    writeFileSync(join(path, "f.txt"), "one\n");
+    writeFileSync(join(path, "big.txt"), big);
+    writeFileSync(join(path, "node_modules", "main-pkg.txt"), "main\n");
+    must(path, "add", "-A");
+    must(path, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "base");
+    return (made = path);
+  }
+
   it("keeps stdout apart from stderr: a success's out is stdout, a failure's git's message, else its stdout", () => {
-    assert.deepEqual(git(repo, "rev-parse", "--abbrev-ref", "HEAD"), { ok: true, out: "main" });
-    assert.deepEqual(git(repo, "rev-parse", "--verify", "nope"), { ok: false, out: "fatal: Needed a single revision", reason: "no-such-ref" });
+    assert.deepEqual(git(repo(), "rev-parse", "--abbrev-ref", "HEAD"), { ok: true, out: "main" });
+    assert.deepEqual(git(repo(), "rev-parse", "--verify", "nope"), { ok: false, out: "fatal: Needed a single revision", reason: "no-such-ref" });
     // `git commit` with nothing to commit says so on stdout alone.
-    const nothing = git(repo, "commit", "-m", "empty");
+    const nothing = git(repo(), "commit", "-m", "empty");
     assert.ok(!nothing.ok && /nothing to commit/.test(nothing.out), nothing.out);
     const r = git(join(dir, "no-such-folder"), "status");
     assert.ok(!r.ok && r.reason === "spawn" && r.out.length > 0, JSON.stringify(r));
   });
 
   it("reads output over spawnSync's 1 MB default whole", () => {
-    const big = `${"x".repeat(3 * 1024 * 1024)}\n`;
-    const file = join(dir, "big.txt");
-    writeFileSync(file, big);
-    const blob = must(repo, "hash-object", "-w", file);
-    const read = gitRaw(repo, "cat-file", "-p", blob);
+    const read = gitRaw(repo(), "cat-file", "-p", "HEAD:big.txt");
     assert.ok(read.ok, read.out.slice(0, 200));
     assert.equal(read.out.length, big.length);
   });
 
   it("makes a run worktree with node_modules linked, which removing it leaves in the main checkout", () => {
-    const made = makeWorktree("a", repo);
-    assert.ok(made.ok, made.out);
-    const path = join(repo, ".claude", "worktrees", "a");
+    const added = makeWorktree("a", repo());
+    assert.ok(added.ok, added.out);
+    const path = join(repo(), ".claude", "worktrees", "a");
     assert.equal(must(path, "rev-parse", "--abbrev-ref", "HEAD"), "run/a");
     assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink(), "makeWorktree links node_modules");
-    assert.deepEqual(makeWorktree("a", repo), { ok: true, out: `exists: ${path}` });
-    must(repo, "worktree", "remove", path);
-    assert.equal(readFileSync(join(repo, "node_modules", "main-pkg.txt"), "utf8"), "main\n");
+    assert.deepEqual(makeWorktree("a", repo()), { ok: true, out: `exists: ${path}` });
+    must(repo(), "worktree", "remove", path);
+    assert.equal(readFileSync(join(repo(), "node_modules", "main-pkg.txt"), "utf8"), "main\n");
   });
 });
 
