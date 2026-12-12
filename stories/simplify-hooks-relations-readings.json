@@ -1,7 +1,8 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
   "life": {
-    "status": "todo"
+    "status": "todo",
+    "takenUp": "2026-12-12T00:54:42.551Z"
   },
   "priority": {
     "at": "2026-12-08T03:38:04.000Z",

@@ -1,8 +1,4 @@
 {
   "created": "2026-12-06T05:06:03.000Z",
-  "priority": {
-    "at": "2026-12-11T03:07:10.623Z",
-    "by": "ui",
-    "value": 5
-  }
+  "priority": null
 }
