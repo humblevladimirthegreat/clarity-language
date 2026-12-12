@@ -626,7 +626,7 @@ The word that closes a list on its right. A **conjunct** is one listed item.
 
 `a` *and* / `o` rank / `e` choice / `u` *not*; the prefix picks the table.
 
-[Joins](/joins#join-type-vowel-series), [vowels cheat sheet](/cheat-sheets/vowels)
+[Joins](/joins#join-type-vowel-series), [join series](/joins#join-series), [vowels cheat sheet](/cheat-sheets/vowels)
 
 ### Kind reference
 
@@ -962,7 +962,7 @@ One `/h/` word for who has a say over an act and what they say: allow, forbid, r
 
 ### Scale
 
-A sibling parent map with no parent of its own. On `a` / `o` / `e` / `u`, **size** is amount (biggest to smallest) and **order** is position (first to fourth). Series hang on a scale; sibling scales do not hang on each other. On `-l` / `-m` / `-r` / `-n`, an ordinary content word reads its ending on the [content scale](#content-scale), and a grammar word reads it by the four [ending traits](#ending-traits-pinned-open-displaced-designated). On a stance or act word, the first three traits in order are the [settled-to-passing scale](#settled-to-passing-scale).
+A sibling parent map with no parent of its own. On `a` / `o` / `e` / `u`, **size** is amount (biggest to smallest) and **order** is position (first to fourth). Series take their cells from a scale; sibling scales do not take cells from each other. On `-l` / `-m` / `-r` / `-n`, an ordinary content word reads its ending on the [content scale](#content-scale), and a grammar word reads it by the four [ending traits](#ending-traits-pinned-open-displaced-designated). On a stance or act word, the first three traits in order are the [settled-to-passing scale](#settled-to-passing-scale).
 
 [Vowels cheat sheet](/cheat-sheets/vowels), [knowing](/knowing#ending-traits), [word endings](/word-endings#named-n-beginner), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 
@@ -1154,7 +1154,7 @@ The fixed, optional pitch of each vowel: `u` high, `e` mid-high, `o` mid-low, `a
 
 ### Vowel series
 
-A four-cell English map on `a` / `o` / `e` / `u`. The leftover-list map is the [join series](#join-series); other series hang on size or order, or on join. Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: they have their own slogans and take their cell logic from an [ending trait](#ending-traits-pinned-open-displaced-designated) or the [content scale](#content-scale).
+A four-cell English map on `a` / `o` / `e` / `u`. Three series are the maps the other series take their cells from: the [size series](/label-seams#size-series) (most to none), the order series (first to fourth), and the [join series](/joins#join-series) (add, rank, pick one, undo). Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: they have their own slogans and take their cell logic from an [ending trait](#ending-traits-pinned-open-displaced-designated) or the [content scale](#content-scale).
 
 [Joins](/joins#join-type-vowel-series), [vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 
