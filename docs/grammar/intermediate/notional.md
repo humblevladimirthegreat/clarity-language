@@ -234,6 +234,22 @@ z-Alazun | th-NOTIONAL | v-walk
 *Imagine Alazun walking.*
 :::
 
+**4.** `zalazun theyum vahuval. zalazun vozuyel.`
+
+::: details Show answer
+z-Alazun | th-NOTIONAL | v-juggle . z-Alazun | v-sing
+
+*Imagine Alazun juggling. Alazun sings.* (the singing is imagined too)
+:::
+
+**5.** `zahelan theyum vowurol. yel theyum vahuval zahelan.`
+
+::: details Show answer
+z-Ahelan | th-NOTIONAL | v-walk . y-question | th-NOTIONAL | v-juggle | z-Ahelan
+
+*Imagine Ahelan walking. In that scene, is Ahelan juggling?*
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Ahelan practices singing.* `zahelan theyul vozuyel.` or `zahelan theyum vozuyel.`

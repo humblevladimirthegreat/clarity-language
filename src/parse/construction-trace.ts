@@ -338,12 +338,24 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
   }
 }
 
-/** Collect `resolve.*` IDs from anaphor binds. */
+/**
+ * Collect `resolve.*` IDs: from anaphor binds; `resolve.carry.<kind>` for each frame a later bare statement keeps
+ * (evidentiality.md#carry-forward); `resolve.supposition` for a question with its own NOTIONAL asked after a supposition
+ * that is still in force (notional.md#notional-as-if-framing; the reader's `supposition` link).
+ */
 export function addResolveConstructions(info: ResolveInfo | undefined, out: Set<string>): void {
   for (const bind of info?.anaphors ?? []) {
     out.add(`resolve.${bind.kind}.${bind.antecedent ? "bound" : "unbound"}`);
     if (bind.each) out.add("resolve.tag.each");
   }
+  for (const body of info?.carried ?? []) for (const frame of body.frames) out.add(`resolve.carry.${frame.kind}`);
+  const first = info?.suppositions?.[0];
+  if (!first) return;
+  const asked = new Set((info?.asks ?? []).filter((ask) => ask.kind !== "none").map((ask) => ask.utteranceIndex));
+  const notionalQuestion = (info?.scope ?? []).some(
+    (scope) => scope.utteranceIndex > first.utteranceIndex && asked.has(scope.utteranceIndex) && scope.frames.some((frame) => frame.key === "overlay:notional:th"),
+  );
+  if (notionalQuestion) out.add("resolve.supposition");
 }
 
 type GastNode = { constructor: { name: string }; label?: string; nonTerminalName?: string; terminalType?: { name: string }; definition?: GastNode[] };
