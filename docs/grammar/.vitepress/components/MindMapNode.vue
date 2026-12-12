@@ -207,13 +207,13 @@ function linkName(link: CrossLink, label: string, where: string): string {
 .mm-node {
   position: relative;
   box-sizing: border-box;
-  max-width: 18rem;
-  padding: 0.3rem 1.6rem 0.35rem 0.55rem;
+  max-width: calc(18rem * var(--mm-scale, 1));
+  padding: calc(0.3rem * var(--mm-scale, 1)) calc(1.6rem * var(--mm-scale, 1)) calc(0.35rem * var(--mm-scale, 1)) calc(0.55rem * var(--mm-scale, 1));
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--mm-scale, 1));
   line-height: 1.3;
 }
 .mm-node.kind-root,
@@ -246,16 +246,16 @@ function linkName(link: CrossLink, label: string, where: string): string {
 .head {
   display: flex;
   align-items: baseline;
-  gap: 0.35rem;
+  gap: calc(0.35rem * var(--mm-scale, 1));
 }
 .role {
   flex: none;
-  padding: 0 0.3rem;
+  padding: 0 calc(0.3rem * var(--mm-scale, 1));
   border-radius: 4px;
   background: var(--vp-c-default-soft);
   color: var(--vp-c-text-2);
   font-family: var(--vp-font-family-mono);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--mm-scale, 1));
   font-weight: 400;
 }
 .label {
@@ -263,7 +263,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
 }
 .gloss {
   color: var(--vp-c-text-2);
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--mm-scale, 1));
   font-weight: 400;
   overflow-wrap: anywhere;
 }
@@ -271,19 +271,19 @@ function linkName(link: CrossLink, label: string, where: string): string {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0.2rem 0 0;
+  gap: calc(0.25rem * var(--mm-scale, 1));
+  margin: calc(0.2rem * var(--mm-scale, 1)) 0 0;
   padding: 0;
   list-style: none;
 }
 .badges li.badge {
   margin: 0;
-  padding: 0 0.35rem;
+  padding: 0 calc(0.35rem * var(--mm-scale, 1));
   border: 1px solid var(--vp-c-brand-soft);
   border-radius: 999px;
   background: var(--vp-c-brand-soft);
   color: var(--vp-c-text-1);
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--mm-scale, 1));
   font-weight: 400;
 }
 .badges li.family-unknown {
@@ -293,20 +293,20 @@ function linkName(link: CrossLink, label: string, where: string): string {
 .badges :deep(.inner-badges) {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
-  margin: 0 0 0 0.25rem;
+  gap: calc(0.2rem * var(--mm-scale, 1));
+  margin: 0 0 0 calc(0.25rem * var(--mm-scale, 1));
   padding: 0;
   list-style: none;
   vertical-align: baseline;
 }
 .badges :deep(.inner-badge) {
   margin: 0;
-  padding: 0 0.3rem;
+  padding: 0 calc(0.3rem * var(--mm-scale, 1));
   border: 1px solid var(--vp-c-brand-1);
   border-radius: 999px;
   background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--mm-scale, 1));
 }
 .badges :deep(.inner-badge.family-unknown) {
   border-color: var(--vp-c-warning-1);
@@ -315,7 +315,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
 .badges li.order {
   margin: 0;
   color: var(--vp-c-text-2);
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--mm-scale, 1));
   font-weight: 400;
 }
 .links li {
@@ -327,12 +327,12 @@ button {
 }
 .link,
 .pair {
-  padding: 0 0.3rem;
+  padding: 0 calc(0.3rem * var(--mm-scale, 1));
   border: 1px solid var(--vp-c-divider);
   border-radius: 4px;
   background: var(--vp-c-bg);
   color: var(--vp-c-brand-1);
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--mm-scale, 1));
   font-weight: 400;
 }
 .info + .zoom {
@@ -342,11 +342,11 @@ button {
 .zoom {
   flex: none;
   margin-left: auto;
-  padding: 0 0.2rem;
+  padding: 0 calc(0.2rem * var(--mm-scale, 1));
   border: none;
   background: none;
   color: var(--vp-c-text-3);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--mm-scale, 1));
   line-height: 1;
 }
 .info:hover,
@@ -370,15 +370,15 @@ button {
 .more,
 .fold {
   position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-  min-width: 1.2rem;
-  padding: 0 0.2rem;
+  top: calc(0.25rem * var(--mm-scale, 1));
+  right: calc(0.25rem * var(--mm-scale, 1));
+  min-width: calc(1.2rem * var(--mm-scale, 1));
+  padding: 0 calc(0.2rem * var(--mm-scale, 1));
   border: 1px solid var(--vp-c-divider);
   border-radius: 4px;
   background: var(--vp-c-bg);
   color: var(--vp-c-text-2);
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--mm-scale, 1));
   font-weight: 400;
   line-height: 1.3;
 }

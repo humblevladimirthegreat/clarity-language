@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 
 import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
+import { useMapSize } from '../composables/useMapSize.ts'
 import { bracketLabel, foldedBelow, layoutMap, linkView, pathTo, type Size } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
@@ -21,13 +22,20 @@ const emit = defineEmits<{
 const DEPTH_KEY = 'mind-map-depth'
 const DEFAULT_DEPTH = 2
 const DEPTHS = [1, 2, 3]
-/** Height of the strip above a bracket's first member that holds the bracket's label. */
+/** Height of the strip above a bracket's first member that holds the bracket's label, at size 1. */
 const BRACKET_LABEL = 18
+/** The layout's gaps at size 1; each scales with the map. */
+const GAPS = { columnGap: 48, siblingGap: 8, cousinGap: 16, bracketInset: 10 }
+/** How long after a size change the layout keeps the focused node in view while the nodes are measured again. */
+const KEEP_MS = 500
 
 const depth = ref(DEFAULT_DEPTH)
 const folded = shallowRef(new Set<string>())
 const outlined = shallowRef(new Set<string>())
 const wide = ref(true)
+const size = useMapSize()
+const { scale, canGrow, canShrink, grow, shrink, onWheel } = size
+const scroller = ref<HTMLElement | null>(null)
 /** The node the view is zoomed into, or `null` for the whole map. */
 const zoomId = ref<string | null>(null)
 /** The whole map's root down to the zoomed node; just the root when not zoomed. */
@@ -181,6 +189,7 @@ const onQuery = () => {
 
 onMounted(() => {
   depth.value = readDepth()
+  size.load()
   query = window.matchMedia('(min-width: 640px)')
   onQuery()
   query.addEventListener('change', onQuery)
@@ -193,9 +202,37 @@ onBeforeUnmount(() => {
   observer?.disconnect()
 })
 
-const layout = computed(() =>
-  layoutMap(shown.value, folded.value, sizes.value, { bracketLabelHeight: BRACKET_LABEL }),
-)
+const bracketLabelHeight = computed(() => BRACKET_LABEL * scale.value)
+const layout = computed(() => {
+  const s = scale.value
+  return layoutMap(shown.value, folded.value, sizes.value, {
+    bracketLabelHeight: bracketLabelHeight.value,
+    columnGap: GAPS.columnGap * s,
+    siblingGap: GAPS.siblingGap * s,
+    cousinGap: GAPS.cousinGap * s,
+    bracketInset: GAPS.bracketInset * s,
+  })
+})
+
+/** Fit: the largest size at which the open map fits the frame's width (never below 1; a large map scrolls). */
+function fit() {
+  const frame = scroller.value
+  if (frame) size.fit(frame.clientWidth, layout.value.width)
+}
+
+// A size change re-measures every node, and the layout moves several times; each time, the focused node is centred.
+let keepUntil = 0
+watch(scale, () => {
+  keepUntil = performance.now() + KEEP_MS
+})
+watch(layout, (now) => {
+  const frame = scroller.value
+  if (!frame || performance.now() > keepUntil) return
+  const p = now.nodes.find((n) => n.id === focusId.value)
+  if (!p) return
+  frame.scrollLeft = p.x + p.width / 2 - frame.clientWidth / 2
+  frame.scrollTop = p.y + p.height / 2 - frame.clientHeight / 2
+})
 
 const viewOf = (link: CrossLink) => linkView(props.tree, folded.value, link, shown.value.id)
 
@@ -203,7 +240,7 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
 </script>
 
 <template>
-  <div class="mind-map">
+  <div class="mind-map" :style="{ '--mm-scale': scale }">
     <div class="mm-bar">
       <span class="mm-group" role="group" aria-label="Layers shown">
         <span class="mm-caption">Layers</span>
@@ -217,6 +254,12 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
           {{ n }}
         </button>
       </span>
+      <span class="mm-group" role="group" aria-label="Map size">
+        <span class="mm-caption">Size</span>
+        <button type="button" aria-label="smaller" title="Smaller (Ctrl + wheel)" :disabled="!canShrink" @click="shrink">A−</button>
+        <button type="button" aria-label="larger" title="Larger (Ctrl + wheel)" :disabled="!canGrow" @click="grow">A+</button>
+        <button v-if="wide" type="button" title="Largest size that fits the frame's width" @click="fit">Fit</button>
+      </span>
     </div>
 
     <nav v-if="zoomId !== null" class="mm-crumbs" aria-label="Branch shown">
@@ -229,7 +272,7 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
       </template>
     </nav>
 
-    <div v-if="wide" class="mm-scroll">
+    <div v-if="wide" ref="scroller" class="mm-scroll" @wheel="onWheel">
       <div
         class="mm-canvas"
         role="tree"
@@ -259,7 +302,7 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
           v-for="b in layout.brackets"
           :key="`bl:${b.parent}:${b.bracket.from}`"
           class="mm-bracket-label"
-          :style="{ left: `${b.labelX}px`, top: `${b.labelY}px`, height: `${BRACKET_LABEL}px` }"
+          :style="{ left: `${b.labelX}px`, top: `${b.labelY}px`, height: `${bracketLabelHeight}px` }"
         >
           {{ bracketLabel(b.bracket) }}
         </div>
@@ -345,6 +388,10 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
   font: inherit;
   cursor: pointer;
 }
+.mm-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .mm-bar button[aria-pressed='true'] {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
@@ -417,14 +464,14 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
 .mm-bracket-label {
   position: absolute;
   color: var(--vp-c-text-2);
-  font-size: 0.72rem;
-  line-height: 16px;
+  font-size: calc(0.72rem * var(--mm-scale, 1));
+  line-height: calc(16px * var(--mm-scale, 1));
   white-space: nowrap;
 }
 .mm-item {
   position: absolute;
   width: max-content;
-  max-width: 18rem;
+  max-width: calc(18rem * var(--mm-scale, 1));
   border-radius: 6px;
   transition:
     left 0.15s ease,

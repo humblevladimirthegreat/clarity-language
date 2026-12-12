@@ -111,7 +111,7 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
       :aria-expanded="node.children.length ? !folded.has(node.id) : undefined"
       :aria-selected="focusId === node.id"
       :tabindex="focusId === node.id ? 0 : -1"
-      :style="{ paddingLeft: `${(node.depth - tree.depth) * 1.1}rem` }"
+      :style="{ paddingLeft: `calc(${(node.depth - tree.depth) * 1.1}rem * var(--mm-scale, 1))` }"
       @focus="focusId = node.id"
       @keydown="onKey($event, node.id)"
     >
@@ -153,7 +153,7 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
   list-style: none;
 }
 .mm-row {
-  margin: 0 0 0.3rem;
+  margin: 0 0 calc(0.3rem * var(--mm-scale, 1));
   border-radius: 6px;
 }
 .mm-row:focus {
@@ -166,11 +166,11 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
 .row {
   display: flex;
   align-items: flex-start;
-  gap: 0.25rem;
+  gap: calc(0.25rem * var(--mm-scale, 1));
 }
 .twist {
   flex: none;
-  width: 1.2rem;
+  width: calc(1.2rem * var(--mm-scale, 1));
   padding: 0;
   border: 0;
   background: none;
@@ -182,13 +182,13 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
 /* A bracket is a line down the left of its members, opened by its label. */
 .bracket {
   width: fit-content;
-  margin: 0 0 0 1.3rem;
-  padding: 0 0.5rem 0.15rem 0.35rem;
+  margin: 0 0 0 calc(1.3rem * var(--mm-scale, 1));
+  padding: 0 calc(0.5rem * var(--mm-scale, 1)) calc(0.15rem * var(--mm-scale, 1)) calc(0.35rem * var(--mm-scale, 1));
   border-top: 1.5px solid var(--vp-c-text-2);
   border-left: 1.5px solid var(--vp-c-text-2);
   border-top-left-radius: 3px;
   color: var(--vp-c-text-2);
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--mm-scale, 1));
 }
 .row.in-bracket {
   position: relative;
@@ -196,12 +196,12 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
 .row.in-bracket::before {
   content: '';
   position: absolute;
-  top: -0.3rem;
+  top: -calc(0.3rem * var(--mm-scale, 1));
   bottom: 0;
-  left: 1.3rem;
+  left: calc(1.3rem * var(--mm-scale, 1));
   border-left: 1.5px solid var(--vp-c-text-2);
 }
 .row.in-bracket > .mm-node {
-  margin-left: 0.15rem;
+  margin-left: calc(0.15rem * var(--mm-scale, 1));
 }
 </style>
