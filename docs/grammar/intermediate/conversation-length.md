@@ -82,7 +82,7 @@ At arrival, the other person can answer with their own bid. The lesser bid sets 
 >
 > "Alazun here. I only have time for one thing."
 
-**Compare with:** on a verb or adjective, the same `x` + vowel is ability (*can’t sing right now*), and a [sake](/sakes) word takes `th` + vowel instead (`guwathal`). A bid goes only on a named citation or a `/y/` call, with `-n`. In a clause body, a name with `x`, a vowel, and `-n` is not a word.
+**Compare with:** on a verb or adjective, the same `x` + vowel shape is [ability](/can-and-cant#ability) (*can’t sing right now*), a separate construction: a bid offers your time, and ability says what someone can do. A [sake](/sakes) word takes `th` + vowel instead (`guwathal`). A bid goes only on a named citation or a `/y/` call, with `-n`. In a clause body, a name with `x`, a vowel, and `-n` is not a word.
 
 **Compare with:** without the vowel, a named citation with a period is the basic hello (`SELFn.`). The bid adds how much conversation the person is open to.
 

@@ -204,6 +204,7 @@ Ageben has no word for *is*. The kind of claim comes from the pattern.
 | [Same person](/predication#identity) | `gorel` + `/b/`, side by side | `zalazun gorel blazozon.` | *Alazun is Azozon.* (one person, two names) | B |
 | [Same one again](/predication#identity) | `gorel`, no `/b/` | `zalazun danal gorel varuyol.` | *Alazun is writing the same book.* (the book already mentioned) | B |
 | [Basically the same](/label-reach#identity-endings) | `-m` | `zalazun gorem blazozon` | *Alazun is basically Azozon.* | I |
+| [Basically the same one again](/label-reach#identity-endings) | `gorem`, no `/b/` | `zahelan danal gorem varuyol.` | *Ahelan is writing basically the same book.* | I |
 | [Not the same](/label-reach#identity-endings) | `gul` after the pair | `zalazun gorel blazozon gul` | *Alazun is not Azozon.* | I |
 | [The one who is Azozon](/label-reach#identity-endings) | inside a noun phrase | `zeyel gorel blazozon` | *the person who is Azozon* | I |
 

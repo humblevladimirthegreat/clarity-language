@@ -166,10 +166,6 @@ Source: [relations.md](/relations)
 - **closed ([D-10](design-decisions.md)):** Spellings: `zazozon vowurol harum blazurom grabal.`, `zazozon vowurol habam blazurom grugel.`; parser: `hingeOffsetWarrant`. Row `hingeOffsetWarrant`.
 <!-- /generated -->
 
-<!-- generated:unassigned-rows predication -->
-- **open:** A loose match needs the other side to match; *the same as each other* would have to guess it. Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`). Spellings: `zalazun gorem.`; parser: `looseIdentityNoLabel`. Row `reserved.looseIdentityNoLabel`.
-<!-- /generated -->
-
 <!-- generated:unassigned-rows relations -->
 - **open:** With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Put the model as a `bl-` word right after `wewem`. Spellings: `zodozel wewem gelazem vowurol.`, `wewem gelazem`, `zodozel wewem gelazem.`; parser: `likenessIntroduceModel`. Row `reserved.likenessIntroduceModel`.
 - **open:** A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing. For *exactly as … as*, use `wuhuram wewem`. Spellings: `zodozel wewel bladozal gelazem vowurol.`, `zodozel wewel bladozal gelazem.`; parser: `likenessDegreeClosed`. Row `likenessDegreeClosed`.

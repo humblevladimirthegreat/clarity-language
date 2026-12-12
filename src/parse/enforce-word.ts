@@ -228,14 +228,6 @@ function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
 }
 
 /**
- * `gorem` (*basically the same as*) needs its `bl-` label right after it: a one-sided loose match has nothing to match
- * (label-reach.md#identity-endings). The row `reserved.looseIdentityNoLabel` names the word and its label.
- */
-export function enforceLooseIdentity(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
-  enforceAfterRow("reserved.looseIdentityNoLabel", { word, after: tokenWord(tokens[i + 1]), detail: word.raw }, tables);
-}
-
-/**
  * The unpicked marker `wohevem` goes right before the word it marks, a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose
  * ending picks from a set, and says that pick is not claimed (knowing.md#when-unsure). Never before a `/y/` act word, a word
  * on another ending, or an ordinary noun or adjective, whose ending picks a sense. Before a join word it goes only on the
