@@ -147,8 +147,14 @@ function noRepo(): GitMock {
   return mockGit({ "rev-parse": gitFail("fatal: not a git repository") });
 }
 
+/**
+ * An environment that sets the unit cap, so the workers line does not ask git for the main checkout's `.env`: only
+ * the real-repo test runs with none.
+ */
+const ENV: NodeJS.ProcessEnv = { MAX_WORKERS: "4" };
+
 /** The status of `root` with `env` and `opts` (pid 0), its git `noRepo()`'s unless `opts` gives one, and no backup snapshot. */
-function status(opts: Parameters<typeof runnerStatus>[3] = {}, env: NodeJS.ProcessEnv = {}): RunnerStatus {
+function status(opts: Parameters<typeof runnerStatus>[3] = {}, env: NodeJS.ProcessEnv = ENV): RunnerStatus {
   return runnerStatus(root, env, 0, { git: noRepo(), backupBehind: () => null, ...opts });
 }
 
@@ -334,7 +340,7 @@ describe("runner-status", () => {
       setState("s-stop", { ...PLAN, held: { by: "s-run", paths: ["scripts/a.ts", "src/"], why: "footprint", at: "2026-12-06T11:00:00Z" } });
       world.settings = { ...SETTINGS, parallel: 2 };
       reseed();
-      const s = status({}, { MAX_WORKERS: "4" });
+      const s = status();
       assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
       assert.equal(s.parallel, 2);
       assert.equal(s.workers, "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
@@ -342,7 +348,7 @@ describe("runner-status", () => {
     });
 
     it("shows the workers line for any parallel above 1", () => {
-      const s = status({}, { MAX_WORKERS: "4" });
+      const s = status();
       const three = { ...s, parallel: 3, workers: workersLine(3, 4) };
       assert.match(runnerLine(three), /, 2 stories merged in this run; parallel 3: up to 12 workers at once \(MAX_WORKERS 4 per slot\)$/);
       assert.equal(runnerLine({ ...three, running: false }), "not running; parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
@@ -404,7 +410,7 @@ describe("runner-status", () => {
 
     it("counts the snapshots origin lacks with the git it is given", () => {
       const run = mockGit({ "rev-parse": gitFail("fatal: not a git repository"), "for-each-ref": "refs/backlog/state c2\nrefs/backlog/origin c1\n", "rev-list": "3\n" });
-      assert.equal(runnerStatus(root, {}, 0, { git: run }).backupBehind, 3);
+      assert.equal(runnerStatus(root, ENV, 0, { git: run }).backupBehind, 3);
       assert.ok(gitCalls(run).includes("rev-list --count c2 --not c1"), gitCalls(run).join("; "));
     });
 
