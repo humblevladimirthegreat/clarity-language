@@ -2016,3 +2016,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a failing test or a new error the owner's run did not see (a flaky test, a change made after its full verify outside the backlog and plan folders that the reuse decision missed) reaching the next phase or the merge's verify
 - **Status:** trial
 - **Runs:**
+
+### OPT-077 Bash calls that write a path get its edit-time warnings
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `c16afffb3`, `tips-from_simplify-speech-spans-turn-words.md` #1
+- **Cause:** a phase owner that edits grammar pages only through Bash (`sed -i`, heredoc'd node scripts) never got the `grammar-markdown` warning or the tagged sections, since `callOf` read only a Bash call's `npm run` names, so it learned the page checks from repeated scoped verifies
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (`bashEdits`: a Bash call with `sed -i`, `perl -i`, `writeFileSync`, `open(…, 'w')` or a `>` / `tee` into the repo edits each path it names under `docs/`, `src/`, `data/` or `scripts/`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** part of about 90k weighted tokens and 4 critical-path minutes per run whose owner edits grammar pages by script
+- **Watch:** phase owners and workers that edit `docs/grammar/` through Bash: whether the `grammar-markdown` warning reached them (`tmp/state/hook-fires.jsonl`) before their first scoped verify, and how many scoped verifies a cluster needed to pass its page checks
+- **Harm:** warnings handed out on read-only commands (a warning spent before the edit it was for), or a crash of the hook on a Bash command that blocks the call
+- **Probe:** `phase-owner: bash /sed -i[^|]*docs\/grammar\/|writeFileSync[\s\S]*docs\/grammar\//` or `worker: bash /sed -i[^|]*docs\/grammar\/|writeFileSync[\s\S]*docs\/grammar\//`
+- **Status:** trial
+- **Runs:**
