@@ -101,7 +101,6 @@ export type RejectionId =
   | "rankJoinNumberManner"
   | "replyLetterMismatch"
   | "respectivePartner"
-  | "resumeUnbound"
   | "retiredChannelRoot"
   | "retiredDeonticRoot"
   | "retiredDespiteHinge"
@@ -184,10 +183,10 @@ export const REJECTION_IDS = [
   "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid",
   "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural", "pointerShareSelf", "pointerSlot",
   "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind",
-  "rankJoinNumberManner", "replyLetterMismatch", "respectivePartner", "resumeUnbound", "retiredChannelRoot",
-  "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge",
-  "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel",
-  "sameRoleEnding", "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries",
+  "rankJoinNumberManner", "replyLetterMismatch", "respectivePartner", "retiredChannelRoot", "retiredDeonticRoot",
+  "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge", "retiredSomeone",
+  "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding",
+  "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries",
   "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume",
   "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber", "standInClause", "standInHost", "standInHostUndo",
   "standInRole", "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNameHeld", "tagNegatedEvery",
