@@ -30,7 +30,7 @@
  */
 import { walkAgebenSpans, classifyAgebenSpan } from "./ageben-docs.js";
 import { ERROR_MARKER, practiceItems } from "./practice-items.js";
-import { parseWithTables } from "../parse/parse-core.js";
+import { tryParseWithTables } from "../parse/try-parse.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { BodyClause, Clause, ParseResult, Unit, Utterance } from "../parse/types.js";
 
@@ -284,11 +284,9 @@ export function lintWordOrder(markdown: string, tables: ClassifyTables): WordOrd
   const sentences: ParsedSentence[] = [];
   const add = (span: string, index: number, moved: boolean) => {
     if (classifyAgebenSpan(span) !== "sentence") return;
-    try {
-      sentences.push({ text: span.trim(), index, result: parseWithTables(span.trim(), tables), moved });
-    } catch {
-      // The span lint reports sentences that do not parse.
-    }
+    // A rejected sentence is skipped: the span lint reports sentences that do not parse.
+    const result = tryParseWithTables(span.trim(), tables);
+    if (result) sentences.push({ text: span.trim(), index, result, moved });
   };
   walkAgebenSpans(markdown, {
     text: (span, index) => add(span, index, false),

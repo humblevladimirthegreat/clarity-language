@@ -2915,7 +2915,7 @@
     "reads": []
   },
   "src/lint/ageben-docs.test.ts": {
-    "hash": "f6c62494b1ea",
+    "hash": "7c2b062fb7fc",
     "reads": []
   },
   "src/lint/agent-summaries.test.ts": {
@@ -2957,7 +2957,7 @@
     "reads": []
   },
   "src/lint/grammar-literals.test.ts": {
-    "hash": "aa768136271e",
+    "hash": "60e854171914",
     "reads": []
   },
   "src/lint/hints.test.ts": {
@@ -3007,7 +3007,7 @@
     "reads": []
   },
   "src/lint/practice-item-rules.test.ts": {
-    "hash": "a2372b1f3528",
+    "hash": "546fe38dfaeb",
     "reads": []
   },
   "src/lint/practice-items.test.ts": {
@@ -3051,7 +3051,7 @@
     "reads": []
   },
   "src/lint/word-order.test.ts": {
-    "hash": "e8b01b9d63e3",
+    "hash": "441989b0dca1",
     "reads": []
   },
   "src/mind-map/audit.test.ts": {

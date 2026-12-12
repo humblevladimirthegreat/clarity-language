@@ -150,4 +150,8 @@ describe("word order by speech act (speech-moves.md#act-word-order)", () => {
     ]);
     assert.deepEqual(lintWordOrder("`zazozon vayebel dogozel.`\n", tables).map((w) => w.detail), ["statement: verb late (z v d)"]);
   });
+
+  it("throws a crash in the parser instead of skipping the sentence", () => {
+    assert.throws(() => lintWordOrder("`zazozon vayebel dogozel.`\n", {} as typeof tables), TypeError);
+  });
 });

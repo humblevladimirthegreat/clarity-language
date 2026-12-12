@@ -10,10 +10,11 @@
 // trait-badge.ts (the plain-words badge under a heading;
 // each directly under src/grammar/), *.generated.ts and tests.
 // A family folder (`src/grammar/hooks/`) is in scope, every file in it.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join, posix, relative, sep } from "node:path";
 import ts from "typescript";
 
+import { listDirRequired, readRequired } from "../fs-required.js";
 import { REPO_ROOT } from "../repo-paths.js";
 
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
@@ -49,17 +50,11 @@ export function inGrammarLiteralScope(path: string): boolean {
 
 /** Every in-scope `.ts` file under a tables folder (src/grammar/) and its family folders, as absolute paths, sorted. */
 export function grammarLiteralFiles(dir = TABLES_DIR, below = ""): string[] {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
   const out: string[] = [];
-  for (const entry of entries) {
-    const path = join(dir, entry.name);
-    const rel = below ? `${below}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) out.push(...grammarLiteralFiles(path, rel));
+  for (const name of listDirRequired(dir)) {
+    const path = join(dir, name);
+    const rel = below ? `${below}/${name}` : name;
+    if (statSync(path).isDirectory()) out.push(...grammarLiteralFiles(path, rel));
     else if (inGrammarLiteralScope(`${TABLES}/${rel}`)) out.push(path);
   }
   return out.sort();
@@ -170,5 +165,5 @@ export function lintGrammarLiterals(files?: string[]): GrammarLiteralFinding[] {
   const paths = files
     ? files.map((file) => (isAbsolute(file) ? file : existsSync(join(REPO_ROOT, file)) ? join(REPO_ROOT, file) : join(REPO_ROOT, grammarFilePath(file))))
     : grammarLiteralFiles();
-  return paths.flatMap((path) => lintGrammarSource(relative(REPO_ROOT, path), readFileSync(path, "utf8")));
+  return paths.flatMap((path) => lintGrammarSource(relative(REPO_ROOT, path), readRequired(path)));
 }

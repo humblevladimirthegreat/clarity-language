@@ -5,7 +5,10 @@
 
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { parseWithTables } from "../parse/parse-core.js";
+import { tryParseWithTables } from "../parse/try-parse.js";
+
+/** A template or fragment with no filling that parses: the span's finding, not a bug. */
+export class TraceError extends Error {}
 
 /**
  * Trace a template or fragment span ([learning-order check](../../docs/meta/learning-levels.md#learning-order-check)):
@@ -97,12 +100,12 @@ function traceFilled(template: string, slots: Slot[], tables: ClassifyTables): s
   for (let tries = 0; tries < MAX_TRIES && successes < MAX_SUCCESSES; tries++) {
     const text = fill(template, slots, picks).replace(/\s+/g, " ").trim();
     // A template with no end mark is a phrase, not a sentence (a verbless sentence would be a short reply with nothing before).
-    try {
-      const ids = parseWithTables(text, tables, { constructions: true }).constructions ?? [];
+    // A filling the parser rejects is skipped: try the next one.
+    const result = tryParseWithTables(text, tables, { constructions: true });
+    if (result) {
+      const ids = result.constructions ?? [];
       shared = shared ? new Set(ids.filter((id) => shared!.has(id))) : new Set(ids);
       successes += 1;
-    } catch {
-      // try the next filling
     }
     // Odometer over the slot options, last slot fastest.
     let i = slots.length - 1;
@@ -171,7 +174,7 @@ export function traceTemplate(text: string, tables: ClassifyTables): string[] {
     return traceFilled(...withContext(shape), tables);
   });
   if (alternatives.every((ids) => ids)) return [...new Set(alternatives.flat() as string[])].sort();
-  throw new Error("no filling of the template's slots parses");
+  throw new TraceError("no filling of the template's slots parses");
 }
 
 
@@ -197,6 +200,6 @@ export function traceFragment(text: string, tables: ClassifyTables): string[] {
     { start: template.length - 1, end: template.length, options: fillers().fragmentAfter },
   ];
   const ids = traceFilled(template, slots, tables);
-  if (!ids) throw new Error("the fragment does not parse with any context before or after it");
+  if (!ids) throw new TraceError("the fragment does not parse with any context before or after it");
   return ids;
 }

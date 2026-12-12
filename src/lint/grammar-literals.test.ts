@@ -74,6 +74,11 @@ describe("grammar-literals", () => {
     }
   });
 
+  it("throws, naming the folder, when it cannot list its tables folder", () => {
+    const missing = join(tmpdir(), "grammar-literals-missing-folder");
+    assert.throws(() => grammarLiteralFiles(missing), /cannot list .*grammar-literals-missing-folder/);
+  });
+
   it("names a grammar file from the repo root, from src/grammar/, or one folder down", () => {
     for (const name of ["hooks/discourse.ts", "src/grammar/hooks/discourse.ts", "./src/grammar/hooks/discourse.ts"])
       assert.equal(grammarFilePath(name), "src/grammar/hooks/discourse.ts", name);

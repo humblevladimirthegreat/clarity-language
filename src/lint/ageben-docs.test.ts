@@ -311,4 +311,15 @@ describe("wordSpanConstructions", () => {
   it("gives nothing for a word that does not parse or is not Ageben", () => {
     assert.deepEqual(wordSpanConstructions("fast", tables), []);
   });
+
+  it("throws a crash in the parser instead of reading it as a word or span that does not parse", () => {
+    const broken = new Proxy(tables, {
+      get(target, prop, receiver) {
+        if (prop === "published") throw new TypeError("broken tables");
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    assert.throws(() => wordSpanConstructions("g+25%", broken), /broken tables/);
+    assert.throws(() => lintAgebenSpans("`zazozon vayebel dogozel.`", broken), /broken tables/);
+  });
 });

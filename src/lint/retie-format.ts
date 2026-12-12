@@ -7,6 +7,7 @@ import { ENGLISH_IN_CODE } from "./ageben-docs.js";
 import { respellLetterNames } from "../retie/letter-names.js";
 import { contentStemRoots } from "../retie/resume.js";
 import { hasClosedOverlay, type ClassifyTables } from "../parse/classify.js";
+import { unlessRejected } from "../parse/try-parse.js";
 import { parseWord } from "../parse/word.js";
 
 export type RetieFormatFinding = {
@@ -29,13 +30,14 @@ function senseForms(tables: ClassifyTables): Set<string> {
 export function retieableSpelling(core: string, tables: ClassifyTables): boolean {
   if (ENGLISH_IN_CODE.has(core)) return false;
   if (tables.published.has(core) || tables.compounds.has(core) || senseForms(tables).has(core)) return true;
-  try {
-    const word = parseWord(core);
-    if (hasClosedOverlay(word, tables)) return true;
-    return contentStemRoots(word).some((root) => tables.published.has(root) || tables.compounds.has(root));
-  } catch {
-    return false;
-  }
+  // A core the parser rejects is not a word whose spelling moves.
+  return (
+    unlessRejected(() => {
+      const word = parseWord(core);
+      if (hasClosedOverlay(word, tables)) return true;
+      return contentStemRoots(word).some((root) => tables.published.has(root) || tables.compounds.has(root));
+    }) ?? false
+  );
 }
 
 function lineAt(markdown: string, offset: number): string {

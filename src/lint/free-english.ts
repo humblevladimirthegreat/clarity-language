@@ -8,6 +8,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { classifyAgebenSpan } from "./ageben-docs.js";
 import { looksLikeMorphLine } from "../parse/morph-gloss-blocks.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { unlessRejected } from "../parse/try-parse.js";
 import { practiceItems, type PracticeItem } from "./practice-items.js";
 import { glossLabels } from "./terminology-docs.js";
 
@@ -405,13 +406,8 @@ export function noteFindings(note: string, labels: ReadonlySet<string>): Omit<Fr
 /** The Ageben's morph line, or null when it does not parse. */
 function glossOf(ageben: string, tables: ClassifyTables, cache: Map<string, string | null>): string | null {
   if (!cache.has(ageben)) {
-    let gloss: string | null;
-    try {
-      gloss = morphGlossLine(ageben, tables, { strict: true });
-    } catch {
-      gloss = null;
-    }
-    cache.set(ageben, gloss);
+    // A line the parser rejects has no morph line; any other throw is a bug and propagates.
+    cache.set(ageben, unlessRejected(() => morphGlossLine(ageben, tables, { strict: true })) ?? null);
   }
   return cache.get(ageben)!;
 }

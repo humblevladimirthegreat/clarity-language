@@ -6,6 +6,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { MORPH_GLOSS_LABELS } from "../parse/morph-gloss-labels.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { classifyAgebenSpan, decodeEntities, walkAgebenSpans } from "./ageben-docs.js";
 import { grammarHeadings } from "./grammar-anchors.js";
@@ -156,7 +157,8 @@ export function lintTerminology(
       try {
         gloss = morphGlossLine(decodeEntities(row.example.replace(/<\/?code>/g, "")), tables);
       } catch (err) {
-        findings.push({ index: row.index, detail: `${row.label}: example \`${row.example}\` does not parse (${(err as Error).message.split("\n")[0]})` });
+        if (!isParseRejection(err)) throw err;
+        findings.push({ index: row.index, detail: `${row.label}: example \`${row.example}\` does not parse (${err.message.split("\n")[0]})` });
         continue;
       }
       if (!hasLabel(gloss, row.label)) {
