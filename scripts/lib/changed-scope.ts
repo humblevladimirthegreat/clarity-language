@@ -58,6 +58,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     ["lint unused results", "scripts/lint-unused-results.ts"],
     ["lint fallbacks", "scripts/lint-fallbacks.ts"],
     ["lint test hooks", "scripts/lint-test-hooks.ts"],
+    ["lint test children", "scripts/lint-test-children.ts"],
     ["lint prose style", "scripts/lint-prose-style.ts"],
     ["lint agent summaries", "scripts/lint-agent-summaries.ts"],
     ["lint cheat sheets", "scripts/lint-cheat-sheets.ts"],
