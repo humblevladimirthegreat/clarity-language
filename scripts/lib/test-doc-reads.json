@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "7cb0ba1714be",
+    "hash": "c439f3066dd4",
     "reads": []
   },
   "scripts/cheat-sheet-blocks.test.ts": {
@@ -84,7 +84,7 @@
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "0b14232beb62",
+    "hash": "0f9031c101e0",
     "reads": []
   },
   "scripts/fold-run-state.test.ts": {
@@ -104,11 +104,11 @@
     "reads": []
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "54ac60b5c960",
+    "hash": "457b6ffa9a26",
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "5366a1eac0a3",
+    "hash": "7f171aa297dc",
     "reads": []
   },
   "scripts/hooks/deny-generic-agent.test.ts": {
@@ -116,7 +116,7 @@
     "reads": []
   },
   "scripts/hooks/deny-pattern-kill.test.ts": {
-    "hash": "f5ebf99fa35a",
+    "hash": "63f6f4ac12f2",
     "reads": []
   },
   "scripts/hooks/deny-prettier.test.ts": {
@@ -124,7 +124,7 @@
     "reads": []
   },
   "scripts/hooks/deny-release.test.ts": {
-    "hash": "611cd40878dd",
+    "hash": "62dc0b89a30b",
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
@@ -136,7 +136,7 @@
     "reads": []
   },
   "scripts/hooks/diagnose-background.test.ts": {
-    "hash": "24e417586faf",
+    "hash": "e018a354ece3",
     "reads": []
   },
   "scripts/hooks/fable-override.test.ts": {
@@ -178,7 +178,7 @@
     "reads": []
   },
   "scripts/hooks/nudge-read-before-edit.test.ts": {
-    "hash": "e3f9996162a9",
+    "hash": "a2975f98557b",
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
@@ -240,15 +240,15 @@
     ]
   },
   "scripts/lib/backlog-legacy.test.ts": {
-    "hash": "64fd73abd49f",
+    "hash": "ea3699bb3712",
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "424ae8570814",
+    "hash": "9e16d554f8ee",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "8fa77f8b9aa2",
+    "hash": "eb92fcc39f49",
     "reads": [
       "docs/backlog/done/a.md",
       "docs/backlog/done/b.md",
@@ -305,7 +305,7 @@
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
-    "hash": "e6f7ab0ab821",
+    "hash": "5a47aec10158",
     "reads": []
   },
   "scripts/lib/backlog-standing.test.ts": {
@@ -321,7 +321,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-cli.test.ts": {
-    "hash": "8b4e8a0be81c",
+    "hash": "379e25fad297",
     "reads": []
   },
   "scripts/lib/backlog-store-clone.test.ts": {
@@ -361,7 +361,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-upgrade-dry-run.test.ts": {
-    "hash": "d3ff607e874d",
+    "hash": "e306ffcd9cc5",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
@@ -452,11 +452,11 @@
     "reads": []
   },
   "scripts/lib/heavy-lock-repo.test.ts": {
-    "hash": "b5078af5e979",
+    "hash": "b45b8cf55054",
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "9fb7800b35a3",
+    "hash": "0ff810a1c154",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -906,7 +906,7 @@
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
-    "hash": "9a66adc90973",
+    "hash": "47419d96c9fb",
     "reads": []
   },
   "scripts/lib/mem-guard.test.ts": {
@@ -1039,7 +1039,7 @@
     "reads": []
   },
   "scripts/lib/push-main.test.ts": {
-    "hash": "4d9d8a5921a3",
+    "hash": "6415a652e2ab",
     "reads": []
   },
   "scripts/lib/reload-command.test.ts": {
@@ -1059,7 +1059,7 @@
     "reads": []
   },
   "scripts/lib/run-bundled.test.ts": {
-    "hash": "b6b94b9ade4b",
+    "hash": "04fd04fb85fb",
     "reads": []
   },
   "scripts/lib/run-line-join.test.ts": {
@@ -1110,7 +1110,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "d759c413dfbb",
+    "hash": "af3cd038a8b8",
     "reads": []
   },
   "scripts/lib/run-queue-npm-ci.test.ts": {
@@ -1118,7 +1118,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-procs.test.ts": {
-    "hash": "705805816051",
+    "hash": "e0af20246627",
     "reads": []
   },
   "scripts/lib/run-queue-prompts.test.ts": {
@@ -1158,7 +1158,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "161cabb5c5b9",
+    "hash": "8b8a78db8fc6",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1178,7 +1178,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-version.test.ts": {
-    "hash": "e7990866b813",
+    "hash": "5157e3dbaddf",
     "reads": []
   },
   "scripts/lib/run-stats-backfill.test.ts": {
@@ -1198,7 +1198,7 @@
     "reads": []
   },
   "scripts/lib/run-story-cloud.test.ts": {
-    "hash": "1843ef59c628",
+    "hash": "4fa0a3478b2b",
     "reads": []
   },
   "scripts/lib/run-story-cost.test.ts": {
@@ -1206,7 +1206,7 @@
     "reads": []
   },
   "scripts/lib/run-story-deps.test.ts": {
-    "hash": "3947901c69b6",
+    "hash": "ce25a78f4883",
     "reads": []
   },
   "scripts/lib/run-story-fire.test.ts": {
@@ -1222,11 +1222,11 @@
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "e8e75750b80f",
+    "hash": "0a592ac3e378",
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
-    "hash": "e222e3271da3",
+    "hash": "0cb4fa72ad63",
     "reads": []
   },
   "scripts/lib/run-story-session.test.ts": {
@@ -1254,7 +1254,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "d4769cd3b55b",
+    "hash": "b5ee46820ff1",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1288,7 +1288,7 @@
     "reads": []
   },
   "scripts/lib/sweep.test.ts": {
-    "hash": "4d18836fe0cd",
+    "hash": "cb04daa2b294",
     "reads": []
   },
   "scripts/lib/test-children.test.ts": {
@@ -1332,7 +1332,7 @@
     "reads": []
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "f60cb4d42cd3",
+    "hash": "dd87f6390e45",
     "reads": []
   },
   "scripts/lib/token-report-script.test.ts": {
@@ -1348,7 +1348,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "551849eb6356",
+    "hash": "f8d0b3b984e7",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -1356,7 +1356,7 @@
     "reads": []
   },
   "scripts/lib/unit-baseline.test.ts": {
-    "hash": "f2b9de421337",
+    "hash": "d20371555329",
     "reads": []
   },
   "scripts/lib/unit-cap.test.ts": {
@@ -1380,7 +1380,7 @@
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "c13793f07d47",
+    "hash": "c6f54f8477ee",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1388,7 +1388,7 @@
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
-    "hash": "6ef4469a02b4",
+    "hash": "bea8f9364498",
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {
@@ -1402,128 +1402,8 @@
     "reads": []
   },
   "scripts/lint-forward-links.test.ts": {
-    "hash": "2c4f2d94986f",
-    "reads": [
-      "docs/grammar/advanced/as-of.md",
-      "docs/grammar/advanced/generations.md",
-      "docs/grammar/advanced/hook-compounds.md",
-      "docs/grammar/advanced/hooked-joins.md",
-      "docs/grammar/advanced/initials.md",
-      "docs/grammar/advanced/join-limits.md",
-      "docs/grammar/advanced/nested-dependents.md",
-      "docs/grammar/advanced/numeric-derivation.md",
-      "docs/grammar/advanced/open-ranges.md",
-      "docs/grammar/advanced/singability.md",
-      "docs/grammar/advanced/span-nesting.md",
-      "docs/grammar/advanced/special-values.md",
-      "docs/grammar/advanced/stacked-markers.md",
-      "docs/grammar/advanced/stance-bars.md",
-      "docs/grammar/advanced/stand-in-roles.md",
-      "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/universality.md",
-      "docs/grammar/advanced/usually-vs-must.md",
-      "docs/grammar/beginner/already-still-yet.md",
-      "docs/grammar/beginner/can-and-cant.md",
-      "docs/grammar/beginner/causation.md",
-      "docs/grammar/beginner/clause-sequence.md",
-      "docs/grammar/beginner/clause.md",
-      "docs/grammar/beginner/comparatives.md",
-      "docs/grammar/beginner/compounds.md",
-      "docs/grammar/beginner/dependents.md",
-      "docs/grammar/beginner/digit-strings.md",
-      "docs/grammar/beginner/extra-noun-hooks.md",
-      "docs/grammar/beginner/fault.md",
-      "docs/grammar/beginner/fill-ask-jobs.md",
-      "docs/grammar/beginner/firm-soft.md",
-      "docs/grammar/beginner/here-there.md",
-      "docs/grammar/beginner/hooks.md",
-      "docs/grammar/beginner/how-you-feel.md",
-      "docs/grammar/beginner/intention.md",
-      "docs/grammar/beginner/joins.md",
-      "docs/grammar/beginner/knowing.md",
-      "docs/grammar/beginner/label-seams.md",
-      "docs/grammar/beginner/left-bound-adjectives.md",
-      "docs/grammar/beginner/no-subject.md",
-      "docs/grammar/beginner/numbers.md",
-      "docs/grammar/beginner/ought-for-a-sake.md",
-      "docs/grammar/beginner/phonology.md",
-      "docs/grammar/beginner/plurality.md",
-      "docs/grammar/beginner/predication.md",
-      "docs/grammar/beginner/pronouns.md",
-      "docs/grammar/beginner/questions.md",
-      "docs/grammar/beginner/relations.md",
-      "docs/grammar/beginner/restrictors.md",
-      "docs/grammar/beginner/roles.md",
-      "docs/grammar/beginner/root-tails.md",
-      "docs/grammar/beginner/sakes.md",
-      "docs/grammar/beginner/social-ties.md",
-      "docs/grammar/beginner/spans.md",
-      "docs/grammar/beginner/speech-moves.md",
-      "docs/grammar/beginner/thanks-and-sorry.md",
-      "docs/grammar/beginner/very-and-slightly.md",
-      "docs/grammar/beginner/word-endings.md",
-      "docs/grammar/intermediate/bars.md",
-      "docs/grammar/intermediate/because-and-iff.md",
-      "docs/grammar/intermediate/cause.md",
-      "docs/grammar/intermediate/collectives.md",
-      "docs/grammar/intermediate/comparative-arity.md",
-      "docs/grammar/intermediate/compound-families.md",
-      "docs/grammar/intermediate/contrary-to.md",
-      "docs/grammar/intermediate/conversation-length.md",
-      "docs/grammar/intermediate/dated-channel.md",
-      "docs/grammar/intermediate/digitless-exponents.md",
-      "docs/grammar/intermediate/discourse-hooks.md",
-      "docs/grammar/intermediate/evidentiality.md",
-      "docs/grammar/intermediate/feelings.md",
-      "docs/grammar/intermediate/fill-ask-roles.md",
-      "docs/grammar/intermediate/for-a-sake.md",
-      "docs/grammar/intermediate/holder.md",
-      "docs/grammar/intermediate/in-clause-hooks.md",
-      "docs/grammar/intermediate/join-relations.md",
-      "docs/grammar/intermediate/label-reach.md",
-      "docs/grammar/intermediate/letter-names.md",
-      "docs/grammar/intermediate/list-structure.md",
-      "docs/grammar/intermediate/list-verbs.md",
-      "docs/grammar/intermediate/locative-relations.md",
-      "docs/grammar/intermediate/longer-chains.md",
-      "docs/grammar/intermediate/measures-and-percent.md",
-      "docs/grammar/intermediate/mirative.md",
-      "docs/grammar/intermediate/more-hinges.md",
-      "docs/grammar/intermediate/more-occasions.md",
-      "docs/grammar/intermediate/more-turn-words.md",
-      "docs/grammar/intermediate/notional.md",
-      "docs/grammar/intermediate/number-markers.md",
-      "docs/grammar/intermediate/number-roles.md",
-      "docs/grammar/intermediate/of-relations.md",
-      "docs/grammar/intermediate/permission-consent.md",
-      "docs/grammar/intermediate/phonotactics.md",
-      "docs/grammar/intermediate/place-name-roots.md",
-      "docs/grammar/intermediate/polar-inventory.md",
-      "docs/grammar/intermediate/proper-names.md",
-      "docs/grammar/intermediate/quote-contents.md",
-      "docs/grammar/intermediate/ranges.md",
-      "docs/grammar/intermediate/rank-joins.md",
-      "docs/grammar/intermediate/residue-and-former.md",
-      "docs/grammar/intermediate/resume-sense.md",
-      "docs/grammar/intermediate/role-parts.md",
-      "docs/grammar/intermediate/same-role-words.md",
-      "docs/grammar/intermediate/scope-islands.md",
-      "docs/grammar/intermediate/sentence-linkers.md",
-      "docs/grammar/intermediate/set-joins.md",
-      "docs/grammar/intermediate/spans-as-words.md",
-      "docs/grammar/intermediate/speech-manner.md",
-      "docs/grammar/intermediate/stand-in-vowels.md",
-      "docs/grammar/intermediate/tag-pronouns.md",
-      "docs/grammar/intermediate/tone-marks.md",
-      "docs/grammar/intermediate/topic.md",
-      "docs/grammar/intermediate/try.md",
-      "docs/grammar/intermediate/universals-domains.md",
-      "docs/grammar/intermediate/vague-amounts.md",
-      "docs/grammar/intermediate/verb-and-stance-joins.md",
-      "docs/grammar/intermediate/viewpoint.md",
-      "docs/grammar/intermediate/want-and-decide.md",
-      "docs/grammar/intermediate/word-reach.md"
-    ]
+    "hash": "b61fc13414c9",
+    "reads": []
   },
   "scripts/lint-meta-docs.test.ts": {
     "hash": "756d89abf906",
@@ -1534,7 +1414,7 @@
     ]
   },
   "scripts/lint-prose-style.test.ts": {
-    "hash": "35df798d9f19",
+    "hash": "0ec29432fe17",
     "reads": [
       "docs/grammar/no-such-page.md"
     ]
@@ -1624,7 +1504,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "3076e86d79f5",
+    "hash": "fa3bebce4459",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
@@ -1632,11 +1512,11 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "7103a24e0fe4",
+    "hash": "01bd49e5a19a",
     "reads": []
   },
   "scripts/verify.test.ts": {
-    "hash": "184591517d2a",
+    "hash": "150ab4c29ac9",
     "reads": []
   },
   "src/assert.test.ts": {
