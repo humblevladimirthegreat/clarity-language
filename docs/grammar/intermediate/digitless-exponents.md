@@ -194,7 +194,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 > "When does the dog run?"
 
 ### Exponents {#exponents}
-<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
+<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #exponents | rows de239a0f43cc | prose 186f023dc609 | first stamp by agent 2026-12-12
 rows: 4 (src/grammar/numbers/exponents.ts)
@@ -283,7 +283,7 @@ An exponent sits in a sentence like any other number word:
 >
 > "There are 4 million cats."
 
-A number with no exponent is always the ones place: `gragel` is 3. `Ne0` is the same number with the ones place written out, so `g+3e0` is 3 as well:
+A number with no exponent is always read at the ones place: `gragel` is 3. `Ne0` is the same number with the ones place written out, so `g+3e0` is 3 as well:
 
 > `zogozelx g+3e0 vuzuvem.`
 >

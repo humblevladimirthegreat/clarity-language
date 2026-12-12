@@ -401,7 +401,7 @@ The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a s
 ### Zero × exponent {#zero-exponent}
 <a id="zero-exponential"></a>
 <a id="annihilate"></a>
-<!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10^K place (`g+0e-1` zero to the tenths), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
+<!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10ᴷ place (`g+0e-1` zero to the tenths), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #zero-exponent | rows 8beb1cf7d2fc | prose b22d7716179e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/special-values.ts)
@@ -437,7 +437,7 @@ The second is the stronger statement: an absolute zero, a total null. The marker
 
 The exponent says at what scale, with `wa` at the far end and `wu` at the near end, as [on the special values](#special-values). Digitless `wa` is total. Digitless `wu` is at the scale of the seed or grain, so `gramowul` is a sterile amount, empty at the seed, and `grumowul` is a micro-residue. Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
 
-An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10^K place: `grawubayamol` (`g+0e-1`) is zero to the tenths, and `g+0e-2` zero to the hundredths. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
+An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10ᴷ place: `grawubayamol` (`g+0e-1`) is zero to the tenths, and `g+0e-2` zero to the hundredths. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#zero-exponent-referential}
 
@@ -448,8 +448,8 @@ An exponent with digits names a place instead, as in any number with an exponent
 | **`g+0e-`** | mantissa **`0`** + digitless **`wu`** | **sterile / null-at-seed** amount: emptiness at grain scale |
 | **`g-0e`** | **`ru`** + mantissa **`0`** + digitless **`wa`** | **absolute residue** quantity: amount that will not totally wipe |
 | **`g-0e-`** | **`ru`** + mantissa **`0`** + digitless **`wu`** | **micro-residue** amount |
-| **`g+0eK`** | mantissa **`0`** + exponent with digits | **zero measured to the 10^K place**: `g+0e-1` is zero to the tenths. Plain zero is **`g+0`**; the bare band at 10⁻¹ is **`g+e-1`**. |
-| **`g-0eK`** | **`ru`** + mantissa **`0`** + exponent with digits | **residue at the 10^K place**: not zero, but too small for that place to show |
+| **`g+0eK`** | mantissa **`0`** + exponent with digits | **zero measured to the 10ᴷ place**: `g+0e-1` is zero to the tenths. Plain zero is **`g+0`**; the bare band at 10⁻¹ is **`g+e-1`**. |
+| **`g-0eK`** | **`ru`** + mantissa **`0`** + exponent with digits | **residue at the 10ᴷ place**: not zero, but too small for that place to show |
 
 The forms are the same under `/z/`, `/d/` and `/b/`: `zramowal` is absolute zero as subject, and `z+0e-1` is zero to the tenths as subject.
 
@@ -530,7 +530,7 @@ Soft `-m` hedges (*near-disqualified*, …).
 
 #### Free vs derived
 
-On a free-standing number, `grawamol` is a bare order of magnitude and `g+Ne0` a number with its ones place written out, not parts that derive a new word. A free `±0eK` is zero, or a residue, measured to the 10^K place.
+On a free-standing number, `grawamol` is a bare order of magnitude and `g+Ne0` a number with its ones place written out, not parts that derive a new word. A free `±0eK` is zero, or a residue, measured to the 10ᴷ place.
 
 ### Hyperbole {#hyperbole}
 <a id="gazillion"></a>

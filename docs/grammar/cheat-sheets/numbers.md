@@ -170,7 +170,7 @@ Each comma is spoken as the separator `the`, on every marker.
 
 On a rank, each comma opens a place within the one before. A large ordinal is one group (`g#1005`).
 
-A number with no exponent is always the ones place; `Ne0` is the same number with the ones place written out ([exponents](/digitless-exponents#exponents)).
+A number with no exponent is always read at the ones place; `Ne0` is the same number with the ones place written out ([exponents](/digitless-exponents#exponents)).
 
 <PageBreak />
 
@@ -405,8 +405,8 @@ Mantissa `0` with a digitless exponent is a strong zero. With exponent digits, i
 | [`g+0e-`](/special-values#zero-exponent-referential) | sterile: empty at the seed | A |
 | [`g-0e`](/special-values#zero-exponent-referential) | absolute residue: will not wipe | A |
 | [`g-0e-`](/special-values#zero-exponent-referential) | micro-residue | A |
-| [`g+0eK`](/special-values#zero-exponent-referential) | zero measured to the 10^K place | A |
-| [`g-0eK`](/special-values#zero-exponent-referential) | residue at the 10^K place: too small to show | A |
+| [`g+0eK`](/special-values#zero-exponent-referential) | zero measured to the 10ᴷ place | A |
+| [`g-0eK`](/special-values#zero-exponent-referential) | residue at the 10ᴷ place: too small to show | A |
 | [`g#0e`](/special-values#rank-annihilated) | rank annihilated: disqualified | A |
 
 <!-- cheat-sheet: numbers -->

@@ -551,7 +551,7 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 ### A kind wiped out, or left as a residue
 <a id="zero-exponent-derivation"></a>
 <a id="total-null"></a>
-<!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`). Exponent with digits, any K but `0`: `+0eKxROOT` = the kind measured as zero at the 10^K place (`zrawubayamoxobevam` K = −1, `zrawadoyamoxaram` K = 2); `-0eKxROOT` = a residue of the kind too small for the 10^K place to show (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0eKxROOT` zero at the 10^K place. Spelling: digitless `wa` / `wu` closes the body after the zero (`ra` `mo` `wa`); an exponent with digits is said first (`wu` `ba`, `ya`, then `mo`). Free `grawamol` (`mo` = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
+<!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`). Exponent with digits, any K but `0`: `+0eKxROOT` = the kind measured as zero at the 10ᴷ place (`zrawubayamoxobevam` K = −1, `zrawadoyamoxaram` K = 2); `-0eKxROOT` = a residue of the kind too small for the 10ᴷ place to show (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0eKxROOT` zero at the 10ᴷ place. Spelling: digitless `wa` / `wu` closes the body after the zero (`ra` `mo` `wa`); an exponent with digits is said first (`wu` `ba`, `ya`, then `mo`). Free `grawamol` (`mo` = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #zero-exponent-derivation | rows 8dc92c8686fa | prose 1b235078bf20 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -587,7 +587,7 @@ There are four digitless bodies: two markers, each at two scales. The marker is 
 - `-0exROOT`, absolute residue of the kind: `zrumowaxaram` is *debt as absolute residue*, and `vrumowaxuzubam` is *leave effort as absolute residue*.
 - `-0e-xROOT`, micro-residue of the kind: `zrumowuxevum` is *memory as micro-residue*.
 
-An exponent with digits, any exponent but `0`, names a place instead of a scale. `+0eKxROOT` is the kind measured as zero at the 10^K place, and `-0eKxROOT` is a residue of the kind, too small for the 10^K place to show:
+An exponent with digits, any exponent but `0`, names a place instead of a scale. `+0eKxROOT` is the kind measured as zero at the 10ᴷ place, and `-0eKxROOT` is a residue of the kind, too small for the 10ᴷ place to show:
 
 - `+0e-1xROOT`: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*, and `vrawubayamoxodoram` is *bring the score to zero, to the tenths*.
 - `+0e2xROOT`: `zrawadoyamoxaram` is *debt measured as zero to the hundreds*.
@@ -604,7 +604,7 @@ The ending on the whole word works as on any numeric prefix: `-m` for the root's
 - `+0xROOT`, resettable null: `dramoxaram`, *a wiped debt*
 - `+0exROOT`, total null: `zramowaxaram`, *a totally wiped debt-kind*
 - `+0e-xROOT`, sterile grain: `zramowuxeguyom`, *sterile hope*
-- `+0eKxROOT`, zero at the 10^K place: `zrawubayamoxobevam`, *a problem measured as zero to the tenths*
+- `+0eKxROOT`, zero at the 10ᴷ place: `zrawubayamoxobevam`, *a problem measured as zero to the tenths*
 
 Keep the total wipe `ramowa` apart from the free number `grawamol`. In `ramowa` the zero comes first and a bare `wa` follows it. In `grawamol` the `mo` is the exponent's own digit, right after `wa`, and there is no mantissa. `grawamol` (`g+e0`) is instead [a bare order of magnitude](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
 
@@ -621,7 +621,7 @@ The role letter says what the total wipe applies to, as it does for `+0`:
 - `wramowaxaram garam`: the host graded toward total null
 - `yramowaxodoram`: *Annihilate that kind!*
 
-`-0e` / `-0e-` / `±0eK` take the role letters the same way, for the absolute residue, the micro-residue, and the kind measured as zero, or left as a residue, at the 10^K place. With no root, the same bodies are free numbers ([Zero × exponent](special-values.md#zero-exponent)): `vramowal` is *annihilate*, `gramowal` is the absolute-zero amount, and `g+0e-1` / `g-0e-1` are zero measured to the tenths and a residue below the tenths.
+`-0e` / `-0e-` / `±0eK` take the role letters the same way, for the absolute residue, the micro-residue, and the kind measured as zero, or left as a residue, at the 10ᴷ place. With no root, the same bodies are free numbers ([Zero × exponent](special-values.md#zero-exponent)): `vramowal` is *annihilate*, `gramowal` is the absolute-zero amount, and `g+0e-1` / `g-0e-1` are zero measured to the tenths and a residue below the tenths.
 
 #### A wiped rank: a disqualified kind (`#0e`) {#rank-annihilated-morph-0e}
 <a id="rank-annihilated-morph"></a>
