@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
@@ -16,6 +15,7 @@ import { parseSettingsValue } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
 import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { commitFiles, testClone, testRepo } from "./test-repo.ts";
 
 /** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
 function addStory(root: string, id: string, cloud = true, kind?: string): void {
@@ -70,14 +70,6 @@ function must(cwd: string, ...args: string[]): string {
   const r = git(cwd, ...args);
   assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
   return r.out;
-}
-
-/** Commits `file` with `text` in the checkout `cwd`. */
-function commit(cwd: string, file: string, text: string): string {
-  writeFileSync(join(cwd, file), text);
-  must(cwd, "add", file);
-  must(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", file);
-  return must(cwd, "rev-parse", "HEAD");
 }
 
 describe("checkoutRun", () => {
@@ -301,35 +293,23 @@ describe("run-story cloud deps", () => {
     });
 
     it("checks out origin/run/<id> in a real clone and opens the record file it brought", async () => {
-      const dir = mkdtempSync(join(tmpdir(), "run-story-deps-repo-"));
-      try {
-        const origin = join(dir, "origin.git");
-        must(dir, "init", "-q", "--bare", "-b", "main", origin);
-        must(dir, "init", "-q", "-b", "main", "seed");
-        const seed = mainCheckout(join(dir, "seed"));
-        commit(seed, "a.txt", "a\n");
-        must(seed, "push", "-q", origin, "main");
-        must(seed, "checkout", "-q", "-b", "run/s");
-        addRecord(seed, "s");
-        const runSha = commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
-        must(seed, "push", "-q", origin, "run/s");
-        must(dir, "clone", "-q", origin, "clone");
-        const real = mainCheckout(join(dir, "clone"));
-        addStory(real, "s");
-        mkdirSync(join(real, "node_modules"));
-        const { calls, deps } = recording({ git });
-        deps.run = async (d, options) => {
-          calls.runs.push({ deps: d, options });
-          assert.equal(storeFor(d.root).story(storyId("s"))?.life.status, "planned");
-          return 0;
-        };
-        assert.equal(await runInCloud(real, { id: "s", ceiling: 60 }, deps), 0);
-        assert.equal(calls.runs.length, 1);
-        assert.equal(must(real, "symbolic-ref", "--short", "HEAD"), "run/s");
-        assert.equal(must(real, "rev-parse", "HEAD"), runSha);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      // A seed pushes `run/s`: its record file committed on top of `main`. The checkout holds `main`'s commit, with `origin` as its remote.
+      const { root: seed, origin } = testClone({ files: { "a.txt": "a\n" } });
+      commitFiles(seed, { "docs/plans/run-state/s/record.json": branchFileText("s", PLANNED) }, "record");
+      must(seed, "push", "-q", "origin", "main:run/s");
+      const real = mainCheckout(testRepo({ files: { "a.txt": "a\n" }, origin }));
+      addStory(real, "s");
+      mkdirSync(join(real, "node_modules"));
+      const { calls, deps } = recording({ git });
+      deps.run = async (d, options) => {
+        calls.runs.push({ deps: d, options });
+        assert.equal(storeFor(d.root).story(storyId("s"))?.life.status, "planned");
+        return 0;
+      };
+      assert.equal(await runInCloud(real, { id: "s", ceiling: 60 }, deps), 0);
+      assert.equal(calls.runs.length, 1);
+      assert.equal(readFileSync(join(real, ".git/HEAD"), "utf8"), "ref: refs/heads/run/s\n");
+      assert.equal(readFileSync(join(real, ".git/refs/heads/run/s"), "utf8"), readFileSync(join(seed, ".git/refs/heads/main"), "utf8"));
     });
 
     it("exits 2 on a branch with no record file, before any reading or run", async () => {
