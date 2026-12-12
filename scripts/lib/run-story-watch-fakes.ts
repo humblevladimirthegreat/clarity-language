@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { mock } from "node:test";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { type Cloud, newStoryRecord, type StoryRecord } from "./backlog-record.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
@@ -16,7 +17,7 @@ import { type Checkout, runCheckout } from "./checkouts.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 import { DONE_STORIES_DIR, epicFile, epicPath, phaseName, STORIES_DIR, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
-import type { GitResult } from "./git-run.ts";
+import type { GitResult, GitRun } from "./git-run.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
 import type { WatchDeps } from "./run-story-land.ts";
 
@@ -167,7 +168,7 @@ export function watchFakes(o: {
     const b = o.branches[tip];
     return b ? recordFileText(basename(dirname(path)), b.status, b.state) : null;
   };
-  const git = (_cwd: string, ...args: string[]): GitResult => {
+  const git = mock.fn<GitRun>((_cwd, ...args) => {
     gitCalls.push(args);
     const [cmd] = args;
     if (cmd === "ls-remote") {
@@ -218,14 +219,14 @@ export function watchFakes(o: {
       if (dirname(dir) === tmpdir() && basename(dir).startsWith("run-branch-")) rmSync(dir, { recursive: true, force: true });
     }
     return { ok: true, out: "" };
-  };
+  });
   const deps: WatchDeps = {
     git,
     // Untrimmed: the fake's answers, each with the newline git ends its output with, in the same call list.
-    gitRaw: (cwd, ...args) => {
+    gitRaw: mock.fn<GitRun>((cwd, ...args) => {
       const r = git(cwd, ...args);
       return r.ok && r.out !== "" && !r.out.endsWith("\n") ? { ok: true, out: `${r.out}\n` } : r;
-    },
+    }),
     makeWorktree: (id, start) => {
       worktrees.push(`${id} ${start}`);
       madeFrom.set(id, start);

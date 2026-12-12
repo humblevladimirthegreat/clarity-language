@@ -103,8 +103,8 @@ function localTip(root: Checkout, id: string, git: GitRun = gitRun): string | nu
  * lock. A released claim leaves its story so (`run-story --session --release`), its handoff on the branch, as does a
  * story the runner left at rest while it is not running.
  */
-function carriesOn(root: Checkout, story: Story): boolean {
-  return story.status !== "todo" && !lockOf(root).includes(story.id) && localTip(root, story.id) !== null;
+function carriesOn(root: Checkout, story: Story, git: GitRun): boolean {
+  return story.status !== "todo" && !lockOf(root).includes(story.id) && localTip(root, story.id, git) !== null;
 }
 
 /**
@@ -122,9 +122,10 @@ export type LaunchOptions = { again?: boolean; ownHeld?: boolean; session?: bool
  * carries on from its local `run/<id>` (`carriesOn`) or, with `again`, the status the watcher's copy gave it). It holds
  * one that `slotBlockers` keeps back beside a story under way; a claim reads the hold's stories as its refusal. With
  * `ownHeld` (the watcher's check), the story's own held launch does not count as already in the cloud. `backlog` is
- * the backlog of `root`, whose store says which stories are in the cloud and which are claimed.
+ * the backlog of `root`, whose store says which stories are in the cloud and which are claimed. `git` reads the local
+ * `run/<id>`.
  */
-export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: LaunchOptions = {}): LaunchBlock {
+export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: LaunchOptions = {}, git: GitRun = gitRun): LaunchBlock {
   const again = opts.again ?? false;
   const session = opts.session ?? false;
   const story = backlog.stories.find((s) => s.id === id);
@@ -142,7 +143,7 @@ export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: 
   const ready = cloudReadiness(backlog, story);
   // The watcher's copy puts the branch's status in the store, so `--again` on a story in the cloud passes over it; a
   // story that carries on from its local branch has its status from the run it carries on.
-  const passStatus = (cloud !== null && again) || (!ready.ready && carriesOn(root, story));
+  const passStatus = (cloud !== null && again) || (!ready.ready && carriesOn(root, story, git));
   const blocks = ready.ready ? [] : ready.blocks.filter((b) => !(passStatus && b.startsWith("status ")));
   if (blocks.length) return { refuse: blocks.join("; ") };
   if (lockOf(root).includes(id)) return { refuse: `${id} is under way in the runner` };
@@ -305,7 +306,7 @@ function ensureWatcher(root: Checkout, id: string, live: number | null, deps: La
  */
 export async function launch(root: Checkout, args: Extract<StoryArgs, { mode: "launch" }>, deps: LaunchDeps): Promise<number> {
   const { id, again, ceiling } = args;
-  const block = launchBlock(root, loadBacklog(root, new Date()), id, { again });
+  const block = launchBlock(root, loadBacklog(root, new Date()), id, { again }, deps.git);
   if (block !== null && "refuse" in block) {
     deps.log(`run-story: ${id} not launched: ${block.refuse}`);
     return 2;

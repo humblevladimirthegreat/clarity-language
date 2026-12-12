@@ -12,7 +12,8 @@ import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedSessionBuild, seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
-import { type GitResult, git as realGit } from "./git-run.ts";
+import { git as realGit } from "./git-run.ts";
+import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
@@ -52,25 +53,30 @@ function put(root: Checkout, known: Known, list: Story[], states: Record<string,
   seedRoot(root, all.map((k) => k.story), Object.fromEntries(all.map((k) => [k.story.id, k.state])), epics);
 }
 
-type World = { deps: LaunchDeps; fires: string[]; gitCalls: string[][]; spawns: string[][]; lines: string[] };
+type World = { deps: LaunchDeps; git: GitMock; fires: string[]; spawns: string[][]; lines: string[] };
 
 /**
- * Fakes for the launch: `main` even with `origin/main`, an `origin` with no run branch, whose push succeeds, a fire
- * that succeeds, a spawn with pid 4242, and `status`, the story file's `git status` (clean by default, recording
- * nothing in `gitCalls`).
+ * Fakes for the launch: `main` even with `origin/main`, an `origin` with no run branch, whose push succeeds, and no
+ * local run branch, each answer of `answers` on top (`git`, the push's git); a fire that succeeds, a spawn with pid
+ * 4242, and `status`, the story file's `git status` (clean by default, apart from `git`).
  */
-function fakes(status: LaunchDeps["status"] = () => ({ ok: true, out: "" })): World {
+function fakes(status: LaunchDeps["status"] = mockGit({ "status --porcelain": "" }), answers: Record<string, GitAnswer> = {}): World {
   const fires: string[] = [];
-  const gitCalls: string[][] = [];
   const spawns: string[][] = [];
   const lines: string[] = [];
-  const git = (_cwd: string, ...args: string[]): GitResult => {
-    gitCalls.push(args);
-    if (args[0] === "fetch" && args[2] !== "main") return { ok: false, out: `fatal: couldn't find remote ref ${args[2]}`, reason: "no-such-ref" };
-    // The folder the branch's commit was built in goes with its worktree, as git removes it.
-    if (args[0] === "worktree" && args[1] === "remove") rmSync(args.at(-1)!, { recursive: true, force: true });
-    return { ok: true, out: args[0] === "rev-list" ? "0" : "" };
-  };
+  const git = mockGit(
+    {
+      fetch: (args) => (args[2] === "main" ? "" : gitFail(`fatal: couldn't find remote ref ${args[2]}`, "no-such-ref")),
+      // The folder the branch's commit was built in goes with its worktree, as git removes it.
+      "worktree remove": (args) => {
+        rmSync(args.at(-1)!, { recursive: true, force: true });
+        return "";
+      },
+      "rev-list": "0",
+      ...answers,
+    },
+    "",
+  );
   const fakeSpawn = (_command: string, args: string[]) => {
     spawns.push(args);
     return { pid: 4242, unref: () => undefined, on: () => undefined };
@@ -88,7 +94,7 @@ function fakes(status: LaunchDeps["status"] = () => ({ ok: true, out: "" })): Wo
     log: (line) => void lines.push(line),
     routine: () => ({ id: "trig_1", token: "sk-secret" }),
   };
-  return { deps, fires, gitCalls, spawns, lines };
+  return { deps, git, fires, spawns, lines };
 }
 
 const launchArgs = (id: string) => ({ mode: "launch", id, again: false, ceiling: null }) as const;
@@ -130,7 +136,7 @@ describe("run-story launch checks", () => {
       assert.equal(await launch(root, launchArgs(id), w.deps), 2, id);
       const file = `docs/backlog/stories/${id}.md`;
       assert.match(w.lines.join("\n"), new RegExp(`${id} not launched: ${file} has uncommitted changes, .*commit it`));
-      assert.deepEqual([w.fires, w.gitCalls, w.spawns], [[], [], []], id);
+      assert.deepEqual([w.fires, gitCalls(w.git), w.spawns], [[], [], []], id);
       assert.deepEqual([cloudOf(root, id), watcherPid(root, id)], [null, null], id);
     }
     const w = fakes(realGit);
@@ -157,19 +163,17 @@ describe("run-story launch checks", () => {
 
   it("launches a released claim's story from its local run/<id>, pushing the branch with its handoff", async () => {
     stories(lone("x", { status: "running" }));
-    assert.deepEqual(launchBlock(root, loadBacklog(root, new Date()), "x"), { refuse: "status running" });
-    // The temp checkout's `.git` is an empty folder: made a repo here, with one commit for the branch.
-    for (const args of [["init", "-q"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base"], ["branch", "run/x"]]) {
-      const r = realGit(root, ...args);
-      assert.equal(r.ok, true, r.out);
-    }
-    assert.equal(launchBlock(root, loadBacklog(root, new Date()), "x"), null);
-    const w = fakes();
-    const fake = w.deps.git;
-    w.deps.git = (cwd, ...args) => (args[0] === "for-each-ref" && args.at(-1) === "refs/heads/run/x" ? { ok: true, out: "abc1234\n" } : fake(cwd, ...args));
+    const tipRead = "for-each-ref --format=%(objectname) refs/heads/run/x";
+    const noBranch = mockGit({ [tipRead]: "" });
+    assert.deepEqual(launchBlock(root, loadBacklog(root, new Date()), "x", {}, noBranch), { refuse: "status running" });
+    assert.deepEqual(gitCalls(noBranch), [tipRead]);
+    const branch = mockGit({ [tipRead]: "abc1234\n" });
+    assert.equal(launchBlock(root, loadBacklog(root, new Date()), "x", {}, branch), null);
+    const w = fakes(undefined, { [tipRead]: "abc1234\n" });
     assert.equal(await launch(root, launchArgs("x"), w.deps), 0);
     // The branch commit is built on the local tip: `pushBranchFiles` reads its base first.
-    assert.ok(w.gitCalls.some((c) => c[0] === "rev-parse" && c.at(-1) === "abc1234^{commit}"), JSON.stringify(w.gitCalls));
+    const calls = gitCalls(w.git);
+    assert.ok(calls.some((c) => c.startsWith("rev-parse ") && c.endsWith(" abc1234^{commit}")), JSON.stringify(calls));
     assert.deepEqual(w.fires, ["x"]);
   });
 

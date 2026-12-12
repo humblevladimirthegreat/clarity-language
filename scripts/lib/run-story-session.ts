@@ -225,7 +225,7 @@ async function worktreeFor(root: Checkout, story: Story, deps: SessionBuildDeps)
 async function claim(root: Checkout, args: SessionBuildArgs, session: string, deps: SessionBuildDeps): Promise<number> {
   const { id } = args;
   const backlog = loadBacklog(root, deps.now());
-  const block = launchBlock(root, backlog, id, { session: true });
+  const block = launchBlock(root, backlog, id, { session: true }, deps.git);
   if (block !== null && "refuse" in block) return refuse(deps, id, block.refuse);
   const stops = deps.doctor().filter((l) => l.subject === id && l.severity === "stop");
   if (stops.length) return refuse(deps, id, `the doctor: ${stops.map((l) => `${l.problem} (${l.fix})`).join("; ")}`);
