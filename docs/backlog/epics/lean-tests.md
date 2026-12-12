@@ -1,6 +1,6 @@
 # Lean tests: halve the time of a full `npm test`
 
-**Status:** READY, 2026-12-12. Written at the user's request after a measure of the last full `npm test`. User decisions, 2026-12-12: cut a full run's time by at least half, the more the better; the rules [lean tests](../../meta/code-layout.md#lean-tests) and the per-test budget in [test cost](../../meta/code-layout.md#test-cost) are adopted (commit `cd33b430e`); a known library such as git is mocked with an existing package, never a hand-built fake; trimming trivial and redundant tests is aggressive, with at least one story for each area; the agent sets the stories' priorities within the epic.
+**Status:** READY, 2026-12-12. Written at the user's request after a measure of the last full `npm test`. User decisions, 2026-12-12: cut a full run's time by at least half, the more the better; the rules [lean tests](../../meta/code-layout.md#lean-tests) and the per-test budget in [test cost](../../meta/code-layout.md#test-cost) are adopted (commit `cd33b430e`); a known library such as git is mocked with an existing package, never a hand-built fake; trimming trivial and redundant tests is aggressive, with at least one story for each area; the agent sets the stories' priorities within the epic. *Decided by agent* (`lean-tests-budgets`, built interactively, so with no handoff), 2026-12-12, each high confidence, not flagged, `3550436c8`: (1) the suite record is an `@suite` row of `test-times.tsv`, the higher of two after a union merge, and `--write` also sets it when there is none; (2) a test over the budget is not timed again alone, since the slow tests of a full run lie in some 50 files; (3) an allow row is stale only when its file's slowest test is also well under the per-test budget; (4) `--areas` counts an allowed file's tests too, and caps a file's over-budget seconds at its own seconds, since tests that run concurrently (`script-help`, `engine-diff`, `verify-snapshot`) overlap; (5) the baseline lines are recorded under [Measuring](#measuring), since an interactive build writes no handoff.
 
 **Related:** [code-layout.md](../../meta/code-layout.md#lean-tests) (*Lean tests*, *Test cost*, *Test hooks*), `scripts/test.mjs`, `scripts/lib/test-shards.ts`, `scripts/lib/test-times-reporter.mjs`, `scripts/lib/test-cost.ts`, `scripts/lib/test-cost-allow.tsv`, `scripts/test-times.ts`, `scripts/lib/git-run.ts` (`GitRun`), `scripts/lib/story-areas.ts` (`areaOf`), `scripts/script-help.test.ts`, `src/define-cli.test.ts`, `scripts/lib/changed-scope.ts`, `scripts/lib/doc-reads.ts`, `scripts/lib/no-write-guard.mjs`.
 
@@ -36,6 +36,19 @@ By area (`areaOf`), test files and seconds: workflow 157 files, 166 s; engine 16
 <a id="measuring"></a>
 
 `npm run test-times -- --areas` prints, from the last full run, each area's test files, tests and seconds, and the seconds of its tests over the budget. Each story records the lines for its area from a full run before its first change and after its last in its handoff, and its Definition of Done names the drop.
+
+**Baseline**, the full run of `lean-tests-budgets`'s verify, 2026-12-12 (suite record 368 s; 6 files over 5 s and 128 tests over half a second with no allow row):
+
+```
+area      files  tests  seconds  over 0.5 s
+language     79   2060     32.3        24.3
+engine      160   2338     90.5        58.0
+learner      37    524      8.7         2.4
+workflow    154   2001    174.3        87.7
+tooling     110   1410     62.2        44.7
+none          0      0      0.0         0.0
+total       540   8333    368.0       217.1
+```
 
 ### Budgets
 <a id="budgets"></a>
