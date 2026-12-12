@@ -41,7 +41,7 @@ function addRecord(root: Checkout, id: string, text: string = branchFileText(id,
   return file;
 }
 
-/** `runInCloud`'s deps, recording each call; `git` is the given one, a mock already on `run/s` by default. */
+/** `runInCloud`'s deps, recording each call; `git` is the given one, a mock already on `run/s` by default, and the leaf cap is 3. */
 function recording(o: { git?: CloudRunDeps["git"]; reading?: Reading | null } = {}) {
   const calls = { install: 0, usage: 0, lines: [] as string[], runs: [] as { deps: Deps; options: { resume: true; single: string; defaultCeiling: number } }[] };
   const git: GitMock = mockGit({ "symbolic-ref --quiet --short HEAD": "run/s" });
@@ -56,6 +56,7 @@ function recording(o: { git?: CloudRunDeps["git"]; reading?: Reading | null } = 
       return o.reading === undefined ? null : o.reading;
     },
     log: (line) => calls.lines.push(line),
+    unitCap: 3,
     run: async (d, options) => {
       calls.runs.push({ deps: d, options });
       return 0;
@@ -120,8 +121,9 @@ describe("run-story cloud deps", () => {
 
   it("uses the clone as the worktree and checks out the run there", () => {
     const run = mockGit({ "symbolic-ref --quiet --short HEAD": "run/s" });
-    const deps = cloudDeps(clone, "s", cloudLimits(90), run);
+    const deps = cloudDeps(clone, "s", cloudLimits(90), run, 3);
     assert.equal(deps.worktree("s"), clone);
+    assert.equal(deps.unitCap, 3);
     assert.equal(deps.root, clone);
     assert.deepEqual(deps.makeWorktree("s"), { ok: true, out: "on run/s" });
     assert.deepEqual(gitCalls(run), ["symbolic-ref --quiet --short HEAD"]);
@@ -259,6 +261,7 @@ describe("run-story cloud deps", () => {
     assert.equal(run.options.single, "s");
     assert.equal(run.options.resume, true);
     assert.equal(run.deps.worktree("s"), clone);
+    assert.equal(run.deps.unitCap, 3);
     assert.deepEqual(run.deps.runnerCode(), []);
   });
 

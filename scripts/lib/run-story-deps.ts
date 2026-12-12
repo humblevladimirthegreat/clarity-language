@@ -50,11 +50,12 @@ export function catchSigterm(): void {
 /**
  * The runner's `Deps` (`queueDeps`) for the clone `root` running story `id` alone: the clone is the worktree, the
  * settings are `settings` and never written (`ownSettings`), no lock is told of merges or stories, and the runner's own code is not
- * watched, since nothing in the cloud reloads. `git` is the git the run uses, the runner's own when left out.
+ * watched, since nothing in the cloud reloads. `git` is the git the run uses, the runner's own when left out, and `cap`
+ * the leaf cap, this machine's (`unitCap`) when left out.
  */
-export function cloudDeps(clone: string, id: string, settings: RunnerSettings, git?: GitRun): Deps {
+export function cloudDeps(clone: string, id: string, settings: RunnerSettings, git?: GitRun, cap: number = unitCap()): Deps {
   const { main: root, run } = cloneCheckouts(clone);
-  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
+  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: cap });
   const runGit = git ?? deps.git;
   return {
     ...deps,
@@ -115,6 +116,8 @@ export type CloudRunDeps = {
   install(root: string): boolean;
   usage: Deps["usage"];
   log(line: string): void;
+  /** The leaf cap of the run's deps: this machine's (`unitCap`) when not given. */
+  unitCap?: number;
   /** Runs the story: `new QueueRun(deps, options).run()` when not given. */
   run?(deps: Deps, options: { resume: true; single: string; defaultCeiling: number }): Promise<number>;
 };
@@ -195,6 +198,6 @@ async function runWithStore(root: Checkout, args: { id: string; ceiling: number 
   }
   deps.log(`run-story: ${id} in the cloud on ${branch}, ceiling ${ceiling}% (${why})`);
   const options = { resume: true as const, single: id, defaultCeiling: ceiling };
-  const base = cloudDeps(root, id, cloudLimits(ceiling));
+  const base = cloudDeps(root, id, cloudLimits(ceiling), undefined, deps.unitCap);
   return deps.run ? deps.run(base, options) : new QueueRun(base, options).run();
 }
