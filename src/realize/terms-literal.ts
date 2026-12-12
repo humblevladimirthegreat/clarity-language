@@ -8,6 +8,7 @@ import { glossToAgeben, seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { termEntry } from "./entries.js";
 import { claimGloss } from "./claim.js";
+import { isSpellMiss } from "./gaps.js";
 import { citeGloss } from "./terms-quote.js";
 import { noRule, ownFrames, type RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
@@ -55,7 +56,9 @@ export function payloadGloss(pos: string, values: Readonly<Record<string, string
 function spellsAs(gloss: string, word: string, tables: ClassifyTables): boolean {
   try {
     return glossToAgeben(gloss, tables, seriesGlossIndex(tables)) === word;
-  } catch {
+  } catch (error) {
+    // A name no form spells is quoted instead; any other throw is a bug.
+    if (!isSpellMiss(error)) throw error;
     return false;
   }
 }

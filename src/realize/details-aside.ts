@@ -19,8 +19,10 @@ function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
 
 /** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */
 export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
-  const pos = detail.values["pos"] ?? "";
   if (detail.key !== "unit:writingSpan") return false;
+  // A writing span stands on a part-of-speech letter (spans.md#pos), which the view keeps.
+  const pos = detail.values["pos"];
+  if (pos === undefined) throw new Unrealized("missingValue", "an aside with no part-of-speech letter in the view");
   const place = placeOf(pos, out);
   if (!place) return false;
   const [content, ...rest] = detail.content ?? [];

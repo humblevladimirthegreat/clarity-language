@@ -14,6 +14,13 @@ export class Unrealized extends Error {
   }
 }
 
+/**
+ * Whether `error` is a `GlossSpellError` (parse/gloss-assemble.ts): a gloss no Ageben line spells, which the spelling
+ * path throws for a gloss it cannot invert. Matched by its `name`, since the realizer's import allowlist
+ * (meaning.test.ts) keeps it to `gloss-inverse.ts`; any other throw from the spelling path is a bug.
+ */
+export const isSpellMiss = (error: unknown): error is Error => error instanceof Error && error.name === "GlossSpellError";
+
 // ── Collecting every gap ──
 
 /** A gap found in collecting mode, with whether it may be a knock-on of another (docs/meta/realizer.md#round-trip). */
