@@ -2,7 +2,7 @@
 // into the store, and its stops.
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -21,6 +21,7 @@ import { FAKE_COMMIT, inEpic, type Known, PHASES, put, putEpic, RETRO, type Stor
 import { restartWatcher, watchStory } from "./run-story-watch.ts";
 import { STORE_RESTART_ENV } from "./run-story-restart.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { testBareRepo, testRepo } from "./test-repo.ts";
 import { phaseName, storyId } from "./plan-paths.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
@@ -196,14 +197,12 @@ describe("run-story watcher", () => {
   });
 
   it("bug O: reads the tip from ls-remote's stdout only: an SSH warning on stderr with no branch is no tip", async () => {
-    const origin = join(root, "origin.git");
-    const clone = join(root, "clone");
-    assert.ok(realGit(root, "init", "-q", "--bare", origin).ok);
-    assert.ok(realGit(root, "init", "-q", clone).ok);
-    assert.ok(realGit(clone, "config", "protocol.ext.allow", "always").ok);
-    // The ext transport runs this command as the connection, which, like ssh, prints a warning on stderr.
+    const origin = testBareRepo();
+    const clone = testRepo();
+    // The ext transport runs this command as the connection, which, like ssh, prints a warning on stderr. Quoted, as
+    // `git remote add` writes it: the `;` would start a comment in a bare value.
     const warns = `ext::sh -c echo% Warning:% Permanently% added% 'github.com'% to% the% list% of% known% hosts.>&2;git% %s% ${origin}`;
-    assert.ok(realGit(clone, "remote", "add", "origin", warns).ok);
+    appendFileSync(join(clone, ".git/config"), `[protocol "ext"]\n\tallow = always\n[remote "origin"]\n\turl = "${warns}"\n`);
     seedCloud(root, "w", { fired: "2026-12-07T11:50:00.000Z" });
     const w = watchFakes({ tips: [null], branches: {}, ends: 2, lsRemote: (args) => realGit(clone, ...args) });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
