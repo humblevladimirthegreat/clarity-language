@@ -101,7 +101,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "3c097880d82f",
+    "hash": "298b66802e35",
     "reads": []
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
@@ -182,7 +182,7 @@
     "reads": []
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "efb7f9f685be",
+    "hash": "da8284d95a77",
     "reads": []
   },
   "scripts/lib/backlog-decide.test.ts": {
@@ -194,7 +194,7 @@
     "reads": []
   },
   "scripts/lib/backlog-doctor.test.ts": {
-    "hash": "e7455c71d651",
+    "hash": "9a1f3b0762c9",
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
@@ -221,13 +221,16 @@
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "5e061744d29e",
+    "hash": "8fa77f8b9aa2",
     "reads": [
       "docs/backlog/done/a.md",
       "docs/backlog/done/b.md",
       "docs/backlog/done/big.md",
       "docs/backlog/done/c.md",
+      "docs/backlog/done/first.md",
+      "docs/backlog/done/forced.md",
       "docs/backlog/done/g.md",
+      "docs/backlog/done/np.md",
       "docs/backlog/done/o.md",
       "docs/backlog/done/r.md",
       "docs/backlog/done/s.md",
@@ -238,13 +241,17 @@
       "docs/backlog/done/u2.md",
       "docs/backlog/done/v.md",
       "docs/backlog/done/w.md",
+      "docs/backlog/done/waits.md",
       "docs/backlog/epics/e1.md",
       "docs/backlog/epics/e2.md",
       "docs/backlog/stories/a.md",
       "docs/backlog/stories/b.md",
       "docs/backlog/stories/big.md",
       "docs/backlog/stories/c.md",
+      "docs/backlog/stories/first.md",
+      "docs/backlog/stories/forced.md",
       "docs/backlog/stories/g.md",
+      "docs/backlog/stories/np.md",
       "docs/backlog/stories/o.md",
       "docs/backlog/stories/r.md",
       "docs/backlog/stories/s.md",
@@ -254,11 +261,12 @@
       "docs/backlog/stories/u1.md",
       "docs/backlog/stories/u2.md",
       "docs/backlog/stories/v.md",
-      "docs/backlog/stories/w.md"
+      "docs/backlog/stories/w.md",
+      "docs/backlog/stories/waits.md"
     ]
   },
   "scripts/lib/backlog-record.test.ts": {
-    "hash": "f7c860bd0f14",
+    "hash": "d891ede5d53f",
     "reads": []
   },
   "scripts/lib/backlog-refill.test.ts": {
@@ -310,7 +318,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-scan.test.ts": {
-    "hash": "ca35837d9081",
+    "hash": "5497055c995a",
     "reads": []
   },
   "scripts/lib/backlog-store-seed.test.ts": {
@@ -330,7 +338,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "d0faef5a7d04",
+    "hash": "880a3be74850",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
@@ -844,7 +852,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "b76c143c8fb4",
+    "hash": "4b31f56c1d27",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
@@ -909,7 +917,6 @@
       "docs/meta/procedures/english-helper.md",
       "docs/meta/procedures/ideas.md",
       "docs/meta/procedures/implementation-experiments.md",
-      "docs/meta/procedures/interactive-implementation.md",
       "docs/meta/procedures/lexicon.md",
       "docs/meta/procedures/optimizations.md",
       "docs/meta/procedures/planning.md",
@@ -918,6 +925,7 @@
       "docs/meta/procedures/restructure-sittings.md",
       "docs/meta/procedures/retie.md",
       "docs/meta/procedures/runs.md",
+      "docs/meta/procedures/session-builds.md",
       "docs/meta/procedures/standing-epics.md",
       "docs/meta/realizer.md",
       "docs/meta/releases.md",
@@ -993,7 +1001,7 @@
     "reads": []
   },
   "scripts/lib/retro-gate.test.ts": {
-    "hash": "95366dbc55e8",
+    "hash": "c7a7fdbd1496",
     "reads": []
   },
   "scripts/lib/run-bundled.test.ts": {
@@ -1068,7 +1076,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-reload.test.ts": {
-    "hash": "8bad6e5d5c93",
+    "hash": "8d1fb946ebd8",
     "reads": []
   },
   "scripts/lib/run-queue-resume.test.ts": {
@@ -1116,15 +1124,15 @@
     "reads": []
   },
   "scripts/lib/run-queue-version.test.ts": {
-    "hash": "afe21bb22166",
+    "hash": "15aeffd78175",
     "reads": []
   },
   "scripts/lib/run-stats-backfill.test.ts": {
-    "hash": "fd6bd9abb597",
+    "hash": "5913425b0fc7",
     "reads": []
   },
   "scripts/lib/run-stats.test.ts": {
-    "hash": "99d616e270f9",
+    "hash": "1208ec521b85",
     "reads": []
   },
   "scripts/lib/run-story-branch.test.ts": {
@@ -1132,7 +1140,7 @@
     "reads": []
   },
   "scripts/lib/run-story-claim.test.ts": {
-    "hash": "d070f4f1eae7",
+    "hash": "5ab953ac5075",
     "reads": []
   },
   "scripts/lib/run-story-cloud.test.ts": {
@@ -1140,7 +1148,7 @@
     "reads": []
   },
   "scripts/lib/run-story-cost.test.ts": {
-    "hash": "cb190537649d",
+    "hash": "b191cfdc7a2c",
     "reads": []
   },
   "scripts/lib/run-story-deps.test.ts": {
@@ -1151,12 +1159,8 @@
     "hash": "1e9d2ebb6504",
     "reads": []
   },
-  "scripts/lib/run-story-here.test.ts": {
-    "hash": "2d1c3ed7d15d",
-    "reads": []
-  },
   "scripts/lib/run-story-land.test.ts": {
-    "hash": "e4637c5a7b2e",
+    "hash": "c396c9a7be59",
     "reads": []
   },
   "scripts/lib/run-story-launch-flow.test.ts": {
@@ -1164,11 +1168,15 @@
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "8c49a8c4197c",
+    "hash": "a4e81b700a0a",
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
     "hash": "e222e3271da3",
+    "reads": []
+  },
+  "scripts/lib/run-story-session.test.ts": {
+    "hash": "3a71e0831734",
     "reads": []
   },
   "scripts/lib/run-story-watch.test.ts": {
@@ -1188,11 +1196,11 @@
     "reads": []
   },
   "scripts/lib/runner-settings-commands.test.ts": {
-    "hash": "e621d49cc593",
+    "hash": "18246727314d",
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "4d7ccc2d549a",
+    "hash": "73e514c5e74d",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1518,7 +1526,7 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "5644d331bdbb",
+    "hash": "6f20aba14788",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
@@ -1538,7 +1546,7 @@
     "reads": []
   },
   "scripts/run-story.test.ts": {
-    "hash": "449691ac2ff9",
+    "hash": "deff3227c563",
     "reads": []
   },
   "scripts/runner-ui-park.test.ts": {
@@ -1550,7 +1558,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "557ae19b7883",
+    "hash": "33fab6c5db2e",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
