@@ -1,6 +1,6 @@
 # fail-loudly-parse: the handoff
 
-**Status:** IN PROGRESS, 2026-12-12, phase 1 done (C1 to C3 committed). Decided by agent: none.
+**Status:** IN PROGRESS, 2026-12-12, phase 1 done (C1 to C4 committed). Decided by agent: none.
 
 Story `fail-loudly-parse.md`; findings `fail-loudly.md#findings-parse`, fix and proof `fail-loudly.md#cleanup`.
 
@@ -9,20 +9,20 @@ Story `fail-loudly-parse.md`; findings `fail-loudly.md#findings-parse`, fix and 
 - **D1** each finding in `fail-loudly.md#findings-parse` fixed or marked: C1, C2, C3; holds.
 - **D2** a test for each high or medium fix: C1, C2, C3; holds.
 - **D3** no `src/parse/` entry in `scripts/lint-fallbacks-baseline.json`: C3; holds.
-- **D4** `npm run verify -- --changed` passes: holds; but the full `npm run verify` fails (C4).
+- **D4** `npm run verify -- --changed` passes: holds; the full test run's one failure is fixed (C4).
 
 ## Done items that hold
 
 - D1, D2, D3: phase 1 (commits `405c1a2f9`, `9c83ad770`, `9e6d0e51e`); `npm run lint:fallbacks` lists no `src/parse/` hit.
-- D4: phase 1, `verify --changed` PASS (79 test files).
+- D4: phase 1, `verify --changed` PASS (79 test files); after C4, `verify --since main` PASS (94 test files).
 
 ## Closed files
 
-`src/parse/morph-gloss-labels.ts`, `src/parse/morph-gloss-labels.test.ts`, `src/parse/morph-gloss-tables.ts`, `src/parse/morph-gloss.ts`, `src/parse/morph-gloss.test.ts`, `src/parse/fail-loudly.test.ts`, `src/parse/ambiguity.ts`, `src/parse/classify.ts`, `src/parse/cli-report.ts`, `src/parse/cli.ts`, `src/parse/context-report.ts`, `src/parse/enforce-rows.ts`, `src/parse/gloss-assemble.ts`, `src/parse/gloss-doc-misses.ts`, `src/parse/gloss-inverse.ts`, `src/parse/gloss-structure.ts`, `src/parse/hook-jobs.ts`, `src/parse/inspect.ts`, `src/parse/llm-examples.ts`, `src/parse/morph-gloss-blocks.ts`, `src/parse/slot-match.ts`, `src/parse/unknown-words.ts`, `src/parse/word-shape.ts`, `src/parse/word.ts`, `scripts/lint-fallbacks-baseline.json`.
+`src/parse/morph-gloss-labels.ts`, `src/parse/morph-gloss-labels.test.ts`, `src/parse/morph-gloss-tables.ts`, `src/parse/morph-gloss.ts`, `src/parse/morph-gloss.test.ts`, `src/parse/fail-loudly.test.ts`, `src/parse/ambiguity.ts`, `src/parse/classify.ts`, `src/parse/cli-report.ts`, `src/parse/cli.ts`, `src/parse/context-report.ts`, `src/parse/enforce-rows.ts`, `src/parse/gloss-assemble.ts`, `src/parse/gloss-doc-misses.ts`, `src/parse/gloss-inverse.ts`, `src/parse/gloss-structure.ts`, `src/parse/hook-jobs.ts`, `src/parse/inspect.ts`, `src/parse/llm-examples.ts`, `src/parse/morph-gloss-blocks.ts`, `src/parse/slot-match.ts`, `src/parse/unknown-words.ts`, `src/parse/word-shape.ts`, `src/parse/word.ts`, `scripts/lint-fallbacks-baseline.json`, `src/spec/ir.ts`, `src/spec/ir.test.ts`.
 
 ## Clusters left
 
-1. **C4, the shard that does not finish**: the full `npm run verify` fails twice with its `test` job's shard 3/5 never reporting (shards 1, 2, 4 and 5 pass); the log (`tmp/logs/verify-last.log`) ends mid-`src/interpret/solve.test.ts`, after *R4e-5: a holder's conditional runs in the view*, and that file passes alone (104/104). The baseline (reused from `39d1dc716`) had no test failure, so the hang or kill is likely this story's. Find shard 3's files (`scripts/test.mjs`, its shard split), run them, and find the test that hangs or throws outside a test; suspects are callers outside `src/parse/` that loop or retry on a gloss throw now that label misses throw (`GlossLabelError`, `UnknownWordError`) instead of returning a placeholder, such as the realizer, round trip, spell (`gloss-assemble.ts`'s `for (;;)`) and `src/game/`. Fix it in the file at fault (name a closed file under **Incidents**), then run the full verify. When it holds, the story lands: `git rm` this handoff.
+1. **Landing.** C4 is done (`bc3ec70c9`): shard 3/5 did not hang; its one failure was `src/spec/check.test.ts`, where `topicOf` (`src/spec/ir.ts`) passed `rootSense` a compound topic's joined root (`aruxudere`) and a name not marked as one, which now throw `UnknownWordError`. Run the full `npm run verify`; when it holds, the story lands: `git rm` this handoff.
 
 ## Open files
 
@@ -35,6 +35,7 @@ None.
 - `gloss-inverse.ts` `glossOne` (the index's every-spelling, every-context enumeration) is the one site that skips `GlossLabelError` as well as rejections.
 - `morphGlossLine` glosses a rejected sentence word by word (`unlessRejected`); `strict` throws the rejection; any other throw in the parse rethrows. Proved with a `sakeRoots` set that throws a `TypeError` on the lateral `gewuhothazozon zazozon vowurol.` (read by `enforce-word.ts`, not by classify).
 - `src/parse/try-parse.ts`: `isParseRejection`, `unlessRejected`, `tryParseWord`, `tryParseWithTables`; `src/assert.ts`: `assertNever`, `invariant`.
+- A topic link's `root` for an x-compound is its roots joined by `x` (`read-context.ts:529`, `values.built === "compound"`); no lexicon root holds an `x`, so `topicOf` splits on it and glosses each root, titling a name (`Ana-x-Ageran`).
 - `regloss-docs` (dry run) after C1: 0 rewrites, 13 rejected (the known `SELF` lines).
 
 ## Decisions settled
