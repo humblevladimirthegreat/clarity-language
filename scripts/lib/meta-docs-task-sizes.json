@@ -40,7 +40,7 @@
     },
     "docs/meta/procedures/cloud-runs.md": {
       "(core)": 350,
-      "change-run-story": 1350,
+      "change-run-story": 1450,
       "handle-held-launch": 1650,
       "launch-story": 1450,
       "run-in-cloud": 950,
@@ -102,9 +102,9 @@
       "(core)": 150,
       "apply-fixes": 3700,
       "apply-verdicts": 2200,
-      "edit-ledger": 2350,
+      "edit-ledger": 2300,
       "record-opportunities": 1850,
-      "run-optimize": 1150,
+      "run-optimize": 1100,
       "write-fixes": 2400
     },
     "docs/meta/procedures/planning.md": {
@@ -116,20 +116,20 @@
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 200,
-      "change-runner": 3450,
-      "edit-settings": 3550,
+      "change-runner": 2900,
+      "edit-settings": 3200,
       "handle-stop": 1650,
-      "merge-run": 2200,
-      "plan-beside-slot": 1850,
-      "plan-story": 1850,
+      "merge-run": 2250,
+      "plan-beside-slot": 1650,
+      "plan-story": 1700,
       "read-costs": 1350,
       "read-window": 500,
       "run-cloud-story": 250,
       "run-retro": 1150,
-      "set-parallel": 1900,
+      "set-parallel": 1650,
       "settle-park": 1300,
-      "start-runner": 2600,
-      "use-runner-ui": 1300,
+      "start-runner": 2450,
+      "use-runner-ui": 900,
       "work-beside-runner": 350
     },
     "docs/meta/procedures/read-ageben.md": {
@@ -156,25 +156,25 @@
       "write-lexicon-test": 550
     },
     "docs/meta/procedures/runs.md": {
-      "(core)": 200,
-      "conduct-phase": 2100,
+      "(core)": 250,
+      "conduct-phase": 700,
       "end-run": 1500,
-      "resume-run": 850,
-      "run-plan": 4200,
+      "resume-run": 650,
+      "run-plan": 3600,
       "run-retro": 700,
       "stop-run": 650
     },
     "docs/meta/procedures/session-builds.md": {
       "(core)": 600,
-      "build": 2800,
+      "build": 2850,
       "land": 1450,
-      "resume": 1900,
+      "resume": 1950,
       "stop": 1050
     },
     "docs/meta/procedures/standing-epics.md": {
       "(core)": 400,
       "audit-story": 1050,
-      "write-refill": 1000,
+      "write-refill": 950,
       "write-refill-plan": 1600,
       "write-standing-epic": 1150
     },

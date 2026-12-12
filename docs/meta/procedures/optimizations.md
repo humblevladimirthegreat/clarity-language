@@ -211,7 +211,7 @@ An agent type before the kind limits the clause to that agent's calls; an `agent
 
 - Run `--check` after every edit to the ledger. It also checks that each opportunity key is unique and each tier known.
 - `--set` takes an opportunity status for an opportunity and an entry status for an `OPT-NNN`; `reverted` and `superseded` need their details, as in the status table of [entries](#ledger-entries). It refuses an unknown key, a key the page has twice, or a status of the other kind, and leaves the page alone.
-- `--triage` matches probes against the story's sessions and subagents: their agent types, hook fires, Bash commands, the paths they read and edited, and the lines of its phase reports. A phase session's agent type is `phase-owner` (an old run's conductor too), and the phase reports count as its, so an agent-limited `report` clause matches only as `phase-owner: report /…/`. It lists each entry whose probe matched or that has no probe, and gives no verdict of its own; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
+- `--triage` matches probes against the story's sessions and subagents: their agent types, hook fires, Bash commands, the paths they read and edited, and the lines of its phase reports. A phase session's agent type is `phase-owner`, and the phase reports count as its, so an agent-limited `report` clause matches only as `phase-owner: report /…/`. It lists each entry whose probe matched or that has no probe, and gives no verdict of its own; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
 
 ## Opportunities
 <a id="opportunities"></a>
@@ -237,13 +237,13 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout; a second launcher waits for it.
 2. **Tips file.** Finds the tips file the argument names; for a name, a tips file with no `-N` suffix counts as 1. A name with no tips file is a run whose retro found nothing, and exits 0; a named file that does not exist is a mistake, and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
-4. **Applier.** Runs the `optimization-applier` agent there (`--model`, `opus` by default; effort `high`; `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
+4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `high`, with `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Up to five tries of:
    - rebase onto `main`
    - when `main` moved, `npm run verify -- --since <the old base>`
    - `git merge --ff-only opt/<name>` in the main checkout
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
-7. **Output.** One line with the applier's counts and session, then one line per opportunity marked to notify.
+7. **Output.** Its summary line, then one line per opportunity marked to notify.
 
 With `--in-place`, steps 1, 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch).
 
