@@ -206,7 +206,7 @@ export function readShardGroups(files: readonly string[], root: string): Map<str
 /**
  * Whether a test file asks, on a `// test-process: own` line, to run in a process of its own: a file that starts
  * many short processes (git, a script), since each child forked from a shared shard, gigabytes once the parser is
- * built, costs several times one forked from a small process (docs/meta/code-layout.md#test-hooks).
+ * built, costs several times one forked from a small process (docs/meta/testing.md#test-hooks).
  */
 export function ownsProcess(text: string): boolean {
   return /^\/\/ test-process: own$/m.test(text);

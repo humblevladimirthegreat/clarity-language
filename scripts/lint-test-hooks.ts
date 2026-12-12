@@ -1,4 +1,4 @@
-// Fails on a test file that registers beforeEach / afterEach at its top level (docs/meta/code-layout.md#test-hooks).
+// Fails on a test file that registers beforeEach / afterEach at its top level (docs/meta/testing.md#test-hooks).
 // `npm test` runs a shard's files in one process, so such a hook runs around every test of every file in the shard.
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { topLevelHooks } from "./lib/test-hooks.ts";
 
-const ANCHOR = "docs/meta/code-layout.md#test-hooks";
+const ANCHOR = "docs/meta/testing.md#test-hooks";
 
 defineCli({
   summary: `Fails on a test file that registers beforeEach or afterEach at its top level (${ANCHOR}).`,

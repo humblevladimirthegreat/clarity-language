@@ -1,7 +1,7 @@
 # Tips from the test-cost-tool-tests run
 
 **Status:** IDEA, 2026-12-11. Written by the retro of `test-cost-tool-tests.md`, built interactively in session `f45c748b` (21:32 to 22:06 UTC, 34 minutes) with four worker leaves C1 to C4 at once (21:34 to 21:51), landed as merge `8712f3d9a`. No retro pack: measured with `token-report --story test-cost-tool-tests`.
-**Related:** [test.mjs](../../../../scripts/test.mjs), [test-times.ts](../../../../scripts/test-times.ts), [code-layout.md, test cost](../../../meta/code-layout.md#test-cost)
+**Related:** [test.mjs](../../../../scripts/test.mjs), [test-times.ts](../../../../scripts/test-times.ts), [testing.md, test cost](../../../meta/testing.md#test-cost)
 
 ## Problem
 
@@ -15,6 +15,6 @@ No time finding qualifies. The critical path was the slowest leaf (C4, 17 minute
 
 ## Sketch
 
-1. **One line in [code-layout.md, test cost](../../../meta/code-layout.md#test-cost)** naming both modes as the way to time a speed-up, and that alone times run 3 to 8 times faster than a full run for git-heavy tests, so a target is set from the last full run's seconds. Sketches 1 and 2 landed as OPT-072 (`npm test -- --times FILE`) and OPT-073 (`npm run test-times -- --compare FILE`); this line would be the tag that reaches a worker editing a test file. Confidence medium.
+1. **One line in [testing.md, test cost](../../../meta/testing.md#test-cost)** naming both modes as the way to time a speed-up, and that alone times run 3 to 8 times faster than a full run for git-heavy tests, so a target is set from the last full run's seconds. Sketches 1 and 2 landed as OPT-072 (`npm test -- --times FILE`) and OPT-073 (`npm run test-times -- --compare FILE`); this line would be the tag that reaches a worker editing a test file. Confidence medium.
    **Tier:** needs-user: fails the envelope's carrier rule, since a sentence goes in a doc only when no flag can carry it, and both flags' `--help` already name the modes; it also sets a new rule for targets, which is more than wording about reading, searching or waiting
    **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/`

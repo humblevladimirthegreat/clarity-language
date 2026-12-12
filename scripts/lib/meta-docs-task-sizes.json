@@ -5,8 +5,7 @@
       "add-browser-entry": 350,
       "split-file": 1250,
       "split-grammar": 250,
-      "write-script": 1300,
-      "write-test": 1800
+      "write-script": 1300
     },
     "docs/meta/grammar-docs.md": {
       "(core)": 500,
@@ -178,6 +177,10 @@
       "write-refill": 1000,
       "write-refill-plan": 1600,
       "write-standing-epic": 1150
+    },
+    "docs/meta/testing.md": {
+      "(core)": 50,
+      "write-test": 2000
     },
     "docs/meta/translation-exercises.md": {
       "(core)": 500,

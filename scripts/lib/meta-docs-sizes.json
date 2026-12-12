@@ -4,7 +4,7 @@
     "docs/meta/agents-md.md": 1200,
     "docs/meta/claritish-editor-data.md": 1650,
     "docs/meta/claritish-style.md": 6750,
-    "docs/meta/code-layout.md": 6050,
+    "docs/meta/code-layout.md": 4250,
     "docs/meta/doc-style.md": 8200,
     "docs/meta/feature-criteria.md": 350,
     "docs/meta/flashcards.md": 2600,
@@ -41,6 +41,7 @@
     "docs/meta/releases.md": 600,
     "docs/meta/site-redirects.md": 1150,
     "docs/meta/solver.md": 3700,
+    "docs/meta/testing.md": 2100,
     "docs/meta/translation-exercises.md": 7850,
     "docs/meta/wizard-game.md": 1100
   },

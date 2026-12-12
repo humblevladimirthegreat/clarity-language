@@ -1,5 +1,5 @@
 /**
- * The test cost budget (docs/meta/code-layout.md#test-cost). After a full `npm test` that passes, scripts/test.mjs
+ * The test cost budget (docs/meta/testing.md#test-cost). After a full `npm test` that passes, scripts/test.mjs
  * prints a `warning: test cost:` line for each test file over {@link TEST_FILE_BUDGET} with no row in
  * scripts/lib/test-cost-allow.tsv and for each row its file no longer needs; with `--budgets`, also for each test over
  * {@link TEST_BUDGET} whose file has no row, and for a run more than {@link SUITE_SLACK} over the suite record in
@@ -26,7 +26,7 @@ export const SUITE_SLACK = 0.15;
 const STALE_SHARE = 0.6;
 export const TIMES_FILE = "scripts/lib/test-times.tsv";
 export const ALLOW_FILE = "scripts/lib/test-cost-allow.tsv";
-export const COST_DOC = "docs/meta/code-layout.md#test-cost";
+export const COST_DOC = "docs/meta/testing.md#test-cost";
 const FOLLOW_UPS = "docs/backlog/follow-ups.md";
 /** File lines printed on stdout; the rest go to the full list. */
 const SHOWN = 5;

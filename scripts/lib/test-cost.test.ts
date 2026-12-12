@@ -1,4 +1,4 @@
-// The test cost budget's findings and warning lines (docs/meta/code-layout.md#test-cost).
+// The test cost budget's findings and warning lines (docs/meta/testing.md#test-cost).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 

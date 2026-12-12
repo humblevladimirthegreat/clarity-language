@@ -1,8 +1,8 @@
 # Lean tests: halve the time of a full `npm test`
 
-**Status:** READY, 2026-12-12. Written at the user's request after a measure of the last full `npm test`. User decisions, 2026-12-12: cut a full run's time by at least half, the more the better; the rules [lean tests](../../meta/code-layout.md#lean-tests) and the per-test budget in [test cost](../../meta/code-layout.md#test-cost) are adopted (commit `cd33b430e`); a known library such as git is mocked with an existing package, never a hand-built fake; trimming trivial and redundant tests is aggressive, with at least one story for each area; the agent sets the stories' priorities within the epic. *Decided by agent* (`lean-tests-budgets`, built interactively, so with no handoff), 2026-12-12, each high confidence, not flagged, `3550436c8`: (1) the suite record is an `@suite` row of `test-times.tsv`, the higher of two after a union merge, and `--write` also sets it when there is none; (2) a test over the budget is not timed again alone, since the slow tests of a full run lie in some 50 files; (3) an allow row is stale only when its file's slowest test is also well under the per-test budget; (4) `--areas` counts an allowed file's tests too, and caps a file's over-budget seconds at its own seconds, since tests that run concurrently (`script-help`, `engine-diff`, `verify-snapshot`) overlap; (5) the baseline lines are recorded under [Measuring](#measuring), since an interactive build writes no handoff.
+**Status:** READY, 2026-12-12. Written at the user's request after a measure of the last full `npm test`. User decisions, 2026-12-12: cut a full run's time by at least half, the more the better; the rules [lean tests](../../meta/testing.md#lean-tests) and the per-test budget in [test cost](../../meta/testing.md#test-cost) are adopted (commit `cd33b430e`); a known library such as git is mocked with an existing package, never a hand-built fake; trimming trivial and redundant tests is aggressive, with at least one story for each area; the agent sets the stories' priorities within the epic. *Decided by agent* (`lean-tests-budgets`, built interactively, so with no handoff), 2026-12-12, each high confidence, not flagged, `3550436c8`: (1) the suite record is an `@suite` row of `test-times.tsv`, the higher of two after a union merge, and `--write` also sets it when there is none; (2) a test over the budget is not timed again alone, since the slow tests of a full run lie in some 50 files; (3) an allow row is stale only when its file's slowest test is also well under the per-test budget; (4) `--areas` counts an allowed file's tests too, and caps a file's over-budget seconds at its own seconds, since tests that run concurrently (`script-help`, `engine-diff`, `verify-snapshot`) overlap; (5) the baseline lines are recorded under [Measuring](#measuring), since an interactive build writes no handoff.
 
-**Related:** [code-layout.md](../../meta/code-layout.md#lean-tests) (*Lean tests*, *Test cost*, *Test hooks*), `scripts/test.mjs`, `scripts/lib/test-shards.ts`, `scripts/lib/test-times-reporter.mjs`, `scripts/lib/test-cost.ts`, `scripts/lib/test-cost-allow.tsv`, `scripts/test-times.ts`, `scripts/lib/git-run.ts` (`GitRun`), `scripts/lib/story-areas.ts` (`areaOf`), `scripts/script-help.test.ts`, `src/define-cli.test.ts`, `scripts/lib/changed-scope.ts`, `scripts/lib/doc-reads.ts`, `scripts/lib/no-write-guard.mjs`.
+**Related:** [testing.md](../../meta/testing.md#lean-tests) (*Lean tests*, *Test cost*, *Test hooks*), `scripts/test.mjs`, `scripts/lib/test-shards.ts`, `scripts/lib/test-times-reporter.mjs`, `scripts/lib/test-cost.ts`, `scripts/lib/test-cost-allow.tsv`, `scripts/test-times.ts`, `scripts/lib/git-run.ts` (`GitRun`), `scripts/lib/story-areas.ts` (`areaOf`), `scripts/script-help.test.ts`, `src/define-cli.test.ts`, `scripts/lib/changed-scope.ts`, `scripts/lib/doc-reads.ts`, `scripts/lib/no-write-guard.mjs`.
 
 **Design authority:** *none*. No form or reading changes, and no grammar page changes. A test is deleted or rewritten only under the lean tests rules; what the code does is unchanged.
 
@@ -21,7 +21,7 @@ By area (`areaOf`), test files and seconds: workflow 157 files, 166 s; engine 16
 ## Goals
 
 - A full `npm test`'s test-seconds and its slowest shard's wall time are each at most half of the measure above (228 s and 75 s), on the same machine.
-- Every area's tests meet [lean tests](../../meta/code-layout.md#lean-tests): redundant tests and assertions deleted, known libraries mocked, one spawn a script, one pass over each corpus.
+- Every area's tests meet [lean tests](../../meta/testing.md#lean-tests): redundant tests and assertions deleted, known libraries mocked, one spawn a script, one pass over each corpus.
 - The per-test budget is checked, so a new slow test shows in the next full run: with `--budgets` while the epic's stories run, and in every full run once no test is over it with no allow row, when the story that clears the last one drops the flag ([budgets](#budgets)).
 
 ## Non-goals
@@ -58,7 +58,7 @@ The test cost check (`scripts/lib/test-cost.ts`) also warns on a test over half 
 ### `--help` and usage tests
 <a id="help-tests"></a>
 
-`scripts/script-help.test.ts` is replaced by a lint, run by the build, that reads each `package.json` script's entry (`scriptEntries`, `scripts/lib/script-specs.ts`) and fails when a top-level statement before its `defineCli` parse does work (a call, an `await`, a top-level `for`), and when a script with no `defineCli` is not one of the listed non-CLIs. Every other test whose subject is `--help`, a usage error or an exit code on a bad flag is deleted; a script's own test file keeps one spawn, for its wiring ([lean tests](../../meta/code-layout.md#lean-tests)).
+`scripts/script-help.test.ts` is replaced by a lint, run by the build, that reads each `package.json` script's entry (`scriptEntries`, `scripts/lib/script-specs.ts`) and fails when a top-level statement before its `defineCli` parse does work (a call, an `await`, a top-level `for`), and when a script with no `defineCli` is not one of the listed non-CLIs. Every other test whose subject is `--help`, a usage error or an exit code on a bad flag is deleted; a script's own test file keeps one spawn, for its wiring ([lean tests](../../meta/testing.md#lean-tests)).
 
 ### Mocking git
 <a id="git-mocks"></a>
@@ -78,7 +78,7 @@ The tests that walk every doc example share one parse of the corpus per shard: a
 ### Trimming
 <a id="trimming"></a>
 
-An area's trim reads every test file the area owns (`areaOf`) and applies [lean tests](../../meta/code-layout.md#lean-tests) aggressively: it deletes each existence, type or length assertion a later assertion makes redundant, merges `match` runs into one `deepEqual`, deletes each test that restates another or a type, and folds a row-by-row table test into one test over the table. The cut is expected to remove a third or more of the area's tests; a smaller cut is explained in the handoff, file by file.
+An area's trim reads every test file the area owns (`areaOf`) and applies [lean tests](../../meta/testing.md#lean-tests) aggressively: it deletes each existence, type or length assertion a later assertion makes redundant, merges `match` runs into one `deepEqual`, deletes each test that restates another or a type, and folds a row-by-row table test into one test over the table. The cut is expected to remove a third or more of the area's tests; a smaller cut is explained in the handoff, file by file.
 
 The guard is coverage: Node's test coverage (`npm test -- <files> -- --experimental-test-coverage`), run over the area's test files before and after, shows no line or branch of the area's non-test sources that the old tests reached and the new ones do not, except each one the handoff lists with why it needs no test (it is only reached by a deleted test of code we did not write, or is dead).
 
@@ -102,7 +102,7 @@ The last passing key of each test file is kept under `tmp/`, by `tmpPath()`, wit
 
 The shards are packed from the files that run, so a run whose skipped files include every parser-building file never builds the parser (`lean-tests.md#shard-load`).
 
-**Guards.** `--no-cache` runs every file; `npm run release` and `verify --baseline` pass it. Any environment variable passed through to the tests (`UPDATE_GOLDEN=1`, `TEST_BUDGETS=1`) turns the cache off for that run, and so does `--budgets`: the suite record and the per-test budget need every file's times. A test that reads what no key holds (git history, `tmp/`, the network, the clock as data) is already barred by the no-live-state rule ([test cost](../../meta/code-layout.md#test-cost)); a test found to depend on one is fixed, never given a key part of its own.
+**Guards.** `--no-cache` runs every file; `npm run release` and `verify --baseline` pass it. Any environment variable passed through to the tests (`UPDATE_GOLDEN=1`, `TEST_BUDGETS=1`) turns the cache off for that run, and so does `--budgets`: the suite record and the per-test budget need every file's times. A test that reads what no key holds (git history, `tmp/`, the network, the clock as data) is already barred by the no-live-state rule ([test cost](../../meta/testing.md#test-cost)); a test found to depend on one is fixed, never given a key part of its own.
 
 ## Open decisions
 

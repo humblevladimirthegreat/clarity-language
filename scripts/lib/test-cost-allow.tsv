@@ -1,4 +1,4 @@
-# Test files allowed past the test cost budget (docs/meta/code-layout.md#test-cost), one `path<TAB>reason` row each.
+# Test files allowed past the test cost budget (docs/meta/testing.md#test-cost), one `path<TAB>reason` row each.
 # The reason names what the file covers that a cheaper test could not. `npm test` warns on a row with no reason, and on
 # one whose file now runs well under the budget.
 scripts/script-help.test.ts	spawns every package.json script once with --help under the write guard: that nothing a script loads does work or writes a file before defineCli reads the line is only shown by running the script itself

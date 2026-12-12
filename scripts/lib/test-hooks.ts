@@ -1,6 +1,6 @@
 /**
  * Finds per-test hooks registered at a test file's top level, for scripts/lint-test-hooks.ts
- * (docs/meta/code-layout.md#test-hooks). A top-level statement starts in column 0 in this repo's
+ * (docs/meta/testing.md#test-hooks). A top-level statement starts in column 0 in this repo's
  * formatting, so the check is by line; `before` and `after` run once and are left alone.
  */
 export type TopLevelHook = { line: number; hook: "beforeEach" | "afterEach" };

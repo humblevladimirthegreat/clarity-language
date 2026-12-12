@@ -9,7 +9,7 @@
 // around every test of every file in its shard: register hooks inside a describe.
 // A file with a `// test-process: own` line (one that starts many short processes, such as git) runs instead in
 // one more shard, each file in a small process of its own: a child forked from a shared shard, gigabytes once the
-// parser is built, costs several times one forked from a small process (docs/meta/code-layout.md#test-hooks).
+// parser is built, costs several times one forked from a small process (docs/meta/testing.md#test-hooks).
 // Each shard's output is buffered and saved to tmp/logs/test-last.log. stdout carries the shard lines
 // and, on failure, each failing test's file:line, name, assertion, and the command to rerun it.
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)

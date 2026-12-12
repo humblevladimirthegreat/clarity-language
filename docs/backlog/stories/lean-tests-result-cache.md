@@ -25,6 +25,6 @@ A full `npm test` skips a test file whose inputs are unchanged since it passed: 
 - A test edits a source one cached test imports, and a data file another reads, and shows those two run again and the rest skip.
 - The check, from start to the packed shards, takes under 1 s on a full checkout with a warm cache and under 3 s with a cold one; the handoff gives both.
 - A second full run with no change takes under 20 s in all; the handoff gives both runs' seconds.
-- `docs/meta/code-layout.md` describes the cache, its key, `--no-cache`, and where it lives.
+- `docs/meta/testing.md` describes the cache, its key, `--no-cache`, and where it lives.
 - The story's full runs (`npm test`, `npm run build`, `npm run verify -- --baseline`) set `TEST_BUDGETS=1`, so the per-test and suite warnings show, and no test the story added or changed is in their per-test warnings (`lean-tests.md#budgets`).
 - `npm run verify -- --since main` passes.
