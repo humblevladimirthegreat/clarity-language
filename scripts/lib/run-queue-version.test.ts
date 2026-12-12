@@ -15,8 +15,8 @@ import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { endOnVersionClash, runOf, sendCommand, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
 import { addLone, pending, putStory, storyOf, until, world } from "./run-queue-world.ts";
-import { tempCheckout } from "./temp-checkout.ts";
-import { git } from "./git-run.ts";
+import { mainCheckout } from "./checkouts.ts";
+import { testRepo } from "./test-repo.ts";
 import { storyId } from "./plan-paths.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
@@ -159,14 +159,8 @@ describe("a merge that raises the store's version", () => {
     assert.equal(w.story("three").status, "done");
 
     // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
-    const root = tempCheckout("run-queue-version-");
+    const root = mainCheckout(testRepo({ prefix: "run-queue-version-" }));
     try {
-      const sh = (...args: string[]): void => {
-        const r = git(root, ...args);
-        assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-      };
-      sh("init", "-q", "-b", "main");
-      for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
       // A clone with nothing to move gets an empty store at this code's version, the lower one.
       assert.equal(migrateToStore(root).did, "empty");
       storeFor(root).close();
