@@ -333,7 +333,7 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
  */
 export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): MigrateOutcome {
   const git = opts.git ?? realGit;
-  const file = storePath(root);
+  const file = storePath(root, git);
   // The runner's lock is in the main checkout, the folder that holds the shared git folder, whichever worktree asks.
   const main = dirname(dirname(dirname(file)));
   if (existsSync(file)) return upgradeExisting(file, main, opts);
