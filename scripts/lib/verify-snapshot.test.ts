@@ -15,15 +15,21 @@ import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "./shared-store.ts";
 import { headOf, makeSnapshot, reuseEngineRecord, type SnapshotNeeds, snapshotBaseline, type SnapshotSys, snapshotPath } from "./verify-snapshot.ts";
 
-/** The mocked git snapshotBaseline asks: HEAD from the `HEAD` file beside the checkout, a worktree of a commit as a copy of its `commits/` folder, and its removal. */
+/**
+ * The mocked git snapshotBaseline asks: the checkout as its clone's main checkout, HEAD from the `HEAD` file beside
+ * it, a worktree of a commit as a copy of its `commits/` folder, and its removal.
+ */
 function snapshotGit(root: string): GitMock {
   return mockGit({
+    [COMMON_DIR]: `${root}/.git\n`,
     "rev-parse HEAD": () => readFileSync(join(root, "..", "HEAD"), "utf8"),
     "worktree add": (args) => (cpSync(join(root, "..", "commits", args.at(-1)!), args.at(-2)!, { recursive: true }), ""),
     "worktree remove": (args) => (rmSync(args.at(-1)!, { recursive: true, force: true }), ""),
     "worktree prune": "",
   });
 }
+
+const COMMON_DIR = "rev-parse --path-format=absolute --git-common-dir";
 
 /**
  * One test's throwaway checkout, removed after the test. The checkout is no git repository: HEAD is the `HEAD` file
@@ -48,7 +54,7 @@ function checkout(t: TestContext) {
   };
   const first = commit({ "file.txt": "one" });
   const read = <T>(path: string) => JSON.parse(readFileSync(join(repo, path), "utf8")) as T;
-  const gone = () => !existsSync(snapshotPath(repo));
+  const gone = () => !existsSync(join(repo, "tmp", "worktrees", "checkout.baseline"));
   return { dir, repo, first, commit, read, gone };
 }
 
@@ -206,32 +212,40 @@ describe("verify --snapshot in process", () => {
     }
   });
 
-  it("makeSnapshot removes a left-over snapshot, then throws naming the commit when git cannot add the worktree; headOf throws when git cannot read HEAD", () => {
+  it("makeSnapshot removes a left-over snapshot in the main checkout's tmp/worktrees, then throws naming the commit when git cannot add the worktree; headOf throws when git cannot read HEAD", () => {
     const dir = mkdtempSync(join(tmpdir(), "verify-snapshot-make-"));
     try {
-      const path = snapshotPath(dir);
-      const git = mockGit({ "worktree add": gitFail("fatal: invalid reference: h1"), worktree: "", "rev-parse HEAD": gitFail("fatal: not a git repository") });
-      assert.throws(() => makeSnapshot(dir, "h1", git), { message: `git worktree add ${path} h1 failed in ${dir}` });
-      assert.deepEqual(gitCalls(git), [`worktree remove --force --force ${path}`, "worktree prune", `worktree add --quiet --detach ${path} h1`]);
-      assert.throws(() => headOf(dir, git), { message: `git rev-parse HEAD failed in ${dir}` });
-      assert.equal(headOf(dir, mockGit({ "rev-parse HEAD": "h1\n" })), "h1");
+      // A linked worktree `unit` of the clone whose main checkout is `main`: the snapshot goes under the main checkout.
+      const unit = join(dir, "unit");
+      mkdirSync(unit);
+      const path = join(dir, "main", "tmp", "worktrees", "unit.baseline");
+      const outside = "fatal: not a git repository (or any of the parent directories): .git";
+      const git = mockGit({ [COMMON_DIR]: `${dir}/main/.git\n`, "worktree add": gitFail("fatal: invalid reference: h1"), worktree: "", "rev-parse HEAD": gitFail(outside) });
+      assert.equal(snapshotPath(unit, git), path);
+      git.mock.resetCalls();
+      assert.throws(() => makeSnapshot(unit, "h1", git), { message: `git worktree add ${path} h1 failed in ${unit}` });
+      assert.deepEqual(gitCalls(git), [COMMON_DIR, `worktree remove --force --force ${path}`, "worktree prune", COMMON_DIR, `worktree add --quiet --detach ${path} h1`]);
+      assert.throws(() => headOf(unit, git), { message: `git rev-parse HEAD failed in ${unit}` });
+      assert.equal(headOf(unit, mockGit({ "rev-parse HEAD": "h1\n" })), "h1");
+      assert.equal(snapshotPath(unit, mockGit({}, gitFail(outside))), join(unit, "tmp", "worktrees", "unit.baseline"), "outside git, under the folder itself");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
   // Spawned on purpose, the file's one real process: the real spawn of a command, one `sh` that writes a file and
-  // ends. It shows the wiring the fake spawn stands in for: the command runs under `sh -c` in the snapshot's folder,
-  // with the environment the locks are marked held in, and its exit code is the run's.
+  // ends. It shows the wiring the fake spawn stands in for: the command runs under `sh -c` in the snapshot's folder
+  // (it reads the commit's file, not the checkout's edit), with the environment the locks are marked held in, and its
+  // exit code is the run's.
   it("runs the build as a real `sh -c` in the snapshot, with the lock marks in its environment, and exits with its code when it saves no baseline", async (t) => {
-    const { repo, first, read } = checkout(t);
+    const { repo, gone } = checkout(t);
+    writeFileSync(join(repo, "file.txt"), "edited");
     const { spawnShell: _fakeSpawn, ...sys } = fakeSys({}).sys;
-    Object.assign(sys.env!, { PATH: process.env["PATH"], VERIFY_SNAPSHOT_BUILD: "exit 4" });
+    const build = `printf '%s %s' "$(cat file.txt)" "$HEAVY_LOCK_HELD$HARNESS_LOCK_HELD" > "$VERIFY_SNAPSHOT_OF/ran.txt"; exit 4`;
+    Object.assign(sys.env!, { PATH: process.env["PATH"], VERIFY_SNAPSHOT_BUILD: build });
     assert.equal(await snapshotBaseline(repo, () => buildOnly, snapshotGit(repo), sys), 4);
+    assert.equal(readFileSync(join(repo, "ran.txt"), "utf8"), "one 11");
     assert.equal(existsSync(join(repo, "tmp/state/verify-baseline.json")), false);
-    const build = `mkdir -p tmp/state && printf '{"saved":"s","fast":false,"keys":["%s","%s"]}' "$(cat file.txt)" "$HEAVY_LOCK_HELD$HARNESS_LOCK_HELD" > tmp/state/verify-baseline.json`;
-    Object.assign(sys.env!, { VERIFY_SNAPSHOT_BUILD: build, VERIFY_SNAPSHOT_HEAD: "", VERIFY_SNAPSHOT_NEEDS: "" });
-    assert.equal(await snapshotBaseline(repo, () => buildOnly, snapshotGit(repo), sys), 0);
-    assert.deepEqual(read("tmp/state/verify-baseline.json"), { saved: "s", fast: false, keys: ["one", "11"], head: first });
+    assert.ok(gone());
   });
 });

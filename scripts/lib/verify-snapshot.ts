@@ -20,7 +20,7 @@ import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
-import type { GitRun } from "./git-run.ts";
+import type { GitResult, GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
 import { holdHarnessLock, holdHeavyLock, mainCheckoutRoot } from "./heavy-lock.mjs";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
@@ -87,13 +87,18 @@ export function seedWorktree(from: string, to: string): void {
 }
 
 /** The snapshot worktree of the checkout at `root`: `tmp/worktrees/<checkout folder>.baseline` of the main checkout. */
-export function snapshotPath(root: string): string {
-  return join(mainCheckoutRoot(root) ?? root, "tmp", "worktrees", `${basename(root)}${SNAPSHOT_SUFFIX}`);
+export function snapshotPath(root: string, git: GitRun = STORE_GIT): string {
+  // mainCheckoutRoot reads a path whole, and `git` (STORE_GIT) gives stdout untrimmed.
+  const trimmed: GitRun = (cwd, ...args): GitResult => {
+    const r = git(cwd, ...args);
+    return r.ok ? { ok: true, out: r.out.trim() } : r;
+  };
+  return join(mainCheckoutRoot(root, trimmed) ?? root, "tmp", "worktrees", `${basename(root)}${SNAPSHOT_SUFFIX}`);
 }
 
 /** Removes the checkout's snapshot worktree, and git's entry for it, if either is there. */
 export function removeSnapshot(root: string, git: GitRun = STORE_GIT): void {
-  const path = snapshotPath(root);
+  const path = snapshotPath(root, git);
   // Fails when no snapshot is there; the rmSync and the prune below clear whatever is.
   void git(root, "worktree", "remove", "--force", "--force", path);
   rmSync(path, { recursive: true, force: true });
@@ -104,7 +109,7 @@ export function removeSnapshot(root: string, git: GitRun = STORE_GIT): void {
 /** Makes the checkout's snapshot worktree of commit `head`, seeded; first removes one a killed run left behind. */
 export function makeSnapshot(root: string, head: string, git: GitRun = STORE_GIT): string {
   removeSnapshot(root, git);
-  const path = snapshotPath(root);
+  const path = snapshotPath(root, git);
   mkdirSync(dirname(path), { recursive: true });
   if (!git(root, "worktree", "add", "--quiet", "--detach", path, head).ok) throw new Error(`git worktree add ${path} ${head} failed in ${root}`);
   seedWorktree(root, path);
