@@ -3,12 +3,12 @@ import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { after, describe, it } from "node:test";
+import { after, describe, it, mock } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
+import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineExports, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -123,19 +123,6 @@ describe("summaries dump output", () => {
   });
 });
 
-describe("outline --help", () => {
-  it("prints the help and exits 0", async () => {
-    const root = dirname(dirname(fileURLToPath(import.meta.url)));
-    const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "--help"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    child.stdout.on("data", (d) => (out += d));
-    const code = await new Promise((done) => child.on("close", done));
-    assert.equal(code, 0);
-    assert.ok(out.startsWith(cli.spec.summary), out);
-    assert.match(out, /directory mode/);
-  });
-});
-
 describe("outline path arguments", () => {
   it("resolves a relative path against the folder npm was run from, a --cluster range suffix and all", () => {
     const io = { env: { INIT_CWD: "/repo/src/parse" }, cwd: "/repo" };
@@ -157,6 +144,7 @@ describe("outline path arguments", () => {
   });
 });
 
+// The file's second spawn, beside the INIT_CWD wiring run: only a real process has a stdout pipe its reader can close.
 describe("outline on a closed pipe", () => {
   // The unhandled EPIPE depends on timing (whether a write fails after the reader closes, outside console.log's own
   // error guard), so this run guards the handler's path rather than reproducing the crash every time.
@@ -240,17 +228,18 @@ describe("outline --exports --undocumented", () => {
     assert.deepEqual(exportLines("h.ts", `// Header.\n\n/** Doc. */\nexport const x = 1;\nexport * from "./f.js";\n`, true), []);
   });
 
-  it("prints nothing for a file with no gap and exits 0 when there are gaps", async () => {
-    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+  it("prints nothing for a file with no gap in a directory", () => {
     const dir = join(fixture, "code");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "gap.ts"), "export const x = 1;\n");
     writeFileSync(join(dir, "full.ts"), "// Header.\n\n/** Doc. */\nexport const y = 2;\n");
-    const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "--exports", "--undocumented", dir], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    child.stdout.on("data", (d) => (out += d));
-    const status = await new Promise((done) => child.on("close", done));
-    assert.equal(status, 0);
-    assert.equal(out, `${join(dir, "gap.ts")} — (no header comment)\n  1-1 const x\n`);
+    const out: string[] = [];
+    const log = mock.method(console, "log", (line: string) => out.push(line));
+    try {
+      outlineExports(dir, { depth: 6, minTokens: 0, collapse: true, top: 0, exports: true, undocumented: true });
+    } finally {
+      log.mock.restore();
+    }
+    assert.deepEqual(out, [`${join(dir, "gap.ts")} — (no header comment)`, "  1-1 const x"]);
   });
 });

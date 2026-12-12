@@ -123,7 +123,7 @@ export function parseArgs(argv: string[]): Args {
  * name's lookup finds the file the path names, from the repo root or from docs/grammar/, so a cheat sheet or another
  * folder's page of the same name is refused rather than read as the stage page.
  */
-function pageName(arg: string): string {
+export function pageName(arg: string): string {
   const name = arg.split("/").pop()!;
   const path = name ? grammarPath(name) : undefined;
   if (!arg.includes("/")) {
@@ -464,7 +464,7 @@ function main(): void {
   }
 }
 
-function run(argv: string[]): void {
+export function run(argv: string[]): void {
   const args = parseArgs(argv);
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;

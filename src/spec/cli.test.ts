@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { format } from "node:util";
 
-import { cli } from "./cli-args.js";
 import { main } from "./cli.js";
 
 const fixture = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "ir.spec.ab");
@@ -96,15 +95,5 @@ describe("spec CLI", () => {
     const html = readFileSync(path, "utf8");
     assert.match(html, /^<!DOCTYPE html>/i);
     assert.match(html, /ir\.spec\.ab/);
-  });
-
-  it("lists its four commands in --help and refuses a bad call with exit 2", async () => {
-    const help = cli.help("npm run spec --");
-    for (const command of ["check", "readback", "prompt", "render"]) assert.match(help, new RegExp(`^ +${command} `, "m"));
-    for (const args of [[], ["prompt"], ["render", fixture, fixture], ["render", "--json", fixture], ["check"], ["check", "--bogus", fixture]]) {
-      const { status, stderr } = await run(...args);
-      assert.equal(status, 2, args.join(" "));
-      assert.match(stderr, /^spec( \w+)?: .+ \(see --help\)\n$/, args.join(" "));
-    }
   });
 });

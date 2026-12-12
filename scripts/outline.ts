@@ -334,7 +334,7 @@ export function exportLines(file: string, text: string, undocumented = false): s
 }
 
 /** The code map of a file, or of every code file under a directory in path order (tests only with `tests`). */
-function outlineExports(path: string, opts: Options): void {
+export function outlineExports(path: string, opts: Options): void {
   if (!statSync(path).isDirectory()) {
     for (const line of exportLines(path, readFileSync(path, "utf8"), opts.undocumented)) console.log(line);
     return;
