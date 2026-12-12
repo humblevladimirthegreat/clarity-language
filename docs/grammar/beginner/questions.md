@@ -25,7 +25,7 @@ Sections named by data:
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 19 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
 - #fill-all: 4 grammar row cites (src/grammar/)
-- #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
+- #polar-particle: 5 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
