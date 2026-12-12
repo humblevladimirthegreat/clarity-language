@@ -1097,6 +1097,17 @@ describe("run-queue and the optimize launcher", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("says in the retro pack that the areas were not checked, and why, when git cannot read the story's commits", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    // What git prints for `log main..HEAD` in a repo with no `main`.
+    const fatal = "fatal: ambiguous argument 'main..HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'";
+    w.gitHook = (_cwd, args) => (args.includes("log") && args.includes("--no-merges") ? { ok: false, out: fatal, reason: "no-such-ref" } : null);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const pack = readFileSync(join(w.root, "wt", "alpha", "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8");
+    assert.ok(pack.endsWith(`\n## Areas\n\n- alpha's areas were not checked: git log main..HEAD failed: ${fatal}\n`), pack);
+  });
+
   it("logs a failing retro pack command and lists the sessions in the retro's prompt", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
