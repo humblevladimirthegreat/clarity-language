@@ -32,7 +32,7 @@ Sections named by data:
 - #in-clause: 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #parallel-chains: 1 grammar row cite (src/grammar/)
 - #hook-w: 2 construction homes, 6 grammar row cites (src/grammar/)
-- #hook-resume: 7 construction homes, 2 rejections, 1 interpreter class, 8 discourse slot cells, 12 grammar row cites (src/grammar/)
+- #hook-resume: 7 construction homes, 2 rejections, 1 interpreter class, 8 discourse slot cells, 14 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 
@@ -223,7 +223,7 @@ row hookJob.resume | word | allowed
   reads: link | edge hookJob:resume
   prefer: slot resumes
   solve: fn resumedDetails
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
   accept: zazozon vehohel el blohahal. zalazun vehohel er.
 row hook.aer | word | allowed
   slot: root ae -r job resume

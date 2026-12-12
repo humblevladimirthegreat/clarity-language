@@ -22,8 +22,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #resume-r: 3 construction homes, 1 rejection, 4 interpreter classes, 14 grammar row cites (src/grammar/)
-- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 19 grammar row cites (src/grammar/)
+- #resume-r: 3 construction homes, 4 interpreter classes, 15 grammar row cites (src/grammar/)
+- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 20 grammar row cites (src/grammar/)
 - #themself: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 2 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 4 grammar row cites (src/grammar/)
@@ -44,7 +44,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The dog that walked* → say it as its own sentence, then resume; no *who / that / which* clause. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r` ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 6 (src/grammar/pronouns/resume.ts)
+rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.r | word | allowed
   slot: -r
   reads: link | key ending:r
@@ -55,19 +55,15 @@ row resolve.content.bound | reach | allowed
   reach: antecedent
   reads: link | key anaphor:content
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
   accept: zazozon vowurol. zazozor vehohel.
 row resolve.content.unbound | reach | allowed
   slot: -r
   reach: none
   reads: link | key anaphor:content
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
   accept: zodozer vowurol.
-row resumeUnbound | predicate | allowed | rejects resumeUnbound
-  bind: content unbound
-  accept: zalazun vowurol. zalazur vehohel.
-  reject: zabubur vowurol.
 row resolve.number.bound | reach | allowed
   slot: -r
   reach: antecedent
@@ -199,7 +195,7 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   reach: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
   reject: zwuzer vehohel.
 row reserved.pointerSlot | word | open | rejects pointerSlot

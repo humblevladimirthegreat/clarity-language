@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 22 grammar row cites (src/grammar/)
-- #stand-in-back: 6 construction homes, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 10 grammar row cites (src/grammar/)
+- #stand-in-back: 6 construction homes, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-vowels.md
 -->
 
@@ -265,7 +265,7 @@ row word.reading.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack
   solve: fn Translator.term
-  also cites: stand-in-vowels.md#stand-in-back
+  also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
   accept: zalazun vehohel. zazozon vezuyol darth.
 row word.ending.rth | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth

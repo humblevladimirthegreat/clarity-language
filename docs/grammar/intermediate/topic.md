@@ -20,7 +20,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #topic: 1 interpreter class, 7 discourse slot cells, 11 grammar row cites (src/grammar/)
-- #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 9 grammar row cites (src/grammar/)
+- #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 10 grammar row cites (src/grammar/)
+- #topic-resets: 1 grammar row cite (src/grammar/)
 - #topic-return: 4 grammar row cites (src/grammar/)
 - #topic-dependents: 1 overlay row, 1 discourse slot cell, 3 grammar row cites (src/grammar/)
 - #topic-question: 2 grammar row cites (src/grammar/)
@@ -127,7 +128,7 @@ row resolve.topic.bound | reach | allowed
   accept: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.
 row topicUnbound | predicate | allowed | rejects topicUnbound
   bind: topic unbound
-  also cites: topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return
+  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return
   accept: xazozon zalen vowurol.
   reject: zalen vowurol. (topicUnbound)
 row topicOfTopic | word | open | rejects topicOfTopic
