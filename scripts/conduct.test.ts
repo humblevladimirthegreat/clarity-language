@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
-import { mainCheckoutRoot } from "./lib/token-report-story.ts";
+import { gitCalls, mockGit } from "./lib/git-mock.ts";
 import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, handoffRel, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
@@ -73,7 +73,10 @@ describe("conduct arguments", () => {
   });
 
   it("puts the unit worktrees' folder in the main checkout's tmp/worktrees", () => {
-    assert.equal(unitWorktreesDir(process.cwd()), join(mainCheckoutRoot(process.cwd()), "tmp", "worktrees"));
+    // git's answer in a run worktree `/main/.claude/worktrees/a`: the main checkout's git folder.
+    const run = mockGit({ "rev-parse --path-format=absolute --git-common-dir": "/main/.git" });
+    assert.equal(unitWorktreesDir("/main/.claude/worktrees/a", run), "/main/tmp/worktrees");
+    assert.deepEqual(gitCalls(run), ["rev-parse --path-format=absolute --git-common-dir"]);
   });
 
   it("starts the process with AGENTS.md and the context threshold, keeping the rest of the environment", () => {

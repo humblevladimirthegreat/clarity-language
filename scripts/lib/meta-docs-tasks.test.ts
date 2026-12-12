@@ -6,6 +6,7 @@ import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { runProcedure } from "../procedure.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import {
   CORE_KEY,
@@ -290,9 +291,10 @@ describe("the task records file", () => {
     for (const record of Object.values(records.pages)) assert.ok(Object.hasOwn(record, CORE_KEY));
   });
   it("lists the tracked files from the repo root, with forward slashes", () => {
-    const tracked = loadTrackedFiles(REPO_ROOT);
-    for (const file of ["package.json", "AGENTS.md", "scripts/lib/meta-docs-shape.ts"]) assert.ok(tracked.includes(file), file);
-    assert.ok(tracked.every((file) => !file.includes("\\") && !file.startsWith("/")));
+    // What `git ls-files -z` prints in a repo holding these three files, from a real run.
+    const run = mockGit({ "ls-files -z": "AGENTS.md\0package.json\0scripts/lib/meta-docs-shape.ts\0" });
+    assert.deepEqual(loadTrackedFiles(REPO_ROOT, run), ["AGENTS.md", "package.json", "scripts/lib/meta-docs-shape.ts"]);
+    assert.deepEqual(gitCalls(run), ["ls-files -z"]);
   });
 });
 

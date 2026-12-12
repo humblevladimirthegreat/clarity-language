@@ -1,6 +1,6 @@
 // Opening a clone's store with git mocked, its database a real file under a temp folder: each line a clone with no
 // database stops on, each line a database at another version stops on (with the database left byte for byte), and a
-// locked write tried again. One test opens the database of a real repo from its main checkout and a worktree.
+// locked write tried again. One test opens one database from a clone's main checkout and a worktree.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,7 +13,7 @@ import { SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { CloneStoreError, type CloneStoreOptions, type CloneStoreProblem, openClone, retryLocked } from "./backlog-store-clone.ts";
 import { createStore, memoryStore, type Store, type StoreDump, StoreMissingError, STORE_VERSION, storeVersion, StoreVersionError } from "./backlog-store.ts";
 import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
-import { git as realGit, type GitInputRun } from "./git-run.ts";
+import type { GitInputRun } from "./git-run.ts";
 import { storyId } from "./plan-paths.ts";
 
 type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
@@ -195,21 +195,18 @@ describe("opening a clone's store", () => {
     });
   });
 
-  it("opens the one database of a real clone from its main checkout and from a worktree, with the caller's clock", () => {
-    const must = (cwd: string, ...args: string[]): void => {
-      const r = realGit(cwd, ...args);
-      assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-    };
+  it("opens the one database of a clone from its main checkout and from a worktree, with the caller's clock", () => {
     const main = join(dir, "main");
-    must(dir, "init", "-q", "--template=", main);
-    must(main, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "first");
     const worktree = join(dir, "worktree");
-    must(main, "worktree", "add", "-q", "-b", "side", worktree);
     createStore(join(main, ".git", "backlog", "store.db"), backlogRules, empty()).close();
-    const fromMain = openClone(main, { now: () => new Date("2026-12-07T10:00:00.000Z") });
+    // What `git rev-parse --git-common-dir` prints in each: the main checkout's own folder, and the worktree's absolute path to it.
+    const mainGit = fakeGit({ "rev-parse --git-common-dir": ".git" });
+    const fromMain = openClone(main, { git: mainGit, now: () => new Date("2026-12-07T10:00:00.000Z") });
     open.push(fromMain);
-    const side = openClone(worktree);
+    const sideGit = fakeGit({ "rev-parse --git-common-dir": join(main, ".git") });
+    const side = openClone(worktree, { git: sideGit });
     open.push(side);
+    assert.deepEqual([...gitCalls(mainGit.run), ...gitCalls(sideGit.run)], ["rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
     const applied = fromMain.apply(SET, "user");
     assert.ok(applied.ok);
     assert.equal(applied.event.at, "2026-12-07T10:00:00.000Z");

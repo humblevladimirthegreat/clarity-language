@@ -21,9 +21,9 @@ import {
   setOpportunityStatus,
   triageLines,
 } from "./optimization-ledger.ts";
-import { git } from "./lib/git-run.ts";
 import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
 import type { ProbeEvidence } from "./lib/ledger-probe.ts";
+import { testRepo } from "./lib/test-repo.ts";
 
 const KNOWN = new Set(["abc1234", "def5678", "1234abc"]);
 const known = (sha: string) => KNOWN.has(sha);
@@ -451,18 +451,11 @@ describe("gitIsShallow", () => {
 
 describe("the git wiring", () => {
   it("knows a commit of a real repository, and that it is not shallow", () => {
-    const dir = mkdtempSync(join(tmpdir(), "ledger-git-"));
-    try {
-      assert.equal(git(dir, "init", "-q").ok, true);
-      const made = git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x");
-      assert.equal(made.ok, true);
-      const head = git(dir, "rev-parse", "HEAD");
-      assert.equal(head.ok && gitHasCommit(head.out, dir), true);
-      assert.equal(gitHasCommit("0000000deadbeef", dir), false);
-      assert.equal(gitIsShallow(dir), false);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const dir = testRepo({ message: "x", prefix: "ledger-git-" });
+    const head = readFileSync(join(dir, ".git/refs/heads/main"), "utf8").trim();
+    assert.equal(gitHasCommit(head, dir), true);
+    assert.equal(gitHasCommit("0000000deadbeef", dir), false);
+    assert.equal(gitIsShallow(dir), false);
   });
 });
 

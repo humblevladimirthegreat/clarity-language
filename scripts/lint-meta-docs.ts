@@ -16,6 +16,7 @@ import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
+import type { GitRun } from "./lib/git-run.ts";
 import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCites, loadCodeCites, scanCodeCites } from "./lib/meta-docs-code-cites.ts";
 import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
 import { repoSpecs, type SpecSource } from "./lib/script-specs.ts";
@@ -58,9 +59,9 @@ export type RuleGroup = (typeof RULE_GROUPS)[number];
 
 /**
  * What a rule reads: the repo root, to resolve against, and the scanned pages. `sizes`, `caps` and `taskSizes` stand
- * in for the record files under the root, and `tracked` for the files git tracks there. `allPages` is set when the
- * run reads every page of the root and keeps every finding, the one run in which `allow-unused` can tell an
- * allowlist entry nothing needs.
+ * in for the record files under the root, and `tracked` for the files git tracks there; `git` lists those files and
+ * the code the cite rules read (the real git when not given). `allPages` is set when the run reads every page of the
+ * root and keeps every finding, the one run in which `allow-unused` can tell an allowlist entry nothing needs.
  */
 export interface LintContext {
   root: string;
@@ -70,6 +71,7 @@ export interface LintContext {
   caps?: AgentCaps;
   taskSizes?: TaskSizeRecords;
   tracked?: readonly string[];
+  git?: GitRun;
   /** The commands' specs, for a test; by default each command's `--help=json`, cached. */
   specs?: SpecSource;
 }
@@ -80,11 +82,11 @@ export interface MetaRule {
   run(ctx: LintContext): MetaFinding[];
 }
 
-/** `load(root)`, run once per root and only when a rule asks: two rules of one module share what it loads. */
-function once<T>(load: (root: string) => T): (root: string) => T {
+/** `load(root, git)`, run once per root and only when a rule asks: two rules of one module share what it loads. */
+function once<T>(load: (root: string, git?: GitRun) => T): (root: string, git?: GitRun) => T {
   const loaded = new Map<string, T>();
-  return (root) => {
-    if (!loaded.has(root)) loaded.set(root, load(root));
+  return (root, git) => {
+    if (!loaded.has(root)) loaded.set(root, load(root, git));
     return loaded.get(root)!;
   };
 }
@@ -100,15 +102,15 @@ const agentCaps = once(loadAgentCaps);
 const taskSizeRecords = once(loadTaskSizeRecords);
 const trackedFiles = once(loadTrackedFiles);
 const epics = once(loadEpics);
-const citeScan = once((root) => scanCodeCites(citeInputs(root).sources, citeInputs(root).targets));
+const citeScan = once((root, git) => scanCodeCites(citeInputs(root, git).sources, citeInputs(root, git).targets));
 const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.root);
 const capsOf = (ctx: LintContext): AgentCaps => ctx.caps ?? agentCaps(ctx.root);
 const taskSizesOf = (ctx: LintContext): TaskSizeRecords => ctx.taskSizes ?? taskSizeRecords(ctx.root);
-const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? trackedFiles(ctx.root);
+const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? trackedFiles(ctx.root, ctx.git);
 const specsOf = (ctx: LintContext): SpecSource => ctx.specs ?? commandSpecs(ctx.root);
 
 /** What `retired-terms` reads: the lint's pages, the code `code-cites` reads, and the epics. */
-const retiredScan = (ctx: LintContext) => scanRetired([...ctx.pages, ...citeInputs(ctx.root).sources, ...epics(ctx.root)]);
+const retiredScan = (ctx: LintContext) => scanRetired([...ctx.pages, ...citeInputs(ctx.root, ctx.git).sources, ...epics(ctx.root)]);
 
 /** One allowlist entry as `allow-unused` matches it against a finding the list's rule makes with no allowlist. */
 export interface AllowEntry {
@@ -156,7 +158,7 @@ function allowLists(ctx: LintContext): AllowList[] {
       used: usedBy([...history(pages, []), ...toolOutput(pages, scriptNames(root), [])]),
     },
     { name: "IDENTIFIER_ALLOW", module: "scripts/lib/meta-docs-identifiers.ts", entries: IDENTIFIER_ALLOW, used: usedBy(identifierFindings(pages, declared(root), [])) },
-    { name: "CODE_CITES_ALLOW", module: "scripts/lib/meta-docs-code-cites.ts", entries: CODE_CITES_ALLOW, used: usedBy(citeScan(root).dead.filter((d) => !d.skip)) },
+    { name: "CODE_CITES_ALLOW", module: "scripts/lib/meta-docs-code-cites.ts", entries: CODE_CITES_ALLOW, used: usedBy(citeScan(root, ctx.git).dead.filter((d) => !d.skip)) },
     { name: "RETIRED_TERMS", module: "scripts/lib/meta-docs-retired.ts", entries: exempts, used: (entry) => retired.has((entry as (typeof exempts)[number]).exempt) },
   ];
 }
@@ -192,9 +194,9 @@ export const REFERENCE_RULES: MetaRule[] = [
   },
   { rule: "identifiers", group: "references", run: (ctx) => identifierFindings(ctx.pages, declared(ctx.root)) },
   // The one rule that reads code, not the pages: its sources are the tracked files under src/ and scripts/.
-  { rule: "code-cites", group: "references", run: (ctx) => codeCites(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets) },
-  { rule: "cite-number", group: "references", run: (ctx) => citeNumber(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets) },
-  { rule: "cite-backlog", group: "references", run: (ctx) => citeBacklog(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets.backlogNames ?? new Set()) },
+  { rule: "code-cites", group: "references", run: (ctx) => codeCites(citeInputs(ctx.root, ctx.git).sources, citeInputs(ctx.root, ctx.git).targets) },
+  { rule: "cite-number", group: "references", run: (ctx) => citeNumber(citeInputs(ctx.root, ctx.git).sources, citeInputs(ctx.root, ctx.git).targets) },
+  { rule: "cite-backlog", group: "references", run: (ctx) => citeBacklog(citeInputs(ctx.root, ctx.git).sources, citeInputs(ctx.root, ctx.git).targets.backlogNames ?? new Set()) },
   // Reads the pages, the code `code-cites` reads and the epics; never a record file, a done story, an idea or a plan.
   { rule: "retired-terms", group: "references", run: (ctx) => retiredScan(ctx).findings },
   { rule: "allow-unused", group: "references", run: (ctx) => allowUnused(ctx) },

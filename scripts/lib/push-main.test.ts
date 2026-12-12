@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
@@ -12,6 +9,7 @@ import { seedRoot } from "./backlog-store-seed.ts";
 import { backupLine, pushMain } from "./push-main.ts";
 import { git } from "./git-run.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
+import { commitFiles, testClone } from "./test-repo.ts";
 
 const PUSHED: BackupOutcome = { ok: true, snapshot: "committed", commit: "c1", push: "pushed", out: "" };
 
@@ -91,21 +89,12 @@ describe("pushMain with the real git", () => {
   };
 
   it("pushes main and then the store's snapshot, so origin is not behind", () => {
-    const dir = mkdtempSync(join(tmpdir(), "push-main-"));
-    const origin = join(dir, "origin.git");
-    must(dir, "init", "-q", "--bare", "-b", "main", origin);
-    must(dir, "clone", "-q", origin, join(dir, "clone"));
-    const root: MainCheckout = mainCheckout(join(dir, "clone"));
+    const clone = testClone({ files: { "a.txt": "one\n" } });
+    const origin = clone.origin;
+    const root: MainCheckout = mainCheckout(clone.root);
     try {
-      for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-      must(root, "checkout", "-q", "-B", "main");
-      writeFileSync(join(root, "a.txt"), "one\n");
-      must(root, "add", "a.txt");
-      must(root, "commit", "-q", "-m", "one");
-      must(root, "push", "-q", "origin", "main");
       seedRoot(root, []);
-      writeFileSync(join(root, "a.txt"), "second\n");
-      must(root, "commit", "-q", "-am", "two");
+      commitFiles(root, { "a.txt": "second\n" }, "two");
       const lines: string[] = [];
       assert.equal(pushMain(root, git, { log: (l) => lines.push(l) }), null);
       assert.deepEqual(lines, []);
@@ -114,7 +103,6 @@ describe("pushMain with the real git", () => {
       assert.equal(backupBehind(root), 0);
     } finally {
       forgetStore(root);
-      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

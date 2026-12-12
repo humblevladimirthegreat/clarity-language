@@ -28,6 +28,8 @@ describe("run-queue single story", () => {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, handoffWith(id, "1"));
     putStory(w.root, storyOf(id, { status: "running" }), { phases: ["1", "2"], phase: "2", rest: false, finished: ["1"], ...state });
+    // A resume makes no worktree, so the world's makeWorktree never gives this one the store: a read there gets it here.
+    provideStore(w.deps.worktree(id), w.store);
   };
 
   it("runs a todo story to finishing, pushing after the take-up, each phase and the end, with the retro and the optimize and no merge", async () => {

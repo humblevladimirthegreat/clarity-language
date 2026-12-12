@@ -113,12 +113,13 @@ function runLines(file: string, id: string): RunLine[] {
 /**
  * Story `id`'s lifecycle (its phases, its `sessions`, its `spent`), from the backlog store of `mainRoot`. With no
  * store to read (it cannot be opened, or the record cannot be read), the story's state file while one exists. With
- * neither a store nor a state file it throws what the store threw, one line that says why there is none.
+ * neither a store nor a state file it throws what the store threw, one line that says why there is none. `storeGit`
+ * finds the clone's store (the real git when not given).
  */
-function storyState(mainRoot: Checkout, id: string): StoryState {
+function storyState(mainRoot: Checkout, id: string, storeGit?: GitRun): StoryState {
   try {
     // Only reads, so a store one merge has left older than this code (before the runner's reload) reads too.
-    storeFor(mainRoot, { readOnly: true });
+    storeFor(mainRoot, storeGit ? { readOnly: true, git: storeGit } : { readOnly: true });
     return stateOf(mainRoot, storyId(id));
   } catch (e) {
     const stateFile = storyStateFile(mainRoot, id);
@@ -133,15 +134,16 @@ function storyState(mainRoot: Checkout, id: string): StoryState {
  * with its transcript found across `repoProjectDirs`, and its phase reports. A `checkout` other than `mainRoot` (the run
  * worktree the retro pack is built in, before the fold) adds its own `tmp/state` records and phase reports, so the
  * pack sees the phases the fold has not yet carried to main. A session with no transcript is listed in `missing`.
- * Throws when the story does not exist, and when its state can be read from nowhere.
+ * Throws when the story does not exist, and when its state can be read from nowhere. `storeGit` finds the clone's
+ * store, the real git when not given.
  */
-export function resolveStory(mainRoot: Checkout, id: string, projects?: string, checkout?: string): StoryRun {
+export function resolveStory(mainRoot: Checkout, id: string, projects?: string, checkout?: string, storeGit?: GitRun): StoryRun {
   const file = storyFile(mainRoot, id);
   if (!fs.existsSync(file)) throw new Error(`token-report: no story ${id} in ${mainRoot}`);
   // Only the epic is wanted of the story file, so its frontmatter is read here.
   const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(file, "utf8"))?.[1];
   const epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
-  const state = storyState(mainRoot, id);
+  const state = storyState(mainRoot, id, storeGit);
   const seen = new Set<string>();
   const roots = checkout && path.resolve(checkout) !== path.resolve(mainRoot) ? [mainRoot, checkout] : [mainRoot];
   const fullRuns = [...roots.map((r) => path.join(r, "tmp", "state", "full-runs.jsonl")), path.join(runStateDir(mainRoot, id), "full-runs.jsonl")]

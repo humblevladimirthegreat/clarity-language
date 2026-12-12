@@ -7,7 +7,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { commitsSince, gitTreeState, substituteLetter, waitForParentLock } from "./engine-diff.js";
 import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
-import { git as gitRun } from "./lib/git-run.ts";
 import {
   compact,
   dealShares,
@@ -332,7 +331,8 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
   });
 
   // A run checkout and a unit made from it, as `unit-worktree add` makes one: on a mocked git over a temp folder, each
-  // git directory a real folder (the unit's holds its owner record), but for one test in a throwaway repository.
+  // git directory a real folder (the unit's holds its owner record). The owner record and lock on a real repository
+  // are heavy-lock's (heavy-lock-repo.test.ts, unit-worktree.test.ts).
   describe("engine-diff record in a unit worktree", { concurrency: false }, () => {
     const fork = "1111111111111111111111111111111111111111";
     const recordIn = (root: string) => join(root, "tmp", "state", "engine-diff.json");
@@ -341,60 +341,51 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
       writeFileSync(recordIn(root), JSON.stringify({ version: 1, head, clean: true, kinds: { parse: {} } }) + "\n");
     };
 
-    // The file's one test on a real repository: `git worktree add` twice, and the owner record read back through git.
-    it("reads the parent's record while the unit has none, the unit's own once it has one, and the own one outside a unit", (t) => {
-      const git = (cwd: string, ...args: string[]): string => {
-        const out = gitRun(cwd, ...args);
-        assert.ok(out.ok, `git ${args.join(" ")}: ${out.out}`);
-        return out.out;
-      };
-      const repo = realpathSync(mkdtempSync(join(tmpdir(), "engine-diff-unit-")));
-      t.after(() => rmSync(repo, { recursive: true, force: true }));
-      git(repo, "init", "--quiet", "-b", "main");
-      git(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
-      const head = git(repo, "rev-parse", "HEAD");
-      const run = join(repo, "run-a");
-      const unit = join(repo, "tmp", "worktrees", "run-a.U1");
-      git(repo, "worktree", "add", "--quiet", "-b", "run/a", run);
-      git(run, "worktree", "add", "--quiet", "-b", "unit/run-a.U1", unit);
-      recordUnitOwner(unit, run);
+    let base = "";
+    let run = "";
+    let unit = "";
+    let lock = "";
+    const gitDirs: Record<string, string> = {};
+    const notGit = gitFail("fatal: not a git repository (or any of the parent directories): .git");
+    const mockRun = () =>
+      mockGit({
+        "rev-parse --absolute-git-dir": (_args, cwd) => gitDirs[cwd] ?? notGit,
+        "rev-parse --path-format=absolute --git-common-dir": (_args, cwd) => (gitDirs[cwd] ? join(base, ".git") : notGit),
+      });
 
-      assert.equal(unitRecordPath(unit), recordIn(run), "no record anywhere: the parent's, which a running save will write");
-      writeRecordIn(run, head);
-      assert.equal(unitRecordPath(unit), recordIn(run));
-      writeRecordIn(unit, head);
-      assert.equal(unitRecordPath(unit), recordIn(unit), "the unit's own record wins");
-      assert.equal(unitRecordPath(run), recordIn(run));
-      assert.equal(unitRecordPath(repo), recordIn(repo), "outside a unit, the own path even when it is missing");
-      // The lock the waits below take: the run checkout's, in its own git directory.
-      assert.equal(heavyLockPath(unit, {}), join(repo, ".git", "worktrees", "run-a", "heavy.lock"));
+    before(() => {
+      base = realpathSync(mkdtempSync(join(tmpdir(), "engine-diff-unit-")));
+      run = join(base, "run-a");
+      unit = join(base, "tmp", "worktrees", "run-a.U1");
+      const runGitDir = join(base, ".git", "worktrees", "run-a");
+      const unitGitDir = join(base, ".git", "worktrees", "run-a.U1");
+      gitDirs[base] = join(base, ".git");
+      gitDirs[run] = runGitDir;
+      gitDirs[unit] = unitGitDir;
+      for (const dir of [run, unit, runGitDir, unitGitDir]) mkdirSync(dir, { recursive: true });
+      lock = join(runGitDir, "heavy.lock");
+      recordUnitOwner(unit, run, mockRun());
+    });
+    after(() => rmSync(base, { recursive: true, force: true }));
+
+    it("reads the parent's record while the unit has none, the unit's own once it has one, and the own one outside a unit", () => {
+      const git = mockRun();
+      assert.equal(unitRecordPath(unit, git), recordIn(run), "no record anywhere: the parent's, which a running save will write");
+      writeRecordIn(run, fork);
+      assert.equal(unitRecordPath(unit, git), recordIn(run));
+      writeRecordIn(unit, fork);
+      assert.equal(unitRecordPath(unit, git), recordIn(unit), "the unit's own record wins");
+      assert.equal(unitRecordPath(run, git), recordIn(run));
+      assert.equal(unitRecordPath(base, git), recordIn(base), "outside a unit, the own path even when it is missing");
+      // git is asked for the owner record only where the checkout has no record of its own.
+      assert.deepEqual(gitCalls(git), Array(3).fill("rev-parse --absolute-git-dir"));
+      for (const root of [run, unit]) rmSync(recordIn(root));
     });
 
     describe("waiting on the parent's lock", { concurrency: false }, () => {
-      let base = "";
-      let run = "";
-      let unit = "";
-      let lock = "";
-      const gitDirs: Record<string, string> = {};
-      const mockRun = () => mockGit({ "rev-parse --absolute-git-dir": (_args, cwd) => gitDirs[cwd] ?? gitFail("fatal: not a git repository (or any of the parent directories): .git") });
-
-      before(() => {
-        base = realpathSync(mkdtempSync(join(tmpdir(), "engine-diff-unit-")));
-        run = join(base, "run-a");
-        unit = join(base, "tmp", "worktrees", "run-a.U1");
-        const runGitDir = join(base, ".git", "worktrees", "run-a");
-        const unitGitDir = join(base, ".git", "worktrees", "run-a.U1");
-        gitDirs[run] = runGitDir;
-        gitDirs[unit] = unitGitDir;
-        for (const dir of [run, unit, runGitDir, unitGitDir]) mkdirSync(dir, { recursive: true });
-        lock = join(runGitDir, "heavy.lock");
-        recordUnitOwner(unit, run, mockRun());
-      });
-      after(() => rmSync(base, { recursive: true, force: true }));
-
       // Main's record sequence in a unit (`unitRecord`, then the heavy lock, then the read), in process: the lock is
       // taken on a fake flock that is busy at the first try, as while a save in the parent checkout holds it.
-      // `holdHeavyLock` takes no git runner, so the lock the unit's record names is handed to it as HEAVY_LOCK_PATH.
+      // `holdHeavyLock` finds it through the unit's record, on the mocked git.
       it("waits for a save holding the parent's lock, then reads the record it wrote", async (t) => {
         const git = mockRun();
         assert.equal(heavyLockPath(unit, {}, git), lock, "the unit's lock is its parent's");
@@ -404,7 +395,7 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
         const record = unitRecord(unit, git);
         assert.deepEqual(record, { path: recordIn(run), parent: true });
         assert.equal(existsSync(record.path), false, "no record before the lock: the read waits for it");
-        await holdHeavyLock(unit, { env: { HEAVY_LOCK_PATH: lock }, sys: flock.sys });
+        await holdHeavyLock(unit, { env: {}, sys: flock.sys, run: git });
         assert.deepEqual(
           flock.runs.map((flockRun) => flockFlags(flockRun, lock)),
           [["-n", "-E", "75", lock], [lock]],

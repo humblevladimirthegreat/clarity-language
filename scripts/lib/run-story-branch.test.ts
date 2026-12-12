@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
 import { git, gitRaw } from "./git-run.ts";
 import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
+import { testClone } from "./test-repo.ts";
 
 const RECORD = "docs/plans/run-state/s/record.json";
 const LOG = "docs/plans/run-state/s/cloud.log";
@@ -29,25 +30,9 @@ function throwaway(run: GitMock): string {
 }
 
 describe("a story's run branch in a real repo", () => {
-  let dir: string;
-
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "run-story-branch-"));
-  });
-
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
-
   it("pushes run/<id> from main, leaving the checkout as it was, and reads the file back", () => {
-    const origin = join(dir, "origin.git");
-    const clone = join(dir, "clone");
-    must(dir, "init", "-q", "--bare", "-b", "main", origin);
-    must(dir, "init", "-q", "-b", "main", clone);
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(clone, "config", k!, v!);
-    must(clone, "remote", "add", "origin", origin);
-    writeFileSync(join(clone, "a.txt"), "a\n");
-    must(clone, "add", "a.txt");
-    must(clone, "commit", "-q", "-m", "a");
-    const mainSha = must(clone, "rev-parse", "HEAD");
+    const { root: clone, origin } = testClone({ files: { "a.txt": "a\n" } });
+    const mainSha = readFileSync(join(clone, ".git/refs/heads/main"), "utf8").trim();
     writeFileSync(join(clone, "a.txt"), "a, changed\n");
     const status = must(clone, "status", "--porcelain=v2", "--branch");
     const record = '{\n  "a": 1\n}\n';

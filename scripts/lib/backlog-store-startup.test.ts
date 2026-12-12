@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
@@ -14,6 +13,7 @@ import { git, gitInput, type GitInputRun, gitRaw } from "./git-run.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { testRepo } from "./test-repo.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 
 // Every database here is in the `.git` folder of a temp checkout of its own, which git is mocked to name; one test
@@ -161,37 +161,26 @@ describe("prepareStore", () => {
 
   it("runs the epics' move as the checkout step from version 4, before the store's step, and a failed move leaves the store at 4", () => {
     rmSync(root, { recursive: true, force: true });
-    const repo = mkdtempSync(join(tmpdir(), "backlog-startup-"));
+    // The old layout, built on purpose: an epic in each old folder.
+    const READY = "docs/backlog/epics/ready";
+    const ALPHA = "# Alpha\n\n**Status:** READY\n";
+    const files = { ".gitignore": "tmp/\n", [`${STORIES_DIR}/a.md`]: storyText({}), [`${READY}/alpha.md`]: ALPHA, "docs/backlog/epics/refining/beta.md": "# Beta\n\n**Status:** REFINING\n" };
+    root = mainCheckout(testRepo({ files, message: "the old layout", prefix: "backlog-startup-" }));
     const sh = (...args: string[]): string => {
-      const r = git(repo, ...args);
+      const r = git(root, ...args);
       assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
       return r.out;
     };
-    sh("init", "-q", "-b", "main", "--template=");
-    root = mainCheckout(repo);
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"]] as const) sh("config", key, value);
-    writeFileSync(join(root, ".gitignore"), "tmp/\n");
-    story("a");
-    // The old layout, built on purpose: an epic in each old folder.
-    const READY = "docs/backlog/epics/ready";
-    const write = (rel: string, text: string): void => {
-      mkdirSync(join(root, rel, ".."), { recursive: true });
-      writeFileSync(join(root, rel), text);
-    };
-    write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n");
-    write("docs/backlog/epics/refining/beta.md", "# Beta\n\n**Status:** REFINING\n");
-    sh("add", "-A");
-    sh("commit", "-q", "-m", "the old layout");
     assert.equal(STORE_VERSION, 9, "the move is the checkout step from version 4");
     database(4);
 
-    write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n\nMore.\n");
+    writeFileSync(join(root, READY, "alpha.md"), `${ALPHA}\nMore.\n`);
     const real = { git: { run: gitRaw, input: gitInput } };
     const failed = prepareStore(root, deps(real));
     assert.match(failed!, /^the backlog store is at version 4 and this code is at version 9, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([logged, storeVersion(db())], [[], 4]);
 
-    sh("checkout", "--", `${READY}/alpha.md`);
+    writeFileSync(join(root, READY, "alpha.md"), ALPHA);
     assert.equal(prepareStore(root, deps(real)), null);
     assert.equal(storeVersion(db()), 9);
     assert.equal(logged.length, 4);

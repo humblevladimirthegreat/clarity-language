@@ -3,9 +3,8 @@
 // landing's in `lib/run-story-land.test.ts`.
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { cpSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { forgetStore } from "./lib/backlog-store-for.ts";
 import { git } from "./lib/git-run.ts";
@@ -16,6 +15,7 @@ import { launch } from "./lib/run-story-launch.ts";
 import { type Known, lone, put, putEpic, ROUTINE } from "./lib/run-story-watch-fakes.ts";
 import { cli, launchDeps, storyArgs } from "./run-story.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
+import { testClone } from "./lib/test-repo.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
 describe("run-story launch", () => {
@@ -82,16 +82,12 @@ describe("run-story --cloud", () => {
     put(root, known, [lone("a"), lone("b", { cloud: false })]);
   });
 
-  /** Makes `root` a repo with the stories committed on `main`, pushed to a bare `origin`. */
+  /** Makes `root` a repo with the stories committed on `main`, pushed to a bare `origin`: a `testClone` of its files, whose git folder it takes. */
   const repo = (): void => {
-    origin = mkdtempSync(join(tmpdir(), "run-story-origin-"));
-    mustGit(origin, "init", "--bare", "-b", "main");
-    mustGit(root, "init", "-b", "main");
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) mustGit(root, "config", key!, value!);
-    mustGit(root, "add", "-A");
-    mustGit(root, "commit", "-m", "stories");
-    mustGit(root, "remote", "add", "origin", origin);
-    mustGit(root, "push", "origin", "main");
+    const paths = readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(root, join(e.parentPath, e.name)));
+    const made = testClone({ files: Object.fromEntries(paths.map((path) => [path, readFileSync(join(root, path), "utf8")])) });
+    cpSync(join(made.root, ".git"), join(root, ".git"), { recursive: true });
+    origin = made.origin;
   };
 
   afterEach(() => {

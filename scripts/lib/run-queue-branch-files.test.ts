@@ -7,6 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { git, gitRaw } from "./git-run.ts";
+import { testRepo } from "./test-repo.ts";
 
 const A = "1111111111111111111111111111111111111111";
 const B = "2222222222222222222222222222222222222222";
@@ -34,16 +35,12 @@ describe("run-queue-branch-files: commitChanges", () => {
   const read = (root: string, path: string): string | null => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
 
   it("commits a real repo's write, delete and move in one commit of those paths, and nothing on a second call", () => {
-    const root = tree();
+    const root = testRepo({ files: { "a.md": "a\n", "b.md": "b\n", "dir/c.md": "c\n" } });
     const run = (...args: string[]): string => {
       const r = git(root, ...args);
       assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
       return r.out;
     };
-    run("init", "-q", "-b", "main");
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) run("config", k!, v!);
-    run("add", "-A");
-    run("commit", "-q", "-m", "fixture");
     writeFileSync(join(root, "stray.md"), "stray\n");
     const changes: BranchChange[] = [
       { kind: "write", path: "new/deep/n.md", content: "n\n" },

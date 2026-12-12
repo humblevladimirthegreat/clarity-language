@@ -31,6 +31,7 @@ import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
+import { git, type GitRun } from "./lib/git-run.js";
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.js";
@@ -221,10 +222,11 @@ export function reportFields(text: string | null): Record<string, unknown> {
 /**
  * The folder unit worktrees go in: the main checkout's `tmp/worktrees/` (scripts/unit-worktree.ts). From a run
  * worktree it lies outside the session's folder, where Claude Code does not count a Bash view of a file as a read, so
- * a leaf's Edit after `sed -n` is refused as unread unless the folder is added with `--add-dir`.
+ * a leaf's Edit after `sed -n` is refused as unread unless the folder is added with `--add-dir`. `run` runs the git
+ * that finds the main checkout.
  */
-export function unitWorktreesDir(root: string): string {
-  return join(mainCheckoutRoot(root), tmpRel("worktrees"));
+export function unitWorktreesDir(root: string, run: GitRun = git): string {
+  return join(mainCheckoutRoot(root, run), tmpRel("worktrees"));
 }
 
 /**

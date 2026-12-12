@@ -3,7 +3,7 @@
 // store, the copy of the branch's tip a landing by hand makes first, and the branch's run-state folder kept off `main`;
 // and `--land` of a story a session build claimed: its cost, its retro gate and pack, and its journal as `session`.
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
@@ -27,6 +27,7 @@ import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } fro
 import { watchStory } from "./run-story-watch.ts";
 import { LANDING_SETTINGS } from "../run-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { commitFiles, testClone, writeFiles } from "./test-repo.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
 describe("run-story landing", () => {
@@ -451,40 +452,21 @@ describe("run-story landing", () => {
       assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
       return r.out;
     };
-    const write = (file: string, text: string): void => {
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, text);
-    };
-    const commit = (message: string): void => {
-      run(root, "add", "--", "a.txt", "b.txt", "docs");
-      run(root, "commit", "-q", "-m", message);
-    };
     const files = (ref: string): string[] => run(root, "ls-tree", "-r", "--name-only", ref).split("\n");
     const record = relative(root, runRecordFile(root, "w"));
     const log = relative(root, runLogFile(root, "w"));
     try {
-      // The main checkout, with a bare `origin`; the story's file is on `main`, as `put` wrote it.
-      const origin = join(side, "origin.git");
+      // The main checkout, with a bare `origin`, takes a testClone's git folder; the story's file is on `main`, as `put` wrote it.
+      const story = "docs/backlog/stories/w.md";
+      const { root: made, origin } = testClone({ files: { "a.txt": "1\n", "b.txt": "1\n", [story]: readFileSync(join(root, story), "utf8") } });
+      cpSync(join(made, ".git"), join(root, ".git"), { recursive: true });
+      writeFiles(root, { "a.txt": "1\n", "b.txt": "1\n" });
       const wt = join(side, "wt");
-      run(side, "init", "-q", "--bare", "-b", "main", origin);
-      run(root, "init", "-q", "-b", "main");
-      for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) run(root, "config", key, value);
-      run(root, "remote", "add", "origin", origin);
-      write(join(root, "a.txt"), "1\n");
-      write(join(root, "b.txt"), "1\n");
-      commit("main");
-      run(root, "push", "-q", "origin", "main");
       // The session's branch: its work, with the record file and the log in the run-state folder, pushed to `origin`.
-      run(root, "checkout", "-q", "-b", "run/w");
-      write(join(root, "a.txt"), "2\n");
-      write(join(root, record), branchFileText("w", onBranch(RETRO)));
-      write(join(root, log), "10:01 phase P1 started\n");
-      commit("the session's work, its record and its log");
-      run(root, "push", "-q", "origin", "run/w");
-      run(root, "checkout", "-q", "main");
-      run(root, "branch", "-q", "-D", "run/w");
-      write(join(root, "b.txt"), "2\n");
-      commit("main moves");
+      commitFiles(root, { "a.txt": "2\n", [record]: branchFileText("w", onBranch(RETRO)), [log]: "10:01 phase P1 started\n" }, "the session's work, its record and its log");
+      run(root, "push", "-q", "origin", "main:run/w");
+      run(root, "reset", "-q", "--hard", "origin/main");
+      commitFiles(root, { "b.txt": "2\n" }, "main moves");
       const tip = run(root, "rev-parse", "origin/run/w");
       assert.deepEqual([files(tip).includes(record), files(tip).includes(log)], [true, true], "the branch holds both");
 

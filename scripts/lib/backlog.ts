@@ -342,11 +342,11 @@ function decidedByAgentText(text: string): string | null {
  * from the record. Never throws on content: a record that does not parse is a problem, and so is a file that still
  * holds state of its own (`BacklogFiles.legacy`), which is read past. `now` is the caller's clock, whose day `defer_until`
  * is read against. Throws what `storeFor` throws for a root with no
- * store.
+ * store. `git` finds the store when none is open, the real one by default.
  */
-export function loadBacklog(root: Checkout, now: Date): Backlog {
+export function loadBacklog(root: Checkout, now: Date, git?: GitRun): Backlog {
   const files = loadFiles(root, now);
-  const { records, bad } = recordsOf(root, files.stories.map((s) => s.id), [...files.epics.keys()]);
+  const { records, bad } = recordsOf(root, files.stories.map((s) => s.id), [...files.epics.keys()], git);
   // A story whose record does not parse has no status to show, so it is left out as a file that does not parse is.
   const unread = new Set(bad.filter((b) => b.subject.kind === "story").map((b) => b.subject.id));
   const backlog = joinBacklog({ ...files, stories: files.stories.filter((s) => !unread.has(s.id)) }, records);

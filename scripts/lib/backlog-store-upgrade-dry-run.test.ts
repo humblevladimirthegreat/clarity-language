@@ -10,9 +10,9 @@ import { createStore, openStore, STORE_VERSION, type StoreUpgrade, storeVersion 
 import { upgradeDryRun } from "./backlog-store-upgrade-dry-run.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git, type GitRun } from "./git-run.ts";
 import { storyId } from "./plan-paths.ts";
 import { processStartTicks, writeLock } from "./runner-lock.ts";
+import { testRepo } from "./test-repo.ts";
 
 // test-process: own
 
@@ -27,11 +27,10 @@ describe("upgradeDryRun", () => {
   let file: string;
   /** Git as it answers in a main checkout: `rev-parse --git-common-dir` prints `.git`. Any other command throws. */
   const inRepo = () => mockGit({ "rev-parse --git-common-dir": ".git\n" });
-  /** A folder that `mainCheckout` takes: with `init`, a real repository, else only its `.git` folder. */
-  const checkout = (init?: GitRun): MainCheckout => {
+  /** A folder that `mainCheckout` takes: only its `.git` folder. */
+  const checkout = (): MainCheckout => {
     const dir = mkdtempSync(join(tmpdir(), "backlog-store-upgrade-dry-run-"));
-    if (init) assert.deepEqual(init(dir, "init", "-q", "-b", "main"), { ok: true, out: "" });
-    else mkdirSync(join(dir, ".git"));
+    mkdirSync(join(dir, ".git"));
     return mainCheckout(dir);
   };
   /** Makes `at` the checkout the helpers below seed and read. */
@@ -118,7 +117,7 @@ describe("upgradeDryRun", () => {
   });
 
   it("runs from `migrate` in a real repository with a runner alive, with the code's own steps, while `migrate --write` is refused", () => {
-    use(checkout(git));
+    use(mainCheckout(testRepo({ prefix: "backlog-store-upgrade-dry-run-" })));
     seed(V - 1);
     const pidStart = processStartTicks(process.ppid);
     writeLock(root, { pid: process.ppid, ...(pidStart === null ? {} : { pidStart }), started: AT, merged: [], stories: [] });

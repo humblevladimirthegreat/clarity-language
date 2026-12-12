@@ -34,7 +34,6 @@ import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFi
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { git, gitWithEnv } from "./git-run.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 
 /** The git of a folder that is no checkout: every `git log` of a first commit fails, as it would there. */
@@ -466,20 +465,15 @@ describe("backlog: next", () => {
     const files = [epic("a.md", "**Priority:** 1\n\nThe first epic's own design, unlike any other.\n"), epic("z.md", "**Priority:** 1\n\nA second, quite different body of text.\n")];
     const b = checkout([story("a1", { epic: "a.md" }), story("z1", { epic: "z.md" })], files);
     assert.equal(next(b, { git: noGit }).story?.id, "a1");
-    // The one real repo of this file, for firstCommit's wiring: z.md is committed a month before a.md.
-    const commit = (date: string, ...paths: string[]) => {
-      const dated = gitWithEnv({ GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date }).git;
-      for (const args of [["add", ...paths], ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", date]])
-        assert.equal(dated(b.root, ...args).ok, true);
-    };
-    assert.equal(git(b.root, "init", "-q").ok, true);
-    commit("2026-01-01T00:00:00Z", `${EPICS_DIR}/z.md`);
-    commit("2026-02-01T00:00:00Z", "-A");
-    const again = loadBacklog(b.root, new Date());
-    again.today = "2026-12-05";
+    // firstCommit's `git log`, as git prints it when z.md is committed on 2026-01-01 and a.md on 2026-02-01.
+    const run = mockGit({
+      [`log --follow --format=%ct -- ${EPICS_DIR}/z.md`]: "1767225600",
+      [`log --follow --format=%ct -- ${EPICS_DIR}/a.md`]: "1769904000",
+    });
     // An epic whose record has no time is ordered by its file's first commit.
-    for (const e of again.epics.values()) e.created = null;
-    assert.equal(next(again).story?.id, "z1");
+    for (const e of b.epics.values()) e.created = null;
+    assert.equal(next(b, { git: run }).story?.id, "z1");
+    assert.deepEqual(gitCalls(run).sort(), ["a.md", "z.md"].map((f) => `log --follow --format=%ct -- ${EPICS_DIR}/${f}`));
   });
 
   it("breaks a tie by `created` where it is set, and a top-level one by the first commit where it is not", () => {

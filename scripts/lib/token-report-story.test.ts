@@ -282,10 +282,13 @@ describe("resolveStory's state", () => {
     const dir = makeRoot();
     try {
       writeFileSync(join(dir, "three.state.json"), JSON.stringify(FILED));
-      for (const three of [resolveStory(root3, "three", projects), withNoStore(() => (forgetStore(root3), resolveStory(root3, "three", projects)))]) {
+      // Git finds no clone's store in a folder outside any repository: its message, from a real run in one.
+      const run = mockGit({ "rev-parse --git-common-dir": gitFail("fatal: not a git repository (or any of the parent directories): .git") });
+      for (const three of [resolveStory(root3, "three", projects, undefined, run), withNoStore(() => (forgetStore(root3), resolveStory(root3, "three", projects)))]) {
         assert.deepEqual(three.state, FILED);
         assert.deepEqual(three.sessions.map((s) => s.id), ["f0000000-3"]);
       }
+      assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir"]);
     } finally {
       removeRoot();
     }

@@ -12,6 +12,7 @@ import { memoryStore, openStore, type Store, type StoreDump, STORE_VERSION } fro
 import { type GitAnswer, gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { git as realGit, type GitInputRun, type GitResult } from "./git-run.ts";
 import { phaseName } from "./plan-paths.ts";
+import { testBareRepo, testRepo } from "./test-repo.ts";
 
 // test-process: own
 
@@ -198,11 +199,8 @@ describe("a store's backup and restore in a real clone", () => {
   };
 
   it("pushes the backup to origin, counts nothing behind, and restores the same records and events", () => {
-    const origin = join(dir, "origin.git");
-    const clone = join(dir, "clone");
-    must(dir, "init", "-q", "--bare", "--template=", origin);
-    must(dir, "init", "-q", "--template=", clone);
-    must(clone, "remote", "add", "origin", origin);
+    const origin = testBareRepo();
+    const clone = testRepo({ origin });
     const store = filled();
     assert.equal(backupBehind(clone), null, "no snapshot yet");
     const backup = backupStore(clone, store);

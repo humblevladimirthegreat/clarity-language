@@ -11,18 +11,11 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import type { Subject } from "./backlog-store-for.ts";
 import { EPICS_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
-import { git, type GitRun } from "./git-run.ts";
+import type { GitRun } from "./git-run.ts";
 import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
-
-/** git's output in `cwd`, or a throw when it fails. */
-function must(cwd: string, ...args: string[]): string {
-  const r = git(cwd, ...args);
-  if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.out}`);
-  return r.out;
-}
 
 const ID = storyId("2026-12-01-pick");
 const EPIC = "e.md";
@@ -52,9 +45,15 @@ const EPIC_PARK: NewPark = {
 
 const story = (): Story => ({ status: "todo", epic: EPIC, priority: 1, after: [], related: [], size: 1, defer_until: null, id: storyId(ID), body: "The part.\n" });
 
-/** A git whose commit of a tracked file succeeds, or fails with `commit` when given. */
+/** The commit `committing`'s `rev-parse HEAD` names. */
+const HEAD = "6c5a5d2d4bbe51a607c94c35d8fb31549a61ec1e";
+
+/**
+ * A git whose commit of a tracked file succeeds, or fails with `commit` when given: the answers real git gives
+ * `commitFiles` (main-commit.ts, whose own test commits in a real repo).
+ */
 const committing = (commit: string | ReturnType<typeof gitFail> = ""): GitMock =>
-  mockGit({ "ls-files": (args) => `100644 ${"1".repeat(40)} 0\t${args.at(-1)}\0`, add: "", commit, "rev-parse HEAD": "c0ffee", "update-index": "" });
+  mockGit({ "ls-files": (args) => `100644 587be6b4c3f93f93c489c0111bba5596147a26cb 0\t${args.at(-1)}\0`, add: "", commit, "rev-parse HEAD": HEAD, "update-index": "" });
 
 /** The `git commit` of `path` with `message`, as `commitFiles` runs it. */
 const commitOf = (message: string, path: string): string => `commit --only --quiet -m ${message} -- ${path}`;
@@ -85,19 +84,13 @@ describe("decide", () => {
   });
 
   it("run twice for one decision, adds one answer line and one event", () => {
-    // The one real repository of this file, for the wiring of the commit.
-    must(root, "init", "-q", "-b", "main");
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-    must(root, "add", "-A");
-    must(root, "commit", "-q", "-m", "fixture");
-    const commits = (): number => Number(must(root, "rev-list", "--count", "HEAD"));
-    const first = decide(root, { target: ID, n: 1, answer: { accept: true } }, "user", deps(git));
+    const run = committing();
+    const first = decide(root, { target: ID, n: 1, answer: { accept: true } }, "user", deps(run));
     assert.ok(first.ok, JSON.stringify(first));
-    assert.ok(first.commit);
+    assert.equal(first.commit, HEAD);
     assert.deepEqual(first.answered, [1]);
     assert.equal(first.lifted, false);
-    assert.equal(must(root, "log", "-1", "--format=%s"), `${ID}: user decision 1`);
-    const second = decide(root, { target: ID, n: 1, answer: { text: "B, after all" } }, "user", deps(git));
+    const second = decide(root, { target: ID, n: 1, answer: { text: "B, after all" } }, "user", deps(run));
     assert.ok(second.ok, JSON.stringify(second));
     assert.equal(second.commit, null);
     assert.deepEqual(second.already, [1]);
@@ -105,7 +98,8 @@ describe("decide", () => {
     assert.equal(text.match(/\*\*User decision \(2026-12-10\):\*\* A\./g)?.length, 1);
     assert.ok(!text.includes("B, after all"));
     assert.equal(answers({ kind: "story", id: ID }), 1);
-    assert.equal(commits(), 2);
+    // One commit in all: the second run finds the answer in the file and runs no git.
+    assert.deepEqual(gitCalls(run), [`ls-files -s -z -- ${STORY_REL}`, `add --all -- ${STORY_REL}`, commitOf(`${ID}: user decision 1`, STORY_REL), "rev-parse HEAD"]);
     assert.deepEqual(storyPark()!.decisions[0]!.answer, { text: "A.", accepted: true, at: NOW.toISOString() });
   });
 

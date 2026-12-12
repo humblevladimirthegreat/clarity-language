@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { after, before, describe, it, mock, type Mock } from "node:test";
+import { describe, it, mock, type Mock } from "node:test";
 
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, hasSnapshot, pushSnapshot, readSnapshot, readSnapshotEvents, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
 import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import { gitInput, type GitInputRun, gitRaw, type GitResult } from "./git-run.ts";
+import { testRepo } from "./test-repo.ts";
 
 // test-process: own
 
@@ -219,15 +219,8 @@ describe("backlog-snapshot: the ref", () => {
   });
 
   describe("in a real repository", () => {
-    let repo: string;
-    before(() => {
-      repo = mkdtempSync(join(tmpdir(), "backlog-snapshot-"));
-    });
-    after(() => rmSync(repo, { recursive: true, force: true }));
-
     it("commits a snapshot, reads back its files and its events, and leaves the checkout's status clean", () => {
-      const init = gitRaw(repo, "init", "-q", "--template=");
-      assert.ok(init.ok, init.out);
+      const repo = testRepo();
       const first = commitSnapshot(repo, dumpToFiles(DUMP), "backlog snapshot 1");
       assert.ok(first.ok && first.made, JSON.stringify(first));
       assert.deepEqual(commitSnapshot(repo, dumpToFiles(LATER), "backlog snapshot 2", { run: gitRaw, input: gitInput }), { ok: true, commit: gitRaw(repo, "rev-parse", SNAPSHOT_REF).out.trim(), made: true });

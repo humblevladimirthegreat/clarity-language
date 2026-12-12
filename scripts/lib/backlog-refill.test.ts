@@ -12,7 +12,6 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { git } from "./git-run.ts";
 import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -27,13 +26,6 @@ describe("backlog-refill: writeRefill", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
-
-  /** Runs git in `root` and asserts it succeeds; its output, trimmed. */
-  const must = (root: string, ...args: string[]): string => {
-    const r = git(root, ...args);
-    assert.equal(r.ok, true, r.out);
-    return r.out;
-  };
 
   /** A checkout with standing epic `opt.md` (no **Source:**), standing epic `fu.md` whose Source has no items, and plain epic `plain.md`, and an empty store; no repository. */
   function checkout(): MainCheckout {
@@ -50,19 +42,12 @@ describe("backlog-refill: writeRefill", () => {
     return root;
   }
 
-  /** `checkout()` as a git repo with the files committed: the one real repository of this file, for `writeRefill`'s wiring. */
-  function repo(): MainCheckout {
-    const root = checkout();
-    rmSync(join(root, ".git"), { recursive: true });
-    must(root, "init", "-q", "-b", "main");
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
-    must(root, "add", "-A");
-    must(root, "commit", "-q", "-m", "fixture");
-    return root;
-  }
-
-  /** A git whose commit of a new file succeeds, or fails with `commit` when given. */
-  const committing = (commit: string | ReturnType<typeof gitFail> = ""): GitMock => mockGit({ "ls-files": "", add: "", commit, "rev-parse HEAD": "abc", "update-index": "" });
+  /**
+   * A git whose commit of a new file succeeds, or fails with `commit` when given: the answers real git gives
+   * `commitFiles` (main-commit.ts, whose own test commits in a real repo).
+   */
+  const committing = (commit: string | ReturnType<typeof gitFail> = ""): GitMock =>
+    mockGit({ "ls-files": "", add: "", commit, "rev-parse HEAD": "6c5a5d2d4bbe51a607c94c35d8fb31549a61ec1e", "update-index": "" });
 
   /** The `git commit` `writeRefill` runs for story `id` with `message`. */
   const commitOf = (id: string, message: string): string => `commit --only --quiet -m ${message} -- docs/backlog/stories/${id}.md`;
@@ -75,8 +60,9 @@ describe("backlog-refill: writeRefill", () => {
   };
 
   it("writes a lone refill story with no priority and commits it alone", () => {
-    const root = repo();
-    const r = writeRefill(root, "opt", { today: TODAY });
+    const root = checkout();
+    const run = committing();
+    const r = writeRefill(root, "opt", { today: TODAY, git: run });
     assert.deepEqual(r, { ok: true, id: `opt-refill-${TODAY}`, file: `docs/backlog/stories/opt-refill-${TODAY}.md` });
     const s = read(root, `opt-refill-${TODAY}`);
     assert.equal(s.status, "todo");
@@ -85,9 +71,9 @@ describe("backlog-refill: writeRefill", () => {
     assert.equal(s.standing, "opt.md");
     assert.equal(s.kind, "refill");
     assert.equal(s.cloud, undefined);
-    assert.equal(must(root, "log", "-1", "--format=%s"), `refill opt-refill-${TODAY}: written for opt.md`);
-    assert.equal(must(root, "show", "--name-only", "--format=", "HEAD"), `docs/backlog/stories/opt-refill-${TODAY}.md`);
-    assert.equal(must(root, "status", "--porcelain"), "");
+    const id = `opt-refill-${TODAY}`;
+    const path = `docs/backlog/stories/${id}.md`;
+    assert.deepEqual(gitCalls(run), [`ls-files -s -z -- ${path}`, `add --all -- ${path}`, commitOf(id, `refill ${id}: written for opt.md`), "rev-parse HEAD"]);
     assert.doesNotMatch(readFileSync(join(root, r.ok ? r.file : ""), "utf8"), /"(status|priority)"/, "the file holds no status and no priority");
     assert.equal(storeFor(root).story(storyId(`opt-refill-${TODAY}`)), null, "the writer sends the store nothing");
     assert.deepEqual(validate(loadBacklog(root, new Date())), []);

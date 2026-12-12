@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { gitCalls, mockGit } from "./lib/git-mock.ts";
-import { git } from "./lib/git-run.ts";
 import { tokensOf } from "./outline.ts";
 import { deliver, runProcedure } from "./procedure.ts";
 
@@ -207,16 +206,15 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
     assert.deepEqual(gitCalls(listing), ["ls-files -z -- AGENTS.md :(glob).claude/agents/*.md :(glob)docs/meta/*.md :(glob)docs/meta/procedures/*.md"]);
   });
 
-  it("reads the pages a real repo tracks", () => {
+  it("reads the pages git tracks, not an untracked one beside them", () => {
     const repo = mkdtempSync(join(tmpdir(), "procedure-repo-"));
     try {
       for (const file of [THINGS_FILE, "docs/meta/untracked.md"]) {
         mkdirSync(dirname(join(repo, file)), { recursive: true });
         writeFileSync(join(repo, file), file === THINGS_FILE ? THINGS : OTHER);
       }
-      assert.ok(git(repo, "init", "-q").ok);
-      assert.ok(git(repo, "add", THINGS_FILE).ok);
-      const { lines, errors } = runProcedure(["--runs", "sorter"], repo);
+      // What git lists with things.md added and untracked.md not; lint-meta-docs.test parses the repo's own real listing.
+      const { lines, errors } = runProcedure(["--runs", "sorter"], repo, mockGit({ "ls-files": `${THINGS_FILE}\0` }));
       assert.deepEqual(errors, []);
       assert.equal(lines[0]!.startsWith(`${THINGS_FILE}: 1 section for these files and scripts, `), true);
     } finally {

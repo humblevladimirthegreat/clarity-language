@@ -6,17 +6,18 @@
  * copied: a copy costs a small part of a build. `legacyFiles` writes the same files with no repository, and
  * `legacyGitAnswers` is what git says of the repository, so every test but one reads the fixture through `mockGit`.
  */
-import { cpSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { type Story, storyText } from "./backlog.ts";
 import { LEGACY_CLOUD_DIR } from "./backlog-legacy.ts";
 import { CARRYOVER_COMMIT_NOTE, PRIORITY_COMMIT_PREFIX } from "./backlog-standing.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
-import type { MainCheckout } from "./checkouts.ts";
+import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 import type { GitAnswer } from "./git-mock.ts";
 import { type GitEnv, gitWithEnv } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { TEST_AUTHOR, testRepo } from "./test-repo.ts";
 
 /** A priority a reader should find: its value, who set it, and the ISO time of the commit that set it. */
 export type FixturePriority = { value: number; by: string; at: string };
@@ -47,9 +48,10 @@ const BODY = ["# The story", "", "The first paragraph says what the story is for
 /** What to leave out of the fixture: the story whose state file does not fit its status, or the cloud record and the run branch on the remote. */
 export type LegacyFixtureOptions = { misfit?: boolean; blocking?: boolean };
 
-/** Runs git in `root`, with `env` added to this process's; throws when git fails. */
-function gitIn(root: string, args: string[], env: GitEnv = {}): void {
-  const r = gitWithEnv(env).git(root, ...args);
+/** Runs git in `root`, with `env` added to this process's and `input` on its stdin when given; throws when git fails. */
+function gitIn(root: string, args: string[], env: GitEnv = {}, input?: string): void {
+  const run = gitWithEnv(env);
+  const r = input === undefined ? run.git(root, ...args) : run.gitInput(root, input, ...args);
   if (!r.ok) throw new Error(`git ${args.join(" ")} failed in ${root} (${r.reason}): ${r.out}`);
 }
 
@@ -74,11 +76,28 @@ function epicIn(root: string, dir: string, name: string, priority: number | null
   writeIn(root, `${dir}/${name}`, [`# ${name}`, "", ...(priority === null ? [] : [`**Priority:** ${priority}`]), "**Depends on:** nothing", "", "## Summary", "", "What the epic is for.", ""].join("\n"));
 }
 
+/** A commit's message: `subject`, with a Claude co-author trailer when `ai`. */
+const messageOf = (subject: string, ai = false): string => (ai ? `${subject}\n\nCo-Authored-By: Claude <noreply@anthropic.com>` : subject);
+
 /** Commits everything at `at`, with a Claude co-author trailer when `ai`. */
 function commitIn(root: string, at: string, subject: string, ai = false): void {
   gitIn(root, ["add", "-A"]);
-  gitIn(root, ["commit", "-q", "-m", ai ? `${subject}\n\nCo-Authored-By: Claude <noreply@anthropic.com>` : subject], { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at });
+  gitIn(root, ["commit", "-q", "-m", messageOf(subject, ai)], { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at });
 }
+
+/** Every file under `root` but its git folder, repo-relative and sorted. */
+function filesIn(root: string, rel = ""): string[] {
+  return readdirSync(join(root, rel), { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = rel ? `${rel}/${entry.name}` : entry.name;
+      if (path === ".git") return [];
+      return entry.isDirectory() ? filesIn(root, path) : [path];
+    })
+    .sort();
+}
+
+/** `text` as a `git fast-import` data block: its length in bytes, then the text. */
+const dataBlock = (text: string): string => `data ${Buffer.byteLength(text)}\n${text}\n`;
 
 /** One commit of the fixture's history: its day of January, its subject, whether an AI's, and the files it writes under `root`. */
 type Day = { day: number; subject: string; ai?: boolean; write: (root: string) => void };
@@ -152,37 +171,33 @@ function removeAtExit(root: MainCheckout): MainCheckout {
   return root;
 }
 
-/** A copy of the repository at `from` in a new temp folder named from `prefix`, its index up to date. */
+/** A copy of the repository at `from` in a new temp folder named from `prefix`. */
 function copyOf(from: MainCheckout, prefix: string): MainCheckout {
   const root = tempCheckout(prefix);
-  // Timestamps kept, so the files are older than the index the refresh writes: git never finds them racily clean.
   cpSync(from, root, { recursive: true, preserveTimestamps: true });
-  gitIn(root, ["update-index", "-q", "--refresh"]);
   return root;
 }
 
-/** Builds the base template's repository: the history of days 5 to 10. */
+/**
+ * Builds the base template's repository, the history of days 5 to 10, in a {@link testRepo}: the days' commits in one
+ * `git fast-import`, each the whole tree its day leaves on disk, and one `reset` that fills the index from the last.
+ */
 function buildBase(): MainCheckout {
-  const root = removeAtExit(tempCheckout("backlog-legacy-base-"));
-  const git = (args: string[]): void => gitIn(root, args);
-
-  // No sample hooks, and below one pack for the loose objects: fewer files for each copy.
-  git(["init", "-q", "-b", "main", "--template="]);
-  git(["config", "user.name", "t"]);
-  git(["config", "user.email", "t@t"]);
-  git(["config", "commit.gpgsign", "false"]);
-  git(["config", "core.hooksPath", "/dev/null"]);
-  // No repack in the background after a commit, in the template or a copy.
-  git(["config", "maintenance.auto", "false"]);
-
-  for (const day of DAYS) {
+  const root = mainCheckout(testRepo({ prefix: "backlog-legacy-base-" }));
+  const who = `${TEST_AUTHOR.name} <${TEST_AUTHOR.email}>`;
+  const stream = DAYS.map((day) => {
     day.write(root);
-    commitIn(root, DAY(day.day), day.subject, day.ai);
-  }
-
-  git(["repack", "-a", "-d", "-q"]);
+    const at = `${Date.parse(DAY(day.day)) / 1000} +0000`;
+    const files = filesIn(root).map((path) => `M 100644 inline ${path}\n${dataBlock(readFileSync(join(root, path), "utf8"))}`);
+    return [`commit refs/heads/main\n`, `author ${who} ${at}\n`, `committer ${who} ${at}\n`, dataBlock(`${messageOf(day.subject, day.ai)}\n`), "deleteall\n", ...files].join("");
+  });
+  gitIn(root, ["fast-import", "--quiet"], {}, `${stream.join("\n")}\ndone\n`);
+  gitIn(root, ["reset", "-q"]);
   return root;
 }
+
+/** The commit `main` names in the repository at `root`, read from its loose ref. */
+const mainTip = (root: string): string => readFileSync(join(root, ".git/refs/heads/main"), "utf8");
 
 /** The template for one set of options: a copy of the base with day 11 and the remote added. */
 function variant(misfit: boolean, blocking: boolean): MainCheckout {
@@ -195,17 +210,17 @@ function variant(misfit: boolean, blocking: boolean): MainCheckout {
     templates.set("base", base);
   }
   const root = removeAtExit(copyOf(base, "backlog-legacy-template-"));
-  const git = (args: string[]): void => gitIn(root, args);
 
   if (misfit) {
     MISFIT_DAY.write(root);
     commitIn(root, DAY(MISFIT_DAY.day), MISFIT_DAY.subject);
   }
 
-  // Not in the history: a cloud record and remote branches, one of them a run's.
+  // Not in the history: a cloud record and remote branches, one of them a run's, written as the loose refs git keeps.
   if (blocking) cloudIn(root);
-  git(["update-ref", "refs/remotes/origin/main", "HEAD"]);
-  if (blocking) git(["update-ref", "refs/remotes/origin/run/planned", "HEAD"]);
+  const remote = join(root, ".git/refs/remotes/origin");
+  writeIn(remote, "main", mainTip(root));
+  if (blocking) writeIn(remote, "run/planned", mainTip(root));
   templates.set(key, root);
   return root;
 }

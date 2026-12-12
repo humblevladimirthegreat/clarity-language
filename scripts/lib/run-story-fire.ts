@@ -20,13 +20,16 @@ export type Routine = { id: string; token: string };
 
 export type FireResult = { ok: true; session: string; url: string } | { ok: false; message: string };
 
-/** The routine's id and token, from `env` or else the main checkout's `.env`; a message naming the first missing key. */
-export function routineEnv(cwd: string, env: NodeJS.ProcessEnv = process.env): Routine | string {
+/**
+ * The routine's id and token, from `env` or else the main checkout's `.env` (`envFile` names it, from `cwd`); a
+ * message naming the first missing key.
+ */
+export function routineEnv(cwd: string, env: NodeJS.ProcessEnv = process.env, envFile: (cwd: string) => string = mainEnvFile): Routine | string {
   let dotenv: Record<string, string> | undefined;
   const read = (key: string): string | undefined => {
     const own = env[key]?.trim();
     if (own) return own;
-    dotenv ??= readEnvFile(mainEnvFile(cwd));
+    dotenv ??= readEnvFile(envFile(cwd));
     return dotenv[key]?.trim() || undefined;
   };
   const id = read(ROUTINE_ID_ENV);

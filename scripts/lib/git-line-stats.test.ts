@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -9,6 +9,7 @@ import { recordStart, sessionField } from "../conduct.ts";
 import { countDiff, gitHead, lineKinds, pathKind, sessionLineStats, type LineKind } from "./git-line-stats.ts";
 import { git, gitRaw } from "./git-run.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { testRepo } from "./test-repo.ts";
 
 const HEAD = "a".repeat(40);
 const START = "b".repeat(40);
@@ -108,18 +109,15 @@ describe("git line stats", () => {
   });
 
   it("reads a real repo: head, commits since the start head, and a moved block", () => {
-    const dir = mkdtempSync(join(tmpdir(), "git-line-stats-"));
+    const block = Array.from({ length: 20 }, (_, i) => `  const value${i} = computeSomething(${i}, "moved block line");`);
+    const dir = testRepo({
+      files: { "src/a.ts": ["export function a() {", ...block, "}", ""].join("\n"), "src/b.ts": ["export function b() {", "}", ""].join("\n") },
+      message: "start",
+    });
     const run = (...args: string[]) => {
-      const r = git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args);
+      const r = git(dir, ...args);
       assert.ok(r.ok, r.out);
     };
-    run("init", "-q");
-    mkdirSync(join(dir, "src"));
-    const block = Array.from({ length: 20 }, (_, i) => `  const value${i} = computeSomething(${i}, "moved block line");`);
-    writeFileSync(join(dir, "src/a.ts"), ["export function a() {", ...block, "}", ""].join("\n"));
-    writeFileSync(join(dir, "src/b.ts"), ["export function b() {", "}", ""].join("\n"));
-    run("add", ".");
-    run("commit", "-qm", "start");
     const start = gitHead(dir) ?? "";
     assert.match(start, /^[0-9a-f]{40}$/);
     writeFileSync(join(dir, "src/a.ts"), ["export function a() {", "}", ""].join("\n"));

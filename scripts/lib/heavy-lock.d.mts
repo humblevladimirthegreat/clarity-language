@@ -41,7 +41,8 @@ export function heavySlotCount(env?: NodeJS.ProcessEnv): number;
 export function heavySlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
-export function holdHeavyLock(root: string, options?: HoldOptions): Promise<void>;
+/** `run` runs git, for the lock and slot paths. */
+export function holdHeavyLock(root: string, options?: HoldOptions & { run?: GitRun }): Promise<void>;
 export function recallLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function holdRecallLock(root: string, options?: HoldOptions): Promise<void>;
 export function harnessLockPath(root: string, name: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;

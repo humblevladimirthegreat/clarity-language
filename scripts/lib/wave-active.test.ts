@@ -7,6 +7,7 @@ import { after, before, describe, it } from "node:test";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { git } from "./git-run.ts";
 import { recordUnitOwner } from "./heavy-lock.mjs";
+import { testRepo } from "./test-repo.ts";
 import { fullRunRefusal, inUnitWorktree, unitWorktreePaths, waveActive } from "./wave-active.ts";
 
 describe("unitWorktreePaths", () => {
@@ -40,7 +41,8 @@ function withoutLockEnv(body: () => void): void {
   }
 }
 
-// A throwaway repository in the OS temp directory, with a run checkout and its unit: the wiring, through the real git.
+// A throwaway repository with a run checkout and its unit: the wiring, through the real git, whose
+// `worktree list --porcelain` the module reads.
 describe("waveActive in a real repository", () => {
   const run = (cwd: string, ...args: string[]): void => {
     const r = git(cwd, ...args);
@@ -48,22 +50,16 @@ describe("waveActive in a real repository", () => {
   };
 
   it("counts a unit of the run checkout for it, not for the main checkout", () => {
-    const repo = realpathSync(mkdtempSync(join(tmpdir(), "wave-active-")));
-    try {
-      run(repo, "init", "--quiet", "-b", "main");
-      run(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
-      const a = join(repo, "run-a");
-      const unit = join(repo, "tmp", "worktrees", "run-a.U1");
-      run(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
-      run(a, "worktree", "add", "--quiet", "-b", "unit/run-a.U1", unit);
-      recordUnitOwner(unit, a);
-      withoutLockEnv(() => {
-        assert.equal(waveActive(a), true);
-        assert.equal(waveActive(repo), false);
-      });
-    } finally {
-      rmSync(repo, { recursive: true, force: true });
-    }
+    const repo = testRepo({ message: "init", prefix: "wave-active-" });
+    const a = join(repo, "run-a");
+    const unit = join(repo, "tmp", "worktrees", "run-a.U1");
+    run(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
+    run(a, "worktree", "add", "--quiet", "-b", "unit/run-a.U1", unit);
+    recordUnitOwner(unit, a);
+    withoutLockEnv(() => {
+      assert.equal(waveActive(a), true);
+      assert.equal(waveActive(repo), false);
+    });
   });
 });
 

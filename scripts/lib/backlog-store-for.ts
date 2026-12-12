@@ -48,7 +48,7 @@ function drop(key: string): void {
  * opens a store older than the code for reading (`openClone`); it counts only on the call that opens the store, as
  * does `git`, the git that finds the clone's store (the real one when not given).
  */
-export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun } = {}): BacklogStore {
+export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun | undefined } = {}): BacklogStore {
   const key = resolve(root);
   const have = kept.get(key);
   if (have) return have.store;
@@ -80,10 +80,10 @@ export type { Subject } from "./backlog-store.ts";
 /**
  * The records of `root`'s store for a reader that never throws on content. Every record, when all of them parse.
  * When one does not, the record of each story in `stories` and of each epic in `epics` (file names with `.md`) that
- * does, and each one that does not under `bad`.
+ * does, and each one that does not under `bad`. `git` finds the store when none is open (`storeFor`), the real one by default.
  */
-export function recordsOf(root: string, stories: readonly StoryId[], epics: readonly EpicFile[]): { records: BacklogRecords; bad: BadRecord[] } {
-  const store = storeFor(root);
+export function recordsOf(root: string, stories: readonly StoryId[], epics: readonly EpicFile[], git?: GitRun): { records: BacklogRecords; bad: BadRecord[] } {
+  const store = storeFor(root, { git });
   try {
     return { records: store.all(), bad: [] };
   } catch (e) {
@@ -110,9 +110,10 @@ const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
 
 /**
  * Story `id`'s lifecycle in the store of `root`, flat and without its status, in the shape of a `StoryState`; `{}` for a
- * story with no record. A record that does not parse throws the store's `StoreRecordError`.
+ * story with no record. A record that does not parse throws the store's `StoreRecordError`. `git` finds the store when
+ * none is open (`storeFor`), the real one by default.
  */
-export function stateOf(root: string, id: StoryId): StoryState {
-  const record = storeFor(root).story(id);
+export function stateOf(root: string, id: StoryId, git?: GitRun): StoryState {
+  const record = storeFor(root, { git }).story(id);
   return record ? saveParts({ id, spec: NO_SPEC, life: record.life }).state : {};
 }
