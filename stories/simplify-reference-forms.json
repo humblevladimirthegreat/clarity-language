@@ -12,25 +12,6 @@
     "finished": [
       "1"
     ],
-    "held": {
-      "at": "2026-12-12",
-      "by": "simplify-hooks-relations-readings",
-      "paths": [
-        "docs/meta/unassigned-reserved.md",
-        "src/**/*.generated.ts",
-        "src/grammar/ids.generated.ts",
-        "src/grammar/types.ts",
-        "src/parse/discourse-slots.ts",
-        "src/parse/enforce-binding.ts",
-        "src/parse/enforce-word.ts",
-        "src/parse/invalid-forms.test.ts",
-        "src/parse/morph-gloss.test.ts",
-        "src/parse/resolve.test.ts",
-        "src/parse/resolve.ts",
-        "src/parse/types.ts"
-      ],
-      "why": "drift"
-    },
     "phase": "2",
     "phases": [
       "1",
@@ -38,7 +19,8 @@
     ],
     "rest": false,
     "sessions": [
-      "f26ad146-8909-4b99-ad33-a2add02a4878"
+      "f26ad146-8909-4b99-ad33-a2add02a4878",
+      "7d7dd4b9-ba0c-409e-a05a-908afdfbde2c"
     ],
     "spent": [
       {
@@ -55,6 +37,20 @@
         "shared": true,
         "step": "phase 1",
         "usd": 6.25
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 67
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0.21
       }
     ],
     "status": "running",
