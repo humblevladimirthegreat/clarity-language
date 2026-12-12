@@ -80,6 +80,10 @@
       "score-helper": 2100,
       "suggest": 400
     },
+    "docs/meta/procedures/fresh-reader.md": {
+      "(core)": 100,
+      "run-test": 900
+    },
     "docs/meta/procedures/ideas.md": {
       "(core)": 100,
       "move-document": 650,

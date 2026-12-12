@@ -62,6 +62,7 @@
     "english-helper": "node scripts/english-helper.mjs",
     "english-helper-recall": "tsx scripts/english-helper-recall.ts",
     "english-helper-eval": "tsx scripts/english-helper-eval.ts",
+    "fresh-reader": "tsx scripts/fresh-reader.ts",
     "english-helper-wordnet": "tsx scripts/english-helper-wordnet.ts",
     "flashcards": "tsx scripts/flashcards.ts",
     "peel-band": "tsx scripts/peel-band.ts",

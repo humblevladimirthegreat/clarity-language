@@ -29,7 +29,7 @@ import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
-import { baselineLine, buildCrashed, cleanTreeLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { baselineLine, buildCrashed, VERIFY_JOB_ENV, cleanTreeLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -204,7 +204,7 @@ export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = [], cwd = REPO_ROOT): { code: number; out: string } {
   const result = spawnSync("sh", ["-c", `${command} 2>&1`, ...args], {
     cwd,
-    env: { ...process.env, FORCE_COLOR: "0", ...env },
+    env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", ...env },
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
@@ -216,7 +216,7 @@ function shToFile(command: string, env: NodeJS.ProcessEnv, file: string): { code
   const start = statSync(file).size;
   const fd = openSync(file, "a");
   try {
-    const result = spawnSync("sh", ["-c", command], { cwd: REPO_ROOT, env: { ...process.env, FORCE_COLOR: "0", ...env }, stdio: ["ignore", fd, fd] });
+    const result = spawnSync("sh", ["-c", command], { cwd: REPO_ROOT, env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", ...env }, stdio: ["ignore", fd, fd] });
     return { code: result.status ?? 1, out: stripAnsi(readFileSync(file).subarray(start).toString("utf8")) };
   } finally {
     closeSync(fd);
