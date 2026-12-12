@@ -3195,7 +3195,7 @@
     "reads": []
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "478304189e36",
+    "hash": "9c81eac43764",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -3636,7 +3636,7 @@
     "reads": []
   },
   "src/spec/ir.test.ts": {
-    "hash": "087b93d5ede0",
+    "hash": "d7c386b9176f",
     "reads": []
   },
   "src/spec/prompt.test.ts": {
