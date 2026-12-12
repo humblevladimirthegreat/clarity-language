@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DEFAULT_UNIT_CAP, unitCap } from "./unit-cap.ts";
+import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { DEFAULT_UNIT_CAP, mainEnvFile, unitCap } from "./unit-cap.ts";
 
 describe("unit cap", () => {
   it("reads MAX_WORKERS, 4 when it is unset or empty", () => {
@@ -26,5 +27,13 @@ describe("unit cap", () => {
   it("refuses a value that is not a whole number of at least 1", () => {
     for (const bad of ["0", "-2", "6.5", "eight", "08"]) assert.throws(() => unitCap({ MAX_WORKERS: bad }, {}), /MAX_WORKERS must be a whole number/);
     assert.throws(() => unitCap({}, { MAX_WORKERS: "x" }), /not "x"/);
+  });
+
+  it("reads .env from the main checkout git names, and from the folder itself where git names none", () => {
+    const found = mockGit({ "rev-parse --path-format=absolute --git-common-dir": "/main/.git\n" });
+    assert.equal(mainEnvFile("/main/.claude/worktrees/x", found), "/main/.env");
+    assert.deepEqual(gitCalls(found), ["rev-parse --path-format=absolute --git-common-dir"]);
+    const none = mockGit({ "rev-parse": gitFail("fatal: not a git repository (or any of the parent directories): .git") });
+    assert.equal(mainEnvFile("/no/repo", none), "/no/repo/.env");
   });
 });

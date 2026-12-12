@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../../src/define-cli.mjs";
+import type { GitRun } from "./git-run.ts";
 import { readEnvFile } from "./load-env.ts";
 import { mainRoot, UnitWorktreeError } from "../unit-worktree.ts";
 
@@ -16,11 +17,11 @@ export const DEFAULT_UNIT_CAP = 4;
 
 /**
  * The main checkout's `.env`, which a run or unit worktree does not have (it is gitignored); `cwd`'s own when git
- * cannot name the main checkout.
+ * cannot name the main checkout. `run` is the git that asks, `mainRoot`'s own when not given.
  */
-export function mainEnvFile(cwd: string = process.cwd()): string {
+export function mainEnvFile(cwd: string = process.cwd(), run?: GitRun): string {
   try {
-    return join(mainRoot(cwd), ".env");
+    return join(mainRoot(cwd, run), ".env");
   } catch (error) {
     if (!(error instanceof UnitWorktreeError)) throw error; // git failed: not a git checkout
     return join(cwd, ".env");
