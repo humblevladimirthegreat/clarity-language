@@ -74,7 +74,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 ### Overlay `/y/` — zero-exp
 
-- Beyond the defined zero×exp table (**`y-0e-`**, **`y_0e`**, …): no cheer job.
+- Beyond the defined zero×exp table (**`y-0e-`**, …): no cheer job.
 
 ### Overlay `/x/`
 

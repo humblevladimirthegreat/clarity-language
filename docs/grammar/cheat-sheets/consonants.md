@@ -26,18 +26,20 @@ How consonants are reused. Sounds, names, and digit syllables are on [Sounds and
 
 From the [role letters](/clause#role-letters) table. `/y/` and `/x/` start a turn or keep one going.
 
-| Letter | Job | Stage |
-|--------|-----|-------|
-| [`/z/`](/clause#role-letters) | subject: who acts | B |
-| `/d/` | direct object: who is acted on | B |
-| `/b/` | extra noun: recipient, or the piece after a relation word | B |
-| `/v/` | verb: the action | B |
-| `/ɡ/` | adjective: a property of the noun | B |
-| `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | B |
-| `/h/` | adverb: how, when, where | B |
-| `/th/` | stance: how sure, how known, why, as if | B |
-| [`/y/`](/speech-moves#turn-y) | turn: call, reaction, or speech act | B |
-| [`/x/`](/speech-moves#continue-x) | continue: glue this sentence to the last one | B |
+| Letter | Job | Attach | Stage |
+|--------|-----|--------|-------|
+| [`/z/`](/clause#role-letters) | subject: who acts | head | B |
+| `/d/` | direct object: who is acted on | head | B |
+| `/b/` | extra noun: recipient, or the piece after a relation word | free; `bl-` binds left, to its host | B |
+| `/v/` | verb: the action | head | B |
+| `/ɡ/` | adjective: a property of the noun | binds left, to the noun before it | B |
+| `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | binds right, to that word | B |
+| `/h/` | adverb: how, when, where | free | B |
+| `/th/` | stance: how sure, how known, why, as if | free | B |
+| [`/y/`](/speech-moves#turn-y) | turn: call, reaction, or speech act | — | B |
+| [`/x/`](/speech-moves#continue-x) | continue: glue this sentence to the last one | — | B |
+
+A `gl-` adjective binds right, to the noun after it ([adjectives before the noun](/left-bound-adjectives#left-bound-adjectives)).
 
 On [role pointers](/pronouns#role-pointers) and [role compounds](/roles#role-compounds), the same letters name a part in an earlier event: `z` the doer, `d` the one it happens to, and `b` the extra party.
 

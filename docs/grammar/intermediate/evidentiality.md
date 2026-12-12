@@ -861,6 +861,14 @@ z-Azozon | th-DEDUCED | th-2nd-hand | v-tell | b-Ahelan
 *Azozon must have told Ahelan, going by facts I only heard from someone who was there.*
 :::
 
+**5.** `zahelan thebam vezuyol bazozon. zahelan vozumul.`
+
+::: details Show answer
+z-Ahelan | th-REPORTED | v-tell | b-Azozon . z-Ahelan | v-scream
+
+*Ahelan told Azozon, so they say. Ahelan screamed.* (the scream is hearsay too)
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *There are gray clouds, and there is rain if there are gray clouds; so there is rain, and you could write out every step.* `zerulal vuzuvem thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.` or `zerulal vuzuvem thanam blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`

@@ -159,6 +159,8 @@ Calls and the words that connect a sentence to the one before it use [`/y/`](/sp
 | [Detail on an adjective](/clause#adjective-detail-w) | `zodozel welazem gonumul vowurol.` | *A very angry dog walks.* | B |
 | [Stance on the whole claim](/clause#stance-th) | `thevemem zodozel vowurol.` | *I doubt a dog is walking.* | B |
 
+<PageBreak />
+
 ### Degree words {#degree}
 
 | Slot | Words | English | Stage |
@@ -171,8 +173,6 @@ Calls and the words that connect a sentence to the one before it use [`/y/`](/sp
 | | `waburom` | *sort of* | I |
 | [`/h/`](/very-and-slightly#grading-the-action), on the verb | `haburom` | *kind of* | I |
 | [`/h/`](/restrictors#again), on the verb | `herugom` | *again* | B |
-
-<PageBreak />
 
 ### The extra noun `/b/` {#extra-noun}
 
@@ -187,6 +187,8 @@ Tell the two jobs apart by the word right before the `/b/` word.
 | two relations on one noun | [put one before with `gl-`](/longer-chains#complex-chaining) | `glorel blazozon zagayul gorel blebayol` | *a guard who is both Azozon and the police officer* | I |
 
 A [hook](/longer-chains#complex-chaining) followed by `/b/` means *in* / *at* / *for*, not the person who receives.
+
+<PageBreak />
 
 ## Predication {#predication}
 
@@ -210,8 +212,6 @@ Ageben has no word for *is*. The kind of claim comes from the pattern.
 
 A noun plus a `/ɡ/` word is a [property](/predication#existence) whatever the noun's ending: `zodozel gelazem.` is *A dog is big*, and `zodozer gelazem.` is *The dog is big*. A new noun still introduces its thing.
 
-<PageBreak />
-
 ### Hedging, denying, commanding {#packaging}
 
 | Job | Example | English | Stage |
@@ -222,6 +222,8 @@ A noun plus a `/ɡ/` word is a [property](/predication#existence) whatever the n
 | [Sort of](/label-reach#how-firmly-a-kind-holds) | `zazozon waburom godozel.` | *Azozon is something of a dog.* | I |
 | [Be ADJ!](/more-turn-words#command-property) | `yol guyulom.` | *Be careful!* | I |
 | [Don't be ADJ](/more-turn-words#command-property) | `yul` + `/ɡ/` | | I |
+
+<PageBreak />
 
 ### How far a label reaches {#label-reach}
 

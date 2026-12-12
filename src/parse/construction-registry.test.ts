@@ -73,6 +73,11 @@ describe("construction registry", () => {
       ["zazozon zalazun zal vowurol.", "join.a"],
       ["yel zazozon vowurol.", "force.e"],
       ["zazozon vowurol hual.", "restrictor.always"],
+      // Carried frames and a question inside a supposition (evidentiality.md#carry-forward, notional.md#notional-as-if-framing).
+      ["zalazun thebam vudurul. zalazun veruvol.", "resolve.carry.channel"],
+      ["zalazun theyomazozon vudurul. zalazun vezuvel.", "resolve.carry.holder"],
+      ["zazozon theyum vowurol. zazozon vehohel.", "resolve.carry.notional"],
+      ["zazozon theyum vowurol. yel theyum vozuyel zazozon.", "resolve.supposition"],
     ];
     for (const [input, expected] of cases) {
       const ids = parse(input, undefined, { constructions: true }).constructions ?? [];

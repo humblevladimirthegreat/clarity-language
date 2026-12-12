@@ -263,7 +263,7 @@ With no digits, `-r` is not a resume. Digitless `-r` (`grar`) is like a standalo
 ### Writing (preferred shorthand) {#writing-preferred-shorthand}
 <!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`, `@` = `-n`, `=` = `-r`; none = `-l`) + marker symbol (`+` = `ra`, `-` = `ru`, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`). Long values: groups of at most three mantissa digits, one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
 
-Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and digits of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
+English writes a number as a word (*three*) or in digits (*3*), and Ageben has the same two writings. Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and digits of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
 
 ```text
 [PoS] + [~|@|=]? + [marker] + [body?]
@@ -287,7 +287,7 @@ row number.resumeMarkAlone | word | allowed
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
 -->
 
-These are the same marks, with the same meanings, as on [spans](/spans#writing): `~` soft, `@` proper. A resume uses `=`.
+`~` and `@` are the marks from [spans](/spans#writing), with the same meanings: `~` approximate, `@` proper (a name). A number adds a third mark, `=`, for a resume.
 
 <!-- cheat-sheet: numbers -->
 | Mark | Speech ending | Job | Examples |
@@ -309,7 +309,7 @@ The mark stands for the last letter of the spoken word. `g~+12` is `grabadom`, s
 
 In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*). A hedged named number (both `@` and `~`) is written with `@` only, as on spans. `=` is never combined with another mark. A spelled word shows its ending as the last letter (`gragel`, `gram`) instead of a mark.
 
-The marks sit on a code or a clock time the same way. In Beginner you spelled out a code or a time whose ending was not `-l` (`dreren`, `hrebazathegemom`); in shorthand the mark comes right after the role letter:
+The marks go on a code or a clock time the same way. In Beginner you spelled out a code or a time whose ending was not `-l` (`dreren`, `hrebazathegemom`); in shorthand the mark comes right after the role letter:
 
 > `zazozon d@_7 vayebel.`
 >
@@ -357,7 +357,7 @@ After the marker symbol, write each digit syllable as its Arabic digit: the `do`
 | *(no digit groups)* | *(empty after marker)* `g+`, `g~-`, `g=#`, `d_` |
 | Digit syllables (`ba`…`mo`) | Arabic `0`–`9` |
 
-For long values, break into digit groups of at most three mantissa digits; all groups still sit in one word after a single marker. In speech, a number word stresses the last digit of each group, as a one-group number does ([counts](/numbers#counts)).
+For a long value, split the digits into groups of at most three mantissa digits each; all the groups stay in one word, after a single marker. In speech, a number word stresses the last digit of each group, as a one-group number does ([counts](/numbers#counts)).
 
 #### Starter examples {#starter-examples}
 
@@ -429,7 +429,7 @@ row number.reserved.letterMarker | word | closed
   reject: zazozon debebul g+b12 vozedal.
 -->
 
-English names many things with letters as well as digits: a vitamin (*B12*), a flat (*4B*), a jet (*F-16*). A `_` code may hold letters too. Write each letter in lowercase, in shorthand, as you write the digits: `g_b12`.
+English names many things with letters as well as digits: a vitamin (*B12*), a flat (*4B*), a jet (*F-16*). A `_` code may hold letters too, so you can write and say names like these in Ageben. Write each letter in lowercase, in shorthand, as you write the digits: `g_b12`.
 
 > `zazozon debebul g_b12 vozedal.`
 >
@@ -443,7 +443,7 @@ Say each character as one syllable, after the marker `re`:
 
 - A digit is its digit syllable (`ba` … `mo`).
 - A consonant is its [letter name](letter-names.md#letter-names) (`bu` … `me`, `tho`, `wa`, `yu`). A letter name never sounds like a digit, because it takes the [opposite vowel](/phonology#opposite-vowels): `bu` is *b*, `ba` is *1*.
-- A vowel is its own sound after a short break, the catch in English *uh-oh*. The spelled form writes the break as `'`. Without it, `bu` + `u` would run into one long vowel, and `re` + `o` would sound like another marker.
+- A vowel is its own sound after a short break, the catch in English *uh-oh*. The spelled form writes the break as `'`. Without it, `bu` + `u` would be heard as one long vowel, and `re` + `o` would sound like another marker.
 
 That gives `grebubadol` for `g_b12` above: `g` + `re` + `bu` (*b*) + `ba` (*1*) + `do` (*2*) + `l`. The table adds the other cases: a digit before a letter, a vowel after a consonant and at the start of the code, `th`, and a comma between two fields.
 
@@ -465,7 +465,7 @@ Rules for letters in a code:
 - In a code, `e` is always the vowel letter, never an exponent.
 - A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.
 
-A foreign code keeps its letters when each one has an Ageben letter. English *p*, *t*, *k*, *s*, and *f* are the voiceless sounds of `b`, `d`, `g`, `z`, and `v`, so they take those letters: *F-16* is `z_v16`, and *P2* is `z_b2`. A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans): *FBI* is <code>z@&lt;FBI&gt;</code>.
+A foreign code keeps its letters when each one has an Ageben letter. English *p*, *t*, *k*, *s*, and *f* are made like `b`, `d`, `g`, `z`, and `v` but without the buzz from the throat (they are voiceless), so they take those letters: *F-16* is `z_v16`, and *P2* is `z_b2`. A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans): *FBI* is <code>z@&lt;FBI&gt;</code>.
 
 ### Practice {#intermediate-practice}
 

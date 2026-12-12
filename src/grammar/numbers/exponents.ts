@@ -129,7 +129,7 @@ export const grammar = {
       { anchor: "digitless-exponents.md#how-big", quote: "Other role letters take the same blank: the marker with no digits and `-r`.", why: "a permission; no form is ruled out" },
       { anchor: "digitless-exponents.md#how-big", quote: "Do not confuse that blank with `har`, which has no number marker.", why: "advice: tells two accepted words apart" },
       { anchor: "digitless-exponents.md#exponents", quote: "You never need a separate *times ten to the …* phrase: the size is part of the number word.", why: "advice: no form is ruled out" },
-      { anchor: "digitless-exponents.md#exponents", quote: "A number with no exponent is always the ones place: `gragel` is 3.", why: "a reading claim: the place a number with no exponent counts; no form is ruled out" },
+      { anchor: "digitless-exponents.md#exponents", quote: "A number with no exponent is always read at the ones place: `gragel` is 3.", why: "a reading claim: the place a number with no exponent counts; no form is ruled out" },
       { anchor: "digitless-exponents.md#bare-oom", quote: "For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹", why: "a reading claim: the band a bare OoM covers" },
       { anchor: "digitless-exponents.md#bare-oom", quote: "A bare OoM never gives a count.", why: "a reading claim; no form is ruled out" },
       { anchor: "digitless-exponents.md#group-separator", quote: "On a count, a group with no exponent that is not the last counts in thousands, as an English comma does.", why: "a reading claim: how the groups add up" },

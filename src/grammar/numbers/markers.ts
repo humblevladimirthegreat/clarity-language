@@ -31,7 +31,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "code" }],
       status: "allowed",
       cite: [
-        { anchor: "number-markers.md#letter-codes", quote: "A `_` code may hold letters too." },
+        { anchor: "number-markers.md#letter-codes", quote: "A `_` code may hold letters too, so you can write and say names like these in Ageben." },
         { anchor: "number-markers.md#letter-codes", quote: "In a code, `e` is always the vowel letter, never an exponent." },
       ],
       accept: ["zazozon debebul g_b12 vozedal.", "zazozon debebul grebubadol vozedal.", "zazozon debebul g_1e vozedal."],
