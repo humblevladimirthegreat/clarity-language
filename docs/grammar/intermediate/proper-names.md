@@ -324,7 +324,7 @@ The family name describes the given name, so the person is still one noun in one
 | `zaloln golowon` | [one of a name](#name-instance--ln) | *someone named Alon Olowon* |
 | `zalor` | [resume](/pronouns) | *Alon* (the same person) |
 
-Put the family name first, through [`gl-`](/left-bound-adjectives) (`glolowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
+Put the family name first, as a [`gl-` adjective](/left-bound-adjectives) before the given name (`glolowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
 
 The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om bluvayal golowon` is *the Olowon family’s house*.
 

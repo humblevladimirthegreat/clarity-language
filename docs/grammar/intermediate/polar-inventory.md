@@ -52,7 +52,7 @@ English answers a yes/no question with more than *yes* and *no*: *not that one*,
 
 To learn the six, read the two vowels one at a time. The first vowel names the family: `u` not, `a` add, `o` pass. The second vowel says what you are answering: `o` the claim or the order, `e` this option, `a` the question's own premise. You can also hear the family. Each vowel has its own pitch and `u` is the highest, so the three words of the *not* family [fall](phonotactics.md#phonotactics) and the other three rise.
 
-A claim takes `o`, not `a`, as its second vowel: the six stacks in the table are the whole set of vowel stacks (`ua` `uo` `ue` `ao` `ae` `oe`, each in the order `u`, `a`, `o`, `e`), and `aa` is not one of them.
+To say *yes* to a claim you might take the *add* vowel `a` twice and say `yaal`, but `yaal` is not a word. A claim takes `o`, not `a`, as its second vowel, so *yes* is `yaol`: the six stacks in the table are the whole set of vowel stacks (`ua` `uo` `ue` `ao` `ae` `oe`, each in the order `u`, `a`, `o`, `e`), and `aa` is not one of them.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
