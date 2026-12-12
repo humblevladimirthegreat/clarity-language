@@ -31,7 +31,6 @@ export function logFire(hook, kind, input) {
     const file = fireLogPath();
     mkdirSync(dirname(file), { recursive: true });
     appendFileSync(file, JSON.stringify(line) + "\n");
-  } catch {
-    // Never throw or print: logging must not change what the hook decides.
+  } catch { // fallback: best-effort telemetry; a hook that cannot log must still decide as before, never block the call
   }
 }

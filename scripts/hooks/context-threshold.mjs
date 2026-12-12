@@ -131,8 +131,9 @@ export function lookupChain(tail, current) {
     let entry;
     try {
       entry = JSON.parse(line);
-    } catch {
-      continue;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      continue; // the tail's first line may be cut, and its last may be empty
     }
     const content = entry?.message?.content;
     if (!Array.isArray(content)) continue;

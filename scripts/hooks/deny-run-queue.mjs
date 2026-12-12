@@ -242,8 +242,7 @@ export function storedClaim(cwd, id) {
   } finally {
     try {
       db?.close();
-    } catch {
-      // fallback: best-effort cleanup; a failed close changes nothing that was read.
+    } catch { // fallback: best-effort cleanup; a failed close of a read-only store changes nothing that was read
     }
   }
 }

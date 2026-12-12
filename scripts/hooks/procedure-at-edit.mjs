@@ -223,8 +223,9 @@ function checkoutOf(path) {
   try {
     const cwd = statSync(dir).isDirectory() ? dir : dirname(dir);
     return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return null;
+  } catch (error) {
+    if (error?.status === 128) return null; // git's exit when the folder is not inside a work tree
+    throw error;
   }
 }
 
@@ -261,8 +262,10 @@ export function stateFile(dir, input) {
 function given(file) {
   try {
     return new Set(JSON.parse(readFileSync(file, "utf8")));
-  } catch {
-    return new Set();
+  } catch (error) {
+    // No file yet (ENOENT), or one cut off by a parallel call's write (SyntaxError): nothing given that can be read.
+    if (error?.code === "ENOENT" || error instanceof SyntaxError) return new Set();
+    throw error;
   }
 }
 
