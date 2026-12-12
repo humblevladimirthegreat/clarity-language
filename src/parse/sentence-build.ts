@@ -933,10 +933,11 @@ function buildClause(cst: CstNode): Clause {
   return joinClauseItems(items.map(buildClauseItem), joins.map(lexWordFromToken));
 }
 
+/** The turn's implied act from its answer: the first polar word of a pair (questions.md#polar-particle). */
 function impliedForceFromPolars(polars: LexWord[]): ImpliedForce | undefined {
-  if (polars.length === 0) return undefined;
-  const last = polars[polars.length - 1]!;
-  return last.ending === "m" ? "yam" : "yal";
+  const answer = polars[0];
+  if (!answer) return undefined;
+  return answer.ending === "m" ? "yam" : "yal";
 }
 
 /** One left-edge node with its right-recursive rest ({@link AgebenSentenceParser.leftEdgeForce}) merged in, in order. */

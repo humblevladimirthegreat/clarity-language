@@ -109,7 +109,7 @@ export function defineClauseRules(p: GrammarParser): void {
 
   /**
    * A check-back (`yel yael.`, `yem yaol.`; polar-inventory.md#check-backs): an act word (or a force pair) and polar words, a turn
-   * of its own with no body. Enforce allows one polar word.
+   * of its own with no body. Enforce allows two polar words side by side.
    */
   p.leftEdgeTag = p.RULE("leftEdgeTag", () => {
     p.OPTION(() => p.CONSUME(Force, { LABEL: "LeadForce" }));

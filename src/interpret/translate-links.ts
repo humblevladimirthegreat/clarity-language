@@ -133,10 +133,12 @@ export function pooled(tr: Translator, claim: Claim, reading: Reading): Claim {
  * a discourse hook that adds, rewords or returns (`edge:hook`, {@link KEPT_HOOKS}), and a polar word with no verdict
  * (`ua`, `oe`, `ae`, `ue`, or any polar word on a command or with no reading before it). R4d-2: `ao` / `uo` on any
  * ending (`-r` too, O-4) on a yes / no question or a statement is a verdict on that reading's claim; on a fill question,
- * or a reading with a frame or a list, it stays unused. O-1: *therefore* (`xahom`, gloss `therefore`) names the reading its `cause` starts from.
+ * or a reading with a frame or a list, it stays unused. Of two polar words only the first can be a verdict; the second
+ * goes to the notes. O-1: *therefore* (`xahom`, gloss `therefore`) names the reading its `cause` starts from.
  */
 export function talkOf(tr: Translator, reading: Reading): Talk {
   const out: Talk = { used: [] };
+  let answered = false;
   for (const l of reading.links) {
     if (l.key === "unit:linker" || l.key === "body:topicMarker" || l.key === "slot:tag") {
       out.used.push(l);
@@ -145,6 +147,12 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
     else if (l.key === "edge:polar") {
       const series = l.values?.["series"];
       if (!series) continue;
+      // In two polar words the first is the answer and the second only qualifies it (questions.md#polar-particle).
+      if (answered) {
+        out.used.push(l);
+        continue;
+      }
+      answered = true;
       const to = l.to ? tr.byId.get(l.to) : undefined;
       const force = to?.frames.find((f) => f.key === "edge:force");
       const command = force?.values["series"] === "o" || force?.values["series"] === "u";

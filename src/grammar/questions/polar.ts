@@ -16,7 +16,7 @@ export const grammar = {
         scope: "sentence",
         positions: [
           { name: "calls", slot: { letters: ["y"], endings: ["n"] }, min: 0 },
-          { name: "polar", slot: { set: "parser.POLAR_CONSTRUCTIONS" }, min: 1, max: 1 },
+          { name: "polar", slot: { set: "parser.POLAR_CONSTRUCTIONS" }, min: 1, max: 2 },
           { name: "body", rest: true, min: 0 },
         ],
       },
@@ -28,9 +28,45 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },
         { anchor: "questions.md#polar-particle", quote: "It can stand alone as a whole turn, or it can sit at the start of a turn before a sentence body." },
         { anchor: "questions.md#polar-particle", quote: "When a sentence body follows *yes*, write `yaol` then the body." },
+        { anchor: "questions.md#polar-particle", quote: "A turn can have two polar words, side by side, and no more." },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "Two polar words can stand side by side, with nothing between them, as [two act words](more-turn-words.md#stacked-acts) can." },
       ],
-      accept: ["yaol.", "yaol zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol.", "yalazun yaol zazozon vowurol."],
+      accept: ["yaol.", "yaol zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol.", "yalazun yaol zazozon vowurol.", "yaol yuol.", "zazozon vowurol. yel yaol yuol."],
       reject: [],
+    },
+    // ---- two polar words (D-31 as amended): the same word twice insists; in two different ones the first is the answer
+    // and the second qualifies it, as stacked act words read. Each is a `token.polar` link; `talkOf` (translate-links.ts)
+    // takes the verdict from the first only, and the turn's implied act follows the first word's ending. ----
+    {
+      id: "polar.doubled",
+      idKey: "edge:polar",
+      shape: "word",
+      summary: "the same polar word twice, insisting",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#polar-particle", quote: "Say the same word twice to insist, as English says *no, no*:" },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "The same word twice insists, as a [doubled act word](more-turn-words.md#doubled-act) does:" },
+      ],
+      accept: ["yuol yuol.", "yaol yaol zazozon vowurol.", "yom vowurol zawan. yuel yuel."],
+      reject: [],
+    },
+    {
+      id: "polar.pair",
+      idKey: "edge:polar",
+      shape: "word",
+      summary: "two different polar words: the answer, then a qualifier",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#polar-particle", quote: "The first word is your answer, and the second qualifies it:" },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "The first is your answer: it is the word a check-back asks about, and the one a later turn holds you to." },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "Each word takes its own ending, so `yaol yuom.` is a firm *yes* with a soft *but maybe partly not*." },
+        { anchor: "polar-inventory.md#check-backs", quote: "A check-back can hold [two polar words](#polar-pairs) as well, and it asks about the first one, as an answer's first word is the answer:" },
+      ],
+      accept: ["yel zazozon vowurol. yaol yuol.", "yel zawan venumul huvum. yuol yual.", "yaol yuom.", "zazozon vowurol. yel yaol yuol."],
+      reject: [],
+      differ: [["yel zazozon vowurol. yaol yuol.", "yel zazozon vowurol. yuol yaol."]],
     },
     {
       id: "token.polar",
@@ -50,7 +86,7 @@ export const grammar = {
             title: "A yes / no verdict takes the claim it answers (R4d-2, R4d decision O-4)",
             keys: "`edge:polar` (link) on `ao` / `uo` (its `series`), any ending",
             anchors: "`questions.md#polar-particle`, `polar-inventory.md#polar-endings`",
-            program: "With R the `to` reading (a statement or a yes / no question with no frame but its act word and first mentions, and no list but a negative body, blank, clause or quote) and T its claim, written at R's sites: `ao` gives `holds(T) :- on(Id).`, `uo` row 2's `holds(neg(T)) :- on(Id).` A negative body (R's claim has one list, a plain `u` denial of one item, `yel zazozon veruvol vul.`) flips the verdict, with T the claim with that item: `ao` (*true, they didn't*) gives `holds(neg(T))`, `uo` (*they did*) `holds(T)`. A first mention in T takes the answer's constants and witness lines under `ao`, its kind under `uo` (the verdict's sign, after a negative body's flip). `-r` (*for now*) claims as `-l` and `-m` do, in the shared pool; the word goes to the notes. A body after the particle takes row 1 too. On a fill question, or an R of another shape, the reading stays `unused`",
+            program: "With R the `to` reading (a statement or a yes / no question with no frame but its act word and first mentions, and no list but a negative body, blank, clause or quote) and T its claim, written at R's sites: `ao` gives `holds(T) :- on(Id).`, `uo` row 2's `holds(neg(T)) :- on(Id).` Of two polar words only the first is a verdict; the second takes row 35. A negative body (R's claim has one list, a plain `u` denial of one item, `yel zazozon veruvol vul.`) flips the verdict, with T the claim with that item: `ao` (*true, they didn't*) gives `holds(neg(T))`, `uo` (*they did*) `holds(T)`. A first mention in T takes the answer's constants and witness lines under `ao`, its kind under `uo` (the verdict's sign, after a negative body's flip). `-r` (*for now*) claims as `-l` and `-m` do, in the shared pool; the word goes to the notes. A body after the particle takes row 1 too. On a fill question, or an R of another shape, the reading stays `unused`",
           },
         },
         {
@@ -60,8 +96,8 @@ export const grammar = {
           table: {
             row: 35,
             title: "A polar word with no verdict (R4d-3, R4d decision O-5)",
-            keys: "`edge:polar` (link) on `ua`, `oe`, `ae`, `ue`; any polar word on a command (`yol`, `yul`, `yom`) or with no reading before it",
-            anchors: "`polar-inventory.md#polar-endings`, `polar-inventory.md#answer-command`",
+            keys: "`edge:polar` (link) on `ua`, `oe`, `ae`, `ue`; any polar word on a command (`yol`, `yul`, `yom`) or with no reading before it; the second of two polar words",
+            anchors: "`polar-inventory.md#polar-endings`, `polar-inventory.md#answer-command`, `polar-inventory.md#polar-pairs`",
             program: "No rule: the word goes to the notes and T stays open. Taking up or rejecting an offer (`yael`, `yuel`) is a turn act, not a claim",
           },
         },
@@ -111,8 +147,8 @@ export const grammar = {
     },
 
     // ---- reservations (§ Turn words) ----
-    // A polar word before an act word, or a second one (`enforceForcePair`, enforce-structure.ts, from `enforceResult`):
-    // a count and an order on the left edge, which no field the parser reads states (run-state R5, Fields).
+    // A polar word before an act word, a third one, or a word between two (`enforceForcePair`, enforce-structure.ts, from
+    // `enforceResult`): a count and an order on the left edge, which no field the parser reads states (run-state R5, Fields).
     {
       id: "polarOrder",
       shape: "predicate",
@@ -122,16 +158,17 @@ export const grammar = {
       status: "closed",
       decision: "D-31",
       advice: "An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).",
-      message: "a polar word is one answer or one check-back: not two in a row, and not before an act word (an answer and then a question are two turns)",
+      message: "at most two polar words, side by side, and none before an act word (an answer and then a question are two turns)",
       cite: [
-        { anchor: "questions.md#polar-particle", quote: "A turn has one polar word." },
-        { anchor: "questions.md#polar-particle", quote: "Don't stack two, and don't put one before an act word: an answer followed by a question is two turns." },
-        { anchor: "polar-inventory.md#answer-command", quote: "After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn." },
-        { anchor: "polar-inventory.md#answer-command", quote: "No act word follows it, because a polar word is one answer and a question after it is a second turn." },
-        { anchor: "polar-inventory.md#answer-command", quote: "That is how a polar word [insists](more-turn-words.md#insisting): it is one answer, so you never say it twice." },
+        { anchor: "questions.md#polar-particle", quote: "A turn can have two polar words, side by side, and no more." },
+        { anchor: "questions.md#polar-particle", quote: "Nothing goes between the two words." },
+        { anchor: "questions.md#polar-particle", quote: "Don't put a polar word before an act word either: an answer followed by a question is two turns." },
+        { anchor: "polar-inventory.md#answer-command", quote: "After a polar word plus a body, continue with `/x/`, and write another polar word only in a new turn." },
+        { anchor: "polar-inventory.md#answer-command", quote: "No act word follows it, because an answer and then a question are two turns." },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "A third would start a new turn." },
       ],
-      accept: ["yaol. yel zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol. yuol."],
-      reject: ["yael yal.", "yael yuel.", "yaol yel zazozon vowurol.", "yaol yuol.", "yaol yaol."],
+      accept: ["yaol. yel zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol. yuol.", "yaol yuol.", "yalazun yaol yuol."],
+      reject: ["yael yal.", "yaol yel zazozon vowurol.", "yaol yuol yaol.", "yael yuel yaol.", "yaol yalazun yuol."],
     },
     {
       // D-31's topic-only question. `yel xazozon.` parses (`y-question | x-Azozon`), so the spelling is no reject
@@ -187,6 +224,8 @@ export const grammar = {
       { anchor: "polar-inventory.md#answer-command", quote: "`!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*", why: "an English gloss" },
       { anchor: "polar-inventory.md#answer-command", quote: "After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*).", why: "the reading of the body after `yuol`; *no* is in a gloss" },
       { anchor: "polar-inventory.md#answer-command", quote: "Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.", why: "*no* names an answer; a contrast with `zul` / `vul`" },
+      { anchor: "polar-inventory.md#polar-pairs", quote: "It can pull the other way on the same point: `yaol yuol` is *yes, but partly no*, and `yuol yaol` is *no, but partly yes*.", why: "English glosses of two pairs; *no* names an answer" },
+      { anchor: "polar-inventory.md#polar-pairs", quote: "Or the second word can answer another point: `yaol yuel` is *true, but no thanks*, and `yuol yual` says the claim is false and the question doesn't fit anyway.", why: "English glosses of two pairs; *no* names an answer" },
       { anchor: "polar-inventory.md#confirming-a-negative", quote: "When the question already contains *not* (*Didn’t Azozon run?*), *yes* and *no* still say whether *that claim* matches.", why: "the reading of an answer to a negative question; *no* names an answer" },
       { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "<a id=\"yes-no-single-item-standalone\"></a> <a id=\"under-question\"></a>", why: "markup: anchor ids" },
       { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "A *yes/no* question can also check a *named* item: put a single-item join after `yel` instead of a fill-ask blank.", why: "*no* names an answer; the single-item join's rows are joins'" },

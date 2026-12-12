@@ -362,7 +362,7 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 
 ### Polar particle (*yes* / *no* / *sure*) {#polar-particle}
 <a id="answers"></a>
-<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. One polar word per turn: no stacking, none before an act word. `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
+<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol.` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol.` *Yes, but partly no*). `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #polar-particle | rows c417800dc714 | prose 6c20e105f3b1 | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/questions/polar.ts)
@@ -448,7 +448,23 @@ When a sentence body follows *yes*, write `yaol` then the body. You don't also w
 >
 > "Does Azozon walk?" "Yes, Azozon walks."
 
-A turn has one polar word. Don't stack two, and don't put one before an act word: an answer followed by a question is two turns.
+A turn can have two polar words, side by side, and no more. Say the same word twice to insist, as English says *no, no*:
+
+> `yel zazozon vowurol. yuol yuol.`
+>
+> y-question | z-Azozon | v-walk . y-no | y-no
+>
+> "Does Azozon walk?" "No, no!"
+
+Two different polar words give one answer with a catch. The first word is your answer, and the second qualifies it:
+
+> `yel zazozon vowurol. yaol yuol.`
+>
+> y-question | z-Azozon | v-walk . y-yes | y-no
+>
+> "Does Azozon walk?" "Yes, but partly no."
+
+Nothing goes between the two words. Don't put a polar word before an act word either: an answer followed by a question is two turns.
 
 A polar word can also follow your own statement, and what it does there depends on whether `yel` stands in front of it. To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol.`
 
