@@ -11,6 +11,7 @@ import {
   formatTimes,
   ownsProcess,
   packShards,
+  parseSuiteRecord,
   parseTimes,
   planShards,
   readRunTimes,
@@ -69,8 +70,16 @@ describe("test shards", () => {
     const merged = "# header\nx.test.ts\t5\ny.test.ts\t9\n# header\nx.test.ts\t8\nz.test.ts\tsoon\n\n";
     assert.deepEqual([...parseTimes(merged)], [["x.test.ts", 8], ["y.test.ts", 9]]);
     const text = formatTimes(parseTimes(merged));
-    assert.match(text, /^# .*\n# .*\nx\.test\.ts\t8\ny\.test\.ts\t9\n$/);
+    assert.match(text, /^(# .*\n){3}x\.test\.ts\t8\ny\.test\.ts\t9\n$/);
     assert.deepEqual(parseTimes(text), parseTimes(merged));
+  });
+
+  it("keeps the suite record apart from the file rows: the higher of two after a union merge, written after the header", () => {
+    const merged = "# header\n@suite\t420\nx.test.ts\t5\n@suite\t460\n";
+    assert.deepEqual([...parseTimes(merged)], [["x.test.ts", 5]]);
+    assert.equal(parseSuiteRecord(merged), 460);
+    assert.equal(parseSuiteRecord("x.test.ts\t5\n"), undefined);
+    assert.match(formatTimes(parseTimes(merged), 455), /^(# .*\n){3}@suite\t455\nx\.test\.ts\t5\n$/);
   });
 
   it("updates a row only on a real change, lists a file once it is slow, and drops gone or fast files", () => {

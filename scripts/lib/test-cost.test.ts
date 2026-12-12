@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { confirmAlone, costFindings, costWarnings, parseAllow, shownWarnings, TEST_FILE_BUDGET } from "./test-cost.ts";
+import { areaLines, areaTimes, confirmAlone, costFindings, costWarnings, parseAllow, shownWarnings, suiteWarning, TEST_FILE_BUDGET } from "./test-cost.ts";
 
 const map = <V>(rows: [string, V][]) => new Map(rows);
 
@@ -19,12 +19,20 @@ describe("costFindings", () => {
   it("finds a file over the budget with no row, newly slow files first, then slowest first", () => {
     const measured = map([["old.test.ts", over + 5], ["new.test.ts", over], ["unrecorded.test.ts", over + 1], ["fast.test.ts", 1]]);
     const recorded = map([["old.test.ts", 12], ["new.test.ts", 3]]);
-    assert.deepEqual(costFindings(measured, recorded, new Map()).map((f) => f.path), ["unrecorded.test.ts", "new.test.ts", "old.test.ts"]);
+    assert.deepEqual(costFindings(measured, new Map(), recorded, new Map()).map((f) => f.path), ["unrecorded.test.ts", "new.test.ts", "old.test.ts"]);
   });
-  it("leaves an allowed file over the budget, and finds a row whose file now runs well under it", () => {
-    const measured = map([["slow.test.ts", over], ["quick.test.ts", 0.5], ["near.test.ts", TEST_FILE_BUDGET - 0.5]]);
-    const allow = map([["slow.test.ts", "r"], ["quick.test.ts", "r"], ["near.test.ts", "r"], ["unmeasured.test.ts", "r"]]);
-    assert.deepEqual(costFindings(measured, new Map(), allow), [{ kind: "stale", path: "quick.test.ts", seconds: 0.5, recorded: undefined }]);
+  it("finds a test over half a second whose file has no row, after the files, likely new first", () => {
+    const measured = map([["a.test.ts", over], ["b.test.ts", 2], ["c.test.ts", 2], ["allowed.test.ts", 2]]);
+    const tests = map([["b.test.ts :: slow", 0.9], ["b.test.ts :: quick", 0.4], ["c.test.ts :: slower", 1.5], ["allowed.test.ts :: slow", 1.8]]);
+    const found = costFindings(measured, tests, map([["c.test.ts", 9]]), map([["allowed.test.ts", "r"]]));
+    assert.deepEqual(found.map((f) => [f.kind, f.path, f.recorded]), [["over", "a.test.ts", undefined], ["test", "b.test.ts :: slow", undefined], ["test", "c.test.ts :: slower", 9]]);
+    assert.match(costWarnings(found, [], "x").all[1]!, /^warning: test cost: 2 test\(s\) over the 0\.5 s budget whose file has no row/);
+  });
+  it("leaves an allowed file over the budget, and finds a row whose file and slowest test now run well under them", () => {
+    const measured = map([["slow.test.ts", over], ["quick.test.ts", 0.5], ["near.test.ts", TEST_FILE_BUDGET - 0.5], ["one-slow.test.ts", 1]]);
+    const allow = map([["slow.test.ts", "r"], ["quick.test.ts", "r"], ["near.test.ts", "r"], ["one-slow.test.ts", "r"], ["unmeasured.test.ts", "r"]]);
+    const tests = map([["quick.test.ts :: t", 0.2], ["one-slow.test.ts :: t", 0.4]]);
+    assert.deepEqual(costFindings(measured, tests, new Map(), allow), [{ kind: "stale", path: "quick.test.ts", seconds: 0.5, recorded: undefined }]);
   });
 });
 
@@ -40,11 +48,39 @@ describe("confirmAlone", () => {
   });
 });
 
+describe("suiteWarning", () => {
+  it("warns on a run more than 15% over the record, and never with no record", () => {
+    assert.deepEqual(suiteWarning(115, 100), []);
+    assert.match(suiteWarning(120.4, 100)[0]!, /tests took 120 s, 20% over the suite record of 100 s in scripts\/lib\/test-times\.tsv[^\n]*--raise-record/);
+    assert.deepEqual(suiteWarning(500, undefined), []);
+  });
+  it("leads the warnings, outside the five file and test lines", () => {
+    const findings = Array.from({ length: 6 }, (_, i) => ({ kind: "test" as const, path: `f${i}.test.ts :: t`, seconds: 1, recorded: undefined }));
+    const { shown } = costWarnings(findings, [], "list.txt", ["warning: test cost: the full run's tests took 9 s"]);
+    assert.deepEqual([shown[0], shown.length], ["warning: test cost: the full run's tests took 9 s", 2 + 5 + 1]);
+  });
+});
+
+describe("areaTimes", () => {
+  it("sums each area's files, tests and seconds, and its tests' seconds over the budget, then the total", () => {
+    const files = map([["src/interpret/a.test.ts", 3], ["scripts/backlog.test.ts", 2], ["src/interpret/b.test.ts", 1]]);
+    const tests = map([["src/interpret/a.test.ts :: slow", 2.5], ["src/interpret/a.test.ts :: quick", 0.5], ["src/interpret/b.test.ts :: t", 1], ["scripts/backlog.test.ts :: t", 2]]);
+    // b's tests ran concurrently: their seconds overlap, so its over-budget seconds stop at the file's 1 s.
+    tests.set("src/interpret/b.test.ts :: u", 0.8);
+    const rows = areaTimes(files, tests);
+    const engine = rows.find((r) => r.area === "engine")!;
+    assert.deepEqual(engine, { area: "engine", files: 2, tests: 4, seconds: 4, over: 3.5 });
+    assert.deepEqual(rows.at(-1), { area: "total", files: 3, tests: 5, seconds: 6, over: 5.5 });
+    assert.deepEqual(rows.map((r) => r.area), ["language", "engine", "learner", "workflow", "tooling", "none", "total"]);
+    assert.equal(areaLines(rows)[2], "engine        2      4      4.0         3.5");
+  });
+});
+
 describe("costWarnings", () => {
   it("leads with what to do, shows at most five files, and names the list holding the rest", () => {
     const findings = Array.from({ length: 7 }, (_, i) => ({ kind: "over" as const, path: `f${i}.test.ts`, seconds: 9, recorded: 9 }));
     const { shown, all } = costWarnings(findings, [3], "tmp/logs/test-cost.txt");
-    assert.match(shown[0]!, /^warning: test cost: 7 test file\(s\) over the 5 s budget[^\n]*bring it under the budget now[^\n]*follow-ups\.md unless an item there names it/);
+    assert.match(shown[0]!, /^warning: test cost: 7 test file\(s\) over the 5 s budget[^\n]*bring it under the budget now[^\n]*follow-ups\.md unless an item there or an open story names it/);
     assert.equal(shown.filter((l) => / \d\.\d s \(/.test(l)).length, 5);
     assert.match(shown.at(-2)!, /… 2 more in tmp\/logs\/test-cost\.txt$/);
     assert.match(shown.at(-1)!, /line 3 gives no reason/);

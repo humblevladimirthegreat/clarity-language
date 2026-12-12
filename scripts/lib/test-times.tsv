@@ -1,5 +1,7 @@
 # Seconds each slow test file takes, for packing the shards of `npm test` (scripts/lib/test-shards.ts).
 # Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.
+# The @suite row is the suite record, a full run's total test-seconds: --write only lowers it, --raise-record raises it.
+@suite	368
 scripts/backlog.test.ts	1
 scripts/engine-diff.test.ts	5
 scripts/grammar-rows.test.ts	5

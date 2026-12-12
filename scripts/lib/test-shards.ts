@@ -8,6 +8,9 @@
  * rows. Reading it is forgiving for the same reason: of two rows for one path the slower wins, a row
  * for a file that is gone is ignored, and a file with no row gets {@link DEFAULT_SECONDS}. A stale or
  * missing row costs only balance, never a wrong result. `npm run test-times -- --write` refreshes it.
+ *
+ * One more row, `@suite<TAB>seconds`, is the suite record: a full run's total test-seconds, which the test cost check
+ * holds each full run to (scripts/lib/test-cost.ts). Of two record rows the higher wins, so a union merge never lowers it.
  */
 
 import { globSync, readFileSync } from "node:fs";
@@ -23,7 +26,11 @@ const CHANGE_SHARE = 0.5;
 export const TIMES_HEADER = [
   "# Seconds each slow test file takes, for packing the shards of `npm test` (scripts/lib/test-shards.ts).",
   "# Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.",
+  "# The @suite row is the suite record, a full run's total test-seconds: --write only lowers it, --raise-record raises it.",
 ];
+
+/** The key of the suite record's row in test-times.tsv, which no test path can be. */
+export const SUITE_KEY = "@suite";
 
 /** The times of the last full run: seconds per test file, per test as `<file> :: <name>`, and the logs that were not JSON. */
 export type RunTimes = { logs: number; files: Map<string, number>; tests: Map<string, number>; skipped: string[] };
@@ -90,22 +97,34 @@ export function compareLines(old: CompareSide, next: CompareSide, fullSeconds: n
   return lines;
 }
 
-/** The rows of test-times.tsv: path → seconds. Of two rows for one path the slower wins. */
-export function parseTimes(text: string): Map<string, number> {
-  const times = new Map<string, number>();
+/** Every row of test-times.tsv, the suite record's included: key → seconds. Of two rows for one key the higher wins. */
+function parseRows(text: string): Map<string, number> {
+  const rows = new Map<string, number>();
   for (const line of text.split("\n")) {
     if (!line.trim() || line.startsWith("#")) continue;
-    const [path, seconds] = line.split("\t");
+    const [key, seconds] = line.split("\t");
     const value = Number(seconds);
-    if (!path || !Number.isFinite(value) || value <= 0) continue;
-    times.set(path, Math.max(times.get(path) ?? 0, value));
+    if (!key || !Number.isFinite(value) || value <= 0) continue;
+    rows.set(key, Math.max(rows.get(key) ?? 0, value));
   }
+  return rows;
+}
+
+/** The file rows of test-times.tsv: path → seconds. Of two rows for one path the slower wins. */
+export function parseTimes(text: string): Map<string, number> {
+  const times = parseRows(text);
+  times.delete(SUITE_KEY);
   return times;
 }
 
-export function formatTimes(times: ReadonlyMap<string, number>): string {
+/** The suite record of test-times.tsv, in test-seconds, or undefined when it has none. */
+export const parseSuiteRecord = (text: string): number | undefined => parseRows(text).get(SUITE_KEY);
+
+/** The text of test-times.tsv: the header, the suite `record` when there is one, then the file rows by path. */
+export function formatTimes(times: ReadonlyMap<string, number>, record?: number): string {
   const rows = [...times].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([path, seconds]) => `${path}\t${seconds}`);
-  return `${[...TIMES_HEADER, ...rows].join("\n")}\n`;
+  const suite = record === undefined ? [] : [`${SUITE_KEY}\t${record}`];
+  return `${[...TIMES_HEADER, ...suite, ...rows].join("\n")}\n`;
 }
 
 /**

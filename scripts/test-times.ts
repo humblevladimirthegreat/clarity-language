@@ -1,6 +1,7 @@
 /**
- * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts), or lists
- * the slowest single tests of the last full run.
+ * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts) and the suite
+ * record the test cost check holds a full run to (scripts/lib/test-cost.ts), lists the slowest single tests of the
+ * last full run, or prints each area's tests (`--areas`).
  *
  * `--compare FILE` times FILE at a revision against the working copy instead, back to back.
  *
@@ -15,8 +16,20 @@ import { join, relative, resolve } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { areaLines, areaTimes, suiteSeconds } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { addCompareRun, compareLines, formatTimes, packShards, parseTimes, readRunTimes, readShardGroups, updateTimes, type CompareSide } from "./lib/test-shards.ts";
+import {
+  addCompareRun,
+  compareLines,
+  formatTimes,
+  packShards,
+  parseSuiteRecord,
+  parseTimes,
+  readRunTimes,
+  readShardGroups,
+  updateTimes,
+  type CompareSide,
+} from "./lib/test-shards.ts";
 
 const TIMES_FILE = join(REPO_ROOT, "scripts", "lib", "test-times.tsv");
 const SHARDS = 4;
@@ -25,11 +38,16 @@ const isCount = (value: string) => /^[1-9]\d*$/.test(value) || "a positive whole
 
 const cli = defineCli({
   summary:
-    "Refresh the recorded test-file times (scripts/lib/test-times.tsv) that `npm test` packs its shards by, from the\n" +
-    "seconds the last full `npm test` left in tmp/logs/test-times-*.json. Alone it prints what would change and how\n" +
-    "the shards would pack.",
+    "Refresh the recorded test-file times (scripts/lib/test-times.tsv) that `npm test` packs its shards by, and the\n" +
+    "suite record (its @suite row, a full run's total test-seconds), from the seconds the last full `npm test` left in\n" +
+    "tmp/logs/test-times-*.json. Alone it prints what would change and how the shards would pack.",
   flags: {
-    write: { type: "boolean", help: "write the changed rows to scripts/lib/test-times.tsv" },
+    write: { type: "boolean", help: "write the changed rows to scripts/lib/test-times.tsv; the suite record only falls (or is set, when there is none)" },
+    "raise-record": { type: "boolean", help: "as --write, but set the suite record to the run's total even when that raises it" },
+    areas: {
+      type: "boolean",
+      help: "instead print each area's test files, tests and seconds in the last full run, and the seconds of its tests over the\nhalf-second budget, allowed files included (areas from areaOf, scripts/lib/story-areas.ts)",
+    },
     tests: {
       type: "string",
       value: "N",
@@ -94,8 +112,11 @@ function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
   if ((flags.rev ?? flags.runs) !== undefined && flags.compare === undefined) cli.refuse(`--rev and --runs go with --compare`);
+  const modes = [flags.compare !== undefined && "--compare", flags.tests !== undefined && "--tests", flags.areas && "--areas", (flags.write || flags["raise-record"]) && "--write"].filter(Boolean);
+  if (modes.length > 1) cli.refuse(`${modes.join(" and ")} do not go together`);
   if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3));
-  const write = flags.write;
+  const raise = flags["raise-record"];
+  const write = flags.write || raise;
   const run = readRunTimes(tmpPath("logs"));
   if (run.logs === 0) {
     console.error(`no times in ${tmpRel("logs")}: run a full npm test first`);
@@ -110,11 +131,20 @@ function main(): void {
     console.log(`${slowest.length} of ${tests.size} tests, slowest first (seconds on the last full run, so contended)`);
     return;
   }
+  if (flags.areas) {
+    for (const line of areaLines(areaTimes(measured, tests))) console.log(line);
+    return;
+  }
   const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const known = new Set(files);
   const groups = readShardGroups(files, REPO_ROOT);
-  const recorded = existsSync(TIMES_FILE) ? parseTimes(readFileSync(TIMES_FILE, "utf8")) : new Map<string, number>();
+  // fallback: optional data: with no times file every row is new.
+  const text = existsSync(TIMES_FILE) ? readFileSync(TIMES_FILE, "utf8") : "";
+  const recorded = parseTimes(text);
   const next = updateTimes(recorded, measured, (path) => known.has(path));
+  const record = parseSuiteRecord(text);
+  const total = Math.round(suiteSeconds(measured));
+  const nextRecord = record === undefined || total < record || raise ? total : record;
 
   const changes = [...new Set([...recorded.keys(), ...next.keys()])].sort().filter((path) => recorded.get(path) !== next.get(path));
   for (const path of changes) console.log(`${path}: ${recorded.get(path) ?? "-"} → ${next.get(path) ?? "-"} s`);
@@ -125,8 +155,12 @@ function main(): void {
       .join(" / ");
   console.log(`${changes.length} row(s) ${write ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);
   console.log(`measured seconds per shard: ${loads(recorded)} now, ${loads(next)} with the new rows`);
-  if (write && changes.length) writeFileSync(TIMES_FILE, formatTimes(next));
-  else if (!write && changes.length) console.log("write them with: npm run test-times -- --write");
+  const recordMoves = nextRecord !== record;
+  if (recordMoves) console.log(`suite record: ${record ?? "-"} → ${nextRecord} s ${write ? "written" : "would be written"}`);
+  else if (total > record!) console.log(`suite record: ${record} s kept, the run's ${total} s is higher: raise it with npm run test-times -- --raise-record`);
+  else console.log(`suite record: ${record} s, the run's ${total} s`);
+  if (write && (changes.length || recordMoves)) writeFileSync(TIMES_FILE, formatTimes(next, nextRecord));
+  else if (!write && (changes.length || recordMoves)) console.log("write them with: npm run test-times -- --write");
 }
 
 main();
