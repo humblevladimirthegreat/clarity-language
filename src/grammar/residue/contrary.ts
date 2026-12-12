@@ -35,7 +35,7 @@ export const grammar = {
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Only the stance right after `uom` is what the event goes against." },
         {
           anchor: "contrary-to.md#contrary-to-stance",
-          quote: "A stance anywhere else in the clause, MAY or a plan alike, is a frame of its own and still applies to the claim, so it and the `uom` pair take no order against each other",
+          quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first",
         },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
@@ -146,7 +146,7 @@ export const grammar = {
         families: ["stance", "intention"],
         cite: {
           anchor: "contrary-to.md#contrary-to-stance",
-          quote: "A stance anywhere else in the clause, MAY or a plan alike, is a frame of its own and still applies to the claim, so it and the `uom` pair take no order against each other",
+          quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first",
         },
       },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["ability", "phase", "residue", "occasion"] }],
