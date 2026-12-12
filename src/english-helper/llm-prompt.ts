@@ -6,6 +6,7 @@
  * data and the example index come in from the caller, so the CLI and the Inspect page build the
  * same prompt.
  */
+import { assertNever, invariant } from "../assert.js";
 import { BANDS } from "../lint/learning-order.js";
 import { GLOSS_READER, renderCore, type ExamplePair, type PromptContext } from "../parse/llm-prompt.js";
 import { analyzeEnglish, type Analysis, type AnalyzeOptions, type HelperData, type Suggestion } from "./analyze.js";
@@ -77,8 +78,13 @@ function suggestionLinks(s: Suggestion): string[] {
     case "class":
     case "detector":
       return s.links;
-    default:
+    case "role":
+    case "live":
+    case "job":
+    case "entry":
       return [s.link];
+    default:
+      return assertNever(s, "suggestion kind");
   }
 }
 
@@ -89,6 +95,7 @@ function exampleSections(pair: ExamplePair, data: HelperData): string[] {
   const colon = pair.source.lastIndexOf(":");
   const page = pair.source.slice(0, colon);
   const line = Number(pair.source.slice(colon + 1));
+  invariant(colon > 0 && Number.isInteger(line), `example source is not page.md:line: ${pair.source}`);
   return (data.sectionLines?.get(page) ?? []).filter(([, start, end]) => line >= start && line < end).map(([slug]) => `${page}#${slug}`);
 }
 

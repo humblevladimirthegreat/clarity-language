@@ -6,7 +6,7 @@ import { loadDefaultTables, parseWithTables } from "../parse/index.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import { parseWord } from "../parse/word.js";
 import { analyzeEnglish } from "./analyze.js";
-import { coverWord, promptShows, treeWords, type TreeWord } from "./coverage.js";
+import { coverWord, parseAnswers, promptShows, treeWords, type TreeWord } from "./coverage.js";
 import { buildHelperPrompt } from "./llm-prompt.js";
 import { loadHelperData } from "./load.js";
 
@@ -45,5 +45,23 @@ describe("prompt coverage", () => {
     const listener = `b${CLOSED.headphones}n`;
     assert.ok(!shows.words.has(listener) && !shows.roots.has(CLOSED.headphones));
     assert.equal(coverWord(ordinary(listener), shows), "missing");
+  });
+});
+
+describe("parseAnswers", () => {
+  it("lists an answer the parser rejects, with its message, and parses the rest", () => {
+    const out = parseAnswers(["xqq", "zazozon geyel."], tables);
+    assert.deepEqual(
+      out.parsed.map((p) => p.answer),
+      ["zazozon geyel."],
+    );
+    assert.equal(out.rejected.length, 1);
+    assert.equal(out.rejected[0]!.answer, "xqq");
+    assert.ok(out.rejected[0]!.error.length > 0);
+  });
+
+  it("throws a TypeError from the parser instead of listing the answer as rejected", () => {
+    const broken = new Proxy(tables, { get: () => { throw new TypeError("stub parser bug"); } });
+    assert.throws(() => parseAnswers(["zazozon geyel."], broken), TypeError);
   });
 });

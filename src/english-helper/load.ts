@@ -7,10 +7,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { loadGrammarEntries } from "../find/entries-cache.js";
+import { fillSelf } from "../learner-name.js";
 import { pageSections } from "../lint/learning-order.js";
+import type { PracticeItem } from "../lint/practice-items.js";
 import { sectionRules } from "../lint/section-rules.js";
 import { listMarkdown } from "../markdown-files.js";
-import { loadDefaultTables, parse } from "../parse/index.js";
+import { loadDefaultTables, tryParse } from "../parse/index.js";
 import { cheatSheetParadigms, coversPage } from "../page-contracts.js";
 import { dataPath, REPO_ROOT } from "../repo-paths.js";
 import type { HelperData, SectionInfo, SectionSummary } from "./analyze.js";
@@ -91,13 +93,7 @@ function cheatSheetForm(): (span: string) => boolean {
   const words = wordParsesWith(tables);
   return (span) => {
     if (span.includes("…")) return false;
-    if (words(span)) return true;
-    try {
-      parse(span, tables);
-      return true;
-    } catch {
-      return false;
-    }
+    return words(span) || tryParse(span, tables) !== undefined;
   };
 }
 
@@ -114,6 +110,17 @@ export function loadParadigmBlocks(canonical: ReadonlyMap<string, string> = load
 /** The committed WordNet reverse index (scripts/english-helper-wordnet.ts), when it exists. */
 export function loadWordnetIndex(): WordnetIndex | undefined {
   return existsSync(WORDNET_INDEX_PATH) ? (JSON.parse(readFileSync(WORDNET_INDEX_PATH, "utf8")) as WordnetIndex) : undefined;
+}
+
+/**
+ * An English → Ageben checkpoint item's accepted answers, `SELF` filled: its spoiler's Ageben line, then each
+ * *also correct* span. Throws, naming `source` (`page.md:line`), when the spoiler has no Ageben line, so an
+ * eval never scores fewer items than the pages hold.
+ */
+export function checkpointAnswers(item: PracticeItem, source: string): string[] {
+  const main = item.spoiler.find((line) => line.kind === "ageben");
+  if (!main) throw new Error(`${source}: checkpoint item has no Ageben answer line (a \`…\` code span alone on a spoiler line)`);
+  return [main.text, ...item.alsoCorrect.map((span) => span.text)].map((answer) => fillSelf(answer));
 }
 
 /** The grammar-page data the analyzer needs, JSON-safe (the Inspect page reads it at site build). */

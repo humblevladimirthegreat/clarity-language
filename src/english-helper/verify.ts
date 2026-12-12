@@ -5,12 +5,14 @@
  * English word whose suggestions named its root, so a parse that reads *ladybug* for *lucky*
  * shows up before the round trip. {@link readsOrNoParse} is the eval's back-translation gate.
  */
+import { assertNever } from "../assert.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { unknownWords, type UnknownWord } from "../parse/lexicon-check.js";
 import { promptForPassage } from "../parse/llm-passage.js";
 import type { PromptContext } from "../parse/llm-prompt.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { analyzeEnglish, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
 
 type Side = "concrete" | "abstract";
@@ -187,16 +189,22 @@ function senseOf(word: WordNode, suggested: ReturnType<typeof suggestedRoots> | 
 
 /** `analysis`: the English's analysis, when the caller already has it. */
 export function verifyDraft(english: string, ageben: string, tables: ClassifyTables, data?: HelperData, analysis?: Analysis): Verified {
+  let tree: ReturnType<typeof parseWithTables>;
+  let gloss: string;
   try {
-    const tree = parseWithTables(ageben, tables);
-    const unknown = unknownWords(tree);
-    const suggested = data ? suggestedRoots(data, english, analysis) : undefined;
-    const words = contentWords(tree, ageben).flatMap((w) => senseOf(w, suggested) ?? []);
-    const missing = data ? missingHolders(tree, data, analysis ?? analyzeEnglish(data, english)) : [];
-    return { english, ageben, gloss: morphGlossLine(ageben, tables), unknown, ...(data ? { words } : {}), ...(missing.length ? { missingHolder: missing } : {}) };
+    tree = parseWithTables(ageben, tables);
+    // The gloss can still refuse a word the parse took (one the lexicon cannot gloss).
+    gloss = morphGlossLine(ageben, tables);
   } catch (error) {
-    return { english, ageben, error: error instanceof Error ? error.message : String(error), unknown: [] };
+    // Only a parse rejection is the draft's error; anything else is a bug and throws.
+    if (!isParseRejection(error)) throw error;
+    return { english, ageben, error: error.message, unknown: [] };
   }
+  const unknown = unknownWords(tree);
+  const suggested = data ? suggestedRoots(data, english, analysis) : undefined;
+  const words = contentWords(tree, ageben).flatMap((w) => senseOf(w, suggested) ?? []);
+  const missing = data ? missingHolders(tree, data, analysis ?? analyzeEnglish(data, english)) : [];
+  return { english, ageben, gloss, unknown, ...(data ? { words } : {}), ...(missing.length ? { missingHolder: missing } : {}) };
 }
 
 /**
@@ -207,7 +215,9 @@ export function readsOrNoParse(draft: string, tables: ClassifyTables, context: P
   try {
     return { prompt: promptForPassage([draft], tables, { ...context, ...(weights ? { weights } : {}) }, { loose: true }) };
   } catch (error) {
-    return { readError: error instanceof Error ? error.message : String(error) };
+    // Only the reading's rejection scores as a no-parse; anything else is a bug and throws.
+    if (!isParseRejection(error)) throw error;
+    return { readError: error.message };
   }
 }
 
@@ -227,8 +237,10 @@ function wordLine(w: WordSense, width: number): string {
       return `${head}  ← *${w.english}*: its grammar row spells \`${w.spelled}\``;
     case "unmatched":
       return `${head}  ← no English word suggested this root`;
-    default:
+    case undefined:
       return `${head}  ← *${w.english}*`;
+    default:
+      return assertNever(w.check, "word check");
   }
 }
 

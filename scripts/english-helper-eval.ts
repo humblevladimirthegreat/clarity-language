@@ -38,17 +38,17 @@ import { basename, join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { analyzeEnglish } from "../src/english-helper/analyze.js";
-import { coverWord, promptShows, treeWords, type Coverage } from "../src/english-helper/coverage.js";
+import { coverWord, parseAnswers, promptShows, treeWords, type Coverage } from "../src/english-helper/coverage.js";
 import { buildHelperPrompt } from "../src/english-helper/llm-prompt.js";
-import { loadHelperData } from "../src/english-helper/load.js";
+import { checkpointAnswers, loadHelperData } from "../src/english-helper/load.js";
 import { readsOrNoParse, verifyDraft } from "../src/english-helper/verify.js";
-import { fillSelf } from "../src/learner-name.js";
 import { BANDS, pageSections, type Band } from "../src/lint/learning-order.js";
 import { practiceItems } from "../src/lint/practice-items.js";
-import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/index.js";
 import { loadPromptContext } from "../src/parse/llm-examples.js";
 import { featureWeights, type PromptContext } from "../src/parse/llm-prompt.js";
 import { morphGlossLine, morphGlossWords } from "../src/parse/morph-gloss.js";
+import { unlessRejected } from "../src/parse/try-parse.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { claude, rng, shuffle, withRetry, type CallResult } from "./lib/claude-cli.js";
@@ -154,11 +154,9 @@ function checkpointItems(): Item[] {
     const sections = pageSections(page, markdown).sections;
     for (const item of practiceItems(markdown, { review: page === "review.md" }).items) {
       if (item.type !== "en-ag" || !item.promptEnglish) continue;
-      const main = item.spoiler.find((line) => line.kind === "ageben");
-      if (!main) continue;
-      const line = markdown.slice(0, item.index).split("\n").length;
+      const source = `${page}:${markdown.slice(0, item.index).split("\n").length}`;
       const band = sections.filter((s) => s.offset <= item.index && item.index < s.end).at(-1)?.band ?? "none";
-      out.push({ source: `${page}:${line}`, band, english: item.promptEnglish, answers: [main.text, ...item.alsoCorrect.map((span) => span.text)].map((a) => fillSelf(a)) });
+      out.push({ source, band, english: item.promptEnglish, answers: checkpointAnswers(item, source) });
     }
   }
   return out;
@@ -196,17 +194,14 @@ function heldOut(item: Item): PromptContext {
   return { ...context, index };
 }
 
+/** The strict gloss line, or null when the parser rejects the sentence; any other throw (a bug) propagates. */
 function glossOf(ageben: string): string | null {
-  try {
-    return morphGlossLine(/[.]$/.test(ageben) ? ageben : `${ageben}.`, tables, { strict: true });
-  } catch {
-    return null;
-  }
+  return unlessRejected(() => morphGlossLine(/[.]$/.test(ageben) ? ageben : `${ageben}.`, tables, { strict: true })) ?? null;
 }
 
 /**
  * The section an oracle variant adds before the task, from the item's first accepted answer;
- * none for a run that is not an oracle, or when that answer has no gloss.
+ * none for a run that is not an oracle. Throws when that answer has no gloss, before any paid call.
  */
 function oracleSection(item: Item): string[] | null {
   if (!isOracle(VARIANT)) return null;
@@ -214,7 +209,7 @@ function oracleSection(item: Item): string[] | null {
   const sentences = (answer.match(/[.?!](\s|$)/g) ?? []).length || 1;
   if (VARIANT === "oracle-gloss") {
     const gloss = glossOf(answer);
-    if (!gloss) return null;
+    if (!gloss) throw new Error(`${item.source}: the first accepted answer does not parse, so it has no gloss for the oracle section: ${answer}`);
     return [
       "## Gloss of a right answer",
       "",
@@ -223,12 +218,7 @@ function oracleSection(item: Item): string[] | null {
       `Gloss: ${gloss}`,
     ];
   }
-  let words: { raw: string; gloss: string }[];
-  try {
-    words = morphGlossWords(answer, tables);
-  } catch {
-    return null;
-  }
+  const words = morphGlossWords(answer, tables);
   const sorted = [...words].sort((a, b) => a.raw.localeCompare(b.raw));
   return [
     "## Words of a right answer",
@@ -255,15 +245,10 @@ function promptFor(item: Item) {
   if (oracle && !helperPrompt.includes(TASK)) throw new Error("the helper prompt has no ## Task heading to put the oracle section before");
   const prompt = oracle ? helperPrompt.replace(TASK, `\n${oracle.join("\n")}\n${TASK}`) : helperPrompt;
   const coverage = new Map<string, Map<string, Coverage>>();
-  for (const answer of item.answers) {
-    try {
-      const words = treeWords(parseWithTables(answer, tables, { constructions: true }));
-      coverage.set(answer, new Map(words.map((w) => [w.raw, coverWord(w, shows)])));
-    } catch {
-      // An answer the parser rejects is scored by the recall report; here it only drops out.
-    }
-  }
-  return { analysis, prompt, ctx, coverage, oracle: oracle !== null };
+  // An answer the parser rejects has no coverage; the report lists it under its own heading.
+  const { parsed, rejected } = parseAnswers(item.answers, tables);
+  for (const { answer, tree } of parsed) coverage.set(answer, new Map(treeWords(tree).map((w) => [w.raw, coverWord(w, shows)])));
+  return { analysis, prompt, ctx, coverage, rejected, oracle: oracle !== null };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -362,6 +347,8 @@ type Row = {
   error?: string;
 };
 
+const MODELS: Record<Step, string> = { translate: TRANSLATOR, back: BACK, judge: JUDGE };
+
 function keyOf(item: Item, prompt: string): string {
   return createHash("sha256").update([TRANSLATOR, BACK, JUDGE, item.source, item.answers.join("\n"), prompt].join("\0")).digest("hex").slice(0, 16);
 }
@@ -394,7 +381,7 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
     back: null,
     verdict: null,
     outcome: null,
-    models: { translate: TRANSLATOR, back: BACK, judge: JUDGE },
+    models: { ...MODELS },
     cost: { translate: 0, back: 0, judge: 0 },
     tokens: { translate: { input: 0, output: 0 }, back: { input: 0, output: 0 }, judge: { input: 0, output: 0 } },
   };
@@ -459,6 +446,7 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
     }
     const backed = await withRetry(() => claude(EMPTY, BACK, BACK_SYSTEM, reads.prompt));
     spend("back", backed);
+    // fallback: model input that is reported: an unreadable back-translation reaches the judge and the report as such
     row.back = parseEnglish(backed.text);
 
     const judged = await withRetry(() => claude(EMPTY, JUDGE, JUDGE_SYSTEM, judgePrompt(item, reply.ageben, row.back), VERDICT_SCHEMA));
@@ -467,7 +455,7 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
     if (!verdict || !SENTENCE.includes(verdict.sentence)) throw new Error(`bad verdict: ${judged.text.slice(0, 300)}`);
     row.verdict = verdict;
     row.outcome = verdict.sentence;
-  } catch (error) {
+  } catch (error) { // fallback: model input that is reported: a failed call or a bad reply is listed under Errors, and the run exits 1
     row.error = error instanceof Error ? error.message : String(error);
   }
   return { row, spent };
@@ -607,7 +595,7 @@ const steps = STEPS.map((step) => {
   const called = rows.filter((row) => row.cost[step] > 0);
   return {
     step,
-    model: rows[0]?.models[step] ?? "",
+    model: MODELS[step],
     calls: called.length,
     cost: called.reduce((sum, row) => sum + row.cost[step], 0),
     input: mean(called.map((row) => row.tokens[step].input)),
@@ -616,6 +604,7 @@ const steps = STEPS.map((step) => {
 });
 
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const rejectedAnswers = jobs.flatMap(({ item, job }) => job.rejected.map((r) => ({ source: item.source, ...r })));
 const md: string[] = [
   "# English helper model evaluation",
   "",
@@ -661,7 +650,7 @@ const md: string[] = [
       `- English: "${row.english}"`,
       `- Accepted: ${row.answers.map((a) => `\`${a}\``).join(", ")}`,
       `- Draft: ${row.draft ? `\`${row.draft}\`${row.note ? ` (${row.note})` : ""}${row.outcome === "no-parse" && row.readError ? `; the reading refuses it: ${cell(row.readError.slice(0, 300))}` : ""}` : `unreadable: \`${cell(row.draftRaw.slice(0, 200))}\``}`,
-      ...(row.back ? [`- Back: "${row.back}"`] : []),
+      ...(row.back ? [`- Back: "${row.back}"`] : row.verdict ? ["- Back: no readable reply"] : []),
       ...(row.verdict && row.verdict.sentence !== "same"
         ? [`- Judge: ${row.verdict.why}${row.verdict.lost.length ? ` Lost: ${row.verdict.lost.map((p) => `*${p}*`).join(", ")}.` : ""}${row.verdict.badWords.length ? ` Bad words: ${row.verdict.badWords.map((w) => `\`${w}\``).join(", ")}.` : ""}`]
         : []),
@@ -672,6 +661,9 @@ const md: string[] = [
       "",
     ]),
   ...(failed.length ? ["## Errors", "", ...failed.map((row) => `- ${row.source}: ${cell(row.error!.slice(0, 300))}`)] : []),
+  ...(rejectedAnswers.length
+    ? ["", "## Accepted answers the parser rejects", "", "Left out of the free coverage metrics.", "", ...rejectedAnswers.map((r) => `- ${r.source}: \`${r.answer}\`: ${cell(r.error.slice(0, 300))}`)]
+    : []),
 ];
 writeFileSync(fileOf("report", "md"), md.join("\n") + "\n");
 writeFileSync(

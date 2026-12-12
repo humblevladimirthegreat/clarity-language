@@ -94,6 +94,7 @@ for (const { sense, form } of targets) {
     });
     if (p !== "n" && p !== "v") continue;
     synsets.slice(0, BROADER_RANK).forEach((synset, r) => {
+      // fallback: optional data: only the grafted synsets have extra children
       for (const child of [...wn.hyponyms(synset), ...(grafts.get(synset.offset) ?? [])]) {
         for (const word of child.words) if (rank(word, child) < MEMBER_RANK) add(word, { sense, tier: "broader", pos: p }, 30 + r + rank(word, child));
         for (const grandchild of wn.hyponyms(child)) {
