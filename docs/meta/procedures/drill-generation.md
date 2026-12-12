@@ -84,7 +84,7 @@ If you cannot certify a token, drop the item. Do not guess from English. Do not 
 
 **Must not use** (unless the row lists it under Introduces or Sibling OK):
 
-- Any **morph** whose [first-taught](#leak-index) checkpoint is **later** than this one
+- Any **morph** taught **later** than this checkpoint: `parse.mjs --at` lists them, and the [leak index](#leak-index) holds the ones it cannot see
 - Same-slot **sibling** Introduces ([slots](#slots))
 - *I* / *you* (`zuwen` / `zawan`) before pronouns.md Beginner. From there on they are fine. Before it, *I* only as a greeting with the **`SELF`** name slot ([first person](../grammar-docs.md#house-cast))
 - Foreign `PoS<…>ENDING` unless this stage is teaching loans / spans
@@ -117,7 +117,7 @@ A sitting past **10** taught sections is too long. Split that **job** onto a sib
 ### 6. Self-check, then lint
 <!-- when: task=write-checkpoint, write-level-review -->
 
-Run the [review checklist](#review) on your own spoilers, and `npm run core-vocabulary` for this checkpoint's new and review counts. Parse each **Pick one** form, **Fix it** correction, **What changes** sentence, and **Also correct:** variant with `node scripts/parse.mjs`, and compare each variant's morph reading to the main answer. Then run `npm test` (it checks `core` cells) and `npm run build`. The build fails when a family taught in a page band (parser-built or data) is not used by that band’s checkpoint. If it fails, fix it in the same file (usually slash-joined emphasis: write `*a* / *b*`, not `*a*/*b*`).
+Run the [review checklist](#review) on your own spoilers, and `npm run core-vocabulary` for this checkpoint's new and review counts. Parse each **Pick one** form, **Fix it** correction, **What changes** sentence, and **Also correct:** variant with `node scripts/parse.mjs --at PAGE#ID` at this checkpoint's section, so a [leak](#leak-index) fails the call, and compare each variant's morph reading to the main answer. Then run `npm test` (it checks `core` cells) and `npm run build`. The build fails when a family taught in a page band (parser-built or data) is not used by that band’s checkpoint. If it fails, fix it in the same file (usually slash-joined emphasis: write `*a* / *b*`, not `*a*/*b*`).
 
 Reply with: which checkpoints you added, replaced, or skipped, the new and review root counts, and any item you dropped because a form was not in recycle.
 
@@ -261,91 +261,34 @@ checkpoint:
 <a id="leak-index"></a>
 <!-- when: task=write-checkpoint, review-drills -->
 
-First-taught checkpoint for **morphology** agents leak most often. If this checkpoint’s path/stage is **earlier**, the form is illegal. Content roots for a [setting](../translation-exercises.md#checkpoint-setting) are not in this table.
+A **leak** is a form used in a checkpoint before the section that teaches it. The tool finds most of them: run every spoiler sentence through one `node scripts/parse.mjs --at PAGE#ID` call, with this checkpoint's section as the point. It lists each construction whose home comes later in the reading order and exits 1, and `npm run build` fails on the same uses. Content roots for a [setting](../translation-exercises.md#checkpoint-setting) are not checked.
 
-| Form | First taught |
-|------|----------------|
-| House names, SVO, omit **`yal`**, **`yel`/`yol`/`yul`**, vocative (`yalazun`) | `clause.md` Beginner |
-| Means / likeness / exchange / proxy hosted pairs | `relations.md` Beginner |
-| `/x/` linker after `.` | `speech-moves.md` Beginner |
-| **`darl`**, *because* **`thahum blarl`** | `dependents.md` Beginner |
-| Named citation greeting (`azozon.`) | `word-endings.md` Beginner |
-| Conversation-length bid **`…xan` / `…xon` / `…xen` / `…xun`** on a citation or vocative | `conversation-length.md` Intermediate |
-| **`gl-`** | `left-bound-adjectives.md` Beginner |
-| **`yam`/`yem`/`yom`/`yum`** as a *speech-act* system | `firm-soft.md` Beginner |
-| Locative relations | `locative-relations.md` Intermediate |
-| Of-relations (`gobom` / `gadam` / `gulom` / `gaham`) | `of-relations.md` Intermediate |
-| Hosted *as-of* (`henam` / `hunom`) | `as-of.md` Advanced |
-| Remaining `/x/` linkers | `sentence-linkers.md` Intermediate |
-| Result **`hahom blarl`**; time hinges on a noun | `more-hinges.md` Intermediate |
-| Stand-in vowels, pointing back **-rth** | `stand-in-vowels.md` Intermediate |
-| Lexicalized stand-ins (`varn` / `vaern`) | `stand-in-roles.md` Advanced |
-| Nested **`blarl`** | `nested-dependents.md` Advanced |
-| **-l** / **-m** / **-n** as a *choice* on a citation | `word-endings.md` Beginner |
-| Whole-stem **-r** and role pointers; **`uwe`/`awa`/`aya`** | `pronouns.md` Beginner |
-| Associative **-x** | `plurality.md` Beginner |
-| **IDENTITY** `gorel` | `predication.md` Beginner |
-| Phrase joins, **`zal`/`zam`/`zol`**, negation **`u`** | `joins.md` Beginner |
-| Fill-ask join **-r** (`zar` / `var` / `xar`); polar **`yuol`/`yael`** as the *system* | `questions.md` Beginner |
-| Fill-ask role blanks (`gar`, `har`, `el blar`, `om blar`, `hewem blar`, `thahum blar`) | `fill-ask-jobs.md` Beginner |
-| Blank in a dependent | `fill-ask-roles.md` Intermediate |
-| Topic pronoun **`alen`**; `/x/` introduce / return / clear | `topic.md` Intermediate |
-| `el blar` *somewhere*; `em bluwen` *here* | `here-there.md` Beginner |
-| Resume hooks (`er` / `ar` / `aor`) | `in-clause-hooks.md` Intermediate |
-| Front **-m** / **-r** (`am`, `er` *Anyway*); stacked discourse (`aol` / `ael` at the front) | `discourse-hooks.md` Intermediate |
-| Extra-noun stacks (`ael` / `aol`) | `extra-noun-hooks.md` Beginner |
-| Whose (`om`) | `social-ties.md` Beginner |
-| Social ties (`gamayam`) | `social-ties.md` Beginner |
-| Extra-noun hook compounds (`owurolul`) | `hook-compounds.md` Advanced |
-| Hook prefixes (`guoxuvuvul`, `gamxohalal`) | `hook-compounds.md` Advanced |
-| Hooked joins (`zexual blohahal`, `huxal blozulul`) | `hooked-joins.md` Advanced |
-| **`hal`/`hual`/`har`** | `restrictors.md` Beginner |
-| Span brackets / `<>` | `spans.md` Beginner |
-| spelled counts / ordinals / `gral` (no shorthand) | `numbers.md` Beginner |
-| Digitless blanks (`grar`); exponents; bare OoM; `Ne0` (ones place); group separator | `digitless-exponents.md` Intermediate |
-| Digitless exponents / hyperbole / zero×exp | `special-values.md` Advanced |
-| Dated channel, signed offset (`thevum blugorum grugel`) | `dated-channel.md` Intermediate |
-| Hair time offsets on a channel (`blruwul`, `blrawum`) | `special-values.md` Advanced |
-| From the end (`#-`); stacked markers | `stacked-markers.md` Advanced |
-| SHARED scale comparatives | `comparatives.md` Beginner |
-| Causal hinges *if* / *only if* / *iff* (`thohem` / `thebem` / `thewum`) | `causation.md` Beginner |
-| Fault endings on *because* (`thahul` / `thahur`) | `fault.md` Beginner |
-| **CAUSE** **`ewo`** / **`thewom`** | `cause.md` Intermediate |
-| Value **`tha`/`thu`** on **sake** roots | `sakes.md` Beginner |
-| Ability **`xa`/`xe`/`xo`/`xu`** on **non-need** hosts | `can-and-cant.md` Beginner |
-| **MAY** **`thomam`** | `knowing.md` Beginner |
-| Role **`waz`/`wad`/`wab` ROOT** | `roles.md` Beginner |
-| Prescription **`the`** (values) | `ought-for-a-sake.md` Beginner |
-| Motive **`tho`** (values) | `for-a-sake.md` Intermediate |
-| LIVE / MEMORY | `knowing.md` Beginner |
-| Label reach seams | `label-seams.md` Beginner |
-| Evidentiality | `evidentiality.md` Intermediate |
-| Holder | `holder.md` Intermediate |
-| Contrary to **`uom`** + a stance | `contrary-to.md` Intermediate |
-| already / still / not yet / no longer | `already-still-yet.md` Beginner |
-| RESIDUE / FORMER | `residue-and-former.md` Intermediate |
-| MIRATIVE | `mirative.md` Intermediate |
-| NOTIONAL | `notional.md` Intermediate |
-| A side of a facing person | `viewpoint.md` Intermediate |
-| Acting as on `/h/` | `role-parts.md` Intermediate |
-| Digit-string labels / clock / calendar time | `digit-strings.md` Beginner |
-| Measure phrases / percent | `measures-and-percent.md` Intermediate |
-| Ranges (people, days, numbers) | `ranges.md` Intermediate |
-| Clause sequence **`xan`** | `clause-sequence.md` Beginner |
-| List verb **`van`** | `list-verbs.md` Intermediate |
-| Join-relation **`gan`** | `join-relations.md` Intermediate |
-| **PLAN** | `intention.md` Beginner |
-| **DECISION** | `want-and-decide.md` Intermediate |
-| Emotion compose | `feelings.md` Intermediate |
-| Thanks / sorry (lone `/th/` met; unmet + `bl-`) | `thanks-and-sorry.md` Beginner |
-| Say words (`hwuvam`, consent) | `permission-consent.md` Intermediate |
-| Numbered alternatives | `measures-and-percent.md` Intermediate |
-| PLAN bar (`thagom zol`) | `bars.md` Intermediate |
-| Sake bars (`thudatham zoel`) | `bars.md` Intermediate |
-| Channel bars (`thubom zol`) | `bars.md` Intermediate |
-| FORMER, ABIL, REQUIRE, attitude bars; a channel bar's `/b/` | `stance-bars.md` Advanced |
-| `NUM x ROOT` numeric prefix (`zrawaxolamal`, `zragexezuyol`) | `numeric-derivation.md` Advanced |
-| Channels on a generalization | `usually-vs-must.md` Advanced |
+`--at` sees only constructions the grammar rows give a home. Check these by hand: forms taught on a page with no such home, and choices that parse either way. A form whose page comes later than this checkpoint is a leak.
+
+| Form | Taught on |
+|------|-----------|
+| House names, SVO, omit **`yal`**, **`yel`/`yol`/`yul`**, vocative (`yalazun`) | `clause.md` |
+| `/x/` linker after `.` | `speech-moves.md` |
+| **`yam`/`yem`/`yom`/`yum`** as a *speech-act* system | `firm-soft.md` |
+| Remaining `/x/` linkers | `sentence-linkers.md` |
+| Nested **`blarl`** | `nested-dependents.md` |
+| **-l** / **-m** / **-n** as a *choice* on a citation | `word-endings.md` |
+| Fill-ask role blanks (`gar`, `har`, `el blar`, `om blar`, `hewem blar`, `thahum blar`) | `fill-ask-jobs.md` |
+| Blank in a dependent | `fill-ask-roles.md` |
+| `el blar` *somewhere*; `em bluwen` *here* | `here-there.md` |
+| Front **-m** / **-r** (`am`, `er` *Anyway*); stacked discourse (`aol` / `ael` at the front) | `discourse-hooks.md` |
+| Whose (`om`) | `social-ties.md` |
+| Social ties (`gamayam`) | `social-ties.md` |
+| spelled counts / ordinals / `gral` (no shorthand) | `numbers.md` |
+| Dated channel, signed offset (`thevum blugorum grugel`) | `dated-channel.md` |
+| Hair time offsets on a channel (`blruwul`, `blrawum`) | `special-values.md` |
+| Clause sequence **`xan`** | `clause-sequence.md` |
+| Emotion compose | `feelings.md` |
+| Thanks / sorry (lone `/th/` met; unmet + `bl-`) | `thanks-and-sorry.md` |
+| Say words (`hwuvam`, consent) | `permission-consent.md` |
+| Numbered alternatives | `measures-and-percent.md` |
+| FORMER, ABIL, REQUIRE, attitude bars; a channel bar's `/b/` | `stance-bars.md` |
+| Channels on a generalization | `usually-vs-must.md` |
 
 **`yel`** yes/no with a house-name subject is core Beginner. **`yel zar …`** fill-ask is questions Beginner (needs joins unspecified **-r**).
 
@@ -358,7 +301,7 @@ Use this after generating, or when asked only to review a file’s drills.
 For each spoiler token family:
 
 1. **Morph** tokens: **Introduces**, **Recycle**, or this stage’s examples. Content tokens: a row in **New words** or **Review** (legacy: **Roots used here**). Else **fail**. A bank row no item uses → **fail**. Missing from the [example root bank](#root-bank) is **not** a fail for checkpoint content.
-2. Check [leak index](#leak-index) for **morphology**: first-taught later than this checkpoint → **fail**. Content roots are not leak-indexed.
+2. **Morphology** taught later than this checkpoint → **fail**: run the spoilers through `parse.mjs --at` at this checkpoint, then check the [leak index](#leak-index) rows it cannot see. Content roots are not checked.
 3. [Same-slot sibling](#slots) novelty not in **Sibling OK** → **fail**.
 4. English *I* / *you* (`uwen` / `awan`) on a page earlier in the path than pronouns.md → **fail**. A greeting or bid with the **`SELF`** slot is fine anywhere from word-endings Beginner on.
 5. Most items test **this** stage’s decision, not a prior quiz → else rewrite.
