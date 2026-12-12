@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import type { MainCheckout } from "./checkouts.ts";
+import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
@@ -11,9 +11,10 @@ import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
-import { git, gitWithEnv } from "./git-run.ts";
+import type { GitEnv } from "./git-run.ts";
 import { gitCalls, type GitMock, mockGit } from "./git-mock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { commitFiles, testRepo } from "./test-repo.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
 let root: MainCheckout;
@@ -30,18 +31,8 @@ function write(rel: string, text: string): void {
   writeFileSync(join(root, rel), text);
 }
 
-/** Runs git in `root`, at ISO date `date` when given, and asserts it succeeds. */
-function must(date: string | null, ...args: string[]): void {
-  const run = date ? gitWithEnv({ GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` }).git : git;
-  const r = run(root, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args);
-  assert.equal(r.ok, true, r.out);
-}
-
-/** Commits everything at ISO date `date`. */
-function commit(date: string): void {
-  must(null, "add", "-A");
-  must(date, "commit", "-q", "-m", date);
-}
+/** The environment of a commit made at noon of ISO date `date`. */
+const noon = (date: string): GitEnv => ({ GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` });
 
 /** A commit's time in `git log --format=%x00%ct` output: noon of ISO date `date`, in seconds. */
 const at = (date: string): number => Date.parse(`${date}T12:00:00Z`) / 1000;
@@ -65,7 +56,7 @@ let epics: Record<string, number | null> = {};
 
 const seed = (): void => void seedRoot(root, [...stories.values()], states, epics);
 
-/** A checkout with an empty store; the report's git is mocked, and only the dates test inits a repository. */
+/** A checkout with an empty store; the report's git is mocked, and only the dates test has a repository. */
 function repo(): void {
   root = tempCheckout("backlog-refine-");
   stories = new Map();
@@ -120,15 +111,10 @@ describe("backlog-refine: git dates", () => {
   afterEach(cleanup);
 
   it("takes each file's last edit from one log, and an idea's first commit through its renames", () => {
-    repo();
-    must(null, "init", "-q");
-    write("old/i.md", "# i\n");
-    write(`${STORIES_DIR}/a.md`, "one\n");
-    commit("2026-09-01");
+    root = mainCheckout(testRepo({ files: { "old/i.md": "# i\n", [`${STORIES_DIR}/a.md`]: "one\n" }, message: "2026-09-01", env: noon("2026-09-01"), prefix: "backlog-refine-" }));
     mkdirSync(join(root, IDEAS_DIR), { recursive: true });
-    must(null, "mv", "old/i.md", `${IDEAS_DIR}/i.md`);
-    write(`${STORIES_DIR}/a.md`, "two\n");
-    commit("2026-11-01");
+    renameSync(join(root, "old/i.md"), join(root, IDEAS_DIR, "i.md"));
+    commitFiles(root, { [`${STORIES_DIR}/a.md`]: "two\n" }, "2026-11-01", noon("2026-11-01"));
     const edits = lastEdits(root, [STORIES_DIR]);
     assert.equal(edits.get(`${STORIES_DIR}/a.md`), Date.parse("2026-11-01T12:00:00Z") / 1000);
     const added = firstAdded(root, [`${IDEAS_DIR}/i.md`, `${IDEAS_DIR}/none.md`]);
