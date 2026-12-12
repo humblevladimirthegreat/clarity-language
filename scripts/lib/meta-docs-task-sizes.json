@@ -63,10 +63,10 @@
     },
     "docs/meta/procedures/drill-generation.md": {
       "(core)": 400,
-      "edit-allowlist": 1050,
-      "review-drills": 5100,
-      "write-checkpoint": 8200,
-      "write-level-review": 2050
+      "edit-allowlist": 1100,
+      "review-drills": 4100,
+      "write-checkpoint": 6100,
+      "write-level-review": 2100
     },
     "docs/meta/procedures/english-helper-eval.md": {
       "(core)": 100,
