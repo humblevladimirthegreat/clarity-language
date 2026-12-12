@@ -4,6 +4,7 @@
  * in the world, and `accepts` names what the game cannot act on yet. The loop (src/interpret/run.ts) dispatches; this
  * file never walks the parse tree for meaning, only the readings it is handed.
  */
+import { assertNever } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
 import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type Referent, type Refusal, type RoleLetter, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
@@ -85,8 +86,14 @@ function unreadable(term: Term): string | undefined {
       if (to.kind === "speaker" || to.kind === "listener" || to.kind === "we") return undefined;
       return (to.kind === "thing" ? to.root : contentRoot(word)) ? undefined : `this pronoun (${word.raw})`;
     }
-    default:
+    case "literal":
+    case "number":
+    case "list":
+    case "clause":
+    case "quote":
       return `a ${term.kind} in a role`;
+    default:
+      return assertNever(term, "term");
   }
 }
 
@@ -192,8 +199,15 @@ function resolveTerm(term: Term, reach: Reach): Resolution {
       const named = to.kind === "thing" ? to.named : to.kind === "pronoun" && to.sort === "generic";
       return byRoot(reach, root, named, adjsOf(to), word.ending === "l");
     }
-    default:
+    case "blank":
+    case "literal":
+    case "number":
+    case "list":
+    case "clause":
+    case "quote":
       return { ok: false, reason: "none" };
+    default:
+      return assertNever(term, "term");
   }
 }
 

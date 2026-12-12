@@ -3,16 +3,18 @@
  * gate data from the learning order and the construction registry, error-table rows from the grammar
  * pages' **Fix it** drills, and the fixed lines spelled from their glosses with the bare gloss index.
  */
-import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { isLevelReview, pageRelPath, pathPages } from "../../docs/grammar/.vitepress/lib/reading-order.js";
+import { invariant } from "../assert.js";
 import { NOT_CORE_ROOTS } from "../core-vocabulary.js";
+import { readRequired } from "../fs-required.js";
 import { learningOrder, pageSections, resolveAnchor, sectionAt, type LearningOrder } from "../lint/learning-order.js";
 import { practiceItems } from "../lint/practice-items.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { constructionRegistry } from "../grammar/registry.js";
 import { ConstructionError } from "../parse/enforce.js";
+import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { looksLikeMorphLine } from "../parse/morph-gloss-blocks.js";
@@ -29,9 +31,9 @@ const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");
 
 export { pathPages };
 
-function readPage(page: string): string | undefined {
-  const path = join(GRAMMAR_DIR, pageRelPath(page));
-  return existsSync(path) ? readFileSync(path, "utf8") : undefined;
+/** A path page's markdown; throws when the page is missing. */
+export function readPage(page: string): string {
+  return readRequired(join(GRAMMAR_DIR, pageRelPath(page)));
 }
 
 let order: LearningOrder | undefined;
@@ -39,32 +41,25 @@ let order: LearningOrder | undefined;
 export function gameLearningOrder(): LearningOrder {
   if (order) return order;
   const pages = new Map<string, ReturnType<typeof pageSections>>();
-  for (const page of pathPages()) {
-    const markdown = readPage(page);
-    if (markdown !== undefined) pages.set(page, pageSections(page, markdown));
-  }
+  for (const page of pathPages()) pages.set(page, pageSections(page, readPage(page)));
   order = learningOrder(pathPages(), pages);
   return order;
 }
 
 /** Construction homes and root introductions, as positions on the cross-doc path. */
-export function buildGateData(tables: ClassifyTables): GateData {
-  const learning = gameLearningOrder();
-  const position = (anchor: string) => resolveAnchor(learning, anchor)?.position;
+export function buildGateData(tables: ClassifyTables, learning: LearningOrder = gameLearningOrder()): GateData {
+  /** The path position of `anchor`; throws when it does not resolve to a banded section, naming `what` needs it. */
+  const position = (anchor: string, what: string): number => {
+    const section = resolveAnchor(learning, anchor);
+    invariant(section, `${what}: anchor ${anchor} does not resolve to a section on the path`);
+    invariant(section.position !== undefined, `${what}: anchor ${anchor} is a section with no band, so it has no path position`);
+    return section.position;
+  };
   const homes: Record<string, number> = {};
-  for (const [id, entry] of constructionRegistry(tables.overlays.values())) {
-    const at = position(entry.anchor);
-    if (at !== undefined) homes[id] = at;
-  }
+  for (const [id, entry] of constructionRegistry(tables.overlays.values())) homes[id] = position(entry.anchor, `construction ${id}`);
   const coreRoots: Record<string, number> = {};
-  for (const row of tables.published.values()) {
-    const at = row.core ? position(row.core) : undefined;
-    if (at !== undefined) coreRoots[row.root] = at;
-  }
-  for (const row of tables.compounds.values()) {
-    const at = row.core ? position(row.core) : undefined;
-    if (at !== undefined) coreRoots[row.stem] = at;
-  }
+  for (const row of tables.published.values()) if (row.core) coreRoots[row.root] = position(row.core, `core root ${row.root}`);
+  for (const row of tables.compounds.values()) if (row.core) coreRoots[row.stem] = position(row.core, `core compound ${row.stem}`);
   return {
     sections: learning.ordered.map((s) => ({ anchor: `${s.page}#${s.slug}`, title: s.title, band: s.band ?? "" })),
     homes,
@@ -79,6 +74,7 @@ export function errorKindOf(text: string, tables: ClassifyTables): string {
     const result = parseWithTables(text, tables);
     return unknownWords(result).length ? "unknown-root" : "parses";
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     if (error instanceof ConstructionError) return error.rejection;
     return error instanceof WordParseError ? "word" : "sentence";
   }
@@ -90,16 +86,12 @@ function stripEnd(text: string): string[] {
 
 /** The prefix, root and ending of a one-root content word, or undefined. */
 function wordParts(word: string): { prefix: string; root: string; ending: string } | undefined {
-  try {
-    const words = parseWords(word);
-    const only = words[0];
-    if (words.length !== 1 || only?.family.kind !== "content" || only.family.roots.length !== 1) return undefined;
-    const root = only.family.roots[0]!;
-    const at = word.indexOf(root);
-    return { prefix: word.slice(0, at), root, ending: word.slice(at + root.length) };
-  } catch {
-    return undefined;
-  }
+  const words = unlessRejected(() => parseWords(word));
+  const only = words?.[0];
+  if (words?.length !== 1 || only?.family.kind !== "content" || only.family.roots.length !== 1) return undefined;
+  const root = only.family.roots[0]!;
+  const at = word.indexOf(root);
+  return { prefix: word.slice(0, at), root, ending: word.slice(at + root.length) };
 }
 
 /** One error-table row from a **Fix it** drill: the slip as a role-letter swap, an ending swap, one word for another, or a word moved to the front. */
@@ -132,7 +124,6 @@ export function fixItRules(tables: ClassifyTables): RecastRule[] {
   const rules: RecastRule[] = [];
   for (const page of pathPages()) {
     const markdown = readPage(page);
-    if (markdown === undefined) continue;
     const { sections } = pageSections(page, markdown);
     for (const item of practiceItems(markdown, { review: isLevelReview(page) }).items) {
       if (item.type !== "fix") continue;
