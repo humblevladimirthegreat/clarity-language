@@ -96,7 +96,7 @@ describe("pushMain with the real git", () => {
 
   const must = (cwd: string, ...args: string[]): string => {
     const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-    assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
+    assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}${r.stdout}`);
     return r.stdout.trim();
   };
 
@@ -121,7 +121,7 @@ describe("pushMain with the real git", () => {
 
   it("pushes main and then the store's snapshot, so origin is not behind", () => {
     seedRoot(root, []);
-    writeFileSync(join(root, "a.txt"), "two\n");
+    writeFileSync(join(root, "a.txt"), "second\n");
     must(root, "commit", "-q", "-am", "two");
     const lines: string[] = [];
     assert.equal(pushMain(root, git, { log: (l) => lines.push(l) }), null);
@@ -135,7 +135,7 @@ describe("pushMain with the real git", () => {
     seedRoot(root, []);
     // Another clone's snapshot on origin: this clone's first one is not built on it.
     must(root, "push", "-q", "origin", `main:${SNAPSHOT_REF}`);
-    writeFileSync(join(root, "a.txt"), "two\n");
+    writeFileSync(join(root, "a.txt"), "second\n");
     must(root, "commit", "-q", "-am", "two");
     const lines: string[] = [];
     assert.equal(pushMain(root, git, { log: (l) => lines.push(l) }), null);
