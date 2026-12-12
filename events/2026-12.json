@@ -22877,5 +22877,323 @@
       "id": "lean-tests-git-mocks",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T17:30:25.718Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:30:25.711Z",
+      "id": "lean-tests-mock-clock",
+      "kind": "taken-up"
+    },
+    "seq": 1281,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:27.755Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1282,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:27.791Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-mock-clock",
+      "kind": "run-started"
+    },
+    "seq": 1283,
+    "subject": {
+      "id": "lean-tests-mock-clock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:27.861Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 1284,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T17:30:40.643Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": false
+    },
+    "seq": 1285,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-12T17:33:16.641Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "phase-started",
+      "session": "670515b4-3437-47fc-9ffb-ccfd8f30a617"
+    },
+    "seq": 1286,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:33:20.244Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.62
+      },
+      "finished": "1",
+      "id": "grammar-leftovers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.62
+      }
+    },
+    "seq": 1287,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:33:21.001Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "finishing"
+    },
+    "seq": 1288,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:33:21.209Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:33:21.203Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "retro",
+      "tip": "78fb31720fdeba740127237d027b93498cbabefa"
+    },
+    "seq": 1289,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:35:24.591Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.6
+      }
+    },
+    "seq": 1290,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:35:24.620Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:35:24.611Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "rebase",
+      "tip": "2ca82b0368e6aa4a39dba936d003b4d1f2ccfa88"
+    },
+    "seq": 1291,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:35:24.703Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:35:24.697Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "rebase",
+      "tip": "0bb94ede5246345abb07eda89370b863cd64fd12"
+    },
+    "seq": 1292,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:35:26.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:35:26.478Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "verify",
+      "tip": "42ba08ac983a9711827df9425159454bcbeafa50"
+    },
+    "seq": 1293,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:14.061Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1294,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:14.099Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:37:14.090Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "1af9a2d697c3322bb23158588f796055a63a9007",
+      "step": "merge",
+      "tip": "42ba08ac983a9711827df9425159454bcbeafa50"
+    },
+    "seq": 1295,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:14.257Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:37:14.251Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "fold",
+      "tip": "42ba08ac983a9711827df9425159454bcbeafa50"
+    },
+    "seq": 1296,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:14.580Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-12T17:37:14.575Z",
+      "id": "grammar-leftovers",
+      "kind": "step-begun",
+      "main": "725f485756affd0c7f895a6e956d79e7332bfe92",
+      "step": "cleanup",
+      "tip": "42ba08ac983a9711827df9425159454bcbeafa50"
+    },
+    "seq": 1297,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T17:37:14.881Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-leftovers",
+      "kind": "done"
+    },
+    "seq": 1298,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
   }
 ]
