@@ -25,7 +25,7 @@
 
   "claim": 1,
 
-  "edge:force": 3,
+  "edge:force": 2,
 
   "edge:hook": 0,
 
@@ -35,7 +35,7 @@
 
   "edge:tone": 0,
 
-  "edge:vocative": 3,
+  "edge:vocative": 0,
 
   "hookJob:clause": 1,
 
