@@ -29,7 +29,7 @@ English *they* and *the Smiths* often mean a named person plus people around the
 
 
 ### Associative group (`-x`) {#associative}
-<!-- Agent summary: `-x` after the ending = associative group; no `-x` → one person or thing. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` adds the people around it. Resume `-rx` = a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); a role pointer takes `-x` the same way (`zazozon vowurol. zwuzerx vehohel.`), = the whole group when that part held a joined list. First mention `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ set with the named anchor. -->
+<!-- Agent summary: no `-x` → one person or thing; `-x` after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx` / `-mx`) = some of the kind. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` = that group as anchor + the people around it. Resume `-rx` = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x` the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x` over a part that held a joined list = the whole list as one group. Kind `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ the set built on the word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 7 (src/grammar/plurality.ts)
 row word.plural.z | word | allowed
@@ -71,7 +71,14 @@ row reserved.pluralStance | word | closed | rejects pluralOnPos
   reject: zazozon thomamx vowurol.
 -->
 
-Without `-x`, a word means one person or thing. With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation. (cue: think of `-x` as a set with the named anchor in it)
+Without `-x`, a word means one person or thing. With `-x`, it means a **set built on the word**, and what the word names decides what the set holds:
+
+- On a word for one person or thing, such as a name, a [resume](pronouns.md#resume-r) or a [role pointer](pronouns.md#role-pointers), the set is that one and the people around them.
+- On a word for a kind, a first mention in `-l` or `-m`, the set is some of that kind.
+
+(cue: think of `-x` as the set built on the word)
+
+Take a name first. With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation.
 
 > `zazozon vowurol.`
 >
@@ -85,9 +92,9 @@ Without `-x`, a word means one person or thing. With `-x` after the ending, it m
 >
 > "Azozon and associates walk."
 
-A name already ends in `-n`, so a name plus associates ends in `-nx`. A group with its own name or title (*Team Alpha*) is one named thing and takes plain `-n`. If you put `-nx` on it, you add the people around the group.
+A name already ends in `-n`, so a name plus associates ends in `-nx`. A group with its own name or title (*Team Alpha*) is one named thing and takes plain `-n`. With `-nx`, that group is the anchor, and the set adds the people around it.
 
-To point back to Azozon and associates in a later sentence, use a [resume](pronouns.md#resume-r), the word that repeats an earlier word's stem with `-r` to mean the same one again, and put `-x` after the `-r`. Plain `zazozor` is Azozon alone:
+A resume, the word that repeats an earlier word's stem with `-r` to mean the same one again, is a word for one person or thing too. Put `-x` after the `-r`, and the earlier one is the anchor. That's how you point back to Azozon and associates in a later sentence. Plain `zazozor` is Azozon alone:
 
 > `zazozor vehohel.`
 >
@@ -103,7 +110,7 @@ To point back to Azozon and associates in a later sentence, use a [resume](prono
 
 The earlier word can be the group `zazozonx` or plain `zazozon`. With `-rx` you mean the earlier group, or the earlier person and their associates.
 
-A [role pointer](pronouns.md#role-pointers) is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for its doer. It takes `-x` the same way, and then it means that one and associates:
+A role pointer works the same way. It is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for that sentence's doer. With `-x`, it means that one and associates:
 
 > `zazozon vowurol. zwuzerx vehohel.`
 >
@@ -111,9 +118,9 @@ A [role pointer](pronouns.md#role-pointers) is the short word for whoever had a 
 >
 > "Azozon walks. They sit." (Azozon and associates)
 
-If the earlier sentence had a joined list in that part, the pointer with `-x` means the whole group.
+There is one exception: if the earlier sentence had a joined list in that part, the pointer with `-x` means the whole list, taken as one group.
 
-On a first mention, `-x` has a different job. Plain `-l` (concrete) and `-m` (abstract) introduce one thing. With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
+Now take a word for a kind. Plain `-l` (concrete) and `-m` (abstract) introduce one thing of the kind. With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
 
 > `zogozel vehohel.`
 >
@@ -153,16 +160,17 @@ You put `-x` on the word whose group it is, whatever its role. So far that has b
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `-lx` | indefinite group (a set in this situation), concrete | *some cats* (a set in this situation) |
-| `-mx` | indefinite group (a set in this situation), abstract | same grouping on a `-m` root |
-| `-nx` | a named one and associates | *Azozon and associates*; *Team Alpha and associates* |
-| `-rx` | resume someone already mentioned and associates, or a prior group | *they* (that one and associates) |
+| `-lx` | some of a kind: an indefinite group (a set in this situation), concrete | *some cats* (a set in this situation) |
+| `-mx` | some of a kind: an indefinite group (a set in this situation), abstract | same grouping on a `-m` root |
+| `-nx` | the named one and associates | *Azozon and associates*; *Team Alpha and associates* |
+| `-rx` | the earlier one and associates, or the earlier group | *they* (that one and associates) |
+| role pointer + `-x` (`zwuzerx`) | the one in that part and associates; the whole list if that part was a joined list | *they* (that one and associates) |
 
 ### Person-role `-x` {#person-role-x}
 <a id="clusivity"></a>
-<!-- Agent summary: `-x` on the speaker and listener roots still adds associates; each root's place in the conversation fixes who is in the group, so the word says whether the listener is in it (clusivity). `awanx` = address set: everyone you are talking to right now, speaker out (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk). `uwenx` = the speaker + the speaker's people, listener out (`zuwenx vehohel.`). Listener in → `ayan`, you and I, no `-x` (`zayan vowurol.`); `ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`). Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`. English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`. *You and yours* (one listener + that person's people) → `-x` on the listener's name (`zalazunx vehohel.`); `awanx` = only the address set. -->
+<!-- Agent summary: `-x` on the speaker and listener roots; each root's place in the conversation fixes who is in the set, so the word says whether the listener is in it (clusivity). Exception to the set built on the word (#associative): `awanx` = address set, everyone you are talking to right now, speaker out, not the listener's associates (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk). `uwenx` follows the rule = the speaker + the speaker's people, listener out (`zuwenx vehohel.`). Listener in → `ayan`, you and I, no `-x` (`zayan vowurol.`); `ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`). Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`. English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`. *You and yours* (one listener + that person's people) → `-x` on the listener's name (`zalazunx vehohel.`); `awanx` = only the address set. -->
 
-English *we* and *you* don't say whether the listener is in the group (the split between *we including you* and *we without you* is called **clusivity**). In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*). Take the listener first. Plain `awan` is the person you're talking to, and with `-x` it's the **address set**: everyone you're talking to right now, and not the speaker.
+English *we* and *you* don't say whether the listener is in the group (the split between *we including you* and *we without you* is called **clusivity**). In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set, so the word says whether the listener is in it. On the listener root, plain `awan` is the person you're talking to, and with `-x` it's the **address set**: everyone you're talking to right now, and not the speaker. This is an exception to the [set built on the word](#associative): `awanx` is the people you address, not the listener and that person's associates.
 
 > `zawan vowurol.`
 >
@@ -176,7 +184,7 @@ English *we* and *you* don't say whether the listener is in the group (the split
 >
 > "You all walk." (everyone I'm talking to)
 
-On these roots `-x` still adds associates, and who is in the group follows from each root's place in the conversation, so the word says whether the listener is in it. On the speaker root, you get the speaker plus that person's people, without the listener.
+The speaker root follows the rule: `uwenx` is the speaker plus that person's people, without the listener.
 
 > `zuwenx vehohel.`
 >

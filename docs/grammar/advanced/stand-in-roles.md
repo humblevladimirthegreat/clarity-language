@@ -158,7 +158,7 @@ The five two-vowel words move to a role letter in the same way. As objects:
 > "Azozon tells Alazun that Alazun sits."
 
 ### A whole sentence as the subject {#sentence-as-subject}
-<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). `zarl` goes last in the main sentence, as any stand-in does, so the `/ɡ/` word comes before it; the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
+<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses); the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
 
 English *it is … that* and *it is … to* say something about a whole sentence. You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have the English pattern:
 
@@ -168,7 +168,7 @@ English *it is … that* and *it is … to* say something about a whole sentence
 >
 > "It is hard for Azozon to walk."
 
-English opens with *it* and puts the sentence at the end. Here `zarl` is the subject, and like any [stand-in](/dependents#dependent-clauses) it goes last in the main sentence, so the `/ɡ/` word comes before it. The sentence after `zarl` names who walks with its own `/z/` word, where English says *for Azozon*.
+English opens with *it* and puts the sentence at the end. Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses). The sentence after `zarl` names who walks with its own `/z/` word, where English says *for Azozon*.
 
 Change the `/ɡ/` word to say something else about the same sentence:
 

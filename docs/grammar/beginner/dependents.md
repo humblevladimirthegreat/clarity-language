@@ -61,7 +61,7 @@ You need the second sentence only when the description is a clause. A descriptio
 **Compare with:** English *that* has a second job. In *Azozon tells Alazun **that** a dog runs*, the part after *that* is what Azozon tells, and it doesn't describe the dog. That's a dependent clause (next section).
 
 ### Dependent clauses {#dependent-clauses}
-<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in goes last: the main sentence stops after it and the next full sentence is its content; main word order is otherwise free, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
+<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
@@ -135,7 +135,7 @@ row standIn.e.blank | word | allowed
   accept: zazozon vanam derl zar vowurol.
 -->
 
-Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
+Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
 
 > `zazozon vezuyol balazun darl zodozel veruvol.`
 >
@@ -143,7 +143,7 @@ Sometimes a whole sentence fills one role in another sentence. In *Azozon tells 
 >
 > "Azozon tells Alazun that the dog runs."
 
-Alazun is the person told, a plain `/b/` word in the main sentence, so `balazun` comes before `darl`. Word order is free, so you can always arrange the other words to leave `darl` at the end: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing.
+Alazun is the person told, a plain `/b/` word in the main sentence, so `balazun` comes before `darl`. The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing.
 
 You write the inner sentence like any other, with two things to watch. Don't open it with `/y/`, because it isn't a new turn, and the stand-in's vowel already says what kind of content it is (`a` for *that …*). And it names who does its verb with a `/z/` word, even where English drops that person (*wants to walk*): write the name again.
 
@@ -176,7 +176,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 **Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
 
 ### Because, although (hinges) {#hinges}
-<!-- Agent summary: *because*, *although*, time links = a pair kept together last in the main sentence: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; the inner sentence starts right after `blarl`. `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links: after `blarl` that sentence follows → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *since* as *because* = `thahum blarl`; the time sense comes later with the hooks (no link). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
+<!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *since* as *because* = `thahum blarl`; the time sense comes later with the hooks (no link). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
@@ -284,7 +284,7 @@ row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
 <!-- /trait-badge -->
 
-Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time. Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**. The inner sentence starts right after `blarl`, as it does after `darl`.
+Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time. Ageben uses two words for this, kept together: a **hinge** word that names the link, then the stand-in **`blarl`**. The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it.
 
 > `zazozon vozuyel thahum blarl zalazun vowurol.`
 >
@@ -326,7 +326,7 @@ Here are all eight: the three `/th/` hinges first, then the five `/h/` hinges, w
 
 A hinge uses the abstract sense of its root, not the everyday object, so it ends in `-m`. The everyday word is unchanged: ordinary `zezel` is still *a zebra*.
 
-A hinge takes its place in the order from the sentence it links. After `blarl` that sentence follows, so the pair counts as last, and any other word about the whole claim comes before it. By the usual [order](clause.md#which-covers-which), an earlier word about the whole claim covers a later one, so that word covers the pair:
+A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it. By the usual [order](clause.md#which-covers-which), an earlier word about the whole claim covers a later one, so that word covers the pair:
 
 > `thevemem zazozon vozuyel thahum blarl zalazun vowurol.`
 >

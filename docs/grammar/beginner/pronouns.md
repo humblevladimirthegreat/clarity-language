@@ -42,7 +42,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 
 ### Resume with **-r** {#resume-r}
 <a id="resume-r-beginner"></a>
-<!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`). Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The dog that walked* → say it as its own sentence, then resume; no *who / that / which* clause. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match + lexicon word → the one you both know (`zodozer vowurol.`), so `-r` can open a conversation; a name not in the lexicon needs the name earlier. Cue: `r` ≈ resume. -->
+<!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The dog that walked* → say it as its own sentence, then resume; no *who / that / which* clause. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match + lexicon word → the one you both know (`zodozer vowurol.`), so `-r` can open a conversation; a name not in the lexicon needs the name earlier. Cue: `r` ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/pronouns/resume.ts)
 row word.ending.r | word | allowed
@@ -99,6 +99,8 @@ Once you've named a person or thing, the next sentence can point back to them in
 >
 > "Azozon walks. Azozon sits."
 
+`-r` says the word's content isn't in the word itself, because it was said earlier.
+
 With a common noun, the ending says whether you mean the same one. `-l` is the ending of a [first mention](word-endings.md#concrete-l), so a second `zodozel` is a new dog:
 
 > `zodozel vowurol. zodozel vehohel.`
@@ -154,7 +156,7 @@ That's also what you get when you cut a two-root stem short. `debaher` is *the b
 **Compare with:** the lexicon doesn't list every name (a new person, a pet's name). On a name it doesn't list, `-r` needs the name earlier in the conversation.
 
 ### Role pointers {#role-pointers}
-<!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs and other speakers; only a topic change (an `/x/` word) stops it. Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Cue: `e` ≈ latest. -->
+<!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs and other speakers; only a topic change (an `/x/` word) stops it. Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`). Vowel cues: `e` pick the one (the latest), `a` add another (the other one), `o` own (this sentence), `u` not said (unsaid); `-r` = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -200,7 +202,7 @@ row pointerUnbound | predicate | allowed | rejects pointerUnbound
   reject: zwuzer vehohel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
-  note: A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**.
+  note: No participant in these slots; *does so* and *such* are whole-stem **-r**.
   advice: For *does so* or *such*, resume the whole stem with **-r**.
   reject: zazozon vowurol. vwuzer.
 row reserved.pointerSlot.turn | word | closed | rejects pointerSlot
@@ -225,8 +227,8 @@ English *they* can point back to someone from a recent sentence without repeatin
 | Role letter | The person’s role in this sentence |
 | `wu` | The `u` after `w` is this episode: the latest act is enough. It is the same `u` as in role compounds, where other vowels reach further; a role pointer always uses `u` |
 | **Part consonant** | The role letter they had in the earlier event |
-| **Pointer vowel** | Which earlier event: how far the pointing reaches (past the last person, this event, the last person, nobody) |
-| `-r` | The ending, as on a resume |
+| **Pointer vowel** | Which event: `e` *pick the one* (the latest), `a` *add another* (the other one), `o` *own* (this sentence), `u` *not said* (unsaid) |
+| `-r` | The ending, as on a resume: who it is isn't in this word, and the vowel says where to find them |
 
 So `zwuzer` is `z`, `wu`, `z`, `e`, `r`, and its two `z`s mean different things. The first is the role letter: they're the subject of *sit*. The second is the part consonant: they were the doer of *walk*. `wu` is the same in every role pointer on this page. The part consonant is one of three role letters:
 
@@ -236,7 +238,9 @@ So `zwuzer` is `z`, `wu`, `z`, `e`, `r`, and its two `z`s mean different things.
 | `d` | the one it happens to | `/d/` |
 | `b` | the extra party (*the one told*) | `/b/` |
 
-Pointer vowel `e` picks the latest sentence that had someone in that part. `zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object. (cue: think of `e` as the *latest* one)
+A pointer points at a participant, and only `/z/`, `/d/` and `/b/` hold one, so there is no pointer on `/ɡ/`, `/h/`, `/w/` or `/th/` (*does so* and *such* are whole-stem `-r`).
+
+Pointer vowel `e` picks the latest sentence that had someone in that part. `zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object. (cue: `e` is *pick the one*: the latest)
 
 Each of the other three vowels has its own section below. After the pointer vowel and the ending, the word ends.
 
@@ -262,7 +266,7 @@ When an earlier sentence has two people in it, the part consonant picks between 
 >
 > "Azozon talks to Alazun. They run." (Alazun)
 
-The role letter gives the person's role in this sentence, so a pointer can move someone to a new role. In the last two examples, the one seen and the one told each became the one who runs. The new role can also match the old one. Here the one seen is seen again:
+A pointer can move someone to a new role: in the last two examples, the one seen and the one told each became the one who runs. The new role can also match the old one. Here the one seen is seen again:
 
 > `zazozon dalazun vayebel. zahelan dwuder vayebel.`
 >
@@ -283,7 +287,7 @@ A pointer can point back across turns and paragraphs, and through what other spe
 A pointer takes associative `-x` (the ending in *Azozon and associates*) like a name. If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence.
 
 ### Themself (`o`) {#themself}
-<!-- Agent summary: pointer vowel `o` = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o` ≈ this sentence's own event. -->
+<!-- Agent summary: pointer vowel `o` = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o` = own (this sentence). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -297,7 +301,7 @@ row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
   reject: zwuzor dazozon vayebel.
 -->
 
-English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer. (cue: think of `o` as this sentence's *own* event)
+English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer. (cue: `o` is *own*: this sentence)
 
 > `zazozon dwuzor vayebel.`
 >
@@ -330,7 +334,7 @@ The pointer doesn't have to be the object. Here the doer is also the one told:
 A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it isn't a sentence.
 
 ### The other one (`a`) {#the-other-one}
-<!-- Agent summary: pointer vowel `a` = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a` ≈ a different one. -->
+<!-- Agent summary: pointer vowel `a` = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a` = add another (the other one). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -340,7 +344,7 @@ row pointer.vowel.a | word | allowed
   accept: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.
 -->
 
-English *the other one* skips the person you just mentioned. Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: think of `a` as *a different one*)
+English *the other one* skips the person you just mentioned. Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: `a` is *add another*: the other one)
 
 > `zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.`
 >
@@ -365,7 +369,7 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a` d
 > "Azozon sees Alazun. Azozon sees Ahelan. The other one runs." (Alazun)
 
 ### Whoever it was (`u`) {#whoever-it-was}
-<!-- Agent summary: pointer vowel `u` = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e` rule turned around: `e` skips a sentence with nobody in that part, `u` looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u` ≈ unsaid. -->
+<!-- Agent summary: pointer vowel `u` = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e` rule turned around: `e` skips a sentence with nobody in that part, `u` looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u` = not said (unsaid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -375,7 +379,7 @@ row pointer.vowel.u | word | allowed
   accept: dugedel vayebel. zwuzur veruvol.
 -->
 
-Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: think of `u` as *unsaid*)
+Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: `u` is *not said*: unsaid)
 
 > `dugedel vayebel. zwuzur veruvol.`
 >
@@ -494,7 +498,7 @@ It has no reading with `u`, because an unsaid part has no kind to copy, and none
 **Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it.
 
 ### Share (-m) {#share}
-<!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant; lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` and `-x` have no reading with `-m`. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
+<!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant (on a pointer `-m` names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` has no reading with `-m`; no `-x`: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -509,13 +513,13 @@ row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.
 row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
   slot: -m plural
-  note: A share is a part of an event, so it names no group.
+  note: A share is a part, not a set.
   advice: For the group, use **-r** (`zwuzerx`).
   accept: zazozon dalazun vabuvul. zwuzerx vehohel.
   reject: zazozon dalazun vabuvul. zahelan dwuzemx vayebel.
 -->
 
-English often doesn't separate *what they did* from *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
+English often doesn't separate *what they did* from *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. On a pointer, `-m` has this reading of its own, not a looser sense of the person. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
 
 > `zazozon dalazun vabuvul. zahelan dwuzer vayebel.`
 >
@@ -539,7 +543,7 @@ Each part consonant names a different part: `zwuzem` is the doing, `zwudem` what
 >
 > "Azozon punches Alazun. Ahelan sees what happened to them." (what the punch was for Alazun)
 
-Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o` and `-x` have no reading with `-m`, because a share can't be part of the very event being described (`o`), and it isn't a group of people (`-x`).
+Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o` has no reading with `-m`, because a share can't be part of the very event being described. A share takes no `-x` either: a share is a part, not a set.
 
 **Compare with:** a resumed event noun names the whole event with everyone in it (*that punch*), and `zwuzem` names one person's part of it.
 

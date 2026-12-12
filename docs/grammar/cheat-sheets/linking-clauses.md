@@ -24,7 +24,7 @@ Ageben has no *who / that / which*. For a noun, write [two sentences](/dependent
 The vowel is the kind of content, the same four vowels as the act words. `-rl` is the whole content, `-rm` leaves it open.
 
 <!-- cheat-sheet: linking-clauses -->
-| Stand-in | Content | `-rl` locked | `-rm` open | Stage |
+| Stand-in | Content | `-rl` pinned | `-rm` open | Stage |
 |----------|---------|----------------|--------------|-------|
 | [`a`](/stand-in-vowels#stand-in) | a statement | `darl` *that …* | `darm` *that …* (gist) | B |
 | [`o`](/stand-in-vowels#stand-in) | an instruction | `dorl` *to …* | `dorm` *to …* (open) | I |

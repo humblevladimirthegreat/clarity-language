@@ -35,6 +35,7 @@ import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
 import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
+import { tryParseWithTables } from "./try-parse.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { parseWords } from "./word.js";
@@ -171,13 +172,7 @@ function lastLeafIndex(node: GlossNode): number | undefined {
  * so a caller that glosses a line several ways parses it once.
  */
 export function parseForGloss(text: string, tables: ClassifyTables): ParseResult | undefined {
-  return withLexiconClosedRoots(tables.published, () => {
-    try {
-      return parseWithTables(normalizeAgeben(text), tables);
-    } catch {
-      return undefined;
-    }
-  });
+  return withLexiconClosedRoots(tables.published, () => tryParseWithTables(normalizeAgeben(text), tables));
 }
 
 /** Each word's leaf gloss in its line context (inverse index input); `parsed`, the parse of `text`, saves parsing it again. */
