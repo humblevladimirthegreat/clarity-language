@@ -103,7 +103,9 @@ export function firstTaughtId(markdown: string): string {
   const headings = grammarHeadings(markdown);
   const h3 = headings.find((h) => h.level === 3 && !PRACTICE_TITLE.test(h.title));
   if (h3) return h3.id;
-  return headings.find((h) => h.level === 1)?.id ?? "";
+  const h1 = headings.find((h) => h.level === 1);
+  if (!h1) throw new Error("peel-band: page has no taught h3 and no h1, so a moved link has no anchor to land on");
+  return h1.id;
 }
 
 export function setBandFrontMatter(markdown: string, band: Band): string {

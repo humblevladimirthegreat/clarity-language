@@ -469,7 +469,7 @@
     "reads": []
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "6f8360a77101",
+    "hash": "827ac64cfac2",
     "reads": []
   },
   "scripts/lib/doc-reads.test.ts": {
@@ -528,8 +528,12 @@
     "reads": []
   },
   "scripts/lib/link-rewrite.test.ts": {
-    "hash": "e2fc2aad47b7",
-    "reads": []
+    "hash": "c30fe4e9a275",
+    "reads": [
+      "AGENTS.md",
+      "docs/meta/procedures",
+      "docs/meta/procedures/"
+    ]
   },
   "scripts/lib/live-log.test.ts": {
     "hash": "130dd3e907dd",
@@ -967,7 +971,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "420cf2b6882e",
+    "hash": "8425fb91de71",
     "reads": []
   },
   "scripts/lib/meta-docs-paths.test.ts": {
@@ -1059,7 +1063,7 @@
     "reads": []
   },
   "scripts/lib/peel-band.test.ts": {
-    "hash": "3b536bf48fd4",
+    "hash": "0ce5232df6a0",
     "reads": []
   },
   "scripts/lib/peel-headings.test.ts": {
@@ -1088,6 +1092,10 @@
   },
   "scripts/lib/retarget-id.test.ts": {
     "hash": "6c11e92d4cd8",
+    "reads": []
+  },
+  "scripts/lib/retie-steps.test.ts": {
+    "hash": "83eb8fbe0b43",
     "reads": []
   },
   "scripts/lib/retro-gate.test.ts": {
@@ -1412,7 +1420,7 @@
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {
-    "hash": "6c26638e0838",
+    "hash": "7beeead3a5e5",
     "reads": [
       "docs/grammar/"
     ]

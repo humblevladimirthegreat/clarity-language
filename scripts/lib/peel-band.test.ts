@@ -9,6 +9,7 @@ import { loadHashRows, movedFromOf } from "../../src/lint/moved-from.js";
 import {
   addCheckpointEntry,
   addSittingToUnit,
+  firstTaughtId,
   formatSidebar,
   pageKeyOf,
   peelBand,
@@ -141,6 +142,17 @@ describe("rewriteAnchorRefs", () => {
       map,
     );
     assert.equal(text, "See [x](../grammar/rank-joins.md) and rank-joins.md#clause-joins.");
+  });
+});
+
+describe("firstTaughtId", () => {
+  it("names the first taught h3, else the h1", () => {
+    assert.equal(firstTaughtId("# Joins\n\n### Practice\n\n### And\n"), "and");
+    assert.equal(firstTaughtId("# Joins\n\nText.\n"), "joins");
+  });
+
+  it("throws on a page with no taught h3 and no h1", () => {
+    assert.throws(() => firstTaughtId("## Only an h2\n\n### Practice\n"), /no taught h3 and no h1/);
   });
 });
 

@@ -34,12 +34,14 @@ export function pageKeyFile(key: string): string {
   return key.includes("/") ? join(GRAMMAR_DIR, key) : grammarFile(key);
 }
 
-export function rewriteTargets(): string[] {
-  const out: string[] = SCAN_FILES.filter((file) => existsSync(file));
-  const stack = [...SCAN_DIRS];
+/** Every file a link rewrite scans; throws on a scan file or folder that is missing, whose links would go stale. */
+export function rewriteTargets(scanFiles: readonly string[] = SCAN_FILES, scanDirs: readonly string[] = SCAN_DIRS): string[] {
+  const missing = [...scanFiles, ...scanDirs].filter((path) => !existsSync(path));
+  if (missing.length) throw new Error(`link rewrite: cannot scan ${missing.join(", ")}; their links would go stale`);
+  const out: string[] = [...scanFiles];
+  const stack = [...scanDirs];
   while (stack.length) {
     const dir = stack.pop()!;
-    if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir)) {
       if (name.startsWith(".") && name !== ".vitepress") continue;
       const full = join(dir, name);

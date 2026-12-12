@@ -55,6 +55,7 @@ import {
   lintWordBankMarkdown,
   lintWordBankUsage,
 } from "../src/lint/word-bank-docs.js";
+import { invariant } from "../src/assert.js";
 import { lintCoreCounts, lintLookAlikes, stageCheckpoints, storedCore } from "../src/core-vocabulary.js";
 import {
   parseOverlayCsv,
@@ -311,7 +312,8 @@ function reportCheckpointInventory(orderPages: readonly string[]): number {
   const sittings = orderPages
     .filter((page) => !isLevelReview(page) && !orientationPages.includes(page))
     .map((page) => {
-      const markdown = pageMarkdown.get(page) ?? "";
+      const markdown = pageMarkdown.get(page);
+      invariant(markdown !== undefined, `checkpoint inventory: ${page} is in the reading order but was not read`);
       return { page, band: pageBand(markdown), settings: practiceSettings(markdown) };
     });
   const recipes = readdirSync(grammarDir)

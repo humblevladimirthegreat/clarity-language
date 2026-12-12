@@ -65,6 +65,7 @@ describe("linkTargetFile", () => {
     assert.equal(linkTargetFile(meta, ""), meta);
     assert.equal(linkTargetFile(meta, "https://example.com/x.md"), undefined);
     assert.equal(linkTargetFile(meta, "../../src/x.ts"), undefined);
+    assert.equal(linkTargetFile(join(GRAMMAR_DIR, "say-amounts.md"), "/flashcards/deck.apkg"), undefined);
   });
 });
 
@@ -107,6 +108,17 @@ describe("deadPageLinks", () => {
     const hooks = join(GRAMMAR_DIR, "cheat-sheets", "joins-hooks.md");
     const pages: Record<string, string> = { [sheet]: "[a](joins-hooks.md) [b](../joins.md)", [hooks]: "", ...files };
     assert.deepEqual(deadPageLinks([sheet], (file) => pages[file]), []);
+  });
+  it("flags a site-absolute or extensionless grammar link to a missing page, and skips an asset path", () => {
+    const say = join(GRAMMAR_DIR, "say-amounts.md");
+    const pages: Record<string, string> = {
+      [say]: "[a](/joins#here) [b](/no-such-page#x) [c](./no-such-sitting) [d](/flashcards/deck.apkg) [e](#top)",
+      ...files,
+    };
+    assert.deepEqual(
+      deadPageLinks([say], (file) => pages[file]).map((p) => p.href),
+      ["/no-such-page", "./no-such-sitting"],
+    );
   });
   it("reads the backlog as a link source, but not its done stories or the plans", () => {
     assert.ok(isLinkSourceDir("docs/backlog") && isLinkSourceDir("docs/backlog/ideas") && isLinkSourceDir("docs/meta"));

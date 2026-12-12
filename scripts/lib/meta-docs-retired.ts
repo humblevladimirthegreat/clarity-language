@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Checkout, mainCheckout, runCheckout } from "./checkouts.ts";
+import { checkoutAt } from "./checkouts.ts";
 import { testFileRanges } from "./meta-docs-code-cites.ts";
 import { isMetaPage } from "./meta-docs-pages.ts";
 import { epicFile, epicFiles, epicRel } from "./plan-paths.ts";
@@ -125,11 +125,5 @@ export function retiredTerms(sources: readonly MetaPage[], terms: readonly Retir
 
 /** The epics of the checkout at `root`, which the rule reads beside the meta pages and the code. */
 export function loadEpics(root: string): MetaPage[] {
-  let checkout: Checkout;
-  try {
-    checkout = mainCheckout(root);
-  } catch {
-    checkout = runCheckout(root);
-  }
-  return epicFiles(checkout).map(({ rel }) => ({ file: rel, text: readFileSync(join(root, rel), "utf8") }));
+  return epicFiles(checkoutAt(root)).map(({ rel }) => ({ file: rel, text: readFileSync(join(root, rel), "utf8") }));
 }

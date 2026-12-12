@@ -10,6 +10,7 @@ import {
   bannerGroups,
   checkMove,
   directImporterIndex,
+  filesOver,
   findUses,
   groupEdges,
   headerLines,
@@ -252,10 +253,34 @@ describe("importersOf", () => {
   it("does not list the site build's timestamp temp files", () => {
     const root = mkdtempSync(join(tmpdir(), "deps-sources-"));
     try {
+      mkdirSync(join(root, "src"));
       mkdirSync(join(root, "docs/grammar/.vitepress"), { recursive: true });
       writeFileSync(join(root, "docs/grammar/.vitepress/config.ts"), "export default {};\n");
       writeFileSync(join(root, "docs/grammar/.vitepress/config.ts.timestamp-123.mjs"), "export default {};\n");
       assert.deepEqual(projectSourceFiles(root), [join(root, "docs/grammar/.vitepress/config.ts")]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("throws on a root with no src/ folder, which would find no importers", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-sources-"));
+    try {
+      mkdirSync(join(root, "scripts"));
+      assert.throws(() => projectSourceFiles(root), /cannot list .*src: is .* the repo root\?/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("filesOver", () => {
+  it("reads a file path as the file, and throws on a path that does not exist", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-size-"));
+    try {
+      writeFileSync(join(root, "a.ts"), "1\n2\n3\n");
+      assert.deepEqual(filesOver(2, ["a.ts"], root), [{ file: "a.ts", lines: 3 }]);
+      assert.throws(() => filesOver(2, ["gone"], root), /ENOENT/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
