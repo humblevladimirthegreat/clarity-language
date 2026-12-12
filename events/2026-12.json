@@ -20732,5 +20732,77 @@
       "id": "store-upgrade-dry-run",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T15:40:48.975Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1171,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:49.015Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-12T15:40:49.006Z",
+      "id": "store-upgrade-dry-run",
+      "kind": "session-landing-begun",
+      "main": "b70c384c28dc353eca81dcdd8eabd8c0c1e1d64f",
+      "step": "pushed",
+      "tip": "9e6730c1f9231a3ad895a82fdee487574c810ad5"
+    },
+    "seq": 1172,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:49.346Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1173,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:49.509Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1174,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T15:40:49.522Z",
+    "by": "session",
+    "command": {
+      "id": "store-upgrade-dry-run",
+      "kind": "session-ended"
+    },
+    "seq": 1175,
+    "subject": {
+      "id": "store-upgrade-dry-run",
+      "kind": "story"
+    }
   }
 ]
