@@ -98,7 +98,7 @@ Notified is none until the first notice.
 - **Fix size:** small to medium, about 30 lines in `phaseGate` (`scripts/lib/run-queue-phases.ts`) and their tests: when `reuseDecision` (`scripts/lib/verify-reuse.ts`) accepts the run worktree's `tmp/state/verify-last-full.json`, the gate reruns the reader jobs as `verify --baseline --reuse` does (`READER_JOBS` and the doc-reading tests of the changed backlog and plan paths, seconds) and merges their keys with `reusedKeys`; the record has no pass flag, so the gate skips the full `npm test` only when the merged keys hold no `test | ` key, and skips `verify --since main` only when the keys new against the worktree's `verify-baseline.json` pass the Closed-files rule, which means taking the key loop of `closedFileErrors` (`scripts/lib/phase-gate.ts`) out into a function of keys rather than log text; otherwise both run in full, as now. It logs each reuse with the record's `head`. It is the runner's machinery, so it is for the user
 - **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`, `tips-from_interactive-claims.md`, `tips-from_simplify-hooks-relations-landmarks.md`
 - **Notified:** 2026-12-11, about 62 critical-path minutes
-- **Status:** open
+- **Status:** done
 
 ### heavy-lock-outside-queue
 
@@ -2003,4 +2003,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** an owner that dry-runs and reads a long changed-line list for a rewrite that anchors already make safe
 - **Probe:** `phase-owner: report /revert\w* .{0,40}(script|respell)|respell script|ran it again stricter/i`
 - **Status:** deferred: a later retro finds another scripted rewrite that was reverted or rerun because it changed text it should not have
+- **Runs:**
+
+### OPT-076 Reuse the owner's full verify at the gate
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-11, `dba457ad9`, `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`, `tips-from_interactive-claims.md`, `tips-from_simplify-hooks-relations-landmarks.md` (opportunity `gate-reruns-owner-verify`)
+- **Cause:** the runner's gate after a handoff ran the full `npm test` and `npm run verify -- --since main` on the code whose full `verify` the phase owner had just passed, about 2 to 8 minutes a gate
+- **Change:** `scripts/verify.ts` (`--since REV --reuse`: the last full run's keys, after the reader reruns, pass the check with no build when none is new, and `tmp/state/verify-since-reuse.json` says so), `scripts/lib/verify-reuse.ts` (`sinceReuse`), `scripts/lib/run-queue-phases.ts` (`phaseGate`: verify first with `--reuse`, the full `npm test` skipped when the reused run had no `test` key), `docs/meta/procedures/queues.md` (the gate)
+- **Expected:** up to about 7 to 24 critical-path minutes per run of several phases
+- **Watch:** the runner's log after each `HANDOFF`: whether `the full npm test is skipped` appears, how long the gate took against the 2 to 8 minutes before, and whether a gate that passed on a reuse was followed by a test or verify failure in the next phase that the skipped run would have caught
+- **Harm:** a failing test or a new error the owner's run did not see (a flaky test, a change made after its full verify outside the backlog and plan folders that the reuse decision missed) reaching the next phase or the merge's verify
+- **Status:** trial
 - **Runs:**
