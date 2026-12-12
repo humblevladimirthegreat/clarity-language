@@ -365,7 +365,7 @@ When a story stops for good with work left that nobody will build (a later versi
 <a id="resuming"></a>
 <!-- when: task=resume -->
 
-A phase starts from the story, the handoff, and the commits after it (`git log`). A decision the user settled for a parked story is in the story's body under **Open decisions**, with its **User decision** line. A phase started again (*the rest of phase N*) finds what it already committed on the branch: it reads `git log` and the stat of each commit since the handoff's, takes the cluster those commits leave partway, and goes on from the open files' anchors. It saves a fresh baseline ([quiet verification](#quiet-verification)) before its first edit.
+A phase starts from the story, the handoff, and the commits after it (`git log`). A decision the user settled for a parked story is in the story's body under **Open decisions**, with its **User decision** line. A phase started again (*the rest of phase N*) finds what it already committed on the branch: it reads `git log` and the stat of each commit since the handoff's, takes the cluster those commits leave partway, and goes on from the open files' anchors. Uncommitted edits a phase left when it ended with no report (a crash or a kill) were never checked: read a test among them, and the source of any process it starts, before you run it. It saves a fresh baseline ([quiet verification](#quiet-verification)) before its first edit.
 
 ## In a session
 <a id="in-session"></a>
