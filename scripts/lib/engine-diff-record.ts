@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import type { GitRun } from "./git-run.ts";
 import { unitOwner } from "./heavy-lock.mjs";
 
 /** The record's file in the checkout at `root`. */
@@ -16,17 +17,17 @@ const recordFile = (root: string): string => join(root, "tmp", "state", "engine-
 /**
  * Where the checkout at `root` reads its record: its own file when it exists; else, in a unit worktree
  * (`unitOwner`), its owner's, which `parent` marks: a save there may still be writing it, so the script
- * reads it only under the owner's lock. Else the own path.
+ * reads it only under the owner's lock. Else the own path. `run` runs git (`unitOwner`'s default when left out).
  */
-export function unitRecord(root: string): { path: string; parent: boolean } {
+export function unitRecord(root: string, run?: GitRun): { path: string; parent: boolean } {
   const own = recordFile(root);
   if (existsSync(own)) return { path: own, parent: false };
-  const owner = unitOwner(root);
+  const owner = unitOwner(root, run);
   return owner ? { path: recordFile(owner.owner), parent: true } : { path: own, parent: false };
 }
 
 /** The path of `unitRecord`. */
-export const unitRecordPath = (root: string): string => unitRecord(root).path;
+export const unitRecordPath = (root: string, run?: GitRun): string => unitRecord(root, run).path;
 
 /**
  * What a record holds: a doc example's parse, a same-letter substitution's parse, a reading, a solver verdict, and a
