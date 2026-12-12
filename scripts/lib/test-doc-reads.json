@@ -1554,7 +1554,7 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "1d43b7774937",
+    "hash": "3a0bc69994e1",
     "reads": [
       "AGENTS.md",
       "docs/meta",
