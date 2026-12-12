@@ -81,6 +81,9 @@ describe("procedure-at-edit", () => {
       const script =
         "cat > tmp/scratch/c2b.mjs <<'EOF'\nimport fs from \"node:fs\";\nconst f = \"docs/grammar/beginner/firm-soft.md\";\nlet t = fs.readFileSync(f, \"utf8\");\nfs.writeFileSync(f, t);\nEOF\nnode tmp/scratch/c2b.mjs && npm run -s page-readers -- --write | tail -1";
       assert.deepEqual(bash(script), { root, edits: ["docs/grammar/beginner/firm-soft.md"], runs: ["page-readers"] });
+      const grammar = WARNINGS.find((w: { id: string }) => w.id === "grammar-markdown");
+      assert.ok(grammar.applies("docs/grammar/beginner/firm-soft.md"));
+      assert.match(grammar.text, /before you commit[\s\S]*`npm run -s lint:ageben -- <pages>`[\s\S]*`npm run -s lint:agent-summaries`/);
       assert.deepEqual(bash(`echo x >> ${root}/docs/grammar/a.md`)?.edits, ["docs/grammar/a.md"]);
       assert.equal(bash("sed -n 403p docs/grammar/say-questions.md; grep -c x docs/grammar/a.md > /dev/null 2>&1"), null);
     } finally {

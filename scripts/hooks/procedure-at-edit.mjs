@@ -69,7 +69,9 @@ export const WARNINGS = [
       "grammar-markdown: the build checks Markdown under `docs/grammar/`, and the scoped verify runs that check. Write `*a* / *b*`, not `*a*/*b*`; " +
       "in bold text put forms in backticks only. After writing or rewording prose there, run `npm run -s grammar-rows -- --prose <pages>` before the " +
       "scoped verify, and fix each page whose line does not say `0 with no verdict` and each noise entry it lists; a new sentence with *always*, " +
-      "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. When verify fails on `grammar rows`, grep " +
+      "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. Before the scoped verify, and before you commit (a " +
+      "scoped verify checks only uncommitted pages), run `npm run -s lint:ageben -- <pages>` (seconds; it prints learning-order hits, which are " +
+      "forms used before the page teaches them) and, when you touched an agent summary, `npm run -s lint:agent-summaries`. When verify fails on `grammar rows`, grep " +
       "`tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
   },
   {
