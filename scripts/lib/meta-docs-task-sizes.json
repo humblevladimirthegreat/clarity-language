@@ -136,8 +136,8 @@
       "(core)": 100,
       "find-form": 200,
       "grammar-check": 200,
-      "parse": 550,
-      "rewrite-examples": 800,
+      "parse": 500,
+      "rewrite-examples": 700,
       "search-examples": 450,
       "translate": 300
     },

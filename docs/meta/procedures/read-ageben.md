@@ -14,7 +14,7 @@ Editors only. How to parse an Ageben sentence, work out what it means, search th
 ## Parsing {#parsing}
 <!-- when: task=parse; runs=reading -->
 
-Run **`node scripts/parse.mjs '<sentence>'`** directly (not `npm run parse` or `tsx src/parse/cli.ts`). It rebuilds automatically when `src/` changes (`--help` never does), and each call is slow to start, so put every sentence in one call: several quoted inputs, or `-` for one input per line on stdin. `--help` lists its flags: `--check-lexicon` to fail on unknown words, `--at PAGE[#ID]` to check a draft for that section against the reading order, `--json` to debug the parser. Unknown flags are rejected so they are not parsed as Ageben.
+Run **`node scripts/parse.mjs '<sentence>'`** directly (not `npm run parse` or `tsx src/parse/cli.ts`). It rebuilds automatically when `src/` changes (`--help` never does), and each call is slow to start, so put every sentence in one call: several quoted inputs, or `-` for one input per line on stdin. `--help` lists its flags, among them checking a draft against the reading order.
 
 **Batch per task, not per question.** In design work, gap analysis, or an answer that cites Ageben, collect every form the task will rely on before running anything: the examples you will quote, each candidate reading or rewrite, the counterexamples, and each form in a write-up (a chat answer, an idea, a proposal), none of which the build checks. Then probe them all in one `parse.mjs` call, and the same set in one `reading.mjs` call when the readings matter. Probe again only what surprised you. Each call is slow to start, and each separate probe costs a turn that carries the whole context again. A form you could have listed at the start belongs in the first batch.
 
@@ -43,14 +43,11 @@ Grep is fine for a fixed spelling. For grammar questions use **`node scripts/fin
 ### Rewriting matched examples {#find-rewriting}
 <!-- when: task=rewrite-examples -->
 
-**Rewriting.** `find.mjs`'s `--map` and the edit flags rewrite matched words; with no `--write` a run is a dry run that lists each change. `--write` patches the Ageben spans and regenerates their morph glosses. `--from REV` plans the edits on the parse at `REV`, so a query can name forms the working tree no longer parses. Term numbers in `--order`, `--insert-before`, `--insert-after` and `--delete` skip `...`, and `--order` names each term once. An insert is joined with the separator the span uses between those two words, a space unless it shows another; `--delete` takes the following separator, or the preceding one at the span's end. With `--tests`, assertions next to a rewritten literal stay as they are.
+**Rewriting.** `find.mjs`'s `--map` and the edit flags rewrite matched words; with no `--write` a run is a dry run that lists each change. `--write` patches the Ageben spans and regenerates their morph glosses. `--from REV` plans the edits on the parse at `REV`, so a query can name forms the working tree no longer parses. `--help` gives each edit flag's terms. With `--tests`, assertions next to a rewritten literal stay as they are.
 
 **Never rewritten.** An example that is wrong on purpose is matched and listed but never rewritten: one struck out inside a `~~` pair on one line, a literal under `src/grammar/` equal to a rejected spelling (a reject witness or reservation row), and every example on `unassigned-reserved.md` and `design-decisions.md`.
 
 **Free glosses to check.** A rewrite changes the Ageben and its morph gloss, not the English next to it. Read each example listed under *check the free gloss* and fix the English by hand where the meaning moved.
-
-Series-letter examples are not a retie: use `find.mjs --map`; `retie-docs` still will not catch them.
-
 ### Rewriting examples after a grammar change {#rewrite-examples}
 <!-- when: task=rewrite-examples -->
 

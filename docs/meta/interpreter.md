@@ -35,7 +35,7 @@ A term, frame, detail or link keeps in `values` what its word says beyond its ro
 
 Every reader switches on a construction's **classification key**. A grammar row states a key's class, anchor and note; `CLASSES` (`src/interpret/classes.ts`) is filled from those rows, and a key that no row states is an error at load (`src/interpret/classes.test.ts`). Every construction id maps to one key, which the id's grammar row states as `reads.classKey`, else as `idKey`. The same test checks that `CLASSES` holds the key of every id.
 
-`npm run class-row -- KEY` prints a key's row with its grammar file and line; with `--ids` it adds the key's construction ids.
+`npm run class-row -- KEY` prints the grammar row a key comes from.
 
 ## Reader rules
 
@@ -80,7 +80,7 @@ Every stated cell holds in the code (`src/parse/boundaries.test.ts`). An aside i
 
 ## Pair table
 
-The pair table has one row per pair of families whose forms can both reach the whole clause. It is `PAIR_ROWS` (`src/parse/scope.ts`), which `derivePairRows` derives from `PROFILES` and `EXCEPTIONS` (`src/parse/scope-profiles.ts`) and from the family rows under `src/grammar/`. `npm run grammar-rows -- --page PAGE` lists the pair rows whose anchor is on a grammar page. The derived rows equal a pinned list: each pair, its kind, its cases and their anchors in order (`src/parse/scope-profiles.test.ts`).
+The pair table has one row per pair of families whose forms can both reach the whole clause. It is `PAIR_ROWS` (`src/parse/scope.ts`), derived from the family profiles and the family rows under `src/grammar/`. The derived rows equal a pinned list: each pair, its kind, its cases and their anchors in order (`src/parse/scope-profiles.test.ts`).
 
 The engine's own decisions:
 
@@ -108,7 +108,7 @@ The engine's own decisions:
 
 ## Matching
 
-`ask(question, log, host)` (`src/interpret/ask.ts`) returns every logged reading, nested ones included, whose claim fits the question's. Each match gives the blanks it binds, its **frame path** (the frames on the matched reading and on every reading that contains it), its unsettled pairs, and the switches it went through. `ask` walks no parse tree, does not decide that a framed claim holds (the [verdict](#the-host) does), and picks no order for an unsettled pair, which travels with the match.
+`ask` (`src/interpret/ask.ts`) returns every logged reading, nested ones included, whose claim fits the question's. Each match gives the blanks it binds, its **frame path** (the frames on the matched reading and on every reading that contains it), its unsettled pairs, and the switches it went through. `ask` walks no parse tree, does not decide that a framed claim holds (the [verdict](#the-host) does), and picks no order for an unsettled pair, which travels with the match.
 
 - **A blank's `at`** names its place: `verb`, a role letter, `predicate.<i>`, or a detail path. `blankSites` (`src/interpret/host.ts`) lists the same ids, so a host keys held answers by them.
 - **A filter** is a frame on the question that changes what is asked. It passes when the path carries a frame of the same family with equal `values`.
@@ -118,15 +118,11 @@ The engine's own decisions:
 
 ## Standing
 
-`src/interpret/standing.ts` says what a frame path does to the bare claim at its end. `standingOf(path)` lists its steps outermost first, `commitment(steps, owner?)` says whether an owner commits to the claim, and `plain(match)` is the default verdict's test. A tool that asks whether a reading says its claim holds asks these and keeps no table of its own. Every standing row cites an existing section (`src/interpret/standing.test.ts`).
+`src/interpret/standing.ts` says what a frame path does to the bare claim at its end: its steps, whether an owner commits to the claim (`commitment`), and the default verdict's test (`plain`). A tool that asks whether a reading says its claim holds asks these and keeps no table of its own. Every standing row cites an existing section (`src/interpret/standing.test.ts`).
 
 ## Statement kinds
 
 A **statement kind** (`StatementKind`) is what a reading is as a move, read from the reading's own frames alone. `statementKind` and the rows of `KIND_ROWS` (`src/interpret/kinds.ts`) own the kinds.
-
-## Evidence and labels
-
-`evidenceOf(path)` (`src/interpret/evidence.ts`) lists each channel on a frame path as `Evidence`. `frameLabel(frame)` (`src/interpret/labels.ts`) gives a frame's short English name for a tool, from `FAMILY_LABELS`.
 
 ## In force
 
@@ -144,7 +140,7 @@ A part the grammar cannot say yet is left out of a description and not invented.
 
 The contract is `Host<E>` in `src/interpret/host.ts`, where `E` is the host's entity; no consumer defines a second one. Every member is optional. Only `refer` is needed, and only for a command with roles, which is `beyond` without it. Every member but `verdict` answers at once.
 
-`run(text, session)` (`src/interpret/run.ts`) is the loop:
+`run` (`src/interpret/run.ts`) is the loop:
 
 - **Order.** It dispatches a turn's readings one at a time, in order, awaiting each question's verdict before the next reading, so a turn's results do not depend on how long a verdict takes.
 - **The log.** A turn is logged whole or not at all (`src/interpret/run.test.ts`).
@@ -204,12 +200,9 @@ Access is `said` (the turn's speaker), `addressed` (its addressees), `heard` (a 
 A tool that needs what a sentence says reads readings; a tool that needs how it is written reads the parse. Word order, spelling, brackets, construction ids and morph glosses are form. Roles, frames, what covers what, and what a pronoun or carried frame points to are meaning.
 
 **No tool walks the parse tree or the resolve records for meaning.** When a reading lacks something a tool needs, the fix is a classification row on a grammar row ([classification table](#classification-table)) or a change to the reader, not a local walker.
-
-Readings are read by the loop, `ask`, the matcher, the solver, the wizard's engine and host, `npm run reading`, the realizer (through its meaning view), the *same reading* lint and construction search's frame queries. The parse is read by the translation prompt, inspect (whose frame notes read readings on top), retie, tts, pegs, the English helper, the wizard's gloss and root gating, and the doc, morph-gloss, word-bank, number-speech, word-order and lexicon lints.
-
 ### Equal readings
 
-`sameReadings(textA, textB, tables)` (`src/interpret/equal.ts`) says whether two texts say the same thing: `same`, `different` or `unsettled`. It compares canonical forms built on the realizer's [meaning view](realizer.md#meaning-view), so the comparison and the realizer share one definition of meaning, and two texts compare by what the view keeps and not by their spelling.
+`sameReadings` (`src/interpret/equal.ts`) says whether two texts say the same thing: `same`, `different` or `unsettled`. It compares canonical forms built on the realizer's [meaning view](realizer.md#meaning-view), so the comparison and the realizer share one definition of meaning, and two texts compare by what the view keeps and not by their spelling.
 
 The rules, each pinned by `src/interpret/equal.test.ts`:
 
@@ -232,6 +225,5 @@ The rules, each pinned by `src/interpret/equal.test.ts`:
 ## How to change it
 
 - A new construction's grammar row states its classification key ([classification table](#classification-table)).
-- `npm run class-row -- KEY` prints the row a key comes from.
 - `npm run sweep -- --save` before an edit to the reader and `npm run sweep -- --diff` after it show which readings moved.
 - A new host follows [writing a host](#writing-a-host).
