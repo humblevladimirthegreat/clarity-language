@@ -811,18 +811,18 @@ function groupClauses(coord: ClauseCoord): Clause[] {
 }
 
 /** The clause holds a clause-group island only as its one unit: the island is the whole clause. */
-function islandGroupIsWholeClause(units: readonly Unit[]): boolean {
+export function islandGroupIsWholeClause(units: readonly Unit[]): boolean {
   return units.length === 1 || !units.some((unit) => unit.kind === "island" && islandClauseGroup(unit.island.units));
 }
 
 /** No clause of an island's clause group opens a stand-in's dependent, which would end at the brace. */
-function islandGroupHasNoDependent(units: readonly Unit[]): boolean {
+export function islandGroupHasNoDependent(units: readonly Unit[]): boolean {
   const group = islandClauseGroup(units);
   return !group || groupClauses(group).every((clause) => !clause.dependent);
 }
 
 /** No clause of an island's clause group holds an island of its own. */
-function islandGroupHasNoIsland(units: readonly Unit[]): boolean {
+export function islandGroupHasNoIsland(units: readonly Unit[]): boolean {
   const group = islandClauseGroup(units);
   if (!group) return true;
   let nested = false;
