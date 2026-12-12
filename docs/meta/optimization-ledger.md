@@ -430,6 +430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, its `kill` clause matched P2 call 45, which stopped a slow `find.mjs` loop (six queries, about 7 s each with stdin closed) with no empty file variable; no owner idled after its report
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -827,6 +828,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -880,6 +882,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -934,6 +937,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, an interactive build with no runner session
   - test-cost-tool-tests 2026-12-11: not exercised, no runner session; the interactive session read procedure slices only (call 6, 8k)
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, a queue run with no runner session
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, a queue run has no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -985,6 +989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1287,6 +1292,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1321,6 +1327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1354,6 +1361,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1455,6 +1463,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1484,6 +1493,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1576,6 +1586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: helped, 9 `diagnose-background` fires (session 5, C2 worker 4) and 0 `deny-stdin-read`; after each, the session waited (`verify --wait`) or did other work (C3 edits during call 50's wait), and the worker started another poll; no moved verify was started again
   - test-cost-tool-tests 2026-12-11: no effect, 1 `diagnose-background` fire on the session's background baseline verify (call 7), started there on purpose, and the session went on briefing; 0 `deny-stdin-read` fires; about 30 heredoc Bash calls by the leaves, none timed out
   - simplify-hooks-relations-landmarks 2026-12-11: helped, 5 `diagnose-background` fires (each owner's start baseline, and P2's `find.mjs` loop at 21:27:55); after P2's fire the owner killed the loop in its next call (45); 0 `deny-stdin-read` fires and no heredoc call hit its timeout
+  - simplify-speech-spans-turn-words 2026-12-11: helped, `diagnose-background` fired once at P1's start (03:30:04) with no `ps` or poll after it; 0 `deny-stdin-read` fires and no hang over P1's 14 heredoc calls and P2's 2
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1630,7 +1641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that edit `scripts/lib/backlog-schemas.ts`: whether the edit-time hook's `store` warning reached them (`scripts/hooks/procedure-at-edit.mjs`, which took the warning over from `brief`), whether the change then raised the store version or said why no raise was needed, and whether a version raise was worked out by hand
 - **Harm:** a `store` warning on a schema change that needs no raise, where the session spends calls justifying it, or a version raised for a change that did not need one
 - **Probe:** `edit scripts/lib/backlog-schemas.ts`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
@@ -1646,6 +1657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no edit of `scripts/lib/backlog-schemas.ts`
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1718,6 +1730,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session's one new `lint meta docs` key (drill-generation.md `--band`) was expected until C2 landed, and the session checked it again with `lint:meta-docs -- --rule flags` (call 69), not with the scoped verify
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1742,6 +1755,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1765,6 +1779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no handoff in an interactive build
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: no effect, P1 read slices of C3's `src/parse/hook-jobs.ts` while mapping (call 8, 3k, carry 21k) and was at 107k before C1's first edit, then handed off C2 and C3; P3 read `hook-jobs.ts` again whole (call 7, carry 66k)
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1776,7 +1791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that thread a type change: how many type-check rounds they ran, and whether they listed declarations and errors first and converted them with one script
 - **Harm:** an owner whose one-pass script over-converts and spends more rounds undoing it than it saved
 - **Probe:** `phase-owner: report /tsc.? rounds?/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
@@ -1787,6 +1802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1826,6 +1842,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's *Cluster growth* (mean ratio 7.51 over 3 spans in 1 session, against CLUSTER_FACTOR 2.5) includes the user conversation and is left out of the factor
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: no verdict, mean ratio 8.40 over 4 spans in 3 phases (C1 2.0, C3 6.4, C5 1.2, C4 24.0 on a 0k read) against 2.5; 3 of the 4 spans are under half or over twice the mean, so the spread is the **Harm:** shape; runs recorded now hold 9 phases, span-weighted mean about 5.1 (about 4.0 without C4); see *Open questions*
+  - simplify-speech-spans-turn-words 2026-12-11: no verdict, mean ratio 6.14 over 5 spans in 2 phases (P1 C1 4.8, C2 5.3, C5 4.0; P2 C4 7.3, C6 9.3) against 2.5, no span under half or over twice the mean; with this run the ledger's runs hold 11 phases, span-weighted mean about 5.3, which supports the raise to 3.75 already proposed in `tips-from_simplify-joins-grammar-changes.md` #2
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1846,6 +1863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the one `lookup-chain` fire was in the interactive session (judged under OPT-067)
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session's fire is judged under OPT-067
   - simplify-hooks-relations-landmarks 2026-12-11: no effect, `lookup-chain` fired once in each owner (P1 20:54, P2 21:18, P3 21:57, P4 22:45; the pack missed them, as `follow-ups.md` notes); later one-lookup chains still cost P3 159k (calls 65 to 69, 107 to 109, 144 to 146), P1 35k (calls 20 to 22) and P4 19k (calls 22 to 24); P2 made none
+  - simplify-speech-spans-turn-words 2026-12-11: no effect, `lookup-chain` fired in P1 at 03:30:54 (after the calls 9 to 11 chain) and P1 then made two more flagged chains (calls 29 to 31, 42k; 57 to 59, 44k); P2's fire (03:55:02) was followed by no flagged chain
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1865,6 +1883,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, the full verify (call 76, about 3 min) showed no token-report shard on the critical path
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach an interactive session
 
@@ -1884,6 +1903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: no effect, `lookup-chain` fired at 20:14:40 after the session's 3 one-lookup turns (calls 1 to 3); calls 10 to 25 then grouped several lookups per call, but a 4-turn chain (calls 56 to 59, 74k at 185k to 190k context, partly dependent) came later
   - test-cost-tool-tests 2026-12-11: helped, 1 `lookup-chain` fire in the interactive session after its 3-turn chain (calls 10 to 12, 20k); the report flags no later chain in it over its 72 later calls
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, no interactive session; all its `lookup-chain` fires were in phase owners and the run-merger
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, no interactive session in this queue run
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -1902,6 +1922,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, the C2 worker ran the `until grep -qE "verify[^:]*: (PASS|FAIL)"` loop (calls 39, 40, 42, 43), but its verify was queued on the checkout lock for the whole time, so no verify line was written while a loop ran; each loop ended at the 180 s Bash cap
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -1918,6 +1939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -1934,6 +1956,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no `verify --changed` on a clean tree
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-landmarks 2026-12-11: helped, P4's `verify --changed` at 22:59 ran on a clean tree (113 s) and printed the nothing-checked line; the owner did not take the PASS as its verdict (its report says it checked nothing) and ran the full verify; the probe misses this case because no `--since` ran
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
@@ -1950,6 +1973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session had no flagged chain after its fire
   - simplify-hooks-relations-landmarks 2026-12-11: promote, P3's one-lookup chains after its 21:57 `lookup-chain` fire cost 159k weighted (calls 65 to 69, 107 to 109, 144 to 146), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
+  - simplify-speech-spans-turn-words 2026-12-11: promote, P1's one-lookup chains after its 03:30:54 `lookup-chain` fire cost 86k weighted (calls 29 to 31, 57 to 59), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -1964,6 +1988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -1978,6 +2003,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -1991,6 +2017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /grew (well )?past its (plan|size)|had not mapped|found late/i`
 - **Status:** trial
 - **Runs:**
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2004,6 +2031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /revert\w* .{0,40}(script|respell)|respell script|ran it again stricter/i`
 - **Status:** deferred: a later retro finds another scripted rewrite that was reverted or rerun because it changed text it should not have
 - **Runs:**
+  - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2016,6 +2044,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a failing test or a new error the owner's run did not see (a flaky test, a change made after its full verify outside the backlog and plan folders that the reuse decision missed) reaching the next phase or the merge's verify
 - **Status:** trial
 - **Runs:**
+  - simplify-speech-spans-turn-words 2026-12-11: helped, the gate after P1's HANDOFF reused the owner's full verify (`the full npm test is skipped`, 32 s against 2 to 8 min before); P2's one test failure (`backlog-store-backup.test.ts`, ENOENT in /tmp, 6/6 alone) is a flake the skipped run would not have caught
 
 ### OPT-077 Bash calls that write a path get its edit-time warnings
 
@@ -2033,7 +2062,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `674dbd126`, `tips-from_simplify-speech-spans-turn-words.md` #1
+- **Applied:** 2026-12-11, `674dbd126`, `tips-from_simplify-speech-spans-turn-words.md` #2
 - **Cause:** a phase owner learned a grammar cluster's learning-order and agent-summary failures one scoped verify at a time (four verifies, 5.5 critical-path minutes), and one verify ran after the commit and checked no page, since no warning named the quick per-page checks
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-markdown` warning: run `lint:ageben -- <pages>` and, for an agent summary, `lint:agent-summaries` before the scoped verify and before the commit), `scripts/hooks/procedure-at-edit.test.ts`
 - **Expected:** about 90k weighted tokens and 4 critical-path minutes per run whose cluster edits grammar pages, with OPT-077
