@@ -360,7 +360,7 @@ A loose bound is often the honest one: *you always get like this at the holidays
 >
 > "Azozon always sings in the thick of the thunderstorm."
 
-These eight hooks are also the free hooks with a time reading. A free hook from the table takes the stand-in `blarl` with its time reading, and the sentence after it names the time: `al blarl` *while*, `uel blarl` *throughout*, `el blarl` *at the moment when*, `ul blarl` *since*, `oel blarl` *until*, `am blarl` *in the thick of*, `em blarl` *around the time*, and `oem blarl` *in the run-up to*. Every other hook, and every other stand-in, takes no sentence. As with `ul blarl`, the sentence runs to the period, so the pair comes last in the main clause.
+Used alone as free hooks, these eight hooks also have a time reading. With that reading, a free hook takes the stand-in `blarl`, and the sentence after it names the time: `al blarl` *while*, `uel blarl` *throughout*, `el blarl` *at the moment when*, `ul blarl` *since*, `oel blarl` *until*, `am blarl` *in the thick of*, `em blarl` *around the time*, and `oem blarl` *in the run-up to*. Every other hook, and every other stand-in, takes no sentence. As with `ul blarl`, the sentence runs to the period, so the pair comes last in the main clause.
 
 > `zazozon vowurol oel blarl zalazun vezuvel.`
 >
@@ -368,7 +368,7 @@ These eight hooks are also the free hooks with a time reading. A free hook from 
 >
 > "Azozon walked until Alazun fell asleep."
 
-The free hook says over which stretch, and nothing about how often. The `/h/` hooked join adds that: its restrictor says how often, over the same stretch.
+A free hook says over which stretch but not how often; the `/h/` hooked join adds a restrictor that says how often over the same stretch.
 
 With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. The [same rule](#hooked-joins-point-back) holds, with time as the kind: they point to the latest *time* landmark, which is the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either. A place landmark does not count.
 

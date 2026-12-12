@@ -228,7 +228,7 @@ English *exactly as … as* is built the same way. `wuhuram` goes before `wewem`
 >
 > "A dog exactly as big as a duck walks."
 
-Any degree word goes in the same place, so a weaker one says how close the resemblance is (`wamezem hewem bladozal` *a bit like a duck*).
+Other degree words go in the same place and say how close the resemblance is (`wamezem hewem bladozal` *a bit like a duck*).
 
 #### Like the model and nothing else (`hewel` / `gewel`) {#like-nothing-else}
 <!-- Agent summary: the likeness relation word on `-l` = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's). `hewem` leaves other models open. Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like). On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`. Cue: `-l` ≈ the list of models stops at B. -->
@@ -244,7 +244,7 @@ row likenessDegreeClosed | word | open | rejects likenessDegreeClosed
   reject: zodozel wewel bladozal gelazem vowurol.
 -->
 
-With `hewem`, the `bl-` word names one model, and the walk may resemble other things too. End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l` ends the list of models at the `bl-` word)
+With `hewem`, the `bl-` word names one model, and the event or thing may resemble other models too. End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l` ends the list of models at the `bl-` word)
 
 > `zazozon hewel bladozal vowurol.`
 >

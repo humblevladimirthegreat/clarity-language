@@ -519,7 +519,7 @@ English *since* names a starting point and says the event is still true now. Use
 >
 > "Azozon sits after the thunderstorm."
 
-When the time is an event, English puts a sentence after the small word: *since Alazun fell asleep*, *while Alazun walks*. Ageben has one rule for this. A hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time. Three hooks on this page have one:
+When the time is an event, English puts a sentence after the small word: *since Alazun fell asleep*, *while Alazun walks*. Ageben uses one rule for the hooks that can be read as a time (hooks with a *time reading*). A hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time. Three hooks on this page have one:
 
 | Hook + `blarl` | Reading |
 |----------------|---------|
