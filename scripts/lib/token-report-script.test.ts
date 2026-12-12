@@ -1,21 +1,20 @@
-// Runs scripts/token-report.mjs as a script under plain node, once, in a real `git init` repo with a small synthetic
+// Runs scripts/token-report.mjs as a script under plain node, once, in a real repo (testRepo) with a small synthetic
 // story and transcript folder: what a spawn alone shows (the loader the script registers under plain node, the real
 // git, and the exit code it passes on). Every other test of the report is in token-report.test.ts, on a mocked git.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { git } from "./git-run.ts";
+import { testRepo } from "./test-repo.ts";
 
 it("runs as a script under plain node, registering the loader the backlog store's modules need, and exits with the report's code", () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "story-script-root-")));
+  const root = testRepo({ prefix: "story-script-root-" });
   const projects = mkdtempSync(join(tmpdir(), "story-script-projects-"));
   try {
-    assert.ok(git(root, "init", "-q").ok);
     const done = join(root, "docs", "backlog", "done");
     mkdirSync(done, { recursive: true });
     writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ status: "done", epic: null })}\n---\n\nBody.\n`);
