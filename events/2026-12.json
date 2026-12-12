@@ -18893,5 +18893,256 @@
       "id": "fail-loudly-baseline-zero",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-12T13:54:36.019Z",
+    "by": "here",
+    "command": {
+      "id": "runner-settings-in-store",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 72
+      },
+      "session": "09def95a-bb97-4347-a4d5-3cc97060d781",
+      "worktree": ".claude/worktrees/runner-settings-in-store"
+    },
+    "seq": 1060,
+    "subject": {
+      "id": "runner-settings-in-store",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:42.410Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-cli-lint",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 71
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 10.8215478
+      }
+    },
+    "seq": 1061,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:42.453Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-cli-lint",
+      "kind": "finishing"
+    },
+    "seq": 1062,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:42.478Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:04:42.471Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
+      "step": "rebase",
+      "tip": "f984aefe84503de27c768187f390e1c7640c661c"
+    },
+    "seq": 1063,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:42.499Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:04:42.494Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "here-landing-begun",
+      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
+      "step": "merged",
+      "tip": "f984aefe84503de27c768187f390e1c7640c661c"
+    },
+    "seq": 1064,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:42.523Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:04:42.516Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
+      "step": "rebase",
+      "tip": "f984aefe84503de27c768187f390e1c7640c661c"
+    },
+    "seq": 1065,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:42.605Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:04:42.601Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
+      "step": "rebase",
+      "tip": "e6364d17b64a568c5c3e9ac372a94cafdf212425"
+    },
+    "seq": 1066,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:45.182Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:04:45.176Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
+      "step": "verify",
+      "tip": "4415deecb65370dda7f98018f2ca223e855ed6b8"
+    },
+    "seq": 1067,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:04:45.546Z",
+    "by": "here",
+    "command": {
+      "id": "areas-major-only",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 72
+      },
+      "session": "a6c7026d-8dd8-4a46-af0b-983bf452449b",
+      "worktree": ".claude/worktrees/areas-major-only"
+    },
+    "seq": 1068,
+    "subject": {
+      "id": "areas-major-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:06:34.250Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-cli-lint",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 72
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1069,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:06:34.277Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:06:34.272Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "69a9b3ab07ec5ab9597ee8b08542d364e108e1c6",
+      "step": "merge",
+      "tip": "4415deecb65370dda7f98018f2ca223e855ed6b8"
+    },
+    "seq": 1070,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:06:34.432Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:06:34.427Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "bc91f8249d4912542b7995b2d47dd37472427874",
+      "step": "fold",
+      "tip": "4415deecb65370dda7f98018f2ca223e855ed6b8"
+    },
+    "seq": 1071,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:06:34.670Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-12T14:06:34.665Z",
+      "id": "lean-tests-cli-lint",
+      "kind": "step-begun",
+      "main": "bc91f8249d4912542b7995b2d47dd37472427874",
+      "step": "cleanup",
+      "tip": "4415deecb65370dda7f98018f2ca223e855ed6b8"
+    },
+    "seq": 1072,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-12T14:06:34.882Z",
+    "by": "here",
+    "command": {
+      "id": "lean-tests-cli-lint",
+      "kind": "done"
+    },
+    "seq": 1073,
+    "subject": {
+      "id": "lean-tests-cli-lint",
+      "kind": "story"
+    }
   }
 ]

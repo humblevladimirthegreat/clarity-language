@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-12T13:54:36.019Z",
+  "interactive": {
+    "claimed": "2026-12-12T13:54:36.019Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 72
+    },
+    "sessions": [
+      "09def95a-bb97-4347-a4d5-3cc97060d781"
+    ],
+    "worktree": ".claude/worktrees/runner-settings-in-store"
+  },
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "09def95a-bb97-4347-a4d5-3cc97060d781"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-12T13:54:36.019Z"
+  },
+  "priority": null,
+  "skipRetro": false,
+  "staged": {}
+}
