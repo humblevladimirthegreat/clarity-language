@@ -324,31 +324,22 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
   it("restores the earlier holder when a bound reach ends, and expires tags assigned inside it", () => {
     assert.deepEqual(tags("zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel."), ["zwal→zodozel", "zwal→zual", "zwar→zodozel"]);
     assert.deepEqual(tags("zazozon dodozel dwol vayebel. zual gogozel zwal dogozel dwol vayebel. dwor vezuvel."), ["dwol→dodozel", "zwal→zual", "dwol→dogozel", "dwor→dodozel"]);
-    // With no earlier holder the tag is free again: a bare `zwan` introduces.
-    assert.doesNotThrow(() => parseText("zual gogozel zwal vezuvel. zwan vowurol."));
+    // With no earlier holder the tag is free again: a bare `zwan` has nothing to recall.
+    assert.throws(() => parseText("zual gogozel zwal vezuvel. zwan vowurol."), /expires at the end of that sentence/);
   });
 
-  it("introduces on first use: `zwanx` one person with associates, a pair on -n two people (tag-pronouns.md#tag-pairs)", () => {
-    // `zwanx` with A free brings in one person, called A; a later `zwan`, `zwar`, or `zwanx` is that person.
-    assert.deepEqual(tags("zwanx vowurol. zwan dodozel vayebel. zwar veruvol. zwanx vehohel."), ["zwan→zwanx", "zwar→zwanx", "zwanx→zwanx"]);
-    // A pair with both tags free brings in two people, one per letter.
-    assert.deepEqual(tags("zwaon vowurol. zwan dwon vayebel. zwaon veruvol."), ["zwan→zwaon", "dwon→zwaon", "zwaon→zwaon"]);
-    // The two are different people: O's later part is not A's.
-    assert.deepEqual(tags("zwaon vowurol. zalazun dwon vayebel. zazozon dwam vayebel. zazozon dwom vayebel."), ["dwon→zwaon", "dwam→zwaon", "dwom→dwon"]);
-    assert.deepEqual(tags("zwuen vowurol. zwur dwen vayebel."), ["zwur→zwuen", "dwen→zwuen"]);
-    assert.deepEqual(tags("zwaonx vowurol. zwor veruvol."), ["zwor→zwaonx"]);
-    // Each has a part in the event the pair entered with.
-    assert.deepEqual(tags("zwaon vowurol. zazozon dwam vayebel."), ["dwam→zwaon"]);
-    // Held by `zwan`, both forms recall, as before.
+  it("a bare -n only recalls, as -r does; a -n assigns only after a phrase (tag-pronouns.md#naming-with-a-tag)", () => {
+    assert.deepEqual(tags("zeyel zwan vowurol. zwanx vehohel. zwan dodozel vayebel. zwar veruvol."), ["zwan→zeyel", "zwanx→zeyel", "zwan→zeyel", "zwar→zeyel"]);
     assert.deepEqual(tags("zeyel zwan deyel dwon vezuyol. zwaon vowurol. zwanx veruvol."), ["zwan→zeyel", "dwon→deyel", "zwaon→zeyel", "zwanx→zeyel"]);
+    // Over a -l holder too, as `zwar` (D-70 retired).
+    assert.deepEqual(tags("zodozel zwal vowurol. zwan vayebel."), ["zwal→zodozel", "zwan→zodozel"]);
+    for (const text of ["zwan vowurol.", "zwanx vowurol.", "zwaon vowurol.", "zeyel zwan vowurol. zwaon veruvol."]) {
+      assert.throws(() => parseText(text), /needs that tag assigned/, text);
+    }
   });
 
-  it("scopes a first-use `zwanx` or pair inside a bound reach like any tag (universals-domains.md#bound-tags)", () => {
-    assert.deepEqual(tags("zual gogozel zwal vezuvel thohem blarl zwoen dwar vayebel. zwoen vowurol. zwon veruvol."), ["zwal→zual", "dwar→zual", "zwon→zwoen"]);
-    assert.throws(() => parseText("zual gogozel zwal vezuvel thohem blarl zwoen dwar vayebel. zwor vowurol."), /expires at the end of that sentence/);
-    assert.throws(() => parseText("zual gogozel zwal vezuvel thohem blarl zwonx dwar vayebel. zwor vowurol."), /expires at the end of that sentence/);
-    // The tag the fence bound is held by -l, so a pair over it is not a sentence.
-    assert.throws(() => parseText("zual gogozel zwal vezuvel thohem blarl zwaon vayebel."), /cannot stand where a -l assignment holds/);
+  it("a bare `zwalx` brings in some new ones as A (tag-pronouns.md#naming-with-a-tag)", () => {
+    assert.deepEqual(tags("zwalx vowurol. zwar veruvol."), ["zwar→zwalx"]);
   });
 
   it("tags a whole group after a closed fence", () => {
@@ -374,7 +365,7 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
     const walk = resolveOf("zodozel zwal zogozel zwol zam vowurol. zazozon dwaom vayebel.").anaphors.find((a) => a.pronoun.raw === "dwaom");
     assert.deepEqual(walk?.antecedents?.map((word) => word.raw), ["zodozel", "zogozel"]);
     assert.deepEqual(tags("zwal bwol vezuyol. zwaorx veruvol."), ["zwaorx→zwal"]);
-    assert.throws(() => parseText("zazozon zwal vowurol. zalazun zwol veruvol. zahelan dwaom vayebel."), /tag -r or -m/);
+    assert.throws(() => parseText("zazozon zwal vowurol. zalazun zwol veruvol. zahelan dwaom vayebel."), /tag -r, -m or a bare -n/);
   });
 
   it("retro-tags a resume, and a newer assignment takes the tag over", () => {
@@ -395,12 +386,12 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
   it("keeps a tag through a topic change, and drops it after a goodbye", () => {
     assert.deepEqual(tags("zazozon zwal vowurol. xodozel zodozen vayebel. zwar veruvol."), ["zwal→zazozon", "zwar→zazozon"]);
     assert.deepEqual(tags("zazozon zwal vowurol. xavedam zodozel veruvol. zwar vehohel."), ["zwal→zazozon", "zwar→zazozon"]);
-    assert.throws(() => parseText("azozon. alazun. zazozon zwal vowurol. azozon. alazun. zahelan vowurol. zwar vehohel."), /tag -r or -m/);
+    assert.throws(() => parseText("azozon. alazun. zazozon zwal vowurol. azozon. alazun. zahelan vowurol. zwar vehohel."), /tag -r, -m or a bare -n/);
   });
 
   it("rejects a recall or share with no assignment", () => {
-    assert.throws(() => parseText("zwar vowurol."), /tag -r or -m/);
-    assert.throws(() => parseText("zazozon dwam vayebel."), /tag -r or -m/);
+    assert.throws(() => parseText("zwar vowurol."), /tag -r, -m or a bare -n/);
+    assert.throws(() => parseText("zazozon dwam vayebel."), /tag -r, -m or a bare -n/);
   });
 });
 
@@ -495,7 +486,7 @@ describe("resolve — topic (topic.md#topic)", () => {
 
   it("leaves a written quote's interior out of the topic and the tags", () => {
     assert.deepEqual(topics("xalazun zalazun vezuyol d[xazozon zalen zodozel vowurol]. zalen vehohel."), ["zalen→xalazun"]);
-    assert.throws(() => parseText("zalazun vezuyol d[zazozon zwal vowurol]. zwar vehohel."), /tag -r or -m/);
+    assert.throws(() => parseText("zalazun vezuyol d[zazozon zwal vowurol]. zwar vehohel."), /tag -r, -m or a bare -n/);
   });
 
   it("takes -x on the topic pronoun, but never on the generic one", () => {

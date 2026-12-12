@@ -184,7 +184,7 @@ describe("round trip", () => {
       ["zual gogozel zwal vezuvel.", "zual gogozel zwal vezuvel."],
       ["zeyel zwan vowurol.", "zeyel zwan vowurol."],
       ["zwal vezuyol bwol.", "zwal vezuyol bwol."],
-      ["zwanx vowurol.", "zwanx vowurol."],
+      ["zwalx vowurol.", "zwalx vowurol."],
     ];
     for (const [text, want] of cases) {
       const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));

@@ -17,8 +17,6 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     if (bind.antecedent) continue;
     enforceBindRow("tagBoundExpired", bind);
     enforceBindRow("numberResumeUnbound", bind);
-    enforceBindRow("tagNameHeld", bind);
-    enforceBindRow("tagPairMixed", bind);
     enforceBindRow("tagUnbound", bind);
     // In a cite an unbound topic pronoun is the quoted speaker's topic: the row runs only outside one.
     if (!cite) enforceBindRow("topicUnbound", bind);

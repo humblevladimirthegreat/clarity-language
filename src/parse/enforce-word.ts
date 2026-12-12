@@ -395,7 +395,7 @@ function enforcePrefixSpecialValueMarker(word: LexWord, stem: NumberStem): void 
 
 /**
  * Tag pronouns (tag-pronouns.md#naming-with-a-tag): `/z/` `/d/` `/b/` only (`/y/` `/x/` closed by D-24, the rest open),
- * gl- never; **-l** / **-r** / **-m** / **-n**; **-x** only on **-r** / **-n** (*A and associates*); a pair (`zwaor`) recalls or shares only.
+ * gl- never; **-l** / **-r** / **-m** / **-n**; no **-x** on **-m** (a share); a pair (`zwaor`) recalls or shares only.
  */
 function enforceTag(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("tagSlot", word, tables);
