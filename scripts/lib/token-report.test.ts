@@ -10,7 +10,12 @@ import { after, before, describe, it } from "node:test";
 import { CliRefusal } from "../../src/define-cli.mjs";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { cli, tokenReport } from "../token-report.mjs";
+import { forgetStore } from "./backlog-store-for.ts";
+import { phaseStep } from "./backlog-schemas.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
+import { mainCheckout } from "./checkouts.ts";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 
 type Call = { name: string; input: Record<string, unknown>; result: string };
 
@@ -390,8 +395,11 @@ describe("token-report --story and --retro", () => {
     projects = mkdtempSync(join(tmpdir(), "story-cli-projects-"));
     const done = join(root, "docs", "backlog", "done");
     mkdirSync(done, { recursive: true });
-    writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ status: "done", epic: null })}\n---\n\nBody.\n`);
-    writeFileSync(join(done, "demo.state.json"), JSON.stringify({ phases: ["1"], spent: [{ step: "phase 1", points: 2 }], sessions: ["c1000000-1", "gone0000-1"] }));
+    writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ epic: null })}\n---\n\nBody.\n`);
+    // The story's run is read from the store, seeded here, so the report asks git for no clone's store.
+    mkdirSync(join(root, ".git"));
+    const demo = { id: storyId("demo"), status: "done" as const, epic: null, priority: 1, after: [], related: [], size: null, defer_until: null, body: "Body.\n" };
+    seedRoot(mainCheckout(root), [demo], { demo: { phases: ["1"], spent: [{ step: phaseStep(phaseName("1")), points: 2 }], sessions: ["c1000000-1", "gone0000-1"] } });
     mkdirSync(join(root, "tmp", "state"), { recursive: true });
     const line = { proposal: "demo.md", phase: "1", session: "c1000000-1", start: "2026-01-01T10:00:00.000Z", end: "2026-01-01T10:09:00.000Z", exit: 0, cost_usd: 1 };
     writeFileSync(join(root, "tmp", "state", "full-runs.jsonl"), JSON.stringify(line) + "\n");
@@ -400,6 +408,7 @@ describe("token-report --story and --retro", () => {
     writeFileSync(join(folder, "c1000000-1.jsonl"), transcript([bash("ls docs"), bash("ls src")]));
   });
   after(() => {
+    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
     rmSync(projects, { recursive: true, force: true });
   });
