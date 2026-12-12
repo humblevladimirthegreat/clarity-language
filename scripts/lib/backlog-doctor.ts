@@ -12,7 +12,7 @@ import { defineCli } from "../../src/define-cli.mjs";
 
 import type { BacklogRecords, BacklogSubject, Command } from "./backlog-commands.ts";
 import { hasAnswer } from "./backlog-decisions.ts";
-import type { Cloud, Interactive, StoryRecord } from "./backlog-record.ts";
+import type { Cloud, SessionBuild, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { readSnapshotEvents, type SnapshotGit } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
@@ -30,7 +30,7 @@ import { gitAttributeDrivers, REPO_DRIVERS } from "../merge-drivers/attributes.t
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
  * worktree or branch (and the branch with the one epic folder), a journal entry with git, a park's answers with its file's **User decision** lines, a
- * story in the cloud with its branch on `origin` or with its watcher, a story claimed by an interactive session with its
+ * story in the cloud with its branch on `origin` or with its watcher, a story claimed by a session build with its
  * worktree, its branch and its sessions' activity, the store with its backup, and each merge driver `.gitattributes`
  * names with git's config.
  */
@@ -298,11 +298,11 @@ function mainRoot(ctx: Ctx): string {
 }
 
 /**
- * A story claimed by an interactive session against its worktree (`claim.worktree`, under the main checkout) and its
+ * A story claimed by a session build against its worktree (`claim.worktree`, under the main checkout) and its
  * branch `run/<id>`, a stop when either is missing, until its landing has merged, past which both may be gone; and
  * against its sessions' transcripts, a note when the claim is stale (no activity for `STALE_MS`).
  */
-function claimRun(ctx: Ctx, id: string, claim: Interactive): DoctorLine[] {
+function claimRun(ctx: Ctx, id: string, claim: SessionBuild): DoctorLine[] {
   const out: DoctorLine[] = [];
   const main = mainRoot(ctx);
   const branch = runBranch(id);
@@ -412,8 +412,8 @@ export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLi
       continue;
     }
     // A claimed story has its run in its session's worktree, which owns its lifecycle and its landing.
-    if (record.interactive) {
-      out.push(...claimRun(ctx, id, record.interactive));
+    if (record.sessionBuild) {
+      out.push(...claimRun(ctx, id, record.sessionBuild));
       continue;
     }
     out.push(...underWay(ctx, id, record));

@@ -6,7 +6,7 @@ import type { DoctorLine, StatusBody, StatusSlot } from "../lib/runner-api.ts";
 import { type StopKeys, stopNotes, stopAtLabel } from "../lib/runner-stops.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
 import { editingIn } from "./parks.ts";
-import { slotCards, cloudCard, hereCard } from "./cards.ts";
+import { slotCards, cloudCard, sessionBuildCard } from "./cards.ts";
 import { renderControls } from "./controls.ts";
 import { byId, type Child, el, fields } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
@@ -23,7 +23,7 @@ export let lastStatus: RunnerStatus | null = null;
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
  * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings' `stopAt` (`stopNotes`), a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
- * slots, then each story in the cloud, then each story an interactive session has claimed, **Here**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
+ * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here. A parked story's card lists the park's decisions
  * (`parkPanel`).
  */
@@ -47,7 +47,7 @@ export function renderStatus(status: RunnerStatus): void {
   const head = fields(rows);
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
-  for (const view of status.here) cards.append(hereCard(view));
+  for (const view of status.sessionBuilds) cards.append(sessionBuildCard(view));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
   statusBox.replaceChildren(head, ...doctorBlock(status.doctor), cards, fields([["merged", merged]]));
 }
@@ -122,7 +122,7 @@ function runningKey(status: RunnerStatus | null): string | null {
 function statusOf(api: StatusBody): RunnerStatus {
   const slot = ({ park, ...rest }: StatusSlot): RunnerSlot => ({ ...rest, park: park?.park ?? null, parkOn: park?.on ?? null });
   const withStory = <T extends { story: StatusSlot | null }>(entry: T): T & { story: RunnerSlot | null } => ({ ...entry, story: entry.story && slot(entry.story) });
-  return { ...api, stories: api.stories.map(slot), held: api.held.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), here: api.here.map(withStory) };
+  return { ...api, stories: api.stories.map(slot), held: api.held.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), sessionBuilds: api.sessionBuilds.map(withStory) };
 }
 
 /**

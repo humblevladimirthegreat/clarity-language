@@ -126,7 +126,7 @@ export const QUEUE_SPEC = {
         "1, the workers line; or `not running`. Then, each on its own line when there is one: an unusable lock, the\n" +
         "stops (`stop at`, `stop after`), `runner code changed since launch`, `backlog backup: origin is N snapshots\n" +
         "behind`, the machine load (`load at HH:MM`), the command at the next reload, one line per story in the cloud,\n" +
-        "and the **Here** block: each claim's story, its sessions, when it was claimed, its last activity (or `stale`),\n" +
+        "and the **Session** block: each claim's story, its sessions, when it was claimed, its last activity (or `stale`),\n" +
         "its branch's tip, and `forced` and `stop` when set",
     },
   },

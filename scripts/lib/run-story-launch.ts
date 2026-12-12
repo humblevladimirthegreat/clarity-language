@@ -12,7 +12,7 @@
 // process watches a story is its pid file's to say (tmp/state/queues/cloud/<id>.watcher, never in git). `--again` fires
 // a new session on a story whose session was lost or whose held launch stopped: the record as the store holds it now
 // goes onto the branch first, and a watcher is started only when none is alive. The cancel takes a story that never
-// fired out of the cloud (`cloud-ended`) and ends its watcher's process group. A claimed story (`run-story <id> --here`)
+// fired out of the cloud (`cloud-ended`) and ends its watcher's process group. A claimed story (`run-story <id> --session`)
 // counts as under way for the slot checks and is never launched; a released claim's story, past `todo` with its
 // handoff on the local `run/<id>`, launches from that branch, which the launch pushes.
 import { spawn } from "node:child_process";
@@ -31,7 +31,7 @@ import type { GitResult, GitRun } from "./git-run.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
 import { claimIds, claimOf } from "./run-story-claim.ts";
-import type { HereArgs } from "./run-story-here.ts";
+import type { SessionBuildArgs } from "./run-story-session.ts";
 import { cloudHeldBy, cloudIds, cloudOf, isHeld } from "./run-story-cloud.ts";
 import { git as gitRun } from "./git-run.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
@@ -48,7 +48,7 @@ export type StoryArgs =
   | { mode: "land"; id: string }
   | { mode: "cancel"; id: string }
   | { mode: "status"; id: string | null }
-  | HereArgs;
+  | SessionBuildArgs;
 
 /** Who the launch's and the cancel's writes are by, as the `backlog` command line names its writer: an agent inside a Claude Code session, else the user. */
 const writer = (): Who => (process.env["CLAUDECODE"] ? "agent" : "user");
@@ -71,10 +71,10 @@ const lockOf = (root: Checkout): string[] => (isRunning(root).running ? (readLoc
  * The stories under way beside `candidate`, in backlog order, as the runner counts them (`underWayNow` in
  * backlog-queue.ts): the running runner's (its lock's), each other story it would carry on when it starts again, each
  * held story that waits off a slot (at `todo` or past it), every story not done that is in the cloud, held
- * launches included, and every one claimed by an interactive session; less each story whose held launch waits for
+ * launches included, and every one claimed by a session build; less each story whose held launch waits for
  * `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the runner
- * would let the story start (docs/meta/procedures/cloud-runs.md#a-held-launch). An interactive claim's slot checks
- * (`run-story --here`) read the same list.
+ * would let the story start (docs/meta/procedures/cloud-runs.md#a-held-launch). A session's claim's slot checks
+ * (`run-story --session`) read the same list.
  */
 export function underWayBeside(root: Checkout, backlog: Backlog, candidate: Story): Story[] {
   // A done story still marked as in the cloud or claimed (a landing that never ended it) holds nothing back:
@@ -100,7 +100,7 @@ function localTip(root: Checkout, id: string, git: GitRun = gitRun): string | nu
 
 /**
  * Whether `story` carries on from its local `run/<id>`: past `todo`, with that branch, and not in the running runner's
- * lock. A released claim leaves its story so (`run-story --here --release`), its handoff on the branch, as does a
+ * lock. A released claim leaves its story so (`run-story --session --release`), its handoff on the branch, as does a
  * story the runner left at rest while it is not running.
  */
 function carriesOn(root: Checkout, story: Story): boolean {
@@ -109,12 +109,12 @@ function carriesOn(root: Checkout, story: Story): boolean {
 
 /**
  * What `launchBlock` checks for: a cloud launch (`again` for `--again`, `ownHeld` for the watcher's check of its own
- * held launch), or an interactive claim (`here`, `run-story --here`).
+ * held launch), or a session build's claim (`session`, `run-story --session`).
  */
-export type LaunchOptions = { again?: boolean; ownHeld?: boolean; here?: boolean };
+export type LaunchOptions = { again?: boolean; ownHeld?: boolean; session?: boolean };
 
 /**
- * Why story `id` may not be launched in the cloud now, or, with `here`, claimed by an interactive session. It refuses
+ * Why story `id` may not be launched in the cloud now, or, with `session`, claimed by a session build. It refuses
  * no such story, one done, one claimed already, and for a launch a refill (its `kind` is `REFILL_KIND`, even when
  * marked cloud-safe) or one not marked cloud-safe (`"cloud": true`); a claim checks neither. It refuses one already in
  * the cloud (for a launch with `again`, one not there yet, or still held: a held launch with no stop), and one not
@@ -126,15 +126,15 @@ export type LaunchOptions = { again?: boolean; ownHeld?: boolean; here?: boolean
  */
 export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: LaunchOptions = {}): LaunchBlock {
   const again = opts.again ?? false;
-  const here = opts.here ?? false;
+  const session = opts.session ?? false;
   const story = backlog.stories.find((s) => s.id === id);
   if (!story) return { refuse: `no story ${id}` };
   if (story.status === "done") return { refuse: `${id} is done` };
-  if (claimOf(root, id) !== null) return { refuse: `${id} is claimed by an interactive session already` };
-  if (!here && story.kind === REFILL_KIND) return { refuse: `${id}: a refill never runs in the cloud` };
-  if (!here && story.cloud !== true) return { refuse: `${id} is not marked cloud-safe ("cloud": true in its frontmatter)` };
+  if (claimOf(root, id) !== null) return { refuse: `${id} is claimed by a session build already` };
+  if (!session && story.kind === REFILL_KIND) return { refuse: `${id}: a refill never runs in the cloud` };
+  if (!session && story.cloud !== true) return { refuse: `${id} is not marked cloud-safe ("cloud": true in its frontmatter)` };
   const cloud = cloudOf(root, id);
-  if (here && cloud) return { refuse: `${id} is in the cloud` };
+  if (session && cloud) return { refuse: `${id} is in the cloud` };
   const own = cloud !== null && opts.ownHeld === true && cloud.held !== undefined;
   if (cloud && !again && !own) return { refuse: `${id} is already in the cloud` };
   if (!cloud && again) return { refuse: `${id} has no cloud entry in the store: launch without --again` };

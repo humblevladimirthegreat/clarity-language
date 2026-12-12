@@ -122,7 +122,7 @@ export function unitsText(units: { running: number; kb: number }): string {
 
 /**
  * A backlog status cell: the stage word (with its tone and title) of a story under way, as its card shows it
- * (`liveStories`), the file's status of any other; then where it is, `cloud`, `here` or `cloud, held`, when that
+ * (`liveStories`), the file's status of any other; then where it is, `cloud`, `session` or `cloud, held`, when that
  * applies, which the page draws as a badge after the stage's.
  */
 export type StatusCell = { word: string; tone: Stage["tone"]; title: string | null; where: string | null };
@@ -134,7 +134,7 @@ export function statusCell(story: Pick<SummaryStory, "status">, live: LiveStory 
   return { word: live.stage.word, tone: live.stage.tone, title: live.stage.title, where };
 }
 
-/** A status cell's text as it reads: `retro`, `retro (cloud)`, `building (here)`, `planned (cloud, held)`. */
+/** A status cell's text as it reads: `retro`, `retro (cloud)`, `building (session)`, `planned (cloud, held)`. */
 export function statusCellText(cell: StatusCell): string {
   return cell.where === null ? cell.word : `${cell.word} (${cell.where})`;
 }

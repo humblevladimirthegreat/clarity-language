@@ -51,7 +51,7 @@ describe("run stats backfill", () => {
     reading(910, "after alpha.md retro", 15.5),
     reading(895, "before alpha.md optimize", 15.5),
     reading(960, "after alpha.md optimize", 15.75),
-    // An interactive session's status line during phase 1, and the run's own planner session's, which does not count.
+    // Another session's status line during phase 1, and the run's own planner session's, which does not count.
     { captured_at: T + 300, source: "statusline", session_id: "someone", rate_limits: null },
     { captured_at: T + 120, source: "statusline", session_id: "plan", rate_limits: null },
   ];

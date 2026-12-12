@@ -74,7 +74,7 @@ describe("run-queue reload", () => {
 });
 
 describe("a flagged merge outside the runner", () => {
-  for (const writer of ["watcher", "here"] as const) {
+  for (const writer of ["watcher", "session"] as const) {
     it(`sets reload as the ${writer}, with the reason story flag: <id>, logged on the settings; an unflagged merge sets none`, () => {
       const w = world(["alpha"]);
       putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null, reload: true }));
@@ -95,7 +95,7 @@ describe("a flagged merge outside the runner", () => {
     const w = world(["alpha"]);
     w.limits = null;
     putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null, reload: true }));
-    reloadCheck(new QueueRun({ ...w.deps, ...ownSettings(LANDING_SETTINGS) }, { resume: false, writer: "here" }), "landed");
+    reloadCheck(new QueueRun({ ...w.deps, ...ownSettings(LANDING_SETTINGS) }, { resume: false, writer: "session" }), "landed");
     assert.ok(w.lines.some((l) => /^run-queue: landed's reload flag set no reload: the runner's settings: settings-reload refused: the store holds no runner settings yet/.test(l)), w.lines.join("\n"));
     assert.equal(storedSettings(w.root), null);
   });

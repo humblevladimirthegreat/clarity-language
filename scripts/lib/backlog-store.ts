@@ -76,6 +76,10 @@ export type StoreUpgrade = {
   records(): { stories: Record<string, unknown>; epics: Record<string, unknown>; settings: Record<string, unknown> };
   put(subject: StoredSubject, value: unknown): void;
   remove(subject: StoredSubject): void;
+  /** Every event as stored, its command unparsed, in `seq` order. */
+  events(): { seq: number; by: string; command: unknown }[];
+  /** Rewrites event `seq`'s writer and command; its time and subject stay. */
+  putEvent(seq: number, by: string, command: unknown): void;
   /** One or more SQL statements, for a step that changes the tables. */
   sql(text: string): void;
   /** Takes a line for the caller's log: what a step did, or why it did nothing. */
@@ -114,8 +118,9 @@ const UPGRADE_STEPS: UpgradeSteps = {
   3: stepReadingsAndPhaseUsd,
   4: epicsInOneFolder,
   5: phaseNamesAndClosedSteps,
-  6: interactiveClaims,
+  6: sessionBuildClaims,
   7: settingsInStore,
+  8: sessionBuildNames,
 };
 
 /**
@@ -167,11 +172,12 @@ function phaseNamesAndClosedSteps(store: StoreUpgrade): void {
 }
 
 /**
- * The step from version 6: a story's record may hold an `interactive` part (an interactive session's claim), a `spent`
- * entry its `interactive` flag, and the store a writer `here`. Every version-6 record is already valid, so the step
- * changes nothing; the raise keeps code that knows only version 6 from writing a claimed story's run fields.
+ * The step from version 6: a story's record may hold a session build's claim (then named `interactive`, now
+ * `sessionBuild`), a `spent` entry its flag, and the store the claim's writer. Every version-6 record is already
+ * valid, so the step changes nothing; the raise keeps code that knows only version 6 from writing a claimed story's
+ * run fields.
  */
-function interactiveClaims(): void {}
+function sessionBuildClaims(): void {}
 
 /**
  * The step from version 7: the tables take a third kind, `settings`, for the runner's settings, one row per key, and
@@ -193,6 +199,61 @@ function settingsInStore(store: StoreUpgrade): void {
   for (const [key, value] of Object.entries(read.settings)) store.put({ kind: "settings", id: key }, value);
   const file = store.settingsFile;
   if (file !== null) store.afterCommit(() => rmSync(file, { force: true }));
+}
+
+/** The claim's command kinds before version 9, each with its name since. */
+const OLD_SESSION_KINDS: Readonly<Record<string, string>> = {
+  "here-claimed": "session-claimed",
+  "here-session-added": "session-joined",
+  "here-spent": "session-spent",
+  "here-stopped": "session-stopped",
+  "here-landing-failed": "session-landing-failed",
+  "here-landing": "session-landing",
+  "here-landing-begun": "session-landing-begun",
+  "here-ended": "session-ended",
+};
+
+/**
+ * `value` with a session build's old names replaced at any depth: a key `interactive` (a record's claim, a `spent`
+ * entry's flag) becomes `sessionBuild`, and a `spent` id `here-<n>` becomes `session-<n>`. Everything else is kept.
+ */
+function renamedSessionBuild(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(renamedSessionBuild);
+  if (!isObject(value)) return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, inner] of Object.entries(value)) {
+    const renamed = key === "id" && typeof inner === "string" ? inner.replace(/^here-(?=\d+$)/, "session-") : renamedSessionBuild(inner);
+    out[key === "interactive" ? "sessionBuild" : key] = renamed;
+  }
+  return out;
+}
+
+/**
+ * The step from version 8: a session build's names. In every record and every event's command, a key `interactive`
+ * becomes `sessionBuild` and a `spent` id `here-<n>` becomes `session-<n>`; an event's command kind `here-<x>` takes its
+ * new name (`OLD_SESSION_KINDS`), and its writer `here` becomes `session`. A record or event with none of them is not
+ * rewritten. Free text (a reason, a stop) is kept as written.
+ */
+function sessionBuildNames(store: StoreUpgrade): void {
+  const all = store.records();
+  for (const [group, kind] of [["stories", "story"], ["epics", "epic"]] as const) {
+    for (const [id, record] of Object.entries(all[group])) {
+      const renamed = renamedSessionBuild(record);
+      if (JSON.stringify(renamed) !== JSON.stringify(record)) store.put({ kind, id }, renamed);
+    }
+  }
+  let events = 0;
+  for (const event of store.events()) {
+    let command = renamedSessionBuild(event.command);
+    if (isObject(command) && typeof command["kind"] === "string" && Object.hasOwn(OLD_SESSION_KINDS, command["kind"])) {
+      command = { ...command, kind: OLD_SESSION_KINDS[command["kind"]] };
+    }
+    const by = event.by === "here" ? "session" : event.by;
+    if (by === event.by && JSON.stringify(command) === JSON.stringify(event.command)) continue;
+    store.putEvent(event.seq, by, command);
+    events++;
+  }
+  store.log(`session build names: ${events} event(s) rewritten`);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -778,6 +839,12 @@ function upgradeHandle(db: DatabaseSync, opts: { settingsFile: string | null; li
     },
     remove(subject) {
       db.prepare("DELETE FROM records WHERE kind = ? AND id = ?").run(subject.kind, subject.id);
+    },
+    events() {
+      return rows<EventRow>(db.prepare("SELECT seq, at, by, kind, id, command FROM events ORDER BY seq")).map((row) => ({ seq: row.seq, by: row.by, command: JSON.parse(row.command) as unknown }));
+    },
+    putEvent(seq, by, command) {
+      db.prepare("UPDATE events SET by = ?, command = ? WHERE seq = ?").run(by, toJson(command, `the command of event ${seq} an upgrade step wrote`), seq);
     },
     sql(text) {
       db.exec(text);

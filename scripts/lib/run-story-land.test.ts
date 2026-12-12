@@ -1,7 +1,7 @@
 // The landing of a story run in the cloud (`landStory`, `landByHand`), by the watcher or by hand, on a seeded store:
 // the merge of the run the story's record holds, the push of `main`, the landing lock, each step as one event of the
 // store, the copy of the branch's tip a landing by hand makes first, and the branch's run-state folder kept off `main`;
-// and `--land` of a story an interactive session claimed: its cost, its retro gate and pack, and its journal as `here`.
+// and `--land` of a story a session build claimed: its cost, its retro gate and pack, and its journal as `session`.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ import type { StoryState } from "./backlog.ts";
 import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud, seedHere, seedState } from "./backlog-store-seed.ts";
+import { seedCloud, seedSessionBuild, seedState } from "./backlog-store-seed.ts";
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
 import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
@@ -20,7 +20,7 @@ import { parseSettingsValue } from "./run-queue-settings.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand, landStory, removeRunState, type WatchDeps } from "./run-story-land.ts";
 import { claimOf } from "./run-story-claim.ts";
-import { hereSpentEntry } from "./run-story-cost.ts";
+import { sessionBuildSpentEntry } from "./run-story-cost.ts";
 import { landingLive, landingLockPath, writeWatcherPid } from "./run-story-record.ts";
 import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "./run-story-watch-fakes.ts";
 import { watchStory } from "./run-story-watch.ts";
@@ -517,22 +517,22 @@ describe("run-story landing", () => {
     }
   });
 
-  describe("--land of a story an interactive session claimed", () => {
+  describe("--land of a story a session build claimed", () => {
     /** The run worktree of the claim, under the temp checkout. */
     const wt = () => join(root, ".claude", "worktrees", "w");
 
-    // Story `w` claimed by an interactive session, running its one phase, and in no cloud.
+    // Story `w` claimed by a session build, running its one phase, and in no cloud.
     beforeEach(() => {
       seedCloud(root, "w", null);
       seedState(root, "w", { phases: [phaseName("1")], phase: "1" }, "running");
-      seedHere(root, "w");
+      seedSessionBuild(root, "w");
     });
 
     type Here = WatchWorld & { costs: number; packs: string[]; backups: number; writers: string[] };
 
     /**
-     * `watchFakes` for a claimed story: its merge does as the runner's would (`done`, sent as `here`, and the retro
-     * pack folded to `main` when the worktree has one), `cost` sends the build's `here-spent` entry, `retroPack`
+     * `watchFakes` for a claimed story: its merge does as the runner's would (`done`, sent as `session`, and the retro
+     * pack folded to `main` when the worktree has one), `cost` sends the build's `session-spent` entry, `retroPack`
      * writes the pack in the run worktree, and `backup` counts its calls. `origin` has no `run/w` unless `tips` says.
      */
     const claimFakes = (o: Partial<Parameters<typeof watchFakes>[0]> = {}): Here => {
@@ -544,7 +544,7 @@ describe("run-story landing", () => {
         mergeFn: async (run) => {
           await o.mergeFn?.(run);
           if (existsSync(join(wt(), rel))) writePack(join(root, rel));
-          const sent = storeFor(root).apply({ kind: "done", id: "w" }, "here");
+          const sent = storeFor(root).apply({ kind: "done", id: "w" }, "session");
           assert.ok(sent.ok, sent.ok ? "" : sent.refusal);
         },
       });
@@ -555,11 +555,11 @@ describe("run-story landing", () => {
         return merge(run, writer);
       };
       w.deps.worktree = () => runCheckout(wt());
-      w.deps.here = {
+      w.deps.session = {
         cost: (at, id) => {
           world.costs++;
-          const spent = hereSpentEntry(storeFor(at).story(storyId(id))!.life.spent ?? [], { reading: null }, null, 2);
-          const sent = storeFor(at).apply({ kind: "here-spent", id, spent }, "here");
+          const spent = sessionBuildSpentEntry(storeFor(at).story(storyId(id))!.life.spent ?? [], { reading: null }, null, 2);
+          const sent = storeFor(at).apply({ kind: "session-spent", id, spent }, "session");
           assert.ok(sent.ok, sent.ok ? "" : sent.refusal);
         },
         skipRetro: () => false,
@@ -579,30 +579,30 @@ describe("run-story landing", () => {
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, "# pack\n");
     };
-    const hereEvents = (from = 0): string[] =>
+    const sessionEvents = (from = 0): string[] =>
       storeFor(root)
         .events()
         .slice(from)
         .map((e) => `${e.by} ${e.command.kind}${"step" in e.command ? ` ${e.command.step}` : ""}`);
     const life = () => storeFor(root).story(storyId("w"))!.life;
 
-    it("lands a claim: its cost once, the merge as here from the journal's rebase, main pushed, the claim dropped, backed up", async () => {
+    it("lands a claim: its cost once, the merge as session from the journal's rebase, main pushed, the claim dropped, backed up", async () => {
       const w = claimFakes();
       const before = count();
       assert.equal(await landByHand(root, "w", w.deps), 0);
-      assert.deepEqual(hereEvents(before), [
-        "here here-spent",
-        "here finishing",
-        "here step-begun rebase",
-        "here here-landing-begun merged",
-        "here done",
-        "here here-landing merged",
-        "here here-landing-begun pushed",
-        "here here-landing pushed",
-        "here here-landing branch-deleted",
-        "here here-ended",
+      assert.deepEqual(sessionEvents(before), [
+        "session session-spent",
+        "session finishing",
+        "session step-begun rebase",
+        "session session-landing-begun merged",
+        "session done",
+        "session session-landing merged",
+        "session session-landing-begun pushed",
+        "session session-landing pushed",
+        "session session-landing branch-deleted",
+        "session session-ended",
       ]);
-      assert.deepEqual([w.costs, w.merged.length, w.writers, w.worktrees, w.backups], [1, 1, ["here"], [], 1]);
+      assert.deepEqual([w.costs, w.merged.length, w.writers, w.worktrees, w.backups], [1, 1, ["session"], [], 1]);
       // No cloud branch: nothing is fetched or copied, and origin has no run/w to delete.
       assert.deepEqual(pushes(w), ["push origin main"]);
       assert.ok(!w.gitCalls.some((a) => a[0] === "fetch" || a[0] === "show"));
@@ -642,18 +642,18 @@ describe("run-story landing", () => {
       const again = claimFakes();
       assert.equal(await landByHand(root, "w", again.deps), 0);
       assert.deepEqual([again.merged.length, again.costs], [1, 0]);
-      assert.equal((life().spent ?? []).filter((e) => e.interactive === true).length, 1, "one spent entry for the build");
+      assert.equal((life().spent ?? []).filter((e) => e.sessionBuild === true).length, 1, "one spent entry for the build");
       assert.equal(claimOf(root, "w"), null);
     });
 
     it("writes the retro pack when the retro gate runs the retro, and names it once main holds it", async () => {
-      // A build stopped once (`--here --stop` recorded its entry) and landed now: two interactive entries.
+      // A build stopped once (`--session --stop` recorded its entry) and landed now: two session-build entries.
       const stopped = claimFakes();
-      stopped.deps.here!.cost(root, "w");
+      stopped.deps.session!.cost(root, "w");
       const w = claimFakes();
       assert.equal(await landByHand(root, "w", w.deps), 0);
       assert.deepEqual(w.packs, ["w"]);
-      assert.ok(w.lines.some((l) => l.includes("the retro gate runs the retro (the interactive build was stopped and resumed)")));
+      assert.ok(w.lines.some((l) => l.includes("the retro gate runs the retro (the session build was stopped and resumed)")));
       assert.ok(w.lines.some((l) => l.endsWith(`retro pack: ${join(root, "tmp", "state", "full-runs", "w-retro-pack.md")}`)));
     });
   });

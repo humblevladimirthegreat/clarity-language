@@ -1,6 +1,6 @@
 /**
- * The stories claimed by an interactive session, as the checkout's backlog store says: a story is claimed while its
- * record has an `interactive` part (`backlog-record.ts`), which `run-story <id> --here` writes and its `--release` or
+ * The stories claimed by a session build, as the checkout's backlog store says: a story is claimed while its
+ * record has a `sessionBuild` part (`backlog-record.ts`), which `run-story <id> --session` writes and its `--release` or
  * `--land` removes. This module only reads. As `run-story-cloud.ts` does for the cloud, each reader has a form for one
  * story of a root and one for a caller that holds the backlog and reads the store once. A claim counts as under way
  * for every slot check, as a story in the cloud does (`underWayNow`, backlog-queue.ts), so `elsewhere` and
@@ -11,7 +11,7 @@ import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Backlog, Story } from "./backlog.ts";
-import type { Forced, Interactive, LandingStep, StoryRecord } from "./backlog-record.ts";
+import type { Forced, SessionBuild, LandingStep, StoryRecord } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { git as gitRun, type GitRun } from "./git-run.ts";
 import { runBranch, storyId } from "./plan-paths.ts";
@@ -23,7 +23,7 @@ import type { Checkout } from "./checkouts.ts";
 export const STALE_MS = 6 * 60 * 60 * 1000;
 
 /** The reason `next` and the runner's pick give for passing over a claimed story. */
-export const CLAIMED = "claimed by an interactive session";
+export const CLAIMED = "claimed by a session build";
 
 /**
  * A claim as `--status`, the runner UI and the doctor show it: the story, its sessions, when it was claimed, its run
@@ -48,35 +48,35 @@ export type ClaimView = {
 /** What the readers take besides the store: the clock, the transcripts' root folder and git. */
 export type ClaimReadOptions = { now?: Date; projects?: string; git?: GitRun };
 
-/** The `interactive` part of story `id`'s record in the store of `root`; null for a story no session has claimed. */
-export function claimOf(root: Checkout, id: string): Interactive | null {
-  return storeFor(root).story(storyId(id))?.interactive ?? null;
+/** The `sessionBuild` part of story `id`'s record in the store of `root`; null for a story no session has claimed. */
+export function claimOf(root: Checkout, id: string): SessionBuild | null {
+  return storeFor(root).story(storyId(id))?.sessionBuild ?? null;
 }
 
 /** The claimed stories under `root`, sorted by id, each with its record. */
-function claimRecords(root: Checkout): { id: string; record: StoryRecord & { interactive: Interactive } }[] {
+function claimRecords(root: Checkout): { id: string; record: StoryRecord & { sessionBuild: SessionBuild } }[] {
   const records = storyRecords(root);
   return Object.keys(records)
     .sort()
     .flatMap((id) => {
       const record = records[id]!;
-      return record.interactive ? [{ id, record: { ...record, interactive: record.interactive } }] : [];
+      return record.sessionBuild ? [{ id, record: { ...record, sessionBuild: record.sessionBuild } }] : [];
     });
 }
 
-/** The ids of the claimed stories, sorted, from one read of the store: every record with an `interactive` part, a done story's too. */
+/** The ids of the claimed stories, sorted, from one read of the store: every record with a `sessionBuild` part, a done story's too. */
 export function claimIds(from: Checkout | Backlog): string[] {
   return claimRecords(typeof from === "string" ? from : from.root).map((c) => c.id);
 }
 
-/** The ids of the stories built off the runner's slots, in the cloud or claimed here, from one read of the store. */
+/** The ids of the stories built off the runner's slots, in the cloud or claimed by a session build, from one read of the store. */
 export function elsewhereIds(from: Checkout | Backlog): string[] {
   return [...new Set([...cloudIds(from), ...claimIds(from)])].sort();
 }
 
 /**
  * An exclusion for `next` and the runner's pick, from one read of `backlog`'s store: `in cloud` for a story in the
- * cloud, `CLAIMED` for one claimed here, else null. Neither is ever taken up by the runner.
+ * cloud, `CLAIMED` for one claimed by a session build, else null. Neither is ever taken up by the runner.
  */
 export function elsewhere(backlog: Backlog): (story: Story) => string | null {
   const cloud = new Set(cloudIds(backlog));
@@ -127,7 +127,7 @@ export function isStale(claimed: string, active: string | null, now: Date): bool
 }
 
 /** The claim of story `id` (`claim`) as a view, reading its transcripts' activity and its branch's tip. */
-export function claimView(root: Checkout, id: string, claim: Interactive, opts: ClaimReadOptions = {}): ClaimView {
+export function claimView(root: Checkout, id: string, claim: SessionBuild, opts: ClaimReadOptions = {}): ClaimView {
   const now = opts.now ?? new Date();
   const git = opts.git ?? gitRun;
   const active = claimActivity(mainCheckoutRoot(root), claim.sessions, opts.projects);
@@ -143,7 +143,7 @@ export function claimView(root: Checkout, id: string, claim: Interactive, opts: 
 /** The claimed stories as views, sorted by id, from one read of the store. */
 export function claimViews(from: Checkout | Backlog, opts: ClaimReadOptions = {}): ClaimView[] {
   const root = typeof from === "string" ? from : from.root;
-  return claimRecords(root).map(({ id, record }) => claimView(root, id, record.interactive, opts));
+  return claimRecords(root).map(({ id, record }) => claimView(root, id, record.sessionBuild, opts));
 }
 
 /** How long ago `at` was at `now`, in whole minutes, hours or days: `4 min ago`, `3 h ago`, `2 days ago`. */
@@ -161,17 +161,17 @@ export function activityText(v: Pick<ClaimView, "active" | "stale">, now: Date):
 }
 
 /**
- * One line per claim (`--status`'s **Here** block), or `here: none`: the story, its sessions, when it was claimed, its
+ * One line per claim (`--status`'s **Session** block), or `session: none`: the story, its sessions, when it was claimed, its
  * activity, its branch's tip, then `forced`, `stopped` and `stop` when set.
  */
 export function claimLines(views: readonly ClaimView[], now: Date = new Date()): string[] {
-  if (!views.length) return ["here: none"];
+  if (!views.length) return ["session: none"];
   return views.map((v) => {
     const parts = [`sessions ${v.sessions.join(", ")}`, `claimed ${v.claimed}`, activityText(v, now), v.tip === null ? "branch missing" : `branch ${v.tip}`];
     if (v.forced) parts.push(`forced beside ${v.forced.by.join(", ")} (${v.forced.why})`);
     if (v.stopped !== undefined) parts.push(`stopped ${v.stopped}`);
     if (v.landing !== undefined) parts.push(`landing ${v.landing}`);
     if (v.stop !== undefined) parts.push(`stop: ${v.stop}`);
-    return `here: ${v.id} ${parts.join(", ")}`;
+    return `session: ${v.id} ${parts.join(", ")}`;
   });
 }

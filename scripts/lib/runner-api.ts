@@ -70,13 +70,13 @@ export const cloudViewSchema = z.object({
 export type CloudView = z.infer<typeof cloudViewSchema>;
 
 /**
- * A story an interactive session has claimed (scripts/lib/run-story-claim.ts's `ClaimView`): its sessions, when it was
+ * A story a session build has claimed (scripts/lib/run-story-claim.ts's `ClaimView`): its sessions, when it was
  * claimed and its last activity (ISO times; `active` null when no transcript is found), whether it is stale, its run
  * branch's tip (null when the branch is missing), `forced` when the claim overrode the slot checks, `stopped` and
  * `stop` once the session stopped or the doctor found its worktree or branch missing, and `landing` the landing step
  * it is at.
  */
-export const hereViewSchema = z.object({
+export const sessionBuildViewSchema = z.object({
   id: z.string(),
   sessions: z.array(z.string()),
   claimed: z.string(),
@@ -89,7 +89,7 @@ export const hereViewSchema = z.object({
   stop: z.string().optional(),
   landing: z.string().optional(),
 });
-export type HereView = z.infer<typeof hereViewSchema>;
+export type SessionBuildView = z.infer<typeof sessionBuildViewSchema>;
 
 /**
  * A story in one of the runner's slots (or held off one, or idle): `done` is how many of its Done items its handoff
@@ -130,7 +130,7 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` how many snapshots of the backlog's store `origin`
  * lacks, null with no snapshot; `reloadCommand` the shell command the launcher runs at the runner's next reload;
- * `here` each story an interactive session has claimed. Each `cloud` and `here` entry carries its `story`: the facts a
+ * `session` each story a session build has claimed. Each `cloud` and `session` entry carries its `story`: the facts a
  * slot reads from its file and the store (its epic, marks, areas, stage time), null when its file is not in the backlog;
  * its stop and hold are its record's or its claim's, so the story's own are left null.
  */
@@ -149,7 +149,7 @@ export const statusBodySchema = z.object({
   stops: z.array(stopSchema.extend({ id: z.string() })),
   canResume: z.boolean(),
   cloud: z.array(cloudViewSchema.extend({ story: statusSlotSchema.nullable() })),
-  here: z.array(hereViewSchema.extend({ story: statusSlotSchema.nullable() })),
+  sessionBuilds: z.array(sessionBuildViewSchema.extend({ story: statusSlotSchema.nullable() })),
   load: z.object({ at: z.string(), line: z.string(), overloaded: z.array(z.string()), units: z.object({ running: z.number(), kb: z.number() }).nullable() }).nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
@@ -356,7 +356,7 @@ const ACTION_SCHEMAS = {
   decide: decideSchema,
   cloud: z.object({ id: fileName("id must be a story's id"), again: flag("again").optional() }),
   cancel: z.object({ id: fileName("id must be a story's id") }),
-  /** Drops an interactive session's claim on a story, as `npm run run-story -- <id> --here --release` does. */
+  /** Drops a session build's claim on a story, as `npm run run-story -- <id> --session --release` does. */
   release: z.object({ id: fileName("id must be a story's id") }),
 } satisfies Record<Action, z.ZodType>;
 

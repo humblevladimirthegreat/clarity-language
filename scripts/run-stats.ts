@@ -4,9 +4,9 @@
  * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`; and the backfill of
  * the schema 2 fields older lines can still give.
  *
- * An interactive build's lines (role `interactive`, written by `run-story --here`) are shown apart, in their own
+ * A session build's lines (role `session-build`, written by `run-story --session`) are shown apart, in their own
  * block: their count, dollars and stories. Every other figure, dollars per point above all, leaves them out, since
- * an interactive session's cost may hold conversation that is not the build.
+ * a session build's cost may hold conversation that is not the build.
  *
  * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
  * only reads the logs, the story files and the plans in git, and formats.
@@ -32,7 +32,7 @@ const isDate = (value: string): boolean => Number.isFinite(Date.parse(value));
 const cli = defineCli({
   summary:
     "What the runs cost: dollars, 7-day points, dollars per phase, per line, overhead and outcomes, from\n" +
-    "tmp/state/full-runs.jsonl and the usage-window readings in tmp/state/rate-limits.jsonl. An interactive\n" +
+    "tmp/state/full-runs.jsonl and the usage-window readings in tmp/state/rate-limits.jsonl. A session\n" +
     "build's lines are shown apart and left out of every other figure.",
   flags: {
     since: { type: "string", value: "DATE", help: "only lines that started on or after DATE (such as 2026-12-01)", check: isDate },
@@ -96,10 +96,10 @@ function format(s: RunStats): string[] {
       .map(([o, n]) => `${o} ${n}`);
     out.push(`outcomes, ${role}: ${parts.join(", ")}`);
   }
-  const i = s.interactive;
+  const i = s.sessionBuilds;
   out.push(
     "",
-    "interactive builds (in no figure above):",
+    "session builds (in no figure above):",
     `  lines: ${i.lines}`,
     `  dollars: ${dollars(i.dollars)}${i.unpriced ? ` (${i.unpriced} unpriced line(s) as $0)` : ""}`,
     `  stories: ${i.stories.length ? i.stories.join(", ") : "none"}`,

@@ -73,7 +73,7 @@ describe("the runner's settings commands", () => {
 
   it("takes a reload's reason by its writer: manual from the user and the UI, a story's flag from the runner, the watcher and a landing", () => {
     const reload = (reason: string): SettingsCommand => ({ kind: "settings-reload", on: true, reason });
-    for (const by of ["runner", "watcher", "here"] as const) {
+    for (const by of ["runner", "watcher", "session"] as const) {
       assert.equal(applySettings(BASE, reload(storyFlagReason("alpha")), by).reload, true, by);
       assert.throws(() => applySettings(BASE, reload(MANUAL_RELOAD), by), /asks for a reload only for a merged story's flag/, by);
       assert.throws(() => applySettings(BASE, { kind: "settings-reload", on: false }, by), /only for a merged story's flag/, `${by} never takes one back`);

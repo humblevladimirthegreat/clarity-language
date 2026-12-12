@@ -6,7 +6,7 @@ import { after, describe, it } from "node:test";
 
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
-import type { Cloud, EpicRecord, Interactive, StoryRecord } from "./backlog-record.ts";
+import type { Cloud, EpicRecord, SessionBuild, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import type { GitResult } from "./git-run.ts";
@@ -148,8 +148,8 @@ function decisionsText(answers: Record<number, string> = {}): string {
 /** A record in the cloud, fired, with `more` on its cloud part. */
 const inCloud = (more: Partial<Cloud> = {}): Partial<StoryRecord> => ({ cloud: { session: "s1", url: "https://cloud/s1", fired: "2026-12-01T10:00:00Z", ...more } });
 
-/** A record claimed by an interactive session, with `more` on its claim: session `s-<id>`, worktree `.claude/worktrees/<id>`. */
-const claimed = (id: string, more: Partial<Interactive> = {}): Partial<StoryRecord> => ({ interactive: { sessions: [`s-${id}`], claimed: "2026-12-11T00:00:00Z", reading: null, worktree: `.claude/worktrees/${id}`, ...more } });
+/** A record claimed by a session build, with `more` on its claim: session `s-<id>`, worktree `.claude/worktrees/<id>`. */
+const claimed = (id: string, more: Partial<SessionBuild> = {}): Partial<StoryRecord> => ({ sessionBuild: { sessions: [`s-${id}`], claimed: "2026-12-11T00:00:00Z", reading: null, worktree: `.claude/worktrees/${id}`, ...more } });
 
 /** A transcripts' root folder holding ROOT's project folder, with session `session`'s transcript last modified at each `at`. */
 function projectsWith(transcripts: Record<string, string>): string {
@@ -248,7 +248,7 @@ describe("backlog doctor", () => {
         ["worktree", "nowt", "stop", "git worktree add .claude/worktrees/nowt run/nowt"],
       ],
     );
-    assert.match(lines[2]!.problem, /nobr is claimed by an interactive session, and there is no branch run\/nobr/);
+    assert.match(lines[2]!.problem, /nobr is claimed by a session build, and there is no branch run\/nobr/);
   });
 
   it("notes a claim with no transcript activity past STALE_MS, by the clock it is given", () => {
@@ -268,7 +268,7 @@ describe("backlog doctor", () => {
         ["claim", "silent", "note"],
       ],
     );
-    assert.match(lines[0]!.problem, /idle is claimed by an interactive session since 2026-12-11T00:00:00Z, and its sessions are stale \(active 6 h ago, stale\)/);
+    assert.match(lines[0]!.problem, /idle is claimed by a session build since 2026-12-11T00:00:00Z, and its sessions are stale \(active 6 h ago, stale\)/);
     assert.match(lines[1]!.problem, /\(no activity seen, stale\)/);
     assert.equal(lines[1]!.fix, "resume one of its sessions (s-silent), or npm run run-story -- silent --release");
   });

@@ -5,7 +5,7 @@
 // slot ends (`whenEachEnds`). Every view of the next story (`next`, `next --count`, `next --slots`, the runner UI's
 // `next` badge) goes through `pickStory`, so none can differ from the runner's pick; the area preference
 // (`areaFirst`) is part of it. Pure functions over a loaded backlog and its store.
-// The stories under way (`underWayNow`) are counted here for them and for a cloud launch's and an interactive claim's
+// The stories under way (`underWayNow`) are counted here for them and for a cloud launch's and a session's claim's
 // slot checks.
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, cloudReadiness, type NextResult, readiness, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
@@ -121,8 +121,8 @@ export type UnderWay = {
   waiting: { story: Story; by: string }[];
   /** Each open story with a cloud record, held ones included: never taken up here, it counts for the slot checks. */
   cloud: Story[];
-  /** Each open story an interactive session has claimed (`run-story --here`): never taken up here, it counts as one in the cloud does. */
-  here: Story[];
+  /** Each open story a session build has claimed (`run-story --session`): never taken up here, it counts as one in the cloud does. */
+  sessionBuilds: Story[];
 };
 
 /** Whether a story with `status` is open: every status but `done`. */
@@ -159,7 +159,7 @@ function begun(status: StoryStatus): boolean {
  * The stories under way, in one place for the launch's slot check, `next --slots` and `next --count`: those in the
  * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the held ones
  * that wait off a slot (`waiting`), the open ones with an id in `cloudIds` (`cloud`; a done story's record left
- * behind counts for nothing), and the open ones an interactive session claimed, with an id in `claimIds` (`here`).
+ * behind counts for nothing), and the open ones a session build claimed, with an id in `claimIds` (`session`).
  * `stateOf` reads a story's lifecycle from its record in the store. Every story the runner counts for its slot checks
  * is in one of the four; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
  */
@@ -182,11 +182,11 @@ export function underWayNow(
     if ((begun(s.status) || stop) && !parked) inSlot.push(s);
   }
   const waiting = open.flatMap((story) => (holds.has(story.id) && !off(story.id) ? [{ story, by: holds.get(story.id)! }] : []));
-  return { inSlot, waiting, cloud: open.filter((s) => cloudIds.has(s.id)), here: open.filter((s) => claimIds.has(s.id) && !cloudIds.has(s.id)) };
+  return { inSlot, waiting, cloud: open.filter((s) => cloudIds.has(s.id)), sessionBuilds: open.filter((s) => claimIds.has(s.id) && !cloudIds.has(s.id)) };
 }
 
-/** Every story in `u`, in a slot, waiting off one, in the cloud, or claimed here. */
-export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.waiting.map((w) => w.story), ...u.cloud, ...u.here];
+/** Every story in `u`, in a slot, waiting off one, in the cloud, or claimed by a session build. */
+export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.waiting.map((w) => w.story), ...u.cloud, ...u.sessionBuilds];
 
 /** What the runner's pick reads besides the backlog (`pickStory`). */
 export type PickContext = {
@@ -227,7 +227,7 @@ export type PickRead = { pick: StoryPick; waiting: Map<string, string>; stopped:
  * and the area preference; else `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
  * carried on nor started. A held story that
  * waits (`waitingStories`) is never taken up, and counts as under way for the slot checks, as do the stories in the
- * cloud or claimed by an interactive session and every story under way outside the slots but a parked one. A story in
+ * cloud or claimed by a session build and every story under way outside the slots but a parked one. A story in
  * the cloud or claimed is never taken up. A new
  * story is passed over with its reason when the slot checks hold it back beside a story under way (`slotBlock`: no story
  * beside a refill story, no refill story beside any), or when it is global and `parallel` is above 1
@@ -239,7 +239,7 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const { busy, stateOf, parallel } = ctx;
   const resumable = ctx.resumable ?? (() => false);
   const inSlot = new Set(busy.map((s) => s.id));
-  // A story in the cloud or claimed by an interactive session is never taken up here.
+  // A story in the cloud or claimed by a session build is never taken up here.
   const cloud = elsewhere(backlog);
   // Each cloud launch that waits on the slot checks (its record's `cloud.held`, not its lifecycle's `held`): its `by`.
   const cloudHeld = cloudHeldBy(backlog);
@@ -385,7 +385,7 @@ function skippedFor(backlog: Backlog, still: readonly Story[]): Skipped[] {
  * story (`fillSlots`), or one for the first free slot when none does; then, for each story of `now.inSlot`, its case:
  * the runner's pick with that story counted as merged (status `done`, as `queueAhead` counts it) and every other story
  * in a slot, and each `now` pick, busy, so the slot checks, the area preference, `prioritize` and `after` apply as they
- * will when that slot frees. A held story that waits off a slot, a story in the cloud and an interactive claim stay
+ * will when that slot frees. A held story that waits off a slot, a story in the cloud and a session's claim stay
  * under way in every case and have none of their own; a held story whose hold clears in a case is carried on there. A
  * stopped story in a slot has a `stopped` case. A case whose story ends while the others still fill `parallel` slots
  * starts nothing.
@@ -460,7 +460,7 @@ export function forecast(backlog: Backlog, now: UnderWay, count: number, ctx: Om
 
 /**
  * The stories under way at `backlog`'s root as `underWayNow` counts them with the runner's lock `lockStories` (in a
- * slot, waiting off one, in the cloud, or claimed here), the cloud's and the claims' read from its store.
+ * slot, waiting off one, in the cloud, or claimed by a session build), the cloud's and the claims' read from its store.
  */
 export function underWayOf(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState): UnderWay {
   return underWayNow(backlog, lockStories, stateOf, new Set(cloudIds(backlog)), new Set(claimIds(backlog)));

@@ -78,16 +78,17 @@ describe("run stats", () => {
     assert.equal(tickToTick(lines, []), null);
   });
 
-  it("shows interactive builds apart and leaves them out of every other figure, dollars per point above all", () => {
-    // An interactive line inside the ticks' span, with points of its own: none of it may reach a figure but its block.
-    const here = (story: string, cost_usd?: number): RunLine =>
-      line(2000, 6000, { role: "interactive", story, proposal: `${story}.md`, run_id: `${story}@c`, step: "phase 1", points_7d: 5, ...(cost_usd === undefined ? {} : { cost_usd }) });
-    const mixed = [...lines, here("gamma", 30), here("gamma", 2), here("delta")];
+  it("shows session builds apart and leaves them out of every other figure, dollars per point above all", () => {
+    // A session-build line inside the ticks' span, with points of its own: none of it may reach a figure but its block.
+    // `interactive` is the role of a line written before the rename, read as a session build's too.
+    const build = (story: string, cost_usd?: number, role = "session-build"): RunLine =>
+      line(2000, 6000, { role, story, proposal: `${story}.md`, run_id: `${story}@c`, step: "phase 1", points_7d: 5, ...(cost_usd === undefined ? {} : { cost_usd }) });
+    const mixed = [...lines, build("gamma", 30), build("gamma", 2), build("delta", undefined, "interactive")];
     const s = runStats(mixed, readings);
-    const { interactive, ...rest } = s;
-    const { interactive: none, ...plain } = runStats(lines, readings);
+    const { sessionBuilds, ...rest } = s;
+    const { sessionBuilds: none, ...plain } = runStats(lines, readings);
     assert.deepEqual(rest, plain);
-    assert.deepEqual(interactive, { lines: 3, dollars: 32, unpriced: 1, stories: ["delta", "gamma"] });
+    assert.deepEqual(sessionBuilds, { lines: 3, dollars: 32, unpriced: 1, stories: ["delta", "gamma"] });
     assert.deepEqual(none, { lines: 0, dollars: 0, unpriced: 0, stories: [] });
     assert.deepEqual(tickToTick(mixed, readings), tickToTick(lines, readings));
   });
