@@ -8,7 +8,8 @@ import { after, before, describe, it } from "node:test";
 import { resultJsonPath } from "../conduct.ts";
 import { type AgentLaunch, type AgentSys, changedFiles, childEnv, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
 import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
-import { classifyGit, type GitFailure, git, gitRaw } from "./git-run.ts";
+import { git } from "./git-run.ts";
+import { testRepo, writeFiles } from "./test-repo.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -50,36 +51,9 @@ describe("run-queue procs: git's readers", () => {
   });
 });
 
-describe("run-queue procs: classifying git's failures", () => {
-  it("classifies git's messages: a conflict, a dirty tree, a busy index, a missing ref, a spawn failure, anything else", () => {
-    const rebase = "Rebasing (1/1)error: could not apply c466dcc... right\nhint: Resolve all conflicts manually\nCould not apply c466dcc... # right";
-    const cases: [number | null, string, string, GitFailure][] = [
-      [1, "", "Auto-merging f.txt\nCONFLICT (content): Merge conflict in f.txt\nAutomatic merge failed; fix conflicts and then commit the result.", "conflict"],
-      [1, rebase, "Auto-merging f.txt\nCONFLICT (content): Merge conflict in f.txt", "conflict"],
-      [1, "error: Your local changes to the following files would be overwritten by checkout:\n\tf.txt\nPlease commit your changes or stash them before you switch branches.\nAborting", "", "dirty"],
-      [128, "fatal: Unable to create '/r/.git/index.lock': File exists.", "", "busy"],
-      [1, "error: Your local changes to the following files would be overwritten by merge:", "", "busy"],
-      [128, "fatal: Needed a single revision", "", "no-such-ref"],
-      [128, "fatal: invalid object name 'nope'.", "", "no-such-ref"],
-      [128, "fatal: ambiguous argument 'nope': unknown revision or path not in the working tree.", "nope", "no-such-ref"],
-      [128, "fatal: invalid reference: nope", "", "no-such-ref"],
-      [128, "fatal: invalid upstream 'nope'", "", "no-such-ref"],
-      [1, "error: branch 'nope' not found", "", "no-such-ref"],
-      [null, "", "", "spawn"],
-      [128, "fatal: cannot lock ref 'HEAD'", "", "other"],
-    ];
-    assert.deepEqual(
-      cases.map(([exit, stderr, stdout]) => classifyGit(exit, stderr, stdout)),
-      cases.map((c) => c[3]),
-    );
-  });
-});
-
 describe("run-queue procs: a real repo", () => {
-  let dir = "";
   let made = "";
   const saved: Record<string, string | undefined> = {};
-  const big = `${"x".repeat(3 * 1024 * 1024)}\n`;
 
   before(() => {
     // No GIT_* variable of the calling process (a hook's GIT_DIR, say) may leak into the temp repo.
@@ -87,48 +61,22 @@ describe("run-queue procs: a real repo", () => {
       saved[key] = process.env[key];
       delete process.env[key];
     }
-    dir = mkdtempSync(join(tmpdir(), "run-queue-procs-"));
   });
 
   after(() => {
-    rmSync(dir, { recursive: true, force: true });
     Object.assign(process.env, saved);
   });
 
   /**
-   * The one real repo, made by the first test that asks: a commit on `main` of `f.txt` and `big.txt` (3 MB), with
-   * an ignored `node_modules`. The tests here are of the real process: `git-run`'s own reading of it, and the
-   * module's one wiring test.
+   * The one real repo, made by the first test that asks: a commit on `main` of `f.txt` and `big.txt` (3 MB), with an
+   * ignored `node_modules`: the files of `git-run.test.ts`'s repo, so a process running both commits them once.
    */
   function repo(): string {
     if (made) return made;
-    const path = join(dir, "repo");
-    mkdirSync(join(path, "node_modules"), { recursive: true });
-    must(path, "init", "-q", "-b", "main");
-    writeFileSync(join(path, ".gitignore"), "node_modules\n");
-    writeFileSync(join(path, "f.txt"), "one\n");
-    writeFileSync(join(path, "big.txt"), big);
-    writeFileSync(join(path, "node_modules", "main-pkg.txt"), "main\n");
-    must(path, "add", "-A");
-    must(path, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "base");
-    return (made = path);
+    made = testRepo({ files: { ".gitignore": "node_modules\n", "f.txt": "one\n", "big.txt": `${"x".repeat(3 * 1024 * 1024)}\n` } });
+    writeFiles(made, { "node_modules/main-pkg.txt": "main\n" });
+    return made;
   }
-
-  it("keeps stdout apart from stderr: a success's out is stdout, a failure's git's message, else its stdout", () => {
-    assert.deepEqual(git(repo(), "rev-parse", "--abbrev-ref", "HEAD"), { ok: true, out: "main" });
-    assert.deepEqual(git(repo(), "rev-parse", "--verify", "nope"), { ok: false, out: "fatal: Needed a single revision", reason: "no-such-ref" });
-    // `git commit` with nothing to commit says so on stdout alone.
-    const nothing = git(repo(), "commit", "-m", "empty");
-    assert.ok(!nothing.ok && /nothing to commit/.test(nothing.out), nothing.out);
-    const r = git(join(dir, "no-such-folder"), "status");
-    assert.ok(!r.ok && r.reason === "spawn" && r.out.length > 0, JSON.stringify(r));
-  });
-
-  it("reads output over spawnSync's 1 MB default whole", () => {
-    const read = gitRaw(repo(), "cat-file", "-p", "HEAD:big.txt");
-    assert.ok(read.ok, read.out.slice(0, 200));
-    assert.equal(read.out.length, big.length);
-  });
 
   it("makes a run worktree with node_modules linked, which removing it leaves in the main checkout", () => {
     const added = makeWorktree("a", repo());
