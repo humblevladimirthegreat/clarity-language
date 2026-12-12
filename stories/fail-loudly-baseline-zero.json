@@ -1,23 +1,5 @@
 {
   "created": "2026-12-11T21:36:13.442Z",
-  "interactive": {
-    "claimed": "2026-12-12T13:25:12.094Z",
-    "landingBegun": {
-      "at": "2026-12-12T13:49:14.934Z",
-      "main": "776db974f586732344fd7bf2750119cb0f62a4c4",
-      "step": "merged",
-      "tip": "f7517cad3ae482964c81d7949107b177809b7748"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 72
-    },
-    "sessions": [
-      "47a24b50-f18d-40ef-82c1-5e97e95ef36a"
-    ],
-    "stop": "the build's cost was not recorded: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON",
-    "worktree": ".claude/worktrees/fail-loudly-baseline-zero"
-  },
   "life": {
     "finished": [],
     "phases": [
