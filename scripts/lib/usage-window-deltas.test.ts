@@ -20,45 +20,50 @@ const pair = (before: unknown, after: unknown): { fiveHour: string; sevenDay: st
 };
 
 describe("usage window deltas", () => {
-  it("windowPoints: the rounded rise of a window that did not reset", () => {
-    assert.equal(windowPoints({ used_percentage: 10.04, resets_at: 100 }, { used_percentage: 12.1, resets_at: 100 }), 2.1);
-    assert.equal(windowPoints({ used_percentage: 10, resets_at: 100 }, { used_percentage: 3, resets_at: 200 }), null);
-    assert.equal(windowPoints(undefined, { used_percentage: 3, resets_at: 200 }), null);
-    assert.equal(windowPoints({ used_percentage: 3, resets_at: 200 }, null), null);
-  });
-
-  it("windowPoints: a field that is not a number is no reading", () => {
-    assert.equal(windowPoints({ used_percentage: 5, resets_at: null } as never, { used_percentage: 7, resets_at: 100 }), null);
-    assert.equal(windowPoints({ used_percentage: 5, resets_at: null } as never, { used_percentage: 7, resets_at: null } as never), null);
-    assert.equal(windowPoints({ used_percentage: null, resets_at: 100 } as never, { used_percentage: 7, resets_at: 100 }), null);
-  });
-
-  it("windowDeltas: a normal pair, a reset and a missing five_hour", () => {
+  it("windowPoints: the rounded rise of a window that did not reset; none across a reset, a missing window or a field that is not a number", () => {
+    const w = (used_percentage: number | null, resets_at: number | null) => ({ used_percentage, resets_at }) as never;
     assert.deepEqual(
-      pair({ five_hour: { used_percentage: 1, resets_at: 50 }, seven_day: { used_percentage: 10, resets_at: 100 } }, { five_hour: { used_percentage: 4.5, resets_at: 50 }, seven_day: { used_percentage: 12, resets_at: 100 } }),
-      { fiveHour: "+3.5", sevenDay: "+2" },
+      [
+        windowPoints(w(10.04, 100), w(12.1, 100)),
+        windowPoints(w(10, 100), w(3, 200)),
+        windowPoints(undefined, w(3, 200)),
+        windowPoints(w(3, 200), null),
+        windowPoints(w(5, null), w(7, 100)),
+        windowPoints(w(5, null), w(7, null)),
+        windowPoints(w(null, 100), w(7, 100)),
+      ],
+      [2.1, null, null, null, null, null, null],
     );
-    assert.deepEqual(pair({ seven_day: { used_percentage: 80, resets_at: 100 } }, { five_hour: { used_percentage: 4, resets_at: 50 }, seven_day: { used_percentage: 2, resets_at: 700 } }), {
-      fiveHour: "–",
-      sevenDay: "window reset",
-    });
   });
 
-  it("windowDeltas: a null resets_at on one or both sides reads –, never a reset or a rise", () => {
-    const both = pair({ seven_day: { used_percentage: 10, resets_at: null } }, { seven_day: { used_percentage: 23, resets_at: null } });
-    assert.equal(both.sevenDay, "–");
-    const one = pair({ seven_day: { used_percentage: 10, resets_at: 100 } }, { seven_day: { used_percentage: 23, resets_at: null } });
-    assert.equal(one.sevenDay, "–");
-    const nullUsed = pair({ seven_day: { used_percentage: 13, resets_at: 100 } }, { seven_day: { used_percentage: null, resets_at: 100 } });
-    assert.equal(nullUsed.sevenDay, "–");
+  it("windowDeltas: a normal pair, a reset, a missing five_hour, and – for a null resets_at or used_percentage", () => {
+    const seven = (used_percentage: number | null, resets_at: number | null) => ({ seven_day: { used_percentage, resets_at } });
+    assert.deepEqual(
+      [
+        pair({ five_hour: { used_percentage: 1, resets_at: 50 }, seven_day: { used_percentage: 10, resets_at: 100 } }, { five_hour: { used_percentage: 4.5, resets_at: 50 }, seven_day: { used_percentage: 12, resets_at: 100 } }),
+        pair(seven(80, 100), { five_hour: { used_percentage: 4, resets_at: 50 }, seven_day: { used_percentage: 2, resets_at: 700 } }),
+        pair(seven(10, null), seven(23, null)),
+        pair(seven(10, 100), seven(23, null)),
+        pair(seven(13, 100), seven(null, 100)),
+      ],
+      [
+        { fiveHour: "+3.5", sevenDay: "+2" },
+        { fiveHour: "–", sevenDay: "window reset" },
+        { fiveHour: "–", sevenDay: "–" },
+        { fiveHour: "–", sevenDay: "–" },
+        { fiveHour: "–", sevenDay: "–" },
+      ],
+    );
   });
 
   it("history keeps a line whose rate_limits is null", () => {
     const file = join(mkdtempSync(join(tmpdir(), "usage-window-")), "rate-limits.jsonl");
     writeFileSync(file, [JSON.stringify(reading("before s", 0, null)), JSON.stringify(reading("after s", 60, null)), '{"captured_at":'].join("\n"));
     const rows = history(file);
-    assert.equal(rows.length, 2);
-    assert.equal(rows[0]?.rate_limits, null);
+    assert.deepEqual(
+      rows.map((r) => r.rate_limits),
+      [null, null],
+    );
     assert.deepEqual(
       windowDeltas(rows).map((d) => [d.fiveHour, d.sevenDay, d.minutes]),
       [["–", "–", 1]],

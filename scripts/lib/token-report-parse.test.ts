@@ -34,39 +34,39 @@ describe("token-report-parse", () => {
     assert.equal(weight(u), 10 + 100 * 2 + 40 * 1.25 + 1000 * 0.1 + 20 * 5);
   });
 
-  it("classifies a Read, an Edit, a check Bash and a scratch Bash", () => {
-    assert.equal(kindOf("Read", { file_path: "docs/grammar/verbs.md" }), "exploration");
-    assert.equal(kindOf("Edit", { file_path: "src/a.ts", old_string: "a", new_string: "b" }), "edit");
-    assert.equal(kindOf("Bash", { command: "cd /repo && npm run verify -- --changed" }), "check");
-    assert.equal(kindOf("Bash", { command: "cat > tmp/scratch/b4b-sweep.ts <<'EOF'\nconsole.log(1)\nEOF" }), "scripted edit");
-    assert.equal(kindOf("Bash", { command: "npx --no-install tsx tmp/scratch/b4b-sweep.ts" }), "one-off tool");
-  });
-
-  it("reads a lookup behind a subshell, cd, assignment, timeout or git -C, and the query tools, as exploration", () => {
-    const kind = (command: string) => kindOf("Bash", { command });
-    assert.equal(kind("( cd /repo/tmp/worktrees/U1 && sed -n 1,58p docs/meta/a.md )"), "exploration");
-    assert.equal(kind("P=docs/plans/a.md && sed -n '3,5p' $P"), "exploration");
-    assert.equal(kind("f=$(ls -t docs/ideas | head -1); grep -n x \"$f\""), "exploration");
-    assert.equal(kind("cd /repo; timeout 60 grep -rn x src"), "exploration");
-    assert.equal(kind("git -C tmp/worktrees/U1 log --oneline -3"), "exploration");
-    assert.equal(kind("for f in a b; do grep -c x $f; done"), "exploration");
-    assert.equal(kind("npm run -s grammar-rows -- --family joins"), "exploration");
-    assert.equal(kind("npm run -s backlog -- show s1"), "exploration");
-    assert.equal(kind("node scripts/reading.mjs --help | head -20"), "exploration");
-    assert.equal(kind("cd /repo; nproc; grep -n 'a|b' scripts/x.ts 2>/dev/null | head"), "exploration");
-    assert.equal(kind("for f in a.ts b.ts; do c=$(git log --format=%h -- $f | tail -1); echo \"== $f $c\"; done"), "exploration");
-    assert.equal(kind("node scripts/reading.mjs 'yalazun.' 2>&1 | grep -n link"), "exploration");
-    assert.equal(kind("cd /repo; git worktree list; git branch; command grep -rn x scripts | command grep -v test"), "exploration");
-    assert.equal(kind("git branch -D old && git log -1"), "git");
-    // A part that writes or changes state makes the whole command something else.
-    assert.equal(kind("grep -n x a.md > tmp/scratch/hits.txt"), "bash other");
-    assert.equal(kind("mkdir -p tmp/scratch && ls tmp/scratch"), "bash other");
-    assert.equal(kind("ls tmp && rm -f tmp/a"), "bash other");
-    // A write form, a backlog write, a git write and a state-changing script stay what they were.
-    assert.equal(kind("npm run -s grammar-rows -- --write joins"), "edit");
-    assert.equal(kind("npm run -s backlog -- new s2 --epic e"), "bash other");
-    assert.equal(kind("git -C tmp/worktrees/U1 commit -m x"), "git");
-    assert.equal(kind("npm run fold-run-state .claude/worktrees/a && git diff --stat"), "bash other");
+  it("classifies a Read, an Edit, a check and a scratch Bash, and reads a lookup behind a subshell, cd, assignment, timeout or git -C, and the query tools, as exploration", () => {
+    const rows: [string, string][] = [
+      ["cd /repo && npm run verify -- --changed", "check"],
+      ["cat > tmp/scratch/b4b-sweep.ts <<'EOF'\nconsole.log(1)\nEOF", "scripted edit"],
+      ["npx --no-install tsx tmp/scratch/b4b-sweep.ts", "one-off tool"],
+      ["( cd /repo/tmp/worktrees/U1 && sed -n 1,58p docs/meta/a.md )", "exploration"],
+      ["P=docs/plans/a.md && sed -n '3,5p' $P", "exploration"],
+      ["f=$(ls -t docs/ideas | head -1); grep -n x \"$f\"", "exploration"],
+      ["cd /repo; timeout 60 grep -rn x src", "exploration"],
+      ["git -C tmp/worktrees/U1 log --oneline -3", "exploration"],
+      ["for f in a b; do grep -c x $f; done", "exploration"],
+      ["npm run -s grammar-rows -- --family joins", "exploration"],
+      ["npm run -s backlog -- show s1", "exploration"],
+      ["node scripts/reading.mjs --help | head -20", "exploration"],
+      ["cd /repo; nproc; grep -n 'a|b' scripts/x.ts 2>/dev/null | head", "exploration"],
+      ["for f in a.ts b.ts; do c=$(git log --format=%h -- $f | tail -1); echo \"== $f $c\"; done", "exploration"],
+      ["node scripts/reading.mjs 'yalazun.' 2>&1 | grep -n link", "exploration"],
+      ["cd /repo; git worktree list; git branch; command grep -rn x scripts | command grep -v test", "exploration"],
+      ["git branch -D old && git log -1", "git"],
+      // A part that writes or changes state makes the whole command something else.
+      ["grep -n x a.md > tmp/scratch/hits.txt", "bash other"],
+      ["mkdir -p tmp/scratch && ls tmp/scratch", "bash other"],
+      ["ls tmp && rm -f tmp/a", "bash other"],
+      // A write form, a backlog write, a git write and a state-changing script stay what they were.
+      ["npm run -s grammar-rows -- --write joins", "edit"],
+      ["npm run -s backlog -- new s2 --epic e", "bash other"],
+      ["git -C tmp/worktrees/U1 commit -m x", "git"],
+      ["npm run fold-run-state .claude/worktrees/a && git diff --stat", "bash other"],
+    ];
+    assert.deepEqual(
+      [kindOf("Read", { file_path: "docs/grammar/verbs.md" }), kindOf("Edit", { file_path: "src/a.ts", old_string: "a", new_string: "b" }), ...rows.map(([command]) => kindOf("Bash", { command }))],
+      ["exploration", "edit", ...rows.map(([, kind]) => kind)],
+    );
   });
 
   it("analyses a three-call transcript: its call rows and longest gap", () => {
@@ -143,7 +143,10 @@ describe("token-report-parse", () => {
       { type: "user", timestamp: "2026-01-01T10:00:03.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t2", is_error: false, content: "text" }] } },
     ];
     const a = analyse({ ...threeCalls(), lines: lines.map((o) => JSON.stringify(o)) });
-    assert.equal(a.toolCalls[0]!.error, true);
+    assert.deepEqual(
+      a.toolCalls.map((c) => c.error),
+      [true, undefined],
+    );
     assert.equal("error" in a.toolCalls[1]!, false);
   });
 });

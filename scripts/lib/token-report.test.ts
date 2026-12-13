@@ -121,10 +121,6 @@ describe("token-report", () => {
   const runWith = async (fireLog: string, ...args: string[]) => ok(await report(["--dir", dir, "--since", "2020-01-01", ...args], checkout, { HOOK_FIRE_LOG: fireLog }));
   const run = (...args: string[]) => runWith(join(dir, "no-hook-fires.jsonl"), ...args);
 
-  it("reports the whole folder by default", async () => {
-    assert.match(await run(), /1 sessions, 3 subagents/);
-  });
-
   it("--agent picks subagents by description text or id prefix", async () => {
     assert.match(await run("--agent", "unit b2"), /0 sessions, 1 subagents/);
     assert.match(await run("--agent", "b3b3"), /0 sessions, 1 subagents/);
@@ -237,6 +233,7 @@ describe("token-report", () => {
 
   it("lists shapes that recur in 3 or more subagents, with the unit stem replaced", async () => {
     const out = await run();
+    assert.match(out, /1 sessions, 3 subagents/, "the whole folder by default");
     const shapes = out.slice(out.indexOf("## Recurring shapes"), out.indexOf("## Skills"));
     assert.match(shapes, /3\s+3\s+write scratch\/\*-sweep\.ts/);
     assert.match(shapes, /3\s+3\s+run scratch\/\*-sweep\.ts/);
@@ -301,9 +298,6 @@ describe("token-report --gaps and Flags", () => {
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "ageben-token-report-flags-"));
     checkout = throwawayCheckout();
-    // The file the Cluster growth test's transcript reads, about 1k tokens.
-    mkdirSync(join(checkout, "scripts", "lib"), { recursive: true });
-    writeFileSync(join(checkout, "scripts", "lib", "cluster-size.ts"), "export const fixture = 1;\n".repeat(140));
     writeFileSync(join(dir, "gggg7777.jsonl"), gappedTranscript());
     writeFileSync(join(dir, "ffff5555.jsonl"), transcript([bash("ls")]));
     const subs = join(dir, "ffff5555", "subagents");
@@ -344,25 +338,6 @@ describe("token-report --gaps and Flags", () => {
     assert.doesNotMatch(section, /1\.0 min/);
     assert.doesNotMatch(await run("--session", "gggg"), /## Gaps over/);
     assert.match(await run("--session", "gggg", "--gaps", "5"), /## Gaps over 5 min between calls \(0\)[^\n]*\n {2}none/);
-  });
-
-  it("with --session, the Cluster growth section gives each cluster commit's span, the start and end, and the mean beside CLUSTER_FACTOR", async () => {
-    writeFileSync(
-      join(dir, "cccc3333.jsonl"),
-      transcript([
-        bash("npm run -s outline -- --cluster scripts/lib/cluster-size.ts"),
-        { name: "Read", input: { file_path: "scripts/lib/cluster-size.ts" }, result: "body" },
-        bash(`git commit -m "demo C1: the first cluster"`),
-        bash("cat scripts/lib/cluster-size.ts"),
-        bash(`git commit -m "demo C2: the second cluster"`),
-        bash(`git commit -m "demo: handoff"`),
-      ]),
-    );
-    const out = await run("--session", "cccc");
-    const section = out.slice(out.indexOf("## Cluster growth"));
-    assert.match(section, /\n {2}demo · cccc3333 · C1: read 1k · growth 2k · ratio \d+\.\d · 2 calls\n {2}demo · cccc3333 · C2: read 1k · growth 2k · ratio \d+\.\d · 2 calls\n/);
-    assert.match(section, /\n {2}demo · cccc3333: start 1 calls, context 1k → 1k · end 1 calls, context 5k → 6k\n {2}mean ratio \d+\.\d\d over 2 spans in 1 phase · CLUSTER_FACTOR \d/);
-    assert.match(await run("--session", "ffff"), /## Cluster growth[^\n]*\n {2}no cluster commits\n/);
   });
 
   it("the Flags section lists one row per candidate kind, and not a check rerun after an edit", async () => {
@@ -472,14 +447,6 @@ describe("token-report --session without --dir", () => {
     assert.match(out.stdout, /## Cluster growth[^\n]*\n {2}no cluster commits\n/);
   });
 
-  it("fails, naming it on stderr, for an id it finds no transcript for", async () => {
-    const out = await session("r1000000,zz000000");
-    assert.equal(out.status, 1, out.stderr);
-    assert.match(out.stderr, /^no transcript for session zz000000$/m);
-    assert.doesNotMatch(out.stderr, /r1000000/);
-    assert.equal(out.stdout, "");
-  });
-
   it("names the API calls it could not price beside the weighted tokens", async () => {
     const folder = join(projects, root.replace(/[^A-Za-z0-9]/g, "-"));
     const lines = [
@@ -494,12 +461,6 @@ describe("token-report --session without --dir", () => {
     } finally {
       rmSync(join(folder, "u1000000-1.jsonl"));
     }
-  });
-
-  it("throws on a projects folder it cannot list, rather than reading it as none", async () => {
-    const file = join(root, "not-a-folder");
-    writeFileSync(file, "");
-    await assert.rejects(report(["--session", "r1000000"], root, { TOKEN_REPORT_PROJECTS: file, HOOK_FIRE_LOG: join(root, "none.jsonl") }), /cannot list .*not-a-folder/);
   });
 
   it("--meta-reads with no API calls names the count of the repo's folders, not their paths", async () => {

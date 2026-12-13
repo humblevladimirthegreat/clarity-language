@@ -120,17 +120,14 @@ describe("sessionCosts", () => {
   const lines = [{ proposal: "demo.md", story: "demo", role: "phase", phase: "P1", session: "run", start: at("11:00:00"), cost_usd: 3 }] as RunLine[];
   const costs = sessionCosts([runner, inter, sub], lines, main);
 
-  it("prices a session no run line names from its transcripts, subagents included, and a runner session by its recorded dollars", () => {
+  it("prices a session no run line names from its transcripts, subagents included, and a runner session by its recorded dollars, with the commits each landed and a total", () => {
     assert.deepEqual(
-      costs.map((c) => [c.session, c.usd, c.recorded, c.subagents]),
+      costs.map((c) => [c.session, c.usd, c.recorded, c.subagents, c.commits.map((k) => k.hash)]),
       [
-        ["inter", 2, false, 1], // two calls of 250k input tokens at $4 per million
-        ["run", 3, true, 0],
+        ["inter", 2, false, 1, ["i1"]], // two calls of 250k input tokens at $4 per million
+        ["run", 3, true, 0, ["r1"]],
       ],
     );
-  });
-  it("gives each session the commits it landed, and prints them with a total", () => {
-    assert.deepEqual(costs.map((c) => c.commits.map((k) => k.hash)), [["i1"], ["r1"]]);
     const out = sessionCostLines(costs).join("\n");
     assert.match(out, /inter {2}2026-01-01T10:00 {2}opus-5-5 {2}\$2\.00 \(priced\) {2}1 subagents {2}1 commits {2}40 lines/);
     assert.match(out, /total: \$5\.00, 2 commits, 140 lines/);
