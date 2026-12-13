@@ -28,9 +28,7 @@ Token findings:
 
 ## Sketch
 
-1. **Merging is not cutting.** Add one sentence to the *No test that restates another* bullet of `docs/meta/testing.md#lean-tests`: *Never merge cheap, independent tests into one to cut the count. One test may check several outcomes of one command only when they share a costly setup (a repo, a spawn).* Add a clause to the cut sentence of `lean-tests.md#trimming`: *the third counts tests deleted, not tests merged.* The section is tagged `task=write-test`, so the edit-time hook brings it to every leaf that edits a test file. Confidence: high.
-   **Tier:** needs-user: it changes a test-design rule and the epic's trim target, both the user's.
-   **Probe:** `report /merg\w* .*tests|split .*back/i`
+1. (Landed as OPT-086, user-applied: the trim stories have no count target, and `testing.md#lean-tests` says when tests may share one test.)
 2. **A nudge at the third running leaf.** Add an advisory `PreToolUse` hook on `Agent` in phase-owner and session transcripts. When the transcript shows two background `worker` launches with no completion notice yet, it adds context naming the *two at a time* rule (`planning.md#the-unit-cap`). It never denies, and it fires once per agent. Confidence: medium.
    **Tier:** deferred: a later retro finds an owner that ran three or more test-running leaves at once after 12cadc8e8, other than on purpose for short checks.
 3. **Rebase the units before resuming their leaves.**
@@ -44,8 +42,3 @@ Token findings:
    Name it in the guard paragraph of `lean-tests.md#trimming`. The scratch source survives in P1's transcript: its `Write` at call 13, the patch at call 15, and the session's `Edit` at call 71. Confidence: high.
    **Tier:** needs-user: a new script.
    **Probe:** `bash /scratch\/cov\.ts|experimental-test-coverage/`
-
-## Open questions
-
-- **Sketch 1: where does the rule go?** It could go only in the epic, which reaches just the four remaining trim stories, or in `testing.md`, which reaches every test edit. **Recommendation:** `testing.md`, since any leaf told to cut tests meets the same pull (high).
-

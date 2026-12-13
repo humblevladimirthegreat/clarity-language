@@ -2279,3 +2279,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `agent worker`
 - **Status:** deferred: a later retro finds an owner that ran three or more test-running leaves at once after 12cadc8e8, other than on purpose for short checks
 - **Runs:**
+
+### OPT-086 A trim has no count target, and merging tests never lowers the count
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-13, `63d250363`, `tips-from_lean-tests-trim-workflow.md` #1 (sketch 1, widened by the user: the target itself is gone)
+- **Cause:** the epic's one-third trim target drew the workflow trim's leaves into merging cheap, independent tests into long ones to meet it; every resumed leaf then spent about a third of its run splitting them back, and all eight still landed at 16 to 19% with a file-by-file explanation (about 2.0M weighted tokens, 10 critical-path minutes)
+- **Change:** `docs/backlog/epics/lean-tests.md` (`#trimming`: no count is a target, the handoff reports the count), `docs/backlog/stories/lean-tests-trim-engine.md`, `lean-tests-trim-language.md`, `lean-tests-trim-tooling.md` (the one-third bullet removed), `docs/meta/testing.md` (`#lean-tests`: tests share one test only for a costly setup or as a table over one function)
+- **Expected:** about 2.0M weighted tokens and 10 critical-path minutes per trim story, with no file-by-file explanation of a short cut
+- **Watch:** the remaining trim stories' leaves: whether any merges independent tests into one, and whether any splits a merge back
+- **Harm:** a trim that reads each file and cuts little, its handoff's count barely moved while the area still has tests that restate others
+- **Probe:** `report /split (\w+ ){0,3}back|merg\w* (\w+ ){0,4}(independent|separate) tests/i`
+- **Status:** trial
+- **Runs:**
