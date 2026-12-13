@@ -25,6 +25,7 @@
     "lint:fallbacks": "tsx scripts/lint-fallbacks.ts",
     "lint:test-hooks": "tsx scripts/lint-test-hooks.ts",
     "lint:test-children": "tsx scripts/lint-test-children.ts",
+    "lint:test-git": "tsx scripts/lint-test-git.ts",
     "lint:cli-entries": "tsx scripts/lint-cli-entries.ts",
     "lint:prose": "tsx scripts/lint-prose-style.ts",
     "lint:agent-summaries": "tsx scripts/lint-agent-summaries.ts",

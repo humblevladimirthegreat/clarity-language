@@ -14,6 +14,7 @@ The **Release** workflow ([`.github/workflows/release.yml`](../../.github/workfl
 
 - **A skip marker in the tagged commit's message** (`SKIP_MARKERS` in `scripts/release.ts`). Amplify or GitHub skips the build, so the script refuses such a commit; tag a later one, or an empty commit.
 - **A commit that is not on `main`.** The script and the workflow both refuse it.
+- **A stale git recording.** Before anything else, the script records every git scene again in memory (`npm run record-git -- --all --check`, [lean tests](testing.md#lean-tests)) and refuses when git now answers one otherwise, as a new git may; record them again (`npm run record-git -- --all`), run the tests, and commit.
 
 Commits carry no deploy marker: pushing `main` builds nothing.
 
