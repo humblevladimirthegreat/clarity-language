@@ -164,10 +164,12 @@ export function scanCodeCites(sources: readonly MetaPage[], targets: CodeCiteTar
       }
     });
     if (found.length === 0) continue;
-    const ranges = source.file.endsWith(".test.ts") ? testFileRanges(source.text, source.file) : undefined;
+    // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
+    const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
+    const ranges = fixtures ? testFileRanges(source.text, source.file) : undefined;
     for (const { at, cite } of found) {
       cite.line = source.text.slice(0, at).split("\n").length;
-      if (!cite.skip && ranges && !ranges.some(([from, to]) => from <= at && at < to)) cite.skip = "a string of a test file";
+      if (!cite.skip && ranges && !ranges.some(([from, to]) => from <= at && at < to)) cite.skip = "a string of a test file or git scene";
       const allow = CODE_CITES_ALLOW.find((a) => a.span === cite.span && (a.file === undefined || a.file === cite.file));
       if (!cite.skip && allow) cite.allowed = allow.why;
       dead.push(cite);
@@ -204,7 +206,9 @@ export function codeCitesOf(sources: readonly MetaPage[], targets: CodeCiteTarge
   const out: CodeCite[] = [];
   for (const source of sources) {
     if (!source.text.includes(name)) continue;
-    const ranges = source.file.endsWith(".test.ts") ? testFileRanges(source.text, source.file) : undefined;
+    // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
+    const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
+    const ranges = fixtures ? testFileRanges(source.text, source.file) : undefined;
     for (const m of source.text.matchAll(CITE)) {
       const [whole, prefix, cited, id] = m as unknown as [string, string, string, string | undefined];
       if (cited !== name) continue;

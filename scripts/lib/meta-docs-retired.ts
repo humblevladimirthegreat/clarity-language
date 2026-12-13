@@ -51,10 +51,12 @@ export const RETIRED_TERMS: readonly RetiredTerm[] = [
     exempt: [
       { file: "scripts/lib/backlog-migrate.ts", why: MIGRATION },
       { file: "scripts/lib/backlog-migrate.test.ts", why: MIGRATION },
+      { file: "scripts/lib/git-scenes/backlog-migrate.ts", why: MIGRATION },
       { file: "scripts/lib/backlog-legacy.ts", why: MIGRATION },
       { file: "scripts/lib/backlog-legacy-fixture.ts", why: "a checkout in the old layout, state files included, for the migration's tests" },
       { file: "scripts/lib/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
       { file: "scripts/lib/backlog-store-clone.test.ts", why: "names the migration while a tracked state file is left" },
+      { file: "scripts/lib/git-scenes/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
       { file: "scripts/lib/backlog-schemas.ts", why: "reads the phase of an older runner's state file on a cloud branch" },
       { file: "scripts/lib/run-queue-life.test.ts", why: "`parseRun` names the legacy state file the migration reads" },
       { file: "scripts/lib/plan-paths.test.ts", why: "`storyStateFile` is the path the migration looks for" },

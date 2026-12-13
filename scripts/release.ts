@@ -150,4 +150,8 @@ async function recordingsCurrent(): Promise<boolean> {
   return !failed;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = (await recordingsCurrent()) ? main(process.argv.slice(2)) : 1;
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // The arguments first, so --help and a refused flag answer before the recordings are checked.
+  cli.parse(process.argv.slice(2));
+  process.exitCode = (await recordingsCurrent()) ? main(process.argv.slice(2)) : 1;
+}
