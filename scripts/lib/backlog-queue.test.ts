@@ -55,9 +55,7 @@ const ctx = (parallel = 1, prioritize: Prioritize | null = null, states: Record<
 describe("underWayNow", () => {
   it("carries on with each status past todo, never a todo story with no stop and never a done one", () => {
     const u = underWayNow(backlog(), [], stateFrom({}), new Set());
-    assert.deepEqual(ids(u.inSlot), ["s-finishing", "s-planned", "s-running"]);
-    assert.deepEqual(u.waiting, []);
-    assert.deepEqual(u.cloud, []);
+    assert.deepEqual([ids(u.inSlot), u.waiting, u.cloud], [["s-finishing", "s-planned", "s-running"], [], []]);
   });
 
   it("carries on with a stopped story of each open status", () => {
@@ -75,18 +73,13 @@ describe("underWayNow", () => {
     const inLock = underWayNow(backlog(), all, stateFrom(every(stopped())), new Set());
     assert.deepEqual(ids(inLock.inSlot), ["s-finishing", "s-planned", "s-running", "s-todo"]);
     const inCloud = underWayNow(backlog(), [], stateFrom({}), new Set(all));
-    assert.deepEqual(ids(inCloud.cloud), ["s-finishing", "s-planned", "s-running", "s-todo"]);
-    assert.deepEqual(ids(inCloud.inSlot), []);
-    assert.deepEqual(ids(allUnderWay(inCloud)), ["s-finishing", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual([ids(inCloud.cloud), ids(inCloud.inSlot), ids(allUnderWay(inCloud))], [["s-finishing", "s-planned", "s-running", "s-todo"], [], ["s-finishing", "s-planned", "s-running", "s-todo"]]);
   });
 
   it("counts each open story a session build claimed under `sessionBuilds`, never in a slot, and drops a done one", () => {
     const all = STORY_STATUSES.map((s) => `s-${s}`);
     const claimed = underWayNow(backlog(), [], stateFrom(every(stopped())), new Set(), new Set(all));
-    assert.deepEqual(ids(claimed.sessionBuilds), ["s-finishing", "s-planned", "s-running", "s-todo"]);
-    assert.deepEqual(ids(claimed.inSlot), []);
-    assert.deepEqual(claimed.cloud, []);
-    assert.deepEqual(ids(allUnderWay(claimed)), ["s-finishing", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual([ids(claimed.sessionBuilds), ids(claimed.inSlot), claimed.cloud, ids(allUnderWay(claimed))], [["s-finishing", "s-planned", "s-running", "s-todo"], [], [], ["s-finishing", "s-planned", "s-running", "s-todo"]]);
   });
 
   it("holds a story of each open status off a slot while it waits for one in the lock, and never a done one", () => {
@@ -278,10 +271,8 @@ describe("whenEachEnds", () => {
     const s: Story = { ...ready("s", 1), after: [storyId("u1")] };
     const all = cases(of(u1, ready("u2", 1, false, true), s, ready("t", 2)));
     assert.deepEqual(shown(all), ["u1: s", "u2: t"]);
-    const other = all[1]!;
-    assert.ok(other.kind === "ends");
-    assert.deepEqual(other.skipped.map((k) => `${k.story.id}<${k.by}`), ["s<u1"]);
-    assert.ok(all[0]!.kind === "ends" && !all[0]!.skipped.length);
+    assert.ok(all[0]!.kind === "ends" && all[1]!.kind === "ends");
+    assert.deepEqual([all[0]!.skipped, all[1]!.skipped.map((k) => `${k.story.id}<${k.by}`)], [[], ["s<u1"]]);
   });
 
   it("picks as `pickStory` does under `prioritize`, with its line", () => {
@@ -291,18 +282,14 @@ describe("whenEachEnds", () => {
     const merged = { ...b, stories: b.stories.map((x) => (x === u ? { ...x, status: "done" as const } : x)) };
     const { pick } = pickStory(merged, ctx(1, "largest"));
     assert.ok(only?.kind === "ends" && only.pick.kind === "story" && pick.kind === "start");
-    assert.equal(only.pick.story.id, "big");
-    assert.equal(only.pick.story.id, pick.story.id);
-    assert.equal(only.pick.result?.why, pick.result.why);
+    assert.deepEqual([only.pick.story.id, only.pick.result?.why], [pick.story.id, pick.result.why]);
     assert.match(only.pick.result?.why ?? "", /^prioritize largest: taking big/);
   });
 
   it("has one pick, `pickStory`'s, with nothing under way", () => {
     const b = of(ready("a", 2), ready("b", 1));
-    const all = cases(b, ctx(3));
     const { pick } = pickStory(b, ctx(3));
-    assert.deepEqual(shown(all), ["now: b"]);
-    assert.equal(pick.kind === "start" && pick.story.id, "b");
+    assert.deepEqual([shown(cases(b, ctx(3))), pick.kind === "start" && pick.story.id], [["now: b"], "b"]);
   });
 
   it("gives a stopped story in a slot a case with no pick", () => {

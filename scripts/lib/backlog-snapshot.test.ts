@@ -51,7 +51,6 @@ describe("backlog-snapshot: the tree's files", () => {
     const settings = { ceiling: 90, parallel: 2, reload: true, owner: null };
     const withSettings: SnapshotDump = { ...DUMP, settings };
     const files = dumpToFiles(withSettings);
-    assert.ok(files.has("settings.json"));
     assert.deepEqual(JSON.parse(files.get("settings.json")!), settings);
     assert.deepEqual(filesToDump(files), withSettings);
     assert.equal(dumpToFiles(DUMP).has("settings.json"), false);

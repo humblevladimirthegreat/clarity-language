@@ -166,10 +166,6 @@ function projectsWith(transcripts: Record<string, string>): string {
 }
 
 describe("backlog doctor", () => {
-  it("finds nothing on a clean backlog", () => {
-    assert.deepEqual(doctor(ROOT, depsOf(clean())), []);
-  });
-
   it("finds nothing when parks, cloud runs and the backup agree with the files, origin and the watchers", () => {
     const w = clean();
     Object.assign(w.stories, { parked: rec({ status: "todo", park: park({ 1: "no" }) }), cloud2: rec(running(), inCloud({ tip: "c2" })), landed: rec(running(), inCloud({ tip: "c3", stop: "a stop" })) });
@@ -262,33 +258,28 @@ describe("backlog doctor", () => {
     const projects = projectsWith({ "s-fresh": "2026-12-11T09:00:00Z", "s-edge": "2026-12-11T04:00:00Z", "s-idle": "2026-12-11T03:59:00Z" });
     const lines = doctor(ROOT, { ...depsOf(w), claims: { now: new Date("2026-12-11T10:00:00Z"), projects } });
     assert.deepEqual(
-      lines.map((l) => [l.check, l.subject, l.severity]),
+      lines.map((l) => [l.check, l.subject, l.severity, l.fix]),
       [
-        ["claim", "idle", "note"],
-        ["claim", "silent", "note"],
+        ["claim", "idle", "note", "resume one of its sessions (s-idle), or npm run run-story -- idle --release"],
+        ["claim", "silent", "note", "resume one of its sessions (s-silent), or npm run run-story -- silent --release"],
       ],
     );
     assert.match(lines[0]!.problem, /idle is claimed by a session build since 2026-12-11T00:00:00Z, and its sessions are stale \(active 6 h ago, stale\)/);
     assert.match(lines[1]!.problem, /\(no activity seen, stale\)/);
-    assert.equal(lines[1]!.fix, "resume one of its sessions (s-silent), or npm run run-story -- silent --release");
   });
 
   it("notes the backup's distance from the store", () => {
     const behind = clean();
     behind.backed = 1;
     assert.deepEqual(
-      doctor(ROOT, depsOf(behind)).map((l) => [l.check, l.subject, l.severity, l.fix, l.problem]),
-      [["backup", "store", "note", "npm run backlog -- backup", "the store's last event is 4, and the backup's 1: 3 events are not backed up"]],
+      doctor(ROOT, depsOf(behind)).map((l) => [l.check, l.subject, l.severity, l.fix, l.problem, l.behind]),
+      [["backup", "store", "note", "npm run backlog -- backup", "the store's last event is 4, and the backup's 1: 3 events are not backed up", 3]],
     );
-    assert.equal(doctor(ROOT, depsOf(behind))[0]!.behind, 3);
     const none = clean();
     none.backed = null;
     assert.deepEqual(doctor(ROOT, depsOf(none)).map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- backup", undefined]]);
     none.last = 0;
     assert.deepEqual(doctor(ROOT, depsOf(none)), [], "an empty store needs no backup");
-    const level = clean();
-    assert.equal(level.backed, level.last);
-    assert.deepEqual(doctor(ROOT, depsOf(level)), []);
     const ahead = clean();
     ahead.backed = 6;
     assert.deepEqual(doctor(ROOT, depsOf(ahead)).map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- state-log", undefined]]);
@@ -333,22 +324,18 @@ describe("backlog doctor", () => {
     w.worktrees.push("gone", "nobranch", "journal");
     Object.assign(w.branches, { gone: "t-gone", nowt: "t-nowt", journal: "t-journal" });
     const lines = doctor(ROOT, depsOf(w));
+    const gone = lines.find((l) => l.subject === "gone")!;
+    assert.match(gone.fix, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
     assert.deepEqual(
-      lines.map((l) => [l.check, l.subject, l.severity]),
+      lines.map((l) => [l.check, l.subject, l.severity, l === gone ? "" : l.fix]),
       [
-        ["folder", "folder", "note"],
-        ["story-file", "gone", "stop"],
-        ["journal", "journal", "stop"],
-        ["branch", "nobranch", "stop"],
-        ["worktree", "nowt", "stop"],
+        ["folder", "folder", "note", `git mv ${STORIES_DIR}/folder.md ${DONE_STORIES_DIR}/folder.md`],
+        ["story-file", "gone", "stop", ""],
+        ["journal", "journal", "stop", "git merge --no-ff run/journal"],
+        ["branch", "nobranch", "stop", "git -C .claude/worktrees/nobranch switch -c run/nobranch"],
+        ["worktree", "nowt", "stop", "git worktree add .claude/worktrees/nowt run/nowt"],
       ],
     );
-    const fix = Object.fromEntries(lines.map((l) => [l.subject, l.fix]));
-    assert.equal(fix["folder"], `git mv ${STORIES_DIR}/folder.md ${DONE_STORIES_DIR}/folder.md`);
-    assert.match(fix["gone"]!, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
-    assert.equal(fix["journal"], "git merge --no-ff run/journal");
-    assert.equal(fix["nobranch"], "git -C .claude/worktrees/nobranch switch -c run/nobranch");
-    assert.equal(fix["nowt"], "git worktree add .claude/worktrees/nowt run/nowt");
   });
 
   it("stops on a run branch that still has an epic in an old folder, with the git mv that settles it", () => {
@@ -356,10 +343,9 @@ describe("backlog doctor", () => {
     w.oldEpics = { "t-run1": [`${EPICS_READY_DIR}/e.md`] };
     const lines = doctor(ROOT, depsOf(w));
     assert.deepEqual(
-      lines.map((l) => [l.check, l.subject, l.severity, l.problem]),
-      [["epic-folder", "run1", "stop", `run/run1 has the epic ${EPICS_READY_DIR}/e.md in an old folder`]],
+      lines.map((l) => [l.check, l.subject, l.severity, l.problem, l.fix]),
+      [["epic-folder", "run1", "stop", `run/run1 has the epic ${EPICS_READY_DIR}/e.md in an old folder`, `git -C .claude/worktrees/run1 mv ${EPICS_READY_DIR}/e.md ${EPICS_DIR}/e.md && git -C .claude/worktrees/run1 commit -m "run1: ${EPICS_DIR}/e.md in the one epic folder"`]],
     );
-    assert.equal(lines[0]!.fix, `git -C .claude/worktrees/run1 mv ${EPICS_READY_DIR}/e.md ${EPICS_DIR}/e.md && git -C .claude/worktrees/run1 commit -m "run1: ${EPICS_DIR}/e.md in the one epic folder"`);
   });
 
   it("reads a journal entry against git: a merge main holds early, a branch moved or lost, and a merge landed past it", () => {
