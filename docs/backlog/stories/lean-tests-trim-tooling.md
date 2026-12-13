@@ -3,7 +3,8 @@
   "epic": "lean-tests.md",
   "after": [
     "lean-tests-cli-lint",
-    "lean-tests-mock-clock"
+    "lean-tests-mock-clock",
+    "lean-tests-recorded-git"
   ],
   "related": [],
   "size": 1,
