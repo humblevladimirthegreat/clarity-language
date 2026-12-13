@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { mainCheckout, type MainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import type { Story, StoryStatus } from "./backlog.ts";
 import { type StoryFile, writeStoryFile } from "./backlog-files.ts";

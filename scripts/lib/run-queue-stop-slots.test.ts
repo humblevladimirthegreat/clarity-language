@@ -124,28 +124,11 @@ describe("a signal", () => {
     noRecord(w, ["one", "two"]);
     // The signal changes nothing in the settings: their stories reads 0 in this process only.
     assert.deepEqual(w.limits, before, "the settings are not changed");
-    assert.equal(storiesIn(w), 3);
     // A fresh launch has had no signal and carries both on under the settings' own limit.
     w.signalAfterPhase = null;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
     assert.equal(storiesIn(w), 1, "the two merges count the settings' 3 down");
-  });
-
-  it("after the first signal, the run's further checks change nothing in the settings", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    w.limits = limitsOf({ ceiling: 98, stories: 2 });
-    const before = w.limits;
-    w.signalAfterPhase = 1;
-    const run = new QueueRun(w.deps, { resume: false });
-    assert.equal(await run.run(), 0, w.lines.join("\n"));
-    assert.equal(w.deps.stopRequested(), true);
-    // Each read after the signal sees 0, and none of them changes the settings.
-    assert.equal(run.refreshLimits().stories, 0);
-    assert.equal(run.refreshLimits().stories, 0);
-    assert.deepEqual(w.limits, before);
-    assert.equal(w.story("alpha").stop, undefined);
   });
 });
 

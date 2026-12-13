@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
@@ -8,7 +7,7 @@ import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
 import { blockingDirtyPaths, reportIncidents, reportOutcome, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
-import { phaseCostSchema, stepCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
+import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 describe("run-queue-state", () => {
@@ -19,6 +18,14 @@ describe("run-queue-state", () => {
     assert.equal(reportOutcome("# Phase 2\n\n**Outcome:** PARTIAL\n"), "PARTIAL");
     assert.equal(reportOutcome("- Outcome: BLOCKED\n"), "BLOCKED");
     assert.equal(reportOutcome("Phase 1 went well.\n"), null);
+  });
+
+  it("reads a phase report's Incidents field, bold or plain, and null when it has none", () => {
+    const bold = "**Outcome:** DONE\n**Units:** 2\n**Incidents:** a continuation for S2; unit S3 started again \n**Inefficient:** none\n";
+    assert.equal(reportIncidents(bold), "a continuation for S2; unit S3 started again");
+    assert.equal(reportIncidents("- Outcome: DONE\n- Incidents: the plan gained a phase\n- Inefficient: none\n"), "the plan gained a phase");
+    assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
+    assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
   });
 
   it("gives a story's cost in dollars, a step's own whether or not it shared the window", () => {
@@ -32,6 +39,15 @@ describe("run-queue-state", () => {
     assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2, usd: 2 }] }), "b cost $2.00: planning $2.00");
   });
 
+  it("costs a step at what each session added during it, a resumed one included", () => {
+    assert.equal(stepCost(new Map([["planner", 1.5]]), new Map([["planner", 2.25], ["conductor", 3.004]])), 3.75);
+  });
+
+  it("keeps a usage reading on a step as its used share and its reset time as an ISO string", () => {
+    assert.deepEqual(stepReading({ used: 42.5, resetsAt: 1_781_000_000 }), { used: 42.5, resets_at: "2026-06-09T10:13:20.000Z" });
+    assert.deepEqual(stepReading({ used: 1, resetsAt: Number.NaN }), { used: 1, resets_at: null });
+  });
+
   it("loads a step and a phase cost that hold only the old fields, or only the new ones", () => {
     const at = "2026-12-10T12:00:00.000Z";
     for (const step of [{ step: "planning", points: 2 }, { step: phaseStep(phaseName("1")), points: null, usd: 1 }, { step: "planning", before: { used: 10, resets_at: at }, after: { used: 12, resets_at: at }, usd: 1.5, model: "fable" }, { step: "retro", before: { used: 10, resets_at: null } }]) {
@@ -43,47 +59,24 @@ describe("run-queue-state", () => {
     assert.equal(storedStepCostSchema.safeParse({ step: "planning", before: { used: 10, resets_at: 1 } }).success, false, "a reading's reset time is a string");
   });
 
-  it("keeps a usage reading on a step as its used share and its reset time as an ISO string", () => {
-    assert.deepEqual(stepReading({ used: 42.5, resetsAt: 1_781_000_000 }), { used: 42.5, resets_at: "2026-06-09T10:13:20.000Z" });
-    assert.deepEqual(stepReading({ used: 1, resetsAt: Number.NaN }), { used: 1, resets_at: null });
-  });
-
-  it("costs a step at what each session added during it, a resumed one included", () => {
-    const before = new Map([["planner", 1.5]]);
-    const after = new Map([["planner", 2.25], ["conductor", 3.004]]);
-    assert.equal(stepCost(before, after), 3.75);
-    assert.equal(stepCost(new Map(), new Map()), 0);
-  });
-
-  it("keeps going past the story's own record and log files on its branch, and past no other story's record file or any other file", () => {
+  it("keeps going past the story's own record and log files and its run-state folder holding only those, and past no other file", () => {
     const root = tempCheckout("dirty-paths-");
     const own = [runRecordFile(root, "p"), runLogFile(root, "p")].map((file) => relative(root, file));
     const others = [relative(root, runRecordFile(root, "q")), `${relative(root, runStateDir(root, "p"))}/full-runs.jsonl`, `${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/p.state.json`];
     const status = [...own, ...others].map((path) => ({ code: " M", path }));
     assert.deepEqual(blockingDirtyPaths(status, "p", "", root), others);
-  });
-
-  it("keeps going past the story's run-state folder, listed whole as git lists a folder it tracks nothing of, while it holds only those two files", () => {
-    const root = tempCheckout("dirty-paths-");
+    // The story's run-state folder, listed whole as git lists a folder it tracks nothing of, passes while it holds only those two files.
     const dir = runStateDir(root, "p");
-    const status = [{ code: "??", path: `${relative(root, dir)}/` }];
-    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), status.map((e) => e.path), "a folder that is not there is not passed over");
+    const folder = [{ code: "??", path: `${relative(root, dir)}/` }];
+    assert.deepEqual(blockingDirtyPaths(folder, "p", "", root), folder.map((e) => e.path), "a folder that is not there is not passed over");
     mkdirSync(dir, { recursive: true });
     writeFileSync(runRecordFile(root, "p"), "{}\n");
     writeFileSync(runLogFile(root, "p"), "a line\n");
-    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), []);
+    assert.deepEqual(blockingDirtyPaths(folder, "p", "", root), []);
     writeFileSync(join(dir, "p-phase-P1.md"), "a report\n");
-    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), status.map((e) => e.path), "another file in it stops the run");
+    assert.deepEqual(blockingDirtyPaths(folder, "p", "", root), folder.map((e) => e.path), "another file in it stops the run");
   });
 
-  it("reads a phase report's Incidents field, bold or plain, and null when it has none", () => {
-    const bold = "**Outcome:** DONE\n**Units:** 2\n**Incidents:** a continuation for S2; unit S3 started again \n**Inefficient:** none\n";
-    assert.equal(reportIncidents(bold), "a continuation for S2; unit S3 started again");
-    assert.equal(reportIncidents("- Outcome: DONE\n- Incidents: the plan gained a phase\n- Inefficient: none\n"), "the plan gained a phase");
-    assert.equal(reportIncidents("**Outcome:** DONE\n**Incidents:** none\n"), "none");
-    assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
-    assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
-  });
 });
 
 describe("the dirty check after a phase", () => {

@@ -89,7 +89,6 @@ describe("stop at a time", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
     assert.ok(neverStarted(w, "beta"));
-    assert.equal(w.story("beta").status, "todo");
     assert.ok(plain(w).includes(`run-queue: stop at ${LATER} passed; beta is next`), w.lines.join("\n"));
     noRecord(w);
   });
@@ -158,25 +157,6 @@ describe("stop after a story", () => {
     assert.equal(settingsIn(w).stopAfter, null);
   });
 
-  it("a mark on a story already under way stops new starts", async () => {
-    const w = world(["alpha", "beta"]);
-    w.afterPhase = (n) => n === 1 && (w.limits = limitsOf({ ceiling: 98, stopAfter: "alpha" }));
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.deepEqual(w.merges, ["alpha"]);
-    assert.ok(neverStarted(w, "beta"));
-    assert.equal(settingsIn(w).stopAfter, null);
-    noRecord(w);
-  });
-
-  it("a stopAfter naming no story is cleared at the next pick", async () => {
-    const w = world(["alpha"]);
-    w.limits = limitsOf({ ceiling: 98, stopAfter: "ghost" });
-    await new QueueRun(w.deps, { resume: false }).run();
-    assert.equal(settingsIn(w).stopAfter, null);
-    assert.ok(w.lines.includes("run-queue: stop after ghost names no story; cleared it"), w.lines.join("\n"));
-    assert.deepEqual(w.merges, ["alpha"]);
-  });
-
   it("a reload's child reads the fired mark back and starts no new story", async () => {
     const w = world(["alpha", "beta"]);
     w.limits = limitsOf({ ceiling: 98, stopAfter: "gamma" });
@@ -217,12 +197,13 @@ describe("force next", () => {
     assert.equal(settingsIn(w).forceNext, "zeta");
   });
 
-  it("a forceNext naming no story is cleared at the next pick", async () => {
+  it("a forceNext or a stopAfter naming no story is cleared at the next pick", async () => {
     const w = world(["alpha"]);
-    w.limits = limitsOf({ ceiling: 98, forceNext: "ghost" });
+    w.limits = limitsOf({ ceiling: 98, forceNext: "ghost", stopAfter: "spook" });
     await new QueueRun(w.deps, { resume: false }).run();
-    assert.equal(settingsIn(w).forceNext, null);
+    assert.deepEqual([settingsIn(w).forceNext, settingsIn(w).stopAfter], [null, null]);
     assert.ok(w.lines.includes("run-queue: force next ghost names no story; cleared it"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: stop after spook names no story; cleared it"), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
   });
 });

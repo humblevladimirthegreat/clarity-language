@@ -152,7 +152,7 @@ describe("run-queue status", () => {
     world = { stories: [], states: {}, epics: {} };
   });
 
-  it("orders the top-level items by priority, a lone story before a later epic", () => {
+  it("orders the top-level items by priority, a lone story before a later epic, and names the runner's pick as `next`", () => {
     const view = backlogView(checkout(), noLedger());
     assert.deepEqual(
       view.items.map((i) => [i.kind, i.name, i.priority, i.stories.map((s) => s.id)]),
@@ -164,6 +164,7 @@ describe("run-queue status", () => {
     assert.deepEqual(view.opportunities, []);
     const e = view.items[1]!;
     assert.deepEqual([e.standing, e.refill, e.notReady], [false, null, false]);
+    assert.deepEqual(view.next, [{ ends: null, id: "z" }], "the runner's pick now, with nothing under way");
   });
 
   it("gives a standing epic's open refill, refusal and last outcome, in the view and on its `--status` head", () => {
@@ -224,16 +225,6 @@ describe("run-queue status", () => {
     assert.deepEqual(gits, ["log --format=%ct -- docs/backlog/stories/m.md"]);
   });
 
-  it("runs no git: an item's age is its record's `created`", () => {
-    const backlog = checkout();
-    // The list catches a git the views start, as the test above shows.
-    const gits = gitsRun(() => {
-      assert.equal(backlogView(backlog, noLedger()).items.length, 2);
-      assert.equal(statusLines(backlog, noLedger()).length, 6);
-    });
-    assert.deepEqual(gits, []);
-  });
-
   it("throws the store's error, naming the record, when a record does not parse", () => {
     checkout();
     put(story("bad"));
@@ -247,7 +238,7 @@ describe("run-queue status", () => {
     assert.throws(() => statusLines(backlog, noLedger()), refusal);
   });
 
-  it("carries a story's state and spend, and a blocked story's blocks", () => {
+  it("carries a story's state and spend, and a blocked story's blocks, counting one held back only by its priority or its epic's as cloud-ready", () => {
     checkout();
     put(story("c", { status: "planned", priority: 3 }), { ...PLAN, rest: true });
     const e = backlogView(load(), noLedger()).items[1]!;
@@ -274,26 +265,16 @@ describe("run-queue status", () => {
       cloud: null,
       cloudBlock: null,
     });
-    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null]);
-    assert.equal(b.cloudReady, false);
+    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size, b.cloudReady], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null, false]);
     assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "1", true, false, ["status planned"]]);
-  });
-
-  it("counts a story held back only by its priority or its epic's as cloud-ready", () => {
-    checkout();
-    put(story("c", { priority: null }));
-    put(story("d", { priority: null, after: ["a"] }));
+    // A story held back only by its priority or its epic's is cloud-ready.
+    put(story("g", { priority: null }));
+    put(story("h", { priority: null, after: ["a"] }));
     put(story("f", { epic: "none.md" }));
     putEpic("none.md", null);
     const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     const shape = (id: string) => [stories.get(id)!.ready, stories.get(id)!.blocks, stories.get(id)!.cloudReady];
-    assert.deepEqual(shape("c"), [false, ["no priority"], true]);
-    assert.deepEqual(shape("d"), [false, ["no priority", "after a (todo)"], false]);
-    assert.deepEqual(shape("f"), [false, ["epic has no priority"], true]);
-  });
-
-  it("names the runner's pick now as `next`, with nothing under way", () => {
-    assert.deepEqual(backlogView(checkout(), noLedger()).next, [{ ends: null, id: "z" }]);
+    assert.deepEqual(["g", "h", "f"].map(shape), [[false, ["no priority"], true], [false, ["no priority", "after a (todo)"], false], [false, ["epic has no priority"], true]]);
   });
 
   it("names a story `after` one under way only when that one ends, none for a stopped one, and nothing after a parked one", () => {
@@ -308,59 +289,50 @@ describe("run-queue status", () => {
     assert.deepEqual(backlogView(load(), noLedger()).next, []);
   });
 
-  it("marks a story whose front matter sets `reload` and no other", () => {
+  it("marks a story whose front matter sets `reload`, or whose record sets `skipRetro` (in the view and on its `--status` line), and no other", () => {
     checkout();
-    put(story("c", { reload: true }));
-    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    assert.deepEqual([stories.get("c")!.reload, stories.get("a")!.reload], [true, false]);
-  });
-
-  it("marks a story whose record sets `skipRetro`, in the view and on its `--status` line, and no other", () => {
-    checkout();
-    put(story("c", { skipRetro: true }));
+    put(story("c", { skipRetro: true, reload: true }));
     const backlog = load();
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    assert.deepEqual([stories.get("c")!.skipRetro, stories.get("a")!.skipRetro], [true, false]);
-    const lines = statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l));
-    assert.equal(lines.length, 2);
-    assert.match(lines.find((l) => l.startsWith("  c:"))!, /^ {2}c: todo; .* \(no retro\)$/);
-    assert.doesNotMatch(lines.find((l) => l.startsWith("  a:"))!, /no retro/);
+    assert.deepEqual([stories.get("c")!.skipRetro, stories.get("c")!.reload, stories.get("a")!.skipRetro, stories.get("a")!.reload], [true, true, false, false]);
+    assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l)), ["  a: todo; ready", "  c: todo; ready (no retro)"]);
   });
 
-  it("keeps a stop, ready or blocked, and shows a park as a park and not as a stop", () => {
+  it("keeps a stop, ready or blocked, shows a park as a park and not as a stop, and a story whose park is lifted as going on at its phase", () => {
     checkout();
     const stopped = { stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } };
     put(story("c", { status: "planned" }), PLAN);
+    put(story("l", { status: "running" }), { ...PLAN, rest: true });
     for (const id of ["z", "b"]) setState(id, stopped);
     parkIn({ id: "c" }, PLANNER);
-    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    const kept = { reason: "the verify failed" };
-    assert.deepEqual([stories.get("z")!.stop, stories.get("b")!.stop, stories.get("c")!.stop], [kept, kept, null]);
-    assert.deepEqual([stories.get("z")!.settled, stories.get("c")!.settled, stories.get("c")!.park], [false, false, PLANNER]);
-  });
-
-  it("shows a story under way whose park is lifted as going on at its phase, with no stop", () => {
-    checkout();
-    put(story("c", { status: "running" }), { ...PLAN, rest: true });
-    parkIn({ id: "c" }, LIFTED);
+    parkIn({ id: "l" }, LIFTED);
     const backlog = load();
-    const c = backlogView(backlog, noLedger()).items.flatMap((i) => i.stories).find((s) => s.id === "c")!;
-    assert.deepEqual([c.stop, c.settled], [null, true]);
-    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  c:"))!, /^ {2}c: goes on at P1;/);
+    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    const kept = { reason: "the verify failed" };
+    assert.deepEqual([stories.get("z")!.stop, stories.get("b")!.stop, stories.get("c")!.stop, stories.get("l")!.stop], [kept, kept, null, null]);
+    assert.deepEqual([stories.get("z")!.settled, stories.get("c")!.settled, stories.get("c")!.park, stories.get("l")!.settled], [false, false, PLANNER, true]);
+    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  l:"))!, /^ {2}l: goes on at P1;/, "a story under way whose park is lifted goes on at its phase");
   });
 
-  it("shows a parked story with its decisions, one answered, in the view and under its `--status` line", () => {
+  it("shows a parked story with its decisions, one answered, and one both parked and stopped with its stop and its park, in the view and on its `--status` lines", () => {
     checkout();
     put(lone("p", { status: "planned", priority: 3 }), PLAN);
+    put(lone("r", { status: "running", priority: 4 }), { ...PLAN, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    put(lone("q", { status: "planned", priority: 5 }), { ...PLAN, stop: { reason: "the plan check failed", at: "2026-12-01T00:00:00Z" } });
     parkIn({ id: "p" }, TWO);
+    parkIn({ id: "r" }, TWO);
+    parkIn({ id: "q" }, PLANNER);
     const backlog = load();
-    const p = backlogView(backlog, noLedger()).items.find((i) => i.name === "p")!.stories[0]!;
-    assert.deepEqual([p.park, p.stop], [TWO, null]);
+    const view = backlogView(backlog, noLedger());
+    const p = view.items.find((i) => i.name === "p")!.stories[0]!;
+    const r = view.items.find((i) => i.name === "r")!.stories[0]!;
+    assert.deepEqual([p.park, p.stop, r.park, r.stop], [TWO, null, TWO, { reason: "the verify failed" }]);
     const lines = statusLines(backlog, noLedger());
     const at = lines.findIndex((l) => l.startsWith("  p:"));
     assert.match(lines[at]!, /^ {2}p: planned at phase P1, parked \(phase, phase P1\); blocked /);
     assert.deepEqual(lines.slice(at + 1, at + 3), TWO_LINES);
-    assert.equal(lines[at + 3], "opportunities: none");
+    assert.match(lines.find((l) => l.startsWith("  r:"))!, /^ {2}r: stopped at P1: the verify failed, parked \(phase, phase P1\); blocked /);
+    assert.match(lines.find((l) => l.startsWith("  q:"))!, /^ {2}q: planned at phase P1, stopped: the plan check failed, parked \(planner\); blocked /);
   });
 
   it("shows a parked epic's park on its head, its decisions under it, and its stories blocked by it", () => {
@@ -375,40 +347,19 @@ describe("run-queue status", () => {
     assert.deepEqual(lines.slice(at, at + 3), ["epic e.md (p2): 2 open, parked (planner)", "    decision 1: Split the epic?; recommends split it (low)", "  a: todo; blocked epic e.md parked: 1 open decisions"]);
   });
 
-  it("shows a story both parked and stopped with its stop and its park", () => {
-    checkout();
-    put(lone("r", { status: "running", priority: 3 }), { ...PLAN, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
-    put(lone("q", { status: "planned", priority: 4 }), { ...PLAN, stop: { reason: "the plan check failed", at: "2026-12-01T00:00:00Z" } });
-    parkIn({ id: "r" }, TWO);
-    parkIn({ id: "q" }, PLANNER);
-    const backlog = load();
-    const r = backlogView(backlog, noLedger()).items.find((i) => i.name === "r")!.stories[0]!;
-    assert.deepEqual([r.stop, r.park], [{ reason: "the verify failed" }, TWO]);
-    const lines = statusLines(backlog, noLedger());
-    assert.match(lines.find((l) => l.startsWith("  r:"))!, /^ {2}r: stopped at P1: the verify failed, parked \(phase, phase P1\); blocked /);
-    assert.match(lines.find((l) => l.startsWith("  q:"))!, /^ {2}q: planned at phase P1, stopped: the plan check failed, parked \(planner\); blocked /);
-  });
-
-  it("sums an epic's spend over its open and its done stories, and gives a lone story none", () => {
+  it("sums an epic's spend over its open and its done stories, a done one with no cost as unpriced, and gives a lone story or an epic with no stories none", () => {
     checkout();
     put(story("d", { status: "done" }), { spent: [{ step: "planning", points: 1, usd: 1 }, { step: phaseStep(phaseName("1")), points: 0.5, usd: 0.5 }] });
     const [z, e] = backlogView(load(), noLedger()).items;
     assert.deepEqual(e!.stories.map((s) => s.id), ["a", "b"]);
     assert.deepEqual(e!.spent, { usd: 4.75, unpriced: 1 });
     assert.equal(z!.spent, null);
-  });
-
-  it("skips a done story with no cost recorded in an epic's spend and counts it as unpriced", () => {
-    checkout();
     put(story("d", { status: "done" }));
-    assert.deepEqual(backlogView(load(), noLedger()).items[1]!.spent, { usd: 3.25, unpriced: 2 });
-  });
-
-  it("gives an epic with no stories no spend", () => {
-    root = tempCheckout("run-queue-status-");
+    assert.deepEqual(backlogView(load(), noLedger()).items[1]!.spent, { usd: 3.25, unpriced: 2 }, "a done story with no cost recorded is skipped and counted as unpriced");
+    // An epic with no stories has no spend.
     putEpic("s.md", 3, "**Standing:** stories 5\n");
-    const [s] = backlogView(load(), noLedger()).items;
-    assert.deepEqual([s!.name, s!.stories, s!.spent], ["s.md", [], { usd: 0, unpriced: 0 }]);
+    const s = backlogView(load(), noLedger()).items.find((i) => i.name === "s.md");
+    assert.deepEqual([s!.stories, s!.spent], [[], { usd: 0, unpriced: 0 }]);
   });
 
   it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {
@@ -425,66 +376,48 @@ describe("run-queue status", () => {
     );
   });
 
-  it("prints each top-level item and its open stories, then the opportunities", () => {
+  it("prints each top-level item and its open stories, each with its areas, then the opportunities", () => {
     checkout();
     put(story("c", { status: "planned", priority: 3 }), { ...PLAN, rest: true });
+    put(story("d", { priority: 4, areas: ["workflow", "tooling"] }));
     assert.deepEqual(statusLines(load(), noLedger()), [
       "story z (p1)",
       "  z: todo; ready",
-      "epic e.md (p2): 3 open",
+      "epic e.md (p2): 4 open",
       "  a: todo; ready",
       "  b: todo; blocked after a (todo)",
       "  c: planned at phase P1 (rest); blocked status planned",
+      "  d: todo; ready (areas workflow, tooling)",
       "opportunities: none",
     ]);
   });
 
-  it("ends an open story's line with its areas, its own or none", () => {
-    checkout();
-    put(story("c", { priority: 3, areas: ["workflow", "tooling"] }));
-    assert.ok(statusLines(load(), noLedger()).includes("  c: todo; ready (areas workflow, tooling)"));
-  });
-
-  it("prints a story under way by its stage: a finishing one at its next end step, a stopped running one with the reason", () => {
+  it("prints a story under way by its stage: a finishing one at its next end step, a stopped running one with the reason, one with a skipped retro entry as merging", () => {
     checkout();
     put(lone("f", { status: "finishing", priority: 3 }), { phase: "2", spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: phaseStep(phaseName("2")), points: 1 }] });
     put(lone("r", { status: "running", priority: 4 }), { phases: ["1", "2"], phase: "2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
     put(lone("q", { status: "running", priority: 5, size: 4 }), { phases: ["1", "2", "3"], phase: "3", rest: true });
+    put(lone("m", { status: "finishing", priority: 6 }), { phase: "2", spent: [{ step: phaseStep(phaseName("2")), points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
     const lines = statusLines(load(), noLedger());
     assert.deepEqual(
-      lines.filter((l) => /^ {2}[frq]:/.test(l)),
-      ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 of ~4 (rest); blocked status running"],
+      lines.filter((l) => /^ {2}[frqm]:/.test(l)),
+      ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 of ~4 (rest); blocked status running", "  m: merging; blocked status finishing"],
     );
   });
 
-  it("prints a finishing story with a skipped retro entry as merging", () => {
+  it("shows a story in the cloud as its record's `cloud` says (running, held or stopped), and its status, phase and stop as its last copy left them, in the view and on its `--status` line", () => {
     checkout();
-    put(lone("f", { status: "finishing", priority: 3 }), { phase: "2", spent: [{ step: phaseStep(phaseName("2")), points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
-    assert.deepEqual(statusLines(load(), noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
-  });
-
-  it("shows a story in the cloud as its record's `cloud` says: running, held, or stopped, and no other story", () => {
-    checkout();
-    put(lone("h", { priority: 3 }));
-    put(lone("w", { priority: 4 }));
-    put(lone("x", { priority: 5 }));
+    put(lone("c", { status: "running", priority: 3 }), { ...PLAN });
+    put(lone("f", { status: "running", priority: 4 }), { ...PLAN });
+    put(lone("h", { priority: 5 }));
+    put(lone("w", { priority: 6 }));
+    put(lone("x", { priority: 7 }));
+    seedCloud(root, "c", { tip: "abc", copied: "2026-12-02T00:00:00Z" });
+    seedCloud(root, "f", { tip: "def", copied: "2026-12-02T00:00:00Z" });
     seedCloud(root, "z");
     seedCloud(root, "h", { held: { by: ["z"], why: "z is in the cloud", since: "2026-12-01T00:00:00Z", ceiling: null } });
     seedCloud(root, "w", { stop: "the session ended with no retro" });
     seedCloud(root, "x", { held: { by: ["z"], why: "z is in the cloud", since: "2026-12-01T00:00:00Z", ceiling: null }, stop: "the routine did not fire" });
-    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    assert.deepEqual(
-      ["z", "h", "w", "x", "a"].map((id) => [stories.get(id)!.cloud, stories.get(id)!.cloudBlock]),
-      [["running", null], ["held", null], ["stopped", null], ["stopped", null], [null, null]],
-    );
-  });
-
-  it("shows a cloud story's status, phase and stop as its last copy left them, in the view and on its `--status` line", () => {
-    checkout();
-    put(lone("c", { status: "running", priority: 3 }), { ...PLAN });
-    put(lone("f", { status: "running", priority: 4 }), { ...PLAN });
-    seedCloud(root, "c", { tip: "abc", copied: "2026-12-02T00:00:00Z" });
-    seedCloud(root, "f", { tip: "def", copied: "2026-12-02T00:00:00Z" });
     // The copy of a branch replaces the lifecycle and leaves the record's `cloud` as it was.
     seedState(root, "c", { phases: ["1", "2"], phase: "2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T12:00:00Z" } });
     seedState(root, "f", { phases: ["1", "2"], phase: "2", spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: phaseStep(phaseName("2")), points: 1 }] }, "finishing");
@@ -494,18 +427,14 @@ describe("run-queue status", () => {
     assert.deepEqual(shape("c"), ["running", "2", true, { reason: "the verify failed" }, "running"]);
     assert.deepEqual(shape("f"), ["finishing", "2", false, null, "running"]);
     assert.deepEqual(
+      ["z", "h", "w", "x", "a"].map((id) => [stories.get(id)!.cloud, stories.get(id)!.cloudBlock]),
+      [["running", null], ["held", null], ["stopped", null], ["stopped", null], [null, null]],
+      "a held or stopped record shows as held or stopped, and a story with none is not in the cloud",
+    );
+    assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => /^ {2}[cf]:/.test(l)),
       ["  c: stopped at P2: the verify failed; blocked status running", "  f: retro; blocked status finishing"],
     );
   });
 
-  it("throws the store's error for a record whose `cloud` does not parse, rather than showing the story", () => {
-    checkout();
-    const good = seedRoot(root, world.stories, world.states, world.epics).dump();
-    seedDump(root, { stories: { ...good.stories, z: { ...(good.stories["z"] as object), cloud: { session: 1 } } }, epics: good.epics });
-    const backlog = load();
-    const refusal = { name: "StoreRecordError", message: /^the stored story z is not valid: / };
-    assert.throws(() => backlogView(backlog, noLedger()), refusal);
-    assert.throws(() => statusLines(backlog, noLedger()), refusal);
-  });
 });

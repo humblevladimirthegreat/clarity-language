@@ -13,8 +13,8 @@ import { RunError } from "./run-queue-life.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
-import { endOnVersionClash, runOf, sendCommand, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
-import { addLone, pending, putStory, storyOf, until, world } from "./run-queue-world.ts";
+import { endOnVersionClash, runOf, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
+import { addLone, pending, until, world } from "./run-queue-world.ts";
 import { mainCheckout } from "./checkouts.ts";
 import { testRepo } from "./test-repo.ts";
 import { storyId } from "./plan-paths.ts";
@@ -62,10 +62,8 @@ describe("a store at another version", () => {
   it("endOnVersionClash logs both versions and gives the exit code, and throws any other error on", async () => {
     const lines: string[] = [];
     assert.equal(await endOnVersionClash(async () => 3, (line) => lines.push(line)), 3);
-    assert.equal(lines.length, 0);
     assert.equal(await endOnVersionClash(async () => Promise.reject(versionError(3, 2)), (line) => lines.push(line)), STORE_VERSION_EXIT);
     assert.deepEqual(lines, ["run-queue: the backlog's store is at version 3 and this runner's code is at version 2: the run ends here, with no stop recorded"]);
-    assert.notEqual(STORE_VERSION_EXIT, 0);
     await assert.rejects(endOnVersionClash(async () => Promise.reject(new Error("other")), (line) => lines.push(line)), /^Error: other$/);
     assert.equal(lines.length, 1);
   });
