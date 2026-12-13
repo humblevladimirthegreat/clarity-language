@@ -15,6 +15,15 @@ const SCENES = defineScenes("demo", {
   folder: { run: ({ root, git }) => git(join(root, "sub"), "rev-parse", "--show-toplevel") },
   raw: { run: ({ root, gitRaw }) => gitRaw(root, "rev-parse", "--show-toplevel") },
   once: { run: ({ root, git }) => git(root, "rev-parse", "--show-toplevel") },
+  swallows: {
+    run: ({ root, git }) => {
+      try {
+        return git(root, "rev-parse", "--show-toplevel");
+      } catch {
+        return "swallowed";
+      }
+    },
+  },
 });
 
 const TOP: RecordedCall = { runner: "git", cwd: "<root>", args: ["rev-parse", "--show-toplevel"], ok: true, out: "<root>" };
@@ -43,6 +52,8 @@ describe("replay", () => {
     assert.throws(() => replay(SCENES, "input", recording([HASH])), /\[gitInput\] git hash-object --stdin \(in <root>\) with input "b\\n", where the recording has \[gitInput\] git hash-object --stdin \(in <root>\) with input "a\\n"/);
     assert.throws(() => replay(SCENES, "folder", recording([TOP])), /git rev-parse --show-toplevel \(in <root>\/sub\), where the recording has git rev-parse --show-toplevel \(in <root>\)/);
     assert.throws(() => replay(SCENES, "raw", recording([TOP])), /\[gitRaw\] git rev-parse --show-toplevel \(in <root>\), where the recording has git rev-parse/);
+    // A module that catches git's errors still fails on the mismatch, not on what it made of it.
+    assert.throws(() => replay(SCENES, "swallows", recording([{ ...TOP, args: ["rev-parse", "HEAD"] }])), /call 1: git rev-parse --show-toplevel \(in <root>\), where the recording has git rev-parse HEAD/);
   });
 
   it("fails on a call past the end of the recording, and on a recorded call never made", () => {

@@ -49,25 +49,37 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   else if (recorded.tree.dotGit !== "none") writeFileSync(join(root, ".git"), unmark(recorded.tree.dotGit.file));
 
   let next = 0;
+  /** The first mismatch, thrown again after the run, since a module that catches git's errors may swallow it. */
+  let mismatch: Error | undefined;
+  const fail = (message: string): never => {
+    mismatch ??= new Error(message);
+    throw mismatch;
+  };
   const answer = (runner: RunnerName, cwd: string, args: string[], input: string | undefined): GitResult => {
     const call = { runner, cwd: mark(cwd), args: args.map(mark), ...(input === undefined ? {} : { input: mark(input) }) };
     const want = recorded.calls[next];
     const at = `git replay of ${set.module}, scene "${name}", call ${next + 1}`;
-    if (!want) throw new Error(`${at}: ${callLine(call)}, past the end of the recording (${recorded.calls.length} calls); ${fix}`);
+    if (!want) return fail(`${at}: ${callLine(call)}, past the end of the recording (${recorded.calls.length} calls); ${fix}`);
     const { ok: _ok, out: _out, reason: _reason, ...wanted } = want;
-    if (!isDeepStrictEqual(call, wanted)) throw new Error(`${at}: ${callLine(call)}, where the recording has ${callLine(want)}; ${fix}`);
+    if (!isDeepStrictEqual(call, wanted)) return fail(`${at}: ${callLine(call)}, where the recording has ${callLine(want)}; ${fix}`);
     next++;
     return want.ok ? { ok: true, out: unmark(want.out) } : { ok: false, out: unmark(want.out), reason: want.reason ?? "other" };
   };
   const run = (runner: RunnerName): GitRun => (cwd, ...args) => answer(runner, cwd, args, undefined);
   const runInput = (runner: RunnerName): GitInputRun => (cwd, input, ...args) => answer(runner, cwd, args, input);
-  const result = set.scenes[name]!.run({
-    root,
-    git: run("git"),
-    gitRaw: run("gitRaw"),
-    gitInput: runInput("gitInput"),
-    clean: { git: run("clean.git"), gitRaw: run("clean.gitRaw"), gitInput: runInput("clean.gitInput") },
-  }) as ReturnType<S[K]["run"]>;
+  let result: ReturnType<S[K]["run"]>;
+  try {
+    result = set.scenes[name]!.run({
+      root,
+      git: run("git"),
+      gitRaw: run("gitRaw"),
+      gitInput: runInput("gitInput"),
+      clean: { git: run("clean.git"), gitRaw: run("clean.gitRaw"), gitInput: runInput("clean.gitInput") },
+    }) as ReturnType<S[K]["run"]>;
+  } catch (e) { // fallback: the run's own error, unless it came of a mismatch the module turned into another
+    throw mismatch ?? e;
+  }
+  if (mismatch) throw mismatch;
   if (next < recorded.calls.length)
     throw new Error(`git replay of ${set.module}, scene "${name}": ${recorded.calls.length - next} recorded calls never made, the first ${callLine(recorded.calls[next]!)}; ${fix}`);
   return { result, root };
