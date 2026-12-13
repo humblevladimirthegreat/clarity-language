@@ -105,10 +105,19 @@ export const ORIGIN_MARK = "<origin>";
 /** The placeholder for the system's temp folder in a recording. */
 export const TMP_MARK = "<tmp>";
 
+/**
+ * `text` with each place `folder` starts a path replaced by `mark`: never inside a longer name, so the temp folder
+ * `/tmp` stays in `/workspaces/x/tmp/a` and the root `/tmp/r` in `/tmp/r2`; a dot may follow, as at a sentence's end.
+ */
+function markFolder(text: string, folder: string, mark: string): string {
+  const escaped = folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replace(new RegExp(`(?<![\\w.-])${escaped}(?![\\w-])`, "g"), mark);
+}
+
 /** `text` with the scene's folders as their placeholders: the root, then the origin, then the temp folder that holds both. */
 export function markFolders(text: string, root: string, origin: string | undefined, tmp: string): string {
-  const marked = text.replaceAll(root, ROOT_MARK);
-  return (origin === undefined ? marked : marked.replaceAll(origin, ORIGIN_MARK)).replaceAll(tmp, TMP_MARK);
+  const marked = markFolder(text, root, ROOT_MARK);
+  return markFolder(origin === undefined ? marked : markFolder(marked, origin, ORIGIN_MARK), tmp, TMP_MARK);
 }
 
 /** Where the scene files are. */

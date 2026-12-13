@@ -10,14 +10,10 @@ import { fileURLToPath } from "node:url";
 
 import { gitFail, mockGit } from "../lib/git-mock.ts";
 import { replay } from "../lib/git-replay.ts";
-import { SCENES } from "../lib/git-scenes/lexicon-csv.ts";
+import { BASE, csv, HEADER, row, SCENES } from "../lib/git-scenes/lexicon-csv.ts";
 import { keyColumns, mergeLexicon } from "./lexicon-csv.ts";
 import { runDriver, textMerge } from "./lib.ts";
 
-const HEADER = "emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core";
-const row = (root: string, concrete: string, core = "") => `😀,${concrete},${root},mind,holds,,g,${concrete} sense,"${concrete}, a mnemonic",,,${core}`;
-const csv = (...rows: string[]) => [HEADER, ...rows].join("\n") + "\n";
-const BASE = csv(row("agebe", "glasses"), row("ugoma", "grin"), row("babe", "ball"));
 
 describe("lexicon-csv mergeLexicon", () => {
   it("keeps both sides' rows added after one row, ours first, and untouched rows byte for byte", () => {
@@ -129,7 +125,7 @@ describe("lexicon-csv driver, in process", () => {
         return { status: runDriver("lexicon-csv", [o, a, b], mergeLexicon), text: readFileSync(a, "utf8") };
       };
       assert.deepEqual(run(BASE + row("dede", "door") + "\n"), { status: 0, text: BASE + row("dede", "door") + "\n" });
-      assert.deepEqual(run(BASE.replace("core", "core2")), { status: 0, text: BASE.replace("core", "core2") });
+      assert.deepEqual(replay(SCENES, "fallback").result, { status: 0, text: BASE.replace("core", "core2") });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replay, replayAsync } from "./git-replay.ts";
-import { defineScenes, filesHash, type RecordedCall, type Recording } from "./git-scene.ts";
+import { defineScenes, filesHash, markFolders, type RecordedCall, type Recording } from "./git-scene.ts";
 
 /** A scene that reads the top level, then hashes its input, and gives both outputs. */
 const SCENES = defineScenes("demo", {
@@ -88,6 +88,14 @@ describe("replay", () => {
     assert.deepEqual(result, [{ ok: true, out: root }, { ok: true, out: root }]);
     assert.throws(() => replay(SCENES, "later", recording([TOP, TOP])), /^Error: scene "later" of demo returns a promise: replay it with replayAsync$/);
     await assert.rejects(replayAsync(SCENES, "later", recording([TOP])), /call 2: git rev-parse --show-toplevel \(in <root>\), past the end of the recording/);
+  });
+
+  it("marks a scene's folders only where a path starts with one, never inside a longer name", () => {
+    const mark = (text: string) => markFolders(text, "/tmp/r", "/tmp/o", "/tmp");
+    assert.deepEqual(
+      ["/tmp/r/a.md", "/tmp/r2/a", "/workspaces/x/tmp/a", "push /tmp/o.", "file:///tmp/r"].map(mark),
+      ["<root>/a.md", "<tmp>/r2/a", "/workspaces/x/tmp/a", "push <origin>.", "file://<root>"],
+    );
   });
 
   it("matches a call after the scene's vary rules, as the recorder kept it", () => {

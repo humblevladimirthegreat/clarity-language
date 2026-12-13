@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "9819e870f629449b",
+  "sceneHash": "149a732e053b78c3",
   "scenes": {
     "conflict": {
       "tree": {
@@ -54,6 +54,33 @@
           "ok": true,
           "out": "",
           "tree": "9bb9b6b51bc9c9a5"
+        }
+      ]
+    },
+    "fallback": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-file",
+            "-L",
+            "ours",
+            "-L",
+            "base",
+            "-L",
+            "theirs",
+            "<root>/A",
+            "<root>/O",
+            "<root>/B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1cc28caf29402f64"
         }
       ]
     }

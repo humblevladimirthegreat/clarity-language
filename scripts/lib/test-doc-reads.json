@@ -452,7 +452,7 @@
     "reads": []
   },
   "scripts/lib/git-replay.test.ts": {
-    "hash": "d37b47f645ab",
+    "hash": "0052f112855a",
     "reads": []
   },
   "scripts/lib/git-run.test.ts": {
@@ -1528,7 +1528,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "ec80a0d4f5e3",
+    "hash": "726cc497300e",
     "reads": []
   },
   "scripts/verify.test.ts": {
