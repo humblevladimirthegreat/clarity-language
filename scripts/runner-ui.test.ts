@@ -953,6 +953,10 @@ describe("runner-ui page", () => {
     const rows = cloudRows(held);
     assert.deepEqual(rows.map(([name, value]) => [name, name === "held" ? value.text : ""]), [["held", "for sib: same epic as sib"], ["since", ""], ["watcher", ""]], "the held row as a slot's");
     assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
+    assert.deepEqual(
+      [fired, { ...fired, watching: false }].map((r) => cloudRows(r).find(([name]) => name === "watcher")?.[1]),
+      [{ text: "watching", tone: "running" }, { text: "not watching", tone: "warn" }],
+    );
     assert.equal(cloudCardAction(held), "cancel");
     assert.equal(cloudCardAction({ ...held, stop: "the fire failed" }), "again");
     assert.equal(cloudCardAction(fired), null);
