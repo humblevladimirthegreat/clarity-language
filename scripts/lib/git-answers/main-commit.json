@@ -1,0 +1,486 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "e287b4003104dbcf",
+  "scenes": {
+    "onlyItsPaths": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a.md old\n",
+          "b.md": "b dirty\n",
+          "c.md": "c staged\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "dir/new.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "a.md",
+            "dir/new.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "answer",
+            "--",
+            "a.md",
+            "dir/new.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "8f7ec33d23d4345b5827f3b8a3d5bb58bbbcf1a0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "8f7ec33d23d4345b5827f3b8a3d5bb58bbbcf1a0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "--name-status",
+            "--format=",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "M\ta.md\nA\tdir/new.md"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:a.md"
+          ],
+          "ok": true,
+          "out": "a new"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only"
+          ],
+          "ok": true,
+          "out": "c.md"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only"
+          ],
+          "ok": true,
+          "out": "b.md"
+        }
+      ]
+    },
+    "deletes": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a.md old\n",
+          "gone.md": "gone.md old\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "gone.md"
+          ],
+          "ok": true,
+          "out": "100644 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "a.md",
+            "gone.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "drop",
+            "--",
+            "a.md",
+            "gone.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f549a07d72c02ebaef87863f7b8c24b704995885"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "--name-status",
+            "--format=",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "M\ta.md\nD\tgone.md"
+        }
+      ]
+    },
+    "busy": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a.md old\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "a.md"
+          ],
+          "ok": false,
+          "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "a.md"
+          ],
+          "ok": false,
+          "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "answer",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "382a788ec1fad0655267504287c72e488d6c1992"
+        }
+      ]
+    },
+    "refused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a dirty\n",
+          "c.md": "c staged\n",
+          "gone.md": "gone.md old\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "--",
+            "a.md",
+            "c.md",
+            "gone.md",
+            "new.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\n100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\n100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "c.md"
+          ],
+          "ok": true,
+          "out": "100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "new.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "gone.md"
+          ],
+          "ok": true,
+          "out": "100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md\u0000"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "a.md",
+            "c.md",
+            "new.md",
+            "gone.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "answer",
+            "--",
+            "a.md",
+            "c.md",
+            "new.md",
+            "gone.md"
+          ],
+          "ok": false,
+          "out": "hook refused",
+          "reason": "other"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,90a6e30167da2b08a04c698bf76501d2a37099b9,a.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,e3b4b64045a0b61f730025f78811e60396ae4f54,c.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--force-remove",
+            "--",
+            "new.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100755,507adf34ff6b7d662f95d10809aab5b8a780dedf,gone.md"
+          ],
+          "ok": true,
+          "out": ""
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "--",
+            "a.md",
+            "c.md",
+            "gone.md",
+            "new.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\n100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\n100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md"
+        }
+      ]
+    }
+  }
+}
