@@ -2305,3 +2305,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /GIT_LOG_FILE|QLOG_FILE|oldcount\.test/` or `bash /test-times -- --compare .*--git/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-088 A worker always ends with the scoped check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-13, `8106cd773`, `tips-from_lean-tests-recorded-git.md` #2
+- **Cause:** a leaf brief that listed its own lint commands and said *No `verify` or `build`* led every leaf to skip `verify --changed`, so lint and scan errors in new files surfaced only at the owner's final full run and verify (about 670k weighted tokens and 10 critical-path minutes)
+- **Change:** `.claude/agents/worker.md` (*Working*: end with `verify --changed` even when the prompt lists other checks; "no verify" means no full verify)
+- **Expected:** about 500k weighted tokens and 10 critical-path minutes per run whose leaf briefs list their own checks
+- **Watch:** workers whose prompt lists its own checks or says no verify: whether they still end with `npm run verify -- --changed`, and whether the owner's full verify still finds lint or scan errors in leaf files
+- **Harm:** workers that run the scoped check against a prompt that names `--changed` itself as skipped, or leaves whose added scoped checks wait long on the heavy lock
+- **Probe:** `worker: bash /lint-test-hooks\.ts|lint-fallbacks\.ts|lint-test-git\.ts/`
+- **Status:** trial
+- **Runs:**
