@@ -1313,7 +1313,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "120a5faaf55b",
+    "hash": "dffa0b3059c7",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1497,7 +1497,7 @@
     ]
   },
   "scripts/optimize.test.ts": {
-    "hash": "ead1a318c5af",
+    "hash": "b210922f47bf",
     "reads": []
   },
   "scripts/outline.test.ts": {
@@ -1567,7 +1567,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "efd2f8aabe00",
+    "hash": "10c8b9b6cd1f",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
