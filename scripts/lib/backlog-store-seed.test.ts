@@ -33,7 +33,7 @@ describe("seedRoot", () => {
   beforeEach(makeRoot);
   afterEach(removeRoot);
 
-  it("builds a record per story and per epic, and provides the store for the root", () => {
+  it("builds a record per story and per epic, provides the store for the root, and writes no file", () => {
     const store = seedRoot(
       root,
       [story("alpha", { priority: 2 }), story("beta", { status: "running", skipRetro: true }), story("gamma", { status: "done" })],
@@ -55,20 +55,15 @@ describe("seedRoot", () => {
     });
     assert.deepEqual(store.events(), []);
     assert.deepEqual(stateOf(root, storyId("beta")), RUNNING);
-  });
-
-  it("writes no file", () => {
-    seedRoot(root, [story("alpha", { status: "running" })], { alpha: RUNNING });
     assert.deepEqual(readdirSync(root).filter((name) => name !== ".git"), []);
   });
 
   it("runs commands on a fixed clock", () => {
     const store = seedRoot(root, [story("alpha")]);
     const command: Command = { kind: "planned", id: "alpha", phases: [phaseName("1")], small: true };
-    const result = store.apply(command, "runner");
-    assert.ok(result.ok, result.ok ? "" : result.refusal);
-    assert.deepEqual(store.events(), [{ seq: 1, at: SEED_AT, by: "runner", subject: { kind: "story", id: "alpha" }, command }]);
-    assert.equal(store.story(storyId("alpha"))?.life.status, "planned");
+    const event = { seq: 1, at: SEED_AT, by: "runner", subject: { kind: "story", id: "alpha" }, command };
+    assert.deepEqual(store.apply(command, "runner"), { ok: true, event });
+    assert.deepEqual(store.events(), [event]);
   });
 
   it("stamps a hold with the clock a seed names, also after a refill, and with `SEED_AT` when it names none", () => {
@@ -111,8 +106,7 @@ describe("seedRoot", () => {
     const first = seedRoot(root, [story("alpha", { priority: 2 })]);
     const second = seedRoot(root, [story("beta")]);
     assert.equal(storeFor(root), second);
-    assert.deepEqual(Object.keys(second.all().stories), ["beta"]);
-    assert.deepEqual(Object.keys(first.all().stories), ["alpha"]);
+    assert.deepEqual([Object.keys(first.all().stories), Object.keys(second.all().stories)], [["alpha"], ["beta"]]);
   });
 
   it("fails loudly on a seed no story can be in", () => {

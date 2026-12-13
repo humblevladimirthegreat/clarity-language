@@ -74,8 +74,7 @@ function sources(dir: string): SourceFile[] {
 describe("the store's importers", () => {
   it("are the modules named backlog-store-…, its own test and the migration, and SQLite's is the store module alone", () => {
     const files = sources("scripts");
-    const store = files.find((file) => file.path === STORE);
-    assert.ok(store, `${STORE} is among the ${files.length} files read`);
+    const store = files.find((file) => file.path === STORE)!;
     // The module that holds the database does import SQLite, so a pass below is not the parser missing it.
     assert.ok(specifiers(store.text).includes(SQLITE), `${STORE} imports ${SQLITE}`);
     assert.ok(files.some((file) => specifiers(file.text).some((specifier) => `${target(file.path, specifier)}.ts` === STORE)), `some file imports ${STORE}`);
