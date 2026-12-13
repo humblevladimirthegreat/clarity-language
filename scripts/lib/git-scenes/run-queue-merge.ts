@@ -12,12 +12,14 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { QueueRun } from "../../run-queue.ts";
 import type { StoryState } from "../backlog.ts";
 import { phaseStep } from "../backlog-schemas.ts";
+import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { mainCheckout, type RunCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitResult } from "../git-run.ts";
 import { epicFile, epicPath, phaseName } from "../plan-paths.ts";
 import { narrow } from "../run-queue-life.ts";
+import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { merge, runPhases } from "../run-queue-phases.ts";
 import { sendCommand } from "../run-queue-store.ts";
 import { putStory, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
@@ -26,8 +28,11 @@ import { mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
 /** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
 export const DEAD_PID = 2 ** 30;
 
-/** What git ignores on main: the world's run worktrees and the runner's `tmp/`. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n" } };
+/**
+ * Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version file at
+ * this code's version, which each merge reads.
+ */
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },
@@ -300,15 +305,16 @@ export const SCENES = defineScenes("run-queue-merge", {
     },
   },
   /**
-   * Alpha's `git merge` refused once, by an untracked file on main where the merge brings the story's file (a lock
-   * would be retried as busy), then resumed: gives where the story's file and the epic's were between the runs.
+   * Alpha's `git merge` refused once, by a merge another session left unconcluded on main (`MERGE_HEAD`; a lock or a
+   * file in the way would be retried as busy), then resumed: gives where the story's file and the epic's were between
+   * the runs.
    */
   mergeRefused: {
     ...crashSetup,
     run: async (c) => {
       const w = worldOn(c);
       const wt = finish(w, "alpha", { spent: RECORDED });
-      inTheWay(w, (cwd, args) => cwd === w.root && args[0] === "merge" && args[1] === "--no-ff", () => join(c.root, "docs/backlog/done/alpha.md"));
+      inTheWay(w, (cwd, args) => cwd === w.root && args[0] === "merge" && args[1] === "--no-ff", () => join(c.root, ".git", "MERGE_HEAD"));
       const first = await errorOf(merging(w, "alpha", true));
       const epic = "docs/backlog/epics/alpha-epic.md";
       const between = {
