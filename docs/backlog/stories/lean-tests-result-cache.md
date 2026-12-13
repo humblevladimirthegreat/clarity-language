@@ -2,10 +2,11 @@
 {
   "epic": "lean-tests.md",
   "after": [
-    "lean-tests-shard-load",
+    "lean-tests-shard-load"
+  ],
+  "related": [
     "lean-tests-recorded-git"
   ],
-  "related": [],
   "size": 2,
   "defer_until": null,
   "areas": [

@@ -4,7 +4,8 @@
   "after": [],
   "related": [
     "lean-tests-trim-tooling",
-    "lean-tests-trim-workflow"
+    "lean-tests-trim-workflow",
+    "lean-tests-result-cache"
   ],
   "size": 3,
   "defer_until": null,
