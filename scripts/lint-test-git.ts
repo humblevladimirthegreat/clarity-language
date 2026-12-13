@@ -5,23 +5,27 @@ import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { mayStartGit, testGitFindings } from "./lib/test-git.ts";
+import { inheritedStarts, mayStartGit, testGitFindings } from "./lib/test-git.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 
 const ANCHOR = "docs/meta/testing.md#lean-tests";
 
 defineCli({
   summary:
-    `Fails on a test file that starts git (imports a git runner or a repo builder, or spawns git) without a\n` +
-    `// test-git: real: <why> mark, on a mark with no why, and on a mark on a file that starts no git (${ANCHOR}).`,
+    `Fails on a test file that starts git (imports a git runner or a repo builder, spawns git, or imports a git scene\n` +
+    `or a test-only helper that does) without a // test-git: real: <why> mark, on a mark with no why, and on a mark\n` +
+    `on a file that starts no git (${ANCHOR}).`,
   exits: { 0: "every test file that starts git is marked", 1: "one is not, or a mark is wrong; each place is listed on stderr" },
 }).parse(process.argv.slice(2));
 
+const scripts = new Map(globSync("scripts/**/*.{ts,mjs}", { cwd: REPO_ROOT, exclude: (f) => f.includes("node_modules") }).map((f) => [f, readFileSync(join(REPO_ROOT, f), "utf8")]));
+const inherited = inheritedStarts(scripts);
 let count = 0;
 for (const file of globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort()) {
   const source = readFileSync(join(REPO_ROOT, file), "utf8");
-  if (!mayStartGit(source)) continue;
-  for (const { line, message } of testGitFindings(file, source)) {
+  const taken = inherited.get(file) ?? [];
+  if (!taken.length && !mayStartGit(source)) continue;
+  for (const { line, message } of testGitFindings(file, source, taken)) {
     count += 1;
     console.error(`${file}:${line}  ${message}  (${ANCHOR})`);
   }

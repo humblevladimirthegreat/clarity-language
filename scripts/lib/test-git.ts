@@ -3,8 +3,11 @@
  * a test replays recorded git (`git-replay.ts`), and only a file marked `// test-git: real: <why>`, on a line of its
  * own, may start it. A file starts git when it imports a runner or a repo builder as a value (`git`, `gitRaw`,
  * `gitInput`, `cleanGit`, `gitWithEnv` from `git-run.ts`; `testRepo`, `testClone`, `testBareRepo`, `builtRepo`,
- * `commitFiles` from `test-repo.ts`; anything from `git-record.ts`), or spawns `git` itself.
+ * `commitFiles` from `test-repo.ts`; anything from `git-record.ts`), or spawns `git` itself, or imports a test-side file
+ * that does: a git scene (`git-scenes/`), or a helper only tests and test-side files import ({@link inheritedStarts}).
  */
+import { dirname, join, normalize } from "node:path";
+
 import ts from "typescript";
 
 export type TestGitFinding = { line: number; message: string };
@@ -59,14 +62,81 @@ export function gitStarts(file: string, source: string): TestGitFinding[] {
   return found;
 }
 
+/** The folder of the git scenes, which are test-side whoever imports them. */
+const SCENES_DIR = "scripts/lib/git-scenes/";
+
+/** A test file's path, as `TEST_PATTERNS` names them. */
+const isTest = (path: string): boolean => /\.test\.(?:ts|mjs)$/.test(path);
+
+/** One relative import of a value (not `import type`, nor only `type` names) or re-export: the path it names from the repo's root, and its line. */
+type ValueImport = { path: string; spec: string; line: number };
+
+/** The relative value imports, re-exports and dynamic `import()`s of `source`, the file at repo path `file`; a `.js` path names its `.ts` when `has` holds that. */
+export function valueImports(file: string, source: string, has: (path: string) => boolean): ValueImport[] {
+  const out: ValueImport[] = [];
+  for (const m of source.matchAll(/^(?:import|export)\s+(type\s+)?([^;]*?)\s*from\s+["'](\.[^"']+)["']|\bimport\(\s*["'](\.[^"']+)["']\s*\)/gm)) {
+    const names = m[2]?.match(/^\{([\s\S]*)\}$/)?.[1]?.split(",").map((n) => n.trim()).filter(Boolean);
+    if (m[1] || (names?.length && names.every((n) => n.startsWith("type ")))) continue;
+    const spec = m[3] ?? m[4]!;
+    let path = normalize(join(dirname(file), spec));
+    if (path.endsWith(".js") && has(path.replace(/\.js$/, ".ts"))) path = path.replace(/\.js$/, ".ts");
+    out.push({ path, spec, line: source.slice(0, m.index).split("\n").length });
+  }
+  return out;
+}
+
+/**
+ * The git starts each test file takes from the test-side files it imports, keyed by the test's path, from `files`
+ * (every source under `scripts/`, by repo path). A test-side file is a git scene, or a file that is not a test, not a
+ * starter module, not a script (it reads no `process.argv`), and is imported only by tests and test-side files: a
+ * helper like a repo builder of its own. Its starts, its own and those of the test-side files it imports, count as the
+ * importing test's, on the import's line; a module under test is not test-side, as the scripts import it too.
+ */
+export function inheritedStarts(files: ReadonlyMap<string, string>): Map<string, TestGitFinding[]> {
+  const imports = new Map([...files].map(([path, text]) => [path, valueImports(path, text, (p) => files.has(p))]));
+  const importers = new Map<string, string[]>();
+  for (const [from, list] of imports) for (const { path } of list) importers.set(path, [...(importers.get(path) ?? []), from]);
+  const side = new Set([...files.keys()].filter((path) => path.startsWith(SCENES_DIR)));
+  const candidate = (path: string): boolean =>
+    !isTest(path) && !side.has(path) && !Object.keys(STARTERS).some((name) => path === `scripts/lib/${name}.ts`) && !/process\.argv/.test(files.get(path)!) && (importers.get(path)?.length ?? 0) > 0;
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const path of files.keys())
+      if (candidate(path) && importers.get(path)!.every((by) => isTest(by) || side.has(by))) {
+        side.add(path);
+        grew = true;
+      }
+  }
+  const starts = new Map<string, string | null>();
+  const startOf = (path: string): string | null => {
+    if (starts.has(path)) return starts.get(path)!;
+    starts.set(path, null);
+    const own = gitStarts(path, files.get(path)!)[0];
+    let first = own ? `${path}:${own.line} ${own.message}` : null;
+    for (const { path: next } of imports.get(path)!) if (!first && side.has(next)) first = startOf(next);
+    starts.set(path, first);
+    return first;
+  };
+  const out = new Map<string, TestGitFinding[]>();
+  for (const [path, list] of imports) {
+    if (!isTest(path)) continue;
+    const found = list.flatMap(({ path: to, spec, line }) => {
+      const first = side.has(to) ? startOf(to) : null;
+      return first ? [{ line, message: `imports ${spec}, which starts git (${first})` }] : [];
+    });
+    if (found.length) out.set(path, found);
+  }
+  return out;
+}
+
 /**
  * The lint's findings on one test file: each place that starts git when the file has no mark, a mark with no why,
- * and a mark on a file that starts no git.
+ * and a mark on a file that starts no git. `inherited` are the starts it takes from test-side files ({@link inheritedStarts}).
  */
-export function testGitFindings(file: string, source: string): TestGitFinding[] {
+export function testGitFindings(file: string, source: string, inherited: readonly TestGitFinding[] = []): TestGitFinding[] {
   const mark = REAL_MARK.exec(source);
   const markLine = mark ? source.slice(0, mark.index).split("\n").length : 0;
-  const starts = gitStarts(file, source);
+  const starts = [...gitStarts(file, source), ...inherited].sort((a, b) => a.line - b.line);
   if (!mark) return starts.map((s) => ({ line: s.line, message: `${s.message}, with no // test-git: real mark: replay a recorded scene instead (git-replay.ts)` }));
   if (!mark[1]) return [{ line: markLine, message: "a // test-git: real mark says no why: write it as // test-git: real: <why>" }];
   if (starts.length === 0) return [{ line: markLine, message: "a // test-git: real mark on a file that starts no git: delete it" }];
