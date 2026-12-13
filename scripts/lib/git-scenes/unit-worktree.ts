@@ -7,7 +7,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, statSync,
 import { basename, dirname, join } from "node:path";
 import { format } from "node:util";
 
-import { defineScenes, type Ignore, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { UNIT_OWNER_FILE } from "../heavy-lock.mjs";
 import { addUnits, listUnits, main, mergeUnits, pendingCommits, removeUnits, runGenerators, unitPaths, type GeneratorRunner } from "../../unit-worktree.ts";
@@ -183,7 +183,7 @@ export const SCENES = defineScenes("unit-worktree", {
         }
         return { removed, ran: calls.map((c) => c[1]).filter((c) => /^(worktree|branch) /.test(c)) };
       };
-      const removals = { ownWorktree: remove(u1, "U1", true), pending: remove(root, "U2", false), forced: remove(root, "U1", true), runA: remove(a, "U2", false) };
+      const removals = { ownWorktree: remove(u1, "U1", true), pending: remove(root, "U1", false), forced: remove(root, "U1", true), runA: remove(a, "U2", false) };
       const branches = read(root, "branch", "--list", "unit/*", "--format=%(refname:short)");
       return { fork, u1Head, before, u1Existed, firstCalls: first.calls, units, owners, seeds, worktrees, lists, after, removals, branches };
     },
@@ -231,6 +231,42 @@ export const SCENES = defineScenes("unit-worktree", {
       const runA = merge(a, ["U1"]);
       const conflict = merge(root, ["U5", "U6"]);
       return { shas, missing, generated, ordered, runPending, runA, conflict };
+    },
+  },
+  /**
+   * A unit forked after the checkout's own commit `story`, which adds a line to `doc.md`, with one commit of its own;
+   * then the checkout is rebased: `story` goes back on top of a commit that changes a line its diff shows as context, so
+   * its patch no longer matches the copy the unit's branch holds. Logs the merge's picks, and the commits the branch holds
+   * whose change HEAD does not, by patch alone.
+   */
+  rebased: {
+    repo: CHECKOUT,
+    setup: ({ commit }) => {
+      commit({ "doc.md": "one\ntwo\nthree\n" }, "doc");
+      commit({ "doc.md": "one\ntwo\nthree\nstory\n" }, "story");
+    },
+    ignore: [WORKTREES, { path: "picked", why: "the file the merge's cherry-pick writes in the recording, which replay does not" }],
+    run: ({ root, clean }) => {
+      const git = withGitDirs(root, clean.gitRaw);
+      const read = (cwd: string, ...args: string[]) => must(clean.git(cwd, ...args));
+      const story = read(root, "rev-parse", "HEAD");
+      const [u1] = addUnits(root, ["U1"], git) as [string];
+      // The worker's commit in U1.
+      mkdirSync(join(u1, "picked"), { recursive: true });
+      writeFileSync(join(u1, "picked", "u.txt"), "u\n");
+      read(u1, "add", "picked/u.txt");
+      read(u1, "commit", "-q", "-m", "unit");
+      const own = read(u1, "rev-parse", "HEAD");
+      // The rebase. Replay does not write doc.md as git does, so each step writes it too.
+      read(root, "reset", "-q", "--hard", "HEAD~1");
+      writeFileSync(join(root, "doc.md"), "ONE\ntwo\nthree\n");
+      read(root, "commit", "-q", "-am", "main moves");
+      read(root, "cherry-pick", story);
+      writeFileSync(join(root, "doc.md"), "ONE\ntwo\nthree\nstory\n");
+      const byPatch = read(root, "rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", "HEAD...unit/U1").split("\n");
+      const { git: run, calls } = logged(git);
+      const result = mergeUnits(root, ["U1"], run);
+      return { story, own, byPatch, result, picks: calls.map((c) => c[1]).filter((c) => c.startsWith("cherry-pick ")) };
     },
   },
   /**

@@ -29,6 +29,8 @@ const noGit: GitRun = (_cwd, ...args) => {
 };
 
 const pending = (branch: string): string => `rev-list --reverse --right-only --cherry-pick --no-merges HEAD...${branch}`;
+/** The call that lists the commits a unit made since `fork`, the commit its worktree forked from. */
+const since = (fork: string, branch: string): string => `rev-list --no-merges ${fork}..${branch}`;
 
 describe("unit-worktree add, refusals", () => {
   it("refuses uncommitted changes to tracked files, naming each line as git gives it", () => {
@@ -74,6 +76,13 @@ describe("unit-worktree merge", () => {
     assert.deepEqual(result.missing, { result: "no branch unit/U9", picks: [] });
     assert.ok(typeof result.generated.result === "string" && result.generated.result.endsWith(`\nunit/U4 ${result.shas["U4"]![1]!.slice(0, 12)} src/tables.generated.ts`), String(result.generated.result));
     assert.deepEqual(result.generated.picks, []);
+  });
+
+  it("picks only the commits made since the unit forked, so a commit of the checkout's that a rebase changed is not picked again", () => {
+    const { result } = replay(SCENES, "rebased");
+    // By patch alone, the checkout's own story commit, changed by the rebase, would be picked again (and conflict).
+    assert.deepEqual(result.byPatch, [result.story, result.own]);
+    assert.deepEqual({ result: result.result, picks: result.picks }, { result: { ok: true, picked: [{ id: "U1", commits: 1 }] }, picks: [`cherry-pick --allow-empty ${result.own}`] });
   });
 
   it("from a run checkout, takes the plain ID and keys its branch by the run's folder", () => {
@@ -200,20 +209,22 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
   it("lists each unit of the checkout's own run by plain ID, with its commits ahead and files changed, committed or not", () => {
     const { result, root } = replay(SCENES, "units");
     const [a, u] = [join(root, "run-a"), (key: string) => join(root, "tmp", "worktrees", key)];
-    // U1 and U2 hold the commit of b.txt; a.txt is changed, uncommitted, in U1.
+    // U1 made the commit of b.txt, which U2, forked from U1 after it, holds but did not make; a.txt is changed, uncommitted, in U1.
     assert.deepEqual(result.lists.main, {
       rows: [
         ["U1", "unit/U1", 1, 2, u("U1")],
-        ["U2", "unit/U2", 1, 1, u("U2")],
+        ["U2", "unit/U2", 0, 1, u("U2")],
       ],
       asked: [
         [root, "worktree list --porcelain"],
         [root, "diff --name-only HEAD...unit/U1"],
         [u("U1"), "status --porcelain"],
         [root, pending("unit/U1")],
+        [root, since(result.fork, "unit/U1")],
         [root, "diff --name-only HEAD...unit/U2"],
         [u("U2"), "status --porcelain"],
         [root, pending("unit/U2")],
+        [root, since(result.u1Head, "unit/U2")],
       ],
     });
     assert.deepEqual(result.lists.runA, {
@@ -226,9 +237,11 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
         [a, "diff --name-only HEAD...unit/run-a.U1"],
         [u("run-a.U1"), "status --porcelain"],
         [a, pending("unit/run-a.U1")],
+        [a, since(result.fork, "unit/run-a.U1")],
         [a, "diff --name-only HEAD...unit/run-a.U2"],
         [u("run-a.U2"), "status --porcelain"],
         [a, pending("unit/run-a.U2")],
+        [a, since(result.fork, "unit/run-a.U2")],
       ],
     });
   });
@@ -237,7 +250,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
     const { result, root } = replay(SCENES, "units");
     const { ownWorktree, pending: refused, forced, runA } = result.removals;
     assert.deepEqual(ownWorktree, { removed: "run remove U1 from another checkout than its own worktree", ran: [] });
-    assert.match(String(refused.removed), /^unit\/U2 has 1 commit\(s\) not on the current branch/);
+    assert.match(String(refused.removed), /^unit\/U1 has 1 commit\(s\) not on the current branch/);
     assert.deepEqual(refused.ran, []);
     for (const [removed, key] of [
       [forced, "U1"],

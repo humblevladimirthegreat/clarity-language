@@ -1543,7 +1543,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "44fd8a891e4c",
+    "hash": "594580c7736a",
     "reads": []
   },
   "scripts/verify.test.ts": {

@@ -18,7 +18,7 @@
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -134,13 +134,31 @@ function trackedChanges(checkout: string, gitRun: GitRun): string[] {
   return lines(run.out);
 }
 
-function pendingOn(checkout: string, branch: string, gitRun: GitRun): string[] {
-  return lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${branch}`], gitRun));
+/** The commit the worktree of unit `key` forked from, as its `unit-fork.json` names it; undefined when the file is gone. */
+function forkOf(main: string, key: string): string | undefined {
+  const file = join(worktreePath(main, key), tmpRel("state", UNIT_FORK_FILE));
+  // fallback: a unit whose worktree was removed keeps its branch, and is picked by patch alone (pendingOn)
+  if (!existsSync(file)) return undefined;
+  return (JSON.parse(readFileSync(file, "utf8")) as { head: string }).head;
 }
 
-/** Commits on unit `id`'s branch with no equivalent on the current branch, oldest first. */
+/**
+ * The commits of `branch` to pick onto HEAD, oldest first: those made since `fork`, the commit the unit forked from,
+ * less any whose change HEAD already holds. Counting from the fork, not from the merge base, means a commit of the
+ * checkout's own that a rebase changed, so that its patch no longer matches the unit's old copy, is not picked again.
+ * With no fork, every commit of the branch whose change HEAD does not hold.
+ */
+function pendingOn(checkout: string, branch: string, fork: string | undefined, gitRun: GitRun): string[] {
+  const unheld = lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${branch}`], gitRun));
+  if (fork === undefined) return unheld;
+  const own = new Set(lines(git(checkout, ["rev-list", "--no-merges", `${fork}..${branch}`], gitRun)));
+  return unheld.filter((sha) => own.has(sha));
+}
+
+/** Commits on unit `id`'s branch since it forked, with no equivalent on the current branch, oldest first. */
 export function pendingCommits(checkout: string, id: string, gitRun: GitRun = realGit): string[] {
-  return pendingOn(checkout, unitBranch(unitKey(checkout, id, gitRun)), gitRun);
+  const key = unitKey(checkout, id, gitRun);
+  return pendingOn(checkout, unitBranch(key), forkOf(mainRoot(checkout, gitRun), key), gitRun);
 }
 
 /**
@@ -222,13 +240,15 @@ function touchedFiles(checkout: string, sha: string, gitRun: GitRun): string[] {
 export function mergeUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): MergeResult {
   checkIds(ids);
   const checkout = checkoutRoot(cwd, gitRun);
-  const branch = new Map(ids.map((id) => [id, unitBranch(unitKey(cwd, id, gitRun))]));
+  const main = mainRoot(cwd, gitRun);
+  const key = new Map(ids.map((id) => [id, unitKey(cwd, id, gitRun)]));
+  const branch = new Map(ids.map((id) => [id, unitBranch(key.get(id)!)]));
   for (const id of ids) {
     if (!branchExists(checkout, branch.get(id)!, gitRun)) throw new UnitWorktreeError(`no branch ${branch.get(id)}`);
   }
   const dirty = trackedChanges(checkout, gitRun);
   if (dirty.length) throw new UnitWorktreeError(`${checkout} has uncommitted changes to tracked files; commit or stash first:\n${dirty.join("\n")}`);
-  const pending = new Map(ids.map((id) => [id, pendingOn(checkout, branch.get(id)!, gitRun)]));
+  const pending = new Map(ids.map((id) => [id, pendingOn(checkout, branch.get(id)!, forkOf(main, key.get(id)!), gitRun)]));
   const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!, gitRun).map((hit) => `${branch.get(id)} ${hit}`));
   if (generated.length) {
     throw new UnitWorktreeError(
@@ -364,7 +384,7 @@ export function removeUnits(cwd: string, ids: string[], force = false, gitRun: G
     const branch = unitBranch(key.get(id)!);
     if (resolve(checkout) === resolve(worktreePath(main, key.get(id)!))) throw new UnitWorktreeError(`run remove ${id} from another checkout than its own worktree`);
     if (force || !branchExists(checkout, branch, gitRun)) continue;
-    const pending = pendingOn(checkout, branch, gitRun);
+    const pending = pendingOn(checkout, branch, forkOf(main, key.get(id)!), gitRun);
     if (pending.length) {
       throw new UnitWorktreeError(`${branch} has ${pending.length} commit(s) not on the current branch; run merge ${id} first, or remove --force to drop them`);
     }
@@ -433,7 +453,7 @@ export function listUnits(cwd: string, gitRun: GitRun = realGit, overlap = false
         // fallback: a worktree git cannot read counts no uncommitted files, as its empty stdout did
         for (const line of lines(status.ok ? status.out : "")) files.add(line.slice(3));
       }
-      const info: UnitInfo = { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, gitRun).length, changedFiles: files.size };
+      const info: UnitInfo = { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, forkOf(main, key), gitRun).length, changedFiles: files.size };
       if (!overlap) return info;
       const behind = Number(git(checkout, ["rev-list", "--count", `${entry.branch}..HEAD`], gitRun));
       const moved = lines(git(checkout, ["diff", "--name-only", `${entry.branch}...HEAD`], gitRun));
@@ -465,7 +485,8 @@ export const cli = defineCli({
     },
     merge: {
       summary:
-        "Cherry-picks each unit branch's commits not yet on the current branch, in the order given.\n" +
+        "Cherry-picks each unit branch's commits not yet on the current branch, in the order given: those made since\n" +
+        "its worktree forked (unit-fork.json), so a commit of the current branch that a rebase changed is not picked again.\n" +
         "Refuses uncommitted changes to tracked files and, before picking any commit, a pending commit that touches a\n" +
         "`*.generated.ts` file (the merged branch regenerates those). Stops at the first conflict, names the files, and\n" +
         "leaves the cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running\n" +
