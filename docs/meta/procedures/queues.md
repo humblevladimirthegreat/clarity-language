@@ -57,7 +57,7 @@ Reload after changing the runner's own code (`scripts/run-queue.ts` and what it 
 - an epic's or a story's priority, a story's `skipRetro` and a stopped story's stop cleared (as `npm run backlog -- resume`), each a command to the [store](backlog.md#story-state-files) with the writer `ui` and no commit;
 - a parked story's or epic's answers, as `npm run backlog -- decide` writes them with the writer `ui` ([lifting a park](#lifting-a-park)), which commit the story or epic file alone;
 - a standing epic's [refill](standing-epics.md#refill) story, committed alone;
-- the release of a stale or stopped session-build claim, which runs `npm run run-story -- <id> --session --release` in the main checkout: it records the build's `spent` and drops the claim, leaving the story at its phase for the runner;
+- the release of a stale or stopped session-build claim, which runs `npm run run-story -- <id> --session --release` in the main checkout: it records the build's `spent` and drops the claim, leaving the story at its phase for the runner, or back at `todo`, its worktree and branch removed, when `run/<id>` holds no commits ([stopping](session-builds.md#stopping));
 - the **command at next reload**: one shell command, set only from this machine, that the launcher runs once in the main checkout between the old child and the new at the runner's next reload. It asks for no reload, and the hook denies a session's write to its file (`scripts/lib/reload-command.ts`).
 
 What it shows and how is in the header comments of `scripts/runner-ui.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts`.

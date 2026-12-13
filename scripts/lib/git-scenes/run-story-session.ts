@@ -10,11 +10,11 @@ import { type StoryFile, storyFileText } from "../backlog-files.ts";
 import { forgetStore } from "../backlog-store-for.ts";
 import { seedRoot } from "../backlog-store-seed.ts";
 import { mainCheckout, type MainCheckout } from "../checkouts.ts";
-import { defineScenes } from "../git-scene.ts";
+import { defineScenes, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 import { worktreePath } from "../run-queue-procs.ts";
-import { sessionBuild, type SessionBuildArgs, type SessionBuildDeps } from "../run-story-session.ts";
+import { readRunWork, removeRun, sessionBuild, type SessionBuildArgs, type SessionBuildDeps } from "../run-story-session.ts";
 
 export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -44,18 +44,22 @@ export function put(root: MainCheckout, list: Story[], states: Record<string, St
   seedRoot(root, list, Object.fromEntries(list.map((s) => [s.id, fill(s)])), Object.fromEntries(readdirSync(join(root, EPICS_DIR)).map((n) => [n, 1])));
 }
 
-export type World = { deps: SessionBuildDeps; lines: string[]; made: string[]; costs: string[] };
+export type World = { deps: SessionBuildDeps; lines: string[]; made: string[]; costs: string[]; removed: string[] };
 
 /** A git these claims never run: a launch check or a footprint that asked git would fail the test, naming the call. */
 export const noGit: GitRun = (_cwd, ...args) => {
   throw new Error(`git ${args.join(" ")} ran`);
 };
 
-/** Fakes: no git, a worktree made by making its folder, packages in step, no doctor line, a reading of 40, session `s1`. */
+/**
+ * Fakes: no git, a worktree made by making its folder, packages in step, no doctor line, a reading of 40, session `s1`,
+ * a build with a commit and its handoff, and a removal that only records the story.
+ */
 export function fakes(root: MainCheckout, over: Partial<SessionBuildDeps> = {}): World {
   const lines: string[] = [];
   const made: string[] = [];
   const costs: string[] = [];
+  const removed: string[] = [];
   const deps: SessionBuildDeps = {
     git: noGit,
     makeWorktree: (id) => {
@@ -69,18 +73,31 @@ export function fakes(root: MainCheckout, over: Partial<SessionBuildDeps> = {}):
     reading: () => ({ used: 40, resets_at: null }),
     session: () => "s1",
     cost: (id) => void costs.push(id),
+    runWork: () => ({ commits: ["work"], uncommitted: [], handoff: true }),
+    removeRun: (id) => (removed.push(id), null),
     now: () => new Date("2026-12-11T12:00:00Z"),
     log: (line) => void lines.push(line),
     claimRead: { projects: join(root, "no-projects") },
     ...over,
   };
-  return { deps, lines, made, costs };
+  return { deps, lines, made, costs, removed };
 }
 
 export const args = (id: string, spec: Partial<SessionBuildArgs> = {}): SessionBuildArgs => ({ mode: "session", id, action: "claim", force: null, paths: [], ...spec });
 
 /** The handoff of `p`, on `origin/run/p` only. */
 const P_HANDOFF = "# p\n\n## Work map\n\n- `scripts/w.ts`\n";
+
+/** Builds the release scenes' runs: the commits first, since `commit` adds everything and would take in a worktree's folder. */
+function releaseBuilds({ git, commit, write }: SceneSetup): void {
+  git("checkout", "-q", "-b", "run/r");
+  commit({ "s.md": "pruned\n" }, "r: refill source pruned of 1 quoted item(s)");
+  git("checkout", "-q", "-b", "run/h", "main");
+  commit({ "docs/plans/active/h.md": "# h\n" }, "h: the handoff");
+  git("checkout", "-q", "main");
+  for (const id of ["e", "d"]) git("worktree", "add", "-q", "-b", `run/${id}`, `.claude/worktrees/${id}`);
+  write({ ".claude/worktrees/d/x.txt": "x\n" });
+}
 
 export const SCENES = defineScenes("run-story-session", {
   /**
@@ -118,6 +135,30 @@ export const SCENES = defineScenes("run-story-session", {
       } finally {
         forgetStore(root);
       }
+    },
+  },
+  /**
+   * What a release reads of five builds: `e` an empty branch with a clean worktree, `d` an empty one whose worktree
+   * has an untracked file, `r` a refill's take-up commit alone, `h` a commit and its handoff, and `n` no branch and no
+   * worktree.
+   */
+  releaseWork: {
+    repo: { files: { "a.txt": "a\n" } },
+    setup: releaseBuilds,
+    run: (c) => {
+      const root = mainCheckout(c.root);
+      return Object.fromEntries(["e", "d", "r", "h", "n"].map((id) => [id, readRunWork(root, id, c.git)]));
+    },
+  },
+  /** The removal of the two builds with no work, `e` with its worktree and `r` with none, and the branches left. */
+  releaseRemove: {
+    repo: { files: { "a.txt": "a\n" } },
+    ignore: [{ path: ".claude", why: "the run worktrees, which git removes when recording and replay neither makes nor removes" }],
+    setup: releaseBuilds,
+    run: (c) => {
+      const root = mainCheckout(c.root);
+      const removed = ["e", "r"].map((id) => removeRun(root, id, c.git));
+      return { removed, left: c.git(root, "branch", "--format=%(refname:short)").out.split("\n").filter(Boolean) };
     },
   },
 });

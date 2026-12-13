@@ -76,7 +76,7 @@ export type ReleaseAction = PostAction<"release", { id: string }> & { confirm: s
 /**
  * **Release** for a stale or stopped claim (`stopped` set), none for a live one: it posts `release` with the story's
  * id, which runs `run-story <id> --session --release`: the build's spent is recorded and the claim dropped, and the story
- * waits at its phase for the runner.
+ * waits at its phase for the runner, or goes back to `todo` when its branch holds no commits.
  */
 export function releaseAction(view: Pick<SessionBuildView, "id" | "stale" | "stopped">): ReleaseAction | null {
   if (!view.stale && view.stopped === undefined) return null;

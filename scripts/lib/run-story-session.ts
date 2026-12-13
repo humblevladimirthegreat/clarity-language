@@ -6,7 +6,9 @@
 // worktree, does a refill's take-up commit, and writes the record's `sessionBuild` part (`session-claimed`, writer `session`).
 // The other modes read or write that part: `--again` adds a session to a stopped claim, `--footprint` warns of overlaps
 // with the stories under way, `--stop` and `--release` record the build's cost (`recordSessionBuildCost`) and then mark the
-// claim stopped or drop it. The landing (`<id> --land`) is run-story-land.ts's.
+// claim stopped or drop it. A release of a claim with no commits puts the story back to `todo` and removes its worktree and
+// branch; one with commits and no handoff, or with no commits and uncommitted work, is refused. The landing (`<id> --land`)
+// is run-story-land.ts's.
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -57,6 +59,10 @@ export type SessionBuildDeps = {
   session(): string | { why: string };
   /** Records the build's cost since its last entry (`recordSessionBuildCost`). */
   cost(id: string): void;
+  /** What a release finds of story `id`'s build: its run branch's work (`runWork`). */
+  runWork(id: string): RunWork;
+  /** Removes story `id`'s run worktree and `run/<id>`, each when there; null, or why git refused. */
+  removeRun(id: string): string | null;
   now(): Date;
   log(line: string): void;
   /** The transcripts' activity reads, for the refusal's lines about a claim. */
@@ -82,6 +88,51 @@ export function sessionId(mainRoot: string, env: NodeJS.ProcessEnv = process.env
   return given;
 }
 
+/**
+ * A claimed build's work, as a release reads it: the subjects of the commits on `run/<id>` that `main` lacks, less a
+ * refill's take-up commit; the uncommitted paths of its worktree (`git status --porcelain`, ignored files left out); and
+ * whether it has a handoff.
+ */
+export type RunWork = { commits: string[]; uncommitted: string[]; handoff: boolean };
+
+/** `runWork` read with git in the main checkout `root`: a branch or worktree that is not there holds no work. */
+export function readRunWork(root: Checkout, id: string, git: GitRun): RunWork {
+  const branch = runBranch(id);
+  let commits: string[] = [];
+  if (git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok) {
+    const log = git(root, "log", "--format=%s", `main..${branch}`);
+    if (!log.ok) throw new Error(`git log main..${branch} failed: ${log.out}`);
+    commits = log.out.split("\n").filter((s) => s && !s.startsWith(`${id}: refill source pruned of `));
+  }
+  const wt = worktreePath(id, root);
+  let uncommitted: string[] = [];
+  if (existsSync(wt)) {
+    const status = git(wt, "status", "--porcelain");
+    if (!status.ok) throw new Error(`git status in ${relative(root, wt)} failed: ${status.out}`);
+    uncommitted = status.out.split("\n").filter(Boolean).map((line) => line.slice(3));
+  }
+  return { commits, uncommitted, handoff: handoffOf(root, id, git) !== null };
+}
+
+/**
+ * Removes story `id`'s run worktree and its branch, as the runner's cleanup after a merge does; null, or why git refused.
+ * Git, not the disk, says whether the worktree is there: one whose folder went by hand is still registered.
+ */
+export function removeRun(root: Checkout, id: string, git: GitRun): string | null {
+  const wt = worktreePath(id, root);
+  const branch = runBranch(id);
+  const list = git(root, "worktree", "list", "--porcelain");
+  if (!list.ok) return `git worktree list refused: ${list.out}`;
+  const registered = list.out.split("\n").includes(`worktree ${wt}`);
+  // `-D`: the branch holds no work (a refill's take-up commit at most), which `main` need not hold.
+  const steps = [...(registered ? [["worktree", "remove", wt]] : []), ...(git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok ? [["branch", "-D", branch]] : [])];
+  for (const args of steps) {
+    const r = git(root, ...args);
+    if (!r.ok) return `git ${args.join(" ")} refused: ${r.out}`;
+  }
+  return null;
+}
+
 /** The real deps for the main checkout `root`. */
 export function sessionBuildDeps(root: Checkout): SessionBuildDeps {
   const log = (line: string) => console.log(line);
@@ -99,6 +150,8 @@ export function sessionBuildDeps(root: Checkout): SessionBuildDeps {
     },
     session: () => sessionId(mainCheckoutRoot(root) ?? root),
     cost: (id) => void recordSessionBuildCost(root, storyId(id)),
+    runWork: (id) => readRunWork(root, id, gitRun),
+    removeRun: (id) => removeRun(root, id, gitRun),
     now: () => new Date(),
     log,
   };
@@ -311,8 +364,11 @@ export function footprintWarning(root: Checkout, args: SessionBuildArgs, deps: S
 
 /**
  * `--stop` and `--release` (§6): the build's cost so far (`deps.cost`), then the claim kept and marked stopped
- * (`session-stopped`), or dropped (`session-ended`, the lifecycle left at its phase for the runner). Refuses (exit 2) a
- * story with no claim.
+ * (`session-stopped`), or dropped (`session-ended`). A release of a build with commits leaves the lifecycle at its phase
+ * for the runner, which carries it on from the handoff; one with none removes the worktree and branch and puts the story
+ * back to `todo`, since there is nothing to carry on. Refuses (exit 2) a story with no claim, a release of commits with
+ * no handoff (the runner would start them over with no map), and a release of uncommitted work with no commits (removing
+ * the worktree would lose it).
  */
 function stopOrRelease(root: Checkout, args: SessionBuildArgs, deps: SessionBuildDeps): number {
   const { id } = args;
@@ -321,14 +377,31 @@ function stopOrRelease(root: Checkout, args: SessionBuildArgs, deps: SessionBuil
     deps.log(`run-story: ${id} not ${args.action === "stop" ? "stopped" : "released"}: it is not claimed by a session build`);
     return 2;
   }
-  deps.cost(id);
   if (args.action === "stop") {
+    deps.cost(id);
     send(root, { kind: "session-stopped", id });
     deps.log(`run-story: ${id} stopped; the claim stays, and the runner passes the story over`);
-  } else {
-    send(root, { kind: "session-ended", id });
-    deps.log(`run-story: ${id} released at ${stateOf(root, storyId(id)).phase ? `phase ${stateOf(root, storyId(id)).phase}` : "its phase"}; the runner carries it on from its handoff`);
+    return 0;
   }
+  const work = deps.runWork(id);
+  const refused = (why: string): number => (deps.log(`run-story: ${id} not released: ${why}`), 2);
+  if (work.commits.length && !work.handoff) {
+    return refused(`run/${id} has ${work.commits.length} commit(s) and no handoff (${PLANS_ACTIVE_DIR}/${id}.md): write and commit it (session-builds.md#stopping), then release again`);
+  }
+  if (!work.commits.length) {
+    if (work.uncommitted.length) {
+      return refused(`run/${id} has no commits, and its worktree has uncommitted work (${work.uncommitted.join(", ")}): commit it with a handoff, or discard it, then release again`);
+    }
+    const removal = deps.removeRun(id);
+    if (removal !== null) return refused(removal);
+    deps.cost(id);
+    send(root, { kind: "session-ended", id, reset: true });
+    deps.log(`run-story: ${id} released with no commits: back to todo, its worktree and run/${id} removed`);
+    return 0;
+  }
+  deps.cost(id);
+  send(root, { kind: "session-ended", id });
+  deps.log(`run-story: ${id} released at ${stateOf(root, storyId(id)).phase ? `phase ${stateOf(root, storyId(id)).phase}` : "its phase"}; the runner carries it on from its handoff`);
   return 0;
 }
 

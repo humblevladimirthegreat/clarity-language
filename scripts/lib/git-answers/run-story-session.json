@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "72b1c31c1cf17fe3",
+  "sceneHash": "a9d66ee700542b75",
   "scenes": {
     "footprint": {
       "tree": {
@@ -55,6 +55,371 @@
           "ok": true,
           "out": "# p\n\n## Work map\n\n- `scripts/w.ts`",
           "tree": "4ae178841692409e"
+        }
+      ]
+    },
+    "releaseWork": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".claude/worktrees/d/.git": "gitdir: <root>/.git/worktrees/d\n",
+          ".claude/worktrees/d/a.txt": "a\n",
+          ".claude/worktrees/d/x.txt": "x\n",
+          ".claude/worktrees/e/.git": "gitdir: <root>/.git/worktrees/e\n",
+          ".claude/worktrees/e/a.txt": "a\n",
+          "a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/e"
+          ],
+          "ok": true,
+          "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s",
+            "main..run/e"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/e",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/e:docs/plans/active/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/active/e.md' does not exist in 'run/e'",
+          "reason": "other",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "origin/run/e:docs/plans/active/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'origin/run/e'.",
+          "reason": "no-such-ref",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/d"
+          ],
+          "ok": true,
+          "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s",
+            "main..run/d"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/d",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "?? x.txt",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/d:docs/plans/active/d.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/active/d.md' does not exist in 'run/d'",
+          "reason": "other",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "origin/run/d:docs/plans/active/d.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'origin/run/d'.",
+          "reason": "no-such-ref",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/r"
+          ],
+          "ok": true,
+          "out": "46f218b4fbbc694df25002b601ff890b3a72b2b8",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s",
+            "main..run/r"
+          ],
+          "ok": true,
+          "out": "r: refill source pruned of 1 quoted item(s)",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/r:docs/plans/active/r.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/active/r.md' does not exist in 'run/r'",
+          "reason": "other",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "origin/run/r:docs/plans/active/r.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'origin/run/r'.",
+          "reason": "no-such-ref",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/h"
+          ],
+          "ok": true,
+          "out": "dfc49c9bbd39a756aed5b76dc15d1ef8443f5a10",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s",
+            "main..run/h"
+          ],
+          "ok": true,
+          "out": "h: the handoff",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/h:docs/plans/active/h.md"
+          ],
+          "ok": true,
+          "out": "# h",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/n"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/n:docs/plans/active/n.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'run/n'.",
+          "reason": "no-such-ref",
+          "tree": "b046965e1fd92425"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "origin/run/n:docs/plans/active/n.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'origin/run/n'.",
+          "reason": "no-such-ref",
+          "tree": "b046965e1fd92425"
+        }
+      ]
+    },
+    "releaseRemove": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/d\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/run/d\n\nworktree <root>/.claude/worktrees/e\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/run/e",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/e"
+          ],
+          "ok": true,
+          "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/.claude/worktrees/e"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "run/e"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/e (was 6490e47).",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/d\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/run/d",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/r"
+          ],
+          "ok": true,
+          "out": "46f218b4fbbc694df25002b601ff890b3a72b2b8",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "run/r"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/r (was 46f218b).",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--format=%(refname:short)"
+          ],
+          "ok": true,
+          "out": "main\nrun/d\nrun/h",
+          "tree": "1b8d8aa7d699e729"
         }
       ]
     }

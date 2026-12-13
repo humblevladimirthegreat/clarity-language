@@ -63,6 +63,7 @@ import {
   toPhase,
   toPlanned,
   toRunning,
+  toTodo,
 } from "./run-queue-life.ts";
 import { parseSetting } from "./run-queue-settings.ts";
 import { applySettings, isSettingsKind, rowsOfSettings, SETTINGS_COMMANDS, settingsOfRows } from "./runner-settings-commands.ts";
@@ -192,8 +193,11 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("session-landing"), id, step: z.enum(LANDING_STEPS) }),
   /** A step of the landing of a claimed story about to run: the landing's journal entry, as `cloud-landing-begun`. */
   z.strictObject({ kind: z.literal("session-landing-begun"), id, step: z.enum(LANDING_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
-  /** A claim over (`--session --release`, or a landing's end): the `sessionBuild` part goes, the life stays at its phase. One not claimed stays so. */
-  z.strictObject({ kind: z.literal("session-ended"), id }),
+  /**
+   * A claim over (`--session --release`, or a landing's end): the `sessionBuild` part goes, the life stays at its phase,
+   * or with `reset` (a release of a claim with no commits) goes back to `todo` (`toTodo`). One not claimed stays so.
+   */
+  z.strictObject({ kind: z.literal("session-ended"), id, reset: z.literal(true).optional() }),
   ...SETTINGS_COMMANDS,
 ]);
 export type Command = z.infer<typeof commandSchema>;
@@ -549,7 +553,8 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return withClaim(records, c.id, (part) => ({ ...part, landingBegun: { step: c.step, main: c.main, tip: c.tip, at: c.at } }));
     case "session-ended": {
       const { sessionBuild: _claim, ...record } = storyOf(records, c.id, ctx.at);
-      return withStory(records, c.id, record);
+      const after = withStory(records, c.id, record);
+      return c.reset ? withLife(after, c.id, ctx.at, (r) => toTodo(asOpen(r))) : after;
     }
     case "settings-set":
     case "settings-stop":

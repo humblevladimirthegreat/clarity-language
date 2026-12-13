@@ -29,8 +29,8 @@
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which takes a story whose launch never fired out of the cloud,
 // and answers with its output; `release` (`{ id }`) runs `run-story <id> --session --release`, which records the build's
-// spent and drops a session build's claim, leaving the story at its phase for the runner, and answers with its
-// output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
+// spent and drops a session build's claim, leaving the story at its phase for the runner (back at `todo` when its
+// branch holds no commits), and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
 // (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
 // run at most once a minute in a child process (`tsx scripts/lib/backlog-doctor.ts <root>`), so its git calls never hold the server up: the first

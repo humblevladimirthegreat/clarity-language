@@ -130,6 +130,38 @@ describe("run-story --session", () => {
     assert.deepEqual(w.costs, ["a", "a"]);
     assert.equal(await sessionBuild(root, args("a", { action: "stop" }), w.deps), 2, "no claim to stop");
   });
+
+  it("--release of a claim with no commits removes its run and puts the story back to todo; commits with no handoff, or uncommitted work with no commits, are refused", async () => {
+    put(root, [lone("a", { status: "running" })], { a: { phases: ["1"], phase: "1", rest: true } });
+    seedSessionBuild(root, "a", { sessions: ["s1"] });
+    const refusals = [
+      { commits: ["a: work"], uncommitted: [], handoff: false },
+      { commits: [], uncommitted: ["x.txt"], handoff: false },
+    ].map((work) => {
+      const w = fakes(root, { runWork: () => work });
+      return sessionBuild(root, args("a", { action: "release" }), w.deps).then((code) => [code, w.lines[0], w.removed, w.costs]);
+    });
+    assert.deepEqual(await Promise.all(refusals), [
+      [2, "run-story: a not released: run/a has 1 commit(s) and no handoff (docs/plans/active/a.md): write and commit it (session-builds.md#stopping), then release again", [], []],
+      [2, "run-story: a not released: run/a has no commits, and its worktree has uncommitted work (x.txt): commit it with a handoff, or discard it, then release again", [], []],
+    ]);
+    assert.ok(claimOf(root, "a"), "a refused release keeps the claim");
+    const w = fakes(root, { runWork: () => ({ commits: [], uncommitted: [], handoff: false }) });
+    assert.equal(await sessionBuild(root, args("a", { action: "release" }), w.deps), 0);
+    assert.deepEqual([w.lines, w.removed, w.costs, claimOf(root, "a")], [["run-story: a released with no commits: back to todo, its worktree and run/a removed"], ["a"], ["a"], null]);
+    assert.deepEqual([loadBacklog(root, new Date()).stories[0]!.status, stateOf(root, storyId("a")).phase], ["todo", undefined]);
+  });
+
+  it("reads a build's work on real git (recorded): commits less a refill's take-up, uncommitted paths, the handoff", async () => {
+    const { result } = await replayAsync(SCENES, "releaseWork");
+    const none = { commits: [], uncommitted: [], handoff: false };
+    assert.deepEqual(result, { e: none, d: { ...none, uncommitted: ["x.txt"] }, r: none, h: { commits: ["h: the handoff"], uncommitted: [], handoff: true }, n: none });
+  });
+
+  it("removes an empty run's worktree, when git lists it, and its branch (recorded)", async () => {
+    const { result } = await replayAsync(SCENES, "releaseRemove");
+    assert.deepEqual(result, { removed: [null, null], left: ["main", "run/d", "run/h"] });
+  });
 });
 
 describe("run-story --session's session id", () => {

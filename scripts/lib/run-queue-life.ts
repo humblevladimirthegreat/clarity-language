@@ -271,6 +271,15 @@ export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: PhaseNa
   return withLife(run, { ...kept, status: "planned", phases: [...plan.phases], phase: first, rest: false, ...(plan.small ? { small: true } : {}) });
 }
 
+/**
+ * A story given back untouched (a session build's claim released with no commits): `todo` again. Its history stays but
+ * `takenUp`, so the runner orders it as a story never taken up; its phases, journal entry and hold go; a stop and a park stay.
+ */
+export function toTodo(run: StoryRun<Open>): StoryRun<Todo> {
+  const { spent, sessions, stops, carryover, stop, park } = run.life;
+  return withLife(run, { ...defined({ spent, sessions, stops, carryover, stop, park }), status: "todo" });
+}
+
 /** A planned story started: its first phase fresh unless it was started before, none finished. */
 export function toRunning(run: StoryRun<Planned>): StoryRun<Running> {
   const { status: _status, ...kept } = run.life;

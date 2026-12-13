@@ -162,7 +162,8 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "with --session: record the cost as --stop does and drop the claim, leaving the story at its phase with its handoff\n" +
-        "on `run/<id>`, so the runner's next pick carries it on",
+        "on `run/<id>`, so the runner's next pick carries it on; with no commits on `run/<id>`, the story goes back to todo\n" +
+        "and its worktree and branch are removed. Refused: commits with no handoff, or uncommitted work with no commits",
     },
   },
   args: [{ name: "id", optional: true, check: (value) => STORY_ID.test(value) || "a story id (lowercase letters, digits and hyphens)", help: "the story; needed by every mode but --status" }],
@@ -183,6 +184,7 @@ export const cli = defineCli({
       "a bad argument",
       "the launch refused the story, or a push it makes was refused",
       "the claim refused, or a stop or release of a story no session claimed",
+      "a release of commits with no handoff, or of uncommitted work with no commits",
       "a landing or a cancel refused",
       "in the cloud: the payload rejected, a refill or a story not cloud-safe, or a branch with no usable record file",
     ],
