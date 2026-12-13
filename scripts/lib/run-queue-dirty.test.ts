@@ -1,78 +1,36 @@
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { awaitClean, mergeOverlap } from "./run-queue-dirty.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { git, gitRaw } from "./git-run.ts";
-import { commitFiles, testRepo, writeFiles } from "./test-repo.ts";
-
-const STATUS = "status --porcelain=v1 -z";
-const DIFF = "diff --name-only -z main...run/x";
-/** The branch's changes: `a.md` changed, `new.md` and `fresh/one.md` added. */
-const BRANCH = "a.md\0fresh/one.md\0new.md\0";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/run-queue-dirty.ts";
 
 describe("run-queue-dirty: main's dirty files the branch changes", () => {
-  it("names a dirty file or an untracked folder the branch changes, and passes over one it does not", () => {
-    const run = mockGit({ status: " M a.md\0 M b.md\0?? fresh/\0?? other/\0", diff: BRANCH });
-    assert.deepEqual(mergeOverlap(run, "/r", "run/x"), { ok: true, paths: ["a.md", "fresh/"] });
-    assert.deepEqual(gitCalls(run), [STATUS, DIFF]);
+  it("names a dirty file and an untracked folder the branch changes, and passes over the rest", () => {
+    assert.deepEqual(replay(SCENES, "overlap").result, { ok: true, paths: ["a.md", "fresh/"] });
   });
 
   it("reads no diff when the checkout is clean", () => {
-    const run = mockGit({ status: "" });
-    assert.deepEqual(mergeOverlap(run, "/r", "run/x"), { ok: true, paths: [] });
-    assert.deepEqual(gitCalls(run), [STATUS]);
+    assert.deepEqual(replay(SCENES, "clean").result, { ok: true, paths: [] });
   });
 
   it("gives git's failure", () => {
-    const run = mockGit({ status: " M a.md\0", diff: gitFail("fatal: bad revision 'main...run/none'", "no-such-ref") });
-    assert.deepEqual(mergeOverlap(run, "/r", "run/none"), {
+    const { result, root } = replay(SCENES, "noBranch");
+    assert.deepEqual(result, {
       ok: false,
-      reason: "git diff --name-only -z main...run/none failed in /r (no-such-ref): fatal: bad revision 'main...run/none'",
+      reason: `git diff --name-only -z main...run/none failed in ${root} (no-such-ref): fatal: ambiguous argument 'main...run/none': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'`,
     });
   });
 
   it("waits the given number of times and gives the paths still dirty, or stops waiting once they clear", () => {
-    let status = " M a.md\0";
-    const run = mockGit({ status: () => status, diff: BRANCH });
-    const waits: number[] = [];
-    assert.deepEqual(awaitClean(run, "/r", "run/x", { tries: 3, pauseMs: 7, sleep: (ms) => waits.push(ms) }), { ok: false, paths: ["a.md"] });
-    assert.deepEqual(waits, [7, 7, 7]);
-    waits.length = 0;
-    const clearing = (ms: number): void => {
-      waits.push(ms);
-      status = "";
-    };
-    status = " M a.md\0";
-    assert.deepEqual(awaitClean(run, "/r", "run/x", { tries: 3, pauseMs: 7, sleep: clearing }), { ok: true });
-    assert.deepEqual(waits, [7]);
+    assert.deepEqual(replay(SCENES, "staysDirty").result, { result: { ok: false, paths: ["a.md"] }, waits: [7, 7, 7] });
+    assert.deepEqual(replay(SCENES, "clears").result, { result: { ok: true }, waits: [7] });
   });
 
   it("stops waiting, with git's message, when git cannot read the overlap", () => {
-    const run = mockGit({ status: gitFail("fatal: not a git repository") });
-    const waits: number[] = [];
-    assert.deepEqual(awaitClean(run, "/r", "run/x", { tries: 3, pauseMs: 7, sleep: (ms) => waits.push(ms) }), {
-      ok: true,
-      unread: "git status --porcelain=v1 -z failed in /r (other): fatal: not a git repository",
+    const { result, root } = replay(SCENES, "noRepo");
+    assert.deepEqual(result, {
+      result: { ok: true, unread: `git status --porcelain=v1 -z failed in ${root} (other): fatal: not a git repository (or any of the parent directories): .git` },
+      waits: [],
     });
-    assert.deepEqual(waits, []);
-  });
-
-  it("reads a real repo's overlap: a changed file, and an untracked folder git lists whole", () => {
-    const root = testRepo({ files: { "a.md": "a\n" } });
-    const sh = (...args: string[]): void => {
-      const r = git(root, ...args);
-      assert.ok(r.ok, r.out);
-    };
-    try {
-      sh("checkout", "-q", "-b", "run/x");
-      commitFiles(root, { "a.md": "a on the branch\n", "fresh/one.md": "one\n" }, "branch");
-      sh("checkout", "-q", "main");
-      writeFiles(root, { "a.md": "a by hand\n", "fresh/two.md": "two\n" });
-      assert.deepEqual(mergeOverlap(gitRaw, root, "run/x"), { ok: true, paths: ["a.md", "fresh/"] });
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
   });
 });

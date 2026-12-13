@@ -197,7 +197,7 @@
     ]
   },
   "scripts/lib/backlog-areas.test.ts": {
-    "hash": "0cf5f2f2271b",
+    "hash": "176f4bee17a3",
     "reads": []
   },
   "scripts/lib/backlog-blockers.test.ts": {
@@ -413,7 +413,7 @@
     "reads": []
   },
   "scripts/lib/epic-folders.test.ts": {
-    "hash": "acf1ef23b90a",
+    "hash": "293af2ab6cde",
     "reads": []
   },
   "scripts/lib/folder-tests.test.ts": {
@@ -435,12 +435,24 @@
     "hash": "4e576120f5ca",
     "reads": []
   },
+  "scripts/lib/git-answers.test.ts": {
+    "hash": "1b27011ce292",
+    "reads": []
+  },
   "scripts/lib/git-line-stats.test.ts": {
     "hash": "487cbaaa5409",
     "reads": []
   },
   "scripts/lib/git-mock.test.ts": {
     "hash": "621356246f7a",
+    "reads": []
+  },
+  "scripts/lib/git-record.test.ts": {
+    "hash": "803db5e34162",
+    "reads": []
+  },
+  "scripts/lib/git-replay.test.ts": {
+    "hash": "ee62648a9ce2",
     "reads": []
   },
   "scripts/lib/git-run.test.ts": {
@@ -906,11 +918,11 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "0f192b5f7336",
+    "hash": "b7ba1c4319ec",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
-    "hash": "43f54a0b6596",
+    "hash": "d76e48d01793",
     "reads": []
   },
   "scripts/lib/mem-guard.test.ts": {
@@ -1087,7 +1099,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-dirty.test.ts": {
-    "hash": "4b86808b5ad6",
+    "hash": "7bb5cfbbb23a",
     "reads": []
   },
   "scripts/lib/run-queue-events.test.ts": {

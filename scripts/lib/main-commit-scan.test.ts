@@ -35,6 +35,10 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "scripts/lib/backlog-legacy-fixture.ts": "temp repo",
   // A temp repo made under the system's temp folder: the tests' real repos (`testRepo`).
   "scripts/lib/test-repo.ts": "temp repo",
+  // A temp repo made under the system's temp folder: a git scene's, which `npm run record-git` builds and records.
+  "scripts/lib/git-record.ts": "temp repo",
+  // A temp repo made under the system's temp folder: the main-commit scenes' setup, before the recorded run.
+  "scripts/lib/git-scenes/main-commit.ts": "temp repo",
   // A temp repo made under the system's temp folder: the merge drivers' test fixtures.
   "scripts/merge-drivers/test-repo.ts": "temp repo",
   // The conductor's checkout: `runGenerators`, the generators' output after a unit's merge.

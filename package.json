@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "prepare": "node scripts/merge-drivers/install.mjs",
     "dev": "vitepress dev docs/grammar",
+    "record-git": "tsx scripts/record-git.ts",
     "typecheck": "tsc --noEmit && vue-tsc --noEmit -p docs/grammar/.vitepress && tsc --noEmit -p scripts/runner-ui",
     "grammar-check": "tsx scripts/grammar-check.ts",
     "parse-snapshot": "tsx scripts/parse-snapshot.ts",
