@@ -24592,5 +24592,77 @@
       "id": "lean-tests-recorded-git",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-13T17:36:54.957Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1381,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:54.976Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:54.969Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "session-landing-begun",
+      "main": "d717526ea57d4e4261e71cfcff8ef6b0f10d7eb4",
+      "step": "pushed",
+      "tip": "964848c3927c642353f98b41217df8d8a0eb1a3e"
+    },
+    "seq": 1382,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:55.212Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1383,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:55.337Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1384,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:55.348Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "session-ended"
+    },
+    "seq": 1385,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
   }
 ]

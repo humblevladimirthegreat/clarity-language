@@ -32,23 +32,6 @@
     "by": "ui",
     "value": 1
   },
-  "sessionBuild": {
-    "claimed": "2026-12-13T14:09:48.330Z",
-    "landingBegun": {
-      "at": "2026-12-13T17:36:50.918Z",
-      "main": "b428ef7aa289adb2a6157acf75be85b90b0dd90a",
-      "step": "merged",
-      "tip": "964848c3927c642353f98b41217df8d8a0eb1a3e"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 92
-    },
-    "sessions": [
-      "4d8cb877-b1f1-4b23-b91b-27ea8969a1b9"
-    ],
-    "worktree": ".claude/worktrees/lean-tests-recorded-git"
-  },
   "skipRetro": false,
   "staged": {}
 }
