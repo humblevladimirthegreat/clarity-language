@@ -1,0 +1,3541 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "e127ac24e14bc86a",
+  "scenes": {
+    "cases": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "doctor\n",
+          "tips/early.txt": "early\n",
+          "tips/folded.txt": "folded\n",
+          "tips/folder2.txt": "folder2\n",
+          "tips/lan.txt": "lan\n",
+          "tips/mer.txt": "mer\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/tags/tip",
+            "refs/heads/main"
+          ],
+          "ok": true,
+          "out": "refs/heads/main 66dc6714e88d49b23aea95342427c75c133e0eec\nrefs/tags/tip/c-busy e79bfeb432379fcd9ed670b841ebf8ff415c141a\nrefs/tags/tip/c-gone c310ab2c79369beee798274b6816ea40ca7457dc\nrefs/tags/tip/c-new a630e864d08f30e8e429bd0b7ff605c1866fc1bb\nrefs/tags/tip/c-old c0e7eb5721bc2917f026ad7bc5272e78589dbb4a\nrefs/tags/tip/c2 4bccd5e3a09bc7bc045139c6b3ab9af72665c3c9\nrefs/tags/tip/c3 4e7c9e58ffb43840e0c6dc84b3762c3e1ef94fd1\nrefs/tags/tip/early 0a0431e789511c274f4a9edb4974b9f21b82be2e\nrefs/tags/tip/edge e0ed17b2db52bf525208a148f3e77feebb9ee581\nrefs/tags/tip/fin1 3f1f6a007210cb3bb99ec3159bd1da5b63d38312\nrefs/tags/tip/fin2 be0dc782ed154e142d518a632733a5718e61bf36\nrefs/tags/tip/folded 137ab96a4d1a20763a3abf1325e15f7501c003ee\nrefs/tags/tip/folder2 1a6d9fa120bbca77208a9120d1cc06da43c8d02b\nrefs/tags/tip/fresh 1c183cdade90d98ddcf56802259bf310ee09e9d0\nrefs/tags/tip/gone 767cd7dfceeb099fbb4d9669570c4daa711d3c2e\nrefs/tags/tip/here1 48eeda676ca5f182bdb253f49c03501ce13f0d68\nrefs/tags/tip/idle b6188fa3e351c24df3252c7f0fe9c48d461f2386\nrefs/tags/tip/journal f7d773276d9a33cac678fdbef7699343f9a880c1\nrefs/tags/tip/lan 53a374ea79025fd65f64a04f585dc15c8cfdd7c1\nrefs/tags/tip/lost 88477d360a148a8185357915f886d665db448bd1\nrefs/tags/tip/mer faa9c6e700de794be1b7f20305948b7d11a97d0c\nrefs/tags/tip/new dd99b5dcf1c732fb2555ba1eb4ee327fc8a798dd\nrefs/tags/tip/nowt f935ae603bb1c1471ee69f20f4575184b6978d2f\nrefs/tags/tip/old 270c4e606f751178ee6a76ef35c977e995418e26\nrefs/tags/tip/old1 879679169fc7da781af762c152a9fec1eee45777\nrefs/tags/tip/opt 5ab3601fceff92104c661e5cad5d2a88562b4439\nrefs/tags/tip/opt2 91701862958b69c389c126cce19fba0f7666ac70\nrefs/tags/tip/oth 9da415fff5e09a819a7fd28fd8ab90ed6519b6d1\nrefs/tags/tip/oth2 97b17662ff8304ab865e2fc70180ed7c11df11fb\nrefs/tags/tip/plan1 a15739940182aaefbc161cce02722837a785107a\nrefs/tags/tip/reb efe2d9ccbf9fc84337f332a3b3a87d4f7aa984ae\nrefs/tags/tip/reb2 a0e4e1f5c30433e2b632ff7285cc69c19de6e69e\nrefs/tags/tip/run1 d2f114abb54cca869d2d0a8a437b9c4a853c6e7c\nrefs/tags/tip/silent dbad676fe7390791730471ccb895c56a088fd54d\nrefs/tags/tip/stored eda04ecc2e97cf8eac5cf64747337ca1a91bf58b\nrefs/tags/tip/young d484022230e18dde06aa6953a912d2ddcd1fc950",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/cloud2"
+          ],
+          "ok": true,
+          "out": "4bccd5e3a09bc7bc045139c6b3ab9af72665c3c9\trefs/heads/run/cloud2",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/landed"
+          ],
+          "ok": true,
+          "out": "4e7c9e58ffb43840e0c6dc84b3762c3e1ef94fd1\trefs/heads/run/landed",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/stored^{commit}"
+          ],
+          "ok": true,
+          "out": "eda04ecc2e97cf8eac5cf64747337ca1a91bf58b",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "eda04ecc2e97cf8eac5cf64747337ca1a91bf58b",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/ahead"
+          ],
+          "ok": true,
+          "out": "a630e864d08f30e8e429bd0b7ff605c1866fc1bb\trefs/heads/run/ahead",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/busy"
+          ],
+          "ok": true,
+          "out": "e79bfeb432379fcd9ed670b841ebf8ff415c141a\trefs/heads/run/busy",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/here1^{commit}"
+          ],
+          "ok": true,
+          "out": "48eeda676ca5f182bdb253f49c03501ce13f0d68",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/neither^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/nobr^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/nowt^{commit}"
+          ],
+          "ok": true,
+          "out": "f935ae603bb1c1471ee69f20f4575184b6978d2f",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/edge^{commit}"
+          ],
+          "ok": true,
+          "out": "e0ed17b2db52bf525208a148f3e77feebb9ee581",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fresh^{commit}"
+          ],
+          "ok": true,
+          "out": "1c183cdade90d98ddcf56802259bf310ee09e9d0",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/idle^{commit}"
+          ],
+          "ok": true,
+          "out": "b6188fa3e351c24df3252c7f0fe9c48d461f2386",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/silent^{commit}"
+          ],
+          "ok": true,
+          "out": "dbad676fe7390791730471ccb895c56a088fd54d",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/young^{commit}"
+          ],
+          "ok": true,
+          "out": "d484022230e18dde06aa6953a912d2ddcd1fc950",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.driver"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx x.ts %O %A %B",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.other.driver"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-lexicon.driver",
+            "npx --no-install tsx x.ts %O %A %B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.other.driver",
+            "other %O %A %B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx x.ts %O %A %B",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx x.ts %O %A %B",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.other.driver"
+          ],
+          "ok": true,
+          "out": "other %O %A %B",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/gone^{commit}"
+          ],
+          "ok": true,
+          "out": "767cd7dfceeb099fbb4d9669570c4daa711d3c2e",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "767cd7dfceeb099fbb4d9669570c4daa711d3c2e",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/journal^{commit}"
+          ],
+          "ok": true,
+          "out": "f7d773276d9a33cac678fdbef7699343f9a880c1",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "f7d773276d9a33cac678fdbef7699343f9a880c1",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/nobranch^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/nowt^{commit}"
+          ],
+          "ok": true,
+          "out": "f935ae603bb1c1471ee69f20f4575184b6978d2f",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/old1^{commit}"
+          ],
+          "ok": true,
+          "out": "879679169fc7da781af762c152a9fec1eee45777",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "879679169fc7da781af762c152a9fec1eee45777",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "docs/backlog/epics/ready/e.md",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/early^{commit}"
+          ],
+          "ok": true,
+          "out": "0a0431e789511c274f4a9edb4974b9f21b82be2e",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "0a0431e789511c274f4a9edb4974b9f21b82be2e",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "0a0431e789511c274f4a9edb4974b9f21b82be2e",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/folded^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "137ab96a4d1a20763a3abf1325e15f7501c003ee",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/folder2^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "1a6d9fa120bbca77208a9120d1cc06da43c8d02b",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/lost^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "88477d360a148a8185357915f886d665db448bd1",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "88477d360a148a8185357915f886d665db448bd1",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/moved^{commit}"
+          ],
+          "ok": true,
+          "out": "dd99b5dcf1c732fb2555ba1eb4ee327fc8a798dd",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "dd99b5dcf1c732fb2555ba1eb4ee327fc8a798dd",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "dd99b5dcf1c732fb2555ba1eb4ee327fc8a798dd",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "dd99b5dcf1c732fb2555ba1eb4ee327fc8a798dd",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin1^{commit}"
+          ],
+          "ok": true,
+          "out": "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f1f6a007210cb3bb99ec3159bd1da5b63d38312",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/fin2^{commit}"
+          ],
+          "ok": true,
+          "out": "be0dc782ed154e142d518a632733a5718e61bf36",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "be0dc782ed154e142d518a632733a5718e61bf36",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/landed^{commit}"
+          ],
+          "ok": true,
+          "out": "53a374ea79025fd65f64a04f585dc15c8cfdd7c1",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "53a374ea79025fd65f64a04f585dc15c8cfdd7c1",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "53a374ea79025fd65f64a04f585dc15c8cfdd7c1",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/merging^{commit}"
+          ],
+          "ok": true,
+          "out": "faa9c6e700de794be1b7f20305948b7d11a97d0c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "faa9c6e700de794be1b7f20305948b7d11a97d0c",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "faa9c6e700de794be1b7f20305948b7d11a97d0c",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/optimizing^{commit}"
+          ],
+          "ok": true,
+          "out": "91701862958b69c389c126cce19fba0f7666ac70",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "91701862958b69c389c126cce19fba0f7666ac70",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "91701862958b69c389c126cce19fba0f7666ac70",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "91701862958b69c389c126cce19fba0f7666ac70",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/other^{commit}"
+          ],
+          "ok": true,
+          "out": "97b17662ff8304ab865e2fc70180ed7c11df11fb",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "97b17662ff8304ab865e2fc70180ed7c11df11fb",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "97b17662ff8304ab865e2fc70180ed7c11df11fb",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "97b17662ff8304ab865e2fc70180ed7c11df11fb",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/plan1^{commit}"
+          ],
+          "ok": true,
+          "out": "a15739940182aaefbc161cce02722837a785107a",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a15739940182aaefbc161cce02722837a785107a",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/rebasing^{commit}"
+          ],
+          "ok": true,
+          "out": "a0e4e1f5c30433e2b632ff7285cc69c19de6e69e",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "a0e4e1f5c30433e2b632ff7285cc69c19de6e69e",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "a0e4e1f5c30433e2b632ff7285cc69c19de6e69e",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "a0e4e1f5c30433e2b632ff7285cc69c19de6e69e",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/run1^{commit}"
+          ],
+          "ok": true,
+          "out": "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+          "tree": "92dbfc8ee96a48fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "d2f114abb54cca869d2d0a8a437b9c4a853c6e7c",
+            "--",
+            "docs/backlog/epics/ready",
+            "docs/backlog/epics/refining"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "92dbfc8ee96a48fc"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "ce9c0aa5bc1ac371",
+  "scenes": {
+    "fallback": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-file",
+            "-L",
+            "ours",
+            "-L",
+            "base",
+            "-L",
+            "theirs",
+            "<root>/A",
+            "<root>/O",
+            "<root>/B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e9e09c0597732541"
+        }
+      ]
+    }
+  }
+}

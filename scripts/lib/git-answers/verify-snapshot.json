@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "a0e1073fb83c1e26",
+  "sceneHash": "cf05e7c401636c8f",
   "scenes": {
     "snapshot": {
       "tree": {
@@ -437,6 +437,906 @@
           "ok": true,
           "out": ".git\n",
           "tree": "17f6575bcb0b8941"
+        }
+      ]
+    },
+    "built": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "9fb04ccb9c2222c4"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9fb04ccb9c2222c4"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9fb04ccb9c2222c4"
+        }
+      ]
+    },
+    "rerun": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "1b41ee1a62634bd7"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1b41ee1a62634bd7"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1b41ee1a62634bd7"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "1b41ee1a62634bd7"
+        }
+      ]
+    },
+    "failed": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        }
+      ]
+    },
+    "notJson": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        }
+      ]
+    },
+    "signal": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        }
+      ]
+    },
+    "harness": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "5c4d8e29fc9e9672"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5c4d8e29fc9e9672"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5c4d8e29fc9e9672"
+        }
+      ]
+    },
+    "realShell": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "758981a4c25edb8c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "758981a4c25edb8c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "758981a4c25edb8c"
         }
       ]
     }
