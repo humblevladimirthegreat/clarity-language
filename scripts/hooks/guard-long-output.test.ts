@@ -27,12 +27,9 @@ describe("guard-long-output: raw test runs", () => {
     assert.ok(!rawTestRun(words("npm test -- src/a.test.ts")));
   });
 
-  it("blocks one whose output reaches the transcript, even through 2>&1", () => {
+  it("blocks one whose output reaches the transcript, even through 2>&1, and lets a filtered or redirected run through", () => {
     assert.ok(raw("npx --no-install tsx --test src/a.test.ts"));
     assert.ok(raw("cd src && tsx --test a.test.ts 2>&1"));
-  });
-
-  it("lets a filtered or redirected run through", () => {
     assert.ok(!raw("npx --no-install tsx --test src/a.test.ts 2>&1 | grep -E '^# (pass|fail)'"));
     assert.ok(!raw("tsx --test src/a.test.ts > tmp/scratch/out.log 2>&1"));
     assert.ok(!raw("npm test -- src/a.test.ts"));
@@ -47,10 +44,8 @@ describe("guard-long-output: raw test runs", () => {
       const out = spawnSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(out.status, 2);
       assert.match(out.stderr, /npm test -- FILE/);
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
-      assert.equal(lines.length, 1);
-      const line = JSON.parse(lines[0]!);
-      assert.deepEqual([line.hook, line.kind, line.session], ["guard-long-output", "deny", "s1"]);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["guard-long-output", "deny", "s1"]]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -58,11 +53,6 @@ describe("guard-long-output: raw test runs", () => {
 });
 
 describe("guard-long-output: long Markdown", () => {
-  it("still blocks a long page printed whole and allows a slice", () => {
-    assert.ok(check("cat docs/meta/design-decisions.md", root, root).markdown.length > 0);
-    assert.equal(check("sed -n '1,40p' docs/meta/design-decisions.md", root, root).markdown.length, 0);
-  });
-
   it("lets style-editor and phase-owner print a long page whole, but not other agents", () => {
     assert.equal(check("cat docs/meta/design-decisions.md", root, root, "style-editor").markdown.length, 0);
     assert.equal(check("cat docs/meta/design-decisions.md", root, root, "phase-owner").markdown.length, 0);

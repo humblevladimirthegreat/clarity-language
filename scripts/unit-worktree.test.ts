@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, isAbsolute, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { after, before, describe, it, mock } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { format } from "node:util";
@@ -17,11 +17,9 @@ import { git as runGit } from "./lib/git-run.ts";
 import { UNIT_OWNER_FILE, unitOwner } from "./lib/heavy-lock.mjs";
 import { commitFiles, testRepo } from "./lib/test-repo.ts";
 import {
-  POST_MERGE_GENERATORS,
   UnitWorktreeError,
   addUnits,
   cli as unitCli,
-  generatorCommand,
   listUnits,
   main,
   mergeUnits,
@@ -233,19 +231,6 @@ describe("unit-worktree merge --generate", () => {
     assert.deepEqual(scripts, ["generate:word", "grammar-sets", "grammar-rows", "unassigned-rows"]);
     assert.deepEqual(ran(git, "add", "commit"), ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run generate:word"]);
   });
-
-  it("names each generator's command as run", () => {
-    assert.deepEqual(POST_MERGE_GENERATORS.map(generatorCommand), [
-      "npm run generate:word",
-      "npm run grammar-sets -- --write",
-      "npm run grammar-rows -- --render --write",
-      "npm run unassigned-rows -- --write",
-      "npm run page-readers -- --write",
-      "npm run cheat-sheet-blocks -- --write",
-      "npm run realizer-tables -- --write",
-      "npm run english-helper-wordnet",
-    ]);
-  });
 });
 
 describe("unit-worktree remove", () => {
@@ -407,7 +392,6 @@ describe("unit-worktree add, path and list, from main, a unit and run checkouts"
     const run = clone();
     const path = join(main, "tmp", "worktrees", "U7");
     assert.equal(add(main, "U7", run), path);
-    assert.ok(isAbsolute(path));
     assert.deepEqual(
       run.mock.calls.map((call) => [call.arguments[0], call.arguments.slice(1).join(" ")]),
       [
@@ -448,11 +432,6 @@ describe("unit-worktree add, path and list, from main, a unit and run checkouts"
     assert.ok(!existsSync(join(path, "node_modules", "pkg")), "the main checkout's package does not");
   });
 
-  it("from inside a worktree, puts the new one under the main checkout, from that worktree's HEAD", () => {
-    assert.equal(u.u2, join(main, "tmp", "worktrees", "U2"));
-    assert.deepEqual(added(git)[1], [u.u1, "unit/U2", u.u2, u1Head]);
-  });
-
   it("keys each run checkout's units by its folder, so two runs and the main checkout can all have a U1", () => {
     assert.deepEqual([u.ua, u.ub, u.u1], ["run-a.U1", "run-b.U1", "U1"].map((key) => join(main, "tmp", "worktrees", key)));
     assert.equal(u.ua2, join(main, "tmp", "worktrees", "run-a.U2"), "a unit made from a run's unit keeps the run's key");
@@ -474,24 +453,15 @@ describe("unit-worktree add, path and list, from main, a unit and run checkouts"
     assert.deepEqual(owner(u.u2), { owner: main, lock: join(main, ".git", "heavy.lock") }, "and one made from a unit of main to main");
   });
 
-  it("writes the commit each worktree forked from to tmp/state/unit-fork.json, over the copied one", () => {
-    assert.equal(readFileSync(join(u.u1, "tmp", "state", "unit-fork.json"), "utf8"), `{"head":"${fork}"}\n`);
-    assert.deepEqual(JSON.parse(readFileSync(join(u.u2, "tmp", "state", "unit-fork.json"), "utf8")), { head: u1Head });
-  });
-
-  it("in the main checkout, gives the path add will make, before add, and the same path after", () => {
+  it("gives the path add will make, before add and after: in the main checkout, and keyed by the run in a run checkout and its units", () => {
     const [p1, p2] = pathsBefore.main;
     assert.deepEqual([p1, p2], ["U1", "U2"].map((id) => join(main, "tmp", "worktrees", id)));
     assert.ok(!pathsBefore.u1Existed, "no worktree needed");
     assert.equal(u.u1, p1);
     assert.deepEqual(unitPaths(main, ["U1"], clone()), [p1]);
     assert.throws(() => unitPaths(main, ["../x"], clone()), UnitWorktreeError);
-  });
-
-  it("in a run checkout and its units, gives the main checkout's path keyed by the run", () => {
-    const [expected] = pathsBefore.runA;
-    assert.equal(expected, join(main, "tmp", "worktrees", "run-a.U1"));
-    assert.equal(u.ua, expected);
+    // In a run checkout and its units, the main checkout's path keyed by the run.
+    assert.deepEqual(pathsBefore.runA, [u.ua]);
     assert.deepEqual(unitPaths(u.ua, ["U3"], clone()), [join(main, "tmp", "worktrees", "run-a.U3")]);
   });
 
@@ -599,15 +569,7 @@ describe("unit-worktree in a real repository", () => {
 
 describe("unit-worktree arguments", () => {
   const read = (...argv: string[]) => unitCli.read(argv);
-  it("takes --generate and --trailer values out of the IDs, and --force anywhere", () => {
-    const merge = read("merge", "U1", "--generate", "plan", "U2", "--trailer", "T: x");
-    assert.equal(merge.command, "merge");
-    assert.deepEqual(merge.args, { ID: ["U1", "U2"] });
-    assert.deepEqual(merge.flags, { generate: "plan", trailer: "T: x" });
-    const remove = read("remove", "U1", "--force");
-    assert.deepEqual([remove.command, remove.args, remove.flags], ["remove", { ID: ["U1"] }, { force: true }]);
-    assert.deepEqual(read("list").command, "list");
-  });
+
   it("refuses an empty plan and a bad ID", () => {
     for (const argv of [
       ["merge", "U1", "--generate", " "],

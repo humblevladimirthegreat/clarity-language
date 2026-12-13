@@ -65,25 +65,18 @@ describe("context-threshold", () => {
     }
   });
 
-  it("never fires for a leaf or a specialist, or in a session that is no phase owner's", () => {
+  it("never fires for a leaf or a specialist, in a session that is no phase owner's, or when the context is unknown", () => {
     const dir = mkdtempSync(join(tmpdir(), "context-threshold-"));
     try {
       const context = () => 10_000;
       assert.equal(due(input({ agent_id: "a1", agent_type: "worker" }), owner, dir, context), null);
       assert.equal(due(input({ agent_id: "a2", agent_type: "style-editor" }), owner, dir, context), null);
       assert.equal(due(input(), {}, dir, context), null);
-      // Neither wrote the marker: the owner's own call past the threshold still fires.
-      assert.match(due(input(), owner, dir, context), /Hand off/);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  it("stays silent when the context is unknown", () => {
-    const dir = mkdtempSync(join(tmpdir(), "context-threshold-"));
-    try {
+      // Nor when the context is unknown, or there is no transcript to read it from.
       assert.equal(due(input(), owner, dir, () => null), null);
-      assert.equal(due({ session_id: "s1" }, owner, dir, () => 10_000), null);
+      assert.equal(due({ session_id: "s1" }, owner, dir, context), null);
+      // None wrote the marker: the owner's own call past the threshold still fires.
+      assert.match(due(input(), owner, dir, context), /Hand off/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -56,10 +56,8 @@ describe("deny-prettier", () => {
       const input = JSON.stringify({ tool_input: { command }, session_id: "s1" });
       const out = execFileSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
-      assert.equal(lines.length, 1);
-      const line = JSON.parse(lines[0]!);
-      assert.deepEqual([line.hook, line.kind, line.session], ["deny-prettier", "deny", "s1"]);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["deny-prettier", "deny", "s1"]]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

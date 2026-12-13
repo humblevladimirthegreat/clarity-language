@@ -60,10 +60,8 @@ describe("guard-long-read", () => {
       const out = spawnSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(out.status, 2);
       assert.match(out.stderr, /npm run -s outline -- docs\/meta\/design-decisions\.md/);
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
-      assert.equal(lines.length, 1);
-      const line = JSON.parse(lines[0]!);
-      assert.deepEqual([line.hook, line.kind, line.session], ["guard-long-read", "deny", "s1"]);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["guard-long-read", "deny", "s1"]]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

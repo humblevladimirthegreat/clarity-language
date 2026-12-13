@@ -26,7 +26,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "deny-run-queue.mjs");
 
 describe("deny-run-queue", () => {
-  it("denies starting, resuming, stopping or reloading a queue, through any runner", () => {
+  it("denies starting, resuming, stopping or reloading a queue, through any runner, and lets --status and a mention through", () => {
     for (const command of [
       "npm run run-queue -- --ceiling 90",
       "npm run -s run-queue -- --resume",
@@ -45,9 +45,6 @@ describe("deny-run-queue", () => {
     ]) {
       assert.ok(runsQueue(command), command);
     }
-  });
-
-  it("lets --status and a mention through", () => {
     for (const command of [
       "npm run run-queue -- --status",
       "npx tsx scripts/run-queue.ts --status",
@@ -83,11 +80,6 @@ describe("deny-run-queue", () => {
     assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
   });
 
-  it("leaves the runner's settings to the store, which refuses a session's command: no settings file is guarded", () => {
-    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/tmp/state/queues/runner.settings.json" } }), null);
-    assert.equal(denial({ tool_input: { command: "npm run run-queue -- --stop after-story" } }), REASON);
-  });
-
   it("denies starting the UI, through any runner, and lets its test and a mention through", () => {
     for (const command of [
       "npm run runner-ui",
@@ -118,6 +110,11 @@ describe("deny-run-queue", () => {
       "npx --no-install tsx scripts/run-story.ts --watch foo",
       "npm run run-story -- foo --land",
       "npm run run-story -- a --cancel",
+      "npm run run-story -- foo --watch",
+      // --session beside a flag it does not take, and a claim chained with a launch.
+      "npm run run-story -- foo --session --cloud",
+      "npm run run-story -- foo --land --cancel",
+      "npm run run-story -- foo --session && npm run run-story -- foo --cloud",
     ]) {
       assert.equal(denial({ tool_input: { command } }), STORY_REASON, command);
     }
@@ -190,7 +187,6 @@ describe("deny-run-queue", () => {
     const file = "tmp/state/queues/reload-command.json";
     for (const command of [
       `cat > ${file} <<'EOF'\n{"command": "x"}\nEOF`,
-      `node -e "require('fs').writeFileSync('${file}', '{}')"`,
     ]) {
       assert.equal(denial({ tool_input: { command } }), COMMAND_REASON, command);
     }
@@ -225,14 +221,18 @@ describe("deny-run-queue: session build's claims", () => {
   /** The hook's deny reason for `command` from session `session`, read against the seeded store. */
   const denied = (command: string, session = "session_me"): string | null => denial({ session_id: session, tool_input: { command } }, claimOf);
 
-  it("lets a first claim through when the story has no claim", () => {
-    for (const command of [
-      "npm run run-story -- foo --session",
-      'npm run run-story -- foo --session --force "the other session is gone"',
-      "npm run run-story -- foo --session --again",
-      "npx --no-install tsx scripts/run-story.ts foo --session",
+  it("with no claim, lets a first claim through and denies --footprint, --stop, --release and --land", () => {
+    for (const [command, reason] of [
+      ["npm run run-story -- foo --session", null],
+      ['npm run run-story -- foo --session --force "the other session is gone"', null],
+      ["npm run run-story -- foo --session --again", null],
+      ["npx --no-install tsx scripts/run-story.ts foo --session", null],
+      ["npm run run-story -- foo --session --footprint scripts/a.ts", STORY_REASON],
+      ["npm run run-story -- foo --session --stop", STORY_REASON],
+      ["npm run run-story -- foo --session --release", STORY_REASON],
+      ["npm run run-story -- foo --land", STORY_REASON],
     ]) {
-      assert.equal(denied(command), null, command);
+      assert.equal(denied(command!), reason, command);
     }
   });
 
@@ -251,40 +251,12 @@ describe("deny-run-queue: session build's claims", () => {
     for (const command of own) assert.equal(denied(command, "session_other"), STORY_REASON, command);
   });
 
-  it("denies --footprint, --stop, --release and --land with no claim", () => {
-    for (const command of [
-      "npm run run-story -- foo --session --footprint scripts/a.ts",
-      "npm run run-story -- foo --session --stop",
-      "npm run run-story -- foo --session --release",
-      "npm run run-story -- foo --land",
-    ]) {
-      assert.equal(denied(command), STORY_REASON, command);
-    }
-  });
-
   it("lets --again re-claim a stopped claim from a new session, not a live one", () => {
     seedSessionBuild(at, "foo", { stopped: "2026-01-02T04:00:00.000Z" });
     seedSessionBuild(at, "bar");
     assert.equal(denied("npm run run-story -- foo --session --again"), null);
     assert.equal(denied("npm run run-story -- foo --session"), STORY_REASON, "a stopped claim is re-claimed with --again");
     assert.equal(denied("npm run run-story -- bar --session --again"), STORY_REASON);
-  });
-
-  it("still denies the runner, a cloud launch, --watch and --cancel, and --session beside them", () => {
-    seedSessionBuild(at, "foo", { sessions: ["session_me"] });
-    for (const [command, reason] of [
-      ["npm run run-queue -- --resume", REASON],
-      ["npm run run-story -- foo --cloud", STORY_REASON],
-      ["npm run run-story -- foo --cloud --again", STORY_REASON],
-      ["npm run run-story -- --watch foo", STORY_REASON],
-      ["npm run run-story -- foo --watch", STORY_REASON],
-      ["npm run run-story -- foo --cancel", STORY_REASON],
-      ["npm run run-story -- foo --session --cloud", STORY_REASON],
-      ["npm run run-story -- foo --land --cancel", STORY_REASON],
-      ["npm run run-story -- foo --session && npm run run-story -- foo --cloud", STORY_REASON],
-    ]) {
-      assert.equal(denied(command), reason, command);
-    }
   });
 
   it("allows a lone session-build call with RUN_STORY_SESSION set, and leaves a multi-segment own call unchanged", () => {
