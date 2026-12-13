@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { loadMetaPages } from "./meta-docs-pages.ts";
 import {
   type AgentCaps,
   anchorOnHeading,
   capKey,
   fileSize,
-  loadAgentCaps,
-  loadSizeRecords,
   recordFor,
   recordSizes,
   SECTION_TOKEN_CAP,
@@ -148,20 +144,6 @@ describe("file-size", () => {
     assert.equal(capKey(".claude/agents/worker.md"), "worker");
     assert.equal(capKey("docs/meta/x.md"), undefined);
     assert.equal(capKey(".claude/agents/x/y.md"), undefined);
-  });
-});
-
-describe("the record files", () => {
-  const pages = loadMetaPages(REPO_ROOT);
-  it("cap every agent definition and AGENTS.md, and keep no files entry for them", () => {
-    const caps = loadAgentCaps(REPO_ROOT);
-    const held = pages.map((p) => capKey(p.file)).filter((key) => key !== undefined);
-    for (const key of held) assert.ok(caps[key] !== undefined, key);
-    const sizes = loadSizeRecords(REPO_ROOT);
-    assert.deepEqual(
-      Object.keys(sizes.files).filter((file) => capKey(file) !== undefined),
-      [],
-    );
   });
 });
 

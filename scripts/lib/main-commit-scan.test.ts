@@ -38,6 +38,8 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "scripts/lib/test-repo.ts": "temp repo",
   // A temp repo made under the system's temp folder: a git scene's, which `npm run record-git` builds and records.
   "scripts/lib/git-record.ts": "temp repo",
+  // A temp repo made under the system's temp folder: a scene's, in which the tests' run-queue world commits each phase's work.
+  "scripts/lib/run-queue-world.ts": "temp repo",
   // The conductor's checkout: `runGenerators`, the generators' output after a unit's merge.
   "scripts/unit-worktree.ts": "conductor's checkout",
 };

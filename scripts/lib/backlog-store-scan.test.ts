@@ -1,6 +1,6 @@
 // Who may reach the backlog's database. SQLite is imported by the store module alone, and the store module only by
-// the modules beside it named `backlog-store-…`, its own test and the migration. Everything else under scripts/
-// reaches the store through one of those modules.
+// the modules beside it named `backlog-store-…`, its own test, the migration and the git scenes. Everything else under
+// scripts/ reaches the store through one of those modules.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -13,7 +13,9 @@ const STORE = "scripts/lib/backlog-store.ts";
 /** The store module's own test and the migration's two files: with the files named `backlog-store-…`, all that may import it. */
 const OWN_TEST = "scripts/lib/backlog-store.test.ts";
 const MIGRATION: readonly string[] = ["scripts/lib/backlog-migrate.ts", "scripts/lib/backlog-migrate.test.ts"];
-const WHO_MAY = "only scripts/lib/backlog-store-*, the store's own test and the migration may";
+const WHO_MAY = "only scripts/lib/backlog-store-*, the store's own test, the migration and the git scenes may";
+/** The git scenes, which build the repos tests replay: like a test's own setup, a scene may make a store or write its version. */
+const SCENES_DIR = "scripts/lib/git-scenes/";
 
 type SourceFile = { path: string; text: string };
 
@@ -34,7 +36,7 @@ function target(from: string, specifier: string): string {
 
 function mayImportStore(path: string): boolean {
   const beside = posix.dirname(path) === posix.dirname(STORE) && posix.basename(path).startsWith("backlog-store-");
-  return beside || path === OWN_TEST || MIGRATION.includes(path);
+  return beside || path === OWN_TEST || MIGRATION.includes(path) || path.startsWith(SCENES_DIR);
 }
 
 /** One line per file that imports SQLite and is not the store module, or imports the store module and may not. */
@@ -72,7 +74,7 @@ function sources(dir: string): SourceFile[] {
 }
 
 describe("the store's importers", () => {
-  it("are the modules named backlog-store-…, its own test and the migration, and SQLite's is the store module alone", () => {
+  it("are the modules named backlog-store-…, its own test, the migration and the git scenes, and SQLite's is the store module alone", () => {
     const files = sources("scripts");
     const store = files.find((file) => file.path === STORE)!;
     // The module that holds the database does import SQLite, so a pass below is not the parser missing it.
@@ -95,6 +97,7 @@ describe("the store's importers", () => {
       { path: "scripts/hooks/lazy.mjs", text: `const sqlite = await import('${SQLITE}');\n` },
       { path: "scripts/lib/backlog-store-clone.ts", text: `import { openStore } from "./backlog-store.ts";\n` },
       { path: "scripts/lib/backlog-store-clone.test.ts", text: `import { createStore } from "./backlog-store.ts";\n` },
+      { path: "scripts/lib/git-scenes/run-queue-park.ts", text: `import { STORE_VERSION } from "../backlog-store.ts";\n` },
       // Not the store's: the name only starts the same, the folder is another, or the module reaches the store directly.
       { path: "scripts/lib/backlog-storefront.ts", text: `import { openStore } from "./backlog-store.ts";\n` },
       { path: "scripts/backlog-store-tool.ts", text: `const { openStore } = require("./lib/backlog-store");\n` },
