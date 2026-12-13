@@ -28,7 +28,7 @@ import { clip } from "./lib/build-output.ts";
 import { cleanGit, type GitResult, type GitRun } from "./lib/git-run.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 import { processCwds } from "./lib/machine-load-checkouts.ts";
-import { applyGc, DEFAULT_IDLE_DAYS, gcLines, liveStories, planGc } from "./lib/worktree-gc.ts";
+import { applyBranches, applyGc, branchLines, DEFAULT_IDLE_DAYS, gcLines, liveStories, planBranches, planGc } from "./lib/worktree-gc.ts";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -538,8 +538,9 @@ export const cli = defineCli({
         "does it. Keeps one a process runs in, one whose story is not done or a session build claims, one locked (a lock\n" +
         "reason with `until YYYY-MM-DD` expires after that day), and one active in the last --days. Reports, never removes,\n" +
         "one with uncommitted changes. Removes the rest: a merged one with its branch, an unmerged one keeping its branch,\n" +
-        "and a detached one no ref holds after saving its commit as `refs/archive/worktrees/<date>/<name>`. With --write it\n" +
-        "then prunes and deletes archive refs older than 90 days. Run by the runner at each launch.",
+        "and a detached one no ref holds after saving its commit as `refs/archive/worktrees/<date>/<name>`. Then deletes each\n" +
+        "merged `unit/`, `run/`, `exp/` or `opt/` branch no worktree uses, keeping one whose story is not done; no other\n" +
+        "branch. With --write it then prunes and deletes archive refs older than 90 days. Run by the runner at each launch.",
       flags: {
         write: { type: "boolean", help: "remove what the list says; without it, only list" },
         days: {
@@ -549,7 +550,7 @@ export const cli = defineCli({
           help: `keep a worktree active in the last N days (default ${DEFAULT_IDLE_DAYS})`,
         },
       },
-      exits: { 0: "listed (and with --write, every removal done)", 1: ["a removal failed (the rest still ran)", gitFailed] },
+      exits: { 0: "listed (and with --write, every removal done)", 1: ["a removal or a branch deletion failed (the rest still ran)", gitFailed] },
     },
     path: {
       summary:
@@ -565,17 +566,25 @@ export const cli = defineCli({
 export function runGc(cwd: string, write: boolean, idleDays: number, gitRun: GitRun = realGit, now = new Date()): number {
   const main = mainRoot(cwd, gitRun);
   const self = checkoutRoot(cwd, gitRun);
-  const entries = planGc({ main, self, now, idleDays, live: liveStories(main), cwds: processCwds("/proc"), gitRun });
+  const live = liveStories(main);
+  const entries = planGc({ main, self, now, idleDays, live, cwds: processCwds("/proc"), gitRun });
   for (const line of gcLines(main, entries)) console.log(line);
   if (!write) {
-    if (entries.some((entry) => entry.action.kind === "remove" || entry.action.kind === "prune")) console.log("dry run: --write to remove");
+    const branches = planBranches(main, live, gitRun);
+    for (const line of branchLines(branches)) console.log(line);
+    const acts = entries.some((entry) => entry.action.kind === "remove" || entry.action.kind === "prune") || branches.some((entry) => entry.action.kind === "delete");
+    if (acts) console.log("dry run: --write to remove");
     return 0;
   }
   const { results, expired } = applyGc(main, entries, now, gitRun);
+  // Planned after the removals, so a branch whose worktree just went is judged as a branch with none.
+  const branches = planBranches(main, live, gitRun);
+  for (const line of branchLines(branches)) console.log(line);
+  const branchResults = applyBranches(main, branches, gitRun);
   for (const ref of expired) console.log(`deleted ${ref}`);
-  const failed = results.filter((result) => !result.ok);
+  const failed = [...results, ...branchResults].filter((result) => !result.ok);
   for (const result of failed) if (!result.ok) console.error(`failed ${result.path}: ${result.error}`);
-  console.log(`removed ${results.length - failed.length} worktree(s)`);
+  console.log(`removed ${results.filter((r) => r.ok).length} worktree(s), deleted ${branchResults.filter((r) => r.ok).length} branch(es)`);
   return failed.length ? 1 : 0;
 }
 

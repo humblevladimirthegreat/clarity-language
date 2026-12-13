@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import { cleanGit } from "./git-run.ts";
 import { commitFiles, testRepo } from "./test-repo.ts";
-import { ARCHIVE_PREFIX, applyGc, archiveRef, gcLines, planGc, type GcOptions } from "./worktree-gc.ts";
+import { ARCHIVE_PREFIX, applyBranches, applyGc, archiveRef, branchLines, gcLines, planBranches, planGc, type GcOptions } from "./worktree-gc.ts";
 
 // test-process: own
 
@@ -99,6 +99,23 @@ describe("worktree gc", () => {
     );
     assert.equal(git(main, "branch", "--list", "merged", "picked", "unmerged", "expired"), "unmerged");
     assert.equal(git(main, "rev-parse", ref), orphan);
+  });
+
+  it("deletes a merged tool branch no worktree uses, and keeps a live story's, an unmerged one and any other", () => {
+    const main = testRepo({ files: { "a.txt": "a\n" } });
+    for (const branch of ["exp/done", "unit/story-a.U1", "feature"]) git(main, "branch", branch);
+    git(main, "worktree", "add", "-b", "exp/open", join(main, "open"));
+    commitFiles(join(main, "open"), { "o.txt": "o\n" });
+    git(main, "worktree", "add", "-b", "exp/used", join(main, "used"));
+    git(main, "worktree", "remove", join(main, "open"));
+    const entries = planBranches(main, options(main, new Date(), 3).live, cleanGit.gitRaw);
+    assert.deepEqual(branchLines(entries), [
+      "delete  branch exp/done (merged into main, no worktree)",
+      "keep    branch exp/open (not merged)",
+      "keep    branch unit/story-a.U1 (story story-a is running)",
+    ]);
+    assert.deepEqual(applyBranches(main, entries, cleanGit.gitRaw), [{ path: "exp/done", ok: true }]);
+    assert.equal(git(main, "branch", "--list", "exp/*", "feature").replace(/[ *+]/g, ""), "exp/open\nexp/used\nfeature");
   });
 
   it("keeps every worktree active within the idle window", () => {

@@ -263,14 +263,61 @@ export function applyGc(main: string, entries: GcEntry[], now: Date, gitRun: Git
 }
 
 
+/** The branch families the repo's tools make; gc deletes a merged branch of these that no worktree uses, and no other branch. */
+export const TOOL_BRANCH_PREFIXES = ["unit/", "run/", "exp/", "opt/"] as const;
+
+/** What gc does with one tool branch no worktree uses. */
+export interface BranchEntry {
+  branch: string;
+  action: { kind: "delete" } | { kind: "keep"; why: string };
+}
+
+/**
+ * What gc does with each tool branch (TOOL_BRANCH_PREFIXES) no worktree uses: deletes a merged one, and keeps one whose
+ * story is not done and one not merged (the branch is then the only record of its work).
+ */
+export function planBranches(main: string, live: LiveStories, gitRun: GitRun): BranchEntry[] {
+  const used = new Set(parseWorktrees(gitOut(main, ["worktree", "list", "--porcelain"], gitRun)).flatMap((entry) => (entry.branch ? [entry.branch] : [])));
+  const refs = TOOL_BRANCH_PREFIXES.map((prefix) => `refs/heads/${prefix}`);
+  const branches = gitOut(main, ["for-each-ref", "--format=%(refname)", ...refs], gitRun).split("\n").filter(Boolean);
+  return branches
+    .map((ref) => ref.slice("refs/heads/".length))
+    .filter((branch) => !used.has(branch))
+    .map((branch): BranchEntry => {
+      const story = [...live.status.keys()].find((id) => branch === `run/${id}` || branch.startsWith(`unit/${id}.`));
+      if (story !== undefined) return { branch, action: { kind: "keep", why: `story ${story} is ${live.status.get(story)}` } };
+      if (merged(main, `refs/heads/${branch}`, gitRun)) return { branch, action: { kind: "delete" } };
+      return { branch, action: { kind: "keep", why: "not merged" } };
+    });
+}
+
+/** One line per branch entry. */
+export function branchLines(entries: BranchEntry[]): string[] {
+  return entries.map(({ branch, action }) => (action.kind === "delete" ? `delete  branch ${branch} (merged into main, no worktree)` : `keep    branch ${branch} (${action.why})`));
+}
+
+/** Deletes the `delete` branches; a failed one is reported and the rest go on. */
+export function applyBranches(main: string, entries: BranchEntry[], gitRun: GitRun): GcResult[] {
+  return entries
+    .filter((entry) => entry.action.kind === "delete")
+    .map(({ branch }) => {
+      const run = git(main, ["branch", "-D", branch], gitRun);
+      return run.ok ? { path: branch, ok: true as const } : { path: branch, ok: false as const, error: `git branch -D ${branch}: ${run.out}` };
+    });
+}
+
 /**
  * gc with --write from the main checkout `main`, as the runner runs it at each launch: the lines of what it removed,
- * reported, pruned or failed to remove, and the archive refs it deleted; the worktrees it keeps go unlogged.
+ * reported, pruned or failed to remove, the branches it deleted, and the archive refs it deleted; what it keeps goes unlogged.
  */
 export function gcAtLaunch(main: string, gitRun: GitRun, now = new Date()): string[] {
-  const entries = planGc({ main, self: main, now, idleDays: DEFAULT_IDLE_DAYS, live: liveStories(main), cwds: processCwds("/proc"), gitRun });
+  const live = liveStories(main);
+  const entries = planGc({ main, self: main, now, idleDays: DEFAULT_IDLE_DAYS, live, cwds: processCwds("/proc"), gitRun });
   const shown = entries.filter((entry) => entry.action.kind !== "keep");
   const { results, expired } = applyGc(main, entries, now, gitRun);
-  const failed = results.flatMap((result) => (result.ok ? [] : [`failed  ${relative(main, result.path)}: ${result.error}`]));
-  return [...gcLines(main, shown), ...failed, ...expired.map((ref) => `deleted ${ref}`)];
+  const branches = planBranches(main, live, gitRun);
+  const branchResults = applyBranches(main, branches, gitRun);
+  const failed = [...results, ...branchResults].flatMap((result) => (result.ok ? [] : [`failed  ${result.path}: ${result.error}`]));
+  const deleted = branches.filter((entry) => entry.action.kind === "delete");
+  return [...gcLines(main, shown), ...branchLines(deleted), ...failed, ...expired.map((ref) => `deleted ${ref}`)];
 }
