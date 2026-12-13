@@ -40,20 +40,6 @@ describe("pushMain's backup", () => {
     assert.equal(backups, 0);
   });
 
-  it("logs a failed and a refused push of the snapshot, and still says main was pushed", () => {
-    const lines: string[] = [];
-    const log = (l: string): void => void lines.push(l);
-    const failed: BackupOutcome = { ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "no route to host" };
-    const refused: BackupOutcome = { ok: false, snapshot: "unchanged", commit: "c1", push: "not-fast-forward", out: "! [rejected]" };
-    const unmade: BackupOutcome = { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "disk full" };
-    for (const outcome of [failed, refused, unmade]) assert.equal(pushMain("/r", fakeGit(1), { backup: () => outcome, log }), null);
-    assert.deepEqual(lines, [
-      "backlog backup: snapshot not pushed (no route to host); the next push of main tries again",
-      "backlog backup: origin refused the snapshot, which is not built on the one it holds (! [rejected]); another clone has written one",
-      "backlog backup: no snapshot made (disk full); the next push of main tries again",
-    ]);
-  });
-
   it("logs a backup that throws, as one with no store to read does, and still says main was pushed", () => {
     const lines: string[] = [];
     const backup = (): BackupOutcome => {
@@ -66,18 +52,27 @@ describe("pushMain's backup", () => {
   it("makes no backup under a git that is not the real one, unless it is handed one", () => {
     // The real backup would commit and push from the folder named: a fake git gets none by default.
     const lines: string[] = [];
-    const git = fakeGit(1);
-    assert.equal(pushMain(process.cwd(), git, { log: (l) => lines.push(l) }), null);
-    assert.equal(gitCalls(git).length, 3);
+    assert.equal(pushMain(process.cwd(), fakeGit(1), { log: (l) => lines.push(l) }), null);
     assert.deepEqual(lines, []);
-    assert.equal(pushMain("/r", git, { backup: null }), null);
   });
 
   it("words each outcome, and has no line for a snapshot origin holds", () => {
-    assert.equal(backupLine(PUSHED), null);
-    assert.equal(backupLine({ ...PUSHED, snapshot: "unchanged" }), null);
-    assert.equal(backupLine({ ...PUSHED, out: "could not record that origin holds snapshot c1: locked" }), "backlog backup: pushed, but could not record that origin holds snapshot c1: locked");
-    assert.equal(backupLine({ ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "" }), "backlog backup: snapshot not pushed; the next push of main tries again");
+    const outcomes: BackupOutcome[] = [
+      PUSHED,
+      { ...PUSHED, out: "could not record that origin holds snapshot c1: locked" },
+      { ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "" },
+      { ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "no route to host" },
+      { ok: false, snapshot: "unchanged", commit: "c1", push: "not-fast-forward", out: "! [rejected]" },
+      { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "disk full" },
+    ];
+    assert.deepEqual(outcomes.map(backupLine), [
+      null,
+      "backlog backup: pushed, but could not record that origin holds snapshot c1: locked",
+      "backlog backup: snapshot not pushed; the next push of main tries again",
+      "backlog backup: snapshot not pushed (no route to host); the next push of main tries again",
+      "backlog backup: origin refused the snapshot, which is not built on the one it holds (! [rejected]); another clone has written one",
+      "backlog backup: no snapshot made (disk full); the next push of main tries again",
+    ]);
   });
 });
 

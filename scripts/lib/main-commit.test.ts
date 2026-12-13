@@ -26,8 +26,7 @@ describe("commitFiles in a real repo", () => {
       writeFileSync(join(root, "c.md"), "c staged\n");
       must(root, "add", "c.md");
       const r = commitFiles(git, root, { writes: [{ path: "a.md", text: "a new\n" }, { path: "dir/new.md", text: "fresh\n" }], message: "answer", pause: noPause });
-      assert.ok(r.ok, JSON.stringify(r));
-      assert.equal(r.commit, must(root, "rev-parse", "HEAD"));
+      assert.deepEqual(r, { ok: true, commit: must(root, "rev-parse", "HEAD") });
       assert.deepEqual(must(root, "show", "--name-only", "--format=", "HEAD").split("\n").sort(), ["a.md", "dir/new.md"]);
       assert.equal(must(root, "show", "HEAD:a.md"), "a new");
       assert.equal(must(root, "diff", "--cached", "--name-only"), "c.md");

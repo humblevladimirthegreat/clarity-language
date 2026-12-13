@@ -28,17 +28,17 @@ function checkout(files: Record<string, string>): RunCheckout {
 }
 
 describe("doneProgress", () => {
-  it("counts the items under *Done items that hold*, a part for its item, of all the story's items", () => {
-    assert.deepEqual(doneProgress(handoff("- D1: holds.\n- D2a: its first part holds."), STORY), { hold: 2, total: 3 });
-  });
-
-  it("counts none for an item named only under *Clusters left*, or under no section", () => {
-    assert.deepEqual(doneProgress(handoff("None yet."), STORY), { hold: 0, total: 3 });
-    assert.deepEqual(doneProgress("# Handoff\n", STORY), { hold: 0, total: 3 });
-  });
-
-  it("gives null for a story with no Done items", () => {
-    assert.equal(doneProgress(handoff("- D1"), "No section.\n"), null);
+  it("counts the items under *Done items that hold*, a part for its item, of all the story's items; null with no Done items", () => {
+    const cases: [string, string, ReturnType<typeof doneProgress>][] = [
+      [handoff("- D1: holds.\n- D2a: its first part holds."), STORY, { hold: 2, total: 3 }],
+      [handoff("None yet."), STORY, { hold: 0, total: 3 }],
+      ["# Handoff\n", STORY, { hold: 0, total: 3 }],
+      [handoff("- D1"), "No section.\n", null],
+    ];
+    assert.deepEqual(
+      cases.map(([text, story]) => doneProgress(text, story)),
+      cases.map(([, , progress]) => progress),
+    );
   });
 });
 

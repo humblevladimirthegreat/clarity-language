@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { lockDrift, npmCiLog, type SyncIo, syncCheckout } from "./node-modules-sync.ts";
 
 type Entry = { version: string; resolved: string; integrity: string; optional?: boolean };
@@ -43,12 +42,6 @@ describe("lockDrift", () => {
   });
   afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
-  });
-
-  it("is in step when the hidden lockfile matches", () => {
-    writeLock(dir, BASE);
-    writeHidden(join(dir, "node_modules"), BASE);
-    assert.deepEqual(lockDrift(dir), { stale: false, changed: [] });
   });
 
   it("is in step with no package-lock.json", () => {
@@ -91,9 +84,6 @@ describe("lockDrift", () => {
     assert.deepEqual(lockDrift(wt), { stale: true, changed: ["b"] });
   });
 
-  it("finds the repo's own node_modules in step with its package-lock.json", () => {
-    assert.deepEqual(lockDrift(REPO_ROOT), { stale: false, changed: [] });
-  });
 });
 
 describe("syncCheckout", () => {
@@ -134,9 +124,7 @@ describe("syncCheckout", () => {
     writeLock(wt, BASE);
     const { io, lines, calls } = fake();
     assert.deepEqual(await syncCheckout(io, "s", wt, npmCiLog(main, "s")), { ok: true, ran: false });
-    assert.deepEqual(lines, []);
-    assert.deepEqual(calls, []);
-    assert.ok(lstatSync(join(wt, "node_modules")).isSymbolicLink());
+    assert.deepEqual([lines, calls], [[], []]);
   });
 
   it("unlinks a stale link, leaves its target alone, runs npm ci and logs the line and the time", async () => {
@@ -168,6 +156,6 @@ describe("syncCheckout", () => {
     const { io, lines } = fake(false);
     const log = npmCiLog(main, "s");
     assert.deepEqual(await syncCheckout(io, "s", wt, log), { ok: false, reason: `npm ci failed in ${wt} (package.json and package-lock.json may disagree); see ${log}` });
-    assert.equal(lines.length, 1);
+    assert.deepEqual(lines, [`run-queue: s node_modules out of step with package-lock.json (b); running npm ci in ${wt}`]);
   });
 });

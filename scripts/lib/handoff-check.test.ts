@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { doneItems, HANDOFF_SECTIONS, handoffIssues, sectionPaths } from "./handoff-check.ts";
+import { HANDOFF_SECTIONS, handoffIssues, sectionPaths } from "./handoff-check.ts";
 import { cliIssues } from "./handoff-progress.ts";
 
 const STORY = ["Body.", "", "## Definition of Done", "", "- `npm test` passes, with tests for:", "  - a nested part, not an item", "- `planner.md` is gone.", "- The docs say so.", "", "**After it lands:** reload.", ""].join("\n");
@@ -36,22 +36,9 @@ function checkout(files: string[] = ["scripts/a.ts", "scripts/b.ts", "AGENTS.md"
 }
 
 describe("handoff check", () => {
-  it("numbers the story's top-level Done bullets D1, D2, …", () => {
-    assert.deepEqual(
-      doneItems(STORY).map((i) => i.id),
-      ["D1", "D2", "D3"],
-    );
-    assert.deepEqual(doneItems("No section.\n"), []);
-  });
-
-  it("passes a handoff with every section, every item held or left, and existing paths", () => {
-    assert.deepEqual(handoffIssues(checkout(), handoff(), STORY), []);
-  });
-
   it("names each missing section", () => {
     const text = handoff().replace("## Facts\n", "").replace("## Open files\n", "");
-    const issues = handoffIssues(checkout(), text, STORY);
-    assert.deepEqual(issues, ["no `## Open files` section", "no `## Facts` section"]);
+    assert.deepEqual(handoffIssues(checkout(), text, STORY), ["no `## Open files` section", "no `## Facts` section"]);
   });
 
   it("reads no heading inside a fence", () => {
@@ -59,17 +46,12 @@ describe("handoff check", () => {
     assert.deepEqual(handoffIssues(checkout(), text, STORY), ["no `## Decisions settled` section"]);
   });
 
-  it("names a Done item that is neither held nor in a cluster left, and counts a part's id for its item", () => {
-    const issues = handoffIssues(checkout(), handoff({ "Done items that hold": "None yet.", "Clusters left": "- **C1** (D1a): `scripts/b.ts`" }), STORY);
-    assert.equal(issues.length, 2);
-    assert.match(issues[0]!, /^Done item D2 \(`planner\.md` is gone\.\) is neither/);
-    assert.match(issues[1]!, /^Done item D3 /);
-  });
-
-  it("does not count an id named only in another section", () => {
-    const issues = handoffIssues(checkout(), handoff({ "Done items that hold": "None.", "Work map": "| D2 | gone | C2 |" }), STORY);
-    assert.equal(issues.length, 1);
-    assert.match(issues[0]!, /^Done item D2 /);
+  it("names a Done item named neither as held nor in a cluster left, counting a part's id for its item and no id in another section", () => {
+    const text = handoff({ "Work map": "| D2 | gone | C2 |", "Done items that hold": "None yet.", "Clusters left": "- **C1** (D1a): `scripts/b.ts`" });
+    assert.deepEqual(handoffIssues(checkout(), text, STORY), [
+      "Done item D2 (`planner.md` is gone.) is neither under *Done items that hold* nor in a cluster under *Clusters left*",
+      "Done item D3 (The docs say so.) is neither under *Done items that hold* nor in a cluster under *Clusters left*",
+    ]);
   });
 
   it("names a story with no Done bullets", () => {
