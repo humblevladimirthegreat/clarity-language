@@ -124,6 +124,8 @@ export const SCENES = defineScenes("engine-diff", {
     ...UNIT,
     run: (c) => {
       const { run, unit, fork, git } = unitOf(c);
+      // Under replay `.git` is an empty folder: the parent's git directory is made for the lock file the wait opens.
+      mkdirSync(join(c.root, ".git", "worktrees", "run-a"), { recursive: true });
       const lock = heavyLockPath(unit, {}, git);
       const flock = busyFlock(() => existsSync(run) && writeRecordIn(run, fork));
       const record = unitRecord(unit, git);
