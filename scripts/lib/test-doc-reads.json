@@ -448,11 +448,11 @@
     "reads": []
   },
   "scripts/lib/git-record.test.ts": {
-    "hash": "803db5e34162",
+    "hash": "93b2f7d99ef8",
     "reads": []
   },
   "scripts/lib/git-replay.test.ts": {
-    "hash": "ee62648a9ce2",
+    "hash": "d01e50f68276",
     "reads": []
   },
   "scripts/lib/git-run.test.ts": {
@@ -1317,6 +1317,10 @@
   },
   "scripts/lib/test-files.test.ts": {
     "hash": "2b362e07874d",
+    "reads": []
+  },
+  "scripts/lib/test-git.test.ts": {
+    "hash": "b5d5d39f3a74",
     "reads": []
   },
   "scripts/lib/test-hooks.test.ts": {

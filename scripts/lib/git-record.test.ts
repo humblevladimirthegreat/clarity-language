@@ -16,6 +16,12 @@ const SCENES = defineScenes("demo", {
     },
     run: ({ root, git }) => [git(root, "rev-parse", "--show-toplevel"), git(root, "status", "--porcelain"), git(root, "rev-parse", "HEAD"), git(root, "rev-parse", "nope")],
   },
+  /** A clone whose bare origin holds its commit: the remote's URL, and origin's own `main`. */
+  remote: {
+    repo: { files: { "a.md": "a\n" } },
+    origin: true,
+    run: ({ root, origin, git }) => [git(root, "remote", "get-url", "origin"), git(origin!, "rev-parse", "--is-bare-repository")],
+  },
 });
 
 describe("recordScene", () => {
@@ -31,6 +37,11 @@ describe("recordScene", () => {
       { runner: "git", cwd: "<root>", args: ["rev-parse", "HEAD"], ok: true, out: head, tree },
       { runner: "git", cwd: "<root>", args: ["rev-parse", "nope"], ok: false, out: recorded.calls[3]!.out, reason: "no-such-ref", tree },
     ]);
+  });
+
+  it("records a scene's origin as a placeholder of its own, in a folder and in an output", () => {
+    const { calls } = recordScene(SCENES.scenes.remote);
+    assert.deepEqual(calls.map((c) => [c.cwd, c.out]), [["<root>", "<origin>"], ["<origin>", "true"]]);
   });
 
   it("refuses a vary rule that hides a whole output", () => {

@@ -10,20 +10,20 @@ import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import type { GitInputRun, GitResult, GitRun } from "./git-run.ts";
-import { callLine, filesHash, type Recording, readRecording, recordCommand, ROOT_MARK, type RunnerName, type Scene, type SceneSet, TMP_MARK, treeFiles } from "./git-scene.ts";
+import { callLine, filesHash, markFolders, ORIGIN_MARK, type Recording, readRecording, recordCommand, ROOT_MARK, type RunnerName, type Scene, type SceneSet, TMP_MARK, treeFiles } from "./git-scene.ts";
 
 /** Every folder a replay made, removed when the process exits. */
 const made: string[] = [];
 
-function replayDir(): string {
+function replayDir(prefix = "git-replay-"): string {
   if (made.length === 0) process.once("exit", () => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "git-replay-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
   made.push(dir);
   return dir;
 }
 
-/** What a scene's run returned, and the folder it ran in. */
-export type Replayed<T> = { result: T; root: string };
+/** What a scene's run returned, the folder it ran in, and its origin's folder when it has one. */
+export type Replayed<T> = { result: T; root: string; origin?: string };
 
 /**
  * Runs scene `name` of `set` on its recording (by default the module's file in `scripts/lib/git-answers/`), and gives
@@ -37,10 +37,15 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   const fix = `if the module's git commands or the files it writes changed, run ${recordCommand(set.module)}`;
   const recorded = recording.scenes[name];
   if (!recorded) throw new Error(`no recording of scene "${name}" of ${set.module}: run ${recordCommand(set.module)}`);
+  const scene = set.scenes[name]!;
   const root = replayDir();
+  const origin = scene.origin ? replayDir("git-replay-origin-") : undefined;
   const tmp = realpathSync(tmpdir());
-  const unmark = (text: string): string => text.replaceAll(ROOT_MARK, root).replaceAll(TMP_MARK, tmp);
-  const mark = (text: string): string => text.replaceAll(root, ROOT_MARK).replaceAll(tmp, TMP_MARK);
+  const unmark = (text: string): string => {
+    const t = text.replaceAll(ROOT_MARK, root);
+    return (origin === undefined ? t : t.replaceAll(ORIGIN_MARK, origin)).replaceAll(TMP_MARK, tmp);
+  };
+  const mark = (text: string): string => markFolders(text, root, origin, tmp);
   for (const [path, text] of Object.entries(recorded.tree.files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), unmark(text));
@@ -48,7 +53,6 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   if (recorded.tree.dotGit === "folder") mkdirSync(join(root, ".git"));
   else if (recorded.tree.dotGit !== "none") writeFileSync(join(root, ".git"), unmark(recorded.tree.dotGit.file));
 
-  const scene = set.scenes[name]!;
   /** A file's text as the recorder hashed it: the placeholders, then the scene's vary rules. */
   const norm = (text: string): string => (scene.vary ?? []).reduce((t, v) => t.replace(v.pattern, v.as), mark(text));
   let next = 0;
@@ -76,6 +80,7 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   try {
     result = scene.run({
       root,
+      ...(origin === undefined ? {} : { origin }),
       git: run("git"),
       gitRaw: run("gitRaw"),
       gitInput: runInput("gitInput"),
@@ -87,5 +92,5 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   if (mismatch) throw mismatch;
   if (next < recorded.calls.length)
     throw new Error(`git replay of ${set.module}, scene "${name}": ${recorded.calls.length - next} recorded calls never made, the first ${callLine(recorded.calls[next]!)}; ${fix}`);
-  return { result, root };
+  return { result, root, ...(origin === undefined ? {} : { origin }) };
 }

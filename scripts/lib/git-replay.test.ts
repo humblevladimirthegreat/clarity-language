@@ -15,6 +15,7 @@ const SCENES = defineScenes("demo", {
   folder: { run: ({ root, git }) => git(join(root, "sub"), "rev-parse", "--show-toplevel") },
   raw: { run: ({ root, gitRaw }) => gitRaw(root, "rev-parse", "--show-toplevel") },
   once: { run: ({ root, git }) => git(root, "rev-parse", "--show-toplevel") },
+  remote: { repo: { files: { "a.md": "a\n" } }, origin: true, run: ({ origin, git }) => git(origin!, "rev-parse", "--git-dir") },
   /** Reads the top level, edits `a.md`, and reads it again. */
   writes: {
     run: ({ root, git }) => {
@@ -61,6 +62,12 @@ describe("replay", () => {
     assert.deepEqual(result, [{ ok: true, out: root }, { ok: false, out: "fatal: bad", reason: "other" }]);
     assert.equal(readFileSync(join(root, "a.md"), "utf8"), `in ${root}\n`);
     assert.ok(statSync(join(root, ".git")).isDirectory());
+  });
+
+  it("puts a scene's origin folder back for its placeholder, in a folder and an output", () => {
+    const { result, origin } = replay(SCENES, "remote", recording([{ ...TOP, cwd: "<origin>", args: ["rev-parse", "--git-dir"], out: "<origin>" }]));
+    assert.ok(origin && statSync(origin).isDirectory());
+    assert.deepEqual(result, { ok: true, out: origin });
   });
 
   it("fails on a call that differs from the recorded one, in its arguments, input, folder or runner, naming both and the fix", () => {
