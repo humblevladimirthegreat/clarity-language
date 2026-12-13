@@ -435,12 +435,24 @@
     "hash": "4e576120f5ca",
     "reads": []
   },
+  "scripts/lib/git-answers.test.ts": {
+    "hash": "1b27011ce292",
+    "reads": []
+  },
   "scripts/lib/git-line-stats.test.ts": {
     "hash": "487cbaaa5409",
     "reads": []
   },
   "scripts/lib/git-mock.test.ts": {
     "hash": "621356246f7a",
+    "reads": []
+  },
+  "scripts/lib/git-record.test.ts": {
+    "hash": "9efe3f23b441",
+    "reads": []
+  },
+  "scripts/lib/git-replay.test.ts": {
+    "hash": "4025f7790215",
     "reads": []
   },
   "scripts/lib/git-run.test.ts": {

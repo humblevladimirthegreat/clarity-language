@@ -1,0 +1,212 @@
+/**
+ * Records a module's git scenes on real git (`git-scene.ts`): builds each scene's repo, runs its setup, snapshots the
+ * working tree, and runs its run on runners that keep each call and git's answer, with the repo's path and the temp
+ * folder replaced by placeholders. `compareRecordings` says how a fresh recording differs from the file's, for
+ * `npm run record-git -- --check`. Only `npm run record-git` and its own test run this: a test replays instead.
+ */
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+
+import { type GitEnv, type GitInputRun, type GitResult, type GitRun, GIT_LOCATION_VARS, gitWithEnv } from "./git-run.ts";
+import {
+  ANSWERS_DIR,
+  callLine,
+  type RecordedCall,
+  type RecordedScene,
+  type RecordedTree,
+  type Recording,
+  type RunnerName,
+  type Scene,
+  type SceneRunners,
+  type SceneSet,
+  readRecording,
+  recordingText,
+  ROOT_MARK,
+  SCENES_DIR,
+  sceneHash,
+  TMP_MARK,
+  type Vary,
+} from "./git-scene.ts";
+import { testRepo, writeFiles } from "./test-repo.ts";
+
+/** The dates of every commit a recording makes, so its commit and tree ids are the same on every run. */
+export const RECORD_DATES: GitEnv = { GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z", GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z" };
+
+/** The git version that records, as `git --version` prints it. */
+export function gitVersion(): string {
+  const r = gitWithEnv({}).git(tmpdir(), "--version");
+  if (!r.ok) throw new Error(`git --version failed: ${r.out}`);
+  return r.out;
+}
+
+/** `text` with the root and the temp folder as placeholders, then each rule of `vary` applied. */
+function normaliser(root: string, vary: readonly Vary[]): (text: string) => string {
+  const tmp = realpathSync(tmpdir());
+  return (text) => vary.reduce((t, v) => t.replace(v.pattern, v.as), text.replaceAll(root, ROOT_MARK).replaceAll(tmp, TMP_MARK));
+}
+
+/** Throws when a rule of `vary` turns all of a non-empty output into its placeholder: a rule may hide a part, never the whole. */
+function refuseWholeOutput(vary: readonly Vary[], out: string, args: string[]): void {
+  for (const v of vary) {
+    if (out.trim() !== "" && out.replace(v.pattern, v.as).trim() === v.as.trim())
+      throw new Error(`the vary rule ${v.pattern} (${v.why}) hides the whole output of git ${args.join(" ")}: a rule may replace a part of it only`);
+  }
+}
+
+/** The working tree at `root`: its `.git`, and every other file's text by its path from the root. */
+function snapshot(root: string, norm: (text: string) => string): RecordedTree {
+  const files: Record<string, string> = {};
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (dir === root && entry.name === ".git") continue;
+      if (entry.isDirectory()) walk(path);
+      else files[relative(root, path)] = norm(readFileSync(path, "utf8"));
+    }
+  };
+  walk(root);
+  let dotGit: RecordedTree["dotGit"] = "none";
+  try {
+    dotGit = lstatSync(join(root, ".git")).isDirectory() ? "folder" : { file: norm(readFileSync(join(root, ".git"), "utf8")) };
+  } catch (e) { // fallback: no `.git` is the "none" the recording says
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+  }
+  return { dotGit, files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) };
+}
+
+/** Runs one scene on real git and gives its recording. */
+export function recordScene(scene: Scene): RecordedScene {
+  const vary = scene.vary ?? [];
+  const root = scene.repo === null ? realpathSync(mkdtempSync(join(tmpdir(), "git-scene-"))) : testRepo({ ...scene.repo, env: { ...scene.repo?.env, ...RECORD_DATES } });
+  try {
+    const setupGit = gitWithEnv(RECORD_DATES).git;
+    const must = (...args: string[]): string => {
+      const r = setupGit(root, ...args);
+      if (!r.ok) throw new Error(`scene setup: git ${args.join(" ")} failed (${r.reason}): ${r.out}`);
+      return r.out;
+    };
+    scene.setup?.({
+      root,
+      git: must,
+      write: (files) => writeFiles(root, files),
+      commit: (files, message = "edit") => {
+        writeFiles(root, files);
+        must("add", "-A");
+        must("commit", "-q", "--allow-empty", "-m", message);
+      },
+    });
+    const norm = normaliser(root, vary);
+    const tree = snapshot(root, norm);
+    const calls: RecordedCall[] = [];
+    const keep = (runner: RunnerName, cwd: string, args: string[], input: string | undefined, r: GitResult): GitResult => {
+      refuseWholeOutput(vary, r.out, args);
+      calls.push({
+        runner,
+        cwd: norm(cwd),
+        args: args.map(norm),
+        ...(input === undefined ? {} : { input: norm(input) }),
+        ok: r.ok,
+        out: norm(r.out),
+        ...(r.ok ? {} : { reason: r.reason }),
+      });
+      return r;
+    };
+    const wrap = (name: RunnerName, run: GitRun): GitRun => (cwd, ...args) => keep(name, cwd, args, undefined, run(cwd, ...args));
+    const wrapInput = (name: RunnerName, run: GitInputRun): GitInputRun => (cwd, input, ...args) => keep(name, cwd, args, input, run(cwd, input, ...args));
+    const plain = gitWithEnv(RECORD_DATES);
+    const clean = gitWithEnv({ ...RECORD_DATES, ...Object.fromEntries(GIT_LOCATION_VARS.map((v) => [v, undefined])) });
+    const runners: SceneRunners = {
+      git: wrap("git", plain.git),
+      gitRaw: wrap("gitRaw", plain.gitRaw),
+      gitInput: wrapInput("gitInput", plain.gitInput),
+      clean: { git: wrap("clean.git", clean.git), gitRaw: wrap("clean.gitRaw", clean.gitRaw), gitInput: wrapInput("clean.gitInput", clean.gitInput) },
+    };
+    scene.run({ ...runners, root });
+    return { tree, calls };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+/** Records every scene of `set`; `sceneText` is its scene file's text, whose hash the recording keeps. */
+export function recordScenes(set: SceneSet, sceneText: string, version = gitVersion()): Recording {
+  const scenes: Record<string, RecordedScene> = {};
+  for (const [name, scene] of Object.entries(set.scenes)) {
+    try {
+      scenes[name] = recordScene(scene);
+    } catch (e) { // fallback: rethrown with the scene's name, so the user knows which scene to fix
+      throw new Error(`recording scene "${name}" of ${set.module}: ${(e as Error).message}`, { cause: e });
+    }
+  }
+  return { git: version, sceneHash: sceneHash(sceneText), scenes };
+}
+
+/** A call's answer as a line. */
+const answerLine = (c: RecordedCall): string => `${c.ok ? "ok" : `failed (${c.reason})`}: ${JSON.stringify(c.out)}`;
+
+/**
+ * How `fresh` differs from `recorded`, one line a difference: the git version, a scene added or gone, its working
+ * tree, and its first call that differs (in what was run, or in git's answer), with both sides.
+ */
+export function compareRecordings(module: string, recorded: Recording, fresh: Recording): string[] {
+  const lines: string[] = [];
+  if (recorded.git !== fresh.git) lines.push(`${module}: recorded with ${recorded.git}, and this is ${fresh.git}`);
+  for (const name of Object.keys(recorded.scenes)) if (!(name in fresh.scenes)) lines.push(`${module}, scene "${name}": recorded, and no longer a scene`);
+  for (const [name, now] of Object.entries(fresh.scenes)) {
+    const was = recorded.scenes[name];
+    if (!was) {
+      lines.push(`${module}, scene "${name}": not recorded`);
+      continue;
+    }
+    if (!isDeepStrictEqual(was.tree, now.tree)) lines.push(`${module}, scene "${name}": the working tree after the setup differs`);
+    const n = Math.max(was.calls.length, now.calls.length);
+    for (let i = 0; i < n; i++) {
+      const a = was.calls[i];
+      const b = now.calls[i];
+      if (isDeepStrictEqual(a, b)) continue;
+      const at = `${module}, scene "${name}", call ${i + 1}`;
+      if (!a) lines.push(`${at}: ${callLine(b!)}, past the end of the recording`);
+      else if (!b) lines.push(`${at}: ${callLine(a)} is recorded, and no longer run`);
+      else if (callLine(a) !== callLine(b)) lines.push(`${at}: recorded ${callLine(a)}, now ${callLine(b)}`);
+      else lines.push(`${at}: ${callLine(a)}\n  recorded ${answerLine(a)}\n  now      ${answerLine(b)}`);
+      break;
+    }
+  }
+  return lines;
+}
+
+/** The modules that have a scene file, by name. */
+export function sceneModules(dir = SCENES_DIR): string[] {
+  return readdirSync(dir).filter((f) => f.endsWith(".ts")).map((f) => f.slice(0, -3)).sort();
+}
+
+/**
+ * Records each module's scenes and writes its recording; with `check`, writes nothing and gives each difference from
+ * the recorded file instead (`compareRecordings`). `failed` is true when a check found one.
+ */
+export async function recordModules(modules: readonly string[], check: boolean, dirs = { scenes: SCENES_DIR, answers: ANSWERS_DIR }): Promise<{ lines: string[]; failed: boolean }> {
+  const version = gitVersion();
+  const lines: string[] = [];
+  let failed = false;
+  for (const module of modules) {
+    const file = join(dirs.scenes, `${module}.ts`);
+    if (!existsSync(file)) throw new Error(`no scene file for ${module}: ${file}`);
+    const set = ((await import(pathToFileURL(file).href)) as { SCENES?: SceneSet }).SCENES;
+    if (!set || set.module !== module) throw new Error(`${file} exports no SCENES for module ${module}`);
+    const fresh = recordScenes(set, readFileSync(file, "utf8"), version);
+    const target = join(dirs.answers, `${module}.json`);
+    if (check) {
+      const diffs = existsSync(target) ? compareRecordings(module, readRecording(module, dirs.answers), fresh) : [`${module}: not recorded`];
+      lines.push(...(diffs.length ? diffs : [`${module}: matches its recording`]));
+      failed ||= diffs.length > 0;
+    } else {
+      mkdirSync(dirs.answers, { recursive: true });
+      writeFileSync(target, recordingText(fresh));
+      lines.push(`${module}: recorded ${Object.keys(fresh.scenes).length} scenes, ${Object.values(fresh.scenes).reduce((n, s) => n + s.calls.length, 0)} calls`);
+    }
+  }
+  return { lines, failed };
+}
