@@ -53,13 +53,13 @@ export type Ignore = { path: string; why: string };
  * One scene: the repo it starts from (`testRepo`'s options; `null` for a folder that is no repo), with `origin` a bare
  * remote holding its first commit that `main` tracks, as `testClone` makes (the repo then needs `files`), the setup that
  * builds the rest with real git (run only when recording, and not recorded), and the run, whose git calls are
- * recorded and replayed. The run returns what the test asserts on.
+ * recorded and replayed. The run returns what the test asserts on, or a promise of it (`replayAsync`).
  */
 export type Scene<T = unknown> = {
   repo?: TestRepoOptions | null;
   origin?: boolean;
   setup?: (s: SceneSetup) => void;
-  run: (c: SceneContext) => T;
+  run: (c: SceneContext) => T | Promise<T>;
   vary?: readonly Vary[];
   ignore?: readonly Ignore[];
 };

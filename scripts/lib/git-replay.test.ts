@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { replay } from "./git-replay.ts";
+import { replay, replayAsync } from "./git-replay.ts";
 import { defineScenes, filesHash, type RecordedCall, type Recording } from "./git-scene.ts";
 
 /** A scene that reads the top level, then hashes its input, and gives both outputs. */
@@ -15,6 +15,19 @@ const SCENES = defineScenes("demo", {
   folder: { run: ({ root, git }) => git(join(root, "sub"), "rev-parse", "--show-toplevel") },
   raw: { run: ({ root, gitRaw }) => gitRaw(root, "rev-parse", "--show-toplevel") },
   once: { run: ({ root, git }) => git(root, "rev-parse", "--show-toplevel") },
+  /** Reads the top level, waits, and reads it again. */
+  later: {
+    run: async ({ root, git }) => {
+      const before = git(root, "rev-parse", "--show-toplevel");
+      await new Promise((resolve) => setImmediate(resolve));
+      return [before, git(root, "rev-parse", "--show-toplevel")];
+    },
+  },
+  /** Reads a folder whose name differs from run to run, which a vary rule names. */
+  varied: {
+    vary: [{ pattern: /run-\d+/g, as: "run-<n>", why: "a folder named by the time" }],
+    run: ({ root, git }) => git(join(root, `run-${Date.now()}`), "rev-parse", "--show-toplevel"),
+  },
   remote: { repo: { files: { "a.md": "a\n" } }, origin: true, run: ({ origin, git }) => git(origin!, "rev-parse", "--git-dir") },
   /** Reads the top level, edits `a.md`, and reads it again. */
   writes: {
@@ -68,6 +81,18 @@ describe("replay", () => {
     const { result, origin } = replay(SCENES, "remote", recording([{ ...TOP, cwd: "<origin>", args: ["rev-parse", "--git-dir"], out: "<origin>" }]));
     assert.ok(origin && statSync(origin).isDirectory());
     assert.deepEqual(result, { ok: true, out: origin });
+  });
+
+  it("replays a scene whose run awaits between its calls, and refuses it to the synchronous replay", async () => {
+    const { result, root } = await replayAsync(SCENES, "later", recording([TOP, TOP]));
+    assert.deepEqual(result, [{ ok: true, out: root }, { ok: true, out: root }]);
+    assert.throws(() => replay(SCENES, "later", recording([TOP, TOP])), /^Error: scene "later" of demo returns a promise: replay it with replayAsync$/);
+    await assert.rejects(replayAsync(SCENES, "later", recording([TOP])), /call 2: git rev-parse --show-toplevel \(in <root>\), past the end of the recording/);
+  });
+
+  it("matches a call after the scene's vary rules, as the recorder kept it", () => {
+    const { result, root } = replay(SCENES, "varied", recording([{ ...TOP, cwd: "<root>/run-<n>" }]));
+    assert.deepEqual(result, { ok: true, out: root });
   });
 
   it("fails on a call that differs from the recorded one, in its arguments, input, folder or runner, naming both and the fix", () => {

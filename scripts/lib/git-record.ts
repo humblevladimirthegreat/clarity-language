@@ -75,8 +75,8 @@ function snapshot(root: string, ignore: readonly Ignore[], norm: (text: string) 
   return { dotGit, files: treeFiles(root, ignore, norm) };
 }
 
-/** Runs one scene on real git and gives its recording. */
-export function recordScene(scene: Scene): RecordedScene {
+/** Runs one scene on real git and gives its recording, once its run has settled. */
+export async function recordScene(scene: Scene): Promise<RecordedScene> {
   const vary = scene.vary ?? [];
   if (scene.origin && (scene.repo === null || !scene.repo?.files)) throw new Error("a scene with an origin needs repo files, as testClone does");
   const repo = { ...scene.repo, env: { ...scene.repo?.env, ...RECORD_DATES } };
@@ -137,7 +137,7 @@ export function recordScene(scene: Scene): RecordedScene {
       gitInput: wrapInput("gitInput", plain.gitInput),
       clean: { git: wrap("clean.git", clean.git), gitRaw: wrap("clean.gitRaw", clean.gitRaw), gitInput: wrapInput("clean.gitInput", clean.gitInput) },
     };
-    scene.run({ ...runners, root, ...(origin === undefined ? {} : { origin }) });
+    await scene.run({ ...runners, root, ...(origin === undefined ? {} : { origin }) });
     return { tree, calls };
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -146,11 +146,11 @@ export function recordScene(scene: Scene): RecordedScene {
 }
 
 /** Records every scene of `set`; `sceneText` is its scene file's text, whose hash the recording keeps. */
-export function recordScenes(set: SceneSet, sceneText: string, version = gitVersion()): Recording {
+export async function recordScenes(set: SceneSet, sceneText: string, version = gitVersion()): Promise<Recording> {
   const scenes: Record<string, RecordedScene> = {};
   for (const [name, scene] of Object.entries(set.scenes)) {
     try {
-      scenes[name] = recordScene(scene);
+      scenes[name] = await recordScene(scene);
     } catch (e) { // fallback: rethrown with the scene's name, so the user knows which scene to fix
       throw new Error(`recording scene "${name}" of ${set.module}: ${(e as Error).message}`, { cause: e });
     }
@@ -211,7 +211,7 @@ export async function recordModules(modules: readonly string[], check: boolean, 
     if (!existsSync(file)) throw new Error(`no scene file for ${module}: ${file}`);
     const set = ((await import(pathToFileURL(file).href)) as { SCENES?: SceneSet }).SCENES;
     if (!set || set.module !== module) throw new Error(`${file} exports no SCENES for module ${module}`);
-    const fresh = recordScenes(set, readFileSync(file, "utf8"), version);
+    const fresh = await recordScenes(set, readFileSync(file, "utf8"), version);
     const target = join(dirs.answers, `${module}.json`);
     if (check) {
       const diffs = existsSync(target) ? compareRecordings(module, readRecording(module, dirs.answers), fresh) : [`${module}: not recorded`];
