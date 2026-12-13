@@ -2219,3 +2219,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
+
+### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
+
+- **Tier:** unattended
+- **Applied:** 2026-12-13, `38211b6b9`, `tips-from_lean-tests-trim-workflow.md` #3 (sketch 3a)
+- **Cause:** after rebasing a story's branch onto `main`, the session checked each unit's files against main's changes with a hand-written loop whose unquoted `$f` zsh passes as one argument, so every unit read as clear; five resumed leaves later came back only to settle cherry-pick conflicts (about 1.85M weighted tokens)
+- **Change:** `scripts/unit-worktree.ts` (`list --overlap` adds each unit's commits behind the current branch since its fork point and the files both change, committed or not, one indented line each), `scripts/unit-worktree.test.ts`
+- **Expected:** about 1.6M weighted tokens and 4 critical-path minutes per run whose branch moves on under its units, once owners rebase the overlapping units before resuming their leaves
+- **Watch:** owners and sessions that rebase a story's branch while units are open: whether they run `unit-worktree -- list --overlap` rather than a hand-written diff loop, and whether a unit it reported clear still stopped `merge` at a conflict
+- **Harm:** a unit `list --overlap` reported with no overlapping files whose merge stopped at a conflict, or an owner that took a clear report as leave to skip rebasing a unit that is behind
+- **Probe:** `bash /git -C \S*worktrees\S* rebase/` or `bash /unit-worktree -- list --overlap/`
+- **Status:** trial
+- **Runs:**
