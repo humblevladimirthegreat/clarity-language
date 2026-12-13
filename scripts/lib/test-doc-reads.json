@@ -392,7 +392,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-scan.test.ts": {
-    "hash": "c56f1ebdfbc4",
+    "hash": "47e8346cd6d2",
     "reads": []
   },
   "scripts/lib/backlog-store-seed.test.ts": {
@@ -961,7 +961,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "470a4ea55057",
+    "hash": "ff46ac1b3691",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
@@ -1000,54 +1000,8 @@
     "reads": []
   },
   "scripts/lib/meta-docs-shape.test.ts": {
-    "hash": "cb63bcb33450",
-    "reads": [
-      "AGENTS.md",
-      "docs/meta/ageben-spec.md",
-      "docs/meta/agents-md.md",
-      "docs/meta/claritish-editor-data.md",
-      "docs/meta/claritish-style.md",
-      "docs/meta/code-layout.md",
-      "docs/meta/doc-style.md",
-      "docs/meta/feature-criteria.md",
-      "docs/meta/flashcards.md",
-      "docs/meta/glosses.md",
-      "docs/meta/grammar-docs.md",
-      "docs/meta/grammar-tables.md",
-      "docs/meta/interpreter.md",
-      "docs/meta/language-name.md",
-      "docs/meta/learning-levels.md",
-      "docs/meta/meta-docs.md",
-      "docs/meta/mind-map.md",
-      "docs/meta/orientation-style.md",
-      "docs/meta/parser-pipeline.md",
-      "docs/meta/procedures/backlog.md",
-      "docs/meta/procedures/cheat-sheets.md",
-      "docs/meta/procedures/cloud-runs.md",
-      "docs/meta/procedures/conducting.md",
-      "docs/meta/procedures/drill-generation.md",
-      "docs/meta/procedures/english-helper-eval.md",
-      "docs/meta/procedures/english-helper.md",
-      "docs/meta/procedures/ideas.md",
-      "docs/meta/procedures/implementation-experiments.md",
-      "docs/meta/procedures/lexicon.md",
-      "docs/meta/procedures/optimizations.md",
-      "docs/meta/procedures/planning.md",
-      "docs/meta/procedures/queues.md",
-      "docs/meta/procedures/read-ageben.md",
-      "docs/meta/procedures/restructure-sittings.md",
-      "docs/meta/procedures/retie.md",
-      "docs/meta/procedures/runs.md",
-      "docs/meta/procedures/session-builds.md",
-      "docs/meta/procedures/standing-epics.md",
-      "docs/meta/realizer.md",
-      "docs/meta/releases.md",
-      "docs/meta/site-redirects.md",
-      "docs/meta/solver.md",
-      "docs/meta/testing.md",
-      "docs/meta/translation-exercises.md",
-      "docs/meta/wizard-game.md"
-    ]
+    "hash": "615890f6dd99",
+    "reads": []
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
     "hash": "88ff3fa37460",
@@ -1269,7 +1223,7 @@
     "reads": []
   },
   "scripts/lib/run-story-fire.test.ts": {
-    "hash": "8fa715d17c9c",
+    "hash": "7616c1a691f4",
     "reads": []
   },
   "scripts/lib/run-story-land.test.ts": {
