@@ -84,7 +84,7 @@
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "297485f242ab",
+    "hash": "731e942ce5a6",
     "reads": []
   },
   "scripts/fold-run-state.test.ts": {
@@ -305,7 +305,7 @@
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
-    "hash": "e9ad888d3750",
+    "hash": "f5e9a89f77ab",
     "reads": []
   },
   "scripts/lib/backlog-standing.test.ts": {
@@ -313,7 +313,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-backup.test.ts": {
-    "hash": "582ca65c2e81",
+    "hash": "08627e817031",
     "reads": []
   },
   "scripts/lib/backlog-store-branch.test.ts": {
@@ -321,11 +321,11 @@
     "reads": []
   },
   "scripts/lib/backlog-store-cli.test.ts": {
-    "hash": "3adfc5440fba",
+    "hash": "38f882b64f36",
     "reads": []
   },
   "scripts/lib/backlog-store-clone.test.ts": {
-    "hash": "c69588b7dcff",
+    "hash": "55b55a829427",
     "reads": []
   },
   "scripts/lib/backlog-store-cloud.test.ts": {
@@ -440,7 +440,7 @@
     "reads": []
   },
   "scripts/lib/git-line-stats.test.ts": {
-    "hash": "487cbaaa5409",
+    "hash": "37ba1436d548",
     "reads": []
   },
   "scripts/lib/git-mock.test.ts": {
@@ -448,15 +448,15 @@
     "reads": []
   },
   "scripts/lib/git-record.test.ts": {
-    "hash": "93b2f7d99ef8",
+    "hash": "c2ce687a28c2",
     "reads": []
   },
   "scripts/lib/git-replay.test.ts": {
-    "hash": "d01e50f68276",
+    "hash": "d37b47f645ab",
     "reads": []
   },
   "scripts/lib/git-run.test.ts": {
-    "hash": "f2d742ab00ea",
+    "hash": "1289796595de",
     "reads": []
   },
   "scripts/lib/handoff-check.test.ts": {
@@ -467,12 +467,8 @@
     "hash": "bc65bd938ab0",
     "reads": []
   },
-  "scripts/lib/heavy-lock-repo.test.ts": {
-    "hash": "850ce162a6f4",
-    "reads": []
-  },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "0ff810a1c154",
+    "hash": "7997ff1c5b60",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -1055,7 +1051,7 @@
     "reads": []
   },
   "scripts/lib/push-main.test.ts": {
-    "hash": "1d3d972b6d8b",
+    "hash": "5cd5c1b6a177",
     "reads": []
   },
   "scripts/lib/reload-command.test.ts": {
@@ -1328,7 +1324,7 @@
     "reads": []
   },
   "scripts/lib/test-repo.test.ts": {
-    "hash": "ecd42f10b442",
+    "hash": "0af02ab5f598",
     "reads": []
   },
   "scripts/lib/test-shards.test.ts": {
@@ -1380,11 +1376,11 @@
     "reads": []
   },
   "scripts/lib/unit-baseline.test.ts": {
-    "hash": "795a761b50d7",
+    "hash": "f46bb10ea52b",
     "reads": []
   },
   "scripts/lib/unit-cap.test.ts": {
-    "hash": "a5f8285150d6",
+    "hash": "9b0ada79ba46",
     "reads": []
   },
   "scripts/lib/usage-latest.test.ts": {
@@ -1396,15 +1392,11 @@
     "reads": []
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "3477e3fcd941",
-    "reads": []
-  },
-  "scripts/lib/verify-snapshot-repo.test.ts": {
-    "hash": "5d8550bf9fc1",
+    "hash": "6957b78a817e",
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "c6f54f8477ee",
+    "hash": "653976dba1ff",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1412,7 +1404,7 @@
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
-    "hash": "d7e21d7dfb30",
+    "hash": "c770d4a65680",
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {
