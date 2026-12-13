@@ -82,9 +82,9 @@ export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
 /**
  * Every job for a scope: spoiler-blank padding on the changed pages, the lints, then `lint ageben`
  * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files,
- * in `testShards` shards: one beside a wave's other checks, more when the machine is free.
+ * in one shard, so several scoped checks fit beside each other and a full run.
  */
-export function scopedJobs(scope: ChangedScope, testShards = "1"): ScopedJob[] {
+export function scopedJobs(scope: ChangedScope): ScopedJob[] {
   const tsx = "node_modules/.bin/tsx";
   // The pages are repo-relative: an empty INIT_CWD makes a `path` argument resolve against the job's cwd, not where npm ran.
   const atCwd = { INIT_CWD: "" };
@@ -93,13 +93,13 @@ export function scopedJobs(scope: ChangedScope, testShards = "1"): ScopedJob[] {
   const jobs = [...pad, ...LINT_JOBS.filter(runs)];
   if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
   else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages], env: atCwd });
-  if (scope.tests.length) jobs.push(testJob(scope.tests, testShards));
+  if (scope.tests.length) jobs.push(testJob(scope.tests));
   return jobs;
 }
 
-/** The `test` job on some test files, in `testShards` shards, logged raw so its keys match the build's. */
-export function testJob(tests: readonly string[], testShards = "1"): ScopedJob {
-  return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: testShards } };
+/** The `test` job on some test files, in one shard, logged raw so its keys match the build's. */
+export function testJob(tests: readonly string[]): ScopedJob {
+  return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } };
 }
 
 /**

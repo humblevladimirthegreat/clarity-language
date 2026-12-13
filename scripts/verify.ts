@@ -135,9 +135,9 @@ export const cli = defineCli({
         "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
         "change, and the tests recorded as reading a changed doc (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
-        "While unit worktrees of this run exist (scripts/lib/wave-active.ts) the tests run in one shard, and the\n" +
+        "While unit worktrees of this run exist (scripts/lib/wave-active.ts) the\n" +
         `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
-        "full verify, so four checks fit beside it; otherwise they run in four shards. No site build, `lint game`, eslint,\n" +
+        "full verify, so four checks fit beside it. No site build, `lint game`, eslint,\n" +
         "flashcards or full test suite, and no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
         "Practice section, the drill allowlist, a `core` column) runs `lint ageben` over the whole corpus. A stale\n" +
         "generated block whose inputs the change touches counts as expected (a cheat-sheet block, a grammar page's\n" +
@@ -347,11 +347,11 @@ function runChanged(since?: string, run: GitRun = gitRaw): Run & { scope: Change
   };
   const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since, run) : [])])];
   const unrecorded: string[] = [];
-  // While this run's unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
+  // While this run's unit worktrees exist each check must stay small: the doc-reading tests and a hub's importers wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
   const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
-  const text = runJobs(scopedJobs(scope, wave ? "1" : "4"));
+  const text = runJobs(scopedJobs(scope));
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
   writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
