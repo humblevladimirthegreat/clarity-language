@@ -1,20 +1,25 @@
 /**
  * The git scenes of `stories` 0 at each step boundary (`run-queue-stops.test.ts`) (`git-scene.ts`): a world on a clone
- * whose main moves past story alpha's run branch once its last phase has run, so its merge rebases and verifies. Each scene's run is the
+ * whose main moves past story alpha's run branch once its last phase has run, so its merge rebases and verifies, or
+ * whose main holds a standing epic's refill story, whose phase commits the story it writes. Each scene's run is the
  * test's: a first run stopped at a boundary and a plain launch that carries the story on, or a verify that fails after
  * the rebase. The settings helpers the fake world's tests share live here too.
  */
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
+import type { Story } from "../backlog.ts";
+import { refillFileFront } from "../backlog-standing.ts";
+import { seedPriority } from "../backlog-store-seed.ts";
 import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { epicFile, EPICS_DIR, storyFile, storyId } from "../plan-paths.ts";
 import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { launchSettings, type RunnerSettings } from "../run-queue-settings.ts";
-import { limitsOf, world, type World, writeWorldFiles } from "../run-queue-world.ts";
+import { limitsOf, putStory, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 
 export const STOP_LIMITS = limitsOf({ ceiling: 98, stories: 0 });
 
@@ -138,6 +143,96 @@ async function stopThenCarry(w: World, snap: (code: number) => Snap, between: ()
 /** A scene of story alpha whose main moves: `run` gets the world and its helpers. */
 const movesScene = <T>(run: (m: ReturnType<typeof mainMoves>) => Promise<T>) => ({ repo: BASE, origin: true, ignore: IGNORE, setup: alphaOnMain, run: (c: SceneContext) => run(mainMoves(c)) });
 
+/** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section. */
+const STANDING_EPIC = [
+  "# opt.md",
+  "",
+  "**Status:** READY, 2026-12-01.",
+  "**Priority:** 1",
+  "**Standing:** stories 5",
+  "",
+  "## Charter",
+  "",
+  "Make the tools faster.",
+  "",
+  "## Refill",
+  "",
+  "### Phases",
+  "",
+  "- **1, the scout and the writer.** Units: R1, R2.",
+  "",
+  "### Units",
+  "",
+  "**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.",
+  "(1) Search the charter's ground for story `{story}`.",
+  "",
+  "**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.",
+  "(1) Write the stories the scout found.",
+  "",
+  "### Definition of Done",
+  "",
+  "- The stories are written.",
+  "",
+].join("\n");
+
+/** The refill story of `opt.md`, written on main at priority 1. */
+export const REFILL = storyId("opt-refill-2026-12-05");
+const REFILL_STORY: Story = { ...refillFileFront("opt.md"), status: "todo", id: REFILL, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
+/** The story the refill writes, labelled `auto`. */
+const ADDED: Story = storyOf("opt-a", { epic: "opt.md", priority: null, kind: "dead-code", audit: "auto" });
+
+/** Standing epic `opt.md` and its refill story, committed on main and pushed. */
+function refillOnMain(s: SceneSetup): void {
+  const root = mainCheckout(s.root);
+  mkdirSync(join(root, EPICS_DIR), { recursive: true });
+  writeFileSync(join(root, EPICS_DIR, "opt.md"), STANDING_EPIC);
+  writeStoryFileOf(root, REFILL_STORY);
+  pushMain(s, "standing epic opt.md and its refill");
+}
+
+/**
+ * A world on the scene's repo whose backlog holds standing epic `opt.md` at priority 1 and its refill story, as main does; the
+ * refill's one phase writes story `opt-a` and commits it on the run branch, so the refill's audit runs. The auditor
+ * writes a log ending in its result line and gives opt-a a priority, as a passing auditor does
+ * (`.claude/agents/auditor.md`), so that once the refill's merge brings opt-a to main it is ready. The refill's merge
+ * writes `stories` 0, so a run with no cap ends there, with opt-a next.
+ */
+function refillWorld(c: SceneContext): World {
+  const w = world([], { phases: 1, repo: repoOf(c) });
+  const { merged } = w.deps;
+  w.deps.merged = (id) => {
+    merged(id);
+    stopNow(w);
+  };
+  mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+  writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
+  seedPriority(w.root, { kind: "epic", id: epicFile("opt.md") }, 1, "user");
+  putStory(w.root, REFILL_STORY);
+  w.usage = [10];
+  const { phase, agent } = w.deps;
+  w.deps.phase = async (cwd, id, name, launch) => {
+    writeStoryFileOf(cwd, ADDED);
+    return phase(cwd, id, name, launch);
+  };
+  w.workHook = (id) => {
+    const file = storyFile(w.deps.worktree(id), ADDED.id);
+    return { [relative(w.deps.worktree(id), file)]: readFileSync(file, "utf8") };
+  };
+  w.deps.agent = async (launch) => {
+    const run = await agent(launch);
+    if (launch.role !== "auditor") return run;
+    const log = join(w.root, "tmp", "logs", "queue", `auditor-${launch.id}.log`);
+    mkdirSync(dirname(log), { recursive: true });
+    writeFileSync(log, "checked opt-a\naudit: passed 1, moved to review 0\n");
+    seedPriority(w.root, { kind: "story", id: ADDED.id }, 2, "auditor");
+    return { ...run, log };
+  };
+  return w;
+}
+
+/** A scene of the refill: `run` gets its world. */
+const refillScene = <T>(run: (w: World) => Promise<T>) => ({ repo: BASE, origin: true, ignore: IGNORE, setup: refillOnMain, run: (c: SceneContext) => run(refillWorld(c)) });
+
 /** A verify that fails after the merge's rebase until the run merger's fix, which answers `fix` and leaves the verify passing when `heals`: one run. */
 const failingVerify = (fix: unknown, heals: boolean) =>
   movesScene(async ({ w }) => {
@@ -154,6 +249,18 @@ const failingVerify = (fix: unknown, heals: boolean) =>
   });
 
 export const SCENES = defineScenes("run-queue-stops", {
+  /** stories 0 written during the refill's phase, before its audit. */
+  refillPhase: refillScene(async (w) => {
+    const { snap } = counted(w, REFILL);
+    w.afterPhase = () => stopNow(w);
+    return stopThenCarry(w, snap);
+  }),
+  /** stories 0 written during the refill's audit, before its retro. */
+  refillAudit: refillScene(async (w) => {
+    const { snap } = counted(w, REFILL);
+    onAgent(w, "auditor", () => stopNow(w));
+    return stopThenCarry(w, snap);
+  }),
   /** stories 0 written during the retro. */
   retro: movesScene(async ({ w }) => {
     const { snap } = counted(w, "alpha");

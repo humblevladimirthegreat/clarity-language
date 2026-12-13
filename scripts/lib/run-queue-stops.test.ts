@@ -2,15 +2,10 @@
 // plain launch carries the story on from that step with no cap.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import type { Story } from "./backlog.ts";
-import { refillFileFront } from "./backlog-standing.ts";
-import { EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { replayAsync } from "./git-replay.ts";
-import { onAgent, plainLaunch, roles, SCENES, settings, type Snap, stopNow } from "./git-scenes/run-queue-stops.ts";
+import { plainLaunch, REFILL, roles, SCENES, settings, type Snap, stopNow } from "./git-scenes/run-queue-stops.ts";
 import { QueueRun } from "../run-queue.ts";
-import { world, limitsOf, storyOf, type World, putStory, writeStoryFileOf } from "./run-queue-world.ts";
+import { world, limitsOf, type World } from "./run-queue-world.ts";
 
 /** The runner's first run, ended by `stories` 0 at `next`: exit 0, no stop recorded, the end line naming the settings. */
 async function stoppedAt(w: World, id: string, next: string): Promise<void> {
@@ -43,85 +38,6 @@ function replayedCarry(second: Snap): void {
 
 /** How many times the store recorded story `id` taken up (`planned`). */
 const planned = (w: World, id: string) => w.store.events().filter((e) => e.command.kind === "planned" && e.command.id === id).length;
-
-/** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section. */
-const STANDING_EPIC = [
-  "# opt.md",
-  "",
-  "**Status:** READY, 2026-12-01.",
-  "**Priority:** 1",
-  "**Standing:** stories 5",
-  "",
-  "## Charter",
-  "",
-  "Make the tools faster.",
-  "",
-  "## Refill",
-  "",
-  "### Phases",
-  "",
-  "- **1, the scout and the writer.** Units: R1, R2.",
-  "",
-  "### Units",
-  "",
-  "**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.",
-  "(1) Search the charter's ground for story `{story}`.",
-  "",
-  "**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.",
-  "(1) Write the stories the scout found.",
-  "",
-  "### Definition of Done",
-  "",
-  "- The stories are written.",
-  "",
-].join("\n");
-
-/**
- * A world whose backlog holds standing epic `opt.md` and its written refill story, priority 1, whose one phase writes story `opt-a`, so the
- * refill's audit runs; the auditor writes a log ending in its result line. The refill's merge writes `stories` 0, so a
- * run with no cap ends there rather than taking the next refill. Returns the world and the refill's id.
- */
-function refillWorld(): { w: World; refill: string } {
-  const w = world([], { phases: 1 });
-  const { merged } = w.deps;
-  w.deps.merged = (id) => {
-    merged(id);
-    stopNow(w);
-  };
-  const added: Story = storyOf("opt-a", { epic: "opt.md", priority: null, kind: "dead-code", audit: "auto" });
-  mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
-  writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
-  const refill = "opt-refill-2026-12-05";
-  putStory(w.root, { ...refillFileFront("opt.md"), status: "todo", id: storyId(refill), priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
-  w.usage = [10];
-  const { makeWorktree, phase, agent } = w.deps;
-  w.deps.makeWorktree = (id) => {
-    const made = makeWorktree(id);
-    mkdirSync(join(w.deps.worktree(id), EPICS_DIR), { recursive: true });
-    writeFileSync(join(w.deps.worktree(id), EPICS_DIR, "opt.md"), STANDING_EPIC);
-    return made;
-  };
-  w.deps.phase = async (cwd, id, name, launch) => {
-    // The refill writes the story's file on its run branch: a story main does not hold yet has no record.
-    writeStoryFileOf(cwd, added);
-    return phase(cwd, id, name, launch);
-  };
-  w.gitHook = (cwd, args) => {
-    if (cwd === w.root) return null;
-    if (args[0] === "merge-base" && args[1] === "main") return { ok: true, out: "base\n" };
-    if (args[0] === "diff" && args.includes("--diff-filter=A")) return { ok: true, out: [`${STORIES_DIR}/opt-a.md`, ""].join("\0") };
-    return null;
-  };
-  w.deps.agent = async (launch) => {
-    const run = await agent(launch);
-    if (launch.role !== "auditor") return run;
-    const log = join(w.root, "tmp", "logs", "queue", `auditor-${launch.id}.log`);
-    mkdirSync(dirname(log), { recursive: true });
-    writeFileSync(log, "checked opt-a\naudit: passed 1, moved to review 0\n");
-    return { ...run, log };
-  };
-  return { w, refill };
-}
 
 describe("run-queue stories 0 at each step boundary", () => {
   it("before the take-up: the story is not taken up, and the plain launch takes it up", async () => {
@@ -169,24 +85,20 @@ describe("run-queue stories 0 at each step boundary", () => {
   });
 
   it("before the audit: stories 0 written during the refill's phase, which does not run again", async () => {
-    const { w, refill } = refillWorld();
-    w.afterPhase = () => stopNow(w);
-    await stoppedAt(w, refill, "the audit");
-    assert.equal(roles(w, "auditor"), 0);
-    await carriedOn(w, refill);
-    assert.deepEqual(w.phases, [`${refill}:1`]);
-    assert.equal(roles(w, "auditor"), 1);
-    assert.equal(roles(w, "retro"), 1);
+    const { result: r } = await replayAsync(SCENES, "refillPhase");
+    replayedStop(r.first, REFILL, "the audit");
+    assert.equal(r.first.auditor, 0);
+    replayedCarry(r.second);
+    assert.deepEqual([r.second.phases, r.second.auditor, r.second.retro], [[`${REFILL}:1`], 1, 1]);
   });
 
   it("before the retro: stories 0 written during the audit, which does not run again", async () => {
-    const { w, refill } = refillWorld();
-    onAgent(w, "auditor", () => stopNow(w));
-    await stoppedAt(w, refill, "the retro");
-    assert.equal(roles(w, "retro"), 0);
-    await carriedOn(w, refill);
-    assert.equal(roles(w, "auditor"), 1, "the audit does not run again");
-    assert.equal(roles(w, "retro"), 1);
+    const { result: r } = await replayAsync(SCENES, "refillAudit");
+    replayedStop(r.first, REFILL, "the retro");
+    assert.equal(r.first.retro, 0);
+    replayedCarry(r.second);
+    assert.equal(r.second.auditor, 1, "the audit does not run again");
+    assert.equal(r.second.retro, 1);
   });
 
   it("before the retro: stories 0 written during the last phase, which does not run again", async () => {
