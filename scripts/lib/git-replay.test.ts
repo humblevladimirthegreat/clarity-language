@@ -18,19 +18,19 @@ const SCENES = defineScenes("demo", {
   /** Reads the top level, edits `a.md`, and reads it again. */
   writes: {
     run: ({ root, git }) => {
-      git(root, "rev-parse", "--show-toplevel");
+      const before = git(root, "rev-parse", "--show-toplevel");
       writeFileSync(join(root, "a.md"), "changed\n");
-      return git(root, "rev-parse", "--show-toplevel");
+      return [before, git(root, "rev-parse", "--show-toplevel")];
     },
   },
   /** The same, writing only under the ignored `tmp/`. */
   writesIgnored: {
     ignore: [{ path: "tmp", why: "a store that differs from run to run" }],
     run: ({ root, git }) => {
-      git(root, "rev-parse", "--show-toplevel");
+      const before = git(root, "rev-parse", "--show-toplevel");
       mkdirSync(join(root, "tmp"));
       writeFileSync(join(root, "tmp/store"), "x");
-      return git(root, "rev-parse", "--show-toplevel");
+      return [before, git(root, "rev-parse", "--show-toplevel")];
     },
   },
   swallows: {
@@ -80,7 +80,8 @@ describe("replay", () => {
       assert.match(e.message, /^git replay of demo, scene "writes", call 2: git rev-parse --show-toplevel \(in <root>\): the files on disk differ from those git answered it on;/);
       return FIX.test(e.message);
     });
-    assert.equal(replay(SCENES, "writesIgnored", recording([TOP, TOP])).result.ok, true);
+    const { result, root } = replay(SCENES, "writesIgnored", recording([TOP, TOP]));
+    assert.deepEqual(result, [{ ok: true, out: root }, { ok: true, out: root }]);
   });
 
   it("fails on a call past the end of the recording, and on a recorded call never made", () => {
