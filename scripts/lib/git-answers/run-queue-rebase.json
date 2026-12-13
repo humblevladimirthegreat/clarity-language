@@ -1,0 +1,305 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "de8c1536b8af0db7",
+  "scenes": {
+    "noMain": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\n",
+          "a.ts": "a\n",
+          "docs/a b.md": "doc\n",
+          "scripts/x.ts": "x\n",
+          "wt/alpha/.git": "gitdir: <root>/.git/worktrees/alpha\n",
+          "wt/alpha/.gitignore": "wt/\n",
+          "wt/alpha/a.ts": "a\n",
+          "wt/alpha/docs/a b.md": "doc\n",
+          "wt/alpha/scripts/x.ts": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: Not a valid object name main",
+          "reason": "other",
+          "tree": "3f9fae579aa6c406"
+        }
+      ]
+    },
+    "foreignBase": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\n",
+          "a.ts": "a\n",
+          "docs/a b.md": "doc\n",
+          "scripts/x.ts": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "af82fdb7be5606aa595e4eec0e967b67634d6d95",
+          "tree": "bb7eeb7b152e64b5"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "af82fdb7be5606aa595e4eec0e967b67634d6d95",
+            "main"
+          ],
+          "ok": false,
+          "out": "fatal: bad object af82fdb7be5606aa595e4eec0e967b67634d6d95",
+          "reason": "other",
+          "tree": "bb7eeb7b152e64b5"
+        }
+      ]
+    },
+    "dirty": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\n",
+          "a.ts": "a on main\n",
+          "docs/a b.md": "doc on main\n",
+          "scripts/x.ts": "x on main\n",
+          "wt/alpha/.git": "gitdir: <root>/.git/worktrees/alpha\n",
+          "wt/alpha/.gitignore": "wt/\n",
+          "wt/alpha/a.ts": "a by hand\n",
+          "wt/alpha/docs/a b.md": "doc\n",
+          "wt/alpha/scripts/x.ts": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+          "tree": "588e1808276e371a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+            "main"
+          ],
+          "ok": true,
+          "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
+          "tree": "588e1808276e371a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": false,
+          "out": "error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.",
+          "reason": "dirty",
+          "tree": "588e1808276e371a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "--abort"
+          ],
+          "ok": false,
+          "out": "fatal: no rebase in progress",
+          "reason": "other",
+          "tree": "588e1808276e371a"
+        }
+      ]
+    },
+    "conflict": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\n",
+          "a.ts": "a on main\n",
+          "docs/a b.md": "doc on main\n",
+          "scripts/x.ts": "x on main\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+            "main"
+          ],
+          "ok": true,
+          "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": false,
+          "out": "Rebasing (1/1)\rerror: could not apply f5eb0d3... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply f5eb0d3... # branch",
+          "reason": "conflict",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "--abort"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+            "main"
+          ],
+          "ok": true,
+          "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": false,
+          "out": "Rebasing (1/1)\rerror: could not apply f5eb0d3... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply f5eb0d3... # branch",
+          "reason": "conflict",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "--abort"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "f395030f86cc5e6e3aa58d754b47c6c895711cc5",
+            "main"
+          ],
+          "ok": true,
+          "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": false,
+          "out": "Rebasing (1/1)\rerror: could not apply f5eb0d3... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply f5eb0d3... # branch",
+          "reason": "conflict",
+          "tree": "a4935b777bab8571"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rebase",
+            "--abort"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a4935b777bab8571"
+        }
+      ]
+    }
+  }
+}

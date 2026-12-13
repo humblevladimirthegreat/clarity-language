@@ -1,22 +1,19 @@
 // A store at another version than the runner's code: the run ends where it is, and writes nothing. And a merge that
 // raises the store's version: the runner drains, reloads, and upgrades the store before it reads the backlog.
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { migrateToStore } from "./backlog-migration-views.ts";
 import { QueueRun } from "../run-queue.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
-import { type BacklogStore, forgetStore, provideStore, storeFor } from "./backlog-store-for.ts";
-import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
+import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { RunError } from "./run-queue-life.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { endOnVersionClash, runOf, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
 import { addLone, pending, until, world } from "./run-queue-world.ts";
-import { mainCheckout } from "./checkouts.ts";
-import { testRepo } from "./test-repo.ts";
+import { replay } from "./git-replay.ts";
+import { RAISED, SCENES } from "./git-scenes/run-queue-version.ts";
 import { storyId } from "./plan-paths.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
@@ -157,35 +154,18 @@ describe("a merge that raises the store's version", () => {
     assert.equal(w.story("three").status, "done");
 
     // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
-    const root = mainCheckout(testRepo({ prefix: "run-queue-version-" }));
-    try {
-      // A clone with nothing to move gets an empty store at this code's version, the lower one.
-      assert.equal(migrateToStore(root).did, "empty");
-      storeFor(root).close();
-      forgetStore(root);
-
-      const logged: string[] = [];
-      let stepped = 0;
-      const deps = (more: Partial<PrepareDeps> = {}): PrepareDeps => ({
-        log: (line) => logged.push(line),
-        migrate: () => assert.fail("a clone with a store is not migrated"),
-        ...more,
-      });
-      const step = { version: raised, steps: { [own]: () => void stepped++ } };
-      assert.equal(prepareStore(root, deps()), null, "the store is at the lower version");
-      assert.deepEqual(logged, []);
-      assert.equal(prepareStore(root, deps(step)), null);
-      assert.equal(stepped, 1, "the upgrade step ran once");
-      assert.equal(logged.length, 1);
-      assert.match(logged[0]!, new RegExp(`^upgraded the backlog store at .* from version ${own} to ${raised}$`));
-      // The store is at the raised version: the new code finds nothing to do, and the old code is told it is behind.
-      assert.equal(prepareStore(root, deps(step)), null);
-      assert.deepEqual([stepped, logged.length], [1, 1]);
-      assert.equal(prepareStore(root, deps()), `the backlog store is at version ${raised} and this code is at version ${own}: this checkout is behind the store, rebase it onto main`);
-    } finally {
-      forgetStore(root);
-      rmSync(root, { recursive: true, force: true });
-    }
+    // A clone with nothing to move gets an empty store at this code's version, the lower one; the upgrade step runs
+    // once; then the new code finds nothing to do, and the old code is told it is behind.
+    assert.equal(RAISED, raised);
+    const { result, root } = replay(SCENES, "upgrade");
+    const upgraded = `upgraded the backlog store at ${root}/.git/backlog/store.db from version ${own} to ${raised}`;
+    assert.deepEqual(result, {
+      did: "empty",
+      lines: [null, null, null, `the backlog store is at version ${raised} and this code is at version ${own}: this checkout is behind the store, rebase it onto main`],
+      upgraded: { stepped: 1, logged: [upgraded] },
+      stepped: 1,
+      logged: [upgraded],
+    });
   });
 });
 
