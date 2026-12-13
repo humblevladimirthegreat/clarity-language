@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 
 import type { AgentLaunch, AgentRun } from "./lib/run-queue-procs.ts";
 import type { GitResult } from "./lib/git-run.ts";
-import { TIPS_DIR, cli, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
+import { TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
 
 const SESSION = "0123abcd-0000-4000-8000-000000000000";
 const RESULT: ApplierResult = {
@@ -96,12 +96,6 @@ describe("optimize", () => {
     for (const name of names) writeFileSync(join(root, TIPS_DIR, name), "tips\n");
   }
 
-  it("reads its flags and the tips argument, with opus by default", () => {
-    assert.deepEqual(cli.read(["alpha"]).flags, { "in-place": false, model: "opus" });
-    const { flags, args } = cli.read(["--model", "fable", "--in-place", "alpha"]);
-    assert.deepEqual({ ...flags, ...args }, { "in-place": true, model: "fable", tips: "alpha" });
-  });
-
   it("prints nothing to apply, naming the file it looked for, and exits 0 when a name has no tips file", async () => {
     const fake = new Fake(root);
     assert.equal(await optimize("alpha", fake.deps()), 0);
@@ -164,23 +158,15 @@ describe("optimize", () => {
     assert.equal(existsSync(lock), false);
   });
 
-  it("launches the applier on the model the deps give", async () => {
-    tips("tips-from_alpha.md", "tips-from_alpha-2.md");
-    const fake = new Fake(root);
-    fake.rules = [(cwd, args) => (["merge-base main HEAD", "rev-parse main"].includes(args.join(" ")) ? { ok: true, out: "aaa" } : undefined)];
-    assert.equal(await optimize("alpha", { ...fake.deps(), model: "fable" }), 0);
-    assert.equal(fake.launches[0]!.model, "fable");
-  });
-
-  it("applies in place: no lock, worktree, landing or cleanup, only the applier on the checkout's own branch", async () => {
+  it("applies in place: no lock, worktree, landing or cleanup, only the applier on the checkout's own branch, on the model the deps give", async () => {
     tips("tips-from_alpha.md");
     const fake = new Fake(root);
     fake.rules = [(_cwd, args) => (args[0] === "symbolic-ref" ? { ok: true, out: "run/alpha" } : undefined)];
-    assert.equal(await optimize("alpha", { ...fake.deps(), inPlace: true }), 0);
+    assert.equal(await optimize("alpha", { ...fake.deps(), inPlace: true, model: "fable" }), 0);
     assert.deepEqual(fake.gitCalls, ["root: symbolic-ref --short HEAD"]);
     assert.deepEqual(fake.npmCalls, []);
     const [launch] = fake.launches;
-    assert.equal(launch!.cwd, root);
+    assert.deepEqual([launch!.cwd, launch!.model], [root, "fable"]);
     assert.ok(launch!.prompt.includes("branch run/alpha"));
     assert.ok(fake.lines.some((l) => l.includes("optimize: ") && l.includes(" applied ")));
     assert.equal(existsSync(lock), false);

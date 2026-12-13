@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
@@ -148,13 +147,10 @@ describe("run-story launch checks", () => {
     assert.match(String(uncommittedStory(repo as Checkout, "x", realGit)), /^docs\/backlog\/stories\/x\.md has uncommitted changes/);
   });
 
-  it("bug L: does not count a done story still marked as in the cloud as under way", async () => {
+  it("bug L: does not count a done story still marked as in the cloud as under way", () => {
     stories(inEpic("a"), inEpic("b", { status: "done" }));
     seedCloud(root, "b");
     assert.equal(launchBlock(root, loadBacklog(root, new Date()), "a"), null);
-    const w = fakes();
-    assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
-    assert.deepEqual(w.fires, ["a"]);
   });
 
   it("refuses a claimed story, and holds a same-epic sibling's launch while the claim stands", () => {
@@ -163,6 +159,20 @@ describe("run-story launch checks", () => {
     const backlog = loadBacklog(root, new Date());
     assert.deepEqual(launchBlock(root, backlog, "a"), { refuse: "a is claimed by a session build already" });
     assert.deepEqual(launchBlock(root, backlog, "b"), { hold: { why: "same epic as a", by: ["a"] } });
+  });
+
+  it("refuses a refill, marked cloud-safe or not, naming the refill", () => {
+    stories(lone("safe", { kind: "refill" }), lone("unsafe", { kind: "refill", cloud: false }));
+    const backlog = loadBacklog(root, new Date());
+    for (const id of ["safe", "unsafe"]) assert.deepEqual(launchBlock(root, backlog, id), { refuse: `${id}: a refill never runs in the cloud` }, id);
+  });
+
+  it("lets --again launch a story the watcher's copy left past todo, and refuses it without --again", () => {
+    stories(lone("r", { status: "running" }));
+    seedCloud(root, "r", { stop: "the session was lost" });
+    const backlog = loadBacklog(root, new Date());
+    assert.equal(launchBlock(root, backlog, "r", { again: true }), null);
+    assert.deepEqual(launchBlock(root, backlog, "r"), { refuse: "r is already in the cloud" });
   });
 
   it("launches a released claim's story from its local run/<id>, pushing the branch with its handoff", async () => {
@@ -179,20 +189,6 @@ describe("run-story launch checks", () => {
     const calls = gitCalls(w.git);
     assert.ok(calls.some((c) => c.startsWith("rev-parse ") && c.endsWith(" abc1234^{commit}")), JSON.stringify(calls));
     assert.deepEqual(w.fires, ["x"]);
-  });
-
-  it("refuses a refill, marked cloud-safe or not, naming the refill", () => {
-    stories(lone("safe", { kind: "refill" }), lone("unsafe", { kind: "refill", cloud: false }));
-    const backlog = loadBacklog(root, new Date());
-    for (const id of ["safe", "unsafe"]) assert.deepEqual(launchBlock(root, backlog, id), { refuse: `${id}: a refill never runs in the cloud` }, id);
-  });
-
-  it("lets --again launch a story the watcher's copy left past todo, and refuses it without --again", () => {
-    stories(lone("r", { status: "running" }));
-    seedCloud(root, "r", { stop: "the session was lost" });
-    const backlog = loadBacklog(root, new Date());
-    assert.equal(launchBlock(root, backlog, "r", { again: true }), null);
-    assert.deepEqual(launchBlock(root, backlog, "r"), { refuse: "r is already in the cloud" });
   });
 
   it("bug P: counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {

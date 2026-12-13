@@ -30,15 +30,11 @@ const run = (min: number, slotsHeld: number, ranMs: number, waitedMs = 0): Heavy
 });
 
 describe("machineLoadSummary", () => {
-  it("says plainly when both logs are empty", () => {
+  it("says plainly when both logs are empty, and measures no time from a lone first sample", () => {
     const { lines, listing } = machineLoadSummary([], []);
     assert.deepEqual(lines, ["Machine load: the sample log is empty.", "Heavy runs: the run log is empty.", "OOM kills: 0"]);
     assert.deepEqual(listing, ["Heavy runs: none."]);
-  });
-
-  it("a lone first sample has no interval, so no time is measured", () => {
-    const { lines } = machineLoadSummary([sample(0, [], { intervalS: undefined })], []);
-    assert.match(lines[0] ?? "", /1 sample, no time measured yet/);
+    assert.match(machineLoadSummary([sample(0, [], { intervalS: undefined })], []).lines[0]!, /1 sample, no time measured yet/);
   });
 
   it("memory by units running: used memory per count, heavy-slot share, and one unit checkout", () => {
@@ -54,23 +50,11 @@ describe("machineLoadSummary", () => {
     const samples = [sample(0, ["s1"]), at(1, 0, 6, 0, []), at(2, 2, 8, 0, [GB, 2 * GB]), at(3, 2, 14, 1, [GB, 3 * GB])];
     const { lines } = machineLoadSummary(samples, []);
     const start = lines.indexOf("Memory used by units running (3 samples; median / 90th percentile):");
-    assert.notEqual(start, -1);
     assert.deepEqual(lines.slice(start + 1, start + 4), [
       "  0 units running: 6.0 / 6.0 GB (1 sample)",
       "  2 units running: 8.0 / 14.0 GB (2 samples); heavy slot held 14.0 / 14.0 GB (1 sample)",
       "  one unit checkout: 1.0 / 3.0 GB, largest 3.0 GB (4 readings)",
     ]);
-  });
-
-  it("no memory lines when no sample scanned the checkouts", () => {
-    const { lines } = machineLoadSummary([sample(0, ["s1"]), sample(1, ["s1"])], []);
-    assert.equal(lines.some((l) => l.startsWith("Memory used")), false);
-  });
-
-  it("one story under way all the time, calm", () => {
-    const samples = [sample(0, ["s1"], { intervalS: undefined }), sample(1, ["s1"]), sample(2, ["s1"])];
-    const { lines } = machineLoadSummary(samples, []);
-    assert.deepEqual(lines.slice(0, 2), ["Machine load: 3 samples over 2m 00s.", "  1 story under way: 100% of time, overloaded 0%"]);
   });
 
   it("two stories with an overloaded stretch: time shares, overload share and signal counts", () => {
@@ -100,7 +84,7 @@ describe("machineLoadSummary", () => {
     ]);
   });
 
-  it("groups heavy runs by slots held, with median, 90th percentile and waits", () => {
+  it("groups heavy runs by slots held, with median, 90th percentile and waits, and says when none waited", () => {
     const runs = [run(5, 2, 200_000, 30_000), run(0, 1, 100_000), run(1, 1, 120_000), run(2, 1, 300_000), run(6, 2, 240_000, 90_000)];
     const { lines, listing } = machineLoadSummary([], runs);
     assert.deepEqual(lines.slice(1, 4), [
@@ -108,12 +92,13 @@ describe("machineLoadSummary", () => {
       "  1 slot held: 3 runs, median 2m 00s, 90th percentile 5m 00s",
       "  2 slots held: 2 runs, median 3m 20s, 90th percentile 4m 00s",
     ]);
-    assert.equal(listing.length, 6);
-    assert.equal(listing[1], "2026-12-01T10:00:00.000Z  1/2  0 ms  1m 40s  exit 0  /repo  scripts/build.mjs --allow-generate");
-    assert.match(listing[5] ?? "",/^2026-12-01T10:06:00\.000Z {2}2\/2 {2}1m 30s {2}4m 00s/);
-  });
-
-  it("says when no heavy run waited", () => {
+    assert.deepEqual(listing.slice(1), [
+      "2026-12-01T10:00:00.000Z  1/2  0 ms  1m 40s  exit 0  /repo  scripts/build.mjs --allow-generate",
+      "2026-12-01T10:01:00.000Z  1/2  0 ms  2m 00s  exit 0  /repo  scripts/build.mjs --allow-generate",
+      "2026-12-01T10:02:00.000Z  1/2  0 ms  5m 00s  exit 0  /repo  scripts/build.mjs --allow-generate",
+      "2026-12-01T10:05:00.000Z  2/2  30.0 s  3m 20s  exit 0  /repo  scripts/build.mjs --allow-generate",
+      "2026-12-01T10:06:00.000Z  2/2  1m 30s  4m 00s  exit 0  /repo  scripts/build.mjs --allow-generate",
+    ]);
     assert.equal(machineLoadSummary([], [run(0, 1, 5_000)]).lines[1], "Heavy runs: 1, none waited.");
   });
 

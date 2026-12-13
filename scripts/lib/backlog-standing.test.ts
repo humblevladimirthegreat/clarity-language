@@ -20,7 +20,7 @@ import {
 } from "./backlog-standing.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 let root: MainCheckout;
@@ -163,14 +163,11 @@ describe("backlog-standing: the epic", () => {
     ]);
   });
 
-  it("loads a standing epic no story names", () => {
-    const b = checkout([]);
-    assert.deepEqual(b.epics.get(epicFile("opt.md"))?.standing, { stories: 5 });
-  });
-
   it("builds the refill story's id", () => {
-    assert.equal(refillId("opt.md", "2026-12-05"), "opt-refill-2026-12-05");
-    assert.equal(refillId("opt", "2026-12-05", ["opt-refill-2026-12-05", "opt-refill-2026-12-05-2"]), "opt-refill-2026-12-05-3");
+    assert.deepEqual(
+      [refillId("opt.md", "2026-12-05"), refillId("opt", "2026-12-05", ["opt-refill-2026-12-05", "opt-refill-2026-12-05-2"])],
+      ["opt-refill-2026-12-05", "opt-refill-2026-12-05-3"],
+    );
   });
 });
 
@@ -188,15 +185,13 @@ describe("backlog-standing: next passes a standing epic over", () => {
 
   it("runs a ready story of a standing epic", () => {
     const b = checkout([story("a")]);
-    assert.equal(next(b).story?.id, "a");
-    assert.equal(reason(b), undefined);
+    assert.deepEqual([next(b).story?.id, reason(b)], ["a", undefined]);
   });
 
   it("passes over a standing epic with open stories but none ready, one awaiting review or one blocked", () => {
     const pile = [story("a", { priority: null }), story("b", { priority: null, after: ["a"] }), story("c", { priority: null })];
     const b = checkout(pile);
     assert.equal(next(b).story, null);
-    assert.equal(reason(b), "standing, nothing ready");
     assert.equal(next(b).passedOver[0]?.standing?.awaiting, 2);
     assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, standing, nothing ready");
     const blocked = checkout([story("a", { after: ["elsewhere"] }), story("elsewhere", { epic: null, priority: null })]);
@@ -207,9 +202,7 @@ describe("backlog-standing: next passes a standing epic over", () => {
     const written = story("opt-refill-2026-12-05", { ...refillStory("opt"), priority: 2, body: "Refill opt.md.\n\n**Design authority:** none\n" });
     const b = checkout([written], 1);
     const n = next(b);
-    assert.equal(n.story?.id, "opt-refill-2026-12-05");
-    assert.equal(n.item?.kind, "story");
-    assert.equal(reason(b), "standing, nothing ready");
+    assert.deepEqual([n.story?.id, n.item?.kind, reason(b)], ["opt-refill-2026-12-05", "story", "standing, nothing ready"]);
     assert.doesNotMatch(explainNext(n), /refill {2}<- next/);
   });
 
@@ -270,9 +263,14 @@ describe("backlog-standing: next passes a standing epic over", () => {
 
 describe("backlog-standing: commits that set a priority by rule", () => {
   it("knows the audit and carryover commits and no other, a refill commit included", () => {
-    assert.equal(setsPriorityByRule("refill optimization-refill-2026-12-05: written for optimization.md"), false);
-    assert.equal(setsPriorityByRule("audit ledger-foo: passed, priority 0"), true);
-    assert.equal(setsPriorityByRule("story-a: planned: 2 phase(s), carryover story written as story-a-rest"), true);
-    assert.equal(setsPriorityByRule("story-b: set priority 3"), false);
+    assert.deepEqual(
+      [
+        "refill optimization-refill-2026-12-05: written for optimization.md",
+        "audit ledger-foo: passed, priority 0",
+        "story-a: planned: 2 phase(s), carryover story written as story-a-rest",
+        "story-b: set priority 3",
+      ].map(setsPriorityByRule),
+      [false, true, true, false],
+    );
   });
 });

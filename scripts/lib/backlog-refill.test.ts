@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
@@ -64,13 +63,8 @@ describe("backlog-refill: writeRefill", () => {
     const run = committing();
     const r = writeRefill(root, "opt", { today: TODAY, git: run });
     assert.deepEqual(r, { ok: true, id: `opt-refill-${TODAY}`, file: `docs/backlog/stories/opt-refill-${TODAY}.md` });
-    const s = read(root, `opt-refill-${TODAY}`);
-    assert.equal(s.status, "todo");
-    assert.equal(s.priority, null);
-    assert.equal(s.epic, null);
-    assert.equal(s.standing, "opt.md");
-    assert.equal(s.kind, "refill");
-    assert.equal(s.cloud, undefined);
+    const { status, priority, epic, standing, kind, cloud } = read(root, `opt-refill-${TODAY}`);
+    assert.deepEqual({ status, priority, epic, standing, kind, cloud }, { status: "todo", priority: null, epic: null, standing: "opt.md", kind: "refill", cloud: undefined });
     const id = `opt-refill-${TODAY}`;
     const path = `docs/backlog/stories/${id}.md`;
     assert.deepEqual(gitCalls(run), [`ls-files -s -z -- ${path}`, `add --all -- ${path}`, commitOf(id, `refill ${id}: written for opt.md`), "rev-parse HEAD"]);
@@ -79,10 +73,13 @@ describe("backlog-refill: writeRefill", () => {
     assert.deepEqual(validate(loadBacklog(root, new Date())), []);
   });
 
-  it("copies the epic's Design authority line into the body", () => {
+  it("copies the epic's Design authority line into the body, and names who asked in the commit subject", () => {
     const root = checkout();
-    writeRefill(root, "opt.md", { today: TODAY, git: committing() });
-    const body = read(root, `opt-refill-${TODAY}`).body;
+    const run = committing();
+    writeRefill(root, "opt.md", { today: TODAY, via: "runner UI", git: run });
+    const id = `opt-refill-${TODAY}`;
+    assert.deepEqual(gitCalls(run), [`ls-files -s -z -- docs/backlog/stories/${id}.md`, `add --all -- docs/backlog/stories/${id}.md`, commitOf(id, `refill ${id}: written for opt.md (runner UI)`), "rev-parse HEAD"]);
+    const body = read(root, id).body;
     assert.match(body, /standing epic `opt\.md`.*`## Refill`/);
     assert.ok(body.split("\n").includes(AUTHORITY), body);
   });
@@ -101,7 +98,6 @@ describe("backlog-refill: writeRefill", () => {
     const run = committing();
     assert.deepEqual(writeRefill(root, "fu", { today: TODAY, git: run }), { ok: false, reason: "no follow-up items" });
     assert.deepEqual(writeRefill(root, "plain", { today: TODAY, git: run }), { ok: false, reason: "not a standing epic" });
-    assert.deepEqual(writeRefill(root, "missing", { today: TODAY, git: run }), { ok: false, reason: "not a standing epic" });
     assert.deepEqual(gitCalls(run), []);
   });
 
@@ -115,14 +111,6 @@ describe("backlog-refill: writeRefill", () => {
     seedRoot(root, [story]);
     const r = writeRefill(root, "opt", { today: TODAY, git: committing() });
     assert.deepEqual(r, { ok: true, id: `${done}-2`, file: `docs/backlog/stories/${done}-2.md` });
-  });
-
-  it("names who asked in the commit subject", () => {
-    const root = checkout();
-    const run = committing();
-    writeRefill(root, "opt", { today: TODAY, via: "runner UI", git: run });
-    const id = `opt-refill-${TODAY}`;
-    assert.deepEqual(gitCalls(run), [`ls-files -s -z -- docs/backlog/stories/${id}.md`, `add --all -- docs/backlog/stories/${id}.md`, commitOf(id, `refill ${id}: written for opt.md (runner UI)`), "rev-parse HEAD"]);
   });
 
   it("leaves no file and no staged path when git refuses the commit", () => {

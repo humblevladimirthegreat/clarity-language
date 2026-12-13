@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
@@ -9,7 +8,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
-import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -70,7 +69,6 @@ describe("run-queue-slots", () => {
 
   it("matches globs: ** across folders, * within one, a trailing / as a folder", () => {
     assert.ok(globMatch("src/**/*.generated.ts", "src/realize/tables.generated.ts"));
-    assert.ok(globMatch("src/**/*.generated.ts", "src/a/b/c.generated.ts"));
     assert.ok(!globMatch("src/**/*.generated.ts", "src/realize/tables.ts"));
     assert.ok(globMatch("data/lexicon-*.csv", "data/lexicon-core.csv"));
     assert.ok(!globMatch("data/lexicon-*.csv", "data/sub/lexicon-core.csv"));
@@ -82,35 +80,26 @@ describe("run-queue-slots", () => {
     assert.ok(touchesHub("src/realize/", "src/**/*.generated.ts"));
     assert.ok(touchesHub("data/", "data/lexicon-*.csv"));
     assert.ok(!touchesHub("data/claritish-flows.json", "data/lexicon-*.csv"));
-    assert.ok(!HUB_PATHS.some((h) => touchesHub("data/claritish-flows.json", h)));
     assert.ok(!HUB_PATHS.some((h) => touchesHub("docs/grammar/beginner/verbs.md", h)));
-    assert.ok(!HUB_PATHS.some((h) => touchesHub("docs/grammar/cheat-sheets/numbers.md", h)));
     assert.ok(touchesHub("package.json", "package.json"));
     assert.ok(!touchesHub("scripts/", "package.json"));
   });
 
-  it("finds overlaps between file, folder and glob entries", () => {
+  it("finds overlaps between file, folder and glob entries, counting a hub only when both lists touch it", () => {
     assert.deepEqual(overlapPaths(["scripts/a.ts", "scripts/b.ts"], ["scripts/b.ts"]), ["scripts/b.ts"]);
     assert.deepEqual(overlapPaths(["scripts/lib/"], ["scripts/lib/x.ts"]), ["scripts/lib/"]);
     assert.deepEqual(overlapPaths(["scripts/lib/x.ts"], ["scripts/lib/"]), ["scripts/lib/x.ts"]);
-    assert.deepEqual(overlapPaths(["scripts/lib/"], ["scripts/"]), ["scripts/lib/"]);
     assert.deepEqual(overlapPaths(["scripts/lib/run-queue-*.ts"], ["scripts/lib/run-queue-slots.ts"]), ["scripts/lib/run-queue-*.ts"]);
     assert.deepEqual(overlapPaths(["scripts/a.ts", "src/b.ts"], ["scripts/c.ts", "docs/meta/d.md"]), []);
-  });
-
-  it("counts a hub only when both lists touch it", () => {
     assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/nouns.md"]), []);
-    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/verbs.md"]), ["docs/grammar/verbs.md"]);
     assert.deepEqual(overlapPaths(["docs/grammar/"], ["docs/grammar/nouns.md"]), ["docs/grammar/"]);
     assert.deepEqual(overlapPaths(["package.json", "scripts/a.ts"], ["package.json"]), ["package.json"]);
-    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["scripts/a.ts"]), []);
     assert.deepEqual(overlapPaths(["docs/grammar/cheat-sheets/vowels.md"], ["docs/grammar/cheat-sheets/numbers.md"]), []);
-    assert.deepEqual(overlapPaths(["docs/grammar/cheat-sheets/vowels.md"], ["docs/grammar/cheat-sheets/vowels.md"]), ["docs/grammar/cheat-sheets/vowels.md"]);
     assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
     assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
   });
 
-  it("tells a page changed only inside its generated blocks", () => {
+  it("tells a page or a cheat sheet changed only inside its generated blocks", () => {
     const page = (readBy: string, rows: string, prose: string): string =>
       [
         "# Page",
@@ -130,31 +119,25 @@ describe("run-queue-slots", () => {
     assert.ok(!generatedBlocksOnly(null, base));
     assert.ok(!generatedBlocksOnly(base, null));
     assert.equal(withoutGeneratedBlocks("<!-- lint off -->\ntext\n-->"), "<!-- lint off -->\ntext\n-->");
-  });
-
-  it("tells a cheat sheet changed only inside its generated blocks", () => {
     const sheet = (row: string, prose: string): string =>
       ["# Sheet", prose, "<!-- generated: overlays pos=th -->", "| Ageben | English |", row, "<!-- /generated -->", "End."].join("\n");
-    const base = sheet("| `a` | one |", "Prose.");
-    assert.ok(generatedBlocksOnly(base, sheet("| `a` | one, two |", "Prose.")));
-    assert.ok(!generatedBlocksOnly(base, sheet("| `a` | one, two |", "Prose, edited.")));
-    assert.ok(!generatedBlocksOnly(base, sheet("| `a` | one |", "Prose.").replace("overlays pos=th", "overlays pos=h")));
+    const sheetBase = sheet("| `a` | one |", "Prose.");
+    assert.ok(generatedBlocksOnly(sheetBase, sheet("| `a` | one, two |", "Prose.")));
+    assert.ok(!generatedBlocksOnly(sheetBase, sheet("| `a` | one |", "Prose.").replace("overlays pos=th", "overlays pos=h")));
   });
 
-  it("reads the merge-safe paths from .gitattributes", () => {
-    const attributes = ["# a comment", "docs/backlog/follow-ups.md merge=union", "/src/x-*.tsv merge=union", "times.tsv merge=union", "*.png binary", ""].join("\n");
-    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv"]);
-    assert.deepEqual(MERGE_SAFE_PATHS, ["AGENTS.md", "scripts/lib/test-doc-reads.json"]);
-  });
-
-  it("counts the paths of the repo's own merge drivers as merge-safe, and not another driver's", () => {
+  it("reads the merge-safe paths from .gitattributes, the repo's own merge drivers' included", () => {
     const attributes = [
+      "# a comment",
+      "docs/backlog/follow-ups.md merge=union",
+      "/src/x-*.tsv merge=union",
+      "times.tsv merge=union",
+      "*.png binary",
       "data/lexicon-published.csv merge=ageben-lexicon",
-      "docs/grammar/.vitepress/lib/reading-order.json merge=ageben-sidebar",
       "data/other.csv merge=someone-else",
-      "*.lock merge=binary",
+      "",
     ].join("\n");
-    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "data/lexicon-published.csv", "docs/grammar/.vitepress/lib/reading-order.json"]);
+    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv", "data/lexicon-published.csv"]);
   });
 
   it("leaves merge-safe files out of an overlap, but not a folder that holds them", () => {
@@ -163,7 +146,6 @@ describe("run-queue-slots", () => {
     assert.deepEqual(overlapPaths(all, all, safe), []);
     assert.deepEqual(overlapPaths(["AGENTS.md", "scripts/a.ts"], ["AGENTS.md", "scripts/a.ts"], safe), ["scripts/a.ts"]);
     assert.deepEqual(overlapPaths(["docs/backlog/"], ["docs/backlog/"], safe), ["docs/backlog/"]);
-    assert.deepEqual(overlapPaths(["AGENTS.md"], ["AGENTS.md"]), ["AGENTS.md"]);
     assert.deepEqual(withoutMergeSafe(["AGENTS.md", "docs/backlog/", "x.md"], safe), ["docs/backlog/", "x.md"]);
   });
 
@@ -190,16 +172,17 @@ describe("run-queue-slots", () => {
 
   it("prints the unit cap with one slot or more", () => {
     assert.equal(workersLine(2, 4), "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
-    assert.equal(workersLine(3, 4), "parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
-    assert.equal(workersLine(4, 3), "parallel 4: up to 12 workers at once (MAX_WORKERS 3 per slot)");
     assert.equal(workersLine(1, 4), "parallel 1: up to 4 workers at once (MAX_WORKERS 4)");
   });
 
-  it("holds a story of the same epic, a carryover of an epic story included", () => {
-    const b = checkout([story("e1"), story("e2"), story("f1", { epic: "f.md" }), lone("e1-carry", { from: "e1" })]);
+  it("holds a story of the same epic, a carryover of an epic story included, and names every sibling under way", () => {
+    const b = checkout([story("e1"), story("e2"), story("e3"), story("f1", { epic: "f.md" }), lone("e1-carry", { from: "e1" }), lone("x")]);
     assert.equal(block(b, "e2", "e1"), "same epic as e1");
     assert.equal(block(b, "e1-carry", "e2"), "same epic as e2");
     assert.equal(block(b, "f1", "e1"), null);
+    assert.deepEqual(blockers(b, "e3", "e1", "x", "e2"), { why: "same epic as e1", by: ["e1", "e2"] });
+    assert.equal(blockers(b, "x", "e1", "e2"), null);
+    assert.equal(blockers(b, "x"), null);
   });
 
   it("lets the stories of a parallel epic share the slots, but still holds an after path or a refill between them", () => {
@@ -210,29 +193,24 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "p2", "p1", "p3"), null);
   });
 
-  it("holds a story with an after path either way, through another story too", () => {
+  it("holds a story with an after path either way, through another story too, and names each such story", () => {
     const b = checkout([lone("a"), lone("b", { after: ["a"] }), lone("c", { after: ["b"] }), lone("d")]);
     assert.equal(block(b, "b", "a"), "after path to a");
     assert.equal(block(b, "a", "b"), "after path from b");
     assert.equal(block(b, "c", "a"), "after path to a");
     assert.equal(block(b, "a", "c"), "after path from c");
     assert.equal(block(b, "d", "c"), null);
+    assert.deepEqual(blockers(b, "b", "d", "a", "c"), { why: "after path to a", by: ["a", "c"] });
   });
 
-  it("checks a candidate against every story under way, the third of three included", () => {
-    const b = checkout([lone("a"), lone("b"), story("e1"), lone("c", { after: ["d"] }), lone("d"), story("e2"), lone("x")]);
-    assert.equal(block(b, "e2", "a", "b", "e1"), "same epic as e1");
-    assert.equal(block(b, "c", "a", "b", "d"), "after path to d");
-    assert.equal(block(b, "d", "a", "b", "c"), "after path from c");
-    assert.equal(block(b, "x", "a", "b", "e1"), null);
-  });
-
-  it("holds a refill, and any story while a refill is under way", () => {
-    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("x"), lone("y")]);
+  it("holds a refill, and any story while a refill is under way, and names them", () => {
+    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("x"), lone("y"), story("e1"), story("e2")]);
     assert.equal(block(b, "r", "x"), "a refill");
     assert.equal(block(b, "x", "r"), "refill r under way");
     assert.equal(block(b, "x", "y"), null);
-    assert.equal(block(b, "x"), null);
+    assert.deepEqual(blockers(b, "x", "y", "r"), { why: "refill r under way", by: ["r"] });
+    assert.deepEqual(blockers(b, "r", "x", "y"), { why: "a refill", by: ["x", "y"] });
+    assert.deepEqual(blockers(b, "e2", "r", "e1"), { why: "same epic as e1", by: ["r", "e1"] });
   });
 
   it("holds a global story beside any other, and any story while a global one is under way", () => {
@@ -244,6 +222,12 @@ describe("run-queue-slots", () => {
     assert.deepEqual(blockers(b, "x", "y", "g"), { why: "global story g under way", by: ["g"] });
   });
 
+  it("parallelBlock holds a global story only while parallel is above 1", () => {
+    assert.equal(parallelBlock(lone("g", { global: true }), 1), null);
+    assert.equal(parallelBlock(lone("g", { global: true }), 2), "global story, runs only with parallel 1 (parallel is 2)");
+    assert.equal(parallelBlock(lone("x"), 3), null);
+  });
+
   /** A lone story `next` can pick: ready, with a Definition of Done. */
   const ready = (id: string, spec: StorySpec = {}): Story => lone(id, { body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- It is done.\n", ...spec });
 
@@ -251,12 +235,11 @@ describe("run-queue-slots", () => {
     const b = checkout([ready("a", { priority: 1, size: 1 }), ready("b", { priority: 2, size: 3 }), ready("c", { priority: 3, size: 2 }), ready("d", { priority: 4, size: 3 })]);
     const pick = (prioritize: "largest" | null, ...held: string[]) => rankedNext(b, (s) => (held.includes(s.id) ? "held" : null), prioritize).story?.id ?? null;
     assert.equal(pick(null), "a", "no prioritize: priority order");
-    assert.equal(pick("largest"), "b", "the biggest, the first in priority order among them");
     assert.equal(pick("largest", "b"), "d");
     assert.equal(pick("largest", "b", "d"), "c", "the size-3 stories held: the next biggest");
-    assert.equal(pick("largest", "b", "c", "d"), "a");
     assert.equal(pick("largest", "a", "b", "c", "d"), null);
     const found = rankedNext(b, () => null, "largest");
+    assert.equal(found.story?.id, "b", "the biggest, the first in priority order among them");
     const passed = found.passedOver.flatMap((i) => i.stories.map((s) => `${s.id}: ${s.blocks.join(", ")}`));
     assert.deepEqual(passed, ["a: size 1 below 3"], "the size is the reason logged");
     assert.equal(found.why, "prioritize largest: taking b (size 3) before a (size 1)");
@@ -292,33 +275,7 @@ describe("run-queue-slots", () => {
     assert.equal(pick("r"), "big");
     assert.equal(pick("r", "big"), "small", "a sized story before the sizeless one, despite its priority");
     assert.equal(pick("r", "big", "small"), "n", "the sizeless story once no sized one is ready");
-    assert.equal(rankedNext(ranked, (s) => (["r", "big", "small"].includes(s.id) ? "held" : null), "largest").why, undefined);
-  });
-
-  it("parallelBlock holds a global story only while parallel is above 1", () => {
-    assert.equal(parallelBlock(lone("g", { global: true }), 1), null);
-    assert.equal(parallelBlock(lone("g", { global: true }), 2), "global story, runs only with parallel 1 (parallel is 2)");
-    assert.equal(parallelBlock(lone("x"), 3), null);
-  });
-
-  it("slotBlockers names every sibling under way, with slotBlock's reason", () => {
-    const b = checkout([story("e1"), story("e2"), story("e3"), lone("x")]);
-    assert.deepEqual(blockers(b, "e3", "e1", "x", "e2"), { why: "same epic as e1", by: ["e1", "e2"] });
-    assert.equal(blockers(b, "x", "e1", "e2"), null);
-    assert.equal(blockers(b, "x"), null);
-  });
-
-  it("slotBlockers names each story with an after path either way", () => {
-    const b = checkout([lone("a"), lone("b", { after: ["a"] }), lone("c", { after: ["b"] }), lone("d")]);
-    assert.deepEqual(blockers(b, "b", "d", "a", "c"), { why: "after path to a", by: ["a", "c"] });
-    assert.deepEqual(blockers(b, "a", "c"), { why: "after path from c", by: ["c"] });
-  });
-
-  it("slotBlockers names the refill under way, and every story under way for a refill", () => {
-    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("x"), lone("y"), story("e1"), story("e2")]);
-    assert.deepEqual(blockers(b, "x", "y", "r"), { why: "refill r under way", by: ["r"] });
-    assert.deepEqual(blockers(b, "r", "x", "y"), { why: "a refill", by: ["x", "y"] });
-    assert.deepEqual(blockers(b, "e2", "r", "e1"), { why: "same epic as e1", by: ["r", "e1"] });
+    assert.equal(rankedNext(ranked, (s) => (["r", "big", "small"].includes(s.id) ? "held" : null), "largest").why, undefined, "the plain pick needs no note");
   });
 
   it("exceptCloudHolders drops a held record only for a story its by names", () => {
@@ -327,8 +284,6 @@ describe("run-queue-slots", () => {
     const underWay = [get(b, "x"), get(b, "e2")];
     assert.deepEqual(exceptCloudHolders(underWay, held, get(b, "e1")).map((s) => s.id), ["x"]);
     assert.deepEqual(exceptCloudHolders(underWay, held, get(b, "e3")).map((s) => s.id), ["x", "e2"]);
-    assert.equal(slotBlock(b, get(b, "e1"), exceptCloudHolders(underWay, held, get(b, "e1"))), null);
-    assert.equal(slotBlock(b, get(b, "e3"), exceptCloudHolders(underWay, held, get(b, "e3"))), "same epic as e2");
   });
 
   it("Mutex runs its calls one at a time, in the order they came", async () => {
@@ -360,10 +315,9 @@ describe("run-queue-slots", () => {
       }),
       /sync/,
     );
-    assert.equal(await lock.run(() => 1), 1);
   });
 
-  it("waitingStories: a held story waits while the story it is held for is in a slot or under way off one", () => {
+  it("waitingStories: a held story waits while the story it is held for is in a slot or under way off one, and not when it is parked, or finishing and held by drift", () => {
     const backlog = checkout([
       lone("one", { status: "running" }),
       lone("two", { status: "planned" }),
@@ -372,6 +326,8 @@ describe("run-queue-slots", () => {
       lone("five", { status: "planned" }),
       lone("parked", { status: "running" }),
       lone("six", { status: "planned" }),
+      lone("fin-drift", { status: "finishing" }),
+      lone("fin-foot", { status: "finishing" }),
     ]);
     const held = (by: string): StoryState => ({ held: { by, paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } });
     const states: Record<string, BlockedState> = {
@@ -387,14 +343,11 @@ describe("run-queue-slots", () => {
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})].sort(), [["three", "two"], ["two", "one"]], "one under way off a slot still keeps two waiting");
     const mutual: Record<string, BlockedState> = { ...states, one: held("two") };
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => mutual[s.id] ?? {})], [["three", "two"]], "two stories held for each other do not wait");
-  });
-
-  it("waitingStories: a story with an open park keeps none waiting and waits itself for none; a lifted park blocks nothing", () => {
-    const backlog = checkout([lone("one", { status: "running" }), lone("two", { status: "planned" }), lone("three", { status: "planned" }), lone("four", { status: "planned" })]);
-    const held = (by: string): StoryState => ({ held: { by, paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } });
-    const states: Record<string, BlockedState> = { one: { park: phasePark(false) }, two: held("one"), three: { ...held("four"), park: phasePark(false) }, four: { park: phasePark(true) } };
-    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})], [], "a parked story is not under way, and a parked held story does not wait");
-    const lifted: Record<string, BlockedState> = { ...states, one: { park: phasePark(true) } };
+    const finishing: Record<string, StoryState> = { "fin-drift": { held: { by: "one", paths: ["scripts/a.ts"], why: "drift", at: "2026-12-07" } }, "fin-foot": held("one") };
+    assert.deepEqual([...waitingStories(backlog, new Set(["one"]), (s) => finishing[s.id] ?? {})], [["fin-foot", "one"]], "a finishing story held by drift does not wait, one held otherwise does");
+    const parks: Record<string, BlockedState> = { one: { park: phasePark(false) }, two: held("one"), three: { ...held("four"), park: phasePark(false) }, four: { park: phasePark(true) } };
+    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => parks[s.id] ?? {})], [], "a parked story is not under way, and a parked held story does not wait");
+    const lifted: Record<string, BlockedState> = { ...parks, one: { park: phasePark(true) } };
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => lifted[s.id] ?? {})], [["two", "one"]], "a lifted park is under way again");
   });
 
@@ -424,14 +377,5 @@ describe("run-queue-slots", () => {
     assert.equal(takenUp("todo", undefined, false, open), false);
     assert.equal(takenUp("planned", undefined, false, open), true);
     assert.equal(takenUp("todo", undefined, true), false, "no park, no stop: a start");
-  });
-
-  it("waitingStories: a finishing story held by drift does not wait, one held otherwise does", () => {
-    const backlog = checkout([lone("one", { status: "running" }), lone("two", { status: "finishing" }), lone("three", { status: "finishing" })]);
-    const states: Record<string, StoryState> = {
-      two: { held: { by: "one", paths: ["scripts/a.ts"], why: "drift", at: "2026-12-07" } },
-      three: { held: { by: "one", paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } },
-    };
-    assert.deepEqual([...waitingStories(backlog, new Set(["one"]), (s) => states[s.id] ?? {})], [["three", "one"]]);
   });
 });

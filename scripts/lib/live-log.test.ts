@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { clipLine, lastTurns, liveSessions, openSession, turnsOf } from "./live-log.ts";
+import { clipLine, lastTurns, liveSessions, turnsOf } from "./live-log.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { liveHead, turnLine } from "../runner-ui/live-log-view.ts";
 
@@ -46,10 +46,10 @@ describe("live log", () => {
     try {
       const file = join(dir, "s.jsonl");
       writeFileSync(file, Array.from({ length: 40 }, (_, i) => assistant([{ type: "text", text: `turn ${i}` }])).join("\n") + "\n");
-      const turns = lastTurns(file, 25);
-      assert.equal(turns.length, 25);
-      assert.equal(turns[0]!.text, "turn 15");
-      assert.equal(turns.at(-1)!.text, "turn 39");
+      assert.deepEqual(
+        lastTurns(file, 25).map((t) => t.text),
+        Array.from({ length: 25 }, (_, i) => `turn ${i + 15}`),
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -83,22 +83,21 @@ describe("live log", () => {
           .map((l) => JSON.stringify(l))
           .join("\n"),
       );
-      assert.equal(openSession(join(runs, "full-runs.jsonl"), "s1")?.session, "live");
       const projects = join(root, "projects");
       mkdirSync(join(projects, "-some-cwd"), { recursive: true });
       writeFileSync(join(projects, "-some-cwd", "live.jsonl"), assistant([{ type: "text", text: "hi" }]));
-      const [found, none] = liveSessions(root, ["s1", "s2"], projects);
-      assert.equal(found!.session, "live");
-      assert.deepEqual(found!.turns.map((t) => t.text), ["hi"]);
-      assert.equal(liveHead(found!), "s1 · phase 2");
-      assert.equal(none!.note, "no session open");
-      assert.equal(liveHead(none!), "s2 · no session open");
+      const sessions = liveSessions(root, ["s1", "s2"], projects);
+      assert.deepEqual(sessions, [
+        { id: "s1", session: "live", role: "phase", phase: "2", start: "c", turns: [{ at: "2026-12-10T10:00:00.000Z", kind: "text", text: "hi" }], note: null },
+        { id: "s2", role: null, phase: null, session: null, start: null, turns: [], note: "no session open" },
+      ]);
+      assert.deepEqual(sessions.map(liveHead), ["s1 · phase 2", "s2 · no session open"]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
   it("starts a turn's line with its mark", () => {
-    assert.match(turnLine({ at: null, kind: "tool", text: "Read: /a.ts" }), /^⚙ Read: \/a\.ts$/);
+    assert.equal(turnLine({ at: null, kind: "tool", text: "Read: /a.ts" }), "⚙ Read: /a.ts");
   });
 });

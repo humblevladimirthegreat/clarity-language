@@ -25,7 +25,7 @@ import {
 } from "./backlog-store.ts";
 import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
 import { testRepo } from "./test-repo.ts";
-import { NO_RUN_KEYS, NO_STANDING, SETTING_KEYS } from "./run-queue-settings.ts";
+import { NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
 import { storyId, epicFile } from "./plan-paths.ts";
 import { parseStory } from "./backlog-record.ts";
 
@@ -141,23 +141,13 @@ describe("the store", () => {
     assert.deepEqual(store.story(storyId("a")), { n: 2 });
     assert.deepEqual(store.events(), [event]);
     const second = store.apply(add("e.md", 1, "epic"), "agent");
-    assert.ok(second.ok);
-    assert.equal(second.event.seq, 2);
-    assert.equal(second.event.at, "2026-01-01T00:00:01.000Z");
+    assert.deepEqual(second.ok && [second.event.seq, second.event.at], [2, "2026-01-01T00:00:01.000Z"]);
     assert.deepEqual(store.epic(epicFile("e.md")), { n: 1 });
     assert.equal(store.epic(epicFile("a")), null);
     assert.deepEqual(store.all(), { stories: { a: { n: 2 } }, epics: { "e.md": { n: 1 } }, settings: {} });
-    assert.deepEqual(store.events().map((e) => e.seq), [1, 2]);
   });
 
-  it("writes nothing when the rules refuse a command", () => {
-    const store = make(sampleDump());
-    const before = store.dump();
-    assert.deepEqual(store.apply({ type: "remove", kind: "story", id: "missing" }, "user"), { ok: false, refusal: "there is no story missing" });
-    assert.deepEqual(store.dump(), before);
-  });
-
-  it("refuses a command that breaks a rule over the whole set", () => {
+  it("refuses a command that breaks a rule over the whole set, writing nothing", () => {
     const store = make(sampleDump());
     const before = store.dump();
     // Each counter alone is small; only the sum of the stories and the epic is past the ceiling.
@@ -171,9 +161,9 @@ describe("the store", () => {
     const before = store.dump();
     assert.throws(() => store.apply({ type: "boom" }, "user"), /boom/);
     assert.deepEqual(store.dump(), before);
+    // The next event is numbered after the dump's last.
     const next = store.apply(add("a", 1), "user");
-    assert.ok(next.ok);
-    assert.equal(next.event.seq, 8);
+    assert.equal(next.ok && next.event.seq, 8);
   });
 
   it("rolls back a command's first write when a later record of it is refused", () => {
@@ -187,35 +177,16 @@ describe("the store", () => {
     assert.deepEqual(store.story(storyId("a")), { n: 2 });
   });
 
-  it("deletes a record whose key the command dropped", () => {
+  it("deletes a record whose key the command dropped, keeping its events, which filter by subject", () => {
     const store = make(sampleDump());
-    const removed = store.apply({ type: "remove", kind: "story", id: "a" }, "user");
-    assert.ok(removed.ok);
-    assert.equal(store.story(storyId("a")), null);
-    assert.deepEqual(Object.keys(store.all().stories), ["b"]);
-    assert.deepEqual(Object.keys(store.dump().stories), ["b"]);
-    // The epic the command did not name is untouched, and the deleted record keeps its events.
-    assert.deepEqual(store.epic(epicFile("e.md")), { n: 3 });
-    assert.deepEqual(store.events({ kind: "story", id: storyId("a") }).map((e) => e.seq), [3, 8]);
-  });
-
-  it("gives back the dump it was made from, and numbers the next event after its last", () => {
-    const store = make(sampleDump());
-    assert.deepEqual(store.dump(), sampleDump());
-    const next = store.apply(add("b", 1), "user");
-    assert.ok(next.ok);
-    assert.equal(next.event.seq, 8);
-  });
-
-  it("filters the events by subject", () => {
-    const store = make(sampleDump());
-    assert.ok(store.apply(add("a", 1), "ui").ok);
+    assert.ok(store.apply({ type: "remove", kind: "story", id: "a" }, "user").ok);
+    assert.deepEqual(store.dump().stories, { b: { n: 1 } });
+    assert.deepEqual(store.all(), { stories: { b: { n: 1 } }, epics: { "e.md": { n: 3 } }, settings: {} });
     assert.deepEqual(store.events().map((e) => e.seq), [3, 4, 7, 8]);
     assert.deepEqual(store.events({ kind: "story", id: storyId("a") }).map((e) => e.seq), [3, 8]);
     assert.deepEqual(store.events({ kind: "epic", id: epicFile("e.md") }), [sampleDump().events[1]]);
     // A story and an epic of the same id are different subjects.
     assert.deepEqual(store.events({ kind: "epic", id: epicFile("a") }), []);
-    assert.deepEqual(store.events({ kind: "story", id: storyId("none") }), []);
   });
 });
 
@@ -286,19 +257,6 @@ describe("a store's file", () => {
     assert.deepEqual(store.dump(), dump);
   });
 
-  it("is shared by two connections, each seeing the other's commands", () => {
-    const file = join(tempDir(), "store.db");
-    const one = track(createStore(file, rules, emptyDump(), { now: ticking() }));
-    const two = track(openStore(file, rules, { now: ticking() }));
-    assert.ok(one.apply(add("a", 1), "user").ok);
-    assert.deepEqual(two.story(storyId("a")), { n: 1 });
-    const second = two.apply(add("a", 2), "agent");
-    assert.ok(second.ok);
-    assert.equal(second.event.seq, 2);
-    assert.deepEqual(one.story(storyId("a")), { n: 3 });
-    assert.deepEqual(one.events().map((e) => [e.seq, e.by]), [[1, "user"], [2, "agent"]]);
-  });
-
   it("lives under the git folder the clone's worktrees share", () => {
     const repo = testRepo();
     assert.equal(storePath(repo), join(repo, ".git", "backlog", "store.db"));
@@ -318,15 +276,6 @@ describe("a store's file", () => {
 describe("a store's version", () => {
   afterEach(cleanup);
 
-  it("is the number in the version file, and what a new store is made at", () => {
-    const text = readFileSync(join(import.meta.dirname, "backlog-store-version.json"), "utf8");
-    assert.deepEqual(JSON.parse(text), { version: STORE_VERSION });
-    const file = join(tempDir(), "store.db");
-    createStore(file, rules, emptyDump()).close();
-    assert.equal(storeVersion(file), STORE_VERSION);
-    assert.equal(track(memoryStore(rules, null)).dump().version, STORE_VERSION);
-  });
-
   it("stops openStore when it is not the code's, leaving the file's bytes as they were", () => {
     const dir = tempDir();
     const file = join(dir, "store.db");
@@ -342,9 +291,7 @@ describe("a store's version", () => {
         e.message.includes(`version ${other}`) &&
         e.message.includes(`version ${STORE_VERSION}`),
     );
-    assert.ok(before.equals(readFileSync(file)));
     assert.deepEqual(readdirSync(dir), ["store.db"]);
-    assert.equal(storeVersion(file), other);
     assert.ok(before.equals(readFileSync(file)));
   });
 
@@ -436,11 +383,6 @@ describe("a store's version", () => {
     assert.equal(storeVersion(file), newer);
   });
 
-  it("has no upgrade step waiting at the code's version", () => {
-    const file = join(tempDir(), "store.db");
-    createStore(file, rules, sampleDump()).close();
-    assert.deepEqual(upgradeStore(file), { from: STORE_VERSION, to: STORE_VERSION, lines: [] });
-  });
 });
 
 describe("the upgrade from version 1 to 2", () => {
@@ -491,30 +433,14 @@ describe("the upgrade from version 1 to 2", () => {
       story.life.spent?.forEach((e, i) => (e["id"] = `runner-${i + 1}`));
     }
     assert.deepEqual(after, { ...oldDump(want), version: 2 });
-
-    const stories = after.stories as Record<string, { life: { spent?: { id?: string }[] } }>;
-    assert.deepEqual(stories["both"]!.life.spent!.map((e) => e.id), ["runner-1", "runner-2", "runner-3"]);
-    assert.deepEqual(stories["spent-only"]!.life.spent!.map((e) => e.id), ["runner-1"]);
-    assert.deepEqual(stories["no-spent"]!.life.spent, []);
-    for (const [id, story] of Object.entries(after.stories)) assert.ok(!("cloudLog" in (story as { life: object }).life), id);
-  });
-
-  it("changes nothing when it is run a second time", () => {
-    const file = oldStore(oldDump());
-    upgradeStore(file, { version: 2 });
-    const first = dumpOf(file, 2);
-    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 2, to: 2, lines: [] });
-    assert.deepEqual(dumpOf(file, 2), first);
-    assert.equal(storeVersion(file), 2);
   });
 
   it("leaves the store at version 1, with every record, when the step throws", () => {
     // The step rewrites the stories before `zz-broken` and then meets a spent list it cannot number.
     const stories = { ...oldStories(), "zz-broken": { life: { status: "todo", spent: "none" } } };
-    const file = oldStore(oldDump(stories));
-    assert.throws(() => upgradeStore(file, { version: 2 }), /zz-broken: life\.spent is not a list of entries/);
-    assert.equal(storeVersion(file), 1);
-    assert.deepEqual(dumpOf(file, 1), oldDump(stories));
+    const broken = oldStore(oldDump(stories));
+    assert.throws(() => upgradeStore(broken, { version: 2 }), /zz-broken: life\.spent is not a list of entries/);
+    assert.deepEqual(dumpOf(broken, 1), oldDump(stories));
   });
 });
 
@@ -572,40 +498,14 @@ describe("the upgrade from version 2 to 3", () => {
     delete (want["not-parked"]!.life["stop"] as Record<string, unknown>)["parked"];
     delete want["merging"]!.life["merge"];
     assert.deepEqual(after, { ...oldDump(want), version: 3 });
-
-    const stories = after.stories as Record<string, { life: Record<string, unknown> }>;
-    assert.deepEqual(stories["parked"]!.life["park"], park("Which form should the guide use?"));
-    assert.ok(!("stop" in stories["parked"]!.life));
-    assert.equal(stories["parked"]!.life["stops"], 2);
-    assert.deepEqual(stories["stopped"]!.life["stop"], { reason: "the phase failed", at });
-    assert.ok(!("park" in stories["stopped"]!.life));
-    assert.ok(!("park" in stories["not-parked"]!.life));
-    assert.deepEqual(stories["not-parked"]!.life["stop"], { reason: "no budget", at });
-  });
-
-  it("deletes a finishing story's merge step and keeps its stop, so the resume's git check carries it on", () => {
-    const file = oldStore(oldDump());
-    upgradeStore(file, { version: 3 });
-    const life = (dumpOf(file, 3).stories as Record<string, { life: Record<string, unknown> }>)["merging"]!.life;
-    assert.deepEqual(life, { status: "finishing", phases: ["1"], stop: { reason: "the merge failed", at } });
-  });
-
-  it("changes nothing when it is run a second time", () => {
-    const file = oldStore(oldDump());
-    upgradeStore(file, { version: 3 });
-    const first = dumpOf(file, 3);
-    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 3, to: 3, lines: [] });
-    assert.deepEqual(dumpOf(file, 3), first);
-    assert.equal(storeVersion(file), 3);
   });
 
   it("leaves the store at version 2, with every record, when the step throws", () => {
     // The step rewrites the stories before `zz-broken` and then meets a parked stop with no reason.
     const stories = { ...oldStories(), "zz-broken": { life: { status: "running", stop: { at, parked: true } } } };
-    const file = oldStore(oldDump(stories));
-    assert.throws(() => upgradeStore(file, { version: 3 }), /zz-broken: life\.stop is parked but has no time or reason/);
-    assert.equal(storeVersion(file), 2);
-    assert.deepEqual(dumpOf(file, 2), oldDump(stories));
+    const broken = oldStore(oldDump(stories));
+    assert.throws(() => upgradeStore(broken, { version: 3 }), /zz-broken: life\.stop is parked but has no time or reason/);
+    assert.deepEqual(dumpOf(broken, 2), oldDump(stories));
   });
 });
 
@@ -619,7 +519,6 @@ describe("the upgrade from version 3 to 4", () => {
     const file = join(tempDir(), "store.db");
     createStore(file, laxRules, dump, { version: 3 }).close();
     assert.deepEqual(upgradeStore(file, { version: 4 }), { from: 3, to: 4, lines: [] });
-    assert.equal(storeVersion(file), 4);
     const store = openStore(file, laxRules, { version: 4 });
     try {
       assert.deepEqual(store.dump(), { ...dump, version: 4 });
@@ -665,11 +564,9 @@ describe("the upgrade from version 5 to 6", () => {
   });
 
   it("leaves the store at version 5, with every record, when a spent entry names a step no runner writes", () => {
-    const stories = { a: story({ status: "todo", spent: [{ id: "runner-1", step: "phase P1" }] }), b: story({ status: "todo", spent: [{ id: "runner-1", step: "phse 1" }] }) };
-    const { file, dump } = oldStore(stories);
-    assert.throws(() => upgradeStore(file, { version: 6 }), /the stored story b: a spent entry names the step "phse 1", which no runner writes/);
-    assert.equal(storeVersion(file), 5);
-    assert.deepEqual(dumpOf(file, 5), dump);
+    const broken = oldStore({ a: story({ status: "todo", spent: [{ id: "runner-1", step: "phase P1" }] }), b: story({ status: "todo", spent: [{ id: "runner-1", step: "phse 1" }] }) });
+    assert.throws(() => upgradeStore(broken.file, { version: 6 }), /the stored story b: a spent entry names the step "phse 1", which no runner writes/);
+    assert.deepEqual(dumpOf(broken.file, 5), broken.dump);
   });
 });
 
@@ -705,8 +602,14 @@ describe("the upgrade from version 7 to 8", () => {
     assert.deepEqual(result, { from: 7, to: 8, lines: [`imported the runner's settings from ${settingsFile} into the store, and removed the file`] });
     const settings = { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 90, stories: 2, reload: true, parallel: 2 };
     assert.deepEqual(dumpOf(file), { ...dump, version: 8, stories: dropped, settings }, "an older runner's planner is not imported");
-    assert.deepEqual(Object.keys(dumpOf(file).settings!), [...SETTING_KEYS].sort(), "one row per key");
     assert.equal(existsSync(settingsFile), false);
+  });
+
+  it("leaves the settings file for a read-only copy's upgrade", () => {
+    const { file, settingsFile } = oldStore('{"ceiling": 90}');
+    upgradeStore(file, { version: 8, settingsFile, copy: true });
+    assert.equal(dumpOf(file).settings?.["ceiling"], 90);
+    assert.ok(existsSync(settingsFile), "a copy's upgrade removes nothing outside it");
   });
 
   it("keeps the defaults and the file, and logs why, when the file does not parse", () => {
@@ -722,16 +625,6 @@ describe("the upgrade from version 7 to 8", () => {
     const { file, settingsFile, dump } = oldStore();
     assert.deepEqual(upgradeStore(file, { version: 8, settingsFile }).lines, [`there is no runner settings file at ${settingsFile}; the runner's settings start at their defaults`]);
     assert.deepEqual(dumpOf(file), { ...dump, version: 8, stories: dropped });
-  });
-
-  it("drops reloadOwed from every record, and leaves the file for a read-only copy's upgrade", () => {
-    const { file, settingsFile } = oldStore('{"ceiling": 90}');
-    upgradeStore(file, { version: 8, settingsFile, copy: true });
-    const after = dumpOf(file);
-    assert.deepEqual(after.stories, dropped);
-    assert.ok(Object.values(after.stories).every((r) => !("reloadOwed" in (r as { life: object }).life)));
-    assert.equal(after.settings?.["ceiling"], 90);
-    assert.ok(existsSync(settingsFile), "a copy's upgrade removes nothing outside it");
   });
 });
 

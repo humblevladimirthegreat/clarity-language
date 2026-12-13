@@ -13,9 +13,9 @@ const DIFF = "diff --name-only -z main...run/x";
 const BRANCH = "a.md\0fresh/one.md\0new.md\0";
 
 describe("run-queue-dirty: main's dirty files the branch changes", () => {
-  it("names a dirty file the branch changes, and passes over one it does not", () => {
-    const run = mockGit({ status: " M a.md\0 M b.md\0", diff: BRANCH });
-    assert.deepEqual(mergeOverlap(run, "/r", "run/x"), { ok: true, paths: ["a.md"] });
+  it("names a dirty file or an untracked folder the branch changes, and passes over one it does not", () => {
+    const run = mockGit({ status: " M a.md\0 M b.md\0?? fresh/\0?? other/\0", diff: BRANCH });
+    assert.deepEqual(mergeOverlap(run, "/r", "run/x"), { ok: true, paths: ["a.md", "fresh/"] });
     assert.deepEqual(gitCalls(run), [STATUS, DIFF]);
   });
 
@@ -23,11 +23,6 @@ describe("run-queue-dirty: main's dirty files the branch changes", () => {
     const run = mockGit({ status: "" });
     assert.deepEqual(mergeOverlap(run, "/r", "run/x"), { ok: true, paths: [] });
     assert.deepEqual(gitCalls(run), [STATUS]);
-  });
-
-  it("names an untracked folder holding a file the branch adds", () => {
-    const run = mockGit({ status: "?? fresh/\0?? other/\0", diff: BRANCH });
-    assert.deepEqual(mergeOverlap(run, "/r", "run/x"), { ok: true, paths: ["fresh/"] });
   });
 
   it("gives git's failure", () => {

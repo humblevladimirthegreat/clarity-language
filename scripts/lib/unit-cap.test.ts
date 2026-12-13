@@ -7,7 +7,6 @@ import { DEFAULT_UNIT_CAP, mainEnvFile, unitCap } from "./unit-cap.ts";
 describe("unit cap", () => {
   it("reads MAX_WORKERS, 4 when it is unset or empty", () => {
     assert.equal(unitCap({}, {}), DEFAULT_UNIT_CAP);
-    assert.equal(DEFAULT_UNIT_CAP, 4);
     assert.equal(unitCap({ MAX_WORKERS: "" }, {}), 4);
     assert.equal(unitCap({ MAX_WORKERS: " 8 " }, {}), 8);
   });

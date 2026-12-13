@@ -15,30 +15,22 @@ const transcript = (...calls: ToolCallRow[]) => ({ toolCalls: calls }) as Analys
 const phase = (label: string, closed: string[], ...calls: ToolCallRow[]): ClosurePhase => ({ label, closed, analyses: [transcript(...calls)] });
 
 describe("file closure", () => {
-  it("reads a Read's path, and the files a Bash call prints with cat, head, tail or sed -n, repo-relative", () => {
-    assert.deepEqual(callReadPaths(read(`${ROOT}/.claude/worktrees/story/scripts/a.ts`), ROOT), ["scripts/a.ts"]);
-    assert.deepEqual(callReadPaths(call("Bash", { command: "cat scripts/a.ts && head -n 40 scripts/b.ts | grep x; tail -20 ./scripts/c.ts" }), ROOT), [
-      "scripts/a.ts",
-      "scripts/b.ts",
-      "scripts/c.ts",
-    ]);
-    assert.deepEqual(callReadPaths(call("Bash", { command: "sed -n 10,40p scripts/d.ts" }), ROOT), ["scripts/d.ts"]);
-    assert.deepEqual(callReadPaths(call("Bash", { command: "sed -i s/a/b/ scripts/d.ts; grep -n x scripts/e.ts" }), ROOT), []);
-    assert.deepEqual(callReadPaths(call("Read", { file_path: "scripts/a.ts" }, 10, true), ROOT), [], "a failed call reads nothing");
-    assert.deepEqual(callReadPaths(call("Edit", { file_path: "scripts/a.ts" }), ROOT), []);
-    assert.deepEqual(callReadPaths(call("Bash", { command: "cat > tmp/scratch/x.py <<'EOF'\ncat scripts/a.ts\nEOF\npython3 tmp/scratch/x.py" }), ROOT), [], "a heredoc's body is not a read");
-  });
-
-  it("gives each read the lines it took: a Read's offset and limit, a sed -n line script, a head; whole otherwise", () => {
-    assert.deepEqual(callReads(call("Read", { file_path: "scripts/a.ts", offset: 10, limit: 5 }), ROOT), [{ path: "scripts/a.ts", lines: [[10, 14]] }]);
-    assert.deepEqual(callReads(call("Read", { file_path: "scripts/a.ts" }), ROOT), [{ path: "scripts/a.ts" }]);
-    assert.deepEqual(callReads(call("Bash", { command: "sed -n '10,40p;50p' scripts/d.ts; sed -n '9,$p' scripts/e.ts; head -n 40 scripts/b.ts; head scripts/c.ts" }), ROOT), [
+  it("reads the files a call read, repo-relative, with the lines it took: a Read's offset and limit, cat, a sed -n line script, a head; whole otherwise", () => {
+    const reads = (input: ToolCallRow["input"], name = "Bash", error?: true) => callReads(call(name, input, 10, error), ROOT);
+    assert.deepEqual(reads({ file_path: `${ROOT}/.claude/worktrees/story/scripts/a.ts` }, "Read"), [{ path: "scripts/a.ts" }]);
+    assert.deepEqual(reads({ file_path: "scripts/a.ts", offset: 10, limit: 5 }, "Read"), [{ path: "scripts/a.ts", lines: [[10, 14]] }]);
+    assert.deepEqual(reads({ command: "cat scripts/a.ts && head -n 40 scripts/b.ts | grep x; tail -20 ./scripts/c.ts" }), [{ path: "scripts/a.ts" }, { path: "scripts/b.ts", lines: [[1, 40]] }, { path: "scripts/c.ts" }]);
+    assert.deepEqual(reads({ command: "sed -n '10,40p;50p' scripts/d.ts; sed -n '9,$p' scripts/e.ts; head scripts/c.ts; sed -n '/^## A/,/^## /p' scripts/f.ts" }), [
       { path: "scripts/d.ts", lines: [[10, 40], [50, 50]] },
       { path: "scripts/e.ts", lines: [[9, Infinity]] },
-      { path: "scripts/b.ts", lines: [[1, 40]] },
       { path: "scripts/c.ts", lines: [[1, 10]] },
+      { path: "scripts/f.ts" },
     ]);
-    assert.deepEqual(callReads(call("Bash", { command: "sed -n '/^## A/,/^## /p' scripts/d.ts; tail -20 scripts/c.ts" }), ROOT), [{ path: "scripts/d.ts" }, { path: "scripts/c.ts" }]);
+    assert.deepEqual(reads({ command: "sed -i s/a/b/ scripts/d.ts; grep -n x scripts/e.ts" }), []);
+    assert.deepEqual(reads({ file_path: "scripts/a.ts" }, "Read", true), [], "a failed call reads nothing");
+    assert.deepEqual(reads({ file_path: "scripts/a.ts" }, "Edit"), []);
+    assert.deepEqual(reads({ command: "cat > tmp/scratch/x.py <<'EOF'\ncat scripts/a.ts\nEOF\npython3 tmp/scratch/x.py" }), [], "a heredoc's body is not a read");
+    assert.deepEqual(callReadPaths(call("Bash", { command: "sed -n 1,2p scripts/a.ts; cat scripts/a.ts" }), ROOT), ["scripts/a.ts"]);
   });
 
   it("counts a read only in a phase after the one that closed the file, splitting a call's tokens among its paths", () => {

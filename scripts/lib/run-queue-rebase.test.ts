@@ -43,67 +43,53 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
     assert.equal(mergers(w), 0);
   });
 
-  it("bug E: reads main's changed paths with git diff -z", async () => {
-    const { rebase } = rebasing((_cwd, line) => {
-      if (line === "merge-base main HEAD") return { ok: true, out: "abc123" };
-      if (line === "diff --name-only -z abc123 main") return { ok: true, out: "docs/a b.md\0scripts/x.ts\0" };
-      return null;
-    });
-    assert.deepEqual(await rebase(), ["docs/a b.md", "scripts/x.ts"]);
-  });
-
   it("bug E: stops with git's message when the diff of main fails", async () => {
     const { rebase } = rebasing((_cwd, line) => (line.startsWith("diff") ? { ok: false, out: "fatal: bad revision 'abc123'", reason: "no-such-ref" } : null));
     await assert.rejects(rebase(), /bad revision 'abc123'/);
   });
 
-  it("bug E: aborts and stops with git's message on a rebase refused for a dirty tree, without the run merger", async () => {
+  it("bug E: aborts and records a story stop with git's message on a rebase refused for a dirty tree, without the run merger", async () => {
     const calls: string[] = [];
-    const { w, rebase } = rebasing((_cwd, line) => {
+    const { w, tr, rebase } = rebasing((_cwd, line) => {
       calls.push(line);
       return line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null;
     });
+    const stops: unknown[][] = [];
+    const stop = tr.stop.bind(tr);
+    tr.stop = (...args: Parameters<typeof stop>) => {
+      stops.push(args);
+      return stop(...args);
+    };
     await assert.rejects(rebase(), /cannot rebase: You have unstaged changes/);
     assert.ok(calls.includes("rebase --abort"));
     assert.equal(mergers(w), 0);
+    assert.deepEqual(stops.map((c) => c[2]), ["story"], "a refused rebase stops its own story only");
+    assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
   });
 
-  it("bug E: hands a conflict to the run merger, whose result may carry keys it does not know", async () => {
+  it("bug E: reads main's changed paths with git diff -z, and hands a conflict to the run merger, whose result may carry keys it does not know", async () => {
     const { w, rebase } = rebasing(
-      (_cwd, line) => (line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null),
+      (_cwd, line) => {
+        if (line === "merge-base main HEAD") return { ok: true, out: "abc123" };
+        if (line === "diff --name-only -z abc123 main") return { ok: true, out: "docs/a b.md\0scripts/x.ts\0" };
+        return line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null;
+      },
       { outcome: "rebased", note: "kept both", files: ["a.ts"] },
     );
-    await rebase();
+    assert.deepEqual(await rebase(), ["docs/a b.md", "scripts/x.ts"], "main's changed paths, read with git diff -z");
     assert.equal(mergers(w), 1);
     assert.ok(!w.lines.some((l) => l.includes("STOPPED")));
   });
 
+  const conflict = (_cwd: string, line: string): GitResult | null => (line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null);
+
   it("bug E: stops on a conflict the run merger could not settle, with its note", async () => {
-    const { rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null), {
-      outcome: "stopped",
-      note: "both sides rewrote a.ts",
-    });
-    await assert.rejects(rebase(), /needs the user: both sides rewrote a\.ts/);
+    await assert.rejects(rebasing(conflict, { outcome: "stopped", note: "both sides rewrote a.ts" }).rebase(), /needs the user: both sides rewrote a\.ts/);
   });
 
   it("stops naming the result file and the issue paths when the run merger's result does not parse", async () => {
-    const { wt, rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null), {
-      outcome: "done",
-      note: 3,
-    });
+    const { wt, rebase } = rebasing(conflict, { outcome: "done", note: 3 });
     const file = resultPath(wt, { id: "alpha", role: "run-merger" });
     await assert.rejects(rebase(), (e: Error) => e.message.includes(file) && /outcome/.test(e.message) && /note/.test(e.message));
-  });
-  it("records a refused rebase as a story stop, with git's message", async () => {
-    const { w, tr, rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null));
-    const calls: unknown[][] = [];
-    const stop = tr.stop.bind(tr);
-    tr.stop = (...args: Parameters<typeof stop>) => {
-      calls.push(args);
-      return stop(...args);
-    };
-    await assert.rejects(rebase(), /cannot rebase: You have unstaged changes/);
-    assert.deepEqual(calls.map((c) => c[2]), ["story"], "a refused rebase stops its own story only");
-    assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
   });
 });

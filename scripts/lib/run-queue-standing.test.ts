@@ -52,15 +52,11 @@ describe("run-queue standing", () => {
     mkdirSync(dirname(ledger), { recursive: true });
     const open = ["# Optimization ledger", "", "## Opportunities", "", "### slow-reads", "", "- **Cause:** c", "- **Status:** open", "", "## Entries", ""].join("\n");
     writeFileSync(ledger, open);
-    const closed = closeOpportunity(root, story);
-    assert.equal(closed.line, "s: ledger opportunity slow-reads set to done");
     // The change is the ledger written whole with the opportunity done; the file itself waits for the commit.
-    assert.equal(closed.changes.length, 1);
-    const [change] = closed.changes;
-    assert.ok(change?.kind === "write" && change.path === relative(root, ledger));
-    assert.match(change.content, /- \*\*Status:\*\* done/);
+    const done = open.replace("- **Status:** open", "- **Status:** done");
+    assert.deepEqual(closeOpportunity(root, story), { changes: [{ kind: "write", path: relative(root, ledger), content: done }], line: "s: ledger opportunity slow-reads set to done" });
     assert.equal(readFileSync(ledger, "utf8"), open);
-    writeFileSync(ledger, change.content);
+    writeFileSync(ledger, done);
     assert.deepEqual(closeOpportunity(root, story), { changes: [], line: null }, "an opportunity done already gives no change");
   });
 

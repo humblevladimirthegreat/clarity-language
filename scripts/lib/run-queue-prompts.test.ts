@@ -8,25 +8,19 @@ describe("retroPrompt", () => {
   const inefficient = ["alpha-phase-1.md: none"];
   const spent = "alpha cost $3.10: phase 1 $1.50, phase 2 $1.60";
 
-  it("names the retro pack in place of the session list", () => {
-    const prompt = retroPrompt("alpha", sessions, inefficient, spent, "tmp/state/full-runs/alpha-retro-pack.md", false);
+  it("names the retro pack in place of the session list, and the fable override on", () => {
+    const prompt = retroPrompt("alpha", sessions, inefficient, spent, "tmp/state/full-runs/alpha-retro-pack.md", true);
     assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
     assert.ok(!prompt.includes("Session ids"), prompt);
     assert.ok(prompt.includes(`Each step's cost: ${spent}`) && prompt.includes("1. alpha-phase-1.md: none"), prompt);
+    assert.ok(prompt.includes("The runner's `fableOverride` setting was on: the phase owners, their `opus` subagents and the checker defaults ran on `fable`, so read their spend at Fable prices."), prompt);
   });
 
-  it("lists the sessions when there is no pack", () => {
+  it("lists the sessions when there is no pack, and the fable override off", () => {
     const prompt = retroPrompt("alpha", sessions, inefficient, spent, null, false);
     assert.ok(prompt.includes("Session ids (phase owners, merger): s-1, p-1"), prompt);
     assert.ok(!prompt.includes("Measurement and ledger triage"), prompt);
-  });
-
-  it("names the fable override, on or off for the run", () => {
-    const on = retroPrompt("alpha", sessions, inefficient, spent, null, true);
-    assert.ok(on.includes("The runner's `fableOverride` setting was on: the phase owners, their `opus` subagents and the checker defaults ran on `fable`, so read their spend at Fable prices."), on);
-    const off = retroPrompt("alpha", sessions, inefficient, spent, null, false);
-    assert.ok(off.includes("The runner's `fableOverride` setting was off."), off);
-    assert.ok(!off.includes("Fable prices"), off);
+    assert.ok(prompt.includes("The runner's `fableOverride` setting was off."), prompt);
   });
 });
 

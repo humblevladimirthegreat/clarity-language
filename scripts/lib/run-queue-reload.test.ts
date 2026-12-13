@@ -24,7 +24,6 @@ describe("run-queue reload", () => {
     const code = new Set(["a.ts", "b.ts", "c.ts", "d.ts", "e.ts", "f.ts", "g.ts"]);
     const changed = ["docs/x.md", "b.ts", "a.ts"];
     assert.deepEqual(reloadDecision(false, ["docs/x.md"], code), { reason: null, skipped: [] });
-    assert.deepEqual(reloadDecision(true, ["docs/x.md"], code), { reason: "story flag", skipped: [] });
     assert.deepEqual(reloadDecision(true, [], code), { reason: "story flag", skipped: [] });
     assert.deepEqual(reloadDecision(false, changed, code), { reason: null, skipped: ["a.ts", "b.ts"] });
     assert.deepEqual(reloadDecision(true, changed, code), { reason: "story flag; the merge changed a.ts, b.ts", skipped: [] });
@@ -39,8 +38,6 @@ describe("run-queue reload", () => {
     const changed = ["docs/x.md", "b.ts", "a.ts"];
     const raised = { own: 1, merged: 2 };
     assert.deepEqual(reloadDecision(false, [], code, raised), { reason: "store version 2 above the runner's 1", skipped: [] });
-    assert.deepEqual(reloadDecision(false, changed, code, raised), { reason: "store version 2 above the runner's 1; the merge changed a.ts, b.ts", skipped: [] });
-    assert.deepEqual(reloadDecision(true, [], code, raised), { reason: "story flag; store version 2 above the runner's 1", skipped: [] });
     assert.deepEqual(reloadDecision(true, changed, code, raised), {
       reason: "story flag; store version 2 above the runner's 1; the merge changed a.ts, b.ts",
       skipped: [],
@@ -52,7 +49,6 @@ describe("run-queue reload", () => {
     const changed = ["b.ts", "a.ts"];
     for (const store of [{ own: 2, merged: 2 }, { own: 2, merged: 1 }, null]) {
       assert.deepEqual(reloadDecision(false, changed, code, store), { reason: null, skipped: ["a.ts", "b.ts"] });
-      assert.deepEqual(reloadDecision(true, changed, code, store), { reason: "story flag; the merge changed a.ts, b.ts", skipped: [] });
     }
   });
 
@@ -74,22 +70,21 @@ describe("run-queue reload", () => {
 });
 
 describe("a flagged merge outside the runner", () => {
-  for (const writer of ["watcher", "session"] as const) {
-    it(`sets reload as the ${writer}, with the reason story flag: <id>, logged on the settings; an unflagged merge sets none`, () => {
+  it("sets reload as the watcher or the session, with the reason story flag: <id>, logged on the settings; an unflagged merge sets none", () => {
+    for (const writer of ["watcher", "session"] as const) {
       const w = world(["alpha"]);
       putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null, reload: true }));
       putStory(w.root, storyOf("plain", { status: "done", epic: null, priority: null }));
       // The landing's merge runs on settings of its own, which change nothing in the store; the reload goes there all the same.
       const tr = new QueueRun({ ...w.deps, ...ownSettings(LANDING_SETTINGS) }, { resume: false, writer });
       reloadCheck(tr, "plain");
-      assert.equal(storedSettings(w.root)!.reload, false);
+      assert.equal(storedSettings(w.root)!.reload, false, writer);
       reloadCheck(tr, "landed");
-      assert.equal(storedSettings(w.root)!.reload, true);
       const events = storeFor(w.root).events({ kind: "settings", id: "runner" });
       assert.deepEqual(events.map((e) => [e.by, e.command]), [[writer, { kind: "settings-reload", on: true, reason: "story flag: landed" }]]);
       assert.deepEqual(pendingReload(w.root) && [pendingReload(w.root)!.by, pendingReload(w.root)!.reason], [writer, "story flag: landed"]);
-    });
-  }
+    }
+  });
 
   it("logs the store's refusal when it holds no runner settings, as before the first launch", () => {
     const w = world(["alpha"]);

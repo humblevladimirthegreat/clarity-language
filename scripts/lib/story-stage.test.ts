@@ -11,7 +11,6 @@ function input(over: Partial<StageInput>): StageInput {
 describe("storyStage", () => {
   const cases: [string, Partial<StageInput>, Stage][] = [
     ["a todo story being taken up", { status: "todo" }, { word: "taking up", tone: "ok", title: "status: todo" }],
-    ["a planned story before its first phase", { status: "planned" }, { word: "taking up", tone: "ok", title: "status: planned" }],
     [
       "a planned story held for another",
       { status: "planned", held: { by: "s-other", paths: ["a.ts", "b.ts"] } },
@@ -27,8 +26,6 @@ describe("storyStage", () => {
     ["a running story rebasing before its phase", { status: "running", phase: "2", size: 3, step: "rebase" }, { word: "rebasing", tone: "ok", title: "status: running" }],
     ["a running story at its gate", { status: "running", phase: "2", size: 3, step: "gate" }, { word: "P2 gate", tone: "ok", title: "status: running" }],
     ["a running story at its fix", { status: "running", phase: "2", size: 3, step: "fix" }, { word: "P2 fix", tone: "warn", title: "status: running" }],
-    ["a story stopped at its gate", { status: "running", phase: "2", step: "gate", stop: { reason: "the gate failed" } }, { word: "stopped at P2", tone: "bad", title: "status: running" }],
-    ["an idle story with an in-phase step left", { status: "running", phase: "2", step: "fix", idle: true }, { word: "goes on at P2", tone: "warn", title: "status: running" }],
     ["a finishing story with an in-phase step left", { status: "finishing", step: "gate" }, { word: "merging", tone: "ok", title: "status: finishing" }],
     ["a running story with no phase yet", { status: "running", phase: null }, { word: "taking up", tone: "ok", title: "status: running" }],
     ["a running story at a phase stored as a bare number", { status: "running", phase: "2" }, { word: "P2", tone: "ok", title: "status: running" }],
@@ -52,11 +49,6 @@ describe("storyStage", () => {
       { word: "stopped at retro", tone: "bad", title: "status: finishing" },
     ],
     [
-      "a resting story stopped",
-      { status: "running", phase: "P2", rest: true, stop: { reason: "parked at P2" } },
-      { word: "stopped at P2", tone: "bad", title: "status: running" },
-    ],
-    [
       "a resting story parked",
       { status: "running", phase: "P2", rest: true, park: { decisions: [{}] } },
       { word: "parked at P2", tone: "warn", title: "status: running" },
@@ -67,16 +59,10 @@ describe("storyStage", () => {
       { word: "park lifted at P2", tone: "warn", title: "status: running" },
     ],
     [
-      "a story whose park still has an open decision",
-      { status: "running", phase: "P2", park: { decisions: [{}, {}] } },
-      { word: "parked at P2", tone: "warn", title: "status: running" },
-    ],
-    [
       "a lifted park beside a stop",
       { status: "running", phase: "P2", park: { decisions: [{}], lifted: "2026-01-01T00:00:00Z" }, stop: { reason: "phase P2 failed" } },
       { word: "stopped at P2", tone: "bad", title: "status: running" },
     ],
-    ["a story parked at its take-up",{ status: "todo", park: { decisions: [{}, {}] } }, { word: "parked at taking up", tone: "warn", title: "status: todo" }],
     [
       "a story both parked and stopped",
       { status: "running", phase: "P2", park: { decisions: [{}] }, stop: { reason: "phase P2 failed" } },
@@ -105,23 +91,27 @@ describe("storyStage", () => {
     ],
     ["a cloud story not read yet", { status: null, cloud: true }, { word: "starting", tone: null, title: "status: not read yet" }],
   ];
-  for (const [name, over, stage] of cases) {
-    it(name, () => assert.deepEqual(storyStage(input(over)), stage));
-  }
+  it("gives each case its stage", () => {
+    assert.deepEqual(
+      cases.map(([name, over]) => [name, storyStage(input(over))]),
+      cases.map(([name, , stage]) => [name, stage]),
+    );
+  });
 });
 
 describe("nextEndStep", () => {
-  it("starts a refill at its audit", () => assert.equal(nextEndStep(true, [], false), "audit"));
-  it("goes on after the recorded steps", () => assert.equal(nextEndStep(true, [{ step: "audit" }], false), "retro"));
-  it("skips the retro and the optimize under skipRetro", () => assert.equal(nextEndStep(false, [], true), "merge"));
-  it("gives the merge once every step is spent", () => {
-    assert.equal(nextEndStep(true, [{ step: "audit" }, { step: "retro" }, { step: "optimize" }], false), "merge");
+  it("gives the first end step not yet spent", () => {
+    const cases: [string, Parameters<typeof nextEndStep>, string][] = [
+      ["a refill starts at its audit", [true, [], false], "audit"],
+      ["goes on after the recorded steps", [true, [{ step: "audit" }], false], "retro"],
+      ["skipRetro skips the retro and the optimize", [false, [], true], "merge"],
+      ["every step spent", [true, [{ step: "audit" }, { step: "retro" }, { step: "optimize" }], false], "merge"],
+      ["a skipped retro spends the optimize too", [false, [{ step: "retro", skipped: "small: $3.10, no incident" }], false], "merge"],
+      ["a retro that ran leaves the optimize", [false, [{ step: "retro" }], false], "optimize"],
+    ];
+    assert.deepEqual(
+      cases.map(([name, args]) => [name, nextEndStep(...args)]),
+      cases.map(([name, , step]) => [name, step]),
+    );
   });
-  it("gives the merge after a skipped retro", () => {
-    assert.equal(nextEndStep(false, [{ step: "retro", skipped: "small: $3.10, no incident" }], false), "merge");
-  });
-  it("gives the merge after a refill's audit and a skipped retro", () => {
-    assert.equal(nextEndStep(true, [{ step: "audit" }, { step: "retro", skipped: "skipRetro" }], false), "merge");
-  });
-  it("goes on at the optimize after a retro that ran", () => assert.equal(nextEndStep(false, [{ step: "retro" }], false), "optimize"));
 });

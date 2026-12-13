@@ -57,16 +57,16 @@ describe("run stats", () => {
     assert.ok(actual !== null && Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
   };
 
-  it("sums dollars, and points once per run and step", () => {
+  it("sums dollars and points once per run and step, and averages dollars per phase over phases only and all in", () => {
     const s = runStats(lines, readings);
-    assert.equal(s.lines, 7);
-    assert.equal(s.runs, 2);
-    close(s.dollars, 24);
-    assert.equal(s.unpriced, 1);
-    close(s.points, 8.5);
-    assert.equal(s.stepsWithPoints, 5);
-    assert.equal(s.stepsWithoutPoints, 1);
+    const { lines: n, runs, dollars, unpriced, points, stepsWithPoints, stepsWithoutPoints, phases, phaseDollars, dollarsPerPhaseAllIn } = s;
+    assert.deepEqual(
+      { n, runs, dollars, unpriced, points, stepsWithPoints, stepsWithoutPoints, phases, phaseDollars, dollarsPerPhaseAllIn },
+      { n: 7, runs: 2, dollars: 24, unpriced: 1, points: 8.5, stepsWithPoints: 5, stepsWithoutPoints: 1, phases: 3, phaseDollars: 20, dollarsPerPhaseAllIn: 8 },
+    );
     close(s.dollarsPerPoint, 24 / 8.5);
+    close(s.dollarsPerPhase, 20 / 3);
+    close(s.overheadShare, 4 / 24);
   });
 
   it("gives dollars per point tick to tick, pro-rating lines to the ticks' span", () => {
@@ -93,24 +93,11 @@ describe("run stats", () => {
     assert.deepEqual(tickToTick(mixed, readings), tickToTick(lines, readings));
   });
 
-  it("averages dollars per phase over phases only and all in, and the overhead share", () => {
-    const s = runStats(lines, readings);
-    assert.equal(s.phases, 3);
-    close(s.phaseDollars, 20);
-    close(s.dollarsPerPhase, 20 / 3);
-    close(s.dollarsPerPhaseAllIn, 8);
-    close(s.overheadShare, 4 / 24);
-  });
-
   it("counts lines added per dollar by kind, all and without moved", () => {
     const { linesPerDollar: l } = runStats(lines, readings);
-    assert.equal(l.missing, 5);
-    close(l.dollars, 12);
-    assert.deepEqual(Object.keys(l.byKind), ["code", "docs", "tests"]);
-    assert.equal(l.byKind["code"]!.addedExMoved, 80);
+    assert.deepEqual([l.missing, l.dollars, Object.keys(l.byKind), l.byKind["code"]!.addedExMoved, l.total.added], [5, 12, ["code", "docs", "tests"], 80, 160]);
     close(l.byKind["code"]!.perDollar, 100 / 12);
     close(l.byKind["code"]!.perDollarExMoved, 80 / 12);
-    assert.equal(l.total.added, 160);
     close(l.total.perDollar, 160 / 12);
     close(l.total.perDollarExMoved, 140 / 12);
   });
@@ -147,13 +134,17 @@ describe("run stats", () => {
 
   it("selects by date, story and exclusive runs", () => {
     const exclusive = selectLines(lines, { exclusive: true });
-    assert.equal(exclusive.length, 5);
-    assert.ok(exclusive.every((l) => l.run_id === "alpha@x"));
     // The optimizer's story drops `opt-`.
-    assert.equal(selectLines(lines, { stories: ["alpha"] }).length, 5);
-    assert.equal(selectLines(lines, { since: "2026-12-01T01:00:00Z" }).length, 4);
-    assert.equal(selectLines(lines, { until: "2026-12-01" }).length, 7);
-    assert.equal(selectLines(lines, { until: "2026-11-30" }).length, 0);
+    assert.deepEqual(
+      [
+        exclusive.map((l) => l.run_id),
+        selectLines(lines, { stories: ["alpha"] }).length,
+        selectLines(lines, { since: "2026-12-01T01:00:00Z" }).length,
+        selectLines(lines, { until: "2026-12-01" }).length,
+        selectLines(lines, { until: "2026-11-30" }).length,
+      ],
+      [Array(5).fill("alpha@x"), 5, 4, 7, 0],
+    );
     // The exclusive run's span holds two ticks: 11 → 13, with half the P2 phase inside.
     const s = runStats(exclusive, readings);
     assert.equal(s.tickToTick?.points, 2);
@@ -163,12 +154,7 @@ describe("run stats", () => {
   it("takes readings with no window, a null window or a null reset, and lines with no fields", () => {
     const bare: Reading[] = [reading(0, { five_hour: undefined, seven_day: undefined }), reading(10, null), reading(20, { seven_day: w(3, null) })];
     const s = runStats([{ proposal: "x.md", session: "a" }], bare);
-    assert.equal(s.tickToTick, null);
-    assert.equal(s.points, null);
-    assert.equal(s.dollarsPerPoint, null);
-    assert.equal(s.dollarsPerPhase, null);
-    assert.equal(s.overheadShare, null);
-    assert.equal(s.unpriced, 1);
+    assert.deepEqual([s.tickToTick, s.points, s.dollarsPerPoint, s.dollarsPerPhase, s.overheadShare, s.unpriced], [null, null, null, null, null, 1]);
   });
 
   it("gives per-model dollars per planned unit, unit spreads from worker-run priced units, and conductor dollars", () => {

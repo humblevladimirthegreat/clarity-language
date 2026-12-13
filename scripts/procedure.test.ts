@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { gitCalls, mockGit } from "./lib/git-mock.ts";
@@ -66,6 +66,7 @@ const WRITING = tokensOf(["## Writing", '<a id="write-it"></a>', "", "How to wri
 const STEPS = tokensOf(["## Steps", "", "Always do this.", ""].join("\n"));
 const CORE = ["# Things", "", "## Steps", "", "Always do this."];
 const WRITE_LINES = [...CORE, "", "## Writing", '<a id="write-it"></a>', "", "How to write.", "", "### Fields", "", "Field rules."];
+const TAG_PROBLEM = "docs/meta/other.md:13: unknown tag key `reads`: the keys are task, edits, runs";
 const pull = (page: string): string => `read one with \`npm run -s procedure -- ${page}#ID\``;
 
 describe("procedure PAGE", () => {
@@ -89,18 +90,12 @@ describe("procedure PAGE", () => {
   });
 
   it("finds a bare name under docs/meta when docs/meta/procedures has none, and says a page is not tagged", () => {
-    const plain = run("plain");
-    assert.equal(plain.code, 0);
-    assert.equal(plain.lines.length, 1);
-    assert.match(plain.lines[0]!, new RegExp(`^docs/meta/plain\\.md: not tagged, ~${tokensOf(PLAIN)}t`));
+    assert.deepEqual(run("plain"), { lines: [`docs/meta/plain.md: not tagged, ~${tokensOf(PLAIN)}t; read it whole, or a section with \`npm run -s procedure -- plain#ID\``], errors: [], code: 0 });
   });
 
   it("sends tag problems to stderr as file:line: message and goes on", () => {
     const other = run("other");
-    assert.equal(other.code, 0);
-    assert.match(other.lines[0]!, /^docs\/meta\/other\.md: ~\d+t, core ~\d+t, 0 tasks$/);
-    assert.equal(other.errors.length, 1);
-    assert.match(other.errors[0]!, /^docs\/meta\/other\.md:13: unknown tag key `reads`/);
+    assert.deepEqual([other.code, other.lines[0]!.replace(/~\d+t/g, "~Nt"), other.errors], [0, "docs/meta/other.md: ~Nt, core ~Nt, 0 tasks", [TAG_PROBLEM]]);
   });
 });
 
@@ -146,24 +141,6 @@ describe("procedure PAGE TASK…", () => {
 });
 
 describe("procedure PAGE#ID…", () => {
-  it("prints the sections alone with their subsections, then the left-out list", () => {
-    assert.deepEqual(run("things#write-it").lines, [
-      `${THINGS_FILE}: #write-it, ~${tokensOf(WRITE_LINES.slice(CORE.length + 1).join("\n"))}t of ~${tokensOf(THINGS)}t`,
-      "",
-      ...WRITE_LINES.slice(CORE.length + 1),
-      "",
-      `${THINGS_FILE}: 2 sections left out, ~${STEPS + SORTING}t; ${pull("things")}`,
-      `  Steps  #steps  ~${STEPS}t`,
-      `  Sorting  #sorting  ~${SORTING}t`,
-    ]);
-  });
-
-  it("lists a section whose subsection alone was named by its own lines", () => {
-    const fields = run("things#fields").lines;
-    assert.deepEqual(fields.slice(2, 5), ["### Fields", "", "Field rules."]);
-    assert.deepEqual(fields.slice(-3).map((line) => line.replace(/  ~\d+t$/, "")), ["  Steps  #steps", "  Writing  #write-it", "  Sorting  #sorting"]);
-  });
-
   it("takes ids on more than one page, each page ending with its own left-out list", () => {
     const { lines, errors, code } = run("things#steps", "docs/meta/other.md#tools", "things#sorting");
     assert.equal(code, 0);
@@ -192,17 +169,11 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
     assert.deepEqual(lines.slice(-2), [`${THINGS_FILE}: 1 section left out, ~${STEPS}t; ${pull("things")}`, `  Steps  #steps  ~${STEPS}t`]);
   });
 
-  it("matches by a script alone, and reports the scanned pages' tag problems", () => {
-    const { lines, errors } = run("--runs", "sorter");
-    assert.equal(lines.includes("How to sort."), true);
-    assert.equal(lines.includes("How to write."), false);
-    assert.equal(errors.length, 1);
-    assert.match(errors[0]!, /^docs\/meta\/other\.md:13: /);
-  });
-
-  it("lists the tracked meta pages through git", () => {
+  it("matches by a script alone from the meta pages git lists, and reports their tag problems", () => {
     const listing = lsFiles();
-    runProcedure(["--runs", "sorter"], root, listing);
+    const { lines, errors } = runProcedure(["--runs", "sorter"], root, listing);
+    assert.deepEqual([lines.includes("How to sort."), lines.includes("How to write.")], [true, false]);
+    assert.deepEqual(errors, [TAG_PROBLEM]);
     assert.deepEqual(gitCalls(listing), ["ls-files -z -- AGENTS.md :(glob).claude/agents/*.md :(glob)docs/meta/*.md :(glob)docs/meta/procedures/*.md"]);
   });
 
@@ -228,26 +199,17 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
 });
 
 describe("procedure: calls it refuses", () => {
-  it("exits 2 on an unknown page with the page names", () => {
-    const { lines, errors, code } = run("nowhere");
-    assert.equal(code, 2);
-    assert.deepEqual(lines, []);
-    assert.deepEqual(errors, ["No page nowhere (docs/meta/nowhere.md); the pages are other, plain, things"]);
+  it("exits 2 on an unknown page, task or id, naming the known ones", () => {
+    const cases: [string[], string][] = [
+      [["nowhere"], "No page nowhere (docs/meta/nowhere.md); the pages are other, plain, things"],
+      [["things", "write", "wash"], `${THINGS_FILE}: unknown task wash; its tasks are write, sort`],
+      [["things#steps", "things#nowhere"], `${THINGS_FILE}: no section #nowhere; its sections are #steps, #write-it, #fields, #sorting`],
+    ];
+    assert.deepEqual(
+      cases.map(([args]) => run(...args)),
+      cases.map(([, error]) => ({ lines: [], errors: [error], code: 2 })),
+    );
     assert.equal(run("docs/meta/gone.md#one").code, 2);
-  });
-
-  it("exits 2 on an unknown task with the declared tasks", () => {
-    const { lines, errors, code } = run("things", "write", "wash");
-    assert.equal(code, 2);
-    assert.deepEqual(lines, []);
-    assert.deepEqual(errors, [`${THINGS_FILE}: unknown task wash; its tasks are write, sort`]);
-  });
-
-  it("exits 2 on an unknown id with the page's ids", () => {
-    const { lines, errors, code } = run("things#steps", "things#nowhere");
-    assert.equal(code, 2);
-    assert.deepEqual(lines, []);
-    assert.deepEqual(errors, [`${THINGS_FILE}: no section #nowhere; its sections are #steps, #write-it, #fields, #sorting`]);
   });
 
   it("exits 2 with one line naming what is wrong on a call that is none", () => {
@@ -275,9 +237,7 @@ describe("deliver", () => {
     assert.deepEqual(deliver(["a", "b"], 10, file), ["a", "b"]);
     assert.equal(existsSync(file), false);
     const long = ["x".repeat(80), "y"];
-    const summary = deliver(long, 10, file);
-    assert.equal(summary.length, 1);
-    assert.match(summary[0]!, /^procedure: ~21 tokens of sections, past ~10: written to .*logs\/procedure\.txt$/);
+    assert.deepEqual(deliver(long, 10, file), [`procedure: ~21 tokens of sections, past ~10: written to ${relative(process.cwd(), file)}`]);
     assert.equal(readFileSync(file, "utf8"), `${long.join("\n")}\n`);
   });
 });

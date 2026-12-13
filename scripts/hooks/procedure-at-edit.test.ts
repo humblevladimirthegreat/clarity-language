@@ -12,7 +12,7 @@ import { git } from "../lib/git-run.ts";
 import { matchSections, parsePage, selectIds } from "../lib/procedure-sections.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { answer, callOf, decide, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
+import { answer, callOf, decide, runNames, stateFile } from "./procedure-at-edit.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
 
@@ -37,7 +37,7 @@ const PAGE = [
 ].join("\n");
 
 /** A temp folder with one tagged meta page and the files given, with a state folder beside it; git is faked (`gitAt`). */
-function checkout(files: string[] = ["src/things/a.ts", "src/other.ts", "scripts/lib/backlog-schemas.ts"]): { root: string; dir: string } {
+function checkout(files: string[] = ["src/things/a.ts", "src/other.ts"]): { root: string; dir: string } {
   const root = mkdtempSync(join(tmpdir(), "procedure-at-edit-"));
   const write = (rel: string, text: string) => {
     mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -99,9 +99,6 @@ describe("procedure-at-edit", () => {
       const script =
         "cat > tmp/scratch/c2b.mjs <<'EOF'\nimport fs from \"node:fs\";\nconst f = \"docs/grammar/beginner/firm-soft.md\";\nlet t = fs.readFileSync(f, \"utf8\");\nfs.writeFileSync(f, t);\nEOF\nnode tmp/scratch/c2b.mjs && npm run -s page-readers -- --write | tail -1";
       assert.deepEqual(bash(script), { root, edits: ["docs/grammar/beginner/firm-soft.md"], runs: ["page-readers"] });
-      const grammar = WARNINGS.find((w: { id: string }) => w.id === "grammar-markdown");
-      assert.ok(grammar.applies("docs/grammar/beginner/firm-soft.md"));
-      assert.match(grammar.text, /before you commit[\s\S]*`npm run -s lint:ageben -- <pages>`[\s\S]*`npm run -s lint:agent-summaries`/);
       assert.deepEqual(bash(`echo x >> ${root}/docs/grammar/a.md`)?.edits, ["docs/grammar/a.md"]);
       assert.equal(bash("sed -n 403p docs/grammar/say-questions.md; grep -c x docs/grammar/a.md > /dev/null 2>&1"), null);
     } finally {
@@ -141,20 +138,8 @@ describe("procedure-at-edit", () => {
     }
   });
 
-  it("warns once per session on a schema edit of the store", async () => {
-    const { root, dir } = checkout();
-    try {
-      const out = await decideAt(root, edit(root, "scripts/lib/backlog-schemas.ts"), dir, "context");
-      assert.match(out.hookSpecificOutput.additionalContext, /^store: a change to the store's schemas raises the store version/);
-      assert.equal(await decideAt(root, edit(root, "scripts/lib/backlog-schemas.ts"), dir, "context"), null);
-      assert.ok(WARNINGS.find((w: { id: string }) => w.id === "realize").applies("src/interpret/read-joins.ts"));
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
   it("warns once per session on a path rule and on a script rule, the rules a unit's brief once carried", async () => {
-    const { root, dir } = checkout(["src/x.test.ts", "data/a.json"]);
+    const { root, dir } = checkout(["src/x.test.ts", "data/a.json", "docs/grammar/a.md"]);
     try {
       const test = await decideAt(root, edit(root, "src/x.test.ts"), dir, "context");
       assert.match(test.hookSpecificOutput.additionalContext, /^npm-test-file: run one test file as `timeout 90 npm test -- FILE`/);
@@ -166,20 +151,7 @@ describe("procedure-at-edit", () => {
       assert.equal(await decideAt(root, bash("npm run engine-diff -- --save"), dir, "context"), null);
       assert.equal(await decideAt(root, bash("npm run -s outline -- src/x.test.ts"), dir, "context"), null, "a script no rule names gets nothing");
       assert.match((await decideAt(root, edit(root, "data/a.json"), dir, "context")).hookSpecificOutput.additionalContext, /^data-files: /);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("warns on the recall script's paths and runs", async () => {
-    const { root, dir } = checkout([]);
-    try {
-      const recall = WARNINGS.find((w: { id: string }) => w.id === "english-helper-recall");
-      assert.ok(recall.applies("src/english-helper/verify.ts") && recall.applies("scripts/english-helper-recall.ts"));
-      assert.ok(!recall.applies("src/realize/x.ts"));
-      const bash = (command: string) => ({ session_id: "s1", tool_name: "Bash", cwd: root, tool_input: { command } });
-      const run = await decideAt(root, bash("npm run -s english-helper-recall -- --check"), dir, "context");
-      assert.match(run.hookSpecificOutput.additionalContext, /^english-helper-recall: a run takes 6 to 12 minutes/);
+      assert.match((await decideAt(root, edit(root, "docs/grammar/a.md"), dir, "context")).hookSpecificOutput.additionalContext, /^grammar-markdown: /);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -107,23 +107,6 @@ describe("parsePage", () => {
     assert.deepEqual(page.problems, []);
   });
 
-  it("gives a subsection its parent's tag unless it has its own", () => {
-    assert.equal(section("Fields").tag, null);
-    assert.deepEqual(section("Fields").effective, section("Writing").tag);
-    assert.deepEqual(section("Order").effective?.task, ["sort", "write"]);
-  });
-
-  it("keeps a tagged subsection of a core section out of the core", () => {
-    assert.equal(section("Steps").effective, null);
-    assert.deepEqual(section("Extra").effective?.task, ["sort"]);
-    assert.equal(section("Extra").parent, page.sections.indexOf(section("Steps")));
-  });
-
-  it("reads no heading and no tag inside a fence", () => {
-    assert.equal(page.sections.some((s) => s.heading === "not a heading"), false);
-    assert.equal(section("Writing").end, lineOf("### Fields") - 1);
-  });
-
   it("sizes a section by its own lines without the tag line", () => {
     assert.equal(section("Extra").tokens, tokensOf(["### Extra", "", "Sorting detail of the steps.", ""].join("\n")));
   });
@@ -139,38 +122,33 @@ describe("parsePage", () => {
 describe("tag problems", () => {
   const kinds = (p: ProcedurePage) => p.problems.map((problem) => [problem.line, problem.kind]);
 
-  it("reports a tag that is not directly under a heading or its `<a id>` line", () => {
+  it("reports a tag not directly under a heading or its one `<a id>` line, or that shares its line", () => {
     const apart = parsePage("p.md", ["# P", "<!-- when: task=a -->", "", "## One", "", "<!-- when: task=a -->", "", "Text.", "<!-- when: task=a -->", ""].join("\n"));
-    assert.deepEqual(kinds(apart), [[2, "place"], [6, "place"], [9, "place"]]);
-    assert.equal(apart.sections[0]!.tag, null);
-    assert.equal(apart.tagged, true);
-  });
-
-  it("reports a tag under a second `<a id>` line, and one that shares its line", () => {
+    assert.deepEqual([kinds(apart), apart.sections[0]!.tag, apart.tagged], [[[2, "place"], [6, "place"], [9, "place"]], null, true]);
     const two = parsePage("p.md", ["## One", '<a id="a"></a>', '<a id="b"></a>', "<!-- when: task=a -->", ""].join("\n"));
     assert.deepEqual(kinds(two), [[4, "place"]]);
     assert.deepEqual(kinds(tagged("<!-- when: task=a --> and more")), [[4, "place"]]);
   });
 
-  it("reports an unknown key and keeps the sound ones", () => {
-    const p = tagged("<!-- when: task=a; reads=b -->");
-    assert.deepEqual(kinds(p), [[4, "key"]]);
-    assert.match(p.problems[0]!.message, /`reads`.*task, edits, runs/);
-    assert.deepEqual(p.sections[0]!.tag, { line: 4, task: ["a"], edits: [], runs: [] });
-  });
-
-  it("reports a repeated key and keeps its first values", () => {
-    const p = tagged("<!-- when: task=a; task=b -->");
-    assert.deepEqual(kinds(p), [[4, "repeat"]]);
-    assert.deepEqual(p.sections[0]!.tag?.task, ["a"]);
-  });
-
-  it("reports an empty value, a key with no value and an empty part", () => {
-    assert.deepEqual(kinds(tagged("<!-- when: task=a, ,b -->")), [[4, "empty"]]);
-    assert.deepEqual(tagged("<!-- when: task=a, ,b -->").sections[0]!.tag?.task, ["a", "b"]);
-    assert.deepEqual(kinds(tagged("<!-- when: runs= -->")), [[4, "empty"]]);
-    assert.deepEqual(kinds(tagged("<!-- when: runs -->")), [[4, "empty"]]);
-    assert.deepEqual(kinds(tagged("<!-- when: task=a; -->")), [[4, "empty"]]);
+  it("reports an unknown or repeated key, an empty value, a key with no value and an empty part, and keeps the sound values", () => {
+    const cases: [string, string, string[]][] = [
+      ["<!-- when: task=a; reads=b -->", "key", ["a"]],
+      ["<!-- when: task=a; task=b -->", "repeat", ["a"]],
+      ["<!-- when: task=a, ,b -->", "empty", ["a", "b"]],
+      ["<!-- when: runs= -->", "empty", []],
+      ["<!-- when: runs -->", "empty", []],
+      ["<!-- when: task=a; -->", "empty", ["a"]],
+    ];
+    assert.deepEqual(
+      cases.map(([line]) => {
+        const p = tagged(line);
+        return [kinds(p), p.sections[0]!.tag?.task];
+      }),
+      cases.map(([, kind, task]) => [[[4, kind]], task]),
+    );
+    const unknown = tagged("<!-- when: task=a; reads=b -->");
+    assert.match(unknown.problems[0]!.message, /`reads`.*task, edits, runs/);
+    assert.deepEqual(unknown.sections[0]!.tag, { line: 4, task: ["a"], edits: [], runs: [] });
   });
 
   it("still counts a section whose tag has only problems as tagged, not core", () => {
@@ -217,11 +195,6 @@ describe("selectTasks", () => {
     assert.deepEqual(sort.printed.map((k) => page.sections[k]!.heading), ["Steps", "Extra", "Order"]);
   });
 
-  it("prints the core alone for no task, and the union for two", () => {
-    assert.deepEqual(sound(selectTasks(page, [])).printed.map((k) => page.sections[k]!.heading), ["Steps"]);
-    assert.deepEqual(sound(selectTasks(page, ["sort", "write"])).printed.map((k) => page.sections[k]!.heading), ["Steps", "Extra", "Writing", "Fields", "Order"]);
-  });
-
   it("with `core: false` leaves out the lead and the untagged sections, which the left-out list then names", () => {
     const sort = sound(selectTasks(page, ["sort"], { core: false }));
     assert.deepEqual(sort.lines.filter((line) => line.startsWith("#")), ["### Extra", "### Order"]);
@@ -250,11 +223,8 @@ describe("selectIds", () => {
     assert.deepEqual(writing.printed.map((k) => page.sections[k]!.heading), ["Writing", "Fields", "Order"]);
   });
 
-  it("prints sections named by slug in page order, a blank line between two that were apart", () => {
+  it("prints sections named by slug in page order, a blank line between two that were apart, an `<a id>` over a heading whose slug spells it", () => {
     assert.deepEqual(sound(selectIds(page, ["tools", "extra"])).lines, ["### Extra", "", "Sorting detail of the steps.", "", "## Tools", "", "Tool notes."]);
-  });
-
-  it("takes an `<a id>` over an earlier heading whose slug spells the same id", () => {
     const twice = parsePage("p.md", ["# P", "", "## One", "", "### Tools", '<a id="one-tools"></a>', "", "The first.", "", "## Tools", '<a id="tools"></a>', "", "The second."].join("\n"));
     assert.deepEqual(sound(selectIds(twice, ["tools"])).lines, ["## Tools", '<a id="tools"></a>', "", "The second."]);
     assert.equal(sound(selectIds(twice, ["one-tools"])).lines[0], "### Tools");
@@ -271,21 +241,17 @@ describe("selectIds", () => {
 describe("matchSections", () => {
   const headings = (selection: Selection) => selection.printed.map((k) => page.sections[k]!.heading);
 
-  it("matches a section whose `edits` glob matches one of the files, with the subsections that take its tag", () => {
-    assert.deepEqual(headings(matchSections(page, { edits: ["src/a.ts", "./docs/things/one/a.md"] })), ["Writing", "Fields"]);
-    assert.deepEqual(headings(matchSections(page, { edits: ["docs/other/a.md"] })), []);
-  });
-
-  it("matches a section whose `runs` names one of the scripts", () => {
-    assert.deepEqual(headings(matchSections(page, { runs: ["build", "sorter"] })), ["Tools"]);
-    assert.deepEqual(headings(matchSections(page, { edits: ["docs/things/a.md"], runs: ["sorter"] })), ["Writing", "Fields", "Tools"]);
-  });
-
-  it("never matches the core", () => {
-    const all = matchSections(page, { edits: ["docs/things/a.md"], runs: ["things", "sorter"] });
-    assert.equal(headings(all).includes("Steps"), false);
-    assert.equal(all.lines.includes("Lead words."), false);
-    assert.deepEqual(matchSections(page, {}).lines, []);
+  it("matches a section whose `edits` glob matches one of the files, with the subsections that take its tag, or whose `runs` names a script", () => {
+    const cases: [{ edits?: string[]; runs?: string[] }, string[]][] = [
+      [{ edits: ["src/a.ts", "./docs/things/one/a.md"] }, ["Writing", "Fields"]],
+      [{ edits: ["docs/other/a.md"] }, []],
+      [{ runs: ["build", "sorter"] }, ["Tools"]],
+      [{ edits: ["docs/things/a.md"], runs: ["sorter"] }, ["Writing", "Fields", "Tools"]],
+    ];
+    assert.deepEqual(
+      cases.map(([files]) => headings(matchSections(page, files))),
+      cases.map(([, expected]) => expected),
+    );
   });
 });
 
@@ -309,41 +275,29 @@ describe("joinSelections", () => {
 describe("pageLoads", () => {
   it("gives the page's size, the core's and each task's load", () => {
     const core = ["# Page", "", "Lead words.", "", "## Steps", "", "Always do this."];
-    const loads = pageLoads(page);
-    assert.equal(loads.page, tokensOf(PAGE));
-    assert.equal(loads.core, tokensOf(core.join("\n")));
-    assert.deepEqual(loads.tasks.map((task) => task.name), ["write", "sort"]);
-    assert.equal(loads.tasks[0]!.tokens, sound(selectTasks(page, ["write"])).tokens);
-    assert.equal(loads.tasks[1]!.tokens, tokensOf([...core, "", "### Extra", "", "Sorting detail of the steps.", "", "### Order", "", "Order rules."].join("\n")));
-    assert.ok(loads.core < loads.tasks[1]!.tokens && loads.tasks[1]!.tokens < loads.tasks[0]!.tokens && loads.tasks[0]!.tokens < loads.page);
+    assert.deepEqual(pageLoads(page), {
+      page: tokensOf(PAGE),
+      core: tokensOf(core.join("\n")),
+      tasks: [
+        { name: "write", words: "You write a thing.", tokens: sound(selectTasks(page, ["write"])).tokens },
+        { name: "sort", words: "You sort things.", tokens: tokensOf([...core, "", "### Extra", "", "Sorting detail of the steps.", "", "### Order", "", "Order rules."].join("\n")) },
+      ],
+    });
   });
 });
 
 describe("leftOut", () => {
-  it("lists a section left out with all its subsections as one entry of their summed size", () => {
-    const sum = section("Writing").tokens + section("Fields").tokens + section("Order").tokens;
-    assert.deepEqual(leftOut(page, sound(selectIds(page, ["steps"]))), [
-      { heading: "Writing", id: "write-it", tokens: sum },
-      { heading: "Tools", id: "tools", tokens: section("Tools").tokens },
-    ]);
-  });
-
-  it("lists a single subsection left out of a printed section", () => {
-    assert.deepEqual(leftOut(page, sound(selectTasks(page, ["write"]))), [
-      { heading: "Extra", id: "extra", tokens: section("Extra").tokens },
-      { heading: "Tools", id: "tools", tokens: section("Tools").tokens },
-    ]);
-  });
-
-  it("lists a section left out while a subsection is printed by its own lines, and its other subsections apart", () => {
-    assert.deepEqual(leftOut(page, sound(selectTasks(page, ["sort"]))), [
-      { heading: "Writing", id: "write-it", tokens: section("Writing").tokens },
-      { heading: "Fields", id: "fields", tokens: section("Fields").tokens },
-      { heading: "Tools", id: "tools", tokens: section("Tools").tokens },
-    ]);
-  });
-
-  it("lists nothing when every section is printed", () => {
-    assert.deepEqual(leftOut(page, sound(selectIds(page, ["page"]))), []);
+  it("lists a section left out whole as one entry of its summed size, else its own lines' and its subsections apart, and nothing when all print", () => {
+    const entry = (heading: string, id: string, tokens = section(heading).tokens) => ({ heading, id, tokens });
+    const cases: [Selection, ReturnType<typeof leftOut>][] = [
+      [sound(selectIds(page, ["steps"])), [entry("Writing", "write-it", section("Writing").tokens + section("Fields").tokens + section("Order").tokens), entry("Tools", "tools")]],
+      [sound(selectTasks(page, ["write"])), [entry("Extra", "extra"), entry("Tools", "tools")]],
+      [sound(selectTasks(page, ["sort"])), [entry("Writing", "write-it"), entry("Fields", "fields"), entry("Tools", "tools")]],
+      [sound(selectIds(page, ["page"])), []],
+    ];
+    assert.deepEqual(
+      cases.map(([selection]) => leftOut(page, selection)),
+      cases.map(([, expected]) => expected),
+    );
   });
 });

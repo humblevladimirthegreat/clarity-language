@@ -73,7 +73,7 @@ describe("the fable override", () => {
     assert.match(w.agents.find((a) => a.role === "retro")!.prompt, /`fableOverride` setting was off\./);
   });
 
-  it("turned on between two phases, switches the second phase's owner", async () => {
+  it("turned on between two phases, switches the second phase's owner, and its spent and costs entries carry the owner's model", async () => {
     const w = world(["alpha"], { settings: DEFAULTS });
     w.afterPhase = (count) => {
       if (count === 1) w.limits = limitsOf({ ceiling: 98 }, { ...DEFAULTS, fableOverride: true });
@@ -83,14 +83,6 @@ describe("the fable override", () => {
       { phase: "alpha:1", model: "opus", fableOverride: false },
       { phase: "alpha:2", model: "fable", fableOverride: true },
     ]);
-  });
-
-  it("each phase's spent and costs entries carry the owner's model", async () => {
-    const w = world(["alpha"], { settings: DEFAULTS });
-    w.afterPhase = (count) => {
-      if (count === 1) w.limits = limitsOf({ ceiling: 98 }, { ...DEFAULTS, fableOverride: true });
-    };
-    await runAlpha(w);
     const alpha = w.story("alpha");
     const phases = (alpha.spent ?? []).filter((s) => s.step.startsWith("phase "));
     assert.deepEqual(

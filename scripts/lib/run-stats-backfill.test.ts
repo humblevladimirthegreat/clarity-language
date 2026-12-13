@@ -75,26 +75,25 @@ describe("run stats backfill", () => {
       lines.map((l) => l.session),
     );
     assert.deepEqual({ ...by("gamma"), concurrent: undefined, exclusive: undefined, wall_ms: undefined }, { ...lines[8], phase_index: 2, concurrent: undefined, exclusive: undefined, wall_ms: undefined });
-    assert.equal(by("gamma").concurrent, 9); // the eight other lines and the status line of `someone`
-    assert.equal(by("gamma").wall_ms, 2_000_000);
   });
 
   it("fills identity: schema, role, phase spelling, phase index, story, epic", () => {
-    for (const s of ["plan", "p1", "b1", "opt"]) assert.equal(by(s).schema, 2);
-    assert.equal(by("p1").role, "phase");
-    assert.equal(by("plan").role, "planner");
-    assert.equal(by("p1").phase, "P1");
-    assert.equal(by("p2").phase, "P2");
+    const pick = (s: string) => {
+      const l = by(s);
+      return [l.schema, l.role, l.phase, l.phase_index, l.story, l.epic];
+    };
     // `P<n>` is the n-th phase, whatever the plan or the order of the lines says.
-    assert.equal(by("p1").phase_index, 1);
-    assert.equal(by("p2").phase_index, 2);
-    assert.equal(by("b1").phase_index, 1);
-    assert.equal(by("b3").phase_index, 3);
-    assert.equal(by("plan").phase_index, undefined);
-    assert.equal(by("opt").story, "alpha");
-    assert.equal(by("b1").story, "beta");
-    assert.equal(by("opt").epic, "epic-x.md");
-    assert.equal(by("b1").epic, null);
+    assert.deepEqual(
+      ["plan", "p1", "p2", "b1", "b3", "opt"].map(pick),
+      [
+        [2, "planner", undefined, undefined, "alpha", "epic-x.md"],
+        [2, "phase", "P1", 1, "alpha", "epic-x.md"],
+        [2, "phase", "P2", 2, "alpha", "epic-x.md"],
+        [2, "phase", "P1", 1, "beta", null],
+        [2, "phase", "P3", 3, "beta", null],
+        [2, "optimization-applier", undefined, undefined, "alpha", "epic-x.md"],
+      ],
+    );
   });
 
   it("takes another label's index from the plan, else from the order of the story's phase lines", () => {
@@ -107,70 +106,69 @@ describe("run stats backfill", () => {
   });
 
   it("gives every line from the planner through the optimizer one run id, and a line with no planner none", () => {
-    for (const s of ["plan", "check", "p1", "p2", "retro", "opt"]) assert.equal(by(s).run_id, run);
-    assert.equal(by("b1").run_id, undefined);
+    assert.deepEqual(
+      ["plan", "check", "p1", "p2", "retro", "opt", "b1"].map((s) => by(s).run_id),
+      [run, run, run, run, run, run, undefined],
+    );
   });
 
-  it("takes each step's usage from its nearest labeled pair, the plan-checker sharing the planning step", () => {
-    assert.equal(by("plan").step, "planning");
-    assert.equal(by("check").step, "planning");
+  it("takes each step's usage from its nearest labeled pair, the plan-checker sharing the planning step, and none without a pair", () => {
     assert.deepEqual(by("check").usage, by("plan").usage);
     assert.deepEqual(by("plan").usage as unknown, { five_hour: { used_percentage: 3, resets_at: T + 9_999 }, seven_day: seven(11) });
-    assert.equal(by("plan").points_7d, 1);
-    assert.equal(by("plan").points_5h, 2);
-    assert.equal(by("p1").step, "phase 1");
-    assert.equal(by("p1").points_7d, 2.5);
-    assert.equal(by("p1").points_5h, null);
-    assert.equal(by("p2").step, "phase P2");
-    assert.equal(by("p2").points_7d, 1.5);
-    assert.equal(by("retro").step, "retro");
-    assert.equal(by("opt").step, "optimize");
-    assert.equal(by("opt").points_7d, 0.3);
-  });
-
-  it("leaves usage absent on a line whose step has no labeled pair", () => {
-    for (const f of ["step", "usage", "points_7d", "points_5h"]) assert.equal(by("b1")[f], undefined);
+    assert.deepEqual(
+      ["plan", "check", "p1", "p2", "retro", "opt", "b1"].map((s) => [by(s).step, by(s).points_7d, by(s).points_5h]),
+      [
+        ["planning", 1, 2],
+        ["planning", 1, 2],
+        ["phase 1", 2.5, null],
+        ["phase P2", 1.5, null],
+        ["retro", 0.5, null],
+        ["optimize", 0.3, null],
+        [undefined, undefined, undefined],
+      ],
+    );
+    assert.equal(by("b1").usage, undefined);
   });
 
   it("takes a pair whose before reading was stamped a second after the line's start", () => {
     const late = [reading(2001, "before delta.md phase 1", 20), reading(2100, "after delta.md phase 1", 22)];
     const got = backfill([line("d1", 2000, 2099.5, { proposal: "delta.md", phase: "1" })], { ...ctx, readings: late }).lines[0]!;
-    assert.equal(got.step, "phase 1");
-    assert.equal(got.points_7d, 2);
+    assert.deepEqual([got.step, got.points_7d], ["phase 1", 2]);
   });
 
-  it("counts concurrent sessions over the whole file and the status lines, not the run's own", () => {
-    assert.equal(by("plan").concurrent, 1); // gamma
-    assert.equal(by("check").concurrent, 1);
-    assert.equal(by("p1").concurrent, 2); // gamma and the status line
-    assert.equal(by("p2").concurrent, 2); // gamma and beta
-    assert.equal(by("p1").exclusive, false);
-    assert.equal(by("p1").wall_ms, 200_000);
-    assert.equal(by("retro").wall_ms, 1);
+  it("counts concurrent sessions over the whole file and the status lines, not the run's own, and marks a lone line exclusive", () => {
+    // plan and check: gamma; p1: gamma and the status line; p2: gamma and beta; gamma: the eight other lines and `someone`.
+    assert.deepEqual(
+      ["plan", "check", "p1", "p2", "gamma"].map((s) => [by(s).concurrent, by(s).exclusive]),
+      [
+        [1, false],
+        [1, false],
+        [2, false],
+        [2, false],
+        [9, false],
+      ],
+    );
+    assert.deepEqual(
+      ["p1", "retro", "gamma"].map((s) => by(s).wall_ms),
+      [200_000, 1, 2_000_000],
+    );
+    const alone = backfill([line("x", 0, 10, { phase: "1" })], { ...ctx, readings: [] }).lines[0]!;
+    assert.deepEqual([alone.concurrent, alone.exclusive], [0, true]);
   });
 
   it("counts lines and commits when both heads exist", () => {
-    assert.deepEqual(by("p1").lines, kinds);
-    assert.equal(by("p1").commits, 3);
-    assert.equal(by("p2").lines, undefined);
-    assert.equal(by("p2").commits, undefined);
+    assert.deepEqual(
+      ["p1", "p2"].map((s) => [by(s).lines, by(s).commits]),
+      [
+        [kinds, 3],
+        [undefined, undefined],
+      ],
+    );
   });
 
   it("counts the lines each field was filled on", () => {
-    assert.equal(filled["schema"], 8);
-    assert.equal(filled["role"], 4);
-    assert.equal(filled["phase"], 2);
-    assert.equal(filled["run_id"], 6);
-    assert.equal(filled["usage"], 6);
-    assert.equal(filled["wall_ms"], 8);
-    assert.equal(filled["lines"], 1);
-    assert.equal(filled["epic"], 8);
-  });
-
-  it("marks a line exclusive when nothing overlaps it", () => {
-    const alone = backfill([line("x", 0, 10, { phase: "1" })], { ...ctx, readings: [] }).lines[0]!;
-    assert.equal(alone.concurrent, 0);
-    assert.equal(alone.exclusive, true);
+    const { schema, role, phase, run_id, usage, wall_ms, lines: n, epic } = filled;
+    assert.deepEqual({ schema, role, phase, run_id, usage, wall_ms, lines: n, epic }, { schema: 8, role: 4, phase: 2, run_id: 6, usage: 6, wall_ms: 8, lines: 1, epic: 8 });
   });
 
   it("fills a phase line's units and conductor dollars from its hook, and never overwrites them", () => {

@@ -77,12 +77,6 @@ describe("a story's walk through the commands", () => {
     at = apply(at, { kind: "done", id: "s" });
     assert.deepEqual(at, record({ status: "done", ...history }));
   });
-
-  it("leaves a phase that ended unfinished to be resumed", () => {
-    const started = of({ s: rec({ ...running, rest: true }) });
-    const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
-    assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [{ ...spent, id: "runner-1" }] });
-  });
 });
 
 describe("each command", () => {
@@ -95,63 +89,58 @@ describe("each command", () => {
     assert.deepEqual(lifeOf(at, "s"), { status: "planned", phases: ["2", "3"], phase: "2", rest: false, carryover: "s-rest", trimmed: true });
   });
 
-  it("skips a phase the plan no longer lists", () => {
+  it("skips a phase the plan no longer lists, and leaves a phase that ended unfinished to be resumed", () => {
     const at = of({ s: rec({ ...running, rest: true }) });
     assert.deepEqual(lifeOf(apply(at, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") }), "s"), { ...running, finished: ["1"], phase: "2", rest: false });
     assert.deepEqual(lifeOf(apply(at, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: null }), "s"), { ...running, finished: ["1"], rest: true });
+    const started = of({ s: rec({ ...running, rest: true }) });
+    const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
+    assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [{ ...spent, id: "runner-1" }] });
   });
 
-  it("records a step's spend in any status, and a session once", () => {
+  it("records a step's spend in any status, and a session once, and names each spent entry after its writer, one above that writer's highest, and keeps an id an entry comes with", () => {
     const retro = { step: "retro" as const, points: 0, usd: 0, skipped: "skipRetro", exit: 0 };
     let at = apply(of({ s: rec(done) }), { kind: "spend-recorded", id: "s", spent: retro });
     assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [{ ...retro, id: "runner-1" }] });
     at = apply(at, { kind: "session-added", id: "s", session: "sess-9" });
     at = apply(at, { kind: "session-added", id: "s", session: "sess-9" });
     assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [{ ...retro, id: "runner-1" }], sessions: ["sess-9"] });
-  });
-
-  it("names each spent entry after its writer, one above that writer's highest, and keeps an id an entry comes with", () => {
     const step = { step: "rebase" as const, points: 1 };
-    let at = of({ s: rec({ ...running, spent: [{ ...step, id: "runner-4" }, { ...step, id: "watcher-1" }, { ...step, id: "runner-carryover-9" }, step] }) });
-    at = apply(at, { kind: "spend-recorded", id: "s", spent: step }, "runner");
-    at = apply(at, { kind: "phase-ended", id: "s", spent: step, next: null }, "watcher");
-    at = apply(at, { kind: "spend-recorded", id: "s", spent: step }, "auditor");
-    at = apply(at, { kind: "spend-recorded", id: "s", spent: { ...step, id: "runner-2" } }, "user");
+    let named = of({ s: rec({ ...running, spent: [{ ...step, id: "runner-4" }, { ...step, id: "watcher-1" }, { ...step, id: "runner-carryover-9" }, step] }) });
+    named = apply(named, { kind: "spend-recorded", id: "s", spent: step }, "runner");
+    named = apply(named, { kind: "phase-ended", id: "s", spent: step, next: null }, "watcher");
+    named = apply(named, { kind: "spend-recorded", id: "s", spent: step }, "auditor");
+    named = apply(named, { kind: "spend-recorded", id: "s", spent: { ...step, id: "runner-2" } }, "user");
     assert.deepEqual(
-      lifeOf(at, "s").spent?.map((entry) => entry.id),
+      lifeOf(named, "s").spent?.map((entry) => entry.id),
       ["runner-4", "watcher-1", "runner-carryover-9", undefined, "runner-5", "watcher-2", "auditor-1", "runner-2"],
     );
   });
 
-  it("records a refill's outcome on the day it is applied", () => {
-    const at = apply(of({ s: rec(finishing) }), { kind: "refill-recorded", id: "s", written: 4, auto: 3 });
+  it("records a refill's outcome on the day it is applied, holds a story and lifts the hold, stops a story and clears the stop, counting its stops, takes it up once, and sets and clears its `skipRetro`", () => {
+    let at = apply(of({ s: rec(finishing) }), { kind: "refill-recorded", id: "s", written: 4, auto: 3 });
     assert.deepEqual(lifeOf(at, "s"), { ...finishing, refill: { at: "2026-12-07", written: 4, auto: 3 } });
-  });
-
-  it("holds a story and lifts the hold", () => {
-    let at = apply(of({ s: rec(running), b: rec(running) }), { kind: "held", id: "s", for: "b", paths: ["x.ts"], why: "drift" });
+    at = apply(of({ s: rec(running), b: rec(running) }), { kind: "held", id: "s", for: "b", paths: ["x.ts"], why: "drift" });
     assert.deepEqual(lifeOf(at, "s"), { ...running, held: { by: "b", paths: ["x.ts"], why: "drift", at: "2026-12-07" } });
     at = apply(at, { kind: "hold-lifted", id: "s" });
     assert.deepEqual(lifeOf(at, "s"), running);
-  });
-
-  it("stops a story, counting its stops, and clears the stop", () => {
-    let at = apply(of({ s: rec(planned) }), { kind: "stopped", id: "s", reason: "a decision is open" }, "watcher");
+    at = apply(of({ s: rec(planned) }), { kind: "stopped", id: "s", reason: "a decision is open" }, "watcher");
     assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1, stop: { reason: "a decision is open", at: AT } });
     at = apply(at, { kind: "stop-cleared", id: "s" }, "user");
     assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1 });
     at = apply(at, { kind: "stopped", id: "s", reason: "verify failed" }, "runner", LATER);
     assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 2, stop: { reason: "verify failed", at: LATER } });
-  });
-
-  it("takes a story up with the runner's stamp, which a story taken up before keeps", () => {
-    let at = apply(of({ s: rec(todo) }), { kind: "taken-up", id: "s", at: T0 });
+    at = apply(of({ s: rec(todo) }), { kind: "taken-up", id: "s", at: T0 });
     assert.deepEqual(lifeOf(at, "s"), { status: "todo", takenUp: T0 });
     at = apply(at, { kind: "taken-up", id: "s", at: LATER });
     assert.deepEqual(lifeOf(at, "s"), { status: "todo", takenUp: T0 });
+    at = apply(of({ s: rec(running) }), { kind: "skip-retro-set", id: "s", on: true }, "ui");
+    assert.deepEqual(at, of({ s: rec(running, { skipRetro: true }) }));
+    at = apply(at, { kind: "skip-retro-set", id: "s", on: false }, "ui");
+    assert.deepEqual(at, of({ s: rec(running) }));
   });
 
-  it("sets a story's and an epic's priority, to a number or to none", () => {
+  it("sets a story's and an epic's priority, to a number or to none, recording each writer", () => {
     let at = apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, priority: { value: 2, by: "user", at: AT } }) }));
     at = apply(at, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui", LATER);
@@ -161,22 +150,11 @@ describe("each command", () => {
     at = apply(at, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: null }, "user");
     at = apply(at, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: null }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT }) }, { "big.md": { priority: null, created: LATER } }));
-  });
-
-  it("records each of the eight writers on a priority", () => {
-    assert.equal(WHOS.length, 8);
     for (const by of WHOS) {
       const at = apply(apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 1 }, by), { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 2 }, by);
       assert.equal(at.stories[storyId("s")]!.priority?.by, by);
       assert.equal(at.epics[epicFile("e.md")]!.priority?.by, by);
     }
-  });
-
-  it("sets and clears a story's `skipRetro`", () => {
-    let at = apply(of({ s: rec(running) }), { kind: "skip-retro-set", id: "s", on: true }, "ui");
-    assert.deepEqual(at, of({ s: rec(running, { skipRetro: true }) }));
-    at = apply(at, { kind: "skip-retro-set", id: "s", on: false }, "ui");
-    assert.deepEqual(at, of({ s: rec(running) }));
   });
 
   it("removes a story's or an epic's record, and passes over one that has none", () => {
@@ -192,7 +170,7 @@ describe("each command", () => {
 describe("staged priorities", () => {
   const known = rec(todo, { skipRetro: true, priority: { value: 9, by: "user", at: T0 } });
 
-  it("wait on the story whose branch holds the file, and become records when it is done", () => {
+  it("wait on the story whose branch holds the file, and become records when it is done; are refused on a done story and for the story itself", () => {
     let at = of({ run: rec(finishing), known });
     at = apply(at, { kind: "priority-staged", id: "run", story: "carry", value: 3 }, "runner-carryover");
     at = apply(at, { kind: "priority-staged", id: "run", story: "known", value: 1 }, "auditor", LATER);
@@ -203,9 +181,6 @@ describe("staged priorities", () => {
 
     at = apply(at, { kind: "done", id: "run" }, "runner", LATER);
     assert.deepEqual(at, of({ run: rec(done), carry: rec(todo, { created: LATER, priority: staged.carry }), known: { ...known, priority: staged.known } }));
-  });
-
-  it("are refused on a done story and for the story itself", () => {
     assert.match(refusal(of({ run: rec(done) }), { kind: "priority-staged", id: "run", story: "carry", value: 3 }), /^story run: priority-staged refused: staged: a done story stages no priority/);
     assert.equal(refusal(of({ run: rec(running) }), { kind: "priority-staged", id: "run", story: "run", value: 3 }), "story run: priority-staged refused: staged.run: run stages its own priority");
   });
@@ -215,14 +190,11 @@ describe("a story marked done by hand", () => {
   const stopped: Life = { ...running, stops: 1, stop: { reason: "r", at: T0 }, spent: [{ step: phaseStep(phaseName("1")), points: 1, id: "runner-1" }], sessions: ["x"] };
   const mark = (id = "s"): Command => ({ kind: "marked-done", id, reason: "built by hand" });
 
-  it("is done from any open status, its history and phases kept and its stop, park and phase gone", () => {
+  it("is done from any open status, its history and phases kept and its stop, park and phase gone, and gives each priority it staged to its story, as `done` does", () => {
     assert.deepEqual(apply(NONE, mark(), "user"), of({ s: rec({ status: "done" }, { created: AT }) }), "a story with no record");
     assert.deepEqual(apply(of({ s: rec(planned) }), mark(), "agent"), of({ s: rec({ status: "done", phases: [phaseName("1"), phaseName("2")] }) }));
     assert.deepEqual(apply(of({ s: rec(stopped) }), mark(), "user"), of({ s: rec({ status: "done", phases: [phaseName("1"), phaseName("2")], finished: [], stops: 1, spent: stopped.spent, sessions: ["x"] }) }));
     assert.deepEqual(apply(of({ s: rec(finishing) }), mark(), "user"), of({ s: rec(done) }));
-  });
-
-  it("gives each priority it staged to its story, as `done` does", () => {
     const staged = { carry: { value: 3, by: "agent" as const, at: T0 } };
     assert.deepEqual(apply(of({ s: rec(running, { staged }) }), mark(), "user"), of({ s: rec({ status: "done", phases: [phaseName("1"), phaseName("2")], finished: [] }), carry: rec(todo, { created: AT, priority: staged.carry }) }));
   });
@@ -241,12 +213,9 @@ describe("a refused command", () => {
     assert.equal(refusal(of({ s: rec(planned) }), { kind: "phase-ended", id: "s", spent: { step: phaseStep(phaseName("1")), points: 1 }, next: null }), "story s: phase-ended refused: s is planned, not running");
   });
 
-  it("is a transition that throws for another reason: a plan with no phase, a hold for the story itself", () => {
+  it("is a transition that throws for another reason, a plan with no phase or a hold for the story itself, or a record its schema refuses", () => {
     assert.equal(refusal(of({ s: rec(todo) }), { kind: "planned", id: "s", phases: [], small: false }), "story s: planned refused: s: a plan with no phase");
     assert.equal(refusal(of({ s: rec(running) }), { kind: "held", id: "s", for: "s", paths: [], why: "footprint" }), "story s: held refused: s: a story is never held for itself");
-  });
-
-  it("is a record its schema refuses", () => {
     const records = of({ s: rec(planned), b: rec(running) });
     assert.match(refusal(records, { kind: "held", id: "s", for: "b", paths: ["x.ts"], why: "drift" }), /^story s: held refused: life\.held\.why: /);
     const stopped = apply(records, { kind: "stopped", id: "s", reason: "stopped" });
@@ -269,7 +238,7 @@ describe("a refused command", () => {
     assert.match(refusal(records, null as unknown as Command), /^not a command: /);
   });
 
-  it("is a problem across the open stories that the command adds", () => {
+  it("is a problem across the open stories that the command adds, never one that was there before", () => {
     const held = { paths: ["x.ts"], why: "footprint" as const, at: "2026-12-01" };
     const chain = of({ a: rec({ ...planned, held: { ...held, by: "b" } }), b: rec({ ...planned, held: { ...held, by: "c" } }), c: rec(planned) });
     assert.equal(refusal(chain, { kind: "held", id: "c", for: "a", paths: ["y.ts"], why: "overlaps" }), "story c: held refused: a loop of holds: a waits for b waits for c waits for a");
@@ -278,9 +247,6 @@ describe("a refused command", () => {
     const taken = of({ a: rec({ ...planned, takenUp: T0 }), b: rec(todo), old: rec({ ...done, takenUp: AT }) });
     assert.equal(refusal(taken, { kind: "taken-up", id: "b", at: T0 }), `story b: taken-up refused: takenUp ${T0} is shared by a, b`);
     assert.equal(lifeOf(apply(taken, { kind: "taken-up", id: "b", at: AT }), "b").takenUp, AT, "a done story's stamp is free");
-  });
-
-  it("is never one for a problem that was there before", () => {
     const shared = of({ a: rec({ ...planned, takenUp: T0 }), b: rec({ ...planned, takenUp: T0 }), c: rec(planned) });
     assert.equal(lifeOf(apply(shared, { kind: "run-started", id: "a" }), "a").status, "running");
     assert.equal(lifeOf(apply(shared, { kind: "stopped", id: "c", reason: "r" }), "c").stops, 1);
@@ -330,7 +296,7 @@ describe("parks", () => {
     assert.equal(Object.hasOwn(lifeOf(apply(at, { kind: "done", id: "s" }), "s"), "park"), false);
   });
 
-  it("are refused while one is set, on a done story, and when the decisions are not numbered from 1", () => {
+  it("are refused while one is set, on a done story, and when the decisions are not numbered from 1, and park an epic with no record, making one", () => {
     const parked = of({ s: rec({ ...todo, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
     assert.equal(refusal(parked, { kind: "parked", subject: story, park: newPark }), "story s: parked refused: s is parked already");
     assert.equal(refusal(parked, { kind: "parked", subject: epic, park: newPark }), "epic e.md: parked refused: the epic is parked already");
@@ -338,13 +304,10 @@ describe("parks", () => {
     const skips = { ...newPark, decisions: [newPark.decisions[1]!] };
     assert.equal(refusal(NONE, { kind: "parked", subject: story, park: skips }), "story s: parked refused: decision 1 of the park is numbered 2: a park numbers its decisions from 1 in order");
     assert.match(refusal(NONE, { kind: "parked", subject: story, park: { ...newPark, lifted: AT } } as unknown as Command), /^story s: not a command: park: Unrecognized key: "lifted"/);
-  });
-
-  it("park an epic with no record, making one", () => {
     assert.deepEqual(apply(NONE, { kind: "parked", subject: epic, park: newPark }, "runner", LATER), of({}, { "e.md": { priority: null, created: LATER, park: parkSet } }));
   });
 
-  it("take each answer once: a second answer to a decision is refused and changes nothing", () => {
+  it("take each answer once: a second answer to a decision, one with no decision, and one with no park are refused and change nothing", () => {
     for (const subject of [story, epic]) {
       const from = of({ s: rec({ ...running, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
       const once = apply(from, answer(subject, 1, answer1), "user");
@@ -353,14 +316,11 @@ describe("parks", () => {
       assert.equal(refusal(once, answer(subject, 1, answer2), "user"), `${subject.kind} ${subject.id}: decision-answered refused: decision 1 is answered already`);
       assert.equal(refusal(once, answer(subject, 3, answer2), "user"), `${subject.kind} ${subject.id}: decision-answered refused: the park has no decision 3`);
     }
-  });
-
-  it("are refused an answer with no park", () => {
     assert.equal(refusal(of({ s: rec(todo) }), answer(story, 1, answer1), "user"), "story s: decision-answered refused: s is not parked");
     assert.equal(refusal(NONE, answer(epic, 1, answer1), "user"), "epic e.md: decision-answered refused: the epic is not parked");
   });
 
-  it("lift a story's park at the last answer, and remove an epic's", () => {
+  it("lift a story's park at the last answer, and remove an epic's; a story's park is cleared only once lifted", () => {
     const from = of({ s: rec({ ...running, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
     let at = apply(from, answer(story, 1, answer1), "user");
     at = apply(at, answer(story, 2, answer2), "user");
@@ -369,9 +329,6 @@ describe("parks", () => {
     assert.deepEqual(at.epics[epicFile("e.md")]!.park?.decisions[1]?.answer, answer2);
     at = apply(at, answer(epic, 1, answer1), "user");
     assert.deepEqual(at.epics[epicFile("e.md")], { priority: null, created: T0 }, "the epic's park is gone");
-  });
-
-  it("are cleared only once lifted", () => {
     assert.deepEqual(lifeOf(apply(of({ s: rec({ ...planned, park: liftedPark }) }), { kind: "park-cleared", id: "s" }), "s"), planned);
     assert.equal(refusal(of({ s: rec({ ...planned, park: parkSet }) }), { kind: "park-cleared", id: "s" }), "story s: park-cleared refused: s's park is not lifted: a decision is unanswered");
     assert.equal(refusal(of({ s: rec(planned) }), { kind: "park-cleared", id: "s" }), "story s: park-cleared refused: s is not parked");
@@ -398,16 +355,13 @@ describe("the end's journal", () => {
     }
   });
 
-  it("refuses a step before the recorded one, and takes the same step again, which replaces it", () => {
+  it("refuses a step before the recorded one, or on a story not finishing, takes the same step again, which replaces it, and goes when the story is done", () => {
     const at = apply(of({ s: rec(finishing) }), begun("verify"));
     assert.equal(refusal(at, begun("rebase")), "story s: step-begun refused: s began step verify already: rebase comes before it");
     assert.deepEqual(lifeOf(apply(at, begun("verify", LATER)), "s"), { ...finishing, end: entry("verify", LATER) });
-  });
-
-  it("is refused on a story not finishing, and goes when the story is done", () => {
     assert.equal(refusal(of({ s: rec(running) }), begun("audit")), "story s: step-begun refused: s is running, not finishing");
-    const at = apply(apply(of({ s: rec(finishing) }), begun("cleanup")), { kind: "done", id: "s" });
-    assert.deepEqual(lifeOf(at, "s"), done);
+    const ended = apply(apply(of({ s: rec(finishing) }), begun("cleanup")), { kind: "done", id: "s" });
+    assert.deepEqual(lifeOf(ended, "s"), done);
   });
 });
 
@@ -505,7 +459,6 @@ describe("a story in the cloud", () => {
   const grounded = (records: BacklogRecords): BacklogRecords => of(Object.fromEntries(Object.entries(records.stories).map(([name, { cloud: _cloud, ...record }]) => [name, record])), records.epics);
 
   it("takes a change to its run fields, or its removal, from the watcher alone", () => {
-    assert.equal(CLOUD_OWNED, "the story is in the cloud, and its session owns its run");
     for (const kind of RUN_KINDS) {
       const { from, command } = samples[kind];
       const inCloud = cloudy(from);
@@ -520,20 +473,17 @@ describe("a story in the cloud", () => {
     }
   });
 
-  it("takes from anyone what is not its session's: a priority, a staged one, `skipRetro`", () => {
+  it("takes from anyone what is not its session's: a priority, a staged one, `skipRetro`; and leaves an epic, and a story beside it, to every writer", () => {
     let at = of({ s: rec(running, { cloud: fired }) });
     at = apply(at, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
     at = apply(at, { kind: "priority-staged", id: "s", story: "carry", value: 3 }, "agent");
     at = apply(at, { kind: "skip-retro-set", id: "s", on: true }, "ui");
     const priority = { value: 2, by: "user" as const, at: AT };
     assert.deepEqual(at, of({ s: rec(running, { cloud: fired, priority, skipRetro: true, staged: { carry: { value: 3, by: "agent", at: AT } } }) }));
-  });
-
-  it("leaves an epic, and a story beside it, to every writer", () => {
-    const at = of({ s: rec(running, { cloud: fired }), b: rec(planned) }, { "e.md": { priority: null, created: T0 } });
-    assert.deepEqual(apply(at, { kind: "removed", subject: { kind: "epic", id: "e.md" } }, "user").epics, {});
-    assert.equal(lifeOf(apply(at, { kind: "run-started", id: "b" }), "b").status, "running");
-    assert.deepEqual(lifeOf(apply(at, { kind: "held", id: "b", for: "s", paths: ["x.ts"], why: "footprint" }), "b"), { ...planned, held: { by: "s", paths: ["x.ts"], why: "footprint", at: "2026-12-07" } });
+    const beside = of({ s: rec(running, { cloud: fired }), b: rec(planned) }, { "e.md": { priority: null, created: T0 } });
+    assert.deepEqual(apply(beside, { kind: "removed", subject: { kind: "epic", id: "e.md" } }, "user").epics, {});
+    assert.equal(lifeOf(apply(beside, { kind: "run-started", id: "b" }), "b").status, "running");
+    assert.deepEqual(lifeOf(apply(beside, { kind: "held", id: "b", for: "s", paths: ["x.ts"], why: "footprint" }), "b"), { ...planned, held: { by: "s", paths: ["x.ts"], why: "footprint", at: "2026-12-07" } });
   });
 
   it("is launched held, fired, stopped, landed step by step, and ended", () => {
@@ -585,13 +535,10 @@ describe("a story in the cloud", () => {
     }
   });
 
-  it("refuses a spent entry whose step no runner writes today, an older planner's included", () => {
+  it("refuses a spent entry whose step no runner writes today, an older planner's included, and a `cloud` part no command writes", () => {
     for (const step of ["phse 1", "planning", "phase P1"]) {
       assert.throws(() => commandSchema.parse({ kind: "spend-recorded", id: "s", spent: { step, points: 1 } }), /not a step the runner writes/, step);
     }
-  });
-
-  it("refuses a `cloud` part no command writes", () => {
     const bad = { ...fired, watcher: 12 } as unknown as Cloud;
     assert.match(refusal(of({ s: rec(todo, { cloud: bad }) }), { kind: "cloud-stopped", id: "s", reason: "r" }, "watcher"), /^story s: cloud-stopped refused: cloud: Unrecognized key: "watcher"/);
   });
@@ -655,7 +602,7 @@ describe("the copy of a cloud story's branch", () => {
     assert.deepEqual(parkOf(lifeOf(at, "s")), fresh, "a new park replaces the answered one");
   });
 
-  describe("the end fields the store set", () => {
+  it("keeps the end fields the store set through a copy that lacks them, gives way to the copy's own, and keeps them only where the copy's status holds them", () => {
     const end = { step: "verify" as const, main: "m1", tip: "t1", at: AT };
     /** A finishing cloud story whose watcher recorded the end's journal entry. */
     const ending = (): BacklogRecords => {
@@ -664,33 +611,21 @@ describe("the copy of a cloud story's branch", () => {
       assert.deepEqual(lifeOf(at, "s"), { ...finishing, end });
       return at;
     };
-
-    it("stay through a copy that lacks them", () => {
-      const copied: Life = { ...finishing, sessions: ["sess-c"] };
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), { ...copied, end });
-    });
-
-    it("give way to the copy's own", () => {
-      const copied: Life = { ...finishing, end: { step: "cleanup" as const, main: "m2", tip: "t2", at: LATER } };
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), copied);
-    });
-
-    it("stay only where the copy's status holds them: on neither a done nor a running story", () => {
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", done), "watcher"), "s"), done);
-      assert.deepEqual(lifeOf(apply(ending(), copy("new222", branch), "watcher"), "s"), branch);
-    });
+    const copied: Life = { ...finishing, sessions: ["sess-c"] };
+    assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), { ...copied, end });
+    const own: Life = { ...finishing, end: { step: "cleanup" as const, main: "m2", tip: "t2", at: LATER } };
+    assert.deepEqual(lifeOf(apply(ending(), copy("new222", own), "watcher"), "s"), own);
+    assert.deepEqual(lifeOf(apply(ending(), copy("new222", done), "watcher"), "s"), done);
+    assert.deepEqual(lifeOf(apply(ending(), copy("new222", branch), "watcher"), "s"), branch);
   });
 
-  it("is refused from any writer but the watcher", () => {
+  it("is refused from any writer but the watcher, and when the record it makes is none: a hold for the story itself, a done story that stages a priority", () => {
     const at = of({ s: rec(running, { cloud: fired }) });
     for (const by of WHOS.filter((who) => who !== "watcher")) assert.equal(refusal(at, copy("new222", branch), by), "story s: cloud-copied refused: only the watcher copies a cloud story's run", by);
-  });
-
-  it("is refused when the record it makes is none: a hold for the story itself, a done story that stages a priority", () => {
-    const at = of({ s: rec(running, { cloud: fired, staged }) });
-    assert.equal(refusal(at, copy("new222", { ...running, held: { by: "s", paths: [], why: "drift", at: "2026-12-07" } }), "watcher"), "story s: cloud-copied refused: life.held.by: s is held for itself");
-    assert.match(refusal(at, copy("new222", done), "watcher"), /^story s: cloud-copied refused: staged: a done story stages no priority/);
-    assert.match(refusal(at, { kind: "cloud-copied", id: "s", tip: "new222", life: { status: "planned" } } as unknown as Command, "watcher"), /^story s: not a command: life\.phases: /);
+    const withStaged = of({ s: rec(running, { cloud: fired, staged }) });
+    assert.equal(refusal(withStaged, copy("new222", { ...running, held: { by: "s", paths: [], why: "drift", at: "2026-12-07" } }), "watcher"), "story s: cloud-copied refused: life.held.by: s is held for itself");
+    assert.match(refusal(withStaged, copy("new222", done), "watcher"), /^story s: cloud-copied refused: staged: a done story stages no priority/);
+    assert.match(refusal(withStaged, { kind: "cloud-copied", id: "s", tip: "new222", life: { status: "planned" } } as unknown as Command, "watcher"), /^story s: not a command: life\.phases: /);
   });
 });
 
@@ -698,7 +633,6 @@ describe("a story claimed by a session build", () => {
   const reading = { used: 0.4, resets_at: LATER };
 
   it("takes a change to its run fields, or its removal, from the claim's own commands alone", () => {
-    assert.equal(SESSION_OWNED, "the story is claimed by a session build, and that session owns its run");
     for (const kind of RUN_KINDS) {
       const { from, command } = samples[kind];
       const claimed = of({ ...from.stories, s: { ...from.stories[storyId("s")]!, sessionBuild: claim } }, from.epics);
@@ -717,11 +651,14 @@ describe("a story claimed by a session build", () => {
     assert.deepEqual(lifeOf(apply(of({ s: rec(resumed) }), command, "session"), "s"), { ...resumed, rest: true, sessions: ["sess-0", "sess-h"] });
   });
 
-  it("refuses a claim on a story in the cloud, one claimed already, and a done one", () => {
+  it("refuses a claim on a story in the cloud, one claimed already, and a done one, and a part's change on a story no session has claimed", () => {
     const command = samples["session-claimed"].command;
     assert.equal(refusal(of({ s: rec(running, { cloud: fired }) }), command, "session"), "story s: session-claimed refused: the story is in the cloud");
     assert.equal(refusal(of({ s: rec(running, { sessionBuild: claim }) }), command, "session"), "story s: session-claimed refused: the story is claimed already, by session sess-h");
     assert.equal(refusal(of({ s: rec(done) }), command, "session"), "story s: session-claimed refused: s is done, not todo or planned or running or finishing");
+    for (const kind of ["session-joined", "session-spent", "session-stopped", "session-landing-failed", "session-landing", "session-landing-begun"] as const) {
+      assert.equal(refusal(of({ s: rec(running) }), samples[kind].command, "session"), `story s: ${kind} refused: the story is not claimed by a session build`);
+    }
   });
 
   it("adds a session with a fresh reading and clears `stopped`; a spend's `after` becomes the reading; a stop, a landing and an end", () => {
@@ -741,12 +678,6 @@ describe("a story claimed by a session build", () => {
     at = apply(at, { kind: "session-ended", id: "s" }, "session");
     assert.equal(Object.hasOwn(at.stories[storyId("s")]!, "sessionBuild"), false);
     assert.deepEqual(lifeOf(at, "s").status, "running", "the life stays at its phase");
-  });
-
-  it("refuses a part's change on a story no session has claimed", () => {
-    for (const kind of ["session-joined", "session-spent", "session-stopped", "session-landing-failed", "session-landing", "session-landing-begun"] as const) {
-      assert.equal(refusal(of({ s: rec(running) }), samples[kind].command, "session"), `story s: ${kind} refused: the story is not claimed by a session build`);
-    }
   });
 });
 

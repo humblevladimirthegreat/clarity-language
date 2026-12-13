@@ -138,31 +138,25 @@ describe("resolveStory", () => {
     assert.deepEqual(dirs, [slug, `${slug}--claude-worktrees-${ID}`]);
   });
 
-  it("finds sessions across the main folder and a worktree folder", () => {
-    const file = (id: string) => run.sessions.find((s) => s.id === id)?.file ?? null;
-    assert.match(file(S.plan)!, new RegExp(`${root.replace(/[^A-Za-z0-9]/g, "-")}/${S.plan}\\.jsonl$`));
-    assert.match(file(S.c1)!, /--claude-worktrees-demo\/c1000000-1\.jsonl$/);
-  });
-
-  it("reads a done story's file and epic from done/, and its state from the store", () => {
-    assert.equal(run.epic, "big.md");
-    assert.match(run.storyFile, /docs\/backlog\/done\/demo\.md$/);
-    assert.deepEqual(run.state.phases, ["1"]);
-  });
-
-  it("lists a session with no transcript in this repo's folders as missing", () => {
-    assert.deepEqual(run.missing, [S.crashed]);
-    assert.equal(run.sessions.find((s) => s.id === S.crashed)?.file, null);
-  });
-
-  it("takes the retro's and the applier's sessions from session records the state does not name", () => {
-    const roles = Object.fromEntries(run.sessions.map((s) => [s.id, s.role]));
-    assert.equal(roles[S.retro], "retro");
-    assert.equal(roles[S.applier], "optimization-applier");
-    assert.equal(roles[S.c1], "phase-owner");
-    assert.ok(!run.sessions.some((s) => s.id === "o0000000-1"));
-    assert.equal(run.fullRuns.length, 7);
-    assert.deepEqual(run.reports, [join(root, "tmp", "state", "full-runs", `${ID}-phase-1.md`)]);
+  it("finds sessions across the main folder and a worktree folder, with roles from session records the state does not name, a done story's file and epic from done/, and its state from the store", () => {
+    const slug = root.replace(/[^A-Za-z0-9]/g, "-");
+    const runDir = join(projects, `${slug}--claude-worktrees-${ID}`);
+    assert.deepEqual(
+      run.sessions.map((s) => [s.id, s.role, s.file]),
+      [
+        [S.plan, "planner", join(projects, slug, `${S.plan}.jsonl`)],
+        [S.trim, "planner", join(runDir, `${S.trim}.jsonl`)],
+        [S.crashed, "phase-owner", null],
+        [S.c1, "phase-owner", join(runDir, `${S.c1}.jsonl`)],
+        [S.merger, "run-merger", join(runDir, `${S.merger}.jsonl`)],
+        [S.retro, "retro", join(runDir, `${S.retro}.jsonl`)],
+        [S.applier, "optimization-applier", join(runDir, `${S.applier}.jsonl`)],
+      ],
+    );
+    assert.deepEqual(
+      [run.missing, run.epic, run.storyFile, run.state.phases, run.fullRuns.length, run.reports],
+      [[S.crashed], "big.md", join(root, "docs", "backlog", "done", `${ID}.md`), ["1"], 7, [join(root, "tmp", "state", "full-runs", `${ID}-phase-1.md`)]],
+    );
   });
 
   it("reads a run worktree's own records and phase reports, which the fold has not yet carried to main, and puts its P1 owner in step phase 1", () => {
@@ -306,18 +300,19 @@ describe("resolveStory's state", () => {
 
 describe("sessionRoles", () => {
   it("gives each session of a run line its role, of any story, and a phase line as the phase owner", () => {
-    const roles = sessionRoles(root);
-    assert.equal(roles.get(S.plan), "planner");
-    assert.equal(roles.get(S.merger), "run-merger");
-    assert.equal(roles.get(S.applier), "optimization-applier");
-    assert.equal(roles.get("o0000000-1"), "planner");
-    assert.equal(roles.get(S.c1), "phase-owner");
-    assert.equal(roles.get(S.crashed), "phase-owner");
-    assert.equal(roles.size, 8);
+    assert.deepEqual(Object.fromEntries(sessionRoles(root)), {
+      [S.plan]: "planner",
+      [S.trim]: "planner",
+      [S.crashed]: "phase-owner",
+      [S.c1]: "phase-owner",
+      [S.merger]: "run-merger",
+      [S.retro]: "retro",
+      [S.applier]: "optimization-applier",
+      "o0000000-1": "planner",
+    });
   });
 
-  it("names no session that no run line names, and none when the file is missing", () => {
-    assert.equal(sessionRoles(root).get("u0000000-1"), undefined);
+  it("names no session when the file is missing", () => {
     assert.equal(sessionRoles(join(root, "nowhere")).size, 0);
   });
 });

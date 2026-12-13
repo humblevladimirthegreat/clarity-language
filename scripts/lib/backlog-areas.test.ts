@@ -24,58 +24,40 @@ const added = (n: number): string[] => Array.from({ length: n }, (_, i) => `+con
 const reasons = (log: string): string[] => measureAreas(log).weights.map((w) => `${w.area}: ${w.reasons}`);
 
 describe("measureAreas", () => {
-  it("measures an area major over the line limit, and minor at it", () => {
-    assert.deepEqual(reasons(commit("a C1: x", modified("scripts/lib/backlog-x.ts", added(41)))), ["workflow: major: 41 lines"]);
-    assert.deepEqual(reasons(commit("a C1: x", modified("scripts/lib/backlog-x.ts", added(30)), modified("scripts/lib/run-queue-x.ts", added(10)))), ["workflow: minor: 40 lines, 2 files"]);
+  it("weighs each area by its lines, headings, anchors and export lines, leaving test files and upkeep commits out", () => {
+    const x = (lines: string[]): string => modified("docs/meta/procedures/x.md", lines);
+    const ts = (lines: string[]): string => modified("scripts/lib/backlog-x.ts", lines);
+    const table: [string, string[]][] = [
+      [commit("a C1: x", ts(added(41))), ["workflow: major: 41 lines"]],
+      [commit("a C1: x", ts(added(30)), modified("scripts/lib/run-queue-x.ts", added(10))), ["workflow: minor: 40 lines, 2 files"]],
+      [commit("a C1: x", ts(added(25))) + commit("a C2: y", ts(added(25))) + commit("optimization OPT-1: tip", modified(".claude/agents/worker.md", added(90))), ["workflow: major: 50 lines"]],
+      [commit("a C1: x", x(["+## New", "+", "+Text."])), ["workflow: major: 1 heading line"]],
+      [commit("a C1: x", x(["-<a id=\"old\"></a>", "+<a id=\"new\"></a>"])), ["workflow: major: 1 removed anchor"]],
+      // A heading-like line in code, and an anchor added, are no change of shape.
+      [commit("a C1: x", ts(["+## not a heading"]), x(["+<a id=\"new\"></a>"])), ["workflow: minor: 2 lines, 2 files"]],
+      [commit("a C1: x", ts(["-export function f(a: string) {", "+export function f(a: string, b = 1) {"])), ["workflow: major: 1 export line"]],
+      [commit("a C1: x", modified("scripts/hooks/h.mjs", ["-export const gone = 1;"])), ["workflow: major: 1 export line"]],
+      [commit("a C1: x", ts(["+export const added = 1;"])), ["workflow: minor: 1 line, 1 file"]],
+      [commit("a C1: tests", modified("scripts/lib/backlog-x.test.ts", added(200)), ts(added(3))), ["workflow: minor: 3 lines, 2 files"]],
+      [commit("a C1: x", x(["--- a/quoted", "+++ b/quoted"])), ["workflow: minor: 2 lines, 1 file"]],
+    ];
+    assert.deepEqual(table.map(([log]) => reasons(log)), table.map(([, want]) => want));
   });
 
-  it("adds the lines of every own commit, and leaves the upkeep commits out", () => {
-    const log = commit("a C1: x", modified("scripts/lib/backlog-x.ts", added(25))) + commit("a C2: y", modified("scripts/lib/backlog-x.ts", added(25))) + commit("optimization OPT-1: tip", modified(".claude/agents/worker.md", added(90)));
-    const m = measureAreas(log);
-    assert.deepEqual(m.paths, ["scripts/lib/backlog-x.ts"]);
-    assert.deepEqual(reasons(log), ["workflow: major: 50 lines"]);
-  });
-
-  it("counts a rename for both paths' areas, and lists its new path", () => {
+  it("lists an own commit's paths: a rename's new path, counted for both areas, a delete's, and a generated file's, counted toward no criterion", () => {
     const rename = "diff --git a/docs/meta/procedures/x.md b/scripts/y.ts\nsimilarity index 100%\nrename from docs/meta/procedures/x.md\nrename to scripts/y.ts\n";
-    const m = measureAreas(commit("a C1: move", rename));
-    assert.deepEqual(m.paths, ["scripts/y.ts"]);
-    assert.deepEqual(reasons(commit("a C1: move", rename)), ["workflow: major: 1 rename", "tooling: major: 1 rename"]);
-  });
-
-  it("counts a delete, and lists its path", () => {
     const del = "diff --git a/src/interpret/a.md b/src/interpret/a.md\ndeleted file mode 100644\nindex 1111111..0000000\n--- a/src/interpret/a.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-text\n";
-    const m = measureAreas(commit("a C1: drop", del));
-    assert.deepEqual(m.paths, ["src/interpret/a.md"]);
-    assert.deepEqual(reasons(commit("a C1: drop", del)), ["engine: major: 1 delete"]);
-  });
-
-  it("counts a Markdown heading line added or removed, and an <a id> line removed", () => {
-    assert.deepEqual(reasons(commit("a C1: x", modified("docs/meta/procedures/x.md", ["+## New", "+", "+Text."]))), ["workflow: major: 1 heading line"]);
-    assert.deepEqual(reasons(commit("a C1: x", modified("docs/meta/procedures/x.md", ["-<a id=\"old\"></a>", "+<a id=\"new\"></a>"]))), ["workflow: major: 1 removed anchor"]);
-    // A heading-like line in code, and an anchor added, are no change of shape.
-    assert.deepEqual(reasons(commit("a C1: x", modified("scripts/lib/backlog-x.ts", ["+## not a heading"]), modified("docs/meta/procedures/x.md", ["+<a id=\"new\"></a>"]))), ["workflow: minor: 2 lines, 2 files"]);
-  });
-
-  it("counts an export line removed or changed in .ts and .mjs, but not one added", () => {
-    assert.deepEqual(reasons(commit("a C1: x", modified("scripts/lib/backlog-x.ts", ["-export function f(a: string) {", "+export function f(a: string, b = 1) {"]))), ["workflow: major: 1 export line"]);
-    assert.deepEqual(reasons(commit("a C1: x", modified("scripts/hooks/h.mjs", ["-export const gone = 1;"]))), ["workflow: major: 1 export line"]);
-    assert.deepEqual(reasons(commit("a C1: x", modified("scripts/lib/backlog-x.ts", ["+export const added = 1;"]))), ["workflow: minor: 1 line, 1 file"]);
-  });
-
-  it("counts a generated file toward no criterion, but lists its path", () => {
-    const log = commit("a C1: regenerate", modified("src/generated/word-parser.js", ["-export const a = 1;", ...added(90)]), modified("src/grammar/sets.generated.ts", added(90)));
-    const m = measureAreas(log);
-    assert.deepEqual(m.paths, ["src/generated/word-parser.js", "src/grammar/sets.generated.ts"]);
-    assert.deepEqual(m.weights, []);
-  });
-
-  it("counts a test file's lines toward no limit", () => {
-    assert.deepEqual(reasons(commit("a C1: tests", modified("scripts/lib/backlog-x.test.ts", added(200)), modified("scripts/lib/backlog-x.ts", added(3)))), ["workflow: minor: 3 lines, 2 files"]);
-  });
-
-  it("reads a removed line that looks like a patch header as a changed line", () => {
-    assert.deepEqual(reasons(commit("a C1: x", modified("docs/meta/procedures/x.md", ["--- a/quoted", "+++ b/quoted"]))), ["workflow: minor: 2 lines, 1 file"]);
+    const table: [string, string[], string[]][] = [
+      [commit("a C1: x", modified("scripts/lib/backlog-x.ts", added(25))) + commit("optimization OPT-1: tip", modified(".claude/agents/worker.md", added(90))), ["scripts/lib/backlog-x.ts"], ["workflow: minor: 25 lines, 1 file"]],
+      [commit("a C1: move", rename), ["scripts/y.ts"], ["workflow: major: 1 rename", "tooling: major: 1 rename"]],
+      [commit("a C1: drop", del), ["src/interpret/a.md"], ["engine: major: 1 delete"]],
+      [
+        commit("a C1: regenerate", modified("src/generated/word-parser.js", ["-export const a = 1;", ...added(90)]), modified("src/grammar/sets.generated.ts", added(90))),
+        ["src/generated/word-parser.js", "src/grammar/sets.generated.ts"],
+        [],
+      ],
+    ];
+    assert.deepEqual(table.map(([log]) => [measureAreas(log).paths, reasons(log)]), table.map(([, paths, want]) => [paths, want]));
   });
 });
 
@@ -200,7 +182,7 @@ describe("areas", () => {
     ]);
   });
 
-  it("prints every done story's weights, and counts the stories by touched and by major areas", () => {
+  it("prints every done story's weights, and counts the stories by touched and by major areas, and with --disagree the areas where the line limit and structure or shape disagree", () => {
     const b = checkout();
     const run = alphaGit();
     assert.deepEqual(doneAreasLines(root!, b, false, run), [
@@ -210,10 +192,6 @@ describe("areas", () => {
     ]);
     // One log of main's merges, and one of the merge's own commits; none for `delta`, which has no merge.
     assert.deepEqual(gitCalls(run), ["log main --first-parent --merges --format=%H %s", `${OWN_LOG_ARGS.join(" ")} ${MERGE}^1..${MERGE}^2`]);
-  });
-
-  it("lists with --disagree the areas where the line limit and structure or shape disagree", () => {
-    const b = checkout();
     assert.deepEqual(doneAreasLines(root!, b, true, alphaGit()).slice(0, 3), [
       `${"alpha".padEnd(40)} language major: 1 heading line; structure or shape under the size limit (4 lines, 1 file)`,
       `${"alpha".padEnd(40)} workflow major: 50 lines; over the size limit with no structure or shape change`,
@@ -236,16 +214,12 @@ describe("areas --set", () => {
 
   const front = (id: string): Record<string, unknown> => JSON.parse(readFileSync(join(root!, STORIES_DIR, `${id}.md`), "utf8").split("---\n")[1]!);
 
-  it("writes a story's own areas, the file's one key changed", () => {
+  it("writes a story's own areas, the file's one key changed, and removes them with an empty list, so its epic's line applies", () => {
     const b = checkout();
     const before = readFileSync(join(root!, STORIES_DIR, "beta.md"), "utf8");
     assert.deepEqual(setStoryAreas(b, "beta", ["engine", "workflow"]), ["beta: areas language → engine, workflow"]);
     const after = readFileSync(join(root!, STORIES_DIR, "beta.md"), "utf8");
     assert.equal(after, before.replace('"areas": [\n    "language"\n  ]', '"areas": [\n    "engine",\n    "workflow"\n  ]'));
-  });
-
-  it("removes a story's own areas with an empty list, so its epic's line applies", () => {
-    const b = checkout();
     assert.deepEqual(setStoryAreas(b, "beta", []), ["beta: areas language → none of its own (its epic's tooling)"]);
     assert.equal(front("beta")["areas"], undefined);
     assert.deepEqual(loadBacklog(root!, new Date()).stories.find((s) => s.id === "beta")!.areas, undefined);

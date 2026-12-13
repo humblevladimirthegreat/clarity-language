@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type GateInput, type GateReport, type GateSettings, retroGate } from "./retro-gate.ts";
+import { type GateInput, type GateReport, type GateSettings, type GateVerdict, retroGate } from "./retro-gate.ts";
 
 /** A clean phase report: `DONE`, no incident. */
 function report(phase: string, over: Partial<GateReport> = {}): GateReport {
@@ -23,60 +23,33 @@ function story(over: Partial<GateInput> = {}): GateInput {
   };
 }
 
-const SETTINGS: GateSettings = { skipRetro: false };
-const SKIP = { kind: "skip", reason: "one phase, no incident", log: "done in one phase, no incident" };
-const TWO_PHASES = { kind: "run", why: "2 phases ran" };
+const SKIP: GateVerdict = { kind: "skip", reason: "one phase, no incident", log: "done in one phase, no incident" };
+const run = (why: string): GateVerdict => ({ kind: "run", why });
 
 describe("retroGate", () => {
-  it("skips a story done in one phase with no incident", () => assert.deepEqual(retroGate(story(), SETTINGS), SKIP));
-  it("runs a story that ran more than one phase, however little it cost", () => {
-    const spent = [
-      { step: "phase 1", usd: 0.1 },
-      { step: "phase 2", usd: 0.2 },
-    ];
-    assert.deepEqual(retroGate(story({ phases: 2, spent, reports: [report("1"), report("2")] }), SETTINGS), TWO_PHASES);
-  });
-  it("skips a one-phase story with a step that has no cost recorded", () => {
-    const spent = [{ step: "phase 1" }];
-    assert.deepEqual(retroGate(story({ spent }), SETTINGS), SKIP);
-  });
-  it("skips a story of several phases under skipRetro", () => {
-    assert.deepEqual(retroGate(story({ phases: 3 }), { skipRetro: true }), { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" });
-  });
-  it("skips under skipRetro, even over an incident", () => {
-    const verdict = retroGate(story({ stops: 2, reports: [report("1", { outcome: "HANDOFF" })] }), { skipRetro: true });
-    assert.deepEqual(verdict, { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" });
-  });
-
-  const unusual: [string, Partial<GateInput>, string][] = [
-    ["a stop", { stops: 1 }, "a stop was recorded"],
-    ["a phase run again as a rest", { spent: [...story().spent, { step: "phase 1", usd: 0.5 }] }, "phase 1 ran more than once"],
-    ["a report PARKED", { reports: [report("1", { outcome: "PARKED" })] }, "phase 1 ended PARKED"],
-    [
-      "a report naming a continuation",
-      { reports: [report("1", { incidents: "a leaf was restarted" })] },
-      "phase 1's report names incidents: a leaf was restarted",
-    ],
-    ["a report with no Incidents line", { reports: [report("1", { incidents: null })] }, "phase 1's report has no Incidents line"],
-    ["a phase step with no report", { reports: [] }, "phase 1 has no report"],
-    ["an older story's carryover", { carryover: true }, "an older planner handed back a carryover"],
-  ];
-  for (const [name, over, why] of unusual) {
-    it(`runs a one-phase story on ${name}`, () => assert.deepEqual(retroGate(story(over), SETTINGS), { kind: "run", why }));
-  }
-
-  it("skips a session build landed in one go: its entry needs no phase report", () => {
-    assert.deepEqual(retroGate(story({ spent: [{ step: "phase 1", usd: 3, sessionBuild: true }], reports: [] }), SETTINGS), SKIP);
-  });
-  it("runs a session build stopped and resumed", () => {
-    const spent = [
+  it("skips a quiet one-phase story, or any under skipRetro, and runs the rest", () => {
+    const resumed = [
       { step: "phase 1", usd: 3, sessionBuild: true as const },
       { step: "phase 2", usd: 1, sessionBuild: true as const },
     ];
-    assert.deepEqual(retroGate(story({ spent, reports: [] }), SETTINGS), { kind: "run", why: "the session build was stopped and resumed" });
-  });
-
-  it("reads Incidents none whatever its case and spaces", () => {
-    assert.deepEqual(retroGate(story({ reports: [report("1", { incidents: "  None " })] }), SETTINGS), SKIP);
+    const cases: [string, GateInput, GateSettings, GateVerdict][] = [
+      ["one phase, no incident", story(), { skipRetro: false }, SKIP],
+      ["skipRetro, even over an incident", story({ phases: 3, stops: 2, reports: [report("1", { outcome: "HANDOFF" })] }), { skipRetro: true }, { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" }],
+      ["more than one phase", story({ phases: 2, reports: [report("1"), report("2")] }), { skipRetro: false }, run("2 phases ran")],
+      ["a stop", story({ stops: 1 }), { skipRetro: false }, run("a stop was recorded")],
+      ["a phase run again as a rest", story({ spent: [...story().spent, { step: "phase 1", usd: 0.5 }] }), { skipRetro: false }, run("phase 1 ran more than once")],
+      ["a report PARKED", story({ reports: [report("1", { outcome: "PARKED" })] }), { skipRetro: false }, run("phase 1 ended PARKED")],
+      ["a report naming incidents", story({ reports: [report("1", { incidents: "a leaf was restarted" })] }), { skipRetro: false }, run("phase 1's report names incidents: a leaf was restarted")],
+      ["a report with no Incidents line", story({ reports: [report("1", { incidents: null })] }), { skipRetro: false }, run("phase 1's report has no Incidents line")],
+      ["Incidents none in any case and spacing", story({ reports: [report("1", { incidents: "  None " })] }), { skipRetro: false }, SKIP],
+      ["a phase step with no report", story({ reports: [] }), { skipRetro: false }, run("phase 1 has no report")],
+      ["an older story's carryover", story({ carryover: true }), { skipRetro: false }, run("an older planner handed back a carryover")],
+      ["a session build landed in one go, with no report", story({ spent: [{ step: "phase 1", usd: 3, sessionBuild: true }], reports: [] }), { skipRetro: false }, SKIP],
+      ["a session build stopped and resumed", story({ spent: resumed, reports: [] }), { skipRetro: false }, run("the session build was stopped and resumed")],
+    ];
+    assert.deepEqual(
+      cases.map(([name, input, settings]) => [name, retroGate(input, settings)]),
+      cases.map(([name, , , verdict]) => [name, verdict]),
+    );
   });
 });

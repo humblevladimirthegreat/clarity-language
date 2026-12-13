@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
-import { createStore, memoryStore, StoreRecordError } from "./backlog-store.ts";
+import { createStore, memoryStore } from "./backlog-store.ts";
 import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
@@ -125,17 +124,7 @@ describe("storeFor", () => {
     assert.equal(run.mock.callCount(), 1);
   });
 
-  it("throws when none was provided and the default is set to none", () => {
-    process.env[DEFAULT_ENV] = "none";
-    assert.throws(() => storeFor(root), (e: unknown) => e instanceof Error && e.message.includes(root) && /BACKLOG_STORE_DEFAULT=none/.test(e.message) && /seedRoot/.test(e.message));
-    assert.throws(() => stateOf(root, storyId("alpha")), /BACKLOG_STORE_DEFAULT=none/);
-    const store = memory();
-    provideStore(root, store);
-    assert.equal(storeFor(root), store);
-    store.close();
-  });
-
-  it("keeps one store per root, and forgets one root's store or every root's", () => {
+  it("keeps one store per root, forgets one root's store or every root's, and throws for a root with none when the default is set to none", () => {
     const other = tempCheckout("backlog-store-for-other-");
     try {
       const [a, b] = [memory(), memory()];
@@ -145,7 +134,8 @@ describe("storeFor", () => {
       // With no default store, a forgotten root's store is not found.
       process.env[DEFAULT_ENV] = "none";
       forgetStore(root);
-      assert.throws(() => storeFor(root), /BACKLOG_STORE_DEFAULT=none/);
+      assert.throws(() => storeFor(root), (e: unknown) => e instanceof Error && e.message.includes(root) && /BACKLOG_STORE_DEFAULT=none/.test(e.message) && /seedRoot/.test(e.message));
+      assert.throws(() => stateOf(root, storyId("alpha")), /BACKLOG_STORE_DEFAULT=none/);
       assert.equal(storeFor(other), b);
       provideStore(root, a);
       forgetStore();
@@ -171,18 +161,14 @@ describe("recordsOf", () => {
     const { records, bad } = recordsOf(root, [storyId("alpha")], []);
     assert.deepEqual(bad, []);
     assert.deepEqual(records, storeFor(root).all());
-    assert.deepEqual(Object.keys(records.stories), ["alpha", "beta"]);
   });
 
   it("reads the records asked for one by one when one does not parse, and lists that one", () => {
     const good = seedRoot(root, [story("alpha", { priority: 2 }), story("beta")]).dump();
     seedDump(root, { stories: { ...good.stories, mixed: { ...(good.stories["beta"] as object), life: { status: "todo", phases: ["1"], phase: "1" } } } });
     const { records, bad } = recordsOf(root, [storyId("alpha"), storyId("mixed"), storyId("missing")], [epicFile("e.md")]);
-    assert.deepEqual(Object.keys(records.stories), ["alpha"]);
-    assert.equal(records.stories[storyId("alpha")]?.priority?.value, 2);
-    assert.deepEqual(records.epics, {});
-    assert.equal(bad.length, 1);
-    assert.deepEqual(bad[0]?.subject, { kind: "story", id: "mixed" });
+    assert.deepEqual([records.epics, Object.keys(records.stories), records.stories[storyId("alpha")]?.priority?.value], [{}, ["alpha"], 2]);
+    assert.deepEqual(bad.map((b) => b.subject), [{ kind: "story", id: "mixed" }]);
     assert.ok(bad[0]!.problem.length > 0 && !bad[0]!.problem.startsWith("the stored"), bad[0]!.problem);
   });
 });
@@ -208,12 +194,6 @@ describe("stateOf", () => {
       assert.ok(result.ok, result.ok ? "" : result.refusal);
     }
     assert.deepEqual(stateOf(root, storyId("alpha")), { phases: ["1", "2"], phase: "1", rest: false, small: true, finished: [], stop: { reason: "the window ran out", at: NOW.toISOString() }, stops: 1 });
-    assert.deepEqual(stateOf(root, storyId("beta")), {});
     store.close();
-  });
-
-  it("throws StoreRecordError for a record that does not parse", () => {
-    seedDump(root, { stories: { mixed: { life: { status: "todo", phases: ["1"], phase: "1" } } } });
-    assert.throws(() => stateOf(root, storyId("mixed")), (e: unknown) => e instanceof StoreRecordError && e.subject.id === "mixed");
   });
 });

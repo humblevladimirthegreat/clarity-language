@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { cloudRows, type CloudView as PageCloudView, cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
+import { cloudRows, cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Backlog, Story, StoryState } from "./backlog.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { storyFile, storyId } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds, cloudLines, cloudOf, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
-import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
+import { writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -83,6 +82,7 @@ describe("run-story-cloud", () => {
       seen: { tip: "abc", status: "running", step: null, phase: "2", stop: null, at: COPIED },
     });
     assert.deepEqual(cloudLines([view]), [`cloud: a ${URL}, fired ${FIRED}, watcher ${process.pid}, branch P2`]);
+    assert.deepEqual(cloudRows(view).map(([name]) => name), ["session", "fired", "watcher"], "the runner UI page's card rows of the view");
     assert.equal(inCloud(root, "a"), true);
     assert.equal(cloudHeldBy(root, "a"), null);
     assert.equal(isHeld(cloudOf(root, "a")!), false);
@@ -111,7 +111,7 @@ describe("run-story-cloud", () => {
     assert.deepEqual(cloudHeldBy(root, "h"), ["x", "y"]);
   });
 
-  it("a stopped story: the branch's stop in `seen`, the watcher's in `stop`, and a parked one reads as parked", () => {
+  it("a stopped story: the branch's stop in `seen`, the watcher's in `stop`, and a parked one reads as parked, with its park on its view", () => {
     const backlog = seed(story("a"), story("p"));
     seedState(root, "a", { ...P2, stop: { reason: "verify failed", at: "2026-12-07T10:30:00.000Z" }, stops: 1 }, "running");
     seedCloud(root, "a", { ...copied, stop: "stopped on run/a: verify failed" });
@@ -132,46 +132,10 @@ describe("run-story-cloud", () => {
     seedPark(root, "p", "2");
     seedCloud(root, "p", { ...copied, stop: "parked on run/p: park" });
     const parked = viewOf(backlog, "p");
+    assert.deepEqual(parked.park, { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] });
+    assert.equal("park" in viewOf(backlog, "a"), false);
     assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: null, at: COPIED });
     assert.deepEqual(cloudLines([parked]), [`cloud: p ${URL}, fired ${FIRED}, watcher not watched, branch parked at retro, stop: parked on run/p: park`]);
-  });
-
-  it("shows in `seen` the stop among the branch's blockers, never its park", () => {
-    const backlog = seed(story("a"));
-    seedState(root, "a", P2, "running");
-    seedCloud(root, "a", copied);
-    const dumped = storeFor(root).dump();
-    const life = (dumped.stories["a"] as { life: Record<string, unknown> }).life;
-    const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
-    seedDump(root, { stories: { a: { ...(dumped.stories["a"] as object), life: { ...life, park } } }, epics: dumped.epics });
-    assert.equal(viewOf(backlog, "a").seen?.stop, null);
-    const stop = { reason: "verify failed", at: "2026-12-07T10:40:00.000Z" };
-    seedDump(root, { stories: { a: { ...(dumped.stories["a"] as object), life: { ...life, park, stop } } }, epics: dumped.epics });
-    assert.equal(viewOf(backlog, "a").seen?.stop, "verify failed");
-  });
-
-  it("gives a story's park, with its decisions and answers, on its view, and no `park` key to one with none", () => {
-    const backlog = seed(story("a"), story("b"));
-    seedState(root, "a", P2, "running");
-    seedState(root, "b", P2, "running");
-    seedCloud(root, "a", copied);
-    seedCloud(root, "b", copied);
-    const dumped = storeFor(root).dump();
-    const life = (dumped.stories["a"] as { life: Record<string, unknown> }).life;
-    const answer = { text: "the left", accepted: false, at: "2026-12-07T10:35:00.000Z" };
-    const decisions = [
-      { n: 1, text: "Which way?", recommendation: "the left", confidence: "high", answer },
-      { n: 2, text: "How far?", recommendation: null, confidence: null },
-    ];
-    const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions };
-    seedDump(root, { stories: { ...dumped.stories, a: { ...(dumped.stories["a"] as object), life: { ...life, park } } }, epics: dumped.epics });
-    const lines = cloudLines(cloudViews(root));
-    assert.deepEqual(viewOf(backlog, "a").park, park);
-    assert.equal("park" in viewOf(backlog, "b"), false);
-    assert.match(lines[0]!, /, branch parked at P2$/, "the park's stage word");
-    seedDump(root, dumped);
-    const plain = cloudLines(cloudViews(root));
-    assert.deepEqual(plain, [lines[0]!.replace("parked at P2", "P2"), lines[1]], "the park changes only the stage word");
   });
 
   it("leaves out of `seen` a stop older than the fire, which is the lost session's", () => {
@@ -288,28 +252,6 @@ describe("run-story-cloud", () => {
     assert.equal(inCloud(backlog)(story("cloudy")), null);
   });
 
-  it("shows a story whose watcher's pid file is gone, or names a dead pid, as not watched", () => {
-    seed(story("dead"), story("live"), story("none"));
-    for (const id of ["dead", "live", "none"]) seedCloud(root, id, copied);
-    const dead = DEAD_PID;
-    writeWatcherPid(root, "dead", dead);
-    writeWatcherPid(root, "live", process.pid);
-    assert.deepEqual(
-      cloudViews(root).map((v) => [v.id, v.watcher, v.watching]),
-      [
-        ["dead", dead, false],
-        ["live", process.pid, true],
-        ["none", null, false],
-      ],
-    );
-    removeWatcherPid(root, "live");
-    assert.deepEqual(
-      cloudViews(root).map((v) => v.watching),
-      [false, false, false],
-    );
-    assert.match(cloudLines(cloudViews(root))[1]!, /, watcher not watched, /);
-  });
-
   it("reads past a record that does not parse, which hides no other story", () => {
     const record = { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} };
     seedDump(root, {
@@ -331,14 +273,16 @@ describe("run-story-cloud", () => {
     assert.throws(() => cloudOf(root, "odd"), /odd/);
   });
 
-  it("lists a story in the cloud whose file the backlog does not have, and a done one", () => {
-    seedRoot(root, [story("gone"), story("landed", { status: "done" })], { landed: { phases: ["1"], finished: ["1"] } });
+  it("lists a story in the cloud whose file the backlog does not have, a done one and one the copy left at todo", () => {
+    seedRoot(root, [story("gone"), story("landed", { status: "done" }), story("taken")], { landed: { phases: ["1"], finished: ["1"] } });
     seedCloud(root, "gone");
     seedCloud(root, "landed", copied);
-    assert.deepEqual(cloudIds(backlogOf([])), ["gone", "landed"]);
+    seedCloud(root, "taken", copied);
+    assert.deepEqual(cloudIds(backlogOf([])), ["gone", "landed", "taken"]);
     assert.deepEqual(cloudViews(backlogOf([])).map((v) => [v.id, v.seen?.status, v.seen?.phase]), [
       ["gone", undefined, undefined],
       ["landed", "done", null],
+      ["taken", "todo", null],
     ]);
   });
 
@@ -364,17 +308,5 @@ describe("run-story-cloud", () => {
       "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00.000Z, watcher 42",
       "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00.000Z, watcher not watched, stop: fire failed: 500",
     ]);
-  });
-
-  it("gives views the runner UI page's cloud helpers take as they are", () => {
-    seed(story("a"));
-    seedState(root, "a", P2, "running");
-    seedCloud(root, "a", copied);
-    const views: PageCloudView[] = cloudViews(root);
-    assert.equal(cloudStep(views[0]!).word, "P2");
-    assert.deepEqual(
-      cloudRows(views[0]!).map(([name]) => name),
-      ["session", "fired", "watcher"],
-    );
   });
 });

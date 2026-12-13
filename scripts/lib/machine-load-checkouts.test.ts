@@ -66,8 +66,10 @@ describe("checkoutMemory", () => {
     const without = takeSample({ procDir, now }).sample;
     assert.equal("units" in without, false);
     const withRoot = takeSample({ procDir, mainRoot: root, now }).sample;
-    assert.equal(withRoot.units, 1);
-    assert.deepEqual(withRoot.checkoutKb, { "unit/U1": 10 });
-    assert.deepEqual(Object.keys(withRoot).slice(-3), ["units", "checkoutKb", "overload"]);
+    assert.deepEqual(Object.entries(withRoot).slice(-3), [
+      ["units", 1],
+      ["checkoutKb", { "unit/U1": 10 }],
+      ["overload", []],
+    ]);
   });
 });

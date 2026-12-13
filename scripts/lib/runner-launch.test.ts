@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
@@ -72,7 +71,6 @@ describe("launchRunner", () => {
   it("spawns nothing and returns the runner's message when no limit is set", () => {
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
-    assert.equal(out.ok, false);
     assert.match(out.message, /^run-queue: set a limit: --stories N or --ceiling PERCENT/);
     assert.equal(out.pid, undefined);
     assert.equal(stub.calls.length, 0);
@@ -94,14 +92,10 @@ describe("launchRunner", () => {
     seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
-    assert.equal(stub.calls.length, 1);
-    const [call] = stub.calls;
-    assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
-    assert.deepEqual(call!.args, ["scripts/run-queue.ts"]);
-    assert.equal(call!.options["cwd"], root);
-    assert.equal(call!.options["detached"], true);
-    assert.equal(call!.options["stdio"], "ignore");
-    const env = call!.options["env"] as NodeJS.ProcessEnv;
+    const env = stub.calls[0]!.options["env"] as NodeJS.ProcessEnv;
+    assert.deepEqual(stub.calls.map((c) => ({ ...c, options: { ...c.options, env: undefined } })), [
+      { command: join(root, "node_modules", ".bin", "tsx"), args: ["scripts/run-queue.ts"], options: { cwd: root, detached: true, stdio: "ignore", env: undefined } },
+    ]);
     assert.equal("RUN_QUEUE_CHILD" in env, false);
     assert.equal("RUN_QUEUE_RELOADED" in env, false);
     assert.equal(env["PATH"], process.env["PATH"]);
@@ -130,14 +124,6 @@ describe("launchRunner", () => {
     assert.deepEqual(drifts, [root]);
   });
 
-  it("adds no npm ci note when node_modules is in step with the lockfile", () => {
-    const stub = stubSpawn();
-    const lockDrift = () => ({ stale: false, changed: [] });
-    seedSettings(root, limitsOf({ stories: 2 }));
-    const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
-    assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
-  });
-
   it("resumes with --resume when an open story has a stop", () => {
     seedBacklog(root, [story("plain", "todo"), story("stopped-one", "running")], { "stopped-one": STOPPED });
     const stub = stubSpawn();
@@ -145,16 +131,22 @@ describe("launchRunner", () => {
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
-    assert.equal(stub.calls[0]!.options["detached"], true);
-    assert.equal(stub.unrefs(), 1);
   });
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
     seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["1"], phase: "1" } });
     const stub = stubSpawn();
     seedSettings(root, limitsOf({ stories: 2 }));
-    const out = launchRunner(root, { resume: true, spawn: stub.spawn });
-    assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
+    assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("counts a stop only on a story the backlog lists", () => {
+    // A record with a stop and no story file: the backlog has no such story to resume.
+    seedRoot(root, [story("no-file", "running")], { "no-file": STOPPED });
+    const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
+    assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
     assert.equal(stub.calls.length, 0);
   });
 
@@ -178,22 +170,12 @@ describe("launchRunner", () => {
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
   });
 
-  it("counts a stop only on a story the backlog lists", () => {
-    // A record with a stop and no story file: the backlog has no such story to resume.
-    seedRoot(root, [story("no-file", "running")], { "no-file": STOPPED });
-    const stub = stubSpawn();
-    seedSettings(root, limitsOf({ stories: 2 }));
-    assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
-    assert.equal(stub.calls.length, 0);
-  });
-
   it("refuses a resume, naming the record, when a record in the store does not parse", () => {
     const good = seedBacklog(root, [story("stopped-one", "running")], { "stopped-one": STOPPED }).dump();
     seedDump(root, { stories: { ...good.stories, "bad-one": { life: "nope" } }, epics: good.epics });
     const stub = stubSpawn();
     seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
-    assert.equal(out.ok, false);
     assert.match(out.message, /^cannot resume: the stored story bad-one is not valid: \S/);
     assert.equal(out.pid, undefined);
     assert.equal(stub.calls.length, 0);

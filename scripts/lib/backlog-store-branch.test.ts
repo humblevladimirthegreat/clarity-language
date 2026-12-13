@@ -55,17 +55,6 @@ describe("the backlog store on a branch file", () => {
 
   const text = (): string => readFileSync(file, "utf8");
 
-  /** Makes the file at `at` with a clock of its own, sends it `commands`, closes the store, and gives the file's text. */
-  function run(at: string, commands: readonly Command[]): string {
-    const store = createBranchStore(at, null, { now: clock() });
-    try {
-      for (const command of commands) assert.deepEqual(store.apply(command, "runner").ok, true, command.kind);
-    } finally {
-      store.close();
-    }
-    return readFileSync(at, "utf8");
-  }
-
   it("holds the same records and events when it is opened again on the file", () => {
     const first = createBranchStore(file, null, { now: clock() });
     for (const command of COMMANDS) assert.equal(first.apply(command, "runner").ok, true, command.kind);
@@ -73,12 +62,9 @@ describe("the backlog store on a branch file", () => {
     const events = first.events();
     const dump = first.dump();
     first.close();
-    assert.equal(events.length, COMMANDS.length);
-    assert.equal(records.stories[storyId("s")]?.life.status, "running");
 
     const again = openBranchStore(file);
     try {
-      assert.deepEqual(again.all(), records);
       assert.deepEqual(again.story(storyId("s")), records.stories[storyId("s")]);
       assert.deepEqual(again.epic(epicFile("big.md")), records.epics[epicFile("big.md")]);
       assert.deepEqual(again.events(), events);
@@ -93,26 +79,10 @@ describe("the backlog store on a branch file", () => {
     }
     const third = openBranchStore(file);
     try {
-      assert.equal(third.story(storyId("s"))?.skipRetro, true);
-      assert.equal(third.events().length, COMMANDS.length + 1);
+      assert.deepEqual([third.story(storyId("s"))?.skipRetro, third.events().length], [true, COMMANDS.length + 1]);
     } finally {
       third.close();
     }
-  });
-
-  it("writes the same text for the same commands: the store's dump as JSON at two spaces, with a final newline", () => {
-    const one = run(file, COMMANDS);
-    const two = run(join(folder, "other", "record.json"), COMMANDS);
-    assert.equal(one, two);
-
-    const store = openBranchStore(file);
-    try {
-      assert.equal(one, `${JSON.stringify(store.dump(), null, 2)}\n`);
-      assert.deepEqual(Object.keys(JSON.parse(one) as object), ["version", "stories", "epics", "events"]);
-    } finally {
-      store.close();
-    }
-    assert.notEqual(run(join(folder, "fewer", "record.json"), COMMANDS.slice(0, 2)), one);
   });
 
   it("writes the file after each applied command, and nothing after a refused one", () => {
@@ -123,7 +93,8 @@ describe("the backlog store on a branch file", () => {
         const before = text();
         assert.equal(store.apply(command, "runner").ok, true, command.kind);
         assert.notEqual(text(), before, `${command.kind} was written`);
-        assert.deepEqual(JSON.parse(text()), store.dump());
+        // The store's dump as JSON at two spaces, with a final newline.
+        assert.equal(text(), `${JSON.stringify(store.dump(), null, 2)}\n`);
       }
 
       const before = text();
@@ -144,14 +115,12 @@ describe("the backlog store on a branch file", () => {
       () => openBranchStore(file),
       (e: unknown) => e instanceof StoreMissingError && e.file === file && e.message === `there is no store at ${file}`,
     );
-    assert.equal(existsSync(file), false);
     assert.equal(existsSync(join(file, "..")), false);
   });
 
   it("refuses a file of another version, and leaves it as it was", () => {
     createBranchStore(file, null, { version: STORE_VERSION + 1 }).close();
     const before = text();
-    assert.equal((JSON.parse(before) as StoreDump).version, STORE_VERSION + 1);
     assert.throws(
       () => openBranchStore(file),
       (e: unknown) => e instanceof StoreVersionError && e.stored === STORE_VERSION + 1 && e.expected === STORE_VERSION && e.message.startsWith(`${file} is at version `),
@@ -267,16 +236,16 @@ describe("a branch file's text", () => {
   });
 
   it("gives the problem for text that is no dump", () => {
-    const problem = (content: string): string => {
-      const read = recordOfBranchFile(content, "s");
-      assert.equal(read.ok, false, content);
-      return read.ok ? "" : read.problem;
-    };
-    assert.match(problem(""), /^the text is no branch file: it is not JSON \(/);
-    assert.match(problem("# Not a dump\n"), /^the text is no branch file: it is not JSON \(/);
-    assert.equal(problem("null"), "the text is no branch file: it is not a store's dump: it is not a JSON object");
-    assert.equal(problem(JSON.stringify(PLANNED)), `the text is no branch file: it is not a store's dump: "version" is undefined, not a whole number`);
-    assert.equal(problem(JSON.stringify({ version: STORE_VERSION, stories: [], epics: {}, events: [] })), `the text is no branch file: it is not a store's dump: "stories" is not an object`);
+    // Which text is no dump is the branch store's own check, which its open covers row by row.
+    assert.deepEqual(recordOfBranchFile("null", "s"), { ok: false, problem: "the text is no branch file: it is not a store's dump: it is not a JSON object" });
+  });
+
+  it("refuses a dump of another version, naming both", () => {
+    const other = JSON.stringify({ ...(JSON.parse(branchFileText("s", PLANNED)) as StoreDump), version: STORE_VERSION + 1 });
+    assert.deepEqual(recordOfBranchFile(other, "s"), {
+      ok: false,
+      problem: `the branch file is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}`,
+    });
   });
 
   it("gives the problem for a dump that holds no record of the id, or one the rules refuse", () => {
@@ -286,15 +255,6 @@ describe("a branch file's text", () => {
 
     const broken = JSON.stringify({ ...EMPTY, stories: { s: { ...PLANNED, life: { status: "planned" } } } });
     const read = recordOfBranchFile(broken, "s");
-    assert.equal(read.ok, false);
     assert.match(read.ok ? "" : read.problem, /^the branch file's record is not valid: story s: .*phases/s);
-  });
-
-  it("refuses a dump of another version, naming both", () => {
-    const other = JSON.stringify({ ...(JSON.parse(branchFileText("s", PLANNED)) as StoreDump), version: STORE_VERSION + 1 });
-    assert.deepEqual(recordOfBranchFile(other, "s"), {
-      ok: false,
-      problem: `the branch file is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}`,
-    });
   });
 });

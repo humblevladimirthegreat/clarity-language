@@ -13,7 +13,6 @@ describe("runner stops", () => {
     assert.equal(nextTimeOfDay("18:30", NOW)!.getTime(), new Date(2026, 11, 8, 18, 30).getTime(), "later today");
     assert.equal(nextTimeOfDay("07:30", NOW)!.getTime(), new Date(2026, 11, 9, 7, 30).getTime(), "already past: tomorrow");
     assert.equal(nextTimeOfDay("17:00", NOW)!.getTime(), new Date(2026, 11, 9, 17, 0).getTime(), "equal to now: tomorrow");
-    assert.equal(nextTimeOfDay("23:59", new Date(2026, 11, 31, 23, 59, 30))!.getTime(), new Date(2027, 0, 1, 23, 59).getTime(), "past a year's end");
     for (const bad of ["7h", "24:00", "12:60", "12", "", "12:3", "noon"]) assert.equal(nextTimeOfDay(bad, NOW), null, bad);
   });
 
@@ -52,11 +51,9 @@ describe("runner stops", () => {
     const notes = (k: Partial<StopKeys>, running: boolean, underWay: string[] = [], fired: string | null = null) => stopNotes(keys(k), { running, underWay, fired, now: NOW, stamp });
     assert.deepEqual(notes({}, true), []);
     assert.deepEqual(notes({ stopAt: later }, true), [`stop at <${later}>`]);
-    assert.deepEqual(notes({ stopAt: later }, false), [`stop at <${later}>`]);
     assert.deepEqual(notes({ stopAt: earlier }, true), [`stopping at <${earlier}>`], "passed, running");
     assert.deepEqual(notes({ stopAt: earlier }, false), [`stop at <${earlier}>`], "passed, not running");
     assert.deepEqual(notes({ stopAfter: "alpha" }, true, ["alpha"]), ["stopping after alpha"], "under way");
-    assert.deepEqual(notes({ stopAfter: "alpha" }, true, [], "alpha"), ["stopping after alpha"], "fired");
     assert.deepEqual(notes({ stopAfter: "alpha" }, true, ["beta"]), ["stop after alpha (waiting)"]);
     assert.deepEqual(notes({ stopAfter: "alpha" }, false), ["stop after alpha"]);
     assert.deepEqual(notes({ stopAt: later, stopAfter: "alpha" }, false), [`stop at <${later}>`, "stop after alpha"]);

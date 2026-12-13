@@ -11,20 +11,15 @@ import { testRepo } from "./test-repo.ts";
 import { fullRunRefusal, inUnitWorktree, unitWorktreePaths, waveActive } from "./wave-active.ts";
 
 describe("unitWorktreePaths", () => {
-  it("is empty for the main checkout alone", () => {
-    assert.deepEqual(unitWorktreePaths("worktree /repo\nHEAD abc\nbranch refs/heads/main\n"), []);
-  });
-
-  it("names each worktree under tmp/worktrees/", () => {
-    assert.deepEqual(unitWorktreePaths("worktree /repo\nHEAD abc\n\nworktree /repo/tmp/worktrees/B1\nHEAD def\nbranch refs/heads/unit/B1\n"), ["/repo/tmp/worktrees/B1"]);
-  });
-
-  it("ignores a worktree somewhere else", () => {
-    assert.deepEqual(unitWorktreePaths("worktree /repo\n\nworktree /elsewhere/review\nHEAD def\n"), []);
-  });
-
-  it("ignores a checkout's snapshot worktree, which may run a full build", () => {
-    assert.deepEqual(unitWorktreePaths("worktree /repo\n\nworktree /repo/tmp/worktrees/run-a.baseline\nHEAD def\n"), []);
+  it("names each worktree under tmp/worktrees/ but a checkout's snapshot, which may run a full build", () => {
+    for (const [porcelain, paths] of [
+      ["worktree /repo\nHEAD abc\nbranch refs/heads/main\n", []],
+      ["worktree /repo\nHEAD abc\n\nworktree /repo/tmp/worktrees/B1\nHEAD def\nbranch refs/heads/unit/B1\n", ["/repo/tmp/worktrees/B1"]],
+      ["worktree /repo\n\nworktree /elsewhere/review\nHEAD def\n", []],
+      ["worktree /repo\n\nworktree /repo/tmp/worktrees/run-a.baseline\nHEAD def\n", []],
+    ] as const) {
+      assert.deepEqual(unitWorktreePaths(porcelain), paths, porcelain);
+    }
     assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.baseline"), false);
     assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.U1"), true);
   });
@@ -119,7 +114,6 @@ describe("waveActive", () => {
 
 describe("fullRunRefusal", () => {
   it("refuses a full run inside a unit worktree, naming the scoped check", () => {
-    assert.equal(inUnitWorktree("/repo/tmp/worktrees/B1"), true);
     assert.match(fullRunRefusal("/repo/tmp/worktrees/B1", "A full build", {})!, /^A full build does not run in a unit worktree .*verify -- --changed/);
   });
 

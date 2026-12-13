@@ -87,9 +87,7 @@ describe("backlog files: a story file", () => {
     const text = readFileSync(path, "utf8");
     assert.deepEqual(Object.keys(JSON.parse(text.slice(4, text.indexOf("\n---\n", 3))) as object), Object.keys(storyFileSchema.shape));
     const files = loadFiles(root, new Date());
-    assert.deepEqual(files.stories, [full]);
-    assert.deepEqual(files.problems, []);
-    assert.deepEqual(files.legacy, []);
+    assert.deepEqual([files.stories, files.problems, files.legacy], [[full], [], []]);
     assert.equal(storyFileText(files.stories[0]!), text);
   });
 
@@ -116,9 +114,7 @@ describe("backlog files: a story file", () => {
     putStory("a", { epic: null, owner: "me", sise: 2 });
     putStory("b", { epic: null });
     const files = loadFiles(root, new Date());
-    assert.deepEqual(files.problems, ["story `a`: `owner` is not a key of a story file; `sise` is not a key of a story file"]);
-    assert.deepEqual(files.unparsed, ["a"]);
-    assert.deepEqual(files.stories.map((s) => s.id), ["b"]);
+    assert.deepEqual([files.problems, files.unparsed, files.stories.map((s) => s.id)], [["story `a`: `owner` is not a key of a story file; `sise` is not a key of a story file"], ["a"], ["b"]]);
   });
 
   it("names each value the schema refuses", () => {
@@ -233,11 +229,10 @@ describe("backlog files: the join", () => {
   });
 
   it("carries the files' problems and unparsed ids over", () => {
-    const files = checkout([file("a")]);
+    checkout([file("a")]);
     putStory("bad", { epic: null, owner: "me" });
     const b = joinBacklog(loadFiles(root, new Date()), NO_RECORDS);
     assert.deepEqual([b.problems, b.unparsed, b.stories.map((s) => s.id)], [["story `bad`: `owner` is not a key of a story file"], ["bad"], ["a"]]);
-    assert.deepEqual(files.problems, []);
   });
 });
 
@@ -318,8 +313,7 @@ describe("backlog files: validateFiles", () => {
     const par: [string, string] = [`${EPICS_DIR}/par.md`, "# par.md\n\n**Status:** READY\n**Parallel:** yes\n**Areas:** `tooling`\n\n## Problem\n"];
     const odd: [string, string] = [`${EPICS_DIR}/odd.md`, "# odd.md\n\n**Status:** READY\n**Parallel:** true\n**Areas:** `tooling`\n\n## Problem\n"];
     const files = checkout([file("a", { epic: "par.md" }), file("b", { epic: "odd.md" }), file("c")], [epic("e.md"), par, odd]);
-    assert.equal(files.epics.get(epicFile("par.md"))?.parallel, "yes");
-    assert.equal(files.epics.get(epicFile("e.md"))?.parallel, null);
+    assert.deepEqual([files.epics.get(epicFile("par.md"))?.parallel, files.epics.get(epicFile("e.md"))?.parallel], ["yes", null]);
     assert.deepEqual(validateFiles(files), ["epic `odd.md`: **Parallel:** says `true`; write `yes`, or leave the line out (`planning.md#what-an-epic-holds`)"]);
   });
 

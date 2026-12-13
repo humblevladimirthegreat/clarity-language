@@ -116,11 +116,10 @@ describe("pushBranchFiles", () => {
     const noRemove = branchGit({ "worktree remove": gitFail("no remove") });
     assert.deepEqual(pushBranchFiles(noRemove, root, { id: "s", base: "main", files: [file], message: "m" }), { ok: true, commit: COMMIT });
     assert.deepEqual(gitCalls(noRemove).slice(-2), [`worktree remove --force ${throwaway(noRemove)}`, "worktree prune"]);
-    assert.equal(existsSync(throwaway(noRemove)), false);
     const neither = branchGit({ "worktree remove": gitFail("no remove"), "worktree prune": gitFail("no prune") });
     const third = pushBranchFiles(neither, root, { id: "s", base: "main", files: [file], message: "m" });
     assert.deepEqual(third, { ok: true, commit: COMMIT, warning: `the worktree record of ${throwaway(neither)} is left: no prune` });
-    assert.equal(existsSync(throwaway(neither)), false);
+    for (const run of [noRemove, neither]) assert.equal(existsSync(throwaway(run)), false);
   });
 
   it("refuses a path outside the checkout, an empty list, an id that is no id and a base git does not know, pushing nothing", () => {
@@ -151,18 +150,16 @@ describe("readBranchFile", () => {
     assert.deepEqual(gitCalls(run), ["fetch origin run/s", "rev-parse --verify --quiet origin/run/s^{commit}", `show ${COMMIT}:${RECORD}`]);
   });
 
-  it("says the branch is missing when origin has none, and a fetch that fails another way is no missing branch", () => {
-    const gone = readBranchFile(readGit({ fetch: gitFail("fatal: couldn't find remote ref run/s", "no-such-ref") }), root, "s", RECORD);
-    assert.deepEqual(gone, { ok: false, missing: "branch", tip: null, why: "origin has no run/s: fatal: couldn't find remote ref run/s" });
-    const offline = readBranchFile(readGit({ fetch: gitFail("no route") }), root, "s", RECORD);
-    assert.deepEqual(offline, { ok: false, missing: null, tip: null, why: "git fetch origin run/s failed: no route" });
-  });
-
-  it("says the file is missing when the tip does not hold it, and still gives the tip", () => {
+  it("says which of the branch or the file is missing, giving the tip when it has one, and a failure that is neither", () => {
     const absent = `fatal: path '${LOG}' does not exist in '${COMMIT}'`;
-    assert.deepEqual(readBranchFile(readGit({ show: gitFail(absent) }), root, "s", LOG), { ok: false, missing: "file", tip: COMMIT, why: `origin/run/s has no ${LOG}: ${absent}` });
     const onDisk = "fatal: path 'untracked.txt' exists on disk, but not in 'c0c0c0'";
-    assert.equal((readBranchFile(readGit({ show: gitFail(onDisk) }), root, "s", "untracked.txt") as { missing: string }).missing, "file");
-    assert.deepEqual(readBranchFile(readGit({ show: gitFail("bad object") }), root, "s", LOG), { ok: false, missing: null, tip: COMMIT, why: `git show origin/run/s:${LOG} failed: bad object` });
+    const cases: [Parameters<typeof mockGit>[0], string, unknown][] = [
+      [{ fetch: gitFail("fatal: couldn't find remote ref run/s", "no-such-ref") }, RECORD, { ok: false, missing: "branch", tip: null, why: "origin has no run/s: fatal: couldn't find remote ref run/s" }],
+      [{ fetch: gitFail("no route") }, RECORD, { ok: false, missing: null, tip: null, why: "git fetch origin run/s failed: no route" }],
+      [{ show: gitFail(absent) }, LOG, { ok: false, missing: "file", tip: COMMIT, why: `origin/run/s has no ${LOG}: ${absent}` }],
+      [{ show: gitFail(onDisk) }, "untracked.txt", { ok: false, missing: "file", tip: COMMIT, why: `origin/run/s has no untracked.txt: ${onDisk}` }],
+      [{ show: gitFail("bad object") }, LOG, { ok: false, missing: null, tip: COMMIT, why: `git show origin/run/s:${LOG} failed: bad object` }],
+    ];
+    for (const [answers, path, want] of cases) assert.deepEqual(readBranchFile(readGit(answers), root, "s", path), want, path);
   });
 });

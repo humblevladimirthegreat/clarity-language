@@ -9,34 +9,32 @@ import { MERGE_SAFE_PATHS } from "./run-queue-slots.ts";
 import { AREAS, areaOf, bucketByArea, isArea, undeclaredAreas } from "./story-areas.ts";
 
 describe("areaOf", () => {
-  it("gives a path of each area its area", () => {
-    assert.equal(areaOf("docs/grammar/beginner/clause.md"), "language");
-    assert.equal(areaOf("src/interpret/solve.ts"), "engine");
-    assert.equal(areaOf("data/claritish-flows.json"), "learner");
-    assert.equal(areaOf("scripts/run-queue.ts"), "workflow");
-    assert.equal(areaOf("scripts/lib/verify.ts"), "tooling");
-  });
-
-  it("gives a path in two areas' patterns to the more specific one", () => {
-    // `docs/grammar/` is language's, `docs/grammar/claritish/` and `docs/grammar/.vitepress/` learner's.
-    assert.equal(areaOf("docs/grammar/claritish/lesson-1.md"), "learner");
-    assert.equal(areaOf("docs/grammar/.vitepress/config.ts"), "learner");
-    // The sidebar's reading order, inside `.vitepress/`, is language's again.
-    assert.equal(areaOf("docs/grammar/.vitepress/lib/reading-order.json"), "language");
-    // `scripts/` is tooling's catch-all, `scripts/lib/backlog*` workflow's.
-    assert.equal(areaOf("scripts/lib/backlog-queue.ts"), "workflow");
-    // `docs/meta/` is tooling's, a grammar editor note language's.
-    assert.equal(areaOf("docs/meta/grammar-docs.md"), "language");
-  });
-
-  it("gives a path in none no area", () => {
-    assert.equal(areaOf("docs/backlog/stories/x.md"), null);
-    assert.equal(areaOf("docs/plans/active/x.md"), null);
-    assert.equal(areaOf("AGENTS.md"), null);
-    assert.equal(areaOf("package.json"), null);
-    assert.equal(areaOf("docs/meta/optimization-ledger.md"), null);
-    assert.equal(areaOf("src/round-trip/spell-ratchet-ok.txt"), null);
-    assert.equal(areaOf("nowhere/else.txt"), null);
+  it("gives each path its area, the more specific of two patterns, or none", () => {
+    const cases: [string, string | null][] = [
+      ["docs/grammar/beginner/clause.md", "language"],
+      ["src/interpret/solve.ts", "engine"],
+      ["data/claritish-flows.json", "learner"],
+      ["scripts/run-queue.ts", "workflow"],
+      ["scripts/lib/verify.ts", "tooling"],
+      // `docs/grammar/` is language's, `docs/grammar/claritish/` and `docs/grammar/.vitepress/` learner's.
+      ["docs/grammar/claritish/lesson-1.md", "learner"],
+      ["docs/grammar/.vitepress/config.ts", "learner"],
+      // The sidebar's reading order, inside `.vitepress/`, is language's again.
+      ["docs/grammar/.vitepress/lib/reading-order.json", "language"],
+      // `scripts/` is tooling's catch-all, `scripts/lib/backlog*` workflow's.
+      ["scripts/lib/backlog-queue.ts", "workflow"],
+      // `docs/meta/` is tooling's, a grammar editor note language's, the ledger no area's.
+      ["docs/meta/grammar-docs.md", "language"],
+      ["docs/meta/optimization-ledger.md", null],
+      ["docs/backlog/stories/x.md", null],
+      ["AGENTS.md", null],
+      ["src/round-trip/spell-ratchet-ok.txt", null],
+      ["nowhere/else.txt", null],
+    ];
+    assert.deepEqual(
+      cases.map(([path]) => [path, areaOf(path)]),
+      cases,
+    );
   });
 
   it("keeps every merge-safe path among the no-area paths", () => {
@@ -56,9 +54,7 @@ describe("areaOf", () => {
 describe("bucketByArea", () => {
   it("sorts paths by area, in AREAS order, apart from the no-area and unowned paths", () => {
     const b = bucketByArea(["scripts/run-queue.ts", "docs/grammar/clause.md", "docs/backlog/x.md", "nowhere.txt"]);
-    assert.deepEqual([...b.areas.keys()], ["language", "workflow"]);
-    assert.deepEqual(b.none, ["docs/backlog/x.md"]);
-    assert.deepEqual(b.unowned, ["nowhere.txt"]);
+    assert.deepEqual({ ...b, areas: [...b.areas] }, { areas: [["language", ["docs/grammar/clause.md"]], ["workflow", ["scripts/run-queue.ts"]]], none: ["docs/backlog/x.md"], unowned: ["nowhere.txt"] });
   });
 });
 
@@ -72,8 +68,6 @@ describe("undeclaredAreas", () => {
 
 describe("isArea", () => {
   it("knows the five areas and no other name", () => {
-    assert.equal(AREAS.length, 5);
-    assert.ok(AREAS.every(isArea));
-    assert.equal(isArea("grammar"), false);
+    assert.deepEqual([...AREAS, "grammar"].map(isArea), [true, true, true, true, true, false]);
   });
 });

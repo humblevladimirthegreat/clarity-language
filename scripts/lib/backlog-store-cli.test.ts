@@ -264,13 +264,11 @@ describe("the backlog command line on a story in the cloud", () => {
 
     assert.equal(cli("priority", "a", "3").code, 0);
     const ranked = held();
-    assert.equal(ranked.events.length, dump.events.length + 1, "priority adds one event");
-    assert.equal(kindOf(ranked), "priority-set");
+    assert.deepEqual([ranked.events.length, kindOf(ranked)], [dump.events.length + 1, "priority-set"], "priority adds one event");
 
     assert.equal(cli("skip-retro", "a", "on").code, 0);
     const skipped = held();
-    assert.equal(skipped.events.length, dump.events.length + 2, "skip-retro adds one event");
-    assert.equal(kindOf(skipped), "skip-retro-set");
+    assert.deepEqual([skipped.events.length, kindOf(skipped)], [dump.events.length + 2, "skip-retro-set"], "skip-retro adds one event");
     assert.deepEqual(cloudOf(skipped), cloudOf(dump), "and the story is in the cloud as before");
     assert.deepEqual(cli("next").lines, ["no story passes the slot checks beside the stories under way (`next --explain` says why)"], "next passes over it, and over b, of its epic");
     assert.deepEqual(ran(fake), ["rev-parse --git-common-dir", "cat-file -e main:docs/backlog/stories/a.md"], "no command committed a file");

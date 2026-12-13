@@ -50,9 +50,7 @@ describe("runner-ui polls", () => {
     answer = { status: 500, body: { ok: false, message: "the store did not read" } };
     assert.deepEqual(await getJson("/api/backlog"), { ok: false, answered: true, problem: "HTTP 500: the store did not read" });
     answer = "no answer";
-    const none = await getJson("/api/backlog");
-    assert.equal(none.ok, false);
-    assert.equal(!none.ok && none.answered, false);
+    assert.deepEqual(await getJson("/api/backlog"), { ok: false, answered: false, problem: "the request failed: TypeError: fetch failed" });
     answer = { status: 200, body: { items: [] } };
     assert.deepEqual(await getJson("/api/backlog"), { ok: true, body: { items: [] } });
   });

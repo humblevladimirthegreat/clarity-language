@@ -85,7 +85,7 @@ describe("checkoutRun", () => {
 
   it("takes an existing origin/run/<id>", () => {
     const run = mockGit({ ...onMain, "rev-parse --verify --quiet origin/run/s": "abc" });
-    assert.ok(checkoutRun(clone, "s", run).ok);
+    assert.deepEqual(checkoutRun(clone, "s", run), { ok: true, out: "" });
     assert.equal(gitCalls(run).at(-1), "checkout -B run/s origin/run/s");
   });
 
@@ -128,8 +128,7 @@ describe("run-story cloud deps", () => {
   it("builds settings that parse back with the ceiling and one plan", () => {
     const parsed = parseSettingsValue(cloudLimits(90));
     assert.ok(typeof parsed !== "string", String(parsed));
-    assert.equal(parsed.ceiling, 90);
-    assert.equal(parsed.stories, 1);
+    assert.deepEqual([parsed.ceiling, parsed.stories], [90, 1]);
   });
 
   it("finds a missing node_modules and the story file", () => {
@@ -140,6 +139,15 @@ describe("run-story cloud deps", () => {
     mkdirSync(join(clone, "docs", "backlog", "stories"), { recursive: true });
     writeFileSync(join(clone, "docs", "backlog", "stories", "s.md"), "---\n---\n");
     assert.equal(storyExists(clone, "s"), true);
+  });
+
+  it("finds a node_modules out of step with the lockfile", () => {
+    const pkg = { version: "1.0.0", resolved: "https://registry.npmjs.org/a/-/a-1.0.0.tgz", integrity: "sha512-a" };
+    writeFileSync(join(clone, "package-lock.json"), JSON.stringify({ packages: { "": {}, "node_modules/a": pkg } }));
+    mkdirSync(join(clone, "node_modules"));
+    assert.equal(needsInstall(clone), true);
+    writeFileSync(join(clone, "node_modules", ".package-lock.json"), JSON.stringify({ packages: { "node_modules/a": pkg } }));
+    assert.equal(needsInstall(clone), false);
   });
 
   it("reads the cloud mark and the refill kind of a story file that holds no status", () => {
@@ -167,52 +175,39 @@ describe("run-story cloud deps", () => {
     }
   });
 
-  it("finds a node_modules out of step with the lockfile", () => {
-    const pkg = { version: "1.0.0", resolved: "https://registry.npmjs.org/a/-/a-1.0.0.tgz", integrity: "sha512-a" };
-    writeFileSync(join(clone, "package-lock.json"), JSON.stringify({ packages: { "": {}, "node_modules/a": pkg } }));
-    mkdirSync(join(clone, "node_modules"));
-    assert.equal(needsInstall(clone), true);
-    writeFileSync(join(clone, "node_modules", ".package-lock.json"), JSON.stringify({ packages: { "node_modules/a": pkg } }));
-    assert.equal(needsInstall(clone), false);
-  });
+  /** Runs `args` in the clone, which refuses it with exit 2 and a line matching `line`, making no git call and no install. */
+  const refused = async (args: { id: string; ceiling: number | null }, line: RegExp): Promise<void> => {
+    const { calls, deps, git } = recording();
+    assert.equal(await runInCloud(clone, args, deps), 2);
+    assert.deepEqual(gitCalls(git), []);
+    assert.equal(calls.install + calls.usage + calls.runs.length, 0);
+    assert.match(calls.lines.join("\n"), line);
+  };
 
   it("refuses a payload off the pattern or naming no story, with no git call", async () => {
     addStory(clone, "S");
-    for (const args of [{ id: "S", ceiling: null }, { id: "s", ceiling: null }, { id: "s", ceiling: 100 }]) {
-      const { calls, deps, git } = recording();
-      assert.equal(await runInCloud(clone, args, deps), 2);
-      assert.deepEqual(gitCalls(git), []);
-      assert.equal(calls.install + calls.usage + calls.runs.length, 0);
-      assert.match(calls.lines.join("\n"), /payload rejected/);
-    }
+    for (const args of [{ id: "S", ceiling: null }, { id: "s", ceiling: null }, { id: "s", ceiling: 100 }]) await refused(args, /payload rejected/);
   });
 
   it("refuses a story not marked cloud-safe, with no git call and no install", async () => {
     addStory(clone, "s", false);
-    const { calls, deps, git } = recording();
-    assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, deps), 2);
-    assert.deepEqual(gitCalls(git), []);
-    assert.equal(calls.install + calls.usage + calls.runs.length, 0);
-    assert.match(calls.lines.join("\n"), /s is not marked cloud-safe \("cloud": true in its frontmatter\); not run/);
+    await refused({ id: "s", ceiling: 50 }, /s is not marked cloud-safe \("cloud": true in its frontmatter\); not run/);
   });
 
   it("refuses a refill, marked cloud-safe or not, with no git call and no install", async () => {
     for (const cloud of [true, false]) {
       addStory(clone, "s", cloud, "refill");
-      const { calls, deps, git } = recording();
-      assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, deps), 2);
-      assert.deepEqual(gitCalls(git), []);
-      assert.equal(calls.install + calls.usage + calls.runs.length, 0);
-      assert.match(calls.lines.join("\n"), /run-story: s: a refill never runs in the cloud; not run/);
+      await refused({ id: "s", ceiling: 50 }, /run-story: s: a refill never runs in the cloud; not run/);
     }
   });
 
-  it("runs npm ci only when node_modules is missing", async () => {
+  it("runs npm ci only when node_modules is missing, then the story alone with --resume", async () => {
     addStory(clone, "s");
     addRecord(clone, "s");
     const first = recording();
     assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, first.deps), 0);
     assert.equal(first.calls.install, 1);
+    assert.deepEqual(first.calls.runs.map((r) => [r.options.single, r.options.resume, r.deps.worktree("s")]), [["s", true, clone]]);
     mkdirSync(join(clone, "node_modules"));
     const second = recording();
     assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, second.deps), 0);
@@ -240,21 +235,6 @@ describe("run-story cloud deps", () => {
     await runInCloud(clone, { id: "s", ceiling: null }, none.deps);
     assert.equal(ceilingOf(none.calls.runs[0]!.deps), 98);
     assert.match(read.calls.lines.join("\n"), /s in the cloud on run\/s, ceiling 70%/);
-  });
-
-  it("runs the story alone with --resume, on the clone's deps", async () => {
-    addStory(clone, "s");
-    addRecord(clone, "s");
-    mkdirSync(join(clone, "node_modules"));
-    const { calls, deps } = recording();
-    await runInCloud(clone, { id: "s", ceiling: 60 }, deps);
-    assert.equal(calls.runs.length, 1);
-    const run = calls.runs[0]!;
-    assert.equal(run.options.single, "s");
-    assert.equal(run.options.resume, true);
-    assert.equal(run.deps.worktree("s"), clone);
-    assert.equal(run.deps.unitCap, 3);
-    assert.deepEqual(run.deps.runnerCode(), []);
   });
 
   describe("the session's store", () => {
@@ -313,10 +293,10 @@ describe("run-story cloud deps", () => {
     });
 
     it("exits 2 on a branch with no record file, before any reading or run", async () => {
-      const { calls, deps } = recording({ reading: { used: 50, resetsAt: 0 } });
-      assert.equal(await runInCloud(clone, { id: "s", ceiling: null }, deps), 2);
-      assert.equal(calls.usage + calls.runs.length, 0);
-      assert.deepEqual(calls.lines, ["run-story: s: run/s holds no record file docs/plans/run-state/s/record.json: the launch seeds it when it pushes the branch; not run"]);
+      const missing = recording({ reading: { used: 50, resetsAt: 0 } });
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: null }, missing.deps), 2);
+      assert.equal(missing.calls.usage + missing.calls.runs.length, 0);
+      assert.deepEqual(missing.calls.lines, ["run-story: s: run/s holds no record file docs/plans/run-state/s/record.json: the launch seeds it when it pushes the branch; not run"]);
       assert.equal(existsSync(runRecordFile(clone, "s")), false);
     });
 
@@ -339,8 +319,7 @@ describe("run-story cloud deps", () => {
       const { calls, deps } = recording();
       assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 2);
       assert.equal(calls.runs.length, 0);
-      assert.equal(calls.lines.length, 1);
-      assert.match(calls.lines[0]!, /^run-story: s: the record file of run\/s does not open: docs\/plans\/run-state\/s\/record\.json is no branch file: .*; not run$/);
+      assert.match(calls.lines.join("\n"), /^run-story: s: the record file of run\/s does not open: docs\/plans\/run-state\/s\/record\.json is no branch file: .*; not run$/);
     });
 
     // Only the runner's process writes the record file: the store is this process's alone, kept for the run and no

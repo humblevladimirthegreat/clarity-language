@@ -75,10 +75,8 @@ describe("deny-pattern-kill", () => {
       const decision = JSON.parse(out).hookSpecificOutput;
       assert.equal(decision.permissionDecision, "deny");
       assert.match(decision.permissionDecisionReason, /^pkill by name or command line is denied.*kill <pid>/);
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
-      assert.equal(lines.length, 1);
-      const line = JSON.parse(lines[0]!);
-      assert.deepEqual([line.hook, line.kind, line.session], ["deny-pattern-kill", "deny", "s1"]);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["deny-pattern-kill", "deny", "s1"]]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

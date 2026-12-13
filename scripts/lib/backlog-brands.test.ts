@@ -39,12 +39,8 @@ export function refusedByTheTypes(git: GitRun, worktree: RunCheckout): void {
 }
 
 describe("the backlog's brands", () => {
-  it("refuses a misspelt step at run time too, as the store's schema", () => {
-    assert.equal(stepCostSchema.safeParse({ step: "phase 1 fix" }).success, true);
-    assert.equal(stepCostSchema.safeParse({ step: "phase 1 fixx" }).success, false);
-  });
-
-  it("keeps a story's id and an epic's file apart at run time: the epic's carries its .md", () => {
+  it("refuses a misspelt step and a story id with an epic's .md at run time too", () => {
+    assert.deepEqual([stepCostSchema.safeParse({ step: "phase 1 fix" }).success, stepCostSchema.safeParse({ step: "phase 1 fixx" }).success], [true, false]);
     assert.equal(epicFile("an-epic"), "an-epic.md");
     assert.throws(() => storyId("a-story.md"));
   });

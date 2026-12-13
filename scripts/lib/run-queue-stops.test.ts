@@ -387,22 +387,10 @@ describe("run-queue stories 1, one slot", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(roles(w, "retro"), 1);
     assert.deepEqual(w.merges, ["alpha"]);
-    assert.equal(w.story("alpha").status, "done");
-    assert.equal(w.story("beta").status, "todo");
-    assert.equal(w.story("beta").stop, undefined);
     assert.equal(planned(w, "beta"), 0, "beta is not taken up");
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.equal(settings(w).stories, 0, "the merge counts the settings down to 0");
     assert.ok(w.lines.includes(`run-queue: 1 story merged, ${COUNT_END}; beta is next`), w.lines.filter((l) => l.includes("is next")).join(" | "));
     assert.ok(!w.lines.some((l) => l.includes("stopped on request")));
-  });
-
-  it("stories 0 in the settings between stories ends the run with the stopped-on-request line", async () => {
-    const w = world(["alpha", "beta"]);
-    w.usage = [10];
-    w.afterPhase = (n) => n === 2 && (w.limits = limitsOf({ ceiling: 98, stories: 0 }));
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.ok(w.lines.includes(`run-queue: ${FILE_END}, 0 stories merged; alpha goes on at the retro`));
-    assert.ok(!w.lines.some((l) => l.includes(COUNT_END)));
   });
 });

@@ -56,12 +56,6 @@ describe("run-queue-branch-files: commitChanges", () => {
     assert.equal(run("status", "--porcelain=v1"), "?? stray.md");
   });
 
-  it("commits nothing for an empty list", () => {
-    const run = mockGit();
-    assert.equal(commitChanges(run, "/r", [], "none"), null);
-    assert.deepEqual(gitCalls(run), []);
-  });
-
   it("writes a file, deletes a tracked one, deletes an untracked one from disk alone, and commits the staged paths", () => {
     const root = tree();
     writeFileSync(join(root, "loose.md"), "loose\n");
@@ -141,6 +135,7 @@ describe("run-queue-branch-files: commitChanges", () => {
       ["a.md", "n.md", "b.md", "dir/c.md", "done/c.md"].map((p) => read(root, p)),
       ["a unstaged\n", null, "b\n", "c\n", null],
     );
+
   });
 
   it("returns a step's message, with each failure to put a path back, and undoes the earlier changes", () => {
@@ -159,6 +154,12 @@ describe("run-queue-branch-files: commitChanges", () => {
       ].join("\n"),
     );
     assert.equal(read(root, "b.md"), "b\n");
+  });
+
+  it("commits nothing for an empty list", () => {
+    const run = mockGit();
+    assert.equal(commitChanges(run, "/r", [], "none"), null);
+    assert.deepEqual(gitCalls(run), []);
   });
 
   it("returns git's message when it cannot read the index, and changes nothing", () => {

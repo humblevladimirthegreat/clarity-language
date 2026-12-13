@@ -81,16 +81,13 @@ describe("readLegacy on the fixture backlog", () => {
       assert.equal(s.run.run.life.status, fixture.stories[s.id]!.status, s.id);
     }
     const planned = legacy.stories.find((s) => s.id === "planned")!.run;
-    assert.ok(planned.ok && planned.run.life.status === "planned");
-    assert.deepEqual(planned.run.life.phases, ["1", "2"]);
     const done = legacy.stories.find((s) => s.id === "finished")!.run;
-    assert.ok(done.ok && done.run.life.status === "done");
-    assert.deepEqual(done.run.life.finished, ["1"]);
+    assert.ok(planned.ok && planned.run.life.status === "planned" && done.ok && done.run.life.status === "done");
+    assert.deepEqual([planned.run.life.phases, done.run.life.finished], [["1", "2"], ["1"]]);
 
     const misfit = legacy.stories.find((s) => s.id === fixture.misfit.id)!.run;
-    assert.ok(!misfit.ok);
+    assert.ok(!misfit.ok && misfit.problem.issues.length > 0);
     assert.equal(misfit.problem.file, fixture.misfit.file);
-    assert.ok(misfit.problem.issues.length > 0);
   });
 
   it("names the cloud records and the run branches on the remote, and runs only git commands that read", () => {

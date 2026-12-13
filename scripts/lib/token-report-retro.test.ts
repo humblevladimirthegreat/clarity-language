@@ -15,7 +15,7 @@ import { gitCalls, mockGit } from "./git-mock.ts";
 import { phaseName, storyId } from "./plan-paths.ts";
 import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
-import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
+import { reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
 import { resolveStory } from "./token-report-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -33,10 +33,6 @@ const call = (n: number, cost: number, over: Partial<ToolCallRow> = {}): ToolCal
   ({ n, name: "Bash", input: { command: "ls" }, kind: "bash other", tok: 10, ctx: 1000, msgCost: cost, ownCost: cost, msgId: `m${n}`, carry: 0, label: `call ${n}`, ...over }) as unknown as ToolCallRow;
 
 describe("token-report --retro caps", () => {
-  it("keepCostliest keeps the highest-ranked rows in their own order and counts the rest", () => {
-    assert.deepEqual(keepCostliest([3, 9, 1, 7, 5], 3, (x) => x), { kept: [9, 7, 5], left: 2 });
-    assert.deepEqual(keepCostliest([3, 9], 3, (x) => x), { kept: [3, 9], left: 0 });
-  });
 
   it("gaps: only those over 2 minutes, the longest up to the cap, then how many it left out", () => {
     const lines = retroGapLines([fake("a", { gaps: [gap(1), gap(3), gap(7)] }), fake("b", { gaps: [gap(5), gap(4), gap(6)] })], 3).join("\n");

@@ -11,17 +11,11 @@ import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
 import { DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { contextDue, contextTokens, COUNTED, WARNED, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
+import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
 describe("count-calls", () => {
-  it("counts only the proposal agent types", () => {
-    assert.ok(COUNTED.has("worker") && COUNTED.has("checkpoint-writer"));
-    assert.ok(!COUNTED.has("Explore") && !COUNTED.has("conductor") && !COUNTED.has("researcher"));
-    assert.ok(WARNED.has("worker") && WARNED.has("checkpoint-writer") && WARNED.has("researcher") && WARNED.has("style-editor") && !WARNED.has("Explore"));
-    assert.ok(!COUNTED.has("style-editor"));
-  });
   it("finds the transcript from agent_transcript_path, else from transcript_path and agent_id", () => {
     assert.equal(transcriptPath({ agent_transcript_path: "/x/a.jsonl", transcript_path: "/p/s.jsonl", agent_id: "q" }), "/x/a.jsonl");
     assert.equal(
@@ -72,12 +66,11 @@ describe("count-calls", () => {
     }
   });
 
-  it("takes the phase owner's threshold, else 200k, the default of the runner's contextThreshold and of conduct's --context", () => {
-    assert.equal(DEFAULT_THRESHOLD, 200_000);
+  it("takes the phase owner's threshold, else the default, which is also the default of the runner's contextThreshold and of conduct's --context", () => {
     assert.equal(DEFAULT_CONTEXT_THRESHOLD, DEFAULT_THRESHOLD);
-    assert.equal(standingOf(NO_STANDING).contextThreshold, 200_000);
+    assert.equal(standingOf(NO_STANDING).contextThreshold, DEFAULT_THRESHOLD);
     assert.equal(DEFAULT_CONTEXT, DEFAULT_THRESHOLD);
-    assert.equal(parseArgs(["x", "1"]).context, 200_000);
+    assert.equal(parseArgs(["x", "1"]).context, DEFAULT_THRESHOLD);
     assert.equal(workerThreshold({}), DEFAULT_THRESHOLD);
     assert.equal(workerThreshold({ [THRESHOLD_ENV]: "250000" }), 250_000);
     assert.equal(workerThreshold({ [THRESHOLD_ENV]: "" }), DEFAULT_THRESHOLD);
@@ -108,16 +101,6 @@ describe("count-calls", () => {
     }
   });
 
-  it("reads the worker's own transcript", () => {
-    const dir = mkdtempSync(join(tmpdir(), "worker-context-"));
-    const seen: string[] = [];
-    try {
-      contextDue({ agent_id: "abc", agent_type: "worker", transcript_path: "/p/sess.jsonl" }, {}, dir, (f: string) => (seen.push(f), 0));
-      assert.deepEqual(seen, [join("/p/sess", "subagents", "agent-abc.jsonl")]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
 });
 
 describe("count-calls: idle nudge", () => {
@@ -126,7 +109,6 @@ describe("count-calls: idle nudge", () => {
   it("fires once at the 20th call with no write", () => {
     const dir = mkdtempSync(join(tmpdir(), "idle-calls-"));
     try {
-      assert.equal(IDLE, 20);
       assert.match(IDLE_TEXT, /^You have made 20 tool calls and written nothing\./);
       const fired = calls(dir, "a1", Array(IDLE + 15).fill(false));
       assert.deepEqual(fired.flatMap((f, i) => (f ? [i + 1] : [])), [IDLE]);

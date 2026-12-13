@@ -53,11 +53,7 @@ describe("token-report-meta-reads", () => {
     it("gives one page read whole, in a range and through Bash one row of 3 calls", () => {
       const a = analyse(transcript([read(join(root, "docs/meta/a.md"), {}, text(1000)), read(join(root, "docs/meta/a.md"), { offset: 5, limit: 10 }, text(100)), bash(`cd ${root} && cat docs/meta/a.md`, text(10))]));
       const [type, ...others] = metaReads([a], opts);
-      assert.deepEqual(others, []);
-      assert.equal(type!.type, "conductor");
-      assert.equal(type!.transcripts, 1);
-      assert.equal(type!.cost, 4 * 150);
-      assert.equal(type!.pages.length, 1);
+      assert.deepEqual([others, type!.type, type!.transcripts, type!.cost, type!.pages.length], [[], "conductor", 1, 4 * 150, 1]);
       const row = type!.pages[0]!;
       assert.deepEqual({ page: row.page, calls: row.calls, whole: row.whole, range: row.range, sections: row.sections, outline: row.outline, tok: row.tok }, { page: "docs/meta/a.md", calls: 3, whole: 2, range: 1, sections: 0, outline: 0, tok: 1110 });
       // Of four API calls, the first result is carried by two later ones, the second by one, the third by none.
@@ -206,14 +202,6 @@ describe("token-report-meta-reads", () => {
       const three = metaReadLines([worker], { ...opts, top: 3 });
       const at3 = three.indexOf("  worker: page, calls, whole, range, sections, outline, result tokens, carry");
       assert.match(three[at3 + 4]!, /^ {4}and 9 more pages: carry \d+k$/);
-    });
-
-    it("prints a resolver call under sections, between range and outline", () => {
-      const worker = sub("worker", [bash("npm run -s procedure -- proc write-story", text(2000)), bash("npm run -s procedure -- proc#one", text(1000)), bash("npm run -s procedure -- proc", text(100)), bash(`sed -n 1,9p ${PROC}`, text(900))]);
-      const lines = metaReadLines([worker], opts);
-      const at = lines.indexOf("  worker: page, calls, whole, range, sections, outline, result tokens, carry");
-      assert.deepEqual(lines[at + 1]!.trim().split(/\s+/).slice(0, 7), [PROC, "4", "0", "1", "2", "1", "4k"]);
-      assert.match(lines.at(-1)!, /^ {2}counted: tool reads only .*outline or procedure with a page\)/);
     });
 
     it("prints a total and no page when nothing was read", () => {

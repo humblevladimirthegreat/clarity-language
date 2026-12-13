@@ -157,19 +157,17 @@ describe("opening a clone's store", () => {
         asked.push(at);
         return true;
       };
-      const e = refused("older-runner", { version: STORE_VERSION + 1, running });
-      assert.equal(e.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: the runner upgrades the store at its next reload`);
+      const runner = refused("older-runner", { version: STORE_VERSION + 1, running });
+      assert.equal(runner.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: the runner upgrades the store at its next reload`);
       assert.deepEqual(asked, [dir]);
       assert.deepEqual(bytes(), before);
-      assert.equal(storeVersion(file), STORE_VERSION);
     });
 
     it("names the migration to newer code when no runner is alive", () => {
       makeStore();
       const before = bytes();
       // No `running` is given: the main checkout has no runner's lock, which reads as no runner.
-      const e = refused("older", { version: STORE_VERSION + 1 });
-      assert.equal(e.message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: run ${MIGRATE} to upgrade the store`);
+      assert.equal(refused("older", { version: STORE_VERSION + 1 }).message, `the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: run ${MIGRATE} to upgrade the store`);
       assert.deepEqual(bytes(), before);
       assert.equal(storeVersion(file), STORE_VERSION);
     });
@@ -208,10 +206,9 @@ describe("opening a clone's store", () => {
     open.push(side);
     assert.deepEqual([...gitCalls(mainGit.run), ...gitCalls(sideGit.run)], ["rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
     const applied = fromMain.apply(SET, "user");
-    assert.ok(applied.ok);
-    assert.equal(applied.event.at, "2026-12-07T10:00:00.000Z");
+    assert.equal(applied.ok && applied.event.at, "2026-12-07T10:00:00.000Z");
     assert.equal(side.story(storyId("tidy-up"))?.priority?.value, 2);
-    assert.deepEqual(side.events(), [applied.event]);
+    assert.deepEqual(side.events(), [applied.ok && applied.event]);
   });
 });
 
@@ -251,21 +248,17 @@ describe("a write that finds the database locked", () => {
     const pauses: number[] = [];
     const retried = retryLocked(store, { pauseMs: 40, pause: (ms) => pauses.push(ms) });
     const applied = retried.apply(SET, "user");
-    assert.ok(applied.ok);
-    assert.equal(calls(), 2);
-    assert.deepEqual(pauses, [40]);
+    assert.deepEqual([calls(), pauses], [2, [40]]);
     assert.equal(retried.story(storyId("tidy-up"))?.priority?.value, 2);
-    assert.deepEqual(retried.events(), [applied.event]);
+    assert.deepEqual(retried.events(), [applied.ok && applied.event]);
   });
 
   it("throws the lock's error once its tries are used up", () => {
-    const { store, calls } = failing([locked(), locked(), locked(), locked()]);
-    const pauses: number[] = [];
-    const retried = retryLocked(store, { tries: 3, pauseMs: 40, pause: (ms) => pauses.push(ms) });
-    assert.throws(() => retried.apply(SET, "user"), /database is locked/);
-    assert.equal(calls(), 3);
-    assert.deepEqual(pauses, [40, 40]);
-    assert.deepEqual(retried.events(), []);
+    const used = failing([locked(), locked(), locked(), locked()]);
+    const paused: number[] = [];
+    const gaveUp = retryLocked(used.store, { tries: 3, pauseMs: 40, pause: (ms) => paused.push(ms) });
+    assert.throws(() => gaveUp.apply(SET, "user"), /database is locked/);
+    assert.deepEqual([used.calls(), paused, gaveUp.events()], [3, [40, 40], []]);
   });
 
   it("throws any other error at once, and passes a refusal on", () => {
@@ -274,9 +267,7 @@ describe("a write that finds the database locked", () => {
     const retried = retryLocked(store, { pause: (ms) => pauses.push(ms) });
     assert.throws(() => retried.apply(SET, "user"), /disk I\/O error/);
     assert.equal(calls(), 1);
-    const refusal = retried.apply({ kind: "done", id: "tidy-up" }, "runner");
-    assert.equal(refusal.ok, false);
-    assert.equal(calls(), 2);
-    assert.deepEqual(pauses, []);
+    assert.equal(retried.apply({ kind: "done", id: "tidy-up" }, "runner").ok, false);
+    assert.deepEqual([calls(), pauses], [2, []]);
   });
 });

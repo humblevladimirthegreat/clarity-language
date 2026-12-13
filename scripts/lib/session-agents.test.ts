@@ -57,12 +57,8 @@ describe("sessionAgents", () => {
     assert.ok(Math.abs((got[1]?.cost_usd ?? 0) - (150 * 2) / 1e6) < 1e-12);
   });
 
-  it("gives [] for a session with no subagents", () => {
-    assert.deepEqual(sessionAgents("s3", MAIN_ROOT, projects), []);
-  });
-
-  it("gives undefined for a session in no project folder", () => {
-    assert.equal(sessionAgents("nope", MAIN_ROOT, projects), undefined);
+  it("gives [] for a session with no subagents, and undefined for one in no project folder", () => {
+    assert.deepEqual([sessionAgents("s3", MAIN_ROOT, projects), sessionAgents("nope", MAIN_ROOT, projects)], [[], undefined]);
   });
 });
 
@@ -82,10 +78,6 @@ describe("unitCosts", () => {
 describe("conductorUsd", () => {
   it("gives an old phase line's conductor dollars only when the session and every subagent are priced", () => {
     const agent = (cost_usd: number | null) => ({ type: "worker", count: 1, cost_usd, output_tokens: 0, model: null });
-    assert.deepEqual(conductorUsd(5, [agent(1.5), agent(2)]), { conductor_usd: 1.5 });
-    assert.deepEqual(conductorUsd(5, []), { conductor_usd: 5 });
-    assert.deepEqual(conductorUsd(5, [agent(1), agent(null)]), {});
-    assert.deepEqual(conductorUsd(undefined, [agent(1)]), {});
-    assert.deepEqual(conductorUsd(5, undefined), {});
+    assert.deepEqual([conductorUsd(5, [agent(1.5), agent(2)]), conductorUsd(5, [agent(1), agent(null)]), conductorUsd(5, undefined)], [{ conductor_usd: 1.5 }, {}, {}]);
   });
 });

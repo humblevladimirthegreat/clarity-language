@@ -21,11 +21,6 @@ const planned: Life = { status: "planned", phases: [phaseName("1")], phase: phas
 const done: Life = { status: "done", phases: [phaseName("1")], finished: [phaseName("1")] };
 
 describe("blockers", () => {
-  it("are none for a story with no park, stop or hold", () => {
-    assert.deepEqual(blockers(rec(planned), null), []);
-    assert.deepEqual(blockers(rec(planned), epicRec()), []);
-  });
-
   it("list the story's park, its epic's, its stop and its hold, in that order", () => {
     const all = rec({ ...planned, park, stop, held });
     assert.deepEqual(blockers(all, epicRec(park)), [
@@ -36,11 +31,10 @@ describe("blockers", () => {
     ]);
   });
 
-  it("pass over a lifted park, the story's or the epic's", () => {
+  it("pass over a lifted park, the story's or the epic's, and are none with no park, stop or hold, or on a done story", () => {
+    assert.deepEqual(blockers(rec(planned), null), []);
+    assert.deepEqual(blockers(rec(planned), epicRec()), []);
     assert.deepEqual(blockers(rec({ ...planned, park: lifted, held }), epicRec(lifted)), [{ kind: "held", held }]);
-  });
-
-  it("are none for a done story, whatever its epic", () => {
     assert.deepEqual(blockers(rec(done), epicRec(park)), []);
   });
 });

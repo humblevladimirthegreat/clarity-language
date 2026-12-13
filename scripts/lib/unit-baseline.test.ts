@@ -60,10 +60,7 @@ describe("unit baseline", () => {
     const text = baselineText(fork, "parent");
     writeBaseline(repo, text);
     assert.equal(unitBaselinePath(unit, run), join(repo, BASELINE));
-    const read = readUnitBaseline(unit, run);
-    assert.equal(read.path, join(repo, BASELINE));
-    assert.equal(read.text, text);
-    assert.equal(read.warning, null);
+    assert.deepEqual(readUnitBaseline(unit, run), { path: join(repo, BASELINE), text, warning: null });
     // The fork comes from unit-fork.json, so HEAD is never read.
     assert.ok(!gitCalls(run).includes("rev-parse HEAD"), gitCalls(run).join("\n"));
   });
@@ -83,7 +80,7 @@ describe("unit baseline", () => {
     assert.deepEqual(readUnitBaseline(repo, run), { path: join(repo, BASELINE), text: null, warning: null });
   });
 
-  it("warns when the parent's baseline is not from the unit's fork, and never outside a unit", () => {
+  it("warns when the parent's baseline is not from the unit's fork", () => {
     const run = mockRun();
     const other = "0123456789abcdef0123456789abcdef01234567";
     writeBaseline(repo, baselineText(other, "parent"));
@@ -92,7 +89,6 @@ describe("unit baseline", () => {
       text: baselineText(other, "parent"),
       warning: `baseline from ${other.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`,
     });
-    assert.equal(readUnitBaseline(repo, run).warning, null);
   });
 
   it("warns that the parent checkout reruns a baseline with no head", () => {

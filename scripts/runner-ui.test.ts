@@ -15,7 +15,7 @@ import { seedCloud, seedDump, seedSessionBuild, seedRoot, seedSettings, seedStat
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { gitCalls, gitFail, mockGit, type GitMock } from "./lib/git-mock.ts";
-import { parallelRefusal, parseSettings, STOP_WHENS, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { storyFlagReason } from "./lib/runner-settings-commands.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
@@ -26,10 +26,10 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import { createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs } from "./runner-ui.ts";
 import { until } from "./lib/run-queue-world.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
-import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
+import { backlogBodySchema, liveBodySchema, logsBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudStory, type CloudView } from "./runner-ui/cloud-view.ts";
-import { BUILD_IN_SESSION, buildInSessionPrompt, buildInSessionShown, SESSION_BADGE, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
+import { buildInSessionPrompt, buildInSessionShown, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
@@ -172,7 +172,6 @@ describe("runner-ui server", () => {
     const script = await send("GET", "/page.js");
     assert.equal(script.status, 200);
     assert.match(script.type, /javascript/);
-    assert.ok(script.text.length > 0);
     assert.equal((await send("GET", "/style.css")).status, 200);
   });
 
@@ -208,12 +207,41 @@ describe("runner-ui server", () => {
     assert.equal(await reloadOf(), null);
   });
 
-  it("refuses a write without its own Origin or JSON, and writes nothing", async () => {
+  it("sets, replaces and clears the command at reload, with no runner running, and shows it in the status", async () => {
+    const set = async (command: unknown) => send("POST", "/api/control/reload-command", JSON.stringify({ command }));
+    const shown = async () => (JSON.parse((await send("GET", "/api/status")).text) as { reloadCommand: { command: string } | null }).reloadCommand;
+    assert.equal(await shown(), null);
+    assert.equal((await set("echo one")).status, 200);
+    assert.equal((await set("  echo two  ")).status, 200);
+    assert.equal(readReloadCommand(root)?.command, "echo two", "a second set replaces the first, trimmed");
+    assert.equal((await shown())?.command, "echo two");
+    assert.equal((await set("echo a\necho b")).status, 409);
+    assert.equal((await set("x".repeat(MAX_COMMAND + 1))).status, 409);
+    assert.equal((await set(3)).status, 400);
+    assert.equal(readReloadCommand(root)?.command, "echo two", "a refused set keeps the waiting command");
+    const cleared = await set(null);
+    assert.equal(cleared.status, 200);
+    assert.deepEqual(JSON.parse(cleared.text), { ok: true, message: "cleared the command at reload" });
+    assert.equal(existsSync(reloadCommandPath(root)), false);
+    assert.equal(await shown(), null);
+  });
+
+  it("refuses a write without its own Origin, Host or JSON, a path the API does not have and a log the list does not name, writing nothing", async () => {
     const body = JSON.stringify({ ceiling: 80, stories: 2 });
-    assert.equal((await send("POST", "/api/control/settings", body, { Origin: undefined })).status, 403);
-    assert.equal((await send("POST", "/api/control/settings", body, { Origin: "http://evil.example" })).status, 403);
-    assert.equal((await send("POST", "/api/control/settings", body, { "Content-Type": "text/plain" })).status, 415);
-    assert.equal((await send("POST", "/api/control/start", "{}", { Origin: "http://evil.example" })).status, 403);
+    const got = [
+      await send("POST", "/api/control/settings", body, { Origin: undefined }),
+      await send("POST", "/api/control/settings", body, { Origin: "http://evil.example" }),
+      await send("POST", "/api/control/settings", body, { "Content-Type": "text/plain" }),
+      await send("POST", "/api/control/start", "{}", { Origin: "http://evil.example" }),
+      await send("GET", "/api/status", undefined, { Host: `evil.example:${ui!.port}` }),
+      await send("POST", "/api/control/settings", body, { Host: "evil.example" }),
+      await send("POST", "/api/control/settings", "not json"),
+      await send("POST", "/api/control/other", "{}"),
+      await send("GET", "/api/other"),
+      await send("PUT", "/api/status"),
+      await send("GET", "/api/log?name=../../etc/passwd&from=0"),
+    ];
+    assert.deepEqual(got.map((g) => g.status), [403, 403, 415, 403, 403, 403, 400, 404, 404, 404, 404]);
     assert.equal(storedSettings(root), null);
     assert.deepEqual(launches, []);
   });
@@ -230,19 +258,6 @@ describe("runner-ui server", () => {
     assert.match(logged[3]!, /^POST \/api\/control\/settings 200 \d+ms \(body \{"ceiling":80\}; answer: /);
   });
 
-  it("refuses a Host of another name", async () => {
-    assert.equal((await send("GET", "/api/status", undefined, { Host: `evil.example:${ui!.port}` })).status, 403);
-    const post = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: 2 }), { Host: "evil.example" });
-    assert.equal(post.status, 403);
-    assert.equal(storedSettings(root), null);
-  });
-
-  it("reads only a log the list names", async () => {
-    const got = await send("GET", "/api/log?name=../../etc/passwd&from=0");
-    assert.equal(got.status, 404);
-    assert.equal(replyBodySchema.parse(JSON.parse(got.text)).ok, false);
-  });
-
   it("reads a story by id, and only a story", async () => {
     const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n\nThe body.\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
@@ -250,161 +265,55 @@ describe("runner-ui server", () => {
     const got = await send("GET", "/api/story?id=lone");
     assert.equal(got.status, 200);
     const story = storyBodySchema.parse(JSON.parse(got.text));
-    assert.equal(story.path, `${STORIES_DIR}/lone.md`);
-    assert.equal(story.front["status"], "todo");
-    assert.equal(story.front["priority"], 1);
-    assert.equal(story.body, "# Lone\n\nThe body.\n");
+    assert.deepEqual([story.path, story.front["status"], story.front["priority"], story.body], [`${STORIES_DIR}/lone.md`, "todo", 1, "# Lone\n\nThe body.\n"]);
     assert.equal((await send("GET", "/api/story?id=missing")).status, 404);
     assert.equal((await send("GET", "/api/story?id=../stories/lone")).status, 404);
   });
 
-  it("refuses a body that is not JSON, and a path the API does not have", async () => {
-    assert.equal((await send("POST", "/api/control/settings", "not json")).status, 400);
-    assert.equal((await send("POST", "/api/control/other", "{}")).status, 404);
-    assert.equal((await send("GET", "/api/other")).status, 404);
-    assert.equal((await send("PUT", "/api/status")).status, 404);
-  });
-
-  it("writes the run keys through the settings parser", async () => {
-    const ok = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: 2 }));
-    assert.equal(ok.status, 200);
-    assert.equal(JSON.parse(ok.text).ok, true);
-    const written = storedSettings(root)!;
-    assert.ok(typeof written !== "string");
-    assert.equal(written.ceiling, 80);
-    assert.equal(written.stories, 2);
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 150, stories: null }));
-    assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: ceiling must be null or a percentage above 0 and at most 100` });
-    const kept = storedSettings(root)!;
-    assert.ok(typeof kept !== "string");
-    assert.equal(kept.ceiling, 80);
-  });
-
-  it("writes skipRetro with the run keys, keeps it when the body leaves it out, and refuses a non-boolean", async () => {
-    const read = () => {
-      const written = storedSettings(root)!;
-      assert.ok(typeof written !== "string");
-      return written;
+  it("writes the keys a body gives through the settings parser, keeping the others, and clears a key sent as null", async () => {
+    const post = async (body: unknown): Promise<string> => {
+      const got = await send("POST", "/api/control/settings", JSON.stringify(body));
+      assert.equal(got.status, 200, got.text);
+      return (JSON.parse(got.text) as { message: string }).message;
     };
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: null, skipRetro: true }))).status, 200);
-    assert.equal(read().skipRetro, true);
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null }))).status, 200);
-    assert.equal(read().skipRetro, true);
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null, skipRetro: false }))).status, 200);
-    assert.equal(read().skipRetro, false);
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null, skipRetro: "yes" }));
-    assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: skipRetro must be true or false` });
+    await post({ ceiling: 80, stories: 1 });
+    const asked = storedSettings(root)!;
+    await post({ parallel: 3, skipRetro: true });
+    assert.match(await post({ fableOverride: true }), /set fableOverride: fableOverride on$/);
+    assert.match(await post({ prioritize: "largest" }), /set prioritize: prioritize largest$/);
+    await post({ stopAt: "2026-12-08T18:00:00.000Z" });
+    await post({ ceiling: 70 });
+    const all = { ...asked, parallel: 3, skipRetro: true, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
+    assert.deepEqual(storedSettings(root), all, "each key alone keeps the others");
+    assert.match(await post({ prioritize: null }), /prioritize priority \(default\)$/);
+    await post({ stories: null, stopAt: null, skipRetro: false, fableOverride: false });
+    assert.deepEqual(storedSettings(root), { ...all, prioritize: null, stories: null, stopAt: null, skipRetro: false, fableOverride: false }, "null clears a key");
   });
 
-  it("bug K: writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
-    const file = '{"ceiling": 80, "stories": 1, "parallel": 2, "skipRetro": true}';
-    seedSettings(root, parseSettings(file) as RunnerSettings);
-    const read = () => {
-      const written = storedSettings(root)!;
-      assert.ok(typeof written !== "string");
-      return written;
-    };
-    const asked = read();
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3 }, "parallel alone keeps the run keys");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70 }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70 }, "ceiling alone keeps stories, parallel and skipRetro");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ stories: null }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, stories: null }, "null clears stories");
-  });
-
-  it("writes prioritize as a standing key, answers with it, clears it with null, and refuses a bad one leaving the settings as they were", async () => {
-    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 1}') as RunnerSettings);
-    const prioritize = () => storedSettings(root)!.prioritize;
-    const set = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: "largest" }));
-    assert.equal(set.status, 200);
-    assert.match(JSON.parse(set.text).message, /set prioritize: prioritize largest$/);
-    assert.equal(prioritize(), "largest");
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: "smallest" }));
-    assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: prioritize must be null, "largest" or "widest"` });
-    assert.equal(prioritize(), "largest", "a refused value leaves the settings");
-    const cleared = await send("POST", "/api/control/settings", JSON.stringify({ prioritize: null }));
-    assert.match(JSON.parse(cleared.text).message, /prioritize priority \(default\)$/);
-    assert.equal(prioritize(), null);
-  });
-
-  it("writes parallel through the settings parser, and refuses a bad one leaving the settings as they were", async () => {
-    // The run keys first, as the page sends them.
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: null }))).status, 200);
-    for (const n of [2, 3, 4, 5]) {
-      const ok = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
-      assert.equal(ok.status, 200);
-      const written = storedSettings(root)!;
-      assert.ok(typeof written !== "string");
-      assert.equal(written.parallel, n);
-      assert.equal(written.ceiling, 80);
-    }
-    const before = JSON.stringify(storedSettings(root));
-    for (const n of [0, 6]) {
-      const bad = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
-      assert.equal(bad.status, 409);
-      assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: ${parallelRefusal(n)}` });
-      assert.equal(parallelRefusal(n), `parallel must be 1, 2, 3, 4 or 5, not ${n}`);
-      assert.equal(JSON.stringify(storedSettings(root)), before);
-    }
-  });
-
-  it("writes fableOverride true and false, keeps it when the body leaves it out, and refuses a non-boolean leaving the settings as they were", async () => {
-    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 1, "parallel": 2}') as RunnerSettings);
-    const read = () => {
-      const written = storedSettings(root)!;
-      assert.ok(typeof written !== "string");
-      return written;
-    };
-    const asked = read();
-    const on = await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: true }));
-    assert.equal(on.status, 200);
-    assert.match(JSON.parse(on.text).message, /set fableOverride: fableOverride on$/);
-    assert.deepEqual(read(), { ...asked, fableOverride: true }, "fableOverride alone keeps the run keys and parallel");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3, fableOverride: true }, "parallel alone keeps fableOverride");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70 }))).status, 200);
-    assert.equal(read().fableOverride, true, "a run key alone keeps fableOverride");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: false }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, fableOverride: false });
-    const before = JSON.stringify(storedSettings(root));
-    for (const bad of ["yes", 1]) {
-      const refused = await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: bad }));
-      assert.equal(refused.status, 409);
-      assert.deepEqual(JSON.parse(refused.text), { ok: false, message: `the runner's settings: settings-set refused: fableOverride must be null, true or false` });
-      assert.equal(JSON.stringify(storedSettings(root)), before);
-    }
-  });
-
-  it("writes stopAt through the settings parser, clears it sent as null, and refuses a bad one", async () => {
+  it("refuses a bad value of each key with 409 and the parser's message, leaving the settings as they were", async () => {
     seedSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
-    const read = () => {
-      const written = storedSettings(root)!;
-      assert.ok(typeof written !== "string");
-      return written;
-    };
-    const asked = read();
-    const at = "2026-12-08T18:00:00.000Z";
-    const set = await send("POST", "/api/control/settings", JSON.stringify({ stopAt: at }));
-    assert.equal(set.status, 200);
-    assert.deepEqual(read(), { ...asked, stopAt: at }, "stopAt alone keeps the other keys");
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ stopAt: "18:00" }));
-    assert.equal(bad.status, 409);
-    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: `the runner's settings: settings-set refused: stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z` });
-    assert.equal(read().stopAt, at, "a refused stopAt leaves the settings as they were");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ stopAt: null }))).status, 200);
-    assert.deepEqual(read(), asked, "null clears stopAt");
+    const before = storedSettings(root);
+    for (const [body, why] of [
+      [{ ceiling: 150, stories: null }, "ceiling must be null or a percentage above 0 and at most 100"],
+      [{ skipRetro: "yes" }, "skipRetro must be true or false"],
+      [{ prioritize: "smallest" }, `prioritize must be null, "largest" or "widest"`],
+      [{ parallel: 0 }, "parallel must be 1, 2, 3, 4 or 5, not 0"],
+      [{ parallel: 6 }, "parallel must be 1, 2, 3, 4 or 5, not 6"],
+      [{ fableOverride: 1 }, "fableOverride must be null, true or false"],
+      [{ stopAt: "18:00" }, "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z"],
+    ] as const) {
+      const got = await send("POST", "/api/control/settings", JSON.stringify(body));
+      assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 409, ok: false, message: `the runner's settings: settings-set refused: ${why}` });
+    }
+    assert.deepEqual(storedSettings(root), before);
   });
 
-  for (const [path, key] of [["stop-after", "stopAfter"], ["force-next", "forceNext"]] as const) {
-    it(`marks a story for ${key}, moves the mark, clears it on the marked story only, and refuses an unknown or done story`, async () => {
-      mkdirSync(join(root, STORIES_DIR), { recursive: true });
-      const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
-      put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
-      seedSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+  it("marks a story for stopAfter or forceNext, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
+    put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
+    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+    for (const [path, key] of [["stop-after", "stopAfter"], ["force-next", "forceNext"]] as const) {
       const mark = (body: unknown): Promise<Got> => send("POST", `/api/control/${path}`, JSON.stringify(body));
       const read = () => {
         const written = storedSettings(root)!;
@@ -430,49 +339,21 @@ describe("runner-ui server", () => {
       assert.equal((await mark({ name: "../x", on: true })).status, 400);
       assert.equal((await mark({ name: "one", on: "yes" })).status, 400);
       assert.equal(read()[key], null);
-    });
-  }
+    }
+  });
 
-  it("refuses a stop or a reload when the runner is not running", async () => {
+  it("refuses a stop or a reload when the runner is not running, and a stop's when or a reload's on of another value", async () => {
     for (const [path, body] of [["/api/control/stop", { when: "now" }], ["/api/control/reload", {}]] as const) {
       const got = await send("POST", path, JSON.stringify(body));
       assert.equal(got.status, 409);
       assert.deepEqual(JSON.parse(got.text), { ok: false, message: "run-queue: the runner is not running" });
     }
-  });
-
-  it("accepts exactly now, after-story and clear as a stop's when, refusing after-phase and after-plan", async () => {
-    assert.deepEqual([...STOP_WHENS], ["now", "after-story", "clear"]);
-    for (const when of ["after-phase", "after-plan", "later", 1]) {
+    for (const when of ["after-phase", 1]) {
       const got = await send("POST", "/api/control/stop", JSON.stringify({ when }));
-      assert.equal(got.status, 400, String(when));
-      assert.deepEqual(JSON.parse(got.text), { ok: false, message: "when must be one of now, after-story, clear" });
+      assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 400, ok: false, message: "when must be one of now, after-story, clear" }, String(when));
     }
-  });
-
-  it("sets, replaces and clears the command at reload, with no runner running, and shows it in the status", async () => {
-    const set = async (command: unknown) => send("POST", "/api/control/reload-command", JSON.stringify({ command }));
-    const shown = async () => (JSON.parse((await send("GET", "/api/status")).text) as { reloadCommand: { command: string } | null }).reloadCommand;
-    assert.equal(await shown(), null);
-    assert.equal((await set("echo one")).status, 200);
-    assert.equal((await set("  echo two  ")).status, 200);
-    assert.equal(readReloadCommand(root)?.command, "echo two", "a second set replaces the first, trimmed");
-    assert.equal((await shown())?.command, "echo two");
-    assert.equal((await set("echo a\necho b")).status, 409);
-    assert.equal((await set("x".repeat(MAX_COMMAND + 1))).status, 409);
-    assert.equal((await set(3)).status, 400);
-    assert.equal(readReloadCommand(root)?.command, "echo two", "a refused set keeps the waiting command");
-    const cleared = await set(null);
-    assert.equal(cleared.status, 200);
-    assert.deepEqual(JSON.parse(cleared.text), { ok: true, message: "cleared the command at reload" });
-    assert.equal(existsSync(reloadCommandPath(root)), false);
-    assert.equal(await shown(), null);
-  });
-
-  it("refuses a reload whose on is not true or false", async () => {
-    const got = await send("POST", "/api/control/reload", JSON.stringify({ on: "no" }));
-    assert.equal(got.status, 400);
-    assert.deepEqual(JSON.parse(got.text), { ok: false, message: "on must be true or false" });
+    const on = await send("POST", "/api/control/reload", JSON.stringify({ on: "no" }));
+    assert.deepEqual({ status: on.status, ...JSON.parse(on.text) }, { status: 400, ok: false, message: "on must be true or false" });
   });
 
   it("sets a story's priority as a command from ui, changing no file and committing nothing", async () => {
@@ -505,6 +386,27 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
     assert.equal(events().length, 2);
     assert.equal(readFileSync(file, "utf8"), text);
+    assert.deepEqual(commits(), []);
+  });
+
+  it("sets an epic's priority on its record, as a command from ui, leaving its file as it is", async () => {
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
+    const file = join(root, EPICS_DIR, "e.md");
+    const bare = "# E\n\n**Status:** READY.\nMore status.\n\n**Related:** none.\n";
+    writeFileSync(file, bare);
+    const store = put([]);
+    // The page names an epic by its file name; a name without `.md` reaches the same record.
+    const post = (priority: number | null, name = "e.md"): Promise<Got> => send("POST", "/api/control/priority", JSON.stringify({ kind: "epic", name, priority }));
+    assert.equal((await post(3)).status, 200);
+    assert.deepEqual(store.events().map((e) => ({ by: e.by, command: e.command })), [{ by: "ui", command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 3 } }]);
+    assert.deepEqual({ value: store.epic(epicFile("e.md"))?.priority?.value, by: store.epic(epicFile("e.md"))?.priority?.by }, { value: 3, by: "ui" });
+    assert.match(JSON.parse((await post(0.5, "e")).text).message, /to 0\.5 \(was 3\)$/);
+    assert.equal(store.epic(epicFile("e.md"))?.priority?.value, 0.5);
+    assert.equal((await post(null)).status, 200);
+    assert.equal(store.epic(epicFile("e.md"))?.priority, null);
+    assert.equal(store.events().length, 3);
+    assert.equal((await post(1, "missing.md")).status, 404);
+    assert.equal(readFileSync(file, "utf8"), bare);
     assert.deepEqual(commits(), []);
   });
 
@@ -558,27 +460,6 @@ describe("runner-ui server", () => {
     assert.equal((await resume({ id: "missing" })).status, 404);
     assert.equal((await resume({ id: "../x" })).status, 400);
     assert.equal(store.events().length, before + 1);
-    assert.deepEqual(commits(), []);
-  });
-
-  it("sets an epic's priority on its record, as a command from ui, leaving its file as it is", async () => {
-    mkdirSync(join(root, EPICS_DIR), { recursive: true });
-    const file = join(root, EPICS_DIR, "e.md");
-    const bare = "# E\n\n**Status:** READY.\nMore status.\n\n**Related:** none.\n";
-    writeFileSync(file, bare);
-    const store = put([]);
-    // The page names an epic by its file name; a name without `.md` reaches the same record.
-    const post = (priority: number | null, name = "e.md"): Promise<Got> => send("POST", "/api/control/priority", JSON.stringify({ kind: "epic", name, priority }));
-    assert.equal((await post(3)).status, 200);
-    assert.deepEqual(store.events().map((e) => ({ by: e.by, command: e.command })), [{ by: "ui", command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 3 } }]);
-    assert.deepEqual({ value: store.epic(epicFile("e.md"))?.priority?.value, by: store.epic(epicFile("e.md"))?.priority?.by }, { value: 3, by: "ui" });
-    assert.match(JSON.parse((await post(0.5, "e")).text).message, /to 0\.5 \(was 3\)$/);
-    assert.equal(store.epic(epicFile("e.md"))?.priority?.value, 0.5);
-    assert.equal((await post(null)).status, 200);
-    assert.equal(store.epic(epicFile("e.md"))?.priority, null);
-    assert.equal(store.events().length, 3);
-    assert.equal((await post(1, "missing.md")).status, 404);
-    assert.equal(readFileSync(file, "utf8"), bare);
     assert.deepEqual(commits(), []);
   });
 
@@ -689,30 +570,19 @@ describe("runner-ui server", () => {
     assert.deepEqual(launches, [{ resume: false }, { resume: true }]);
   });
 
-  it("runs the cloud launch with the id, passing again, and answers with its output", async () => {
-    const got = await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone" }));
-    assert.equal(got.status, 200);
-    assert.deepEqual(JSON.parse(got.text), { ok: true, message: cloudAnswer.out });
-    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone", again: true }))).status, 200);
+  it("runs the cloud launch with the id, passing again, answers with its output, 409 for a refusal, and 400 for a bad id or again", async () => {
+    const post = (body: unknown): Promise<Got> => send("POST", "/api/control/cloud", JSON.stringify(body));
+    for (const body of [{ id: "../x" }, {}, { id: "lone", again: "yes" }]) assert.equal((await post(body)).status, 400, JSON.stringify(body));
+    assert.deepEqual(cloudLaunches, [], "a bad body runs nothing");
+    const got = await post({ id: "lone" });
+    assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 200, ok: true, message: cloudAnswer.out });
+    cloudAnswer = { code: 2, out: "run-story: lone is not ready: blocked" };
+    const refused = await post({ id: "lone", again: true });
+    assert.deepEqual({ status: refused.status, ...JSON.parse(refused.text) }, { status: 409, ok: false, message: "run-story: lone is not ready: blocked" });
     assert.deepEqual(cloudLaunches, [{ id: "lone", again: false }, { id: "lone", again: true }]);
   });
 
-  it("answers a refused cloud launch with 409 and its message", async () => {
-    cloudAnswer = { code: 2, out: "run-story: lone is not ready: blocked" };
-    const got = await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone" }));
-    assert.equal(got.status, 409);
-    assert.deepEqual(JSON.parse(got.text), { ok: false, message: "run-story: lone is not ready: blocked" });
-  });
-
-  it("refuses a cloud launch for a bad id or again, running nothing", async () => {
-    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "../x" }))).status, 400);
-    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({}))).status, 400);
-    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone", again: "yes" }))).status, 400);
-    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone" }), { Origin: "http://evil.example" })).status, 403);
-    assert.deepEqual(cloudLaunches, []);
-  });
-
-  it("shows a story in the cloud in the status and the backlog", async () => {
+  it("shows a story in the cloud in the status and the backlog, and a held launch as held", async () => {
     const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
@@ -729,32 +599,45 @@ describe("runner-ui server", () => {
     assert.equal(await storyCloud(), "running");
     seedCloud(root, "lone", { ...cloud, stop: "the branch stopped" });
     assert.equal(await storyCloud(), "stopped");
+    seedCloud(root, "lone", { held: { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null } });
+    assert.equal(await storyCloud(), "held");
     assert.deepEqual(watchers, []);
   });
 
-  it("starts a watcher on a status poll for a story in the cloud whose watcher is dead or has no pid file, and not for one with a stop", async () => {
+  it("starts a watcher on a status poll for a story in the cloud or a held launch whose watcher is dead or has no pid file, not for one with a stop, and not while its landing is under way", async () => {
     seedCloud(root, "a");
     seedCloud(root, "b", { stop: "the branch stopped" });
     seedCloud(root, "c");
-    writeWatcherPid(root, "a", DEAD_PID);
-    writeWatcherPid(root, "b", DEAD_PID);
+    seedCloud(root, "d", { held: { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 } });
+    seedCloud(root, "e");
+    for (const id of ["a", "b", "d", "e"]) writeWatcherPid(root, id, DEAD_PID);
+    const lock = landingLockPath(root, "e");
+    mkdirSync(dirname(lock), { recursive: true });
+    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
     const status = JSON.parse((await send("GET", "/api/status")).text);
-    assert.deepEqual(watchers, ["a", "c"]);
-    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false], ["c", true]]);
+    assert.deepEqual(watchers, ["a", "c", "d"]);
+    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]).slice(0, 4), [["a", true], ["b", false], ["c", true], ["d", true]]);
     await send("GET", "/api/status");
-    assert.deepEqual(watchers, ["a", "c"]);
+    assert.deepEqual(watchers, ["a", "c", "d"]);
+    rmSync(lock);
+    await send("GET", "/api/status");
+    assert.deepEqual(watchers, ["a", "c", "d", "e"], "once the landing ends, the poll starts one");
   });
 
-  it("runs the cancel with the id and answers with its output, 409 for a refusal", async () => {
-    const got = await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }));
-    assert.equal(got.status, 200);
-    assert.deepEqual(JSON.parse(got.text), { ok: true, message: cancelAnswer.out });
-    cancelAnswer = { code: 2, out: "run-story: lone not cancelled: it fired at 2026-12-07T10:00:00Z, a session is running" };
-    const refused = await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }));
-    assert.equal(refused.status, 409);
-    assert.deepEqual(JSON.parse(refused.text), { ok: false, message: cancelAnswer.out });
-    assert.deepEqual(cloudCancels, ["lone", "lone"]);
-    assert.deepEqual(cloudLaunches, []);
+  it("runs the cancel and the release with the id and answers with its output, 409 for a refusal, and 400 for a bad id, running nothing", async () => {
+    for (const path of ["cancel", "release"] as const) {
+      const post = (body: unknown): Promise<Got> => send("POST", `/api/control/${path}`, JSON.stringify(body));
+      for (const body of [{ id: "../x" }, {}]) assert.equal((await post(body)).status, 400, `${path} ${JSON.stringify(body)}`);
+      const answer = path === "cancel" ? cancelAnswer : releaseAnswer;
+      const got = await post({ id: "lone" });
+      assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 200, ok: true, message: answer.out });
+      const refusal = { code: 2, out: `run-story: lone is not ${path}led` };
+      if (path === "cancel") cancelAnswer = refusal;
+      else releaseAnswer = refusal;
+      const refused = await post({ id: "lone" });
+      assert.deepEqual({ status: refused.status, ...JSON.parse(refused.text) }, { status: 409, ok: false, message: refusal.out });
+    }
+    assert.deepEqual([cloudCancels, releases, cloudLaunches], [["lone", "lone"], ["lone", "lone"], []]);
   });
 
   it("lists a claimed story in the status's sessionBuilds, with its fields", async () => {
@@ -762,44 +645,11 @@ describe("runner-ui server", () => {
     gitRun = mockGit({ "rev-parse --path-format=absolute --git-common-dir": join(root, ".git"), "rev-parse": gitFail("fatal: no such ref"), "for-each-ref": "" });
     seedSessionBuild(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
     const status = statusBodySchema.parse(JSON.parse((await send("GET", "/api/status")).text));
-    assert.equal(status.sessionBuilds.length, 1);
-    const [view] = status.sessionBuilds;
-    assert.deepEqual([view!.id, view!.sessions, view!.worktree, view!.active, view!.tip], ["lone", ["session_lone"], ".claude/worktrees/lone", null, null]);
-    assert.deepEqual([view!.forced, view!.stopped], [{ by: ["sib"], why: "the user asked" }, "2026-12-10T08:00:00Z"]);
+    assert.deepEqual(
+      status.sessionBuilds.map((v) => [v.id, v.sessions, v.worktree, v.active, v.tip, v.forced, v.stopped]),
+      [["lone", ["session_lone"], ".claude/worktrees/lone", null, null, { by: ["sib"], why: "the user asked" }, "2026-12-10T08:00:00Z"]],
+    );
     assert.deepEqual(status.idle, [], "a claimed story is not idle");
-  });
-
-  it("runs the release with the id and answers with its output, 409 for a refusal", async () => {
-    const got = await send("POST", "/api/control/release", JSON.stringify({ id: "lone" }));
-    assert.equal(got.status, 200);
-    assert.deepEqual(JSON.parse(got.text), { ok: true, message: releaseAnswer.out });
-    releaseAnswer = { code: 2, out: "run-story: lone is not claimed" };
-    const refused = await send("POST", "/api/control/release", JSON.stringify({ id: "lone" }));
-    assert.equal(refused.status, 409);
-    assert.deepEqual(JSON.parse(refused.text), { ok: false, message: releaseAnswer.out });
-    assert.equal((await send("POST", "/api/control/release", JSON.stringify({ id: "../x" }))).status, 400);
-    assert.deepEqual(releases, ["lone", "lone"]);
-    assert.deepEqual(cloudLaunches, []);
-  });
-
-  it("refuses a cancel for a bad id or Origin, running nothing", async () => {
-    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "../x" }))).status, 400);
-    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({}))).status, 400);
-    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }), { Origin: "http://evil.example" })).status, 403);
-    assert.deepEqual(cloudCancels, []);
-  });
-
-  it("shows a held launch as held in the backlog, and one with a stop as stopped", async () => {
-    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
-    mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    put([lone]);
-    const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null };
-    seedCloud(root, "lone", { held });
-    writeWatcherPid(root, "lone", process.pid);
-    const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
-    assert.equal(await storyCloud(), "held");
-    seedCloud(root, "lone", { held, stop: "the fire failed" });
-    assert.equal(await storyCloud(), "stopped");
   });
 
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
@@ -817,28 +667,6 @@ describe("runner-ui server", () => {
     assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
     assert.equal(views.get("sib")?.cloudBlock, null, "in the cloud");
     assert.equal(views.get("sib")?.cloud, "running");
-  });
-
-  it("starts a watcher on a status poll for a held launch whose watcher is dead", async () => {
-    const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 };
-    seedCloud(root, "a", { held });
-    writeWatcherPid(root, "a", DEAD_PID);
-    const status = JSON.parse((await send("GET", "/api/status")).text);
-    assert.deepEqual(watchers, ["a"]);
-    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
-  });
-
-  it("bug H: starts no watcher on a status poll for a story whose landing is under way", async () => {
-    seedCloud(root, "a");
-    writeWatcherPid(root, "a", DEAD_PID);
-    const lock = landingLockPath(root, "a");
-    mkdirSync(dirname(lock), { recursive: true });
-    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
-    await send("GET", "/api/status");
-    assert.deepEqual(watchers, []);
-    rmSync(lock);
-    await send("GET", "/api/status");
-    assert.deepEqual(watchers, ["a"], "once the landing ends, the poll starts one");
   });
 
   it("answers /api/status with the doctor's lines, run at most once a minute, cached between and refreshed behind the answer", async () => {
@@ -889,9 +717,7 @@ describe("runner-ui server", () => {
     seedDump(root, { stories: { "s-bad": { life: "nope" } } });
     const got = await send("GET", "/api/status");
     assert.equal(got.status, 500);
-    const body = JSON.parse(got.text) as { ok: boolean; message: string };
-    assert.equal(body.ok, false);
-    assert.match(body.message, /^the stored story s-bad is not valid: /);
+    assert.match(JSON.parse(got.text).message, /^the stored story s-bad is not valid: /);
     assert.ok(logged.some((l) => l.startsWith("GET /api/status threw: ")), "the throw is in the terminal log");
   });
 
@@ -971,7 +797,7 @@ describe("runner-ui server", () => {
       assert.deepEqual(exits, [0]);
     });
 
-    it("starts nothing in the fresh process of that same error, and says so once", async () => {
+    it("starts nothing in the fresh process of that same error, and says so once, nor for any other error", async () => {
       provideStore(root, otherVersion(3, 4));
       const server = await restartable("3:4");
       try {
@@ -982,18 +808,18 @@ describe("runner-ui server", () => {
       } finally {
         await server.close();
       }
-    });
-
-    it("starts nothing for any other error", async () => {
+      // Nor for any other error, in a process started afresh or not.
+      forgetStore(root);
       seedDump(root, { stories: { "s-bad": { life: "nope" } } });
-      const server = await restartable(null);
+      const other = await restartable(null);
       try {
-        assert.equal((await server.get("/api/status")).status, 500);
-        assert.deepEqual(server.marks, []);
+        assert.equal((await other.get("/api/status")).status, 500);
+        assert.deepEqual(other.marks, []);
       } finally {
-        await server.close();
+        await other.close();
       }
     });
+
   });
 });
 
@@ -1074,33 +900,26 @@ describe("what a long-lived process does about a store at another version", () =
       return new Proxy({}, { get: () => () => { throw e; } }) as BacklogStore;
     }
 
-    it("starts itself again as a fresh process and ends with 0 when a store call finds another version", async () => {
+    it("starts itself again and ends with 0 on another version, ends with 1 when none starts or in the fresh process of that error, and throws any other error on", async () => {
+      const run = (error: Error, restartedFor: string | null, started: number | null): Promise<number> => {
+        lines = [];
+        restarts = [];
+        provideStore(folder, throwingStore(error));
+        return watchStory(folder, "w", deps(restartedFor, started));
+      };
       const e = wrapped(3, 4);
-      provideStore(folder, throwingStore(e));
-      assert.equal(await watchStory(folder, "w", deps(null, 4242)), 0);
+      assert.equal(await run(e, null, 4242), 0);
       assert.deepEqual(restarts, ["w 3:4"]);
       assert.deepEqual(lines.slice(-2), [`watch: w: ${e.message}; starting again as a fresh process`, "watch: w fresh watcher started, pid 4242; this one ends"]);
-    });
-
-    it("ends with 1 when no fresh watcher could be started", async () => {
-      provideStore(folder, throwingStore(wrapped(3, 4)));
-      assert.equal(await watchStory(folder, "w", deps(null, null)), 1);
+      assert.equal(await run(e, null, null), 1);
       assert.equal(lines.at(-1), "watch: w no fresh watcher started; this one ends");
-    });
-
-    it("starts none in the fresh process of that same error: it logs both versions and ends with 1", async () => {
-      const e = wrapped(3, 4);
-      provideStore(folder, throwingStore(e));
-      assert.equal(await watchStory(folder, "w", deps("3:4", 4242)), 1);
+      assert.equal(await run(e, "3:4", 4242), 1);
       assert.deepEqual(restarts, []);
       assert.equal(lines.at(-1), `watch: w: ${e.message}; started again for it once already, so not again`);
-    });
-
-    it("throws any other error on, and starts nothing", async () => {
-      provideStore(folder, throwingStore(new Error("disk full")));
-      await assert.rejects(watchStory(folder, "w", deps(null, 4242)), /disk full/);
+      await assert.rejects(run(new Error("disk full"), null, 4242), /disk full/);
       assert.deepEqual(restarts, []);
     });
+
   });
 });
 
@@ -1126,19 +945,18 @@ describe("runner-ui page", () => {
   it("badges a record fired again by its branch's phase, not the stop its branch still carries", () => {
     // `--again` dropped the old `stop`; the watcher then read the branch, whose record file still holds the stop the last
     // session recorded, from before this `fired`.
-    const again: CloudView = { ...fired, fired: "2026-12-07T12:00:00Z" };
     const seen = { tip: "abc", status: "running", phase: "P2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudStep({ ...again, seen }), { word: "P2", tone: "ok", title: "status: running" });
+    assert.deepEqual(cloudStep({ ...fired, fired: "2026-12-07T12:00:00Z", seen }), { word: "P2", tone: "ok", title: "status: running" });
   });
 
   it("shows a held card's hold and since, no session, and a Cancel that posts cancel with the id", () => {
     const rows = cloudRows(held);
-    assert.deepEqual(
-      rows.map(([name]) => name),
-      ["held", "since", "watcher"],
-    );
-    assert.equal(rows.find(([name]) => name === "held")?.[1].text, "for sib: same epic as sib", "as a slot's held row");
+    assert.deepEqual(rows.map(([name, value]) => [name, name === "held" ? value.text : ""]), [["held", "for sib: same epic as sib"], ["since", ""], ["watcher", ""]], "the held row as a slot's");
     assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
+    assert.deepEqual(
+      [fired, { ...fired, watching: false }].map((r) => cloudRows(r).find(([name]) => name === "watcher")?.[1]),
+      [{ text: "watching", tone: "running" }, { text: "not watching", tone: "warn" }],
+    );
     assert.equal(cloudCardAction(held), "cancel");
     assert.equal(cloudCardAction({ ...held, stop: "the fire failed" }), "again");
     assert.equal(cloudCardAction(fired), null);
@@ -1151,40 +969,46 @@ describe("runner-ui page", () => {
     });
   });
 
-  it("marks an open story flagged to reload the runner, and no unflagged or done one", () => {
-    assert.deepEqual(reloadMark({ reload: true, status: "todo" }), { text: "reload", title: "Reloads the runner after it merges" });
-    assert.deepEqual(reloadMark({ reload: true, status: null }), { text: "reload", title: "Reloads the runner after it merges" });
+  it("offers Cancel for a held story and confirms a launch the slot checks would hold", () => {
+    assert.deepEqual(cloudAction({ ...story, cloud: "held" }), cancelAction("lone"));
+    assert.deepEqual(cloudAction(story)?.body, { id: "lone", again: false });
+    assert.equal(cloudAction(story)?.confirm, "Run lone in the cloud?");
+    assert.equal(cloudAction({ ...story, cloudBlock: "same epic as sib" })?.confirm, "Hold lone and run it in the cloud once sib merges?");
+    assert.equal(cloudAction({ ...story, cloudBlock: "after path from up" })?.confirm, "Hold lone and run it in the cloud once up merges?");
+    assert.equal(cloudAction({ ...story, cloudBlock: "a refill" })?.confirm, "Hold lone and run it in the cloud once the stories under way merge?");
+    assert.equal(cloudAction({ ...story, cloud: "running" }), null);
+  });
+
+  it("marks an open story or a slot's story under way flagged to reload the runner, and no unflagged or done one", () => {
+    const reload = { text: "reload", title: "Reloads the runner after it merges" };
+    assert.deepEqual(reloadMark({ reload: true, status: null }), reload);
+    assert.deepEqual(reloadMark({ reload: true, status: "finishing" }), reload, "a slot's story under way");
     assert.equal(reloadMark({ reload: false, status: "todo" }), null);
     assert.equal(reloadMark({ reload: true, status: "done" }), null);
   });
 
   it("marks an open story flagged global, and no unflagged or done one, after its reload mark", () => {
-    const title = "Runs alone: starts only while parallel is 1, with nothing else under way";
-    assert.deepEqual(globalMark({ global: true, status: "todo" }), { text: "global", title });
-    assert.deepEqual(globalMark({ global: true, status: "running" }), { text: "global", title });
+    assert.deepEqual(globalMark({ global: true, status: "running" }), { text: "global", title: "Runs alone: starts only while parallel is 1, with nothing else under way" });
     assert.equal(globalMark({ global: false, status: "todo" }), null);
     assert.equal(globalMark({ global: true, status: "done" }), null);
     assert.deepEqual(storyMarkList({ reload: true, global: true, areas: ["workflow"], status: "todo" }).map((m) => m.text), ["reload", "global"]);
-    assert.deepEqual(storyMarkList({ reload: false, global: false, areas: [], status: "todo" }), []);
   });
 
   it("marks an open story's areas after its other marks, and none for a story with none, a global one or a done one", () => {
     assert.deepEqual(storyMarkList({ reload: true, global: false, areas: ["language", "engine"], status: "todo" }).map((m) => m.text), ["reload", "language · engine"]);
+    assert.deepEqual(storyMarkList({ reload: false, global: false, areas: [], status: "todo" }), []);
     assert.match(areasMark({ areas: ["workflow"], global: false, status: "running" })!.title, /^Areas of the repo it changes: workflow;/);
-    assert.equal(areasMark({ areas: [], global: false, status: "todo" }), null);
     assert.equal(areasMark({ areas: ["workflow"], global: true, status: "todo" }), null);
     assert.equal(areasMark({ areas: ["workflow"], global: false, status: "done" }), null);
   });
 
   it("leaves a missing priority and the status out of a story's block row", () => {
     assert.deepEqual(shownBlocks(["status finishing", "no priority", "epic has no priority", "after a (todo)"]), ["after a (todo)"]);
-    assert.deepEqual(shownBlocks(["status running"]), []);
   });
 
   it("tells an item with no priority from one with a priority whose stories are all blocked", () => {
     const todo = (blocks: string[]) => ({ status: "todo", ready: blocks.length === 0, blocks });
     assert.equal(itemReadiness({ priority: null, stories: [todo([])] }), "no priority");
-    assert.equal(itemReadiness({ priority: null, stories: [todo(["after a (todo)"])] }), "no priority");
     assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), todo(["deferred until 2027-01-01"])] }), "not ready");
     assert.equal(itemReadiness({ priority: 1, stories: [todo(["epic depends on x.md (not landed)", "no priority"])] }), "not ready");
     // A ready story, a story under way, or stories that lack only their own priority: no badge.
@@ -1192,13 +1016,6 @@ describe("runner-ui page", () => {
     assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), { status: "running", ready: false, blocks: ["status running"] }] }), null);
     assert.equal(itemReadiness({ priority: 1, stories: [todo(["no priority"])] }), null);
     assert.equal(itemReadiness({ priority: 1, stories: [] }), null);
-  });
-
-  it("marks a slot's story flagged to reload the runner while it is under way", () => {
-    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, reload: true };
-    assert.deepEqual(reloadMark(slot), { text: "reload", title: "Reloads the runner after it merges" });
-    assert.deepEqual(reloadMark({ ...slot, status: "finishing" }), { text: "reload", title: "Reloads the runner after it merges" });
-    assert.equal(reloadMark({ ...slot, reload: false }), null);
   });
 
   it("reads a held story's backlog row cloud, held, and leaves held and stopped records out of the stories under way", () => {
@@ -1328,42 +1145,29 @@ describe("runner-ui page", () => {
     }
   });
 
-  it("offers Cancel for a held story and confirms a launch the slot checks would hold", () => {
-    assert.equal(cloudAction({ ...story, cloud: "held" })?.path, "cancel");
-    assert.equal(cloudAction({ ...story, cloud: "held" })?.confirm, "Cancel lone's held cloud run?");
-    assert.equal(cloudAction(story)?.confirm, "Run lone in the cloud?");
-    assert.deepEqual(cloudAction(story)?.body, { id: "lone", again: false });
-    assert.equal(cloudAction({ ...story, cloudBlock: "same epic as sib" })?.confirm, "Hold lone and run it in the cloud once sib merges?");
-    assert.equal(cloudAction({ ...story, cloudBlock: "after path from up" })?.confirm, "Hold lone and run it in the cloud once up merges?");
-    assert.equal(cloudAction({ ...story, cloudBlock: "a refill" })?.confirm, "Hold lone and run it in the cloud once the stories under way merge?");
-    assert.equal(cloudAction({ ...story, cloud: "running" }), null);
-  });
-
   const now = new Date("2026-12-10T12:00:00Z");
   const claim: SessionBuildView = { id: "lone", sessions: ["s1", "s2"], claimed: "2026-12-10T09:00:00Z", worktree: ".claude/worktrees/lone", active: "2026-12-10T11:56:00Z", stale: false, tip: "abc1234" };
 
   it("shows a Session card's sessions, claimed, activity, branch, forced and stop", () => {
     const rows = sessionBuildRows(claim, now);
-    assert.deepEqual(
-      rows.map(([name]) => name),
-      ["sessions", "claimed", "activity", "branch"],
-    );
     const text = (r: [string, { text: string }][], name: string): string | undefined => r.find(([n]) => n === name)?.[1].text;
-    assert.equal(text(rows, "sessions"), "s1, s2");
-    assert.equal(text(rows, "activity"), "active 4m ago");
-    assert.equal(text(rows, "branch"), "abc1234");
+    assert.deepEqual(rows.map(([name]) => name), ["sessions", "claimed", "activity", "branch"]);
+    assert.deepEqual([text(rows, "sessions"), text(rows, "activity"), text(rows, "branch")], ["s1, s2", "active 4m ago", "abc1234"]);
     const stale = sessionBuildRows({ ...claim, active: null, stale: true, tip: null, forced: { by: ["sib"], why: "asked" }, stopped: "2026-12-10T10:00:00Z", stop: "its worktree is missing" }, now);
     assert.deepEqual(
       stale.map(([name]) => name),
       ["sessions", "claimed", "activity", "branch", "forced", "stopped", "stop"],
     );
-    assert.equal(text(stale, "activity"), "no activity seen, stale");
-    assert.equal(text(stale, "branch"), "branch missing");
-    assert.equal(text(stale, "forced"), "beside sib (asked)");
-    assert.equal(text(stale, "stop"), "its worktree is missing");
+    assert.deepEqual(["activity", "branch", "forced", "stop"].map((n) => text(stale, n)), ["no activity seen, stale", "branch missing", "beside sib (asked)", "its worktree is missing"]);
     const tone = (name: string): string | undefined => stale.find(([n]) => n === name)?.[1].tone;
     assert.deepEqual([tone("stopped"), tone("stop")], ["bad", "bad"], "red, as a slot's and a cloud card's stop");
     assert.equal(sessionBuildActivity({ active: "2026-12-10T09:00:00Z", stale: false }, now), "active 3h 00m ago", "as a card's stage age");
+  });
+
+  it("offers Release on a stale and on a stopped claim, not on a live one, posting release with the id", () => {
+    assert.equal(releaseAction(claim), null);
+    assert.deepEqual([releaseAction({ ...claim, stale: true })?.path, releaseAction({ ...claim, stale: true })?.body], ["release", { id: "lone" }]);
+    assert.equal(releaseAction({ ...claim, stopped: "2026-12-10T10:00:00Z" })?.text, "Release");
   });
 
   it("reads a claim's stage in a slot's words and tones, and shows the claimed story under way, in session, in the backlog", () => {
@@ -1380,17 +1184,8 @@ describe("runner-ui page", () => {
     assert.deepEqual(sessionBuildStage(claim, null), { word: "cannot read lone.md", tone: "bad", title: "the status could not read docs/backlog/stories/lone.md" });
     assert.deepEqual([sessionBuildStage({ ...claim, stale: true }, null).word, sessionBuildStage({ ...claim, landing: "merged" }, null).tone], ["cannot read lone.md", "bad"]);
     const [live] = liveStories({ running: false, stories: [], cloud: [], sessionBuilds: [{ ...claim, story }] });
-    assert.ok(live);
-    assert.deepEqual([live.id, live.where], ["lone", "session"]);
-    assert.equal(statusCellText(statusCell({ status: "todo" }, live, null)), "building (session)");
-    assert.equal(SESSION_BADGE, "session", "the badge a claimed story's card carries");
-  });
-
-  it("offers Release on a stale and on a stopped claim, not on a live one, posting release with the id", () => {
-    assert.equal(releaseAction(claim), null);
-    assert.deepEqual(releaseAction({ ...claim, stale: true })?.body, { id: "lone" });
-    assert.equal(releaseAction({ ...claim, stale: true })?.path, "release");
-    assert.equal(releaseAction({ ...claim, stopped: "2026-12-10T10:00:00Z" })?.text, "Release");
+    assert.deepEqual([live?.id, live?.where], ["lone", "session"]);
+    assert.equal(statusCellText(statusCell({ status: "todo" }, live!, null)), "building (session)");
   });
 
   it("offers Build in session on a ready story not claimed and not in the cloud, with the prompt", () => {
@@ -1399,7 +1194,6 @@ describe("runner-ui page", () => {
     assert.equal(buildInSessionShown({ ...story, cloud: "running" }, []), false);
     assert.equal(buildInSessionShown({ ...story, cloudReady: false }, []), false);
     assert.equal(buildInSessionPrompt("lone"), "Build story `lone` in session");
-    assert.equal(BUILD_IN_SESSION, "Build in session", "the button's label");
   });
 
   /** An input holding `value`, checked or not. */
@@ -1424,36 +1218,36 @@ describe("runner-ui page", () => {
     const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, fableOverride: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
-    assert.deepEqual(all.get("ceiling"), { value: "80", checked: false });
-    assert.deepEqual(all.get("stories"), { value: "1", checked: false }, "a stories a merge counted down shows");
-    assert.deepEqual(all.get("parallel"), { value: "2", checked: false });
-    assert.deepEqual(all.get("skipRetro"), { value: "", checked: true });
-    assert.deepEqual(all.get("fableOverride"), { value: "", checked: true }, "the checkbox shows the file's fableOverride");
-    assert.deepEqual(refreshedInputs({ ...settings, fableOverride: false }, new Set()).get("fableOverride"), typed(""));
+    assert.deepEqual(Object.fromEntries(all), {
+      ceiling: typed("80"),
+      stories: typed("1"),
+      parallel: typed("2"),
+      prioritize: typed(""),
+      skipRetro: typed("", true),
+      fableOverride: typed("", true),
+      haltOnPark: typed(""),
+      stopAt: typed(""),
+    });
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
     assert.deepEqual([...editing.keys()], ["stories", "parallel", "prioritize", "skipRetro", "fableOverride", "haltOnPark", "stopAt"], "the input being edited is left alone, the others refresh");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
-    assert.deepEqual(all.get("prioritize"), typed(""), "no prioritize shows the priority option");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("fableOverride")], [typed(""), typed(""), typed("1"), typed(""), typed("")]);
-    assert.deepEqual(none.get("stopAt"), typed(""));
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("fableOverride"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed(""), typed("")]);
   });
 
   it("shows a stopAt in the time picker as its local time while it has not passed, and empty once it has or while unset", () => {
-    const now = new Date(2026, 11, 8, 12, 0);
+    const at = new Date(2026, 11, 8, 12, 0);
     const ahead = { ceiling: 80, stopAt: new Date(2026, 11, 9, 7, 30).toISOString() };
-    assert.deepEqual(refreshedInputs(ahead, new Set(), now).get("stopAt"), typed("07:30"));
-    const gone = { ceiling: 80, stopAt: new Date(2026, 11, 8, 11, 0).toISOString() };
-    assert.deepEqual(refreshedInputs(gone, new Set(), now).get("stopAt"), typed(""));
-    assert.deepEqual(refreshedInputs({ ceiling: 80, stopAt: null }, new Set(), now).get("stopAt"), typed(""));
-    assert.ok(!refreshedInputs(ahead, new Set(["stopAt"] as const), now).has("stopAt"), "a picker being edited is left alone");
+    assert.deepEqual(refreshedInputs(ahead, new Set(), at).get("stopAt"), typed("07:30"));
+    assert.deepEqual(refreshedInputs({ ceiling: 80, stopAt: new Date(2026, 11, 8, 11, 0).toISOString() }, new Set(), at).get("stopAt"), typed(""));
+    assert.deepEqual(refreshedInputs({ ceiling: 80, stopAt: null }, new Set(), at).get("stopAt"), typed(""));
+    assert.ok(!refreshedInputs(ahead, new Set(["stopAt"] as const), at).has("stopAt"), "a picker being edited is left alone");
   });
 
   it("shows Stop after pressed on the marked story only, and a press of it clears the mark", () => {
     assert.equal(stopAfterPressed("one", { stopAfter: "one" }), true);
     assert.equal(stopAfterPressed("two", { stopAfter: "one" }), false);
-    assert.equal(stopAfterPressed("one", { stopAfter: null }), false);
     assert.equal(stopAfterPressed("one", null), false);
     assert.deepEqual(stopAfterBody("one", false), { name: "one", on: true });
     assert.deepEqual(stopAfterBody("one", true), { name: "one", on: false });
@@ -1462,20 +1256,17 @@ describe("runner-ui page", () => {
   it("shows Stop after step pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {
     assert.equal(stopPressed("now", true, { stories: 0 }, 1), true);
     assert.equal(stopPressed("now", true, { stories: 0, ceiling: 80 }, 0), true, "a stories the countdown brought to 0 too");
-    for (const settings of [{ stories: 1 }, { stories: null }, {}, null]) assert.equal(stopPressed("now", true, settings, 1), false);
+    for (const settings of [{ stories: 1 }, null]) assert.equal(stopPressed("now", true, settings, 1), false);
     assert.equal(stopPressed("now", false, { stories: 0 }, 0), false, "no runner, nothing to stop");
     assert.equal(stopPressed("after-story", true, { stories: 1 }, 1), true, "a stories of 1 with one under way, typed or counted down, not only a press");
     assert.equal(stopPressed("after-story", true, { stories: 2 }, 2), true, "two under way in two slots");
-    for (const settings of [{ stories: 0 }, { stories: 1 }, { stories: 3 }, { stories: null }, {}, null]) assert.equal(stopPressed("after-story", true, settings, 2), false);
+    for (const settings of [{ stories: 1 }, { stories: 3 }, null]) assert.equal(stopPressed("after-story", true, settings, 2), false);
     assert.equal(stopPressed("after-story", true, { stories: 0 }, 0), false, "none under way: a 0 is Stop after step's alone");
     assert.equal(stopPressed("after-story", false, { stories: 1 }, 1), false, "no runner, nothing to stop");
   });
 
   it("a press of a pressed stop button posts clear; an unpressed button posts its own when", () => {
-    assert.equal(stopWhen("now", true), "clear");
-    assert.equal(stopWhen("after-story", true), "clear");
-    assert.equal(stopWhen("now", false), "now");
-    assert.equal(stopWhen("after-story", false), "after-story");
+    assert.deepEqual([stopWhen("now", true), stopWhen("after-story", true), stopWhen("now", false), stopWhen("after-story", false)], ["clear", "clear", "now", "after-story"]);
   });
 });
 

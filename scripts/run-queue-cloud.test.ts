@@ -22,16 +22,6 @@ describe("run-queue single story", () => {
   const lastSpent = (w: World): unknown => w.store.events().flatMap((e) => (e.command.kind === "spend-recorded" ? [e.command.spent] : [])).at(-1);
   const pushes = (w: World): string[][] => w.mainGit.filter((a) => a[0] === "push");
 
-  /** Story `id` set at `running`, at phase 2 after phase 1 handed off, its handoff in the run worktree, with `state` added. */
-  const runningAt2 = (w: World, id: string, state: Record<string, unknown> = {}): void => {
-    const file = join(w.root, "wt", id, PLANS_ACTIVE_DIR, `${id}.md`);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, handoffWith(id, "1"));
-    putStory(w.root, storyOf(id, { status: "running" }), { phases: ["1", "2"], phase: "2", rest: false, finished: ["1"], ...state });
-    // A resume makes no worktree, so the world's makeWorktree never gives this one the store: a read there gets it here.
-    provideStore(w.deps.worktree(id), w.store);
-  };
-
   it("runs a todo story to finishing, pushing after the take-up, each phase and the end, with the retro and the optimize and no merge", async () => {
     const w = world(["alpha"]);
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
@@ -48,36 +38,30 @@ describe("run-queue single story", () => {
     assert.ok(w.story("alpha").spent!.some((e) => e.step === "retro"));
   });
 
-  it("records a skipped retro for a one-phase story with no incident, and runs neither the retro nor the optimize", async () => {
-    const w = world(["alpha"], { phases: 1 });
-    quietRun(w);
+  /** Runs `w` in the cloud and checks it skipped the retro and the optimize for `skipped`, logged as `line`, then pushed. */
+  const assertSkipped = async (w: World, skipped: string, id: string, line: string): Promise<void> => {
     assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "finishing");
-    assert.ok(!w.agents.some((a) => a.role === "retro"));
-    assert.deepEqual(w.detached, [], "no optimize");
-    const skip = { step: "retro", points: 0, usd: 0, skipped: "one phase, no incident" };
-    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-2" });
-    assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (done in one phase, no incident)"), w.lines.join("\n"));
+    assert.deepEqual([w.agents, w.detached], [[], []], "no retro, no optimize");
+    const skip = { step: "retro", points: 0, usd: 0, skipped };
+    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id });
+    assert.ok(w.lines.includes(`run-queue: retro and optimize for alpha skipped (${line})`), w.lines.join("\n"));
     assert.deepEqual([kinds(w).slice(-2), lastSpent(w), w.mainGit.at(-1)![0]], [["spend-recorded", "step-begun"], skip, "push"], "the skip is recorded, the rebase begun, then pushed");
-    assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
+    assert.ok(trail(w).every((l) => l === "push run/alpha"), "and nothing is committed");
+  };
+
+  it("records a skipped retro for a one-phase story with no incident, and runs neither the retro nor the optimize", async () => {
+    const w = world(["alpha"], { phases: 1 });
+    quietRun(w);
+    await assertSkipped(w, "one phase, no incident", "runner-2", "done in one phase, no incident");
   });
 
   it("records a skipped retro for a cloud story with skipRetro, and runs neither the retro nor the optimize", async () => {
     const w = world(["alpha"]);
     quietRun(w);
     putStory(w.root, storyOf("alpha", { skipRetro: true }));
-    assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
-    const alpha = w.story("alpha");
-    assert.equal(alpha.status, "finishing");
-    assert.ok(!w.agents.some((a) => a.role === "retro"));
-    assert.deepEqual(w.detached, [], "no optimize");
-    const skip = { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" };
-    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-3" });
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: 2 phases ran)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).slice(-2), lastSpent(w), w.mainGit.at(-1)![0]], [["spend-recorded", "step-begun"], skip, "push"], "the skip is recorded, the rebase begun, then pushed");
-    assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
+    await assertSkipped(w, "skipRetro on the story", "runner-3", "skipRetro on the story; the gate would have run it: 2 phases ran");
   });
 
   it("exits 3 with no stop recorded when a signal ends the run after a phase, the phase pushed", async () => {
@@ -104,11 +88,15 @@ describe("run-queue single story", () => {
     assert.deepEqual(trail(w), [], "a skip pushes nothing");
   });
 
-  it("resumes a story its record holds running at phase 2 there", async () => {
+  it("resumes a story its record holds running at phase 2 there, whose run worktree holds only its handoff", async () => {
     const w = world(["alpha"]);
-    runningAt2(w, "alpha");
-    const exit = await new QueueRun(w.deps, { resume: true, single: "alpha" }).run();
-    assert.equal(exit, 0);
+    const file = join(w.root, "wt", "alpha", PLANS_ACTIVE_DIR, "alpha.md");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, handoffWith("alpha", "1"));
+    putStory(w.root, storyOf("alpha", { status: "running" }), { phases: ["1", "2"], phase: "2", rest: false, finished: ["1"] });
+    // A resume makes no worktree, so the world's makeWorktree never gives this one the store: a read there gets it here.
+    provideStore(w.deps.worktree("alpha"), w.store);
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:2"]);
     assert.equal(w.story("alpha").status, "finishing");
   });
@@ -189,22 +177,6 @@ describe("run-queue single story on its branch file", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
   });
 
-  it("a second run on the same file resumes at its phase", async () => {
-    const w = branchWorld(["alpha"]);
-    w.signalAfterPhase = 1;
-    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
-    assert.deepEqual([onFile(w, "alpha").life.status, w.story("alpha").phase], ["running", "2"]);
-    // A new session: it opens the file the first one left.
-    w.signalAfterPhase = null;
-    w.store = openBranchStore(runRecordFile(w.deps.worktree("alpha"), "alpha"), { now: w.deps.now });
-    provideStore(w.root, w.store);
-    provideStore(w.deps.worktree("alpha"), w.store);
-    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"], "phase 1 does not run again");
-    assert.equal(onFile(w, "alpha").life.status, "finishing");
-    assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
-  });
-
   it("runs a story that waits on a story whose file is among the done ones, which its store has no record of", async () => {
     const w = branchWorld(["alpha", "beta"]);
     writeStoryFileOf(w.root, storyOf("alpha", { after: ["beta"] }));
@@ -224,15 +196,22 @@ describe("run-queue single story on its branch file", () => {
     assert.deepEqual(steps(w, "alpha"), [], "a skip commits and pushes nothing");
   });
 
-  it("writes the run's log lines to the log file on the branch, keeping only the last 200, and commits it with the record", async () => {
+  it("a second run on the same file resumes at its phase, keeping the last 200 log lines in the log file it commits with the record", async () => {
     const w = branchWorld(["alpha"]);
     w.signalAfterPhase = 1;
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
+    assert.deepEqual([onFile(w, "alpha").life.status, w.story("alpha").phase], ["running", "2"]);
+    // A new session: it opens the file the first one left.
+    w.store = openBranchStore(runRecordFile(w.deps.worktree("alpha"), "alpha"), { now: w.deps.now });
+    provideStore(w.root, w.store);
+    provideStore(w.deps.worktree("alpha"), w.store);
     // The file as an earlier session left it, longer than it may be.
     const file = runLogFile(w.deps.worktree("alpha"), "alpha");
     writeFileSync(file, Array.from({ length: 300 }, (_, i) => `old ${i}\n`).join(""));
     w.signalAfterPhase = null;
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"], "phase 1 does not run again");
+    assert.equal(onFile(w, "alpha").life.status, "finishing");
     const log = readFileSync(file, "utf8").split("\n").slice(0, -1);
     assert.equal(log.length, CLOUD_LOG_LINES);
     assert.equal(log.at(-1), "run-queue: alpha reached finishing in the cloud; the landing merges it");
