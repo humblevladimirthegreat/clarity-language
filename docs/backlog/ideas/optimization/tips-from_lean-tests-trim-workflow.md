@@ -34,10 +34,7 @@ Token findings:
 2. **A nudge at the third running leaf.** Add an advisory `PreToolUse` hook on `Agent` in phase-owner and session transcripts. When the transcript shows two background `worker` launches with no completion notice yet, it adds context naming the *two at a time* rule (`planning.md#the-unit-cap`). It never denies, and it fires once per agent. Confidence: medium.
    **Tier:** deferred: a later retro finds an owner that ran three or more test-running leaves at once after 12cadc8e8, other than on purpose for short checks.
 3. **Rebase the units before resuming their leaves.**
-   - **a.** Add `npm run unit-worktree -- list --overlap` (`scripts/unit-worktree.ts`). For each unit it gives how many commits of the current branch its fork point lacks, and the files that both the branch (since that fork point) and the unit (committed and uncommitted) change. That replaces a hand-written loop that zsh breaks. `list` is read by no other code. Confidence: medium.
-     **Tier:** unattended
-     **Probe:** `bash /git -C \S*worktrees\S* rebase/` or `bash /unit-worktree -- list --overlap/`
-   - **b.** Add one sentence to `docs/meta/procedures/conducting.md#resuming`: *When the branch moved on since its units forked (a rebase after a crash or stop), commit each unit's uncommitted edits, rebase it onto the branch (`list --overlap` names those that conflict), and resume its leaf after that; the leaf settles any conflict first, and its checks share the branch's baseline.* Confidence: high.
+   - **b.** (3a, `unit-worktree -- list --overlap`, landed as OPT-084.) Add one sentence to `docs/meta/procedures/conducting.md#resuming`: *When the branch moved on since its units forked (a rebase after a crash or stop), commit each unit's uncommitted edits, rebase it onto the branch (`list --overlap` names those that conflict), and resume its leaf after that; the leaf settles any conflict first, and its checks share the branch's baseline.* Confidence: high.
      **Tier:** needs-user: a procedure step on resuming, not wording about how an agent reads, searches or waits.
      **Probe:** `bash /git -C \S*worktrees\S* rebase/`
 4. **A shared coverage diff tool.** Port the run's `cov.ts`, with `diff2`'s rule, to `scripts/coverage-diff.ts` and add an npm script:
@@ -50,42 +47,5 @@ Token findings:
 
 ## Open questions
 
-- **Sketch 3: report or act?** `list --overlap` only reports. A `unit-worktree rebase <ID>…` command would commit a work-in-progress, rebase, and list the conflicts itself. That saves the owner more, but it changes git state, and it is past the unattended envelope. **Recommendation:** the report flag now, and the command only if a later retro finds a hand-run unit rebase again (medium).
 - **Sketch 1: where does the rule go?** It could go only in the epic, which reaches just the four remaining trim stories, or in `testing.md`, which reaches every test edit. **Recommendation:** `testing.md`, since any leaf told to cut tests meets the same pull (high).
 
-## Ledger watch
-
-OPT-011: not exercised, the probe matched heredocs and loops; no phase owner call ran to its timeout, and P1 crashed before any final report
-OPT-025: not exercised, the one match is a C10 heredoc of test source; no worker searched the verify log for a no-verdict line
-OPT-026: not exercised, no runner session (a crashed phase, then a session build)
-OPT-051: harm, 2 `deny-stdin-read` fires (P1 leaves C6 and C7) blocked `grep -c … $F` / `$f` although the same command set the variable to a literal path first; 2 resent calls. Also 8 `diagnose-background` fires.
-OPT-065: helped, P1's 20:37 `lookup-chain` fire was followed by no one-lookup chain in its 17 later calls (23 to 39); the session build's 150k of chains after its 12:44 fire (calls 43 to 45, 49 to 51, 115 to 118) is not a phase owner's
-OPT-066: not exercised, the matches are C9's scoped runs of its own test files and a brief that names them; no full verify waited on the `token-report` shard on the critical path
-OPT-068: not exercised, three wait loops (P1's C1, C2 and C6) started on backgrounded `verify --changed` runs, and the container crash cut each off before it ended
-OPT-070: not exercised, every `verify --changed` ran on uncommitted edits; the session ran `--since main` once, for D6, after its full verify
-OPT-071: not exercised, P1 had no one-lookup chain after its fire; the session build's 150k after its fire is the shape the trigger names, but not a phase owner's
-OPT-073: not exercised, no leaf timed a file old against new; the `git show HEAD:` copies (C1, C4, C11) were coverage probes and restores
-OPT-076: not exercised, no runner gate ran (P1 crashed before a HANDOFF, and the session build landed with `--land`)
-OPT-077: not exercised, no edit under `docs/grammar/`; the match is a C6 heredoc
-OPT-078: not exercised, no grammar page; the match is a C11 heredoc of hook tests
-OPT-082: helped, P1 read main's times with `test-times -- --dir` (call 16) when its worktree had none, with no `find` or copy; calls 19 to 22 (54k) then looked for the base's own times, which the snapshot baseline does not keep
-OPT-024: not exercised, probe matched nothing
-OPT-027: not exercised, probe matched nothing
-OPT-038: not exercised, probe matched nothing
-OPT-039: not exercised, probe matched nothing
-OPT-040: not exercised, probe matched nothing
-OPT-045: not exercised, probe matched nothing
-OPT-046: not exercised, probe matched nothing
-OPT-055: not exercised, probe matched nothing
-OPT-059: not exercised, probe matched nothing
-OPT-060: not exercised, probe matched nothing
-OPT-061: not exercised, probe matched nothing
-OPT-062: not exercised, probe matched nothing
-OPT-064: not exercised, probe matched nothing
-OPT-069: not exercised, probe matched nothing
-OPT-072: not exercised, probe matched nothing
-OPT-074: not exercised, probe matched nothing
-OPT-075: not exercised, probe matched nothing
-OPT-080: not exercised, probe matched nothing
-OPT-081: not exercised, probe matched nothing
-OPT-083: not exercised, probe matched nothing
