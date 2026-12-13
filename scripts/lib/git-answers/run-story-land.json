@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "9f591e4b03b9cd32",
+  "sceneHash": "932ef90e09705623",
   "scenes": {
     "removeRunState": {
       "tree": {
@@ -412,6 +412,3861 @@
           "out": "",
           "reason": "other",
           "tree": "a46bc656fef2f249"
+        }
+      ]
+    },
+    "watches": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/ccc"
+          ],
+          "ok": true,
+          "out": "53e661e3d4d76a553ea262bcfb15ddde2fef3d99",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "07612409e105fcf9fb58bc1837774551a9cfe116",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649\trefs/heads/run/w\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"P2\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'a1d3622eae4a9815f032db791194440308615649'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/ccc"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "53e661e3d4d76a553ea262bcfb15ddde2fef3d99\trefs/heads/run/w\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "53e661e3d4d76a553ea262bcfb15ddde2fef3d99",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "53e661e3d4d76a553ea262bcfb15ddde2fef3d99:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"P2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "53e661e3d4d76a553ea262bcfb15ddde2fef3d99:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '53e661e3d4d76a553ea262bcfb15ddde2fef3d99'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'a1d3622eae4a9815f032db791194440308615649'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "07612409e105fcf9fb58bc1837774551a9cfe116\trefs/heads/run/w\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "07612409e105fcf9fb58bc1837774551a9cfe116",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "07612409e105fcf9fb58bc1837774551a9cfe116:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "07612409e105fcf9fb58bc1837774551a9cfe116:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '07612409e105fcf9fb58bc1837774551a9cfe116'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "53e661e3d4d76a553ea262bcfb15ddde2fef3d99:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '53e661e3d4d76a553ea262bcfb15ddde2fef3d99'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "07612409e105fcf9fb58bc1837774551a9cfe116"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "1a9e3a94be3cfaab2740eb462e35e7740e46831c",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "1a9e3a94be3cfaab2740eb462e35e7740e46831c",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "watchesSkipped": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649\trefs/heads/run/w\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"P2\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'a1d3622eae4a9815f032db791194440308615649'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3\trefs/heads/run/w\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"P2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 0,\n            \"usd\": 0,\n            \"skipped\": \"small: $3.10, no incident\"\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'a1d3622eae4a9815f032db791194440308615649'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "3f56df1afc96a76dffc7316cbad9a7dfa0dcb1d3"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3e9b92701481c4bd3cd9da6ef3691ad9f702f4b9",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3e9b92701481c4bd3cd9da6ef3691ad9f702f4b9",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "landsCopied": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "07612409e105fcf9fb58bc1837774551a9cfe116",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "7c0b16380136edb31da3f61e2c691ee130394289"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "logs": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "195429f5a91ec8738e5d56a0a73dcdaf40f5413d",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "891de6d1f7c6400f5a0bb18f0097f3d9e45d79d2",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "891de6d1f7c6400f5a0bb18f0097f3d9e45d79d2",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "891de6d1f7c6400f5a0bb18f0097f3d9e45d79d2:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"P2\",\n        \"spent\": [\n          {\n            \"id\": \"runner-1\",\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"id\": \"runner-2\",\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "891de6d1f7c6400f5a0bb18f0097f3d9e45d79d2:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "two\nthree\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "195429f5a91ec8738e5d56a0a73dcdaf40f5413d:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "one\ntwo\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "891de6d1f7c6400f5a0bb18f0097f3d9e45d79d2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/cloud.log\ndocs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "f1a3caa1026b6ba4453a912f544c87d63d9ab05d",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "f1a3caa1026b6ba4453a912f544c87d63d9ab05d",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "mergeStops": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "7c0b16380136edb31da3f61e2c691ee130394289"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "pushRefused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "07612409e105fcf9fb58bc1837774551a9cfe116",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "7c0b16380136edb31da3f61e2c691ee130394289"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": false,
+          "out": "remote: origin takes no pushes now        \nTo <origin>\n ! [remote rejected] main -> main (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/main"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011\trefs/heads/main",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+            "8cdb64c34134ca26c46bfcbd71588849f6db6011"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "0d803bb67c61e2b7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0d803bb67c61e2b7"
+        }
+      ]
+    },
+    "liveWatcher": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "7c0b16380136edb31da3f61e2c691ee130394289:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "7c0b16380136edb31da3f61e2c691ee130394289"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "copiesFirst": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "a1d3622eae4a9815f032db791194440308615649",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "def949a853ed7c4c6131d8c30f79c4ed0f4e498b",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/ccc"
+          ],
+          "ok": true,
+          "out": "59ce5f4f0f60b76517ca5b8c71b6da6a1aeccf39",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/ddd"
+          ],
+          "ok": true,
+          "out": "0591538b974086e4af63c6d00cdfd72e355d5dca",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "def949a853ed7c4c6131d8c30f79c4ed0f4e498b",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "def949a853ed7c4c6131d8c30f79c4ed0f4e498b:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"P2\",\n        \"spent\": [\n          {\n            \"id\": \"runner-1\",\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"id\": \"runner-2\",\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "def949a853ed7c4c6131d8c30f79c4ed0f4e498b:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'def949a853ed7c4c6131d8c30f79c4ed0f4e498b'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a1d3622eae4a9815f032db791194440308615649:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'a1d3622eae4a9815f032db791194440308615649'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "def949a853ed7c4c6131d8c30f79c4ed0f4e498b"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "746ba91d5b74559c48e43a1eb258c39b84a0a1d0",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "746ba91d5b74559c48e43a1eb258c39b84a0a1d0",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/ccc"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "59ce5f4f0f60b76517ca5b8c71b6da6a1aeccf39",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "59ce5f4f0f60b76517ca5b8c71b6da6a1aeccf39:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/ddd"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "0591538b974086e4af63c6d00cdfd72e355d5dca",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "0591538b974086e4af63c6d00cdfd72e355d5dca:docs/plans/run-state/w/record.json"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/record.json' does not exist in '0591538b974086e4af63c6d00cdfd72e355d5dca'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "keepsSpent": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "d8c061c6ad332dfbfd9268a21b55e2c41429b62f",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "7b1c80c097a49b057e100bc1369618e14e727a4b",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "d8c061c6ad332dfbfd9268a21b55e2c41429b62f"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "d8c061c6ad332dfbfd9268a21b55e2c41429b62f",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "7b1c80c097a49b057e100bc1369618e14e727a4b",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "7b1c80c097a49b057e100bc1369618e14e727a4b:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"P2\",\n        \"spent\": [\n          {\n            \"id\": \"runner-1\",\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"id\": \"runner-2\",\n            \"step\": \"retro\",\n            \"points\": 1\n          },\n          {\n            \"id\": \"runner-3\",\n            \"step\": \"retro\",\n            \"points\": 2\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "7b1c80c097a49b057e100bc1369618e14e727a4b:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '7b1c80c097a49b057e100bc1369618e14e727a4b'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "d8c061c6ad332dfbfd9268a21b55e2c41429b62f:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'd8c061c6ad332dfbfd9268a21b55e2c41429b62f'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "9536d7cb4a1176ce60069db5ccb7f328e6b0270b",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "9536d7cb4a1176ce60069db5ccb7f328e6b0270b",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "racing": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "7c0b16380136edb31da3f61e2c691ee130394289:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "7c0b16380136edb31da3f61e2c691ee130394289"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289\trefs/heads/run/w\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "resumes": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-b",
+            "run/w",
+            "<root>/.claude/worktrees/w",
+            "7c0b16380136edb31da3f61e2c691ee130394289"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json\n",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/w",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "7c0b16380136edb31da3f61e2c691ee130394289",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "3f06b2d561c610a7c502b6f6a421793c0bba73ce",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "confirms": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "7c0b16380136edb31da3f61e2c691ee130394289",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/main"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011\trefs/heads/main",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "claim": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "claimOnOrigin": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60\trefs/heads/run/w",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "claimPushRefused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": false,
+          "out": "remote: origin takes no pushes now        \nTo <origin>\n ! [remote rejected] main -> main (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/main"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011\trefs/heads/main",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "cc9449652204b649c4791dea5d5815a59debaed3",
+            "8cdb64c34134ca26c46bfcbd71588849f6db6011"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "claimMergeFails": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "6d274ae24c39d325379710c65c8cb2da78749b60",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "claimRetro": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "cc9449652204b649c4791dea5d5815a59debaed3",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
         }
       ]
     }
