@@ -1,0 +1,119 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "67a965891323f6d4",
+  "scenes": {
+    "claim": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "noStore": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "outside": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

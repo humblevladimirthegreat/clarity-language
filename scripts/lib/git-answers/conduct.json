@@ -1,0 +1,40 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "9bcd27587764e951",
+  "scenes": {
+    "units": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/a",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    }
+  }
+}

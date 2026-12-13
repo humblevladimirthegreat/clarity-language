@@ -1,0 +1,543 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "154d627a9556efe6",
+  "scenes": {
+    "calls": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "data/a.json": "x\n",
+          "docs/grammar/a.md": "x\n",
+          "docs/meta/procedures/things.md": "# Things\n\nThe core.\n\n## Editing things\n<!-- when: edits=src/things/**; runs=things-check -->\n\nRun the things check.\n\n### A detail\n\nMind the detail.\n\n## Untagged\n\nNever matched.\n",
+          "src/other.ts": "x\n",
+          "src/things/a.ts": "x\n",
+          "src/x.test.ts": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "7e03ab78d3f7283a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "7e03ab78d3f7283a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "7e03ab78d3f7283a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "7e03ab78d3f7283a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "7e03ab78d3f7283a"
+        }
+      ]
+    },
+    "outside": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "decide": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "data/a.json": "x\n",
+          "docs/grammar/a.md": "x\n",
+          "docs/meta/procedures/things.md": "# Things\n\nThe core.\n\n## Editing things\n<!-- when: edits=src/things/**; runs=things-check -->\n\nRun the things check.\n\n### A detail\n\nMind the detail.\n\n## Untagged\n\nNever matched.\n",
+          "src/other.ts": "x\n",
+          "src/things/a.ts": "x\n",
+          "src/x.test.ts": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "7e03ab78d3f7283a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "7e03ab78d3f7283a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "bc76514e49ca9abb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "bc76514e49ca9abb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "bc76514e49ca9abb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "bc76514e49ca9abb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "bc76514e49ca9abb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "bc76514e49ca9abb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "11cfe981b8a2ed1e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "11cfe981b8a2ed1e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "c0c501e6aa74c925"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "c0c501e6aa74c925"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "c0c501e6aa74c925"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "c0c501e6aa74c925"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "2fb184a2ee4cf894"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "2fb184a2ee4cf894"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "223a7e96abdd9312"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "223a7e96abdd9312"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "223a7e96abdd9312"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "223a7e96abdd9312"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "f379ed6ef6dc5abe"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "f379ed6ef6dc5abe"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "f379ed6ef6dc5abe"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "f379ed6ef6dc5abe"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/data",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "f379ed6ef6dc5abe"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "f379ed6ef6dc5abe"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/docs/grammar",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "0a71cfc88f30e120"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "0a71cfc88f30e120"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "1fc7808d20599c23"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "1fc7808d20599c23"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "c8e7499c2d508970"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "c8e7499c2d508970"
+        }
+      ]
+    }
+  }
+}

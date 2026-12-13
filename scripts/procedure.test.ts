@@ -4,63 +4,21 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { gitCalls, mockGit } from "./lib/git-mock.ts";
+import type { GitRun } from "./lib/git-run.ts";
+import { replay } from "./lib/git-replay.ts";
+import { PAGES, PLAIN, SCENES, THINGS, THINGS_FILE } from "./lib/git-scenes/procedure.ts";
 import { tokensOf } from "./outline.ts";
 import { deliver, runProcedure } from "./procedure.ts";
 
-const THINGS = [
-  "# Things",
-  "",
-  "| Task | When |",
-  "|------|------|",
-  "| `write` | You write a thing. |",
-  "| `sort` | You sort things. |",
-  "",
-  "## Steps",
-  "",
-  "Always do this.",
-  "",
-  "## Writing",
-  '<a id="write-it"></a>',
-  "<!-- when: task=write; edits=docs/things/** -->",
-  "",
-  "How to write.",
-  "",
-  "### Fields",
-  "",
-  "Field rules.",
-  "",
-  "## Sorting",
-  "<!-- when: task=sort; runs=sorter -->",
-  "",
-  "How to sort.",
-  "",
-].join("\n");
-
-/** Tagged with no task table; its last comment is a tag problem on line 13. */
-const OTHER = ["# Other", "", "## Notes", "", "Core notes.", "", "## Tools", "<!-- when: runs=sorter -->", "", "Tool notes.", "", "## Broken", "<!-- when: reads=x -->", "", "Text.", ""].join("\n");
-
-const PLAIN = ["# Plain", "", "## One", "", "Text.", ""].join("\n");
-
 const root = mkdtempSync(join(tmpdir(), "procedure-"));
 after(() => rmSync(root, { recursive: true, force: true }));
-const pages: Record<string, string> = {
-  "docs/meta/procedures/things.md": THINGS,
-  "docs/meta/other.md": OTHER,
-  "docs/meta/plain.md": PLAIN,
-  // Not a meta page: `--edits` and `--runs` never read it.
-  "docs/guide/stray.md": "# Stray\n\n## Tools\n<!-- when: runs=sorter -->\n\nStray notes.\n",
-};
-for (const [file, text] of Object.entries(pages)) {
+for (const [file, text] of Object.entries(PAGES)) {
   mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), text);
 }
-// `--edits` and `--runs` list the meta pages git tracks (`loadMetaPages`): a mocked git lists them, the stray page too.
-const LISTED = `${Object.keys(pages).sort().join("\0")}\0`;
-const lsFiles = () => mockGit({ "ls-files": LISTED });
-
-const run = (...args: string[]) => runProcedure(args, root, lsFiles());
-const THINGS_FILE = "docs/meta/procedures/things.md";
+/** A call that names a page asks git nothing; `--edits` and `--runs` are replayed (`git-scenes/procedure.ts`). */
+const noGit: GitRun = () => assert.fail("a call that names a page asks git nothing");
+const run = (...args: string[]) => runProcedure(args, root, noGit);
 const SORTING = tokensOf(["## Sorting", "", "How to sort.", ""].join("\n"));
 const WRITING = tokensOf(["## Writing", '<a id="write-it"></a>', "", "How to write.", ""].join("\n")) + tokensOf(["### Fields", "", "Field rules.", ""].join("\n"));
 const STEPS = tokensOf(["## Steps", "", "Always do this.", ""].join("\n"));
@@ -155,8 +113,10 @@ describe("procedure PAGE#ID…", () => {
 });
 
 describe("procedure --edits FILE… --runs SCRIPT…", () => {
+  const listed = () => replay(SCENES, "listed").result;
+
   it("prints the matched sections of every tagged meta page, each under a line naming it and before its left-out list", () => {
-    const { lines, code } = run("--edits", "src/a.ts", "docs/things/a.md", "--runs", "sorter");
+    const { lines, code } = listed().both;
     assert.equal(code, 0);
     const heads = lines.filter((line) => /^docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
     assert.deepEqual(heads.map((line) => line.split(":")[0]), ["docs/meta/other.md", THINGS_FILE]);
@@ -170,31 +130,19 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
   });
 
   it("matches by a script alone from the meta pages git lists, and reports their tag problems", () => {
-    const listing = lsFiles();
-    const { lines, errors } = runProcedure(["--runs", "sorter"], root, listing);
+    const { lines, errors } = listed().script;
     assert.deepEqual([lines.includes("How to sort."), lines.includes("How to write.")], [true, false]);
     assert.deepEqual(errors, [TAG_PROBLEM]);
-    assert.deepEqual(gitCalls(listing), ["ls-files -z -- AGENTS.md :(glob).claude/agents/*.md :(glob)docs/meta/*.md :(glob)docs/meta/procedures/*.md"]);
   });
 
   it("reads the pages git tracks, not an untracked one beside them", () => {
-    const repo = mkdtempSync(join(tmpdir(), "procedure-repo-"));
-    try {
-      for (const file of [THINGS_FILE, "docs/meta/untracked.md"]) {
-        mkdirSync(dirname(join(repo, file)), { recursive: true });
-        writeFileSync(join(repo, file), file === THINGS_FILE ? THINGS : OTHER);
-      }
-      // What git lists with things.md added and untracked.md not; lint-meta-docs.test parses the repo's own real listing.
-      const { lines, errors } = runProcedure(["--runs", "sorter"], repo, mockGit({ "ls-files": `${THINGS_FILE}\0` }));
-      assert.deepEqual(errors, []);
-      assert.equal(lines[0]!.startsWith(`${THINGS_FILE}: 1 section for these files and scripts, `), true);
-    } finally {
-      rmSync(repo, { recursive: true, force: true });
-    }
+    const { lines, errors } = replay(SCENES, "untracked").result;
+    assert.deepEqual(errors, []);
+    assert.equal(lines[0]!.startsWith(`${THINGS_FILE}: 1 section for these files and scripts, `), true);
   });
 
   it("prints one line when nothing matches", () => {
-    assert.deepEqual(run("--edits", "src/a.ts").lines, ["No tagged section's `edits` or `runs` matches these files and scripts"]);
+    assert.deepEqual(listed().none.lines, ["No tagged section's `edits` or `runs` matches these files and scripts"]);
   });
 });
 
