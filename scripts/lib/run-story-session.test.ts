@@ -209,7 +209,7 @@ describe("run-story --session", () => {
 });
 
 describe("run-story --session's session id", () => {
-  it("is RUN_STORY_SESSION alone, when it names a transcript of the repo's main checkout or one of its worktrees", () => {
+  it("is RUN_STORY_SESSION alone, when it names a transcript of the repo's main checkout or one of its worktrees; never guesses: unset or naming no transcript is a reason, not an id", () => {
     const projects = mkdtempSync(join(tmpdir(), "session-projects-"));
     try {
       const main = "/work/repo";
@@ -219,20 +219,9 @@ describe("run-story --session's session id", () => {
       writeFileSync(join(projects, "-work-repo--claude-worktrees-a", "in-worktree.jsonl"), "");
       assert.equal(sessionId(main, { RUN_STORY_SESSION: "newest" }, projects), "newest");
       assert.equal(sessionId(main, { RUN_STORY_SESSION: " in-worktree " }, projects), "in-worktree");
-    } finally {
-      rmSync(projects, { recursive: true, force: true });
-    }
-  });
-
-  it("never guesses: unset or naming no transcript is a reason, not an id", () => {
-    const projects = mkdtempSync(join(tmpdir(), "session-projects-"));
-    try {
-      mkdirSync(join(projects, "-work-repo"));
-      writeFileSync(join(projects, "-work-repo", "newest.jsonl"), "");
-      const unset = sessionId("/work/repo", {}, projects);
-      assert.match((unset as { why: string }).why, /^RUN_STORY_SESSION is unset/);
-      assert.match((sessionId("/work/repo", { RUN_STORY_SESSION: "  " }, projects) as { why: string }).why, /is unset/);
-      assert.match((sessionId("/work/repo", { RUN_STORY_SESSION: "gone" }, projects) as { why: string }).why, /names no session of this repo: there is no gone\.jsonl/);
+      assert.match((sessionId(main, {}, projects) as { why: string }).why, /^RUN_STORY_SESSION is unset/);
+      assert.match((sessionId(main, { RUN_STORY_SESSION: "  " }, projects) as { why: string }).why, /is unset/);
+      assert.match((sessionId(main, { RUN_STORY_SESSION: "gone" }, projects) as { why: string }).why, /names no session of this repo: there is no gone\.jsonl/);
     } finally {
       rmSync(projects, { recursive: true, force: true });
     }

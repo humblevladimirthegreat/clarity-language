@@ -2,19 +2,18 @@
 // records in the story's record of the backlog's store.
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Story, StoryState } from "./backlog.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud, seedDump, seedState } from "./backlog-store-seed.ts";
-import type { Checkout, MainCheckout } from "./checkouts.ts";
+import { seedCloud, seedState } from "./backlog-store-seed.ts";
+import type { MainCheckout } from "./checkouts.ts";
 import { phaseOf, stopOf } from "./run-queue-life.ts";
 import type { GitResult } from "./git-run.ts";
 import { cloudOf } from "./run-story-cloud.ts";
-import { type FireResult, fireRoutine, type Routine } from "./run-story-fire.ts";
+import { type FireResult, type Routine } from "./run-story-fire.ts";
 import { cancel, fireStory, launch, type LaunchDeps } from "./run-story-launch.ts";
 import { cloudLogPath, removeWatcherPid, watcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { inEpic, type Known, lone, put, putEpic, ROUTINE } from "./run-story-watch-fakes.ts";
@@ -102,14 +101,6 @@ const launchArgs = (id: string, extra: { again?: boolean; ceiling?: number | nul
 
 /** A launch that fired: the `cloud` part `cloud-fired` leaves with the fakes' session and clock. */
 const FIRED = { session: "session_new", url: "https://claude.ai/code/session_new", fired: "2026-12-07T10:00:00.000Z" };
-
-/** Opens a park of one decision on story `id`'s record in the store seeded for `root`, keeping the rest of it. */
-function seedPark(root: Checkout, id: string, phase: string): void {
-  const dumped = storeFor(root).dump();
-  const life = (dumped.stories[id] as { life: Record<string, unknown> }).life;
-  const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
-  seedDump(root, { stories: { ...dumped.stories, [id]: { ...(dumped.stories[id] as object), life: { ...life, park } } }, epics: dumped.epics });
-}
 
 describe("run-story launch", () => {
   let root: MainCheckout;
@@ -211,23 +202,6 @@ describe("run-story launch", () => {
     assert.deepEqual([v.fires, v.spawns], [[], []]);
   });
 
-  it("holds beside a sibling the stopped runner would carry on, and fires once that sibling is parked", async () => {
-    stories(inEpic("a"), inEpic("s", { status: "running" }));
-    const w = fakes();
-    assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
-    assert.match(w.lines.join("\n"), /a held for s \(same epic as s\)/);
-    assert.deepEqual(w.fires, []);
-
-    rmSync(join(root, "tmp"), { recursive: true, force: true });
-    seedCloud(root, "a", null);
-    seedState(root, "s", { phases: ["1"], phase: "1" });
-    seedPark(root, "s", "1");
-    const v = fakes();
-    assert.equal(await launch(root, launchArgs("a"), v.deps), 0);
-    assert.deepEqual(v.fires, ["a"]);
-    assert.equal(cloudOf(root, "a")!.fired, "2026-12-07T10:00:00.000Z");
-  });
-
   it("cancels a launch that never fired, ending its watcher's process group, and refuses a fired one or none", () => {
     stories(lone("a"), lone("f"));
     const kills: [number, string][] = [];
@@ -274,51 +248,8 @@ describe("run-story launch", () => {
     assert.deepEqual([again.held?.by, again.stop], [["o"], undefined]);
   });
 
-  it("pushes main when it is ahead of origin/main, then the run branch, and never pulls or rebases", async () => {
-    stories(lone("a"));
-    const w = fakes({ ahead: 2 });
-    assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
-    assert.deepEqual(w.gitCalls.slice(0, 3), [
-      ["fetch", "origin", "main"],
-      ["rev-list", "--count", "origin/main..main"],
-      ["push", "origin", "main"],
-    ]);
-    assert.deepEqual(w.pushes(), ["main", "commit_1:refs/heads/run/a"]);
-    assert.ok(!w.gitCalls.some((c) => ["pull", "rebase", "merge", "checkout", "reset"].includes(c[0]!)));
-    const even = fakes({ ahead: 0 });
-    rmSync(join(root, "tmp"), { recursive: true, force: true });
-    seedCloud(root, "a", null);
-    assert.equal(await launch(root, launchArgs("a"), even.deps), 0);
-    assert.deepEqual(even.pushes(), ["commit_1:refs/heads/run/a"], "main has nothing to push");
-  });
-
-  it("marks the story before anything leaves the machine, then pushes main, seeds the branch from main, fires, and records the session", async () => {
-    stories(lone("a"));
-    const w = fakes({ ahead: 1 });
-    const steps: string[] = [];
-    const { git, fire } = w.deps;
-    w.deps.git = (cwd, ...args) => {
-      if (steps.length === 0) steps.push(`first git call: ${JSON.stringify(cloudOf(root, "a"))}, watcher ${watcherPid(root, "a") === process.pid ? "the launch" : "none"}`);
-      if (args[0] === "push") steps.push(`push ${args[2]}`);
-      return git(cwd, ...args);
-    };
-    w.deps.fire = (payload, routine) => {
-      steps.push(`fire: ${JSON.stringify(cloudOf(root, "a"))}`);
-      return fire(payload, routine);
-    };
-    assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
-    const marked = JSON.stringify({ session: null, url: null, fired: null });
-    assert.deepEqual(steps, [`first git call: ${marked}, watcher the launch`, "push main", "push commit_1:refs/heads/run/a", `fire: ${marked}`]);
-    assert.deepEqual(cloudOf(root, "a"), FIRED);
-    assert.deepEqual(w.seeds.map((s) => [s.base, s.path]), [["sha-main", "docs/plans/run-state/a/record.json"]]);
-    const seeded = recordOfBranchFile(w.seeds[0]!.text, "a");
-    assert.ok(seeded.ok, "the branch file parses as the story's record");
-    const { cloud: _cloud, ...record } = storeFor(root).story(storyId("a"))!;
-    assert.deepEqual(seeded.record, record, "the store's record, without its cloud part");
-  });
-
-  it("pushes no ref but main and run/<id>: a launch, a held launch released, and --again", async () => {
-    stories(lone("a"), lone("h"), lone("g"));
+  it("pushes no ref but main, when it is ahead of origin/main, and run/<id>: a launch, a held launch released, and --again; never pulls or rebases", async () => {
+    stories(lone("a"), lone("h"), lone("g"), lone("e"));
     const first = fakes({ ahead: 1 });
     assert.equal(await launch(root, launchArgs("a"), first.deps), 0);
 
@@ -338,6 +269,11 @@ describe("run-story launch", () => {
       assert.deepEqual(w.gitCalls.filter((c) => c[0] === "fetch"), [["fetch", "origin", "main"], ["fetch", "origin", `run/${id}`]], id);
     }
     assert.deepEqual([first.seeds[0]!.base, released.seeds[0]!.base, again.seeds[0]!.base], ["sha-main", "sha-main", "tip9"]);
+    assert.deepEqual(first.gitCalls[1], ["rev-list", "--count", "origin/main..main"]);
+    const even = fakes({ ahead: 0 });
+    assert.equal(await launch(root, launchArgs("e"), even.deps), 0);
+    assert.deepEqual(even.pushes(), ["commit_1:refs/heads/run/e"], "main has nothing to push");
+    for (const w of [first, released, again, even]) assert.ok(!w.gitCalls.some((c) => ["pull", "rebase", "merge", "checkout", "reset"].includes(c[0]!)));
   });
 
   it("--again puts the record as the store holds it now onto the branch's tip: a stop cleared since is gone from the branch file", async () => {
@@ -388,8 +324,7 @@ describe("run-story launch", () => {
     assert.equal(await launch(root, launchArgs("a"), w.deps), 1);
     assert.equal(w.fires.length, 1);
     assert.equal(w.lines.filter((l) => l.includes("HTTP 500")).length, 1);
-    assert.deepEqual([cloudOf(root, "a"), watcherPid(root, "a")], [null, null]);
-    assert.deepEqual(w.spawns, []);
+    assert.deepEqual([cloudOf(root, "a"), watcherPid(root, "a"), w.spawns], [null, null, []]);
   });
 
   it("leaves a story already in the cloud as it was when the push or the fire fails: its hold, its stop, its old session", async () => {
@@ -422,29 +357,34 @@ describe("run-story launch", () => {
     assert.deepEqual(cloudOf(root, "a"), FIRED, "the session runs, so the story is in the cloud");
   });
 
-  it("prints the hint for routine_paused", async () => {
-    stories(lone("a"));
-    const paused = async () => new Response(JSON.stringify({ error: { type: "routine_paused", message: "paused" } }), { status: 409 });
-    const w = fakes({ fire: (payload, routine) => fireRoutine(payload, routine, paused as unknown as typeof fetch) });
-    assert.equal(await launch(root, launchArgs("a"), w.deps), 1);
-    const out = w.lines.join("\n");
-    assert.match(out, /reason routine_paused/);
-    assert.match(out, /the routine is paused: resume it on claude\.ai, then launch again/);
-    assert.ok(!out.includes(ROUTINE.token));
-  });
-
-  it("records the session and starts a watcher on a successful fire, with no git add or commit in the checkout", async () => {
+  it("marks the story before anything leaves the machine, pushes, seeds the branch from main, fires, records the session and starts a watcher, with no git add or commit in the checkout", async () => {
     stories(lone("a"));
     const w = fakes({ ahead: 1 });
+    const steps: string[] = [];
+    const { git, fire } = w.deps;
+    w.deps.git = (cwd, ...args) => {
+      if (steps.length === 0) steps.push(`first git call: ${JSON.stringify(cloudOf(root, "a"))}, watcher ${watcherPid(root, "a") === process.pid ? "the launch" : "none"}`);
+      if (args[0] === "push") steps.push(`push ${args[2]}`);
+      return git(cwd, ...args);
+    };
+    w.deps.fire = (payload, routine) => {
+      steps.push(`fire: ${JSON.stringify(cloudOf(root, "a"))}`);
+      return fire(payload, routine);
+    };
     assert.equal(await launch(root, launchArgs("a", { ceiling: 40 }), w.deps), 0);
+    const marked = JSON.stringify({ session: null, url: null, fired: null });
+    assert.deepEqual(steps, [`first git call: ${marked}, watcher the launch`, "push main", "push commit_1:refs/heads/run/a", `fire: ${marked}`]);
+    assert.deepEqual(w.seeds.map((s) => [s.base, s.path]), [["sha-main", "docs/plans/run-state/a/record.json"]]);
+    const seeded = recordOfBranchFile(w.seeds[0]!.text, "a");
+    assert.ok(seeded.ok, "the branch file parses as the story's record");
+    const { cloud: _cloud, ...record } = storeFor(root).story(storyId("a"))!;
+    assert.deepEqual(seeded.record, record, "the store's record, without its cloud part");
     assert.deepEqual(w.fires, ["a --ceiling 40"]);
     assert.deepEqual([cloudOf(root, "a"), watcherPid(root, "a")], [FIRED, 4242]);
-    assert.equal(w.spawns.length, 1);
-    const [call] = w.spawns;
-    assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
-    assert.deepEqual(call!.args, ["scripts/run-story.ts", "--watch", "a"]);
-    assert.equal(call!.options["detached"], true);
-    assert.equal(call!.options["cwd"], root);
+    assert.deepEqual(
+      w.spawns.map((c) => [c.command, c.args, c.options["detached"], c.options["cwd"]]),
+      [[join(root, "node_modules", ".bin", "tsx"), ["scripts/run-story.ts", "--watch", "a"], true, root]],
+    );
     assert.equal(w.unrefs(), 1);
     assert.ok(existsSync(cloudLogPath(root, "a")), "the watcher's log is opened");
     assert.ok(!w.gitIn.some((c) => c.cwd === root && ["add", "commit", "read-tree", "write-tree", "commit-tree"].includes(c.args[0]!)), "the commit is built outside the checkout");

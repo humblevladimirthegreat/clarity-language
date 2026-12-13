@@ -21,6 +21,12 @@ describe("run-story-claim", () => {
     assert.equal(ago(at(50 * 3_600_000), NOW), "2 days ago");
   });
 
+  it("prints one line per claim, or none", () => {
+    assert.deepEqual(claimLines([], NOW), ["session: none"]);
+    const view: ClaimView = { id: "a", sessions: ["s1"], claimed: at(STALE_MS * 2), worktree: ".claude/worktrees/a", active: null, stale: true, tip: null, forced: { by: ["b"], why: "b is idle" }, stop: "verify failed" };
+    assert.deepEqual(claimLines([view], NOW), [`session: a sessions s1, claimed ${view.claimed}, no activity seen, stale, branch missing, forced beside b (b is idle), stop: verify failed`]);
+  });
+
   it("reads activity from the newest transcript of the claim's sessions, subagents included", () => {
     const projects = mkdtempSync(join(tmpdir(), "claim-projects-"));
     try {
@@ -40,11 +46,5 @@ describe("run-story-claim", () => {
     } finally {
       rmSync(projects, { recursive: true, force: true });
     }
-  });
-
-  it("prints one line per claim, or none", () => {
-    assert.deepEqual(claimLines([], NOW), ["session: none"]);
-    const view: ClaimView = { id: "a", sessions: ["s1"], claimed: at(STALE_MS * 2), worktree: ".claude/worktrees/a", active: null, stale: true, tip: null, forced: { by: ["b"], why: "b is idle" }, stop: "verify failed" };
-    assert.deepEqual(claimLines([view], NOW), [`session: a sessions s1, claimed ${view.claimed}, no activity seen, stale, branch missing, forced beside b (b is idle), stop: verify failed`]);
   });
 });

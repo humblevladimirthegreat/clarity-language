@@ -18,17 +18,11 @@ const R1 = { used: 10, resets_at: "2026-12-14T00:00:00.000Z" };
 const R2 = { used: 12, resets_at: "2026-12-14T00:00:00.000Z" };
 
 describe("sessionBuildSpentEntry", () => {
-  it("counts its phase above the session-build entries, and takes the claim's reading as before", () => {
+  it("counts its phase above the session-build entries, takes the claim's reading as before, leaves out what is null and floors usd at 0", () => {
     const spent = [{ usd: 5 }, { usd: 2, sessionBuild: true as const }, { usd: 1, sessionBuild: true as const }];
     assert.deepEqual(sessionBuildSpentEntry(spent, { reading: R1 }, R2, 10), { step: "phase 3", before: R1, after: R2, usd: 7, sessionBuild: true });
-  });
-
-  it("leaves out before, after and usd when null", () => {
     assert.deepEqual(sessionBuildSpentEntry([], { reading: null }, null, null), { step: "phase 1", sessionBuild: true });
-  });
-
-  it("floors usd at 0", () => {
-    assert.equal(sessionBuildSpentEntry([{ usd: 4, sessionBuild: true }], { reading: null }, null, 3).usd, 0);
+    assert.deepEqual(sessionBuildSpentEntry([{ usd: 4, sessionBuild: true }], { reading: null }, null, 3), { step: "phase 2", usd: 0, sessionBuild: true });
   });
 });
 

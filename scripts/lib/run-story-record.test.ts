@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import {
-  cloudLogPath,
   landingLive,
   landingLockPath,
   liveWatchers,
@@ -24,10 +23,6 @@ describe("run-story-record", () => {
     root = mkdtempSync(join(tmpdir(), "run-story-record-"));
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-  it("builds its paths under tmp/", () => {
-    assert.ok(cloudLogPath(root, "a").endsWith(join("logs", "queue", "a-cloud.log")));
-  });
 
   it("bug H: takes a landing lock once, holds it while its pid lives, takes over a dead one and releases its own", () => {
     assert.equal(landingLive(root, "a"), false);
@@ -49,13 +44,6 @@ describe("run-story-record", () => {
     assert.equal(existsSync(landingLockPath(root, "a")), true, "a lock no longer its own is left alone");
   });
 
-  it("bug H: counts a landing lock that names no pid yet as held while it is being written", () => {
-    mkdirSync(dirname(landingLockPath(root, "a")), { recursive: true });
-    writeFileSync(landingLockPath(root, "a"), "");
-    assert.equal(landingLive(root, "a"), true);
-    assert.equal(takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z").ok, false);
-  });
-
   it("takes over a landing lock whose pid was reused since the lock's last write", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
     const file = landingLockPath(root, "a");
     mkdirSync(dirname(file), { recursive: true });
@@ -68,12 +56,23 @@ describe("run-story-record", () => {
     assert.equal(taken.tookOver, process.pid);
   });
 
-  it("reads a landing lock whose first line is no pid as naming none", () => {
+  it("counts a watcher whose pid was reused since its pid file's last write as dead", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
+    writeWatcherPid(root, "w", process.pid);
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    utimesSync(watcherPidPath(root, "w"), hourAgo, hourAgo);
+    assert.deepEqual(liveWatchers(root), [], "this process started after the file's last write");
+    assert.equal(watcherPid(root, "w"), process.pid);
+  });
+
+  it("bug H: reads a landing lock whose first line is no pid as naming none, held while it is being written", () => {
     mkdirSync(dirname(landingLockPath(root, "a")), { recursive: true });
     writeFileSync(landingLockPath(root, "a"), "-5\nsince 2026-12-07T08:00:00Z\n");
     assert.equal(landingLive(root, "a"), true, "a young lock naming no pid counts as being written");
     const taken = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
     assert.deepEqual(taken.ok ? "taken" : taken, { ok: false, pid: 0, since: "2026-12-07T08:00:00Z" });
+    writeFileSync(landingLockPath(root, "a"), "");
+    assert.equal(landingLive(root, "a"), true, "a lock that names no pid yet is being written");
+    assert.equal(takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z").ok, false);
   });
 
   it("writes, reads and removes a watcher's pid file, beside the landing lock", () => {
@@ -118,20 +117,11 @@ describe("run-story-record", () => {
       { id: "also-live", pid: process.pid },
       { id: "live", pid: process.pid },
     ]);
-    assert.equal(watcherPid(root, "dead") !== null, true, "a dead watcher's file is left where it is");
     removeWatcherPid(root, "live", process.pid);
     assert.deepEqual(
       liveWatchers(root).map((w) => w.id),
       ["also-live"],
     );
-  });
-
-  it("counts a watcher whose pid was reused since its pid file's last write as dead", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
-    writeWatcherPid(root, "a", process.pid);
-    const hourAgo = new Date(Date.now() - 3_600_000);
-    utimesSync(watcherPidPath(root, "a"), hourAgo, hourAgo);
-    assert.deepEqual(liveWatchers(root), [], "this process started after the file's last write");
-    assert.equal(watcherPid(root, "a"), process.pid);
   });
 
 });

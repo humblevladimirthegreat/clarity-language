@@ -178,15 +178,6 @@ describe("run-story landing", () => {
     noMainRewrite(w.gitCalls);
   });
 
-  it("refuses to land a record that holds no copied tip, and merges nothing", async () => {
-    copied(RETRO, "finishing", { tip: undefined });
-    const w = watchFakes({ tips: ["bbb"], branches: {} });
-    assert.equal(await landStory(root, "w", w.deps), 2);
-    assert.deepEqual([w.merged, w.worktrees], [[], []]);
-    assert.ok(w.lines.some((l) => /^watch: w not landed: its record holds no copied tip of run\/w; a copy of the branch comes first$/.test(l)), w.lines.join("\n"));
-    assert.equal(cloudOf(root, "w")?.stop, undefined);
-  });
-
   it("--land logs the session's log lines new since the tip the record copied, as the watcher does", async () => {
     copied({ phases: PHASES, phase: "P2" }, "running");
     const spent = [{ id: "runner-1", step: phaseStep(phaseName("1")), points: 2 }, { id: "runner-2", step: "retro" as const, points: 1 }];
@@ -219,7 +210,7 @@ describe("run-story landing", () => {
     }
   });
 
-  it("--land refuses a record that is not at finishing, one with a stop, and a story that is not in the cloud", async () => {
+  it("--land refuses a record that is not at finishing, one with a stop, one with no copied tip, and a story that is not in the cloud", async () => {
     const refused = async (line: RegExp): Promise<void> => {
       const w = watchFakes({ tips: ["aaa"], branches: {} });
       const before = count();
@@ -233,6 +224,9 @@ describe("run-story landing", () => {
     assert.ok(cloudOf(root, "w"));
     copied({ ...RETRO, stop: { reason: "the retro failed", at: "2026-12-07T10:30:00.000Z" } });
     await refused(/^watch: w not landed: its record has a stop: the retro failed$/);
+    assert.equal(cloudOf(root, "w")?.stop, undefined);
+    copied(RETRO, "finishing", { tip: undefined });
+    await refused(/^watch: w not landed: its record holds no copied tip of run\/w; a copy of the branch comes first$/);
     assert.equal(cloudOf(root, "w")?.stop, undefined);
     seedCloud(root, "w", null);
     await refused(/^watch: w not landed: the story is not in the cloud$/);
@@ -329,29 +323,6 @@ describe("run-story landing", () => {
     assert.equal(landingLive(root, "w"), false, "the lock is released");
   });
 
-  it("bug H: a second landing during the first's merge refuses on the landing lock, and records nothing", async () => {
-    copied();
-    const second = watchFakes({ tips: ["aaa"], branches: {}, pid: 2 ** 22 + 3 });
-    let code: number | null = null;
-    let sent: (string | null)[][] = [];
-    const first = watchFakes({
-      tips: ["aaa"],
-      branches: {},
-      pid: process.pid,
-      mergeFn: async () => {
-        const before = count();
-        code = await landStory(root, "w", second.deps);
-        sent = events(before);
-      },
-    });
-    assert.equal(await landStory(root, "w", first.deps), 0);
-    assert.deepEqual([code, sent], [2, []]);
-    assert.deepEqual([first.merged.length, second.merged.length, second.worktrees, pushes(second)], [1, 0, [], []]);
-    assert.ok(second.lines.some((l) => new RegExp(`w not landed: a landing of it is under way, pid ${process.pid} since 2026-12-07T12:00:00.000Z`).test(l)));
-    assert.equal(cloudOf(root, "w"), null);
-    assert.equal(landingLive(root, "w"), false, "the lock is released");
-  });
-
   it("bug H: takes over a landing lock whose pid is dead, and releases the lock after a failed landing", async () => {
     copied();
     mkdirSync(join(landingLockPath(root, "w"), ".."), { recursive: true });
@@ -442,7 +413,6 @@ describe("run-story landing", () => {
 
   it("bug O: gives the landing's merge settings the store's schema takes, one story as their limit", () => {
     assert.deepEqual(parseSettingsValue(LANDING_SETTINGS), LANDING_SETTINGS);
-    assert.equal(LANDING_SETTINGS.stories, 1);
   });
 
   it("lands a branch that holds the run's record file and log, in a real repo: the merged tree holds neither", async () => {

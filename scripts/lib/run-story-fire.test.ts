@@ -23,24 +23,20 @@ describe("run-story fire", () => {
   const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 
-  it("posts the payload to the routine's fire URL with its headers", async () => {
+  it("posts the payload to the routine's fire URL with its headers, and returns the session id and url", async () => {
     const { fetchFn, calls } = fakeFetch(() => json(200, { type: "routine_fire", claude_code_session_id: "s1", claude_code_session_url: "https://claude.ai/code/s1" }));
-    await fireRoutine("foo-bar --ceiling 12", routine, fetchFn);
-    assert.equal(calls.length, 1);
-    const [call] = calls as [Call];
-    assert.equal(call.url, "https://api.anthropic.com/v1/claude_code/routines/trig_01abc/fire");
-    assert.equal(call.init.method, "POST");
-    assert.deepEqual(call.init.headers, {
-      Authorization: "Bearer sk-ant-oat01-secret-token",
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    });
-    assert.deepEqual(JSON.parse(String(call.init.body)), { text: "foo-bar --ceiling 12" });
-  });
-
-  it("returns the session id and url on success", async () => {
-    const { fetchFn } = fakeFetch(() => json(200, { type: "routine_fire", claude_code_session_id: "s1", claude_code_session_url: "https://claude.ai/code/s1" }));
-    assert.deepEqual(await fireRoutine("foo", routine, fetchFn), { ok: true, session: "s1", url: "https://claude.ai/code/s1" });
+    assert.deepEqual(await fireRoutine("foo-bar --ceiling 12", routine, fetchFn), { ok: true, session: "s1", url: "https://claude.ai/code/s1" });
+    assert.deepEqual(
+      calls.map((c) => [c.url, c.init.method, c.init.headers, JSON.parse(String(c.init.body))]),
+      [
+        [
+          "https://api.anthropic.com/v1/claude_code/routines/trig_01abc/fire",
+          "POST",
+          { Authorization: "Bearer sk-ant-oat01-secret-token", "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          { text: "foo-bar --ceiling 12" },
+        ],
+      ],
+    );
   });
 
   const refusals: [string, () => Response, RegExp[]][] = [
@@ -48,17 +44,29 @@ describe("run-story fire", () => {
     ["401", () => json(401, { type: "error", error: { type: "authentication_error", message: "bad token sk-ant-oat01-secret-token" } }), [/HTTP 401/, /generate a new token/, /\.env/]],
     ["429", () => json(429, { type: "error", error: { type: "rate_limit_error" } }, { "retry-after": "120" }), [/HTTP 429/, /120/, /30 fires an hour per routine/, /100 an hour per account/]],
   ];
-  for (const [name, reply, patterns] of refusals) {
-    it(`gives the hint for ${name}, fires once, and never shows the token`, async () => {
+  it("gives the hint for each refusal, fires once, and never shows the token", async () => {
+    for (const [name, reply, patterns] of refusals) {
       const { fetchFn, calls } = fakeFetch(reply);
       const result = await fireRoutine("foo", routine, fetchFn);
-      assert.equal(calls.length, 1);
-      assert.equal(result.ok, false);
-      if (result.ok) return;
-      for (const pattern of patterns) assert.match(result.message, pattern);
-      assert.ok(!result.message.includes(routine.token));
-    });
-  }
+      assert.equal(calls.length, 1, name);
+      assert.ok(!result.ok, name);
+      for (const pattern of patterns) assert.match(result.message, pattern, name);
+      assert.ok(!result.message.includes(routine.token), name);
+    }
+  });
+
+  it("reports a network error once, without the token", async () => {
+    let n = 0;
+    const offline = (async () => {
+      n++;
+      throw new Error(`connect failed for ${routine.token}`);
+    }) as typeof fetch;
+    const result = await fireRoutine("foo", routine, offline);
+    assert.equal(n, 1);
+    assert.ok(!result.ok);
+    assert.match(result.message, /network error/);
+    assert.ok(!result.message.includes(routine.token));
+  });
 
   it("refuses a success body with no usable session id and url, quoting it", async () => {
     const bodies: [string, () => Response][] = [
@@ -88,20 +96,6 @@ describe("run-story fire", () => {
     }
     const notJson = await fireRoutine("foo", routine, fakeFetch(() => new Response("bad gateway", { status: 502 })).fetchFn);
     assert.deepEqual(notJson, { ok: false, message: "routine fire refused: HTTP 502" });
-  });
-
-  it("reports a network error once, without the token", async () => {
-    let n = 0;
-    const fetchFn = (async () => {
-      n++;
-      throw new Error(`connect failed for ${routine.token}`);
-    }) as typeof fetch;
-    const result = await fireRoutine("foo", routine, fetchFn);
-    assert.equal(n, 1);
-    assert.equal(result.ok, false);
-    if (result.ok) return;
-    assert.match(result.message, /network error/);
-    assert.ok(!result.message.includes(routine.token));
   });
 
   it("reads the id and token from the environment, else the .env, naming a missing key", () => {

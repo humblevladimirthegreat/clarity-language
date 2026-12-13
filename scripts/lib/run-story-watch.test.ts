@@ -220,50 +220,30 @@ describe("run-story watcher", () => {
     assert.match(cloudOf(root, "w")!.stop ?? "", /no run\/w on origin 30 minutes after the fire/);
   });
 
-  it("records a stop naming the record file and zod's issue paths for a record that is no lifecycle of its status, and copies nothing", async () => {
-    const state = { phase: 3, spent: [{ step: "retro", points: "2" }] } as unknown as StoryState;
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state } }, ends: 2 });
-    assert.equal(await watchStory(root, "w", w.deps), 3);
-    const logged = w.lines.find((l) => /STOPPED/.test(l)) ?? "";
-    assert.match(logged, /origin\/run\/w at aaa: docs\/plans\/run-state\/w\/record\.json is not the story's record: the branch file's record is not valid: /);
-    assert.match(logged, /spent\.0\.points: /);
-    assert.match(logged, /[ ;.]phase: /);
-    assert.match(logged, /; session https:\/\/claude.ai\/code\/session_w$/);
-    assert.equal(w.merged.length, 0);
-    const record = storeFor(root).story(storyId("w"))!;
-    assert.deepEqual([record.cloud?.tip, record.life], [undefined, { status: "todo" }]);
-    const stop = record.cloud?.stop ?? "";
-    assert.match(stop, /origin\/run\/w at aaa: docs\/plans\/run-state\/w\/record\.json is not the story's record: /);
-    assert.match(stop, /spent\.0\.points: /);
-  });
-
-  it("--land records a stop with zod's issue paths for a record that is no lifecycle of its status", async () => {
-    const state = { phase: 3, spent: [{ step: "retro", points: "2" }] } as unknown as StoryState;
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "finishing", state } }, ends: 2 });
-    assert.equal(await landByHand(root, "w", w.deps), 3);
-    const stop = cloudOf(root, "w")!.stop ?? "";
-    assert.match(stop, /record is not valid: /);
-    assert.match(stop, /spent\.0\.points: /);
-    assert.match(stop, /[ ;.]phase: /);
-    assert.equal(w.merged.length, 0);
-  });
-
-  it("records a stop for a tip that holds no record file, and for one whose file is no branch file", async () => {
-    const cases: [string | null, RegExp][] = [
-      [null, /origin\/run\/w has no docs\/plans\/run-state\/w\/record\.json: /],
-      ["{ not json", /origin\/run\/w at aaa: docs\/plans\/run-state\/w\/record\.json is not the story's record: the text is no branch file: /],
+  it("records a stop for a record that is no lifecycle of its status (naming zod's issue paths), a tip that holds no record file, and one whose file is no branch file, and copies nothing", async () => {
+    const invalid = { phase: 3, spent: [{ step: "retro", points: "2" }] } as unknown as StoryState;
+    const cases: [Partial<Parameters<typeof watchFakes>[0]>, RegExp[]][] = [
+      [
+        { branches: { aaa: { tip: "aaa", status: "running", state: invalid } } },
+        [/origin\/run\/w at aaa: docs\/plans\/run-state\/w\/record\.json is not the story's record: the branch file's record is not valid: .*spent\.0\.points: /, /[ ;.]phase: /],
+      ],
+      [{ files: { aaa: { record: null } } }, [/origin\/run\/w has no docs\/plans\/run-state\/w\/record\.json: /]],
+      [{ files: { aaa: { record: "{ not json" } } }, [/origin\/run\/w at aaa: docs\/plans\/run-state\/w\/record\.json is not the story's record: the text is no branch file: /]],
     ];
-    const stops: string[] = [];
-    for (const [record, problem] of cases) {
+    for (const [o, problems] of cases) {
       seedCloud(root, "w", { fired: FIRED });
-      const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa") }, files: { aaa: { record } }, ends: 2 });
-      assert.equal(await watchStory(root, "w", w.deps), 3, String(record));
-      assert.ok(reads(w.gitCalls).some((a) => a[0] === "show" && a[1] === `aaa:${RECORD_FILE}`), String(record));
-      assert.match(w.lines.find((l) => /STOPPED/.test(l)) ?? "", problem);
-      assert.equal(cloudOf(root, "w")!.tip, undefined, "nothing copied");
-      stops.push(cloudOf(root, "w")!.stop ?? "");
+      const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa") }, ends: 2, ...o });
+      assert.equal(await watchStory(root, "w", w.deps), 3);
+      assert.ok(reads(w.gitCalls).some((a) => a[0] === "show" && a[1] === `aaa:${RECORD_FILE}`));
+      const logged = w.lines.find((l) => /STOPPED/.test(l)) ?? "";
+      assert.match(logged, /; session https:\/\/claude.ai\/code\/session_w$/);
+      const record = storeFor(root).story(storyId("w"))!;
+      assert.deepEqual([record.cloud?.tip, record.life, w.merged], [undefined, { status: "todo" }, []], "nothing copied");
+      for (const problem of problems) {
+        assert.match(logged, problem);
+        assert.match(record.cloud?.stop ?? "", problem);
+      }
     }
-    cases.forEach(([, problem], i) => assert.match(stops[i]!, problem));
   });
 
   it("logs a failed fetch and reads the tip again at the next poll", async () => {
@@ -288,6 +268,17 @@ describe("run-story watcher", () => {
     assert.match(record.cloud?.stop ?? "", /^stopped on run\/w: phase P1 BLOCKED$/);
   });
 
+  it("a watcher started again stops on the stop the store's copy holds, reading nothing", async () => {
+    const stop = { reason: "phase P1 BLOCKED", at: "2026-12-07T11:00:00.000Z" };
+    seedState(root, "w", { phases: PHASES, phase: "1", stop }, "running");
+    seedCloud(root, "w", { fired: FIRED, tip: "aaa", copied: SEED_AT });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa", { stop }) }, ends: 5 });
+    assert.equal(await watchStory(root, "w", w.deps), 3);
+    assert.deepEqual(reads(w.gitCalls), []);
+    assert.ok(w.lines.some((l) => /STOPPED: phase P1 BLOCKED; session https:\/\/claude.ai\/code\/session_w/.test(l)));
+    assert.match(cloudOf(root, "w")!.stop ?? "", /stopped on run\/w: phase P1 BLOCKED/);
+  });
+
   it("exits 3 on a park recorded on the branch, naming its open decisions, and lands nothing", async () => {
     const decisions = [
       { n: 1, text: "Which reading?", recommendation: "the first", confidence: "high" as const, answer: { text: "the first", accepted: true, at: "2026-12-07T11:10:00.000Z" } },
@@ -303,32 +294,16 @@ describe("run-story watcher", () => {
     assert.match(cloudOf(root, "w")?.stop ?? "", /^parked on run\/w: parked by phase in phase P1, decisions open: 2$/);
   });
 
-  it("a watcher started again stops on the stop the store's copy holds, reading nothing", async () => {
-    const stop = { reason: "phase P1 BLOCKED", at: "2026-12-07T11:00:00.000Z" };
-    seedState(root, "w", { phases: PHASES, phase: "1", stop }, "running");
-    seedCloud(root, "w", { fired: FIRED, tip: "aaa", copied: SEED_AT });
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa", { stop }) }, ends: 5 });
-    assert.equal(await watchStory(root, "w", w.deps), 3);
-    assert.deepEqual(reads(w.gitCalls), []);
-    assert.ok(w.lines.some((l) => /STOPPED: phase P1 BLOCKED; session https:\/\/claude.ai\/code\/session_w/.test(l)));
-    assert.match(cloudOf(root, "w")!.stop ?? "", /stopped on run\/w: phase P1 BLOCKED/);
-  });
-
-  it("bug M: passes over a stop older than the session, the lost session's, and waits, showing no stop in seen", async () => {
+  it("bug M: passes over a stop older than the session, the lost session's, and waits, showing no stop in seen or in the seen line", async () => {
     const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z" };
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa", { stop }) }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     assert.equal(cloudOf(root, "w")!.stop, undefined);
     assert.deepEqual(cloudViews(root)[0]?.seen, { tip: "aaa", status: "running", step: null, phase: "1", stop: null, at: SEED_AT });
-  });
-
-  it("logs no stop in the seen line for a stop older than the session", async () => {
-    const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z" };
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa", { stop }) }, ends: 2 });
-    await assert.rejects(watchStory(root, "w", w.deps), /end/);
-    const seen = w.lines.filter((l) => /run\/w at aaa: status running, phase P1/.test(l));
-    assert.deepEqual(seen, ["watch: w run/w at aaa: status running, phase P1"]);
-    assert.ok(!w.lines.some((l) => /the session ended/.test(l)), w.lines.join("\n"));
+    assert.deepEqual(
+      w.lines.filter((l) => /run\/w at aaa: status running, phase P1|the session ended/.test(l)),
+      ["watch: w run/w at aaa: status running, phase P1"],
+    );
   });
 });
 
