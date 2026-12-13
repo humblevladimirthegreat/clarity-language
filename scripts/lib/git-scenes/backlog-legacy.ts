@@ -2,35 +2,22 @@
  * The git scenes of `backlog-legacy.ts` (`git-scene.ts`): `readLegacy` on the legacy fixture's repository
  * (`backlog-legacy-fixture.ts`); on one story and one epic whose priorities dated commits set, with run branches on the
  * remote; on files no commit holds; in a repository with no commit; in a folder in no repository, twins included; and
- * on a repository each of whose reads git refuses in turn. `legacyRepo` is the setup that copies the fixture's
- * repository into a scene's root, here and in `backlog-migrate`'s scenes.
+ * on a repository each of whose reads git refuses in turn. `legacyRepo` is the setup that builds the fixture's
+ * repository in a scene's root, here and in `backlog-migrate`'s scenes.
  */
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { storyText } from "../backlog.ts";
 import { type Legacy, readLegacy } from "../backlog-legacy.ts";
-import { legacyFixture, type LegacyFixtureOptions } from "../backlog-legacy-fixture.ts";
+import { type LegacyFixtureOptions, legacySetup } from "../backlog-legacy-fixture.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 
-/**
- * A scene's setup that makes its root the legacy fixture's repository built with `opts`: its files, its dated history,
- * its remote branches and its cloud record. The fixture builds it with its own git, only when recording.
- */
-export function legacyRepo(opts: LegacyFixtureOptions = {}): (s: SceneSetup) => void {
-  return ({ root }) => {
-    const fixture = legacyFixture(opts);
-    try {
-      rmSync(join(root, ".git"), { recursive: true, force: true });
-      cpSync(fixture.root, root, { recursive: true });
-    } finally {
-      rmSync(fixture.root, { recursive: true, force: true });
-    }
-  };
-}
+/** A scene's setup that builds the legacy fixture's repository in its root, with `opts`. */
+export const legacyRepo = (opts: LegacyFixtureOptions = {}): ((s: SceneSetup) => void) => legacySetup(opts);
 
 /** `run`, keeping each call's arguments, joined, in `calls`. */
 export function logged(run: GitRun): GitRun & { calls: string[] } {
