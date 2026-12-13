@@ -293,7 +293,7 @@ describe("unit-worktree CLI, in-process", () => {
     return { status: await status, stdout: stdout.join(""), stderr: stderr.join("") };
   }
 
-  it("prints absolute paths, list rows and removed paths, and exits non-zero on a refusal", async () => {
+  it("prints absolute paths, list rows (with --overlap, the files main moved that the unit changes) and removed paths, and exits non-zero on a refusal", async () => {
     const [u1, u2] = [worktreePath(MAIN, "U1"), worktreePath(MAIN, "U2")];
     assert.deepEqual(await cli(mockGit(located()), "path", "U1", "U2"), { status: 0, stdout: `${u1}\n${u2}\n`, stderr: "" });
     const units = {
@@ -301,11 +301,19 @@ describe("unit-worktree CLI, in-process", () => {
       "worktree list --porcelain": `worktree ${MAIN}\nbranch refs/heads/main\n\nworktree ${u1}\nbranch refs/heads/unit/U1\n\n`,
       "diff --name-only HEAD...unit/U1": "b.txt\n",
       [pending("unit/U1")]: "c1\n",
+      // Since U1 forked, the branch has 3 commits that change a.txt and b.txt; U1 changes b.txt.
+      "rev-list --count unit/U1..HEAD": "3\n",
+      "diff --name-only unit/U1...HEAD": "b.txt\na.txt\n",
       "rev-parse --verify --quiet": "abc\n",
       worktree: "",
       branch: "",
     };
     assert.deepEqual(await cli(mockGit(units), "list"), { status: 0, stdout: `U1\tunit/U1\t1 ahead\t1 files\t${u1}\n`, stderr: "" });
+    assert.deepEqual(await cli(mockGit(units), "list", "--overlap"), {
+      status: 0,
+      stdout: `U1\tunit/U1\t1 ahead\t1 files\t${u1}\t3 behind\t1 overlapping\n  b.txt\n`,
+      stderr: "",
+    });
     const refused = await cli(mockGit(units), "remove", "U1");
     assert.equal(refused.status, 1);
     assert.match(refused.stderr, /not on the current branch/);

@@ -402,14 +402,19 @@ export interface UnitInfo {
   branch: string;
   ahead: number;
   changedFiles: number;
+  /** With `overlap`: the current branch's commits since the unit forked, which a rebase of the unit would take. */
+  behind?: number;
+  /** With `overlap`: the files both the current branch (since the fork point) and the unit (committed or not) change, sorted. */
+  overlap?: string[];
 }
 
 /**
  * Each unit worktree of this checkout's run (made from it or from one of its units): commits ahead
  * of the current branch, and files changed since it forked (committed or not). Another run's units
- * are left out; a unit with no record counts as the main checkout's.
+ * are left out; a unit with no record counts as the main checkout's. With `overlap`, also its commits behind the
+ * current branch and the files both change since its fork point, so an owner knows which units a rebase would conflict.
  */
-export function listUnits(cwd: string, gitRun: GitRun = realGit): UnitInfo[] {
+export function listUnits(cwd: string, gitRun: GitRun = realGit, overlap = false): UnitInfo[] {
   const checkout = checkoutRoot(cwd, gitRun);
   const main = mainRoot(cwd, gitRun);
   const owner = ownerRoot(checkout, gitRun);
@@ -426,7 +431,11 @@ export function listUnits(cwd: string, gitRun: GitRun = realGit): UnitInfo[] {
         // fallback: a worktree git cannot read counts no uncommitted files, as its empty stdout did
         for (const line of lines(status.ok ? status.out : "")) files.add(line.slice(3));
       }
-      return { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, gitRun).length, changedFiles: files.size };
+      const info: UnitInfo = { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, gitRun).length, changedFiles: files.size };
+      if (!overlap) return info;
+      const behind = Number(git(checkout, ["rev-list", "--count", `${entry.branch}..HEAD`], gitRun));
+      const moved = lines(git(checkout, ["diff", "--name-only", `${entry.branch}...HEAD`], gitRun));
+      return { ...info, behind, overlap: moved.filter((file) => files.has(file)).sort() };
     });
 }
 
@@ -511,6 +520,14 @@ export const cli = defineCli({
     },
     list: {
       summary: "Lists each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.",
+      flags: {
+        overlap: {
+          type: "boolean",
+          help:
+            "also give each unit's commits behind the current branch (since its fork point) and how many files both change,\n" +
+            "the unit's committed or not, then each such file on its own indented line: the units a rebase would conflict",
+        },
+      },
       exits: { 0: "the units listed", 1: gitFailed },
     },
     path: {
@@ -559,9 +576,13 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
     } else if (parsed.command === "remove") {
       for (const path of removeUnits(cwd, parsed.args.ID, parsed.flags.force, gitRun)) console.log(`removed ${path}`);
     } else if (parsed.command === "list") {
-      const units = listUnits(cwd, gitRun);
+      const units = listUnits(cwd, gitRun, parsed.flags.overlap);
       if (!units.length) console.log("no unit worktrees");
-      for (const unit of units) console.log(`${unit.id}\t${unit.branch}\t${unit.ahead} ahead\t${unit.changedFiles} files\t${unit.path}`);
+      for (const unit of units) {
+        const row = `${unit.id}\t${unit.branch}\t${unit.ahead} ahead\t${unit.changedFiles} files\t${unit.path}`;
+        if (!unit.overlap) console.log(row);
+        else console.log([`${row}\t${unit.behind} behind\t${unit.overlap.length} overlapping`, ...unit.overlap.map((file) => `  ${file}`)].join("\n"));
+      }
     } else {
       for (const path of unitPaths(cwd, parsed.args.ID, gitRun)) console.log(path);
     }
