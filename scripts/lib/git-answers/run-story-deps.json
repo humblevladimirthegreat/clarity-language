@@ -1,0 +1,412 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "a2d0d35740fc14ab",
+  "scenes": {
+    "onRun": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "843091ff2ccc16f4"
+        }
+      ]
+    },
+    "fromMain": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<origin>"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/s"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "checkout",
+            "-B",
+            "run/s",
+            "origin/main"
+          ],
+          "ok": true,
+          "out": "branch 'run/s' set up to track 'origin/main'.",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "run/s"
+          ],
+          "ok": true,
+          "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
+          "tree": "1b8d8aa7d699e729"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "origin/main"
+          ],
+          "ok": true,
+          "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
+          "tree": "1b8d8aa7d699e729"
+        }
+      ]
+    },
+    "fromOrigin": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/s"
+          ],
+          "ok": true,
+          "out": "a4812e06a009dc8b9198a48fc487366596970e37",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "checkout",
+            "-B",
+            "run/s",
+            "origin/run/s"
+          ],
+          "ok": true,
+          "out": "branch 'run/s' set up to track 'origin/run/s'.",
+          "tree": "843091ff2ccc16f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/s",
+          "tree": "1b68370c3b030499"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "run/s"
+          ],
+          "ok": true,
+          "out": "a4812e06a009dc8b9198a48fc487366596970e37",
+          "tree": "1b68370c3b030499"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "origin/run/s"
+          ],
+          "ok": true,
+          "out": "a4812e06a009dc8b9198a48fc487366596970e37",
+          "tree": "1b68370c3b030499"
+        }
+      ]
+    }
+  }
+}

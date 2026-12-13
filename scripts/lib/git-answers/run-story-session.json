@@ -1,0 +1,62 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "72b1c31c1cf17fe3",
+  "scenes": {
+    "footprint": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/p:docs/plans/active/p.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'run/p'.",
+          "reason": "no-such-ref",
+          "tree": "4ae178841692409e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "origin/run/p:docs/plans/active/p.md"
+          ],
+          "ok": true,
+          "out": "# p\n\n## Work map\n\n- `scripts/w.ts`",
+          "tree": "4ae178841692409e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "run/p:docs/plans/active/p.md"
+          ],
+          "ok": false,
+          "out": "fatal: invalid object name 'run/p'.",
+          "reason": "no-such-ref",
+          "tree": "4ae178841692409e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "origin/run/p:docs/plans/active/p.md"
+          ],
+          "ok": true,
+          "out": "# p\n\n## Work map\n\n- `scripts/w.ts`",
+          "tree": "4ae178841692409e"
+        }
+      ]
+    }
+  }
+}

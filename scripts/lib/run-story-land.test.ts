@@ -15,7 +15,8 @@ import { seedCloud, seedSessionBuild, seedState } from "./backlog-store-seed.ts"
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
 import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { RUN_STATE_DIR, SCENES } from "./git-scenes/run-story-land.ts";
 import { git as realGit, gitRaw as realGitRaw } from "./git-run.ts";
 import { parseSettingsValue } from "./run-queue-settings.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
@@ -466,17 +467,20 @@ describe("run-story landing", () => {
     }
   });
 
-  it("removes the run-state folder from the branch in one commit of it alone, and commits nothing when none is tracked", () => {
-    const wt = runCheckout("/wt");
-    const dir = "docs/plans/run-state/w";
-    const tracked = mockGit({ "ls-files": `${dir}/record.json\n${dir}/cloud.log\n`, rm: "", commit: "" });
-    assert.deepEqual(removeRunState(wt, "w", tracked), { ok: true, out: `removed ${dir} from run/w` });
-    assert.deepEqual(gitCalls(tracked), [`ls-files -- ${dir}`, `rm -r -q -- ${dir}`, `commit -q -m w: the run's record and log removed before the merge -- ${dir}`]);
-    const none = mockGit({ "ls-files": "" });
-    assert.deepEqual(removeRunState(wt, "w", none), { ok: true, out: "run/w holds no run-state folder" });
-    assert.deepEqual(gitCalls(none), [`ls-files -- ${dir}`]);
-    const refused = mockGit({ "ls-files": `${dir}/record.json\n`, rm: gitFail("locked", "busy") });
-    assert.deepEqual(removeRunState(wt, "w", refused), { ok: false, out: `git rm of ${dir} on run/w refused: locked`, reason: "busy" });
+  it("removes the run-state folder from the branch in one commit of it alone, commits nothing when none is tracked, and gives a held index as busy", () => {
+    const { result: r } = replay(SCENES, "removeRunState");
+    const dir = RUN_STATE_DIR;
+    const message = "w: the run's record and log removed before the merge";
+    assert.deepEqual(r.tracked, {
+      result: { ok: true, out: `removed ${dir} from run/w` },
+      calls: [`ls-files -- ${dir}`, `rm -r -q -- ${dir}`, `commit -q -m ${message} -- ${dir}`],
+      committed: `${message}\n\nD\t${dir}/cloud.log\nD\t${dir}/record.json`,
+      left: "",
+    });
+    assert.deepEqual(r.none, { result: { ok: true, out: "run/w holds no run-state folder" }, calls: [`ls-files -- ${dir}`] });
+    assert.ok(!r.busy.ok);
+    assert.equal(r.busy.reason, "busy");
+    assert.match(r.busy.out, new RegExp(`^git rm of ${dir} on run/w refused: fatal: Unable to create '.*/index\\.lock': File exists\\.`));
   });
 
   describe("--land of a story a session build claimed", () => {

@@ -1,0 +1,152 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "6a2ac6a0f0f2071a",
+  "scenes": {
+    "removeRunState": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n",
+          "docs/plans/run-state/w/cloud.log": "10:01 phase P1 started\n",
+          "docs/plans/run-state/w/record.json": "{}\n",
+          "wt/.git": "gitdir: <root>/.git/worktrees/wt\n",
+          "wt/a.txt": "a\n",
+          "wt/docs/plans/run-state/w/cloud.log": "10:01 phase P1 started\n",
+          "wt/docs/plans/run-state/w/record.json": "{}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/cloud.log\ndocs/plans/run-state/w/record.json",
+          "tree": "03f5711db4039938"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "03f5711db4039938"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "22b080a3bdf20477"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "show",
+            "--name-status",
+            "--format=%s",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "w: the run's record and log removed before the merge\n\nD\tdocs/plans/run-state/w/cloud.log\nD\tdocs/plans/run-state/w/record.json",
+          "tree": "22b080a3bdf20477"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "22b080a3bdf20477"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "22b080a3bdf20477"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "add",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "afc4bbf6f428aaf3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "the record again"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "afc4bbf6f428aaf3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/record.json",
+          "tree": "afc4bbf6f428aaf3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": false,
+          "out": "fatal: Unable to create '<root>/.git/worktrees/wt/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy",
+          "tree": "afc4bbf6f428aaf3"
+        }
+      ]
+    }
+  }
+}

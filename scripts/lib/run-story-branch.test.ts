@@ -1,165 +1,91 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
-import { gitCalls, gitFail, mockGit, type GitMock } from "./git-mock.ts";
-import { git, gitRaw } from "./git-run.ts";
-import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
-import { testClone } from "./test-repo.ts";
+import { replay } from "./git-replay.ts";
+import type { GitRun } from "./git-run.ts";
+import { LOG, RECORD, RECORD_TEXT, SCENES } from "./git-scenes/run-story-branch.ts";
+import { pushBranchFiles } from "./run-story-branch.ts";
 
-const RECORD = "docs/plans/run-state/s/record.json";
-const LOG = "docs/plans/run-state/s/cloud.log";
-const BASE = "b0b0b0";
-const TREE = "7e7e7e";
-const COMMIT = "c0c0c0";
-
-/** Runs git in `cwd` and fails the test when it does. */
-function must(cwd: string, ...args: string[]): string {
-  const r = git(cwd, ...args);
-  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-  return r.out;
+/** The calls of one push, as the scene logs them, on `base`, the tree `tree` and the commit `commit`. */
+function pushCalls(base: string, sha: string, paths: string, tree: string, message: string, commit: string): string[] {
+  return [
+    `root: rev-parse --verify --quiet ${base}^{commit}`,
+    `root: worktree add --detach --no-checkout <tree> ${sha}`,
+    `<tree>: read-tree ${sha}`,
+    `<tree>: add -f -- ${paths}`,
+    "<tree>: write-tree",
+    `<tree>: commit-tree ${tree} -p ${sha} -m ${message}`,
+    `root: push origin ${commit}:refs/heads/run/s`,
+    "root: worktree remove --force <tree>",
+  ];
 }
 
-/** The throwaway worktree folder a push's mocked git was asked to add. */
-function throwaway(run: GitMock): string {
-  const add = run.mock.calls.find((c) => c.arguments[1] === "worktree" && c.arguments[2] === "add");
-  assert.ok(add, "no worktree was added");
-  return add.arguments[add.arguments.length - 2]!;
-}
+/** The tree id a push's logged `commit-tree` call names. */
+const treeOf = (calls: string[]): string => calls[5]!.split(" ")[2]!;
 
-describe("a story's run branch in a real repo", () => {
-  it("pushes run/<id> from main, leaving the checkout as it was, and reads the file back", () => {
-    const { root: clone, origin } = testClone({ files: { "a.txt": "a\n" } });
-    const mainSha = readFileSync(join(clone, ".git/refs/heads/main"), "utf8").trim();
-    writeFileSync(join(clone, "a.txt"), "a, changed\n");
-    const status = must(clone, "status", "--porcelain=v2", "--branch");
-    const record = '{\n  "a": 1\n}\n';
-    const pushed = pushBranchFiles(git, clone, { id: "s", base: "main", files: [{ path: RECORD, text: record }], message: "s: the record" });
-    assert.deepEqual(pushed, { ok: true, commit: must(origin, "rev-parse", "run/s") });
-    assert.equal(must(origin, "rev-parse", "run/s^"), mainSha);
-    assert.equal(must(origin, "ls-tree", "-r", "--name-only", "run/s"), ["a.txt", RECORD].join("\n"));
-    assert.equal(must(clone, "status", "--porcelain=v2", "--branch"), status);
-    assert.equal(must(clone, "worktree", "list", "--porcelain").split("\n\n").length, 1);
-    assert.deepEqual(readBranchFile(gitRaw, clone, "s", RECORD), { ok: true, tip: pushed.commit, text: record });
-  });
-});
+describe("a story's run branch", () => {
+  const { result: r, root } = replay(SCENES, "pushes");
+  const tip = r.reads.record.tip as string;
+  const first = r.readFirst.tip as string;
 
-describe("pushBranchFiles", () => {
-  let root: string;
-  /** Each file in the throwaway worktree when `git add` staged it. */
-  let staged: Record<string, string>;
-
-  beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "run-story-branch-"));
-    staged = {};
-  });
-
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-  /** A git where each step succeeds, `overrides` replacing some; `worktree remove` deletes the folder as git does. */
-  function branchGit(overrides: Parameters<typeof mockGit>[0] = {}): GitMock {
-    return mockGit({
-      "rev-parse --verify --quiet": `${BASE}\n`,
-      "worktree add": "",
-      "read-tree": "",
-      add: (args, cwd) => {
-        for (const path of args.slice(3)) staged[path] = readFileSync(join(cwd, path), "utf8");
-        return "";
-      },
-      "write-tree": `${TREE}\n`,
-      "commit-tree": `${COMMIT}\n`,
-      push: "",
-      "worktree remove": (args) => (rmSync(args[3]!, { recursive: true, force: true }), ""),
-      "worktree prune": "",
-      ...overrides,
-    });
-  }
-
-  it("commits the files on the base in a throwaway worktree and pushes the commit as run/<id>, unforced", () => {
-    const run = branchGit();
-    const files = [
-      { path: join(root, RECORD), text: "two\n" },
-      { path: "ignored/x.txt", text: "x\n" },
-    ];
-    assert.deepEqual(pushBranchFiles(run, root, { id: "s", base: "origin/run/s", files, message: "second" }), { ok: true, commit: COMMIT });
-    const tree = throwaway(run);
-    assert.deepEqual(gitCalls(run), [
-      "rev-parse --verify --quiet origin/run/s^{commit}",
-      `worktree add --detach --no-checkout ${tree} ${BASE}`,
-      `read-tree ${BASE}`,
-      `add -f -- ${RECORD} ignored/x.txt`,
-      "write-tree",
-      `commit-tree ${TREE} -p ${BASE} -m second`,
-      `push origin ${COMMIT}:refs/heads/run/s`,
-      `worktree remove --force ${tree}`,
-    ]);
+  it("pushes run/<id> on main, then on origin/run/<id>, each in a throwaway worktree, leaving the checkout as it was", () => {
+    assert.deepEqual([r.first, r.second], [{ ok: true, commit: first }, { ok: true, commit: tip }]);
+    assert.deepEqual(r.firstCalls, pushCalls("main", r.branch.main, RECORD, treeOf(r.firstCalls), "s: the record", first));
+    assert.deepEqual(r.secondCalls, pushCalls("origin/run/s", first, `${RECORD} ignored/x.txt`, treeOf(r.secondCalls), "second", tip));
+    assert.deepEqual(r.branch.parents.split("\n").slice(0, 3), [tip, first, r.branch.main]);
     assert.deepEqual(
-      run.mock.calls.map((c) => c.arguments[0]),
-      [root, root, tree, tree, tree, tree, root, root],
+      { files: r.branch.files, record: r.branch.record, x: r.branch.x },
+      { files: ["a.txt", RECORD, "ignored/x.txt", "sub"].join("\n"), record: "two", x: "x" },
     );
-    assert.deepEqual(staged, { [RECORD]: "two\n", "ignored/x.txt": "x\n" });
-    assert.equal(existsSync(tree), false);
+    assert.deepEqual(r.after, { status: r.before, worktrees: 1 });
   });
 
   it("gives a push the remote refuses as a failed result with git's line, and drops the worktree", () => {
-    const run = branchGit({ push: gitFail("! [rejected] no pushes today") });
-    const pushed = pushBranchFiles(run, root, { id: "s", base: "main", files: [{ path: RECORD, text: "one\n" }], message: "first" });
-    assert.deepEqual(pushed, { ok: false, why: "git push origin run/s refused: ! [rejected] no pushes today" });
-    assert.equal(existsSync(throwaway(run)), false);
-    assert.equal(gitCalls(run).at(-1), `worktree remove --force ${throwaway(run)}`);
+    assert.equal(r.stale.ok, false);
+    assert.match(r.stale.why, /^git push origin run\/s refused: To .*\n ! \[rejected\] +[0-9a-f]{40} -> run\/s \(non-fast-forward\)\n/);
+    assert.equal(r.staleCalls.at(-1), "root: worktree remove --force <tree>");
   });
 
-  it("tidies by hand when git cannot remove the worktree, and warns when it cannot prune either", () => {
-    const file = { path: RECORD, text: "two\n" };
-    const noRemove = branchGit({ "worktree remove": gitFail("no remove") });
-    assert.deepEqual(pushBranchFiles(noRemove, root, { id: "s", base: "main", files: [file], message: "m" }), { ok: true, commit: COMMIT });
-    assert.deepEqual(gitCalls(noRemove).slice(-2), [`worktree remove --force ${throwaway(noRemove)}`, "worktree prune"]);
-    const neither = branchGit({ "worktree remove": gitFail("no remove"), "worktree prune": gitFail("no prune") });
-    const third = pushBranchFiles(neither, root, { id: "s", base: "main", files: [file], message: "m" });
-    assert.deepEqual(third, { ok: true, commit: COMMIT, warning: `the worktree record of ${throwaway(neither)} is left: no prune` });
-    for (const run of [noRemove, neither]) assert.equal(existsSync(throwaway(run)), false);
+  it("refuses a base git does not know, pushing nothing", () => {
+    assert.deepEqual(r.unknown, { ok: false, why: "origin/run/none is no commit here" });
+    assert.deepEqual(r.unknownCalls, ["root: rev-parse --verify --quiet origin/run/none^{commit}"]);
   });
 
-  it("refuses a path outside the checkout, an empty list, an id that is no id and a base git does not know, pushing nothing", () => {
-    const run = branchGit();
+  it("refuses a path outside the checkout, an empty list and an id that is no id before running git", () => {
+    const never: GitRun = (_cwd, ...args) => assert.fail(`git ${args.join(" ")} ran`);
     const file = { path: RECORD, text: "one\n" };
-    assert.deepEqual(pushBranchFiles(run, root, { id: "s", base: "main", files: [{ path: "../x.txt", text: "x\n" }], message: "m" }), { ok: false, why: `../x.txt is not a file inside ${root}` });
-    assert.deepEqual(pushBranchFiles(run, root, { id: "s", base: "main", files: [{ path: ".git/config", text: "x\n" }], message: "m" }), { ok: false, why: `.git/config is not a file inside ${root}` });
-    assert.deepEqual(pushBranchFiles(run, root, { id: "s", base: "main", files: [], message: "m" }), { ok: false, why: "no file to commit on run/s" });
-    assert.deepEqual(pushBranchFiles(run, root, { id: "../s", base: "main", files: [file], message: "m" }), { ok: false, why: '"../s" is not a story id' });
-    assert.deepEqual(gitCalls(run), []);
-    const unknown = branchGit({ "rev-parse --verify --quiet": gitFail("") });
-    assert.deepEqual(pushBranchFiles(unknown, root, { id: "s", base: "origin/run/s", files: [file], message: "m" }), { ok: false, why: "origin/run/s is no commit here" });
-    assert.deepEqual(gitCalls(unknown), ["rev-parse --verify --quiet origin/run/s^{commit}"]);
+    const push = (id: string, files: { path: string; text: string }[]) => pushBranchFiles(never, root, { id, base: "main", files, message: "m" });
+    assert.deepEqual(push("s", [{ path: "../x.txt", text: "x\n" }]), { ok: false, why: `../x.txt is not a file inside ${root}` });
+    assert.deepEqual(push("s", [{ path: ".git/config", text: "x\n" }]), { ok: false, why: `.git/config is not a file inside ${root}` });
+    assert.deepEqual(push("s", []), { ok: false, why: "no file to commit on run/s" });
+    assert.deepEqual(push("../s", [file]), { ok: false, why: '"../s" is not a story id' });
   });
-});
-
-describe("readBranchFile", () => {
-  const root = "/repo";
-
-  /** A git where the fetch, the tip and the show succeed, `overrides` replacing some. */
-  function readGit(overrides: Parameters<typeof mockGit>[0] = {}): GitMock {
-    return mockGit({ fetch: "", "rev-parse --verify --quiet": `${COMMIT}\n`, show: "the text\n", ...overrides });
-  }
 
   it("fetches the branch, then gives its tip and the file's text there", () => {
-    const run = readGit();
-    assert.deepEqual(readBranchFile(run, root, "s", join(root, RECORD)), { ok: true, tip: COMMIT, text: "the text\n" });
-    assert.deepEqual(gitCalls(run), ["fetch origin run/s", "rev-parse --verify --quiet origin/run/s^{commit}", `show ${COMMIT}:${RECORD}`]);
+    assert.deepEqual(r.readFirst, { ok: true, tip: first, text: RECORD_TEXT });
+    assert.deepEqual(r.readCalls, ["root: fetch origin run/s", "root: rev-parse --verify --quiet origin/run/s^{commit}", `root: show ${first}:${RECORD}`]);
+    assert.deepEqual(r.reads.record, { ok: true, tip, text: "two\n" });
   });
 
   it("says which of the branch or the file is missing, giving the tip when it has one, and a failure that is neither", () => {
-    const absent = `fatal: path '${LOG}' does not exist in '${COMMIT}'`;
-    const onDisk = "fatal: path 'untracked.txt' exists on disk, but not in 'c0c0c0'";
-    const cases: [Parameters<typeof mockGit>[0], string, unknown][] = [
-      [{ fetch: gitFail("fatal: couldn't find remote ref run/s", "no-such-ref") }, RECORD, { ok: false, missing: "branch", tip: null, why: "origin has no run/s: fatal: couldn't find remote ref run/s" }],
-      [{ fetch: gitFail("no route") }, RECORD, { ok: false, missing: null, tip: null, why: "git fetch origin run/s failed: no route" }],
-      [{ show: gitFail(absent) }, LOG, { ok: false, missing: "file", tip: COMMIT, why: `origin/run/s has no ${LOG}: ${absent}` }],
-      [{ show: gitFail(onDisk) }, "untracked.txt", { ok: false, missing: "file", tip: COMMIT, why: `origin/run/s has no untracked.txt: ${onDisk}` }],
-      [{ show: gitFail("bad object") }, LOG, { ok: false, missing: null, tip: COMMIT, why: `git show origin/run/s:${LOG} failed: bad object` }],
-    ];
-    for (const [answers, path, want] of cases) assert.deepEqual(readBranchFile(readGit(answers), root, "s", path), want, path);
+    assert.deepEqual(r.reads.log, { ok: false, missing: "file", tip, why: `origin/run/s has no ${LOG}: fatal: path '${LOG}' does not exist in '${tip}'` });
+    assert.deepEqual(r.reads.untracked, { ok: false, missing: "file", tip, why: `origin/run/s has no untracked.txt: fatal: path 'untracked.txt' exists on disk, but not in '${tip}'` });
+    assert.deepEqual(r.reads.sub, { ok: false, missing: null, tip, why: `git show origin/run/s:sub failed: fatal: bad object ${tip}:sub` });
+    assert.deepEqual(r.reads.noBranch, { ok: false, missing: "branch", tip: null, why: "origin has no run/none: fatal: couldn't find remote ref run/none" });
+    assert.ok(!r.offline.ok);
+    assert.deepEqual({ missing: r.offline.missing, tip: r.offline.tip }, { missing: null, tip: null });
+    assert.match(r.offline.why, /^git fetch origin run\/s failed: fatal: '.*\/gone' does not appear to be a git repository\n/);
+  });
+});
+
+describe("pushBranchFiles tidying", () => {
+  const { result: r } = replay(SCENES, "untidy");
+
+  it("deletes the folder and prunes when git cannot remove the worktree, and warns when it cannot prune either", () => {
+    const tidying = ["root: worktree remove --force <tree>", "root: worktree prune"];
+    const { commit } = r.noRemove as { commit: string };
+    assert.deepEqual(r.noRemove, { ok: true, commit });
+    assert.deepEqual(r.neither, { ok: true, commit, warning: `the worktree record of ${r.neitherTree} is left: fatal: bad config line 21 in file .git/config` });
+    assert.deepEqual([r.noRemoveCalls, r.neitherCalls, r.noRemoveLeft, r.neitherLeft], [tidying, tidying, false, false]);
   });
 });
