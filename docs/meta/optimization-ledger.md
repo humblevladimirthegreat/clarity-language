@@ -2232,3 +2232,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /git -C \S*worktrees\S* rebase/` or `bash /unit-worktree -- list --overlap/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-085 Nudge an owner that starts a third test-running leaf
+
+- **Tier:** unattended
+- **Applied:** 2026-12-13, `a4ee9ef3d`, `tips-from_lean-tests-trim-workflow.md` #2 (sketch 2)
+- **Cause:** a phase owner started eight test-running worker leaves in one message; their scoped verifies ran over 5 minutes each and the container crashed, costing about 1.5M weighted tokens to resume and a 15.8-hour outage; the *two at a time* rule (`planning.md#the-unit-cap`, 12cadc8e8) landed after the crash
+- **Change:** an advisory `PreToolUse` hook on `Agent` in phase-owner and session transcripts: when two background `worker` launches have no completion notice yet, it adds context naming the *two at a time* rule; it never denies and fires once per agent
+- **Expected:** about 1.5M weighted tokens and the outage per run whose owner would otherwise start more test-running leaves than the cap
+- **Watch:** phase owners and sessions that start a third `worker` while two are still running: whether they ran tests, and whether it was on purpose for short checks
+- **Harm:** a nudge on leaves that run no tests, or an owner it makes serialize short checks that could run together
+- **Probe:** `agent worker`
+- **Status:** deferred: a later retro finds an owner that ran three or more test-running leaves at once after 12cadc8e8, other than on purpose for short checks
+- **Runs:**
