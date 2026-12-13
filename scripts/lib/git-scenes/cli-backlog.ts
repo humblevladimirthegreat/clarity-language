@@ -1,21 +1,27 @@
 /**
  * The git scenes of `scripts/backlog.ts` (`git-scene.ts`), the command line: `doctor`, `new` and `priority` in a
  * folder that is no git repository (every command fails), a priority staged from a run branch, and `follow-ups-prune
- * --stale` naming the commit that deleted a path. The checkout fixture lives here, so the scene's hash covers it; the
- * test builds its own checkouts with it.
+ * --stale` naming the commit that deleted a path; `backup` and `restore` in a clone with a bare origin; `migrate`,
+ * written in a repo and dry in a folder that is no repo; `decide` committing answers; and `done` committing the story's
+ * move, with the ledger, the run state and the run worktree. The checkout fixture lives here, so the scene's hash
+ * covers it; the test builds its own checkouts with it.
  */
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { mock } from "node:test";
 
+import { REPO_ROOT } from "../../../src/repo-paths.ts";
 import { run } from "../../backlog.ts";
+import { LEDGER_PATH } from "../../optimization-ledger.ts";
 import type { Story, StoryState } from "../backlog.ts";
-import { type StoryFile, storyFileSchema, storyFileText } from "../backlog-files.ts";
+import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "../backlog-files.ts";
 import { forgetStore, storeFor } from "../backlog-store-for.ts";
 import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
-import { defineScenes } from "../git-scene.ts";
-import type { GitRun } from "../git-run.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, epicFile, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { defineScenes, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import type { GitInputRun, GitRun } from "../git-run.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { snapshotGit } from "./backlog-snapshot.ts";
 
 export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -87,6 +93,24 @@ export const STALE_ITEMS = [
   "",
 ];
 
+/**
+ * The files as they were before the store: a story's status, priority and `skipRetro` in its frontmatter, the rest of
+ * its state in a file beside it, an epic's priority on its **Priority:** line, the epics in the old folders, each with
+ * the **Status:** keyword its folder meant. No store is seeded for them.
+ */
+export function oldFiles(): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const [rel, priority, status] of [[`${EPICS_DIR}/e.md`, 1, "READY"], [`${EPICS_DIR}/f.md`, 2, "READY"], [`${EPICS_DIR}/r.md`, 3, "REFINING"]] as const) files[rel] = `# ${rel}\n\n**Status:** ${status}\n**Priority:** ${priority}\n\n## Problem\n`;
+  const old = (id: string, front: Record<string, unknown>): void => {
+    files[`${STORIES_DIR}/${id}.md`] = `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n`;
+  };
+  old("a", { status: "todo", priority: 2 });
+  old("b", { status: "todo", priority: null, skipRetro: true });
+  old("c", { status: "planned", epic: null, priority: 1.5 });
+  files[`${STORIES_DIR}/c.state.json`] = JSON.stringify({ phases: ["1", "2"], phase: "1" });
+  return files;
+}
+
 /** The command line in the checkout at `root` on `git`, as the user runs it (no Claude Code session) or as an agent does. */
 function clis(root: string, git: GitRun) {
   return { cli: (...argv: string[]) => run(argv, root, {}, git), agentCli: (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, git) };
@@ -111,6 +135,88 @@ function cases<T>(root: string, build: (lay: (stories: Story[], states?: Record<
   } finally {
     fresh();
   }
+}
+
+/**
+ * The command line's git in a scene: the context's `gitRaw`, as the real command line's snapshot reads git, with
+ * `snapshotGit`'s `input`, which the command line takes from its git, and every call's arguments in `calls`.
+ */
+function cliGit(c: SceneContext): GitRun & { input: GitInputRun; calls: string[][] } {
+  const s = snapshotGit(c);
+  return Object.assign(s.run, { input: s.input, calls: s.calls });
+}
+
+/** The clone every backup scene works in, with a bare origin. */
+const CLONE = { repo: { files: { "a.md": "a\n" } }, origin: true };
+
+/**
+ * `act`'s result with the clock stopped at `AT`: `decide` and `done` write the day into the files they commit, which
+ * each recorded call's tree hash reads, and the command line takes no clock.
+ */
+function stopped<T>(act: () => T): T {
+  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-09T10:00:00.000Z") });
+  try {
+    return act();
+  } finally {
+    mock.timers.reset();
+  }
+}
+
+/** The first of story `a`'s open decisions, and its park: the first decision with a recommendation, the second with none. */
+const FIRST = "Pick A or B.\n\n   **Recommendation (high):** A.";
+const PARK = {
+  at: "2026-12-09T09:00:00.000Z",
+  by: "phase" as const,
+  phase: phaseName("1"),
+  decisions: [
+    { n: 1, text: FIRST, recommendation: "A.", confidence: "high" as const },
+    { n: 2, text: "Name the flag.", recommendation: null, confidence: null },
+  ],
+};
+/** Story `a` with its two open decisions. */
+const parkedStory = (): Story => story("a", { body: `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. Name the flag.\n` });
+
+/** The ledger page, with opportunity `slow-scan` queued, and where a checkout holds it. */
+export const LEDGER = ["# Optimization ledger", "", "## Opportunities", "", "### slow-scan", "", "- **Cause:** a scan", "- **Status:** queued: t", "", "## Entries", ""].join("\n");
+export const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH).replace(/\\/g, "/");
+
+/** Lone story `a`'s handoff, and its run state's file. */
+export const HANDOFF = `${PLANS_ACTIVE_DIR}/a.md`;
+export const RUN_STATE = `${RUN_STATE_DIR}/a/state.json`;
+
+/** A hook fire in story `a`'s run state. */
+export const FIRE = JSON.stringify({ t: "2026-12-10T10:00:00.000Z", hook: "h", kind: "nudge", session: "s" });
+
+/** What a `done` scene's act gets: the checkout, the command line on a git that keeps each call's arguments, and those calls. */
+type DoneRun = { root: string; at: Checkout; calls: string[] } & ReturnType<typeof clis>;
+
+/**
+ * A `done` scene: the files of `stories`, `a`'s handoff and `extra` committed on `main`, beside a `.gitignore` that
+ * keeps `tmp/` out as the repo's does; its run lays the same files again with a seeded store, then acts. With `worktree`,
+ * the setup adds story `a`'s run worktree on branch `run/a`, and the run writes a hook fire in its run state.
+ */
+function doneScene<T>(stories: Story[], extra: Record<string, string>, act: (d: DoneRun) => T, worktree = false): Scene<T> & { run: (c: SceneContext) => T } {
+  const files = { ...checkoutFiles(stories), [HANDOFF]: "# a\n", ...extra };
+  const setup = (s: SceneSetup): void => void s.git("worktree", "add", "-q", "-b", "run/a", ".claude/worktrees/a");
+  return {
+    repo: { files: { ...files, ".gitignore": "tmp/\n" } },
+    ...(worktree ? { setup, ignore: [{ path: ".claude", why: "story a's run worktree, which git adds and removes when recording and replay neither makes nor removes" }] } : {}),
+    run: ({ root, git }) =>
+      cases(root, (lay) => {
+        const at = lay(stories);
+        for (const [rel, text] of Object.entries(files)) {
+          mkdirSync(dirname(join(root, rel)), { recursive: true });
+          writeFileSync(join(root, rel), text);
+        }
+        if (worktree) {
+          mkdirSync(join(root, ".claude/worktrees/a/tmp/state"), { recursive: true });
+          writeFileSync(join(root, ".claude/worktrees/a/tmp/state/hook-fires.jsonl"), `${FIRE}\n`);
+        }
+        const calls: string[] = [];
+        const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+        return act({ root, at, calls, ...clis(root, logged) });
+      }),
+  };
 }
 
 /** A folder that is no git repository, with the empty `.git` folder a main checkout has: every git command fails. */
@@ -222,6 +328,185 @@ export const SCENES = defineScenes("cli-backlog", {
         return { newC, stagedC, records, setA, newD, events, onMain, calls, c: storeFor(at).story(storyId("c"))?.priority };
       }),
   },
+  /**
+   * `backup` of story `a`'s store, one priority set, while origin is gone (the push fails) and again once it is back,
+   * with the refs before and after; then `restore` into the clone, which has no database, and again.
+   */
+  backup: {
+    ...CLONE,
+    run: (c) =>
+      cases(c.root, (lay) => {
+        const git = cliGit(c);
+        const read = (...args: string[]) => c.git(c.root, ...args).out;
+        const refs = () => read("for-each-ref", "--format=%(refname) %(objectname)");
+        const at = lay([story("a")]);
+        const set = storeFor(at).apply({ kind: "priority-set", subject: { kind: "story", id: storyId("a") }, value: 2 }, "user").ok;
+        const before = refs();
+        read("remote", "set-url", "origin", join(c.root, "gone"));
+        const first = run(["backup"], at, {}, git);
+        read("remote", "set-url", "origin", c.origin!);
+        const second = run(["backup"], at, {}, git);
+        const after = refs();
+        const events = written(at).length;
+        const database = join(c.root, ".git", "backlog", "store.db");
+        const had = existsSync(database);
+        const restored = run(["restore"], at, {}, git);
+        const made = existsSync(database);
+        const again = run(["restore"], at, {}, git);
+        return { set, before, first, second, after, events, had, restored, made, again };
+      }),
+  },
+  /**
+   * `restore` with no snapshot in the clone while origin is gone; then, origin back, `backup` from the clone with no
+   * store of its own.
+   */
+  noSnapshot: {
+    ...CLONE,
+    run: (c) => {
+      const git = cliGit(c);
+      c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone"));
+      const restore = run(["restore"], c.root, {}, git);
+      const restoreCalls = git.calls.splice(0).map((a) => a.join(" "));
+      const made = existsSync(join(c.root, ".git", "backlog", "store.db"));
+      c.git(c.root, "remote", "set-url", "origin", c.origin!);
+      const backup = run(["backup"], c.root, {}, git);
+      forgetStore(mainCheckout(c.root));
+      return { restore, restoreCalls, made, backup, backupCalls: git.calls.map((a) => a.join(" ")) };
+    },
+  },
+  /**
+   * `migrate --write` on {@link oldFiles}, all committed on `main`: what it printed, the commands that change the repo,
+   * the records the store holds, the files it left, and `next` on the store; then `migrate --write` again.
+   */
+  migrateWrite: {
+    repo: { files: oldFiles() },
+    run: ({ root, git }) => {
+      const at = mainCheckout(root);
+      const calls: string[] = [];
+      const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+      // `MAX_WORKERS` is set, so the status's workers line asks git for no `.env` of this checkout.
+      const env = { MAX_WORKERS: "4" };
+      const out = run(["migrate", "--write"], root, env, logged);
+      try {
+        const store = storeFor(at);
+        return {
+          out,
+          writes: calls.filter((call) => /^(add|commit|reset) /.test(call)).map((call) => call.split(" ")[0]),
+          head: git(root, "rev-parse", "HEAD").out,
+          database: existsSync(join(root, ".git", "backlog", "store.db")),
+          c: store.story(storyId("c"))?.life,
+          values: [store.story(storyId("a"))?.priority?.value, store.story(storyId("b"))?.skipRetro, store.epic(epicFile("f.md"))?.priority?.value],
+          legacy: parseStoryFile(storyId("b"), readFileSync(join(root, STORIES_DIR, "b.md"), "utf8"), false).legacy,
+          state: existsSync(join(root, STORIES_DIR, "c.state.json")),
+          next: run(["next"], root, {}, logged),
+          again: run(["migrate", "--write"], root, env, logged).code,
+        };
+      } finally {
+        if (out.code === 0) storeFor(at).close();
+        forgetStore(at);
+      }
+    },
+  },
+  /** `migrate`'s dry run on {@link oldFiles} in a folder that is no git repository. */
+  migrateDry: {
+    ...NO_REPO,
+    run: ({ root, git }) => {
+      for (const [rel, text] of Object.entries(oldFiles())) {
+        mkdirSync(dirname(join(root, rel)), { recursive: true });
+        writeFileSync(join(root, rel), text);
+      }
+      const calls: string[] = [];
+      const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+      try {
+        return { out: run(["migrate"], root, {}, logged), calls };
+      } finally {
+        forgetStore(mainCheckout(root));
+        rmSync(join(root, "docs"), { recursive: true, force: true });
+      }
+    },
+  },
+  /**
+   * `decide` on story `a`, parked on `PARK` and committed on `main`: refused as `--by user` for an agent, for an epic
+   * with no park and an unknown story; then, on a fresh store, decision 1 accepted (committed), answered again, a
+   * decision past the park's, `--accept` with no recommendation, and decision 2 answered; then, with epic `e.md`
+   * parked too, decision 1 answered and `show a`.
+   */
+  decide: {
+    repo: { files: checkoutFiles([parkedStory()]) },
+    run: ({ root, git }) =>
+      stopped(() =>
+        cases(root, (lay) => {
+          const calls: string[] = [];
+          const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+          const { cli, agentCli } = clis(root, logged);
+          const parked = (epicToo = false): Checkout => {
+            const at = lay([parkedStory()]);
+            if (!storeFor(at).apply({ kind: "parked", subject: { kind: "story", id: storyId("a") }, park: PARK }, "runner").ok) throw new Error("the scene's store refused the park");
+            if (epicToo && !storeFor(at).apply({ kind: "parked", subject: { kind: "epic", id: epicFile("e.md") }, park: { ...PARK, by: "planner", decisions: [PARK.decisions[0]!] } }, "runner").ok) throw new Error("the scene's store refused the epic's park");
+            return at;
+          };
+          const answers = (at: Checkout): number => storeFor(at).events().filter((e) => e.command.kind === "decision-answered").length;
+          let at = parked();
+          const refusals = { asUser: agentCli("decide", "a", "1", "--accept", "--by", "user"), epic: cli("decide", "e.md", "1", "x"), unknown: cli("decide", "zz", "1", "x"), answers: answers(at), calls: calls.splice(0) };
+          at = parked();
+          const accepted = cli("decide", "a", "1", "--accept");
+          const acceptCalls = calls.splice(0);
+          const head = git(root, "rev-parse", "HEAD").out;
+          const text = readFileSync(join(root, STORIES_DIR, "a.md"), "utf8");
+          const again = cli("decide", "a", "1", "B");
+          const answered = answers(at);
+          const past = cli("decide", "a", "3", "x");
+          const noRecommendation = cli("decide", "a", "2", "--accept");
+          const last = cli("decide", "a", "2", "name it quiet");
+          parked(true);
+          const plainly = cli("decide", "a", "1", "A, plainly").code;
+          const shown = cli("show", "a");
+          return { refusals, accepted, acceptCalls, head, text, again, answered, past, noRecommendation, last, plainly, shown };
+        }),
+      ),
+  },
+  /** `done` on lone story `a`, whose opportunity the ledger has, committing the ledger too; then on `b`, whose opportunity it lacks. */
+  doneLedger: doneScene([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], { [LEDGER_REL]: LEDGER }, ({ root, at, calls, cli }) => {
+    const a = cli("done", "a", "built by hand").lines;
+    const aCalls = calls.splice(0);
+    const ledger = readFileSync(join(root, LEDGER_REL), "utf8");
+    const b = cli("done", "b", "built by hand");
+    return { a, aCalls, ledger, b, bStatus: storeFor(at).story(storyId("b"))?.life.status };
+  }),
+  /** `done` as an agent on story `e1` of epic `e.md`, its last, whose file is in `done/` already. */
+  doneInDone: doneScene([story("e1"), lone("a")], {}, ({ root, at, calls, agentCli }) => {
+    renameSync(join(root, STORIES_DIR, "e1.md"), join(root, DONE_STORIES_DIR, "e1.md"));
+    const out = agentCli("done", "e1", "merged by hand");
+    return { out, calls, status: storeFor(at).story(storyId("e1"))?.life.status };
+  }),
+  /** `done` on lone story `a`, whose run state is committed and whose run worktree is clean and its branch merged. */
+  doneRun: doneScene(
+    [lone("a")],
+    { [RUN_STATE]: "{}\n" },
+    ({ root, calls, cli }) => {
+      const out = cli("done", "a", "built by hand").lines;
+      return { out, calls, fires: readFileSync(join(root, "tmp/state/hook-fires.jsonl"), "utf8"), runState: existsSync(join(root, RUN_STATE_DIR, "a")) };
+    },
+    true,
+  ),
+  /** `done` on lone story `a`, whose run worktree holds an untracked file, so git keeps it and its branch. */
+  doneKept: doneScene(
+    [lone("a")],
+    {},
+    ({ root, at, cli }) => {
+      writeFileSync(join(root, ".claude/worktrees/a/notes.md"), "notes\n");
+      return { out: cli("done", "a", "built by hand").lines, status: storeFor(at).story(storyId("a"))?.life.status };
+    },
+    true,
+  ),
+  /** `done` on lone story `a`, with story `b` beside it: the files it moves and deletes, the commit, the record, and `done` again. */
+  donePlain: doneScene([lone("a"), story("b")], {}, ({ root, at, calls, cli }) => {
+    const out = cli("done", "a", "built and merged by hand");
+    const outCalls = calls.splice(0);
+    const files = [`${DONE_STORIES_DIR}/a.md`, `${STORIES_DIR}/a.md`, HANDOFF].map((rel) => existsSync(join(root, rel)));
+    const event = storeFor(at).events().at(-1)!;
+    return { out, calls: outCalls, files, status: storeFor(at).story(storyId("a"))?.life.status, event: [event.command, event.by], again: cli("done", "a", "again") };
+  }),
   /** `scripts/brief.ts` committed, then deleted in `main`'s last commit; `scripts/kept.ts` on disk, and the Source's items naming both. */
   stale: {
     repo: { files: { "scripts/brief.ts": "// a brief\n" } },
