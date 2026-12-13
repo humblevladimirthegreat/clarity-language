@@ -7,7 +7,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import type { GitFailure, GitInputRun, GitRun } from "./git-run.ts";
@@ -41,6 +41,9 @@ export type SceneSetup = {
 /** A part of git's output that differs from run to run, replaced by `as` in the recording; `why` says what varies. */
 export type Vary = { pattern: RegExp; as: string; why: string };
 
+/** A path of a scene's tree that neither its snapshot nor a call's tree hash reads, and why: a file that differs from run to run (a SQLite store). */
+export type Ignore = { path: string; why: string };
+
 /**
  * One scene: the repo it starts from (`testRepo`'s options; `null` for a folder that is no repo), the setup that
  * builds the rest with real git (run only when recording, and not recorded), and the run, whose git calls are
@@ -51,6 +54,7 @@ export type Scene<T = unknown> = {
   setup?: (s: SceneSetup) => void;
   run: (c: SceneContext) => T;
   vary?: readonly Vary[];
+  ignore?: readonly Ignore[];
 };
 
 /** A module's scenes, by name. */
@@ -70,6 +74,8 @@ export type RecordedCall = {
   ok: boolean;
   out: string;
   reason?: GitFailure;
+  /** The hash of the working tree's files just before the call (`filesHash`), so an answer holds only for the files git saw. */
+  tree: string;
 };
 
 /** A call as a failure or a difference names it: its runner when not plain `git`, its arguments, folder and input. */
@@ -97,6 +103,30 @@ export const ANSWERS_DIR = join(REPO_ROOT, "scripts/lib/git-answers");
 
 /** The command that records `module` again. */
 export const recordCommand = (module: string): string => `npm run record-git -- ${module}`;
+
+/** The files of the working tree at `root`, outside `.git` and the ignored paths, by path from the root, sorted, each text through `norm`. */
+export function treeFiles(root: string, ignore: readonly Ignore[], norm: (text: string) => string): Record<string, string> {
+  const ignored = (rel: string): boolean => ignore.some((i) => rel === i.path || rel.startsWith(i.path.endsWith("/") ? i.path : `${i.path}/`));
+  const files: Record<string, string> = {};
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      const rel = relative(root, path);
+      if (rel === ".git" || ignored(rel)) continue;
+      if (entry.isDirectory()) walk(path);
+      else files[rel] = norm(readFileSync(path, "utf8"));
+    }
+  };
+  walk(root);
+  return Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/** The hash of a working tree's files, as `treeFiles` gives them: what a recorded call's `tree` holds. */
+export function filesHash(files: Readonly<Record<string, string>>): string {
+  const h = createHash("sha256");
+  for (const [path, text] of Object.entries(files)) h.update(path).update("\0").update(text).update("\0");
+  return h.digest("hex").slice(0, 16);
+}
 
 /** The hash a recording keeps of its scene file's text. */
 export function sceneHash(text: string): string {

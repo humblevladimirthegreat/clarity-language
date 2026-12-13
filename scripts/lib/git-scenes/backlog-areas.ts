@@ -137,6 +137,7 @@ export const SCENES = defineScenes("backlog-areas", {
   alpha: {
     repo: { files: { ...fixtureFiles(), ".gitignore": "tmp/\n" } },
     setup: buildAlpha,
+    ignore: [{ path: "tmp", why: "the backlog store the run seeds: SQLite files, whose bytes differ from run to run" }],
     run: ({ root, gitRaw }) => {
       try {
         const b = fixtureBacklog(root);

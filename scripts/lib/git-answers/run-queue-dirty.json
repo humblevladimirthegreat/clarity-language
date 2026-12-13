@@ -22,7 +22,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000?? fresh/\u0000?? other/\u0000"
+          "out": " M a.md\u0000 M b.md\u0000?? fresh/\u0000?? other/\u0000",
+          "tree": "b44bf903ffb106e9"
         },
         {
           "runner": "gitRaw",
@@ -34,7 +35,8 @@
             "main...run/x"
           ],
           "ok": true,
-          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000",
+          "tree": "b44bf903ffb106e9"
         }
       ]
     },
@@ -56,7 +58,8 @@
             "-z"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "cb9b277a563d7228"
         }
       ]
     },
@@ -78,7 +81,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000"
+          "out": " M a.md\u0000 M b.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -91,7 +95,8 @@
           ],
           "ok": false,
           "out": "fatal: ambiguous argument 'main...run/none': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
-          "reason": "no-such-ref"
+          "reason": "no-such-ref",
+          "tree": "3d6a41af40354a28"
         }
       ]
     },
@@ -113,7 +118,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000"
+          "out": " M a.md\u0000 M b.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -125,7 +131,8 @@
             "main...run/x"
           ],
           "ok": true,
-          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -136,7 +143,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000"
+          "out": " M a.md\u0000 M b.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -148,7 +156,8 @@
             "main...run/x"
           ],
           "ok": true,
-          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -159,7 +168,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000"
+          "out": " M a.md\u0000 M b.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -171,7 +181,8 @@
             "main...run/x"
           ],
           "ok": true,
-          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -182,7 +193,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000"
+          "out": " M a.md\u0000 M b.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -194,7 +206,8 @@
             "main...run/x"
           ],
           "ok": true,
-          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000",
+          "tree": "3d6a41af40354a28"
         }
       ]
     },
@@ -216,7 +229,8 @@
             "-z"
           ],
           "ok": true,
-          "out": " M a.md\u0000 M b.md\u0000"
+          "out": " M a.md\u0000 M b.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -228,7 +242,8 @@
             "main...run/x"
           ],
           "ok": true,
-          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000",
+          "tree": "3d6a41af40354a28"
         },
         {
           "runner": "gitRaw",
@@ -239,7 +254,8 @@
             "-z"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "cb9b277a563d7228"
         }
       ]
     },
@@ -259,7 +275,8 @@
           ],
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",
-          "reason": "other"
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
         }
       ]
     }

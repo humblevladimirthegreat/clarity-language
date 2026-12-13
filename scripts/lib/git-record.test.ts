@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { compareRecordings, recordScene } from "./git-record.ts";
-import { defineScenes, type Recording, type SceneContext, sceneHash } from "./git-scene.ts";
+import { defineScenes, filesHash, type Recording, type SceneContext, sceneHash } from "./git-scene.ts";
 // test-git: real: the recorder's subject is real git's answers.
 // test-process: own
 
@@ -24,11 +24,12 @@ describe("recordScene", () => {
     assert.deepEqual(recorded.tree, { dotGit: "folder", files: { "a.md": "a\n", "b.md": "b\n", "dir/c.md": "c\n" } });
     // The commit's id is fixed by the recorder's dates, so a recording repeats.
     const head = "27106d9ba16d0513880d1f584b5bfd8b602e15c9";
+    const tree = filesHash(recorded.tree.files);
     assert.deepEqual(recorded.calls, [
-      { runner: "git", cwd: "<root>", args: ["rev-parse", "--show-toplevel"], ok: true, out: "<root>" },
-      { runner: "git", cwd: "<root>", args: ["status", "--porcelain"], ok: true, out: "?? dir/" },
-      { runner: "git", cwd: "<root>", args: ["rev-parse", "HEAD"], ok: true, out: head },
-      { runner: "git", cwd: "<root>", args: ["rev-parse", "nope"], ok: false, out: recorded.calls[3]!.out, reason: "no-such-ref" },
+      { runner: "git", cwd: "<root>", args: ["rev-parse", "--show-toplevel"], ok: true, out: "<root>", tree },
+      { runner: "git", cwd: "<root>", args: ["status", "--porcelain"], ok: true, out: "?? dir/", tree },
+      { runner: "git", cwd: "<root>", args: ["rev-parse", "HEAD"], ok: true, out: head, tree },
+      { runner: "git", cwd: "<root>", args: ["rev-parse", "nope"], ok: false, out: recorded.calls[3]!.out, reason: "no-such-ref", tree },
     ]);
   });
 
@@ -42,11 +43,17 @@ describe("compareRecordings", () => {
   const recorded: Recording = {
     git: "git version 2.0.0",
     sceneHash: sceneHash("scene text"),
-    scenes: { read: { tree: { dotGit: "folder", files: {} }, calls: [{ runner: "git", cwd: "<root>", args: ["status", "--porcelain"], ok: true, out: "?? dir/" }] } },
+    scenes: { read: { tree: { dotGit: "folder", files: {} }, calls: [{ runner: "git", cwd: "<root>", args: ["status", "--porcelain"], ok: true, out: "?? dir/", tree: "t" }] } },
   };
 
   it("finds no difference in the same recording", () => {
     assert.deepEqual(compareRecordings("demo", recorded, structuredClone(recorded)), []);
+  });
+
+  it("names a call made on other files", () => {
+    const changed = structuredClone(recorded);
+    changed.scenes["read"]!.calls[0]!.tree = "u";
+    assert.deepEqual(compareRecordings("demo", recorded, changed), ['demo, scene "read", call 1: git status --porcelain (in <root>): the files on disk before it differ']);
   });
 
   it("names a changed output with the call and both answers, and another git version with both", () => {

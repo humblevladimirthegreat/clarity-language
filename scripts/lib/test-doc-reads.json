@@ -448,11 +448,11 @@
     "reads": []
   },
   "scripts/lib/git-record.test.ts": {
-    "hash": "07370a3fe830",
+    "hash": "803db5e34162",
     "reads": []
   },
   "scripts/lib/git-replay.test.ts": {
-    "hash": "4f87b6971ce5",
+    "hash": "a747ada0ec30",
     "reads": []
   },
   "scripts/lib/git-run.test.ts": {

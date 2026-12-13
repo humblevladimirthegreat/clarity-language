@@ -6,7 +6,7 @@
  */
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
@@ -14,6 +14,8 @@ import { type GitEnv, type GitInputRun, type GitResult, type GitRun, GIT_LOCATIO
 import {
   ANSWERS_DIR,
   callLine,
+  filesHash,
+  type Ignore,
   type RecordedCall,
   type RecordedScene,
   type RecordedTree,
@@ -28,6 +30,7 @@ import {
   SCENES_DIR,
   sceneHash,
   TMP_MARK,
+  treeFiles,
   type Vary,
 } from "./git-scene.ts";
 import { testRepo, writeFiles } from "./test-repo.ts";
@@ -63,24 +66,14 @@ function refuseWholeOutput(vary: readonly Vary[], out: string, args: string[]): 
 }
 
 /** The working tree at `root`: its `.git`, and every other file's text by its path from the root. */
-function snapshot(root: string, norm: (text: string) => string): RecordedTree {
-  const files: Record<string, string> = {};
-  const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, entry.name);
-      if (dir === root && entry.name === ".git") continue;
-      if (entry.isDirectory()) walk(path);
-      else files[relative(root, path)] = norm(readFileSync(path, "utf8"));
-    }
-  };
-  walk(root);
+function snapshot(root: string, ignore: readonly Ignore[], norm: (text: string) => string): RecordedTree {
   let dotGit: RecordedTree["dotGit"] = "none";
   try {
     dotGit = lstatSync(join(root, ".git")).isDirectory() ? "folder" : { file: norm(readFileSync(join(root, ".git"), "utf8")) };
   } catch (e) { // fallback: no `.git` is the "none" the recording says
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
   }
-  return { dotGit, files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) };
+  return { dotGit, files: treeFiles(root, ignore, norm) };
 }
 
 /** Runs one scene on real git and gives its recording. */
@@ -105,9 +98,11 @@ export function recordScene(scene: Scene): RecordedScene {
       },
     });
     const norm = normaliser(root, vary);
-    const tree = snapshot(root, norm);
+    const ignore = scene.ignore ?? [];
+    const tree = snapshot(root, ignore, norm);
+    const filesNow = (): string => filesHash(treeFiles(root, ignore, norm));
     const calls: RecordedCall[] = [];
-    const keep = (runner: RunnerName, cwd: string, args: string[], input: string | undefined, r: GitResult): GitResult => {
+    const keep = (runner: RunnerName, cwd: string, args: string[], input: string | undefined, files: string, r: GitResult): GitResult => {
       refuseWholeOutput(vary, marker(root)(r.out), args);
       calls.push({
         runner,
@@ -117,11 +112,19 @@ export function recordScene(scene: Scene): RecordedScene {
         ok: r.ok,
         out: norm(r.out),
         ...(r.ok ? {} : { reason: r.reason }),
+        tree: files,
       });
       return r;
     };
-    const wrap = (name: RunnerName, run: GitRun): GitRun => (cwd, ...args) => keep(name, cwd, args, undefined, run(cwd, ...args));
-    const wrapInput = (name: RunnerName, run: GitInputRun): GitInputRun => (cwd, input, ...args) => keep(name, cwd, args, input, run(cwd, input, ...args));
+    // The tree is hashed before git runs: the answer is git's to the files as they were then.
+    const wrap = (name: RunnerName, run: GitRun): GitRun => (cwd, ...args) => {
+      const files = filesNow();
+      return keep(name, cwd, args, undefined, files, run(cwd, ...args));
+    };
+    const wrapInput = (name: RunnerName, run: GitInputRun): GitInputRun => (cwd, input, ...args) => {
+      const files = filesNow();
+      return keep(name, cwd, args, input, files, run(cwd, input, ...args));
+    };
     const plain = gitWithEnv(RECORD_DATES);
     const clean = gitWithEnv({ ...RECORD_DATES, ...Object.fromEntries(GIT_LOCATION_VARS.map((v) => [v, undefined])) });
     const runners: SceneRunners = {
@@ -177,6 +180,7 @@ export function compareRecordings(module: string, recorded: Recording, fresh: Re
       if (!a) lines.push(`${at}: ${callLine(b!)}, past the end of the recording`);
       else if (!b) lines.push(`${at}: ${callLine(a)} is recorded, and no longer run`);
       else if (callLine(a) !== callLine(b)) lines.push(`${at}: recorded ${callLine(a)}, now ${callLine(b)}`);
+      else if (a.tree !== b.tree) lines.push(`${at}: ${callLine(a)}: the files on disk before it differ`);
       else lines.push(`${at}: ${callLine(a)}\n  recorded ${answerLine(a)}\n  now      ${answerLine(b)}`);
       break;
     }

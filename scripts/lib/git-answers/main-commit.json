@@ -23,7 +23,8 @@
             "a.md"
           ],
           "ok": true,
-          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000",
+          "tree": "f18e119f601ea2b4"
         },
         {
           "runner": "git",
@@ -36,7 +37,8 @@
             "dir/new.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "f18e119f601ea2b4"
         },
         {
           "runner": "git",
@@ -49,7 +51,8 @@
             "dir/new.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -65,7 +68,8 @@
             "dir/new.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -75,7 +79,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "8f7ec33d23d4345b5827f3b8a3d5bb58bbbcf1a0"
+          "out": "8f7ec33d23d4345b5827f3b8a3d5bb58bbbcf1a0",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -85,7 +90,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "8f7ec33d23d4345b5827f3b8a3d5bb58bbbcf1a0"
+          "out": "8f7ec33d23d4345b5827f3b8a3d5bb58bbbcf1a0",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -97,7 +103,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "M\ta.md\nA\tdir/new.md"
+          "out": "M\ta.md\nA\tdir/new.md",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -107,7 +114,8 @@
             "HEAD:a.md"
           ],
           "ok": true,
-          "out": "a new"
+          "out": "a new",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -118,7 +126,8 @@
             "--name-only"
           ],
           "ok": true,
-          "out": "c.md"
+          "out": "c.md",
+          "tree": "53434d7fb2ca525f"
         },
         {
           "runner": "git",
@@ -128,7 +137,8 @@
             "--name-only"
           ],
           "ok": true,
-          "out": "b.md"
+          "out": "b.md",
+          "tree": "53434d7fb2ca525f"
         }
       ]
     },
@@ -152,7 +162,8 @@
             "a.md"
           ],
           "ok": true,
-          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000",
+          "tree": "d4845d5cda4605d6"
         },
         {
           "runner": "git",
@@ -165,7 +176,8 @@
             "gone.md"
           ],
           "ok": true,
-          "out": "100644 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md\u0000"
+          "out": "100644 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md\u0000",
+          "tree": "d4845d5cda4605d6"
         },
         {
           "runner": "git",
@@ -178,7 +190,8 @@
             "gone.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -194,7 +207,8 @@
             "gone.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -204,7 +218,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "f549a07d72c02ebaef87863f7b8c24b704995885"
+          "out": "f549a07d72c02ebaef87863f7b8c24b704995885",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -216,7 +231,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "M\ta.md\nD\tgone.md"
+          "out": "M\ta.md\nD\tgone.md",
+          "tree": "10be6baed41df3c6"
         }
       ]
     },
@@ -239,7 +255,8 @@
             "a.md"
           ],
           "ok": true,
-          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000",
+          "tree": "7812d57e9b49d583"
         },
         {
           "runner": "git",
@@ -252,7 +269,8 @@
           ],
           "ok": false,
           "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
-          "reason": "busy"
+          "reason": "busy",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -265,7 +283,8 @@
           ],
           "ok": false,
           "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
-          "reason": "busy"
+          "reason": "busy",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -277,7 +296,8 @@
             "a.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -292,7 +312,8 @@
             "a.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "10be6baed41df3c6"
         },
         {
           "runner": "git",
@@ -302,7 +323,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "382a788ec1fad0655267504287c72e488d6c1992"
+          "out": "382a788ec1fad0655267504287c72e488d6c1992",
+          "tree": "10be6baed41df3c6"
         }
       ]
     },
@@ -329,7 +351,8 @@
             "new.md"
           ],
           "ok": true,
-          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\n100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\n100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md"
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\n100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\n100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md",
+          "tree": "a0be8326fd7f1bf9"
         },
         {
           "runner": "git",
@@ -342,7 +365,8 @@
             "a.md"
           ],
           "ok": true,
-          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000"
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\u0000",
+          "tree": "a0be8326fd7f1bf9"
         },
         {
           "runner": "git",
@@ -355,7 +379,8 @@
             "c.md"
           ],
           "ok": true,
-          "out": "100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\u0000"
+          "out": "100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\u0000",
+          "tree": "a0be8326fd7f1bf9"
         },
         {
           "runner": "git",
@@ -368,7 +393,8 @@
             "new.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "a0be8326fd7f1bf9"
         },
         {
           "runner": "git",
@@ -381,7 +407,8 @@
             "gone.md"
           ],
           "ok": true,
-          "out": "100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md\u0000"
+          "out": "100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md\u0000",
+          "tree": "a0be8326fd7f1bf9"
         },
         {
           "runner": "git",
@@ -396,7 +423,8 @@
             "gone.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "2339987c330c468c"
         },
         {
           "runner": "git",
@@ -415,7 +443,8 @@
           ],
           "ok": false,
           "out": "hook refused",
-          "reason": "other"
+          "reason": "other",
+          "tree": "2339987c330c468c"
         },
         {
           "runner": "git",
@@ -427,7 +456,8 @@
             "100644,90a6e30167da2b08a04c698bf76501d2a37099b9,a.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "ad649e00e16c14ce"
         },
         {
           "runner": "git",
@@ -439,7 +469,8 @@
             "100644,e3b4b64045a0b61f730025f78811e60396ae4f54,c.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "e69b97ec0a751ca7"
         },
         {
           "runner": "git",
@@ -451,7 +482,8 @@
             "new.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "e370f5383442ca65"
         },
         {
           "runner": "git",
@@ -463,7 +495,8 @@
             "100755,507adf34ff6b7d662f95d10809aab5b8a780dedf,gone.md"
           ],
           "ok": true,
-          "out": ""
+          "out": "",
+          "tree": "a0be8326fd7f1bf9"
         },
         {
           "runner": "git",
@@ -478,7 +511,8 @@
             "new.md"
           ],
           "ok": true,
-          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\n100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\n100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md"
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 0\ta.md\n100644 e3b4b64045a0b61f730025f78811e60396ae4f54 0\tc.md\n100755 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md",
+          "tree": "a0be8326fd7f1bf9"
         }
       ]
     }

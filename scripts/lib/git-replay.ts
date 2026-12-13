@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import type { GitInputRun, GitResult, GitRun } from "./git-run.ts";
-import { callLine, type Recording, readRecording, recordCommand, ROOT_MARK, type RunnerName, type Scene, type SceneSet, TMP_MARK } from "./git-scene.ts";
+import { callLine, filesHash, type Recording, readRecording, recordCommand, ROOT_MARK, type RunnerName, type Scene, type SceneSet, TMP_MARK, treeFiles } from "./git-scene.ts";
 
 /** Every folder a replay made, removed when the process exits. */
 const made: string[] = [];
@@ -34,7 +34,7 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   name: K,
   recording: Recording = readRecording(set.module),
 ): Replayed<ReturnType<S[K]["run"]>> {
-  const fix = `if the module's git commands changed, run ${recordCommand(set.module)}`;
+  const fix = `if the module's git commands or the files it writes changed, run ${recordCommand(set.module)}`;
   const recorded = recording.scenes[name];
   if (!recorded) throw new Error(`no recording of scene "${name}" of ${set.module}: run ${recordCommand(set.module)}`);
   const root = replayDir();
@@ -48,6 +48,9 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   if (recorded.tree.dotGit === "folder") mkdirSync(join(root, ".git"));
   else if (recorded.tree.dotGit !== "none") writeFileSync(join(root, ".git"), unmark(recorded.tree.dotGit.file));
 
+  const scene = set.scenes[name]!;
+  /** A file's text as the recorder hashed it: the placeholders, then the scene's vary rules. */
+  const norm = (text: string): string => (scene.vary ?? []).reduce((t, v) => t.replace(v.pattern, v.as), mark(text));
   let next = 0;
   /** The first mismatch, thrown again after the run, since a module that catches git's errors may swallow it. */
   let mismatch: Error | undefined;
@@ -61,7 +64,9 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
     const at = `git replay of ${set.module}, scene "${name}", call ${next + 1}`;
     if (!want) return fail(`${at}: ${callLine(call)}, past the end of the recording (${recorded.calls.length} calls); ${fix}`);
     const { ok: _ok, out: _out, reason: _reason, ...wanted } = want;
-    if (!isDeepStrictEqual(call, wanted)) return fail(`${at}: ${callLine(call)}, where the recording has ${callLine(want)}; ${fix}`);
+    const { tree, ...asked } = wanted;
+    if (!isDeepStrictEqual(call, asked)) return fail(`${at}: ${callLine(call)}, where the recording has ${callLine(want)}; ${fix}`);
+    if (filesHash(treeFiles(root, scene.ignore ?? [], norm)) !== tree) return fail(`${at}: ${callLine(call)}: the files on disk differ from those git answered it on; ${fix}`);
     next++;
     return want.ok ? { ok: true, out: unmark(want.out) } : { ok: false, out: unmark(want.out), reason: want.reason ?? "other" };
   };
@@ -69,7 +74,7 @@ export function replay<S extends Record<string, Scene<any>>, K extends keyof S &
   const runInput = (runner: RunnerName): GitInputRun => (cwd, input, ...args) => answer(runner, cwd, args, input);
   let result: ReturnType<S[K]["run"]>;
   try {
-    result = set.scenes[name]!.run({
+    result = scene.run({
       root,
       git: run("git"),
       gitRaw: run("gitRaw"),
