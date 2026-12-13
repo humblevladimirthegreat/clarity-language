@@ -14,6 +14,7 @@ import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { answer, callOf, runNames, stateFile } from "./procedure-at-edit.mjs";
 
+// test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
 const repoRoot = join(dirname(hook), "../..");
 

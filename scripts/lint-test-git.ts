@@ -14,7 +14,7 @@ defineCli({
   summary:
     `Fails on a test file that starts git (imports a git runner or a repo builder, spawns git, or imports a git scene\n` +
     `or a test-only helper that does) without a // test-git: real: <why> mark, on a mark with no why, and on a mark\n` +
-    `on a file that starts no git (${ANCHOR}).`,
+    `on a file that starts no git and spawns no process, such as a hook that may run git (${ANCHOR}).`,
   exits: { 0: "every test file that starts git is marked", 1: "one is not, or a mark is wrong; each place is listed on stderr" },
 }).parse(process.argv.slice(2));
 

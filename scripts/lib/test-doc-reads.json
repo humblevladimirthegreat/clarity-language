@@ -76,7 +76,7 @@
     ]
   },
   "scripts/conduct.test.ts": {
-    "hash": "0acf30f97e25",
+    "hash": "7a4504fbf4de",
     "reads": []
   },
   "scripts/engine-diff-run.test.ts": {
@@ -128,7 +128,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "4b51118f9094",
+    "hash": "0f152423f926",
     "reads": []
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
@@ -182,8 +182,55 @@
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "80d29f55168a",
-    "reads": []
+    "hash": "9370bdbc4b20",
+    "reads": [
+      "AGENTS.md",
+      "docs/meta/ageben-spec.md",
+      "docs/meta/agents-md.md",
+      "docs/meta/claritish-editor-data.md",
+      "docs/meta/claritish-style.md",
+      "docs/meta/code-layout.md",
+      "docs/meta/doc-style.md",
+      "docs/meta/feature-criteria.md",
+      "docs/meta/flashcards.md",
+      "docs/meta/glosses.md",
+      "docs/meta/grammar-docs.md",
+      "docs/meta/grammar-tables.md",
+      "docs/meta/interpreter.md",
+      "docs/meta/language-name.md",
+      "docs/meta/learning-levels.md",
+      "docs/meta/meta-docs.md",
+      "docs/meta/mind-map.md",
+      "docs/meta/orientation-style.md",
+      "docs/meta/parser-pipeline.md",
+      "docs/meta/procedures/backlog.md",
+      "docs/meta/procedures/cheat-sheets.md",
+      "docs/meta/procedures/cloud-runs.md",
+      "docs/meta/procedures/conducting.md",
+      "docs/meta/procedures/drill-generation.md",
+      "docs/meta/procedures/english-helper-eval.md",
+      "docs/meta/procedures/english-helper.md",
+      "docs/meta/procedures/fresh-reader.md",
+      "docs/meta/procedures/ideas.md",
+      "docs/meta/procedures/implementation-experiments.md",
+      "docs/meta/procedures/lexicon.md",
+      "docs/meta/procedures/optimizations.md",
+      "docs/meta/procedures/planning.md",
+      "docs/meta/procedures/queues.md",
+      "docs/meta/procedures/read-ageben.md",
+      "docs/meta/procedures/restructure-sittings.md",
+      "docs/meta/procedures/retie.md",
+      "docs/meta/procedures/runs.md",
+      "docs/meta/procedures/session-builds.md",
+      "docs/meta/procedures/standing-epics.md",
+      "docs/meta/realizer.md",
+      "docs/meta/releases.md",
+      "docs/meta/site-redirects.md",
+      "docs/meta/solver.md",
+      "docs/meta/testing.md",
+      "docs/meta/translation-exercises.md",
+      "docs/meta/wizard-game.md"
+    ]
   },
   "scripts/inventory-jobs.test.ts": {
     "hash": "dfe83ffc4d93",
@@ -1316,7 +1363,7 @@
     "reads": []
   },
   "scripts/lib/test-git.test.ts": {
-    "hash": "b5d5d39f3a74",
+    "hash": "57969f1da9f2",
     "reads": []
   },
   "scripts/lib/test-hooks.test.ts": {
@@ -1464,7 +1511,7 @@
     "reads": []
   },
   "scripts/procedure.test.ts": {
-    "hash": "d1fab5e5291f",
+    "hash": "d71df6930bbd",
     "reads": []
   },
   "scripts/realizer-tables.test.ts": {

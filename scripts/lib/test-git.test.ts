@@ -26,10 +26,11 @@ describe("testGitFindings", () => {
     assert.match(found(starts)[0]!, /no \/\/ test-git: real mark: replay a recorded scene instead/);
   });
 
-  it("passes a marked file, and refuses a mark with no why or on a file that starts no git", () => {
+  it("passes a marked file, and refuses a mark with no why or on a file that starts no git and spawns no process", () => {
     assert.deepEqual(found([...starts, "// test-git: real: the seam's own test runs git"]), []);
     assert.deepEqual(found([starts[0]!, "// test-git: real"]), ["2 a // test-git: real mark says no why: write it as // test-git: real: <why>"]);
     assert.deepEqual(found([starts[4]!, "// test-git: real: once ran git"]), ["2 a // test-git: real mark on a file that starts no git: delete it"]);
+    assert.deepEqual(found(['spawnSync("node", [hook]);', "// test-git: real: the spawned hook runs git"]), [], "the lint cannot see into a spawned script");
   });
 
   it("skips a file with no sign of git unparsed", () => {

@@ -5,6 +5,7 @@
  * `gitInput`, `cleanGit`, `gitWithEnv` from `git-run.ts`; `testRepo`, `testClone`, `testBareRepo`, `builtRepo`,
  * `commitFiles` from `test-repo.ts`; anything from `git-record.ts`), or spawns `git` itself, or imports a test-side file
  * that does: a git scene (`git-scenes/`), or a helper only tests and test-side files import ({@link inheritedStarts}).
+ * A file that spawns a script which runs git (a hook) may carry the mark too: the lint cannot see into the script.
  */
 import { dirname, join, normalize } from "node:path";
 
@@ -21,6 +22,9 @@ const STARTERS: Readonly<Record<string, ReadonlySet<string> | "*">> = {
 
 /** The calls of `node:child_process` that start a process from a command name. */
 const SPAWNS = new Set(["spawn", "spawnSync", "execFile", "execFileSync", "exec", "execSync"]);
+
+/** A file that starts a process of any kind, which may run git where the lint cannot see it (a spawned hook or script). */
+export const spawnsProcess = (source: string): boolean => /\b(?:spawn|spawnSync|execFile|execFileSync|execSync)\(/.test(source);
 
 /** The mark, on a line of its own: `// test-git: real: <why>`. */
 export const REAL_MARK = /^\/\/ test-git: real(?::\s*(\S.*))?$/m;
@@ -131,7 +135,7 @@ export function inheritedStarts(files: ReadonlyMap<string, string>): Map<string,
 
 /**
  * The lint's findings on one test file: each place that starts git when the file has no mark, a mark with no why,
- * and a mark on a file that starts no git. `inherited` are the starts it takes from test-side files ({@link inheritedStarts}).
+ * and a mark on a file that starts no git and spawns no process. `inherited` are the starts it takes from test-side files ({@link inheritedStarts}).
  */
 export function testGitFindings(file: string, source: string, inherited: readonly TestGitFinding[] = []): TestGitFinding[] {
   const mark = REAL_MARK.exec(source);
@@ -139,6 +143,6 @@ export function testGitFindings(file: string, source: string, inherited: readonl
   const starts = [...gitStarts(file, source), ...inherited].sort((a, b) => a.line - b.line);
   if (!mark) return starts.map((s) => ({ line: s.line, message: `${s.message}, with no // test-git: real mark: replay a recorded scene instead (git-replay.ts)` }));
   if (!mark[1]) return [{ line: markLine, message: "a // test-git: real mark says no why: write it as // test-git: real: <why>" }];
-  if (starts.length === 0) return [{ line: markLine, message: "a // test-git: real mark on a file that starts no git: delete it" }];
+  if (starts.length === 0 && !spawnsProcess(source)) return [{ line: markLine, message: "a // test-git: real mark on a file that starts no git: delete it" }];
   return [];
 }
