@@ -87,7 +87,13 @@ function put(stories: Story[], states: Record<string, StoryState> = {}, epics: R
   return seedRoot(root, stories, states, epics);
 }
 
+/** This process's unit cap before `setUp` set it. */
+let unitCap: string | undefined;
+
 async function setUp(): Promise<void> {
+  // The status's workers line reads the unit cap from the server's env; set, it asks no git in this process's own checkout for the main checkout's `.env`.
+  unitCap = process.env["MAX_WORKERS"];
+  process.env["MAX_WORKERS"] = "4";
   root = tempCheckout("runner-ui-");
   seedRoot(root, []);
   launches = [];
@@ -134,6 +140,8 @@ async function setUp(): Promise<void> {
 async function tearDown(): Promise<void> {
   await ui?.close();
   ui = null;
+  if (unitCap === undefined) delete process.env["MAX_WORKERS"];
+  else process.env["MAX_WORKERS"] = unitCap;
   if (root) {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
