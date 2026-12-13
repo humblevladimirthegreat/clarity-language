@@ -12,7 +12,7 @@ import type { StoryRecord } from "../backlog-record.ts";
 import { branchFileText, recordOfBranchFile } from "../backlog-store-branch.ts";
 import { storeFor } from "../backlog-store-for.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
-import { defineScenes, type SceneContext } from "../git-scene.ts";
+import { defineScenes, must, type SceneContext } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { phaseName, runRecordFile, storyId } from "../plan-paths.ts";
 import type { Reading } from "../run-queue-procs.ts";
@@ -182,10 +182,10 @@ export const SCENES = defineScenes("run-story-deps", {
     origin: true,
     run: (c) => {
       const root = mainCheckout(c.root);
-      c.git(root, "remote", "set-url", "origin", join(root, "gone"));
+      must(c.git(root, "remote", "set-url", "origin", join(root, "gone")));
       const offline = logged(c);
       const failed = { result: checkoutRun(root, "s", offline.git), calls: offline.calls };
-      c.git(root, "remote", "set-url", "origin", c.origin!);
+      must(c.git(root, "remote", "set-url", "origin", c.origin!));
       const fresh = logged(c);
       const started = { result: checkoutRun(root, "s", fresh.git), calls: fresh.calls };
       const read = (...args: string[]) => c.git(root, ...args).out;

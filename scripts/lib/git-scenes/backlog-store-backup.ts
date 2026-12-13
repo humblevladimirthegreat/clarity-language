@@ -11,7 +11,7 @@ import type { EpicRecord, StoryRecord, Who } from "../backlog-record.ts";
 import { SNAPSHOT_REF } from "../backlog-snapshot.ts";
 import { backupBehind, backupStore, restoreStore, SNAPSHOT_ORIGIN_REF } from "../backlog-store-backup.ts";
 import { memoryStore, openStore, type Store, type StoreDump, STORE_VERSION } from "../backlog-store.ts";
-import { defineScenes, type Ignore, type SceneContext } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneContext } from "../git-scene.ts";
 import { phaseName } from "../plan-paths.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
@@ -172,7 +172,7 @@ export const SCENES = defineScenes("backlog-store-backup", {
     run: (c) => {
       const git = snapshotGit(c);
       const none = restoreStore(c.root, dbFile(c, "none"), git);
-      c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone"));
+      must(c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone")));
       const unreachable = restoreStore(c.root, dbFile(c, "none"), git);
       return { none, unreachable, made: existsSync(join(c.root, "tmp")) };
     },

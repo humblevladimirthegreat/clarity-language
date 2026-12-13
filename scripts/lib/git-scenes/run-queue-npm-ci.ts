@@ -12,7 +12,7 @@ import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { provideStore } from "../backlog-store-for.ts";
 import { mainCheckout } from "../checkouts.ts";
-import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { merge } from "../run-queue-phases.ts";
 import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { world, type World, writeWorldFiles } from "../run-queue-world.ts";
@@ -142,7 +142,7 @@ export const SCENES = defineScenes("run-queue-npm-ci", {
       };
       let linkAtPhase2: boolean | null = null;
       w.afterPhase = (n) => {
-        if (n === 1) c.git(c.root, "commit", "-q", "--allow-empty", "-m", "main moves");
+        if (n === 1) must(c.git(c.root, "commit", "-q", "--allow-empty", "-m", "main moves"));
       };
       const { phase } = w.deps;
       w.deps.phase = async (cwd, id, name, launch) => {

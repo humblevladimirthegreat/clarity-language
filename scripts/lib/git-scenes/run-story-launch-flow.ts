@@ -12,7 +12,7 @@ import type { Story, StoryState } from "../backlog.ts";
 import { storeFor } from "../backlog-store-for.ts";
 import { seedCloud, seedState } from "../backlog-store-seed.ts";
 import { mainCheckout, type MainCheckout } from "../checkouts.ts";
-import { defineScenes, type Ignore, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { EPICS_DIR, RUN_STATE_DIR, storyId } from "../plan-paths.ts";
 import { stopOf } from "../run-queue-life.ts";
@@ -280,7 +280,7 @@ export const SCENES = defineScenes("run-story-launch-flow", {
       const code = await launch(root, args("a", { again: true }), w.deps);
       const first = { code, ...seen(w), cloud: cloudOf(root, "a"), copied, stopBefore };
       seedState(root, "a", { phases: ["P1", "P2"], phase: "P2" }, "running");
-      git(root, "push", "-q", "-f", "origin", "bare-a:refs/heads/run/a");
+      must(git(root, "push", "-q", "-f", "origin", "bare-a:refs/heads/run/a"));
       const bareTip = git(root, "rev-parse", "bare-a").out;
       const v = flowFakes(git);
       const outcome = await fireStory(root, "a", null, v.deps);

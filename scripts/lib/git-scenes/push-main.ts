@@ -10,7 +10,7 @@ import { backupBehind, type BackupOutcome } from "../backlog-store-backup.ts";
 import { forgetStore } from "../backlog-store-for.ts";
 import { seedRoot } from "../backlog-store-seed.ts";
 import { mainCheckout } from "../checkouts.ts";
-import { defineScenes, type SceneContext } from "../git-scene.ts";
+import { defineScenes, must, type SceneContext } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { backupMain, pushMain } from "../push-main.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
@@ -72,7 +72,7 @@ export const SCENES = defineScenes("push-main", {
       const ownCalls = calls.splice(0);
       read("commit", "-q", "--allow-empty", "-m", "four");
       const theirs = c.git(c.origin!, "commit-tree", "main^{tree}", "-p", "main", "-m", "theirs").out;
-      c.git(c.origin!, "update-ref", "refs/heads/main", theirs);
+      must(c.git(c.origin!, "update-ref", "refs/heads/main", theirs));
       const refused = pushMain(c.root, git, { backup, log });
       read("remote", "set-url", "origin", join(c.root, "gone"));
       const offline = pushMain(c.root, git, { backup, log });

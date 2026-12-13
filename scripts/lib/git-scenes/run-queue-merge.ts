@@ -15,7 +15,7 @@ import { phaseStep } from "../backlog-schemas.ts";
 import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { mainCheckout, type RunCheckout } from "../checkouts.ts";
-import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitResult } from "../git-run.ts";
 import { epicFile, epicPath, phaseName } from "../plan-paths.ts";
 import { narrow } from "../run-queue-life.ts";
@@ -274,7 +274,7 @@ export const SCENES = defineScenes("run-queue-merge", {
         if (id === "beta") {
           wrapGit(w, (cwd, args, call) => {
             const r = call();
-            if (cwd === w.root && args[0] === "merge" && args.at(-1) === "run/beta" && r.ok) c.git(c.root, "push", "-q", "origin", "main");
+            if (cwd === w.root && args[0] === "merge" && args.at(-1) === "run/beta" && r.ok) must(c.git(c.root, "push", "-q", "origin", "main"));
             return r;
           });
         }
@@ -405,8 +405,8 @@ export const SCENES = defineScenes("run-queue-merge", {
       const wt = finish(w, "alpha", { spent: RECORDED });
       const main = c.git(c.root, "rev-parse", "main").out;
       const tip = c.git(c.root, "rev-parse", "run/alpha").out;
-      c.git(c.root, "merge", "-q", "--no-ff", "--no-edit", "-m", "alpha: merge run/alpha", "run/alpha");
-      c.git(c.root, "worktree", "remove", wt);
+      must(c.git(c.root, "merge", "-q", "--no-ff", "--no-edit", "-m", "alpha: merge run/alpha", "run/alpha"));
+      must(c.git(c.root, "worktree", "remove", wt));
       // A replay removes no worktree.
       rmSync(wt, { recursive: true, force: true });
       sendCommand(w.root, { kind: "step-begun", id: "alpha", step: "cleanup", main, tip, at: "2026-12-05T10:00:00.000Z" }, "runner");

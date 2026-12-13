@@ -12,7 +12,7 @@ import { storyText } from "../backlog.ts";
 import { type Legacy, readLegacy } from "../backlog-legacy.ts";
 import { type LegacyFixtureOptions, legacySetup } from "../backlog-legacy-fixture.ts";
 import { mainCheckout } from "../checkouts.ts";
-import { defineScenes, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, must, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 
@@ -151,9 +151,9 @@ export const SCENES = defineScenes("backlog-legacy", {
       writeFileSync(join(root, ".git", "packed-refs"), "# pack-refs with: peeled fully-peeled sorted \nnot a line\n");
       const head = thrown(() => readLegacy(root, c.git));
       rmSync(join(root, ".git", "packed-refs"));
-      c.git(root, "config", "branch.sort", "nonsense");
+      must(c.git(root, "config", "branch.sort", "nonsense"));
       const branches = thrown(() => readLegacy(root, c.git));
-      c.git(root, "config", "--unset", "branch.sort");
+      must(c.git(root, "config", "--unset", "branch.sort"));
       const id = c.git(root, "rev-parse", "HEAD").out;
       // force: under replay there is no object store, and git's recorded answer says the commit is gone.
       rmSync(join(root, ".git", "objects", id.slice(0, 2), id.slice(2)), { force: true });

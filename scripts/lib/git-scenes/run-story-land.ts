@@ -21,7 +21,7 @@ import { branchFileText } from "../backlog-store-branch.ts";
 import { storeFor } from "../backlog-store-for.ts";
 import { seedCloud, seedSessionBuild, seedState } from "../backlog-store-seed.ts";
 import { type MainCheckout, mainCheckout, runCheckout } from "../checkouts.ts";
-import { defineScenes, type Ignore, type SceneContext, type SceneSetup, type Vary } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup, type Vary } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { phaseName, storyId } from "../plan-paths.ts";
 import type { Life } from "../run-queue-life.ts";
@@ -124,8 +124,8 @@ function copied(l: Land, state: StoryState = RETRO, status: Life["status"] = "fi
 
 /** Moves `origin`'s `run/w` to tip `name`, as a session's push does; null deletes it. */
 function moveRun(l: Land, name: string | null): void {
-  if (name === null) l.c.git(l.c.origin!, "update-ref", "-d", "refs/heads/run/w");
-  else l.c.git(l.c.origin!, "update-ref", "refs/heads/run/w", `refs/tips/${name}`);
+  if (name === null) must(l.c.git(l.c.origin!, "update-ref", "-d", "refs/heads/run/w"));
+  else must(l.c.git(l.c.origin!, "update-ref", "refs/heads/run/w", `refs/tips/${name}`));
 }
 
 /** Makes `origin` refuse every push, with a `pre-receive` hook that exits 1, or (`refuse` false) take them again. */
@@ -160,7 +160,7 @@ function world(l: Land, o: FakeOptions = {}): WatchWorld {
   const { makeWorktree, merge } = w.deps;
   const wt = join(l.root, WT);
   w.deps.makeWorktree = (id, start) => {
-    makeWorktree(id, start);
+    must(makeWorktree(id, start));
     if (existsSync(wt)) return { ok: true, out: `exists: ${wt}` };
     const added = l.c.git(l.root, "worktree", "add", "-q", "--no-track", "-b", `run/${id}`, wt, start);
     madeWorktree(l);
@@ -475,7 +475,7 @@ export const SCENES = defineScenes("run-story-land", {
       const ddd = await bad("ddd");
       copied(l, RUNNING, "running");
       moveRun(l, "bbb");
-      c.git(l.root, "remote", "set-url", "origin", join(l.root, "gone"));
+      must(c.git(l.root, "remote", "set-url", "origin", join(l.root, "gone")));
       const o = world(l);
       const off = { code: await landByHand(l.root, "w", o.deps), w: o, stop: cloudOf(l.root, "w")?.stop };
       return { copy, ccc, ddd, off, tips: l.tips };

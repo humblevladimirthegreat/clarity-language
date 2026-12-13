@@ -13,7 +13,7 @@ import { storyFileText, type StoryFile } from "../backlog-files.ts";
 import { forgetStore } from "../backlog-store-for.ts";
 import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
-import { defineScenes } from "../git-scene.ts";
+import { defineScenes, must } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { STORIES_DIR, storyId } from "../plan-paths.ts";
 
@@ -127,7 +127,7 @@ export const SCENES = defineScenes("backlog-epic-move", {
       const { git: run, commits } = logged(git);
       const dirty = thrown(() => moveEpics(run, mainCheckout(root)));
       const leftAlone = exists(root, `${READY}/gamma.md`) && !exists(root, `${ONE}/gamma.md`);
-      git(root, "checkout", "-q", "-b", "run/x");
+      must(git(root, "checkout", "-q", "-b", "run/x"));
       const offMain = thrown(() => moveEpics(run, mainCheckout(root)));
       return { dirty, leftAlone, offMain, stillOld: exists(root, `${READY}/alpha.md`), commits: commits() };
     },

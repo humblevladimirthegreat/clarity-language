@@ -13,7 +13,7 @@ import { branchFileText } from "../backlog-store-branch.ts";
 import { storeFor } from "../backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedState } from "../backlog-store-seed.ts";
 import { type MainCheckout, mainCheckout } from "../checkouts.ts";
-import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { phaseName, storyId } from "../plan-paths.ts";
 import { phaseStep } from "../backlog-schemas.ts";
@@ -102,8 +102,8 @@ async function watchOn(c: SceneContext, checkout: MainCheckout, tips: (string | 
   const moveTo = (name: string | null): void => {
     if (name === at) return;
     at = name;
-    if (name === null) c.git(c.origin!, "update-ref", "-d", "refs/heads/run/w");
-    else c.git(c.origin!, "update-ref", "refs/heads/run/w", `refs/tips/${name}`);
+    if (name === null) must(c.git(c.origin!, "update-ref", "-d", "refs/heads/run/w"));
+    else must(c.git(c.origin!, "update-ref", "refs/heads/run/w", `refs/tips/${name}`));
   };
   moveTo(tips[0] ?? null);
   const onPause = (n: number): void => {

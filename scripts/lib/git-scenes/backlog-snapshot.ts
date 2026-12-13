@@ -8,7 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 
 import { commitSnapshot, dumpToFiles, fetchSnapshot, hasSnapshot, pushSnapshot, readSnapshot, readSnapshotEvents, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "../backlog-snapshot.ts";
-import { defineScenes, type SceneContext } from "../git-scene.ts";
+import { defineScenes, must, type SceneContext } from "../git-scene.ts";
 
 /** A dump with its keys out of order, text outside ASCII, and events in two months. */
 export const DUMP: SnapshotDump = {
@@ -181,10 +181,10 @@ export const SCENES = defineScenes("backlog-snapshot", {
       commitSnapshot(c.root, dumpToFiles(DUMP), "backlog snapshot 1", git);
       const pushed = both();
       const originRef = c.git(c.origin!, "rev-parse", SNAPSHOT_REF).out;
-      c.git(c.root, "update-ref", "-d", SNAPSHOT_REF);
+      must(c.git(c.root, "update-ref", "-d", SNAPSHOT_REF));
       commitSnapshot(c.root, dumpToFiles(LATER), "elsewhere", git);
       const diverged = both();
-      c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone"));
+      must(c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone")));
       const gone = both();
       return { before, pushed, originRef, head: c.git(c.root, "rev-parse", SNAPSHOT_REF).out, diverged, gone, calls: git.calls.filter((a) => a[0] === "push" || a[0] === "fetch").slice(0, 2) };
     },

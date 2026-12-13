@@ -13,7 +13,7 @@ import { STORE_VERSION } from "../backlog-store.ts";
 import { forgetStore, storeFor } from "../backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "../backlog-store-startup.ts";
 import { mainCheckout } from "../checkouts.ts";
-import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { addLone, loneOf, pending, until, world, type World, writeStoryFileOf } from "../run-queue-world.ts";
 import { storedSettings } from "../runner-settings-store.ts";
@@ -78,7 +78,7 @@ export const SCENES = defineScenes("run-queue-version", {
       const ended = { merges: [...w.merges], two: w.story("two").status, three: w.story("three").status, started: [...w.started], threeAgent: w.agents.some((launch) => launch.id === "three"), reload: storedSettings(w.root)?.reload };
       const oneMerge = c.git(c.root, "rev-parse", ":/one: merge run/one").out;
       writeFileSync(join(c.root, STORE_VERSION_FILE), versionText(STORE_VERSION));
-      c.git(c.root, "commit", "-q", "-m", "main's version back at this code's", "--", STORE_VERSION_FILE);
+      must(c.git(c.root, "commit", "-q", "-m", "main's version back at this code's", "--", STORE_VERSION_FILE));
       const again = await new QueueRun(w.deps, { resume: false }).run();
       return { w, held, code, ended, oneMerge, again, three: w.story("three").status };
     },

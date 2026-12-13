@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes } from "../git-scene.ts";
+import { defineScenes, must } from "../git-scene.ts";
 import { type GitRun } from "../git-run.ts";
 import { type BranchChange, commitChanges } from "../run-queue-branch-files.ts";
 
@@ -77,7 +77,7 @@ export const SCENES = defineScenes("run-queue-branch-files", {
     repo: BASE,
     run: ({ root, gitRaw }) => {
       const race = (args: string[]) => {
-        if (args[0] === "commit") gitRaw(root, "commit", "-q", "-m", "first", "--", "a.md");
+        if (args[0] === "commit") must(gitRaw(root, "commit", "-q", "-m", "first", "--", "a.md"));
       };
       return commitChanges(logged(gitRaw, [], race), root, [{ kind: "write", path: "a.md", content: "a2\n" }], "a");
     },

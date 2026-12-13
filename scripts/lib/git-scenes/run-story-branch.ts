@@ -6,7 +6,7 @@
 import { appendFileSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes, type SceneContext, type Vary } from "../git-scene.ts";
+import { defineScenes, must, type SceneContext, type Vary } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { pushBranchFiles, readBranchFile } from "../run-story-branch.ts";
 
@@ -111,7 +111,7 @@ export const SCENES = defineScenes("run-story-branch", {
       const { root } = c;
       const file = { path: RECORD, text: "two\n" };
       const locked = logged(c, c.git, (args, tree) => {
-        if (args[0] === "worktree" && args[1] === "add") c.git(root, "worktree", "lock", tree!);
+        if (args[0] === "worktree" && args[1] === "add") must(c.git(root, "worktree", "lock", tree!));
       });
       const noRemove = pushBranchFiles(locked.git, root, { id: "s", base: "main", files: [file], message: "m" });
       const noRemoveLeft = existsSync(locked.trees[0]!);

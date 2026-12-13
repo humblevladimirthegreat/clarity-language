@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, must, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { ARCHIVE_PREFIX, applyBranches, applyGc, archiveRef, branchLines, gcLines, planBranches, planGc, type GcOptions } from "../worktree-gc.ts";
 
@@ -84,7 +84,7 @@ export const SCENES = defineScenes("worktree-gc", {
       const plan = gcLines(root, entries);
       const archive = archiveRef(root, join(root, "wt", "orphan"), now);
       const orphan = lines(git(join(root, "wt", "orphan"), "rev-parse", "HEAD").out);
-      git(root, "update-ref", `${ARCHIVE_PREFIX}2000-01-01/old`, orphan);
+      must(git(root, "update-ref", `${ARCHIVE_PREFIX}2000-01-01/old`, orphan));
       const applied = applyGc(root, entries, now, removing(clean.gitRaw));
       const worktrees = git(root, "worktree", "list", "--porcelain").out.split("\n").filter((line) => line.startsWith("worktree ")).length;
       const left = ["merged", "picked", "unmerged", "orphan", "expired", "dirty", "locked"].map((name) => existsSync(join(root, "wt", name)));

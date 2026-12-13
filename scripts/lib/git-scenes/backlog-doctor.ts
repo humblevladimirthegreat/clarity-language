@@ -13,7 +13,7 @@ import type { Cloud, EpicRecord, SessionBuild, StoryRecord } from "../backlog-re
 import type { JournalEntry, Park } from "../backlog-schemas.ts";
 import { mainCheckout } from "../checkouts.ts";
 import type { GitRun } from "../git-run.ts";
-import { defineScenes, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, must, type SceneSetup } from "../git-scene.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, phaseName, STORIES_DIR } from "../plan-paths.ts";
 import type { Life } from "../run-queue-life.ts";
 import { worktreePath } from "../run-queue-procs.ts";
@@ -271,8 +271,8 @@ const CASES = {
   /** The drivers `ATTRIBUTES` names, with git's config defining only `ageben-sidebar`; then all of them. */
   driversSome: withDrivers,
   driversAll: (c) => {
-    c.git(c.root, "config", "merge.ageben-lexicon.driver", "npx --no-install tsx x.ts %O %A %B");
-    c.git(c.root, "config", "merge.other.driver", "other %O %A %B");
+    must(c.git(c.root, "config", "merge.ageben-lexicon.driver", "npx --no-install tsx x.ts %O %A %B"));
+    must(c.git(c.root, "config", "merge.other.driver", "other %O %A %B"));
     return withDrivers(c);
   },
   /** A done story in the open folder, a story file gone, a journal past a merge main lacks, a branch missing, a worktree missing. */

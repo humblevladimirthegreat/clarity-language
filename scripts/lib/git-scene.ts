@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import type { GitFailure, GitInputRun, GitRun } from "./git-run.ts";
+import type { GitFailure, GitInputRun, GitResult, GitRun } from "./git-run.ts";
 import type { TestRepoOptions } from "./test-repo.ts";
 
 /** The runners a scene's run hands the module: as `git-run.ts` exports them, and `cleanGit`'s. */
@@ -66,6 +66,12 @@ export type Scene<T = unknown> = {
 
 /** A module's scenes, by name. */
 export type SceneSet<S extends Record<string, Scene<any>> = Record<string, Scene<any>>> = { module: string; scenes: S };
+
+/** A step of a scene's run that must succeed, such as a ref a test moves: its output, or a throw that stops the recording. */
+export function must(result: GitResult): string {
+  if (!result.ok) throw new Error(`a scene's git step failed (${result.reason}): ${result.out}`);
+  return result.out;
+}
 
 /** The scenes of `module`, the base name of its scene file in `scripts/lib/git-scenes/`. */
 export function defineScenes<S extends Record<string, Scene<any>>>(module: string, scenes: S): SceneSet<S> {

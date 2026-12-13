@@ -18,7 +18,7 @@ import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "
 import { forgetStore, storeFor } from "../backlog-store-for.ts";
 import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
-import { defineScenes, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, must, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
@@ -323,7 +323,7 @@ export const SCENES = defineScenes("cli-backlog", {
         const setA = agentCli("priority", "a", "3");
         const newD = cli("new", "d", "--epic", "e", "--priority", "4").lines.slice(1);
         const events = written(at);
-        git(root, "checkout", "-q", "main");
+        must(git(root, "checkout", "-q", "main"));
         const onMain = cli("priority", "c", "5");
         return { newC, stagedC, records, setA, newD, events, onMain, calls, c: storeFor(at).story(storyId("c"))?.priority };
       }),
@@ -364,11 +364,11 @@ export const SCENES = defineScenes("cli-backlog", {
     ...CLONE,
     run: (c) => {
       const git = cliGit(c);
-      c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone"));
+      must(c.git(c.root, "remote", "set-url", "origin", join(c.root, "gone")));
       const restore = run(["restore"], c.root, {}, git);
       const restoreCalls = git.calls.splice(0).map((a) => a.join(" "));
       const made = existsSync(join(c.root, ".git", "backlog", "store.db"));
-      c.git(c.root, "remote", "set-url", "origin", c.origin!);
+      must(c.git(c.root, "remote", "set-url", "origin", c.origin!));
       const backup = run(["backup"], c.root, {}, git);
       forgetStore(mainCheckout(c.root));
       return { restore, restoreCalls, made, backup, backupCalls: git.calls.map((a) => a.join(" ")) };

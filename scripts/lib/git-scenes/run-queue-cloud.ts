@@ -17,7 +17,7 @@ export const REFUSAL = "origin is read-only";
 const BASE = { files: { ".gitignore": "wt/\ntmp/\n" } };
 
 const IGNORE: Ignore[] = [
-  { path: "tmp", why: "the runner's own state files" },
+  { path: "tmp", why: "the runner's own files: its lock, logs and run records" },
   { path: "wt", why: "the run worktrees git checks out, which a replay holds only as the world makes them" },
 ];
 
