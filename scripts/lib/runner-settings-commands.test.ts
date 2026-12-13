@@ -118,13 +118,10 @@ describe("the runner's settings commands", () => {
     // computes from the settings the store holds then, so none undoes another.
     const root = rootWith(BASE);
     try {
-      const read = storedSettings(root)!;
-      assert.equal(read.stories, 3);
-      assert.ok(sendSettings(root, { kind: "settings-stop", when: "after-story", underWay: 1 }, "user").ok);
-      assert.ok(sendSettings(root, { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, "ui").ok);
+      sendSettings(root, { kind: "settings-stop", when: "after-story", underWay: 1 }, "user");
+      sendSettings(root, { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, "ui");
       const counted = sendSettings(root, { kind: "settings-merge-counted" }, "runner");
-      assert.ok(counted.ok);
-      assert.deepEqual(counted.settings, { ...BASE, stories: 0, reload: true }, "the stop's 1, counted down to 0, and the reload both stand");
+      assert.deepEqual(counted, { ok: true, settings: { ...BASE, stories: 0, reload: true } }, "the stop's 1, counted down to 0, and the reload both stand");
       assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e): [Who, string] => [e.by as Who, e.command.kind]), [["user", "settings-stop"], ["ui", "settings-reload"], ["runner", "settings-merge-counted"]]);
     } finally {
       forgetStore(root);

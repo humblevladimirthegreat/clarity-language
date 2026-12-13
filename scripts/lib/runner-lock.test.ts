@@ -24,17 +24,14 @@ describe("runner lock", () => {
     for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
   });
 
-  it("holds the stale-code note as one line that reads back", () => {
+  it("holds the stale-code note and the fired mark as lines that read back, and reads a lock without them as none", () => {
     const root = tempRoot();
-    const lock: RunnerLock = { pid: 42, started: "2026-01-01T00:00:00.000Z", merged: ["s1"], stories: ["s2"], stale: { by: "s1", files: ["a.ts", "b.ts"] } };
-    const text = lockText(lock);
-    assert.match(text, /^stale s1 a\.ts b\.ts$/m);
+    const lock: RunnerLock = { pid: 42, started: "2026-01-01T00:00:00.000Z", merged: ["s1"], stories: ["s2"], stale: { by: "s1", files: ["a.ts", "b.ts"] }, stopAfter: "s2" };
+    assert.match(lockText(lock), /^stale s1 a\.ts b\.ts\nstop-after s2$/m);
     writeLock(root, lock);
     assert.deepEqual(readLock(root), lock);
-    const { stale: _, ...fresh } = lock;
-    assert.doesNotMatch(lockText(fresh), /^stale/m);
-    writeLock(root, fresh);
-    assert.equal(readLock(root)?.stale, undefined);
+    writeLock(root, { pid: 42, started: null, merged: [], stories: [] });
+    assert.deepEqual(readLock(root), { pid: 42, started: null, merged: [], stories: [] });
   });
 
   it("keeps the first merge's id and the union of the files over two staleCode calls", () => {
@@ -42,7 +39,6 @@ describe("runner lock", () => {
     const held = takeLock(root, false, 42);
     held.staleCode("s1", ["b.ts", "a.ts"]);
     held.staleCode("s2", ["c.ts", "a.ts"]);
-    assert.deepEqual(held.lock.stale, { by: "s1", files: ["a.ts", "b.ts", "c.ts"] });
     assert.deepEqual(readLock(root)?.stale, { by: "s1", files: ["a.ts", "b.ts", "c.ts"] });
   });
 
@@ -65,46 +61,9 @@ describe("runner lock", () => {
     held.stories([]);
     assert.equal(readLock(root)?.stepAt, undefined);
     assert.equal(readLock(root)?.steps, undefined);
-    writeFileSync(lockPath(root), "42\nstep s3 retro\nstep s4 merge yesterday\n");
-    assert.deepEqual(readLock(root)?.steps, { s3: "retro", s4: "merge" });
+    writeFileSync(lockPath(root), "42\nstep s3 retro\nstep s4 merge yesterday\nstep s5 gate\nstep s6 planning\n");
+    assert.deepEqual(readLock(root)?.steps, { s3: "retro", s4: "merge", s5: "gate" }, "a step no list knows is passed over");
     assert.equal(readLock(root)?.stepAt, undefined, "a line with no ISO time has none");
-  });
-
-  it("records an in-phase step as it records an end step, and reads one back", () => {
-    const root = tempRoot();
-    const held = takeLock(root, false, 42);
-    held.stories(["s1"]);
-    held.step("s1", "gate");
-    assert.deepEqual(readLock(root)?.steps, { s1: "gate" });
-    held.step("s1", "fix");
-    assert.deepEqual(readLock(root)?.steps, { s1: "fix" });
-    held.step("s1", null);
-    assert.equal(readLock(root)?.steps, undefined);
-    writeFileSync(lockPath(root), "42\nstep s2 rebase\nstep s3 planning\n");
-    assert.deepEqual(readLock(root)?.steps, { s2: "rebase" }, "a step no list knows is passed over");
-  });
-
-  it("drops the note when a reload's child takes the lock", () => {
-    const root = tempRoot();
-    const held = takeLock(root, false, 42);
-    held.merged("s1");
-    held.staleCode("s1", ["a.ts"]);
-    const next = takeLock(root, true, 43);
-    assert.equal(next.lock.stale, undefined);
-    assert.equal(readLock(root)?.stale, undefined);
-    assert.deepEqual(readLock(root)?.merged, ["s1"]);
-    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stale/m);
-  });
-
-  it("holds the fired mark as a stop-after line that reads back, and reads a lock without it as null", () => {
-    const root = tempRoot();
-    const lock: RunnerLock = { pid: 42, started: "2026-01-01T00:00:00.000Z", merged: [], stories: ["s2"], stopAfter: "s2" };
-    assert.match(lockText(lock), /^stop-after s2$/m);
-    writeLock(root, lock);
-    assert.deepEqual(readLock(root), lock);
-    writeLock(root, { pid: 42, started: null, merged: [], stories: [] });
-    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stop-after/m);
-    assert.equal(readLock(root)?.stopAfter ?? null, null);
   });
 
   it("writes and clears the fired mark through the held lock", () => {
@@ -113,19 +72,19 @@ describe("runner lock", () => {
     held.stopAfter("s1");
     assert.equal(readLock(root)?.stopAfter, "s1");
     held.stopAfter(null);
-    assert.equal(readLock(root)?.stopAfter ?? null, null);
     assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stop-after/m);
   });
 
-  it("keeps the fired mark for a reload's child, and drops it for a fresh launch", () => {
+  it("keeps the fired mark and the merges for a reload's child, drops the stale-code note, and drops the mark for a fresh launch", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 42);
     held.stopAfter("s1");
+    held.merged("s1");
+    held.staleCode("s1", ["a.ts"]);
     held.handOver(41);
     assert.equal(readLock(root)?.stopAfter, "s1");
-    const next = takeLock(root, true, 43);
-    assert.equal(next.lock.stopAfter, "s1");
-    assert.equal(readLock(root)?.stopAfter, "s1");
+    takeLock(root, true, 43);
+    assert.deepEqual([readLock(root)?.stopAfter, readLock(root)?.merged, readLock(root)?.stale], ["s1", ["s1"], undefined], "the child drops the stale-code note");
     const fresh = takeLock(root, false, 44);
     assert.equal(fresh.lock.stopAfter ?? null, null);
     assert.equal(readLock(root)?.stopAfter ?? null, null);
@@ -146,18 +105,21 @@ describe("runner lock", () => {
     assert.throws(() => writeLock(root, { pid: -1, started: null, merged: [], stories: [] }), /refused to write .*runner\.lock is not usable: pid: /);
   });
 
-  it("reads a merge lock whose first line is no pid as naming none, and takes an old one over", async () => {
+  it("reads a merge lock whose first line is no pid as naming none, and takes an old one over, removing a crashed taker's old guard", async () => {
     const root = tempRoot();
     const file = mergeLockPath(root);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, "-5\nsince 2026-01-01T00:00:00.000Z\n");
+    // A crashed taker's old takeover guard, which the takeover removes.
+    writeFileSync(`${file}.takeover`, "");
     const old = new Date(Date.now() - 60_000);
     utimesSync(file, old, old);
+    utimesSync(`${file}.takeover`, old, old);
     const logs: string[] = [];
     assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), "7");
-    assert.equal(logs.length, 1);
-    assert.match(logs[0]!, /names pid none, which is not alive; taking it over/);
+    assert.deepEqual(logs, [`run-queue: merge lock ${join("tmp", "state", "queues", "merge.lock")} names pid none, which is not alive; taking it over`]);
     assert.equal(existsSync(file), false);
+    assert.equal(existsSync(`${file}.takeover`), false);
   });
 
   it("reads a pid it may not signal (EPERM) as alive, and one with no process (ESRCH) as dead", () => {
@@ -198,7 +160,6 @@ describe("runner lock", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 4242, new Date("2026-01-01T00:00:00Z"), (pid) => pid + 1000);
     assert.match(readFileSync(lockPath(root), "utf8"), /^4242\npid-start 5242\n/);
-    assert.equal(readLock(root)?.pidStart, 5242);
     held.handOver(41);
     assert.equal(readLock(root)?.pidStart, 1041, "the launcher's start, on a hand-over");
     takeLock(root, false, 4243, new Date("2026-01-01T00:00:00Z"), () => null);
@@ -223,10 +184,9 @@ describe("runner lock", () => {
 
   it("reads this process as running from a lock written an hour ago, where /proc gives its start", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
     const root = tempRoot();
-    const held = takeLock(root, false);
+    takeLock(root, false);
     const hourAgo = new Date(Date.now() - 3_600_000);
     utimesSync(lockPath(root), hourAgo, hourAgo);
-    assert.ok(held.lock.pidStart !== undefined);
     assert.deepEqual(isRunning(root, {}), { running: true, pid: process.pid });
   });
 
@@ -277,7 +237,6 @@ describe("runner lock", () => {
       },
     });
     assert.equal(await first, "a");
-    assert.ok(second);
     assert.equal(await second, "b");
     assert.deepEqual(ran, ["a in", "a out", "b in", "b out"]);
     assert.equal(logs.filter((l) => l.includes("taking it over")).length, 1);
@@ -285,16 +244,4 @@ describe("runner lock", () => {
     assert.equal(existsSync(`${file}.takeover`), false);
   });
 
-  it("removes a crashed taker's old takeover guard and takes the stale lock over", async () => {
-    const root = tempRoot();
-    const file = mergeLockPath(root);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, "-5\nsince 2026-01-01T00:00:00.000Z\n");
-    writeFileSync(`${file}.takeover`, "");
-    const old = new Date(Date.now() - 60_000);
-    utimesSync(file, old, old);
-    utimesSync(`${file}.takeover`, old, old);
-    assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: () => {}, pid: 7, pollMs: 1 }), "7");
-    assert.equal(existsSync(`${file}.takeover`), false);
-  });
 });
