@@ -10,6 +10,7 @@ import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { epicFile } from "./plan-paths.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { Life } from "./run-queue-life.ts";
 import { type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
@@ -293,15 +294,15 @@ export type RankedNext = NextResult & { why?: string };
  * (`rankMeasure`), ties in `next`'s order. It tries floors in turn, each measure an open story has, greatest first,
  * and takes the first ready story at the first floor that finds one; a refill story passes every floor, and a story
  * with no measure none, so with none found, `next` as `exclude` alone gives one of those. With `prioritize` null, `next`
- * as `exclude` alone gives it.
+ * as `exclude` alone gives it. `run` answers `next`'s age of an item with no `created` (real git when left out).
  */
-export function rankedNext(backlog: Backlog, exclude: (s: Story) => string | null, prioritize: Prioritize | null): RankedNext {
-  const plain = next(backlog, { exclude });
+export function rankedNext(backlog: Backlog, exclude: (s: Story) => string | null, prioritize: Prioritize | null, run: GitRun = git): RankedNext {
+  const plain = next(backlog, { exclude, git: run });
   if (prioritize === null || !plain.story) return plain;
   const open = backlog.stories.filter((s) => s.status !== "done");
   const floors = [...new Set(open.flatMap((s) => rankMeasure(backlog, s, prioritize) ?? []))].sort((a, b) => b - a);
   for (const floor of floors) {
-    const ranked = next(backlog, { exclude: (s) => exclude(s) ?? rankBlock(backlog, s, prioritize, floor) });
+    const ranked = next(backlog, { exclude: (s) => exclude(s) ?? rankBlock(backlog, s, prioritize, floor), git: run });
     if (!ranked.story) continue;
     if (ranked.story.id === plain.story.id) return ranked;
     const taken = `${ranked.story.id} (${measureText(backlog, ranked.story, prioritize)})`;

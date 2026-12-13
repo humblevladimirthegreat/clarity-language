@@ -120,8 +120,8 @@ export type SessionRelease = (root: string, id: string) => Promise<{ code: numbe
 export type StartWatcher = (root: string, id: string) => number | null;
 /**
  * What the server runs: the runner's launch, the cloud launch and its cancel, a claim's release, a watcher's start, the git
- * the status reads and the `refill` and `decide` writes commit with (each callee's own real git when absent), the clock a
- * `decide` write dates its answers with, and the doctor's lines (cached); tests pass stubs.
+ * the status and the backlog's `next` read and the `refill` and `decide` writes commit with (each callee's own real git when absent), the clock a
+ * `decide` write dates its answers with and a `refill` write names its story by, and the doctor's lines (cached); tests pass stubs.
  */
 type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]> };
 
@@ -211,7 +211,7 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return storyMark(root, "forceNext", request.body);
     case "refill": {
       const { epic } = request.body;
-      const wrote = writeRefill(root, epic, { via: "runner UI", ...(deps.git ? { git: deps.git } : {}) });
+      const wrote = writeRefill(root, epic, { via: "runner UI", today: deps.now().toISOString().slice(0, 10), ...(deps.git ? { git: deps.git } : {}) });
       return wrote.ok ? replied({ ok: true, message: `wrote ${wrote.id} for ${epic}` }) : refused(409, wrote.reason);
     }
     case "decide":
@@ -463,7 +463,7 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
       return { status: 200, body };
     }
     case "/api/backlog": {
-      const body: BacklogView = backlogView(loadBacklog(root, new Date()), join(root, relative(REPO_ROOT, LEDGER_PATH)));
+      const body: BacklogView = backlogView(loadBacklog(root, new Date()), join(root, relative(REPO_ROOT, LEDGER_PATH)), deps.git);
       return { status: 200, body };
     }
     case "/api/live": {
@@ -589,7 +589,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout,
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.release`, `o.startWatcher`, `o.git` and `o.now` stand in for the
- * runner's launch, the cloud launch, its cancel, a claim's release, B2's `startWatcher`, and the git and the clock of a `decide` write in tests; `o.doctor`
+ * runner's launch, the cloud launch, its cancel, a claim's release, B2's `startWatcher`, and the git and the clock of a `decide` or `refill` write in tests; `o.doctor`
  * stands in for the doctor's child process (a test's seeded store is not one a child can open), and its lines are
  * cached by that clock. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
