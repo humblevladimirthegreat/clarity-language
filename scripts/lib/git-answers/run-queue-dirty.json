@@ -1,0 +1,267 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "17174c060152909b",
+  "scenes": {
+    "overlap": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a by hand\n",
+          "b.md": "b by hand\n",
+          "fresh/two.md": "two\n",
+          "other/three.md": "three\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000?? fresh/\u0000?? other/\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/x"
+          ],
+          "ok": true,
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+        }
+      ]
+    },
+    "clean": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "b.md": "b\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": ""
+        }
+      ]
+    },
+    "noBranch": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a by hand\n",
+          "b.md": "b by hand\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/none"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'main...run/none': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref"
+        }
+      ]
+    },
+    "staysDirty": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a by hand\n",
+          "b.md": "b by hand\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/x"
+          ],
+          "ok": true,
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/x"
+          ],
+          "ok": true,
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/x"
+          ],
+          "ok": true,
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/x"
+          ],
+          "ok": true,
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+        }
+      ]
+    },
+    "clears": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a by hand\n",
+          "b.md": "b by hand\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000 M b.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...run/x"
+          ],
+          "ok": true,
+          "out": "a.md\u0000fresh/one.md\u0000new.md\u0000"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": ""
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other"
+        }
+      ]
+    }
+  }
+}
