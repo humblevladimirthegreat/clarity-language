@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "5bd07c2e1135",
+    "hash": "852d14201105",
     "reads": []
   },
   "scripts/cheat-sheet-blocks.test.ts": {
@@ -221,7 +221,7 @@
     "reads": []
   },
   "scripts/lib/backlog-doctor.test.ts": {
-    "hash": "e759bdd02511",
+    "hash": "63ca31bfc1ea",
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
@@ -914,7 +914,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "b7ba1c4319ec",
+    "hash": "470a4ea55057",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
@@ -1396,7 +1396,7 @@
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "653976dba1ff",
+    "hash": "907995f0e18b",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
