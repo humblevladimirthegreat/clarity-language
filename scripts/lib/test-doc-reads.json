@@ -413,7 +413,7 @@
     "reads": []
   },
   "scripts/lib/epic-folders.test.ts": {
-    "hash": "acf1ef23b90a",
+    "hash": "293af2ab6cde",
     "reads": []
   },
   "scripts/lib/folder-tests.test.ts": {
@@ -918,7 +918,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "0f192b5f7336",
+    "hash": "b7ba1c4319ec",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {

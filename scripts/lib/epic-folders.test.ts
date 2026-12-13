@@ -15,7 +15,7 @@ const CODE = /\.(?:ts|mts|mjs|js|cjs)$/;
 /** Files allowed to name an epic folder, from `scripts/`. */
 const EXEMPT = new Set(["lib/plan-paths.ts", "lib/backlog-legacy.ts", "lib/backlog-legacy-fixture.ts", "lib/backlog-migrate.ts", "lib/backlog-epic-move.ts"]);
 /** A test or a fixture, by file name. */
-const TEST_OR_FIXTURE = /\.test\.[a-z]+$|fixture/;
+const TEST_OR_FIXTURE = /\.test\.[a-z]+$|fixture|^lib\/git-scenes\//;
 /** An epic folder by path, or a `plan-paths.ts` constant that names one. */
 const NAMES_EPIC_FOLDER = /backlog\/epics\b|epics\/(?:ready|refining)\b|\b(?:EPICS_DIR|EPICS_READY_DIR|EPICS_REFINING_DIR|OLD_EPIC_DIRS)\b/;
 

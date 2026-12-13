@@ -221,7 +221,8 @@ function newReaders(): string[] {
   for (const file of WHOLE_SITE) if (!existsSync(join(REPO_ROOT, file))) problems.push(`scripts/page-readers.ts WHOLE_SITE: ${file} does not exist`);
   return projectSourceFiles(REPO_ROOT)
     .map(rel)
-    .filter((f) => !/\.test\.[cm]?[jt]s$/.test(f) && !f.endsWith(".d.ts") && !/\.timestamp-\d+/.test(f) && !covered.has(f))
+    // A git scene (scripts/lib/git-scenes/) is a test's fixture: the paths it names are files of its temp repo.
+    .filter((f) => !/\.test\.[cm]?[jt]s$/.test(f) && !f.startsWith("scripts/lib/git-scenes/") && !f.endsWith(".d.ts") && !/\.timestamp-\d+/.test(f) && !covered.has(f))
     .filter((f) => namesGrammarPath(f, readFileSync(join(REPO_ROOT, f), "utf8")))
     .sort();
 }
