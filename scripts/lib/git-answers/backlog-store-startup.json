@@ -1,0 +1,496 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "8807923c9e7e4999",
+  "scenes": {
+    "cases": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nA story.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "c1c65ed7acad5ec3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "c1c65ed7acad5ec3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "c1c65ed7acad5ec3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "c1c65ed7acad5ec3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "c1c65ed7acad5ec3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "c1c65ed7acad5ec3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "241ac3708173b813"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref refs/backlog/state",
+          "reason": "no-such-ref",
+          "tree": "241ac3708173b813"
+        }
+      ]
+    },
+    "epicsMove": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/ready/alpha.md": "# Alpha\n\n**Status:** READY\n",
+          "docs/backlog/epics/refining/beta.md": "# Beta\n\n**Status:** REFINING\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nA story.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "839788fccee0dd05"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main\n",
+          "tree": "839788fccee0dd05"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": " M docs/backlog/epics/ready/alpha.md\u0000",
+          "tree": "839788fccee0dd05"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main\n",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/ready/alpha.md"
+          ],
+          "ok": true,
+          "out": "100644 be3e2de6780d917ce5771a05139800c550fca17e 0\tdocs/backlog/epics/ready/alpha.md\u0000",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "100644 b276fd5c1fcbdd7efe3bd704d70bfe2f2e152190 0\tdocs/backlog/epics/refining/beta.md\u0000",
+          "tree": "fa982cf13914d934"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "128f6c1a96689fde"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "128f6c1a96689fde"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "52466ecedeee01a54deadf7e6646fbc47e98301e\n",
+          "tree": "128f6c1a96689fde"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "128f6c1a96689fde"
+        }
+      ]
+    }
+  }
+}

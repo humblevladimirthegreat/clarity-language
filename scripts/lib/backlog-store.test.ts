@@ -23,8 +23,8 @@ import {
   type Subject,
   upgradeStore,
 } from "./backlog-store.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { testRepo } from "./test-repo.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/backlog-store.ts";
 import { NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
 import { storyId, epicFile } from "./plan-paths.ts";
 import { parseStory } from "./backlog-record.ts";
@@ -257,19 +257,16 @@ describe("a store's file", () => {
     assert.deepEqual(store.dump(), dump);
   });
 
-  it("lives under the git folder the clone's worktrees share", () => {
-    const repo = testRepo();
-    assert.equal(storePath(repo), join(repo, ".git", "backlog", "store.db"));
-    // Asking where the store is makes nothing.
-    assert.equal(existsSync(join(repo, ".git", "backlog")), false);
+  it("lives under the git folder the clone's worktrees share, resolving one git prints relative to the checkout", () => {
+    const { result, root } = replay(SCENES, "place");
+    const file = join(root, ".git", "backlog", "store.db");
+    // From `sub/`, git prints `../.git`. Asking where the store is makes nothing.
+    assert.deepEqual(result, { main: file, sub: file, worktree: file, made: false });
   });
 
-  it("resolves a relative git folder against the checkout, and throws where git finds none", () => {
-    const run = mockGit({ "rev-parse --git-common-dir": "../main/.git\n" });
-    assert.equal(storePath("/w/wt", run), join("/w", "main", ".git", "backlog", "store.db"));
-    assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir"]);
-    const none = mockGit({ "rev-parse": gitFail("fatal: not a git repository") });
-    assert.throws(() => storePath("/w/out", none), /cannot find the git folder of \/w\/out \(other\): fatal: not a git repository/);
+  it("throws where git finds no repository", () => {
+    const { result, root } = replay(SCENES, "noRepo");
+    assert.equal(result, `cannot find the git folder of ${root} (other): fatal: not a git repository (or any of the parent directories): .git`);
   });
 });
 
