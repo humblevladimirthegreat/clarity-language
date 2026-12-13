@@ -1454,6 +1454,10 @@
     "hash": "c770d4a65680",
     "reads": []
   },
+  "scripts/lib/worktree-gc.test.ts": {
+    "hash": "411f1dac0d57",
+    "reads": []
+  },
   "scripts/lint-anchors.test.ts": {
     "hash": "7beeead3a5e5",
     "reads": [
