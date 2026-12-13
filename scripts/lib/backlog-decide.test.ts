@@ -103,15 +103,6 @@ describe("decide", () => {
     assert.deepEqual(storyPark()!.decisions[0]!.answer, { text: "A.", accepted: true, at: NOW.toISOString() });
   });
 
-  it("--accept-all refuses a decision with no recommendation, writing nothing", () => {
-    const run = committing();
-    const r = decide(root, { target: ID, n: "all", answer: { accept: true } }, "user", deps(run));
-    assert.deepEqual(r, { ok: false, reason: "decision 2 has no recommendation to accept" });
-    assert.deepEqual(gitCalls(run), []);
-    assert.equal(readFileSync(join(root, STORY_REL), "utf8"), STORY_TEXT);
-    assert.equal(answers({ kind: "story", id: ID }), 0);
-  });
-
   it("--accept-all makes one commit and lifts the park", () => {
     const run = committing();
     const one = decide(root, { target: ID, n: 2, answer: { text: "--quiet" } }, "user", deps(run));
@@ -151,8 +142,9 @@ describe("decide", () => {
     assert.equal(storyPark()!.decisions[0]!.answer?.text, "A.");
   });
 
-  it("refuses a target with no park and a number out of range, writing nothing", () => {
+  it("refuses a target with no park, a number out of range and --accept-all over a decision with no recommendation, writing nothing", () => {
     const run = committing();
+    assert.deepEqual(decide(root, { target: ID, n: "all", answer: { accept: true } }, "user", deps(run)), { ok: false, reason: "decision 2 has no recommendation to accept" });
     assert.deepEqual(decide(root, { target: EPIC, n: 1, answer: { text: "x" } }, "user", deps(run)), { ok: false, reason: "epic `e.md` is not parked" });
     assert.deepEqual(decide(root, { target: ID, n: 3, answer: { text: "x" } }, "user", deps(run)), { ok: false, reason: `story \`${ID}\`'s park has decisions 1 to 2, not 3` });
     assert.equal(decide(root, { target: "2026-12-01-none", n: 1, answer: { text: "x" } }, "user", deps(run)).ok, false);

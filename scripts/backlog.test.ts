@@ -93,7 +93,7 @@ function cleanup(): void {
 }
 
 describe("backlog: parseArgs", () => {
-  it("reads each command's flags", () => {
+  it("reads each command's flags and arguments", () => {
     assert.deepEqual(parseArgs(["next", "--explain"]), { command: "next", explain: true, count: null, slots: false, parallel: null });
     assert.deepEqual(parseArgs(["next", "--count", "3", "--slots", "--parallel", "2"]), { command: "next", explain: false, count: 3, slots: true, parallel: 2 });
     assert.deepEqual(parseArgs(["ready", "--epic", "e"]), { command: "ready", epic: "e.md" });
@@ -147,6 +147,32 @@ describe("backlog: parseArgs", () => {
     assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
     assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
     assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md" });
+    assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true, stale: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--stale"]), { command: "follow-ups-prune", write: false, stale: true });
+    assert.throws(() => parseArgs(["follow-ups-prune", "--write", "--stale"]), /not both/);
+    assert.deepEqual(parseArgs(["priority", "a", "1.5"]), { command: "priority", subject: { kind: "story", id: "a" }, value: 1.5, by: null });
+    assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
+    assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
+    assert.deepEqual(parseArgs(["resume", "a"]), { command: "resume", id: "a" });
+    assert.deepEqual(parseArgs(["skip-retro", "a", "on"]), { command: "skip-retro", id: "a", on: true });
+    assert.deepEqual(parseArgs(["skip-retro", "a", "off"]), { command: "skip-retro", id: "a", on: false });
+    assert.deepEqual(parseArgs(["decide", "a", "2", " yes "]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
+    assert.deepEqual(parseArgs(["decide", "e.md", "1", "--accept", "--by", "ui"]), { command: "decide", target: "e.md", n: 1, answer: { accept: true }, by: "ui" });
+    assert.deepEqual(parseArgs(["decide", "a", "--accept-all"]), { command: "decide", target: "a", n: "all", answer: { accept: true }, by: null });
+    for (const argv of [["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"]]) {
+      assert.throws(() => parseArgs(argv), /give <n> "<answer>", <n> --accept, or --accept-all alone/, argv.join(" "));
+    }
+    assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0, not "0"/);
+    assert.throws(() => parseArgs(["decide", "a", "1", " "]), /<answer> wants an answer that is not empty/);
+    assert.throws(() => parseArgs(["decide", "a", "--accept", "--accept-all"]), /do not go together/);
+    assert.deepEqual(parseArgs(["state-log"]), { command: "state-log", of: null });
+    assert.deepEqual(parseArgs(["state-log", "a"]), { command: "state-log", of: { kind: "story", id: "a" } });
+    assert.deepEqual(parseArgs(["state-log", "e.md"]), { command: "state-log", of: { kind: "epic", id: "e.md" } });
+    assert.deepEqual(parseArgs(["done", "a", " built by hand "]), { command: "done", id: "a", reason: "built by hand", by: null });
+    assert.deepEqual(parseArgs(["done", "a", "r", "--by", "agent"]), { command: "done", id: "a", reason: "r", by: "agent" });
+    assert.throws(() => parseArgs(["done", "a", " "]), /<reason> wants a reason that is not empty/);
   });
 
   it("refuses a bad number, --parallel without --slots, and an empty reason", () => {
@@ -156,20 +182,6 @@ describe("backlog: parseArgs", () => {
     assert.deepEqual(parseArgs(["next", "--explain", "--count", "4", "--slots", "--parallel", "3"]), { command: "next", explain: true, count: 4, slots: true, parallel: 3 });
     assert.throws(() => parseArgs(["next", "--parallel", "2"]), /--parallel goes with --slots/);
     assert.throws(() => parseArgs(["new", "s", "--priority", "high"]), /--priority wants a number such as 2 or 1\.5/);
-    assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
-    assert.throws(() => parseArgs(["done", "a", "  "]), /<reason> wants a reason that is not empty/);
-  });
-
-  it("reads priority's value and --by, and decide's three shapes", () => {
-    assert.deepEqual(parseArgs(["priority", "a", "1.5", "--by", "auditor"]), { command: "priority", subject: { kind: "story", id: "a" }, value: 1.5, by: "auditor" });
-    assert.equal((parseArgs(["priority", "e.md", "none"]) as { value: unknown }).value, null);
-    assert.deepEqual(parseArgs(["decide", "a", "2", " yes "]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
-    assert.deepEqual(parseArgs(["decide", "a", "1", "--accept", "--by", "agent"]), { command: "decide", target: "a", n: 1, answer: { accept: true }, by: "agent" });
-    assert.deepEqual(parseArgs(["decide", "e.md", "--accept-all"]), { command: "decide", target: "e.md", n: "all", answer: { accept: true }, by: null });
-    for (const argv of [["decide", "a", "1"], ["decide", "a", "1", "x", "--accept"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "--accept", "--accept-all"]]) {
-      assert.throws(() => parseArgs(argv), CliRefusal, argv.join(" "));
-    }
-    assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0/);
   });
 
   it("exits 1 with the refusal when `refill` names no standing epic", () => {
@@ -192,32 +204,30 @@ describe("backlog: doctor", () => {
     return { lines: at < 0 ? lines : lines.filter((_, i) => i !== at && i !== at + 1), code };
   }
 
-  it("prints nothing and exits 0 on a clean backlog", () => {
+  it("prints nothing and exits 0 on a clean backlog, a note with its fix and exits 0, and exits 1 when a line stops the runner", () => {
     checkout([story("a"), story("b", { status: "done" })]);
     assert.deepEqual(doctorLines(), { lines: [], code: 0 });
-  });
-
-  it("prints a note with its fix and exits 0", () => {
+    cleanup();
     checkout([story("d", { status: "done" })]);
     renameSync(join(root, DONE_STORIES_DIR, "d.md"), join(root, STORIES_DIR, "d.md"));
     const { lines, code } = doctorLines();
     assert.equal(code, 0);
     assert.deepEqual(lines, [`note folder d: d is done in the store, and its file is in ${STORIES_DIR}/`, `  fix: git mv ${STORIES_DIR}/d.md ${DONE_STORIES_DIR}/d.md`]);
-  });
-
-  it("exits 1 when a line stops the runner", () => {
-    checkout([story("r", { status: "running" })]);
-    const { lines, code } = cli("doctor");
-    assert.equal(code, 1);
-    assert.match(lines.join("\n"), /^stop branch r: r is running in the store, and there is no branch run\/r$/m);
-    assert.match(lines.join("\n"), /^stop worktree r: /m);
+    cleanup();
+    {
+      checkout([story("r", { status: "running" })]);
+      const { lines, code } = cli("doctor");
+      assert.equal(code, 1);
+      assert.match(lines.join("\n"), /^stop branch r: r is running in the store, and there is no branch run\/r$/m);
+      assert.match(lines.join("\n"), /^stop worktree r: /m);
+    }
   });
 });
 
 describe("backlog: next, ready, show", () => {
   afterEach(cleanup);
 
-  it("names the next story, or why there is none", () => {
+  it("names the next story, or why there is none, lists the next stories, each taken counted as merged before the next, and the ready stories, all or in one epic", () => {
     checkout([story("a", { priority: 2 }), story("b", { after: ["a"] }), lone("c", { priority: 5 })]);
     assert.deepEqual(cli("next"), { lines: ["a (e.md, p2)"], errors: [], code: 0 });
     const explained = cli("next", "--explain").lines.join("\n");
@@ -230,17 +240,20 @@ describe("backlog: next, ready, show", () => {
     checkout([]);
     assert.deepEqual(cli("next").lines, ["no story is open"]);
     assert.deepEqual(cli("next", "--explain"), { lines: ["no story is open"], errors: [], code: 0 });
-  });
-
-  it("lists the next stories, each taken counted as merged before the next", () => {
+    cleanup();
     checkout([story("a", { status: "running" }), story("b"), story("d", { after: ["b"] }), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
     const assuming = "assuming a ends first (the one story in a slot); after it, every story under way counts as merged";
     assert.deepEqual(cli("next", "--count", "4").lines, ["under way: a (e.md, p1)", assuming, "1. b (e.md, p1)", "2. d (e.md, p1)", "3. g (f.md, p1)", "4. c (lone, p5)"]);
     assert.deepEqual(cli("next", "--count", "9").lines.slice(-2), ["4. c (lone, p5)", "then no story is ready"]);
     assert.match(cli("next", "--count", "1", "--explain").lines.join("\n"), /^under way: a \(e\.md, p1\)\nassuming a ends first [^\n]*\n1\. b \(e\.md, p1\)\n {4}epic e\.md \(p1\): 2 open/);
+    cleanup();
+    checkout([story("a"), story("b", { after: ["a"] }), story("g", { epic: "f.md" }), lone("c")]);
+    assert.deepEqual(cli("ready").lines.map((l) => l.split(/\s+/)[0]), ["a", "g", "c"]);
+    assert.deepEqual(cli("ready", "--epic", "f").lines.map((l) => l.split(/\s+/)[0]), ["g"]);
+    assert.deepEqual(cli("ready", "--epic", "r").lines, ["no story of r.md is ready"]);
   });
 
-  it("names what starts when each story under way ends, the same in `next`, `next --count` and the runner UI, `prioritize` counted", () => {
+  it("names what starts when each story under way ends, the same in `next`, `next --count` and the runner UI, `prioritize` counted, each case on a line of its own, and with `--explain` each story it skips for an `after` on a story still under way", () => {
     // `e` waits for `a`, under way, so it comes up when `a` ends; `prioritize` largest then takes it (size 5) first.
     checkout([story("a", { status: "running", size: 3 }), story("b", { size: 1 }), story("d", { size: 4 }), story("e", { after: ["a"], size: 5 }), lone("c", { priority: 5, size: 3 })]);
     const views = () => [cli("next").lines[0], cli("next", "--count", "1").lines.at(-1), backlogView(loadBacklog(root, new Date()), join(root, "no-ledger.md")).next];
@@ -248,9 +261,7 @@ describe("backlog: next, ready, show", () => {
     seedSettings(root as MainCheckout, limitsOf({ stories: 1 }, { prioritize: "largest" }));
     assert.deepEqual(views(), ["when a ends: e (e.md, p1)", "1. e (e.md, p1)", [{ ends: "a", id: "e" }]]);
     assert.equal(cli("next").lines[1], "    prioritize largest: taking e (size 5) before b (size 1)");
-  });
-
-  it("names each case on a line of its own, and with `--explain` each story it skips for an `after` on a story still under way", () => {
+    cleanup();
     checkout([story("a", { status: "running" }), lone("u", { status: "running", priority: 2 }), story("e", { after: ["a"] }), lone("c", { priority: 5 })]);
     seedSettings(root as MainCheckout, limitsOf({}, { parallel: 2 }));
     assert.deepEqual(cli("next").lines, ["when a ends: e (e.md, p1), sharing area tooling with u", "when u ends: c (lone, p5), sharing area tooling with a"]);
@@ -306,15 +317,13 @@ describe("backlog: next, ready, show", () => {
     ]);
   });
 
-  it("bug O: passes over a story under way in the cloud in --slots and --count, as plain next does", () => {
+  it("bugs O and P: passes over a story under way in the cloud in --slots and --count, as plain next does, and counts it for the slot checks; puts a story held at todo off its slot, as the runner does; counts no held cloud story against the story it waits for", () => {
     checkout([story("a"), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
     seedCloud(root, "a");
     assert.deepEqual(cli("next").lines, ["g (f.md, p1)"]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: g (f.md, p1, areas tooling) next, sharing area tooling with a", "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with g"]);
     assert.deepEqual(cli("next", "--count", "3").lines, ["1. g (f.md, p1)", "2. c (lone, p5)", "then no story is ready"]);
-  });
-
-  it("bug P: puts a story held at todo off its slot, as the runner does, and counts it for the slot checks", () => {
+    cleanup();
     checkout([lone("x", { status: "running" }), story("b"), story("h"), lone("c", { priority: 5 })], { h: { held: { by: "x", paths: ["src/a.ts"], why: "footprint", at: "2026-12-07" } } });
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: x (lone, p1, areas tooling) under way", "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with x", "off slot: h (e.md, p1) held for x"]);
     assert.deepEqual(cli("next", "--count", "1").lines, [
@@ -323,9 +332,7 @@ describe("backlog: next, ready, show", () => {
       "assuming x ends first (the one story in a slot); after it, every story under way counts as merged",
       "1. b (e.md, p1)",
     ]);
-  });
-
-  it("bug P: counts a story in the cloud for the slot checks, but not a held one against the story it waits for", () => {
+    cleanup();
     checkout([story("a"), story("b"), lone("c", { priority: 5 })]);
     seedCloud(root, "a");
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: c (lone, p5, areas tooling) next, sharing area tooling with a", "slot 2: free: no story passes the slot checks"]);
@@ -334,14 +341,7 @@ describe("backlog: next, ready, show", () => {
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1, areas tooling) next, sharing area tooling with a", "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with b"]);
   });
 
-  it("lists the ready stories, all or in one epic", () => {
-    checkout([story("a"), story("b", { after: ["a"] }), story("g", { epic: "f.md" }), lone("c")]);
-    assert.deepEqual(cli("ready").lines.map((l) => l.split(/\s+/)[0]), ["a", "g", "c"]);
-    assert.deepEqual(cli("ready", "--epic", "f").lines.map((l) => l.split(/\s+/)[0]), ["g"]);
-    assert.deepEqual(cli("ready", "--epic", "r").lines, ["no story of r.md is ready"]);
-  });
-
-  it("shows one story's fields, blocks, unblocks and record", () => {
+  it("shows one story's fields, blocks, unblocks and record, a story with no record as todo with no priority, a finishing story's merge line, and with --json the file fields, record and events as one JSON object", () => {
     const state: StoryState = { phase: "2", rest: true, phases: ["1", "2"], costs: [{ phase: phaseName("1"), units: 2, delta: 3 }], stop: { reason: "window", at: "2026-12-05" } };
     checkout([story("a"), story("b", { after: ["a"], size: 3, status: "running", skipRetro: true })], { b: state });
     const out = cli("show", "b").lines.join("\n");
@@ -357,36 +357,34 @@ describe("backlog: next, ready, show", () => {
     assert.match(out, /\n {2}areas {4}tooling \(epic e\.md\)\n/);
     assert.match(cli("show", "a").lines.join("\n"), /unblocks b/);
     assert.deepEqual(cli("show", "zz"), refused(["backlog: no story `zz`"], 2));
-  });
-
-  it("shows a story with no record as todo with no priority, and says it has none", () => {
-    checkout([]);
-    writeFileSync(join(root, STORIES_DIR, "n.md"), storyFileText(fileOf(lone("n"))));
-    const out = cli("show", "n").lines;
-    assert.equal(out[0], "n: todo, lone, no priority, size 1");
-    assert.match(out.at(-1)!, /record +none/);
-  });
-
-  it("shows a finishing story's merge line from its journal entry", () => {
+    cleanup();
+    {
+      checkout([]);
+      writeFileSync(join(root, STORIES_DIR, "n.md"), storyFileText(fileOf(lone("n"))));
+      const out = cli("show", "n").lines;
+      assert.equal(out[0], "n: todo, lone, no priority, size 1");
+      assert.match(out.at(-1)!, /record +none/);
+    }
+    cleanup();
     checkout([story("f", { status: "finishing" })]);
     const good = storeFor(root).dump();
     const end = { step: "verify", main: "0123456789abcdef", tip: "fedcba9876543210", at: "2026-12-01T10:00:00Z" };
     seedDump(root, { stories: { f: { ...good.stories["f"]!, life: { status: "finishing", end } } }, epics: good.epics });
     assert.match(cli("show", "f").lines.join("\n"), /^ {2}merge +verify begun 2026-12-01T10:00:00Z \(main 0123456789ab, tip fedcba987654\)$/m);
-  });
-
-  it("show --json: the story's file fields, its record and its events, as one JSON object", () => {
-    checkout([story("a", { priority: null }), story("b")]);
-    for (const [id, value] of [["a", 2], ["b", 3]] as const) assert.ok(storeFor(root).apply({ kind: "priority-set", subject: { kind: "story", id }, value }, "user").ok);
-    const out = cli("show", "a", "--json");
-    assert.equal(out.code, 0);
-    const shown = JSON.parse(out.lines.join("\n")) as { file: StoryFile; record: unknown; events: unknown[] };
-    assert.deepEqual(Object.keys(shown), ["file", "record", "events"]);
-    assert.deepEqual(shown.file, fileOf(story("a")));
-    assert.deepEqual(shown.record, storeFor(root).story(storyId("a")));
-    assert.deepEqual(shown.events, [{ seq: 1, at: SEED_AT, by: "user", subject: { kind: "story", id: "a" }, command: { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 2 } }]);
-    assert.deepEqual(parseArgs(["show", "a", "--json"]), { command: "show", id: "a", json: true });
-    assert.deepEqual(cli("show", "zz", "--json"), refused(["backlog: no story `zz`"], 2));
+    cleanup();
+    {
+      checkout([story("a", { priority: null }), story("b")]);
+      for (const [id, value] of [["a", 2], ["b", 3]] as const) assert.ok(storeFor(root).apply({ kind: "priority-set", subject: { kind: "story", id }, value }, "user").ok);
+      const out = cli("show", "a", "--json");
+      assert.equal(out.code, 0);
+      const shown = JSON.parse(out.lines.join("\n")) as { file: StoryFile; record: unknown; events: unknown[] };
+      assert.deepEqual(Object.keys(shown), ["file", "record", "events"]);
+      assert.deepEqual(shown.file, fileOf(story("a")));
+      assert.deepEqual(shown.record, storeFor(root).story(storyId("a")));
+      assert.deepEqual(shown.events, [{ seq: 1, at: SEED_AT, by: "user", subject: { kind: "story", id: "a" }, command: { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 2 } }]);
+      assert.deepEqual(parseArgs(["show", "a", "--json"]), { command: "show", id: "a", json: true });
+      assert.deepEqual(cli("show", "zz", "--json"), refused(["backlog: no story `zz`"], 2));
+    }
   });
 
   it("stops show, next and ready on a record that does not parse, with the store's error naming the record", () => {
@@ -406,7 +404,7 @@ describe("backlog: next, ready, show", () => {
 describe("backlog: graph", () => {
   afterEach(cleanup);
 
-  it("draws the top level by priority, each epic's stories nested", () => {
+  it("draws the top level by priority, each epic's stories nested, and with --mermaid a block with an edge for each after link", () => {
     checkout([story("g", { epic: "f.md" }), story("a"), story("b", { after: ["a"], status: "done" }), lone("c", { priority: 1.5 }), lone("d", { priority: null })]);
     const lines = cli("graph").lines;
     assert.deepEqual(
@@ -416,15 +414,15 @@ describe("backlog: graph", () => {
     assert.match(lines[0]!, /\(p1, READY\)/);
     assert.match(lines[2]!, /done .*after a/);
     assert.deepEqual(cli("graph", "--epic", "f").lines.length, 2);
-  });
-
-  it("writes a Mermaid block with an edge for each after link", () => {
-    checkout([story("a"), story("b", { after: ["a"] })]);
-    const lines = cli("graph", "--mermaid").lines;
-    assert.equal(lines[0], "```mermaid");
-    assert.equal(lines.at(-1), "```");
-    assert.ok(lines.includes("  s_a --> s_b"));
-    assert.ok(lines.some((l) => l.includes('subgraph e0["e.md (p1)"]')));
+    cleanup();
+    {
+      checkout([story("a"), story("b", { after: ["a"] })]);
+      const lines = cli("graph", "--mermaid").lines;
+      assert.equal(lines[0], "```mermaid");
+      assert.equal(lines.at(-1), "```");
+      assert.ok(lines.includes("  s_a --> s_b"));
+      assert.ok(lines.some((l) => l.includes('subgraph e0["e.md (p1)"]')));
+    }
   });
 });
 
@@ -447,7 +445,7 @@ describe("backlog: new", () => {
     assert.deepEqual(cli("next", "--count", "2").lines, ["1. a (e.md, p1)", "2. b (e.md, p1.5)"]);
   });
 
-  it("writes a lone story whose body is the part, with no priority and no record", () => {
+  it("writes a lone story whose body is the part, with no priority and no record, and a story for an epic with no priority", () => {
     checkout([]);
     assert.equal(cli("new", "c", "--part", "The whole spec.", "--areas", "workflow,tooling").code, 0);
     const text = readFileSync(storyFile(root, "c"), "utf8");
@@ -456,23 +454,24 @@ describe("backlog: new", () => {
     assert.ok(text.endsWith("---\nThe whole spec.\n"));
     assert.equal(storeFor(root).story(storyId("c")), null);
     assert.deepEqual(storeFor(root).events(), []);
+    cleanup();
+    checkout([]);
+    writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");
+    assert.equal(cli("new", "b", "--epic", "n.md", "--areas", "language").code, 0);
+    assert.match(cli("next", "--explain").lines.join("\n"), /epic n\.md \(no priority\): 1 open, not ready yet/);
   });
 
-  it("sets an agent's priority as the agent's", () => {
+  it("sets an agent's priority as the agent's; writes the reload and cloud flags only when given, and sets a skipped retro in the store, never in the file", () => {
     checkout([]);
     assert.equal(agentCli("new", "c", "--epic", "e", "--priority", "2").code, 0);
     assert.deepEqual(storeFor(root).story(storyId("c"))?.priority, { value: 2, by: "agent", at: SEED_AT });
-  });
-
-  it("writes a story's reload flag only when --reload is given", () => {
+    cleanup();
     checkout([]);
     assert.equal(cli("new", "r", "--reload", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "r"), "utf8"), /"defer_until": null,\n  "reload": true\n\}/);
     assert.equal(cli("new", "q", "--epic", "e").code, 0);
     assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /reload/);
-  });
-
-  it("writes a story's cloud flag only when --cloud is given, after reload", () => {
+    cleanup();
     checkout([]);
     assert.equal(cli("new", "c", "--cloud", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "c"), "utf8"), /"defer_until": null,\n  "cloud": true\n\}/);
@@ -480,9 +479,7 @@ describe("backlog: new", () => {
     assert.match(readFileSync(storyFile(root, "rc"), "utf8"), /"reload": true,\n  "cloud": true\n\}/);
     assert.equal(cli("new", "q", "--epic", "e").code, 0);
     assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /cloud/);
-  });
-
-  it("sets a story's skipped retro in the store, and never in its file, only when --skip-retro is given", () => {
+    cleanup();
     checkout([]);
     assert.equal(cli("new", "k", "--skip-retro", "--epic", "e").code, 0);
     assert.equal(storeFor(root).story(storyId("k"))?.skipRetro, true);
@@ -506,13 +503,6 @@ describe("backlog: new", () => {
     writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");
     assert.match(cli("new", "b", "--epic", "n").lines[0]!, /needs `--areas`: epic `n\.md` has no \*\*Areas:\*\* line/);
     assert.equal(existsSync(storyFile(root, "b")), false);
-  });
-
-  it("writes a story for an epic with no priority", () => {
-    checkout([]);
-    writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");
-    assert.equal(cli("new", "b", "--epic", "n.md", "--areas", "language").code, 0);
-    assert.match(cli("next", "--explain").lines.join("\n"), /epic n\.md \(no priority\): 1 open, not ready yet/);
   });
 });
 
@@ -558,12 +548,23 @@ const ledgerText = () => readFileSync(join(root, LEDGER_REL), "utf8");
 describe("backlog: standing epics", () => {
   afterEach(cleanup);
 
-  it("passes over a standing epic with nothing ready, and names no refill", () => {
+  it("passes over a standing epic with nothing ready, names no refill, and lists one with no priority under --explain when no story is open", () => {
     standingCheckout([]);
     rmSync(join(root, EPICS_DIR, "e.md"));
     assert.deepEqual(cli("next").lines, ["no story is open"]);
     const explained = cli("next", "--explain").lines;
     assert.deepEqual(explained, ["epic s.md (p4, standing): passed over, standing, nothing ready", "no story is ready"]);
+    cleanup();
+    {
+      standingCheckout([]);
+      rmSync(join(root, EPICS_DIR, "e.md"));
+      seedPriority(root, { kind: "epic", id: epicFile("s.md") }, null, "user");
+      assert.deepEqual(cli("next").lines, ["no story is open"]);
+      const explained = cli("next", "--explain");
+      assert.equal(explained.code, 0);
+      assert.equal(explained.lines[0], "no story is open");
+      assert.match(explained.lines.join("\n"), /epic s\.md \(no priority, standing\)/);
+    }
   });
 
   it("runs a written refill story by its priority, ends --count at it, and starts no story beside it", () => {
@@ -579,26 +580,13 @@ describe("backlog: standing epics", () => {
     ]);
   });
 
-  it("lists a standing epic with no priority under --explain when no story is open", () => {
-    standingCheckout([]);
-    rmSync(join(root, EPICS_DIR, "e.md"));
-    seedPriority(root, { kind: "epic", id: epicFile("s.md") }, null, "user");
-    assert.deepEqual(cli("next").lines, ["no story is open"]);
-    const explained = cli("next", "--explain");
-    assert.equal(explained.code, 0);
-    assert.equal(explained.lines[0], "no story is open");
-    assert.match(explained.lines.join("\n"), /epic s\.md \(no priority, standing\)/);
-  });
-
-  it("writes a story's kind, audit label and opportunity", () => {
+  it("writes a story's kind, audit label and opportunity, and refuses a kind the epic lacks, auto for a review kind, and a bad key", () => {
     standingCheckout([]);
     assert.equal(cli("new", "m", "--epic", "s", "--kind", "move", "--audit", "auto", "--opportunity", "slow-scan", "--areas", "tooling").code, 0);
     const s = fileAt("m");
     assert.deepEqual([s.kind, s.audit, s.opportunity, storeFor(root).story(storyId("m"))], ["move", "auto", "slow-scan", null]);
     assert.match(readFileSync(storyFile(root, "m"), "utf8"), /"defer_until": null,\n  "areas": \[\n    "tooling"\n  \],\n  "kind": "move",\n  "audit": "auto",\n  "opportunity": "slow-scan"\n\}\n---/);
-  });
-
-  it("refuses a kind the epic lacks, auto for a review kind, and a bad key", () => {
+    cleanup();
     standingCheckout([]);
     assert.match(cli("new", "m", "--epic", "s", "--kind", "zz").lines[0]!, /has no kind `zz` \(kinds: move, algorithm\)/);
     assert.match(cli("new", "m", "--epic", "s", "--kind", "algorithm", "--audit", "auto").lines[0]!, /`algorithm` is `review`/);
@@ -613,9 +601,6 @@ describe("backlog: turn-down", () => {
 
   const standing = (id: string, spec: StorySpec = {}) => story(id, { epic: "s.md", priority: null, kind: "move", audit: "auto", ...spec });
 
-  it("reads its arguments", () => {
-    assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
-  });
 
   it("deletes a story not started and its record, records it, and dismisses its opportunity", () => {
     standingCheckout([standing("t", { opportunity: "slow-scan" }), standing("u")], { t: { stop: { reason: "window", at: "2026-12-05T00:00:00Z" } } });
@@ -634,7 +619,7 @@ describe("backlog: turn-down", () => {
     assert.match(epicText(), /`t`, `move`: not worth it\n- \S+, `u`, `move`: also no\n\n## Refill/);
   });
 
-  it("refuses a story started, one named in after, a lone story, and an unknown id, and writes nothing", () => {
+  it("refuses a story started, one named in after, a lone story, an unknown id, an epic with no Turned down section and an opportunity the ledger lacks, and writes nothing", () => {
     const stories = [standing("p", { status: "planned" }), standing("r", { status: "running" }), standing("g", { status: "finishing" }), standing("d", { status: "done" })];
     standingCheckout([...stories, standing("a"), standing("b", { after: ["a"] }), standing("c", { after: ["a"] }), lone("l")]);
     const before = [epicText(), ledgerText()];
@@ -647,18 +632,18 @@ describe("backlog: turn-down", () => {
     for (const id of ["p", "r", "g", "d", "a", "l"]) assert.ok(existsSync(storyFile(root, id)) && storeFor(root).story(storyId(id)), id);
     assert.deepEqual([epicText(), ledgerText()], before);
     assert.deepEqual(storeFor(root).events(), []);
+    cleanup();
+    {
+      standingCheckout([story("a"), standing("o", { opportunity: "no-such-key" })]);
+      assert.match(cli("turn-down", "a", "no").lines[0]!, /epic `e\.md` has no `## Turned down` section/);
+      const before = epicText();
+      assert.match(cli("turn-down", "o", "no").lines[0]!, /no opportunity no-such-key/);
+      assert.equal(epicText(), before);
+      assert.ok(existsSync(storyFile(root, "a")) && existsSync(storyFile(root, "o")));
+    }
   });
 
-  it("refuses an epic with no Turned down section and an opportunity the ledger lacks, and writes nothing", () => {
-    standingCheckout([story("a"), standing("o", { opportunity: "no-such-key" })]);
-    assert.match(cli("turn-down", "a", "no").lines[0]!, /epic `e\.md` has no `## Turned down` section/);
-    const before = epicText();
-    assert.match(cli("turn-down", "o", "no").lines[0]!, /no opportunity no-such-key/);
-    assert.equal(epicText(), before);
-    assert.ok(existsSync(storyFile(root, "a")) && existsSync(storyFile(root, "o")));
-  });
-
-  it("with --reverted, keeps a done auto story, records it and sets its kind's tier to review", () => {
+  it("with --reverted, keeps a done auto story, records it and sets its kind's tier to review, and refuses a story not done, one labelled review, and one with no kind", () => {
     standingCheckout([standing("d", { status: "done", opportunity: "slow-scan" })]);
     const { lines, code } = cli("turn-down", "d", "broke the build", "--reverted");
     assert.equal(code, 0, lines.join("\n"));
@@ -668,9 +653,7 @@ describe("backlog: turn-down", () => {
     assert.match(text, /\| `move` \| review \| moves only \|/);
     assert.match(text, /\| `algorithm` \| review \| same output \|/);
     assert.match(ledgerText(), /- \*\*Status:\*\* dismissed/);
-  });
-
-  it("with --reverted, refuses a story not done, one labelled review, and one with no kind", () => {
+    cleanup();
     standingCheckout([standing("t"), standing("v", { status: "done", audit: "review" }), standing("k", { status: "done", kind: undefined })]);
     const before = epicText();
     assert.match(cli("turn-down", "t", "no", "--reverted").lines[0]!, /is todo, `auto`: `--reverted` records a done `auto` story/);
@@ -679,7 +662,7 @@ describe("backlog: turn-down", () => {
     assert.equal(epicText(), before);
   });
 
-  it("deletes a refill not started, with its record, and writes no Turned down line; a plain story still gets its line", () => {
+  it("deletes a refill not started, with its record, and writes no Turned down line, a plain story still getting its line; refuses a refill that has started, by its status or its takenUp", () => {
     standingCheckout([standing("rf", { kind: "refill", priority: 0 }), standing("m")]);
     const before = epicText();
     assert.deepEqual(cli("turn-down", "rf", "not needed"), { lines: ["deleted refill rf"], errors: [], code: 0 });
@@ -690,16 +673,16 @@ describe("backlog: turn-down", () => {
     assert.equal(cli("turn-down", "m", "no").code, 0);
     assert.match(epicText(), /- \S+, `m`, `move`: no\n\n## Refill/);
     assert.doesNotMatch(epicText(), /`rf`/);
-  });
-
-  it("refuses a refill that has started, by its status or its takenUp, and writes nothing", () => {
-    standingCheckout([standing("rr", { kind: "refill", status: "running" }), standing("rt", { kind: "refill" })], { rt: { takenUp: "2026-12-01T00:00:00Z" } });
-    const before = epicText();
-    for (const id of ["rr", "rt"]) {
-      assert.deepEqual(cli("turn-down", id, "no"), refused([`backlog: refill ${id} has started`], 2));
-      assert.ok(existsSync(storyFile(root, id)) && storeFor(root).story(storyId(id)), id);
+    cleanup();
+    {
+      standingCheckout([standing("rr", { kind: "refill", status: "running" }), standing("rt", { kind: "refill" })], { rt: { takenUp: "2026-12-01T00:00:00Z" } });
+      const before = epicText();
+      for (const id of ["rr", "rt"]) {
+        assert.deepEqual(cli("turn-down", id, "no"), refused([`backlog: refill ${id} has started`], 2));
+        assert.ok(existsSync(storyFile(root, id)) && storeFor(root).story(storyId(id)), id);
+      }
+      assert.equal(epicText(), before);
     }
-    assert.equal(epicText(), before);
   });
 
   it("refuses a story in the cloud with the store's ownership line, a refill and --reverted too, and writes nothing", () => {
@@ -767,31 +750,29 @@ describe("backlog: follow-ups-prune", () => {
 
   const sourceText = () => readFileSync(join(root, SOURCE), "utf8");
 
-  it("reads its flag", () => {
-    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true, stale: false });
-    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false });
-    assert.deepEqual(parseArgs(["follow-ups-prune", "--stale"]), { command: "follow-ups-prune", write: false, stale: true });
-    assert.throws(() => parseArgs(["follow-ups-prune", "--write", "--stale"]), /not both/);
-  });
-
-  it("lists the items a story quotes in an Items list and writes nothing without --write", () => {
+  it("lists the items a story quotes in an Items list and writes nothing without --write, removes them with --write, keeping every other line byte for byte, and says so and exits 0 when the epic is missing or names no Source file", () => {
     pruneCheckout();
     const out = cli("follow-ups-prune");
     assert.equal(out.code, 0);
     assert.deepEqual(out.lines, ["2026-12-05 (`a.md` P1): quoted by d", "2026-12-06 (retro of `b.md`): quoted by t", `2 item(s) of ${SOURCE} a story already quotes`]);
     assert.equal(sourceText(), SOURCE_LINES.join("\n"));
-  });
-
-  it("with --write, removes the quoted items and keeps every other line byte for byte", () => {
-    pruneCheckout();
-    const out = cli("follow-ups-prune", "--write");
-    assert.equal(out.code, 0);
-    assert.equal(out.lines.at(-1), "removed 2");
-    const kept = SOURCE_LINES.filter((_, i) => ![8, 10, 11].includes(i));
-    assert.equal(sourceText(), kept.join("\n"));
-    assert.match(sourceText(), /rename `z` in `w\.ts`/, "an item no story quotes stays");
-    assert.match(sourceText(), /quoted only outside a list/, "an item quoted outside an Items list stays");
-    assert.deepEqual(cli("follow-ups-prune", "--write").lines, [`0 item(s) of ${SOURCE} a story already quotes`, "removed 0"]);
+    cleanup();
+    {
+      pruneCheckout();
+      const out = cli("follow-ups-prune", "--write");
+      assert.equal(out.code, 0);
+      assert.equal(out.lines.at(-1), "removed 2");
+      const kept = SOURCE_LINES.filter((_, i) => ![8, 10, 11].includes(i));
+      assert.equal(sourceText(), kept.join("\n"));
+      assert.match(sourceText(), /rename `z` in `w\.ts`/, "an item no story quotes stays");
+      assert.match(sourceText(), /quoted only outside a list/, "an item quoted outside an Items list stays");
+      assert.deepEqual(cli("follow-ups-prune", "--write").lines, [`0 item(s) of ${SOURCE} a story already quotes`, "removed 0"]);
+    }
+    cleanup();
+    checkout([]);
+    assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` that is `READY`"], errors: [], code: 0 });
+    writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), "# Follow-ups\n\n**Status:** READY\n**Standing:** stories 40\n\n## Problem\n");
+    assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], errors: [], code: 0 });
   });
 
   it("with --stale, lists items naming only deleted paths with the deleting commit, and repeats, and writes nothing", () => {
@@ -822,13 +803,6 @@ describe("backlog: follow-ups-prune", () => {
     ]);
     assert.equal(sourceText(), items.join("\n"));
   });
-
-  it("says so and exits 0 when the epic is missing or names no Source file", () => {
-    checkout([]);
-    assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` that is `READY`"], errors: [], code: 0 });
-    writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), "# Follow-ups\n\n**Status:** READY\n**Standing:** stories 40\n\n## Problem\n");
-    assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], errors: [], code: 0 });
-  });
 });
 
 describe("backlog: migrate", () => {
@@ -854,16 +828,6 @@ describe("backlog: migrate", () => {
     old("c", { status: "planned", epic: null, priority: 1.5 });
     writeFileSync(join(root, STORIES_DIR, "c.state.json"), JSON.stringify({ phases: ["1", "2"], phase: "1" }));
   }
-
-  it("exits 2 on `--write` in a folder that is no git checkout, and writes nothing", () => {
-    const bare = mkdtempSync(join(tmpdir(), "backlog-cli-"));
-    const { lines, code } = run(["migrate", "--write"], bare, {});
-    assert.equal(code, 2);
-    assert.equal(lines.length, 1);
-    assert.match(lines[0]!, /^backlog: .* is not a checkout: it has no \.git$/);
-    assert.deepEqual(readdirSync(bare), []);
-    rmSync(bare, { recursive: true, force: true });
-  });
 
   it("moves the files into a store with `--write`, in one commit, the four views reading the same", () => {
     oldFiles();
@@ -903,7 +867,7 @@ describe("backlog: migrate", () => {
     }
   });
 
-  it("reports a checkout that is no git repository, every priority undated, and exits 0", () => {
+  it("reports a checkout that is no git repository, every priority undated, and exits 0, and exits 2 on `--write` in a folder that is no git checkout, writing nothing", () => {
     oldFiles();
     const fake = mockGit({}, gitFail("fatal: not a git repository (or any of the parent directories): .git"));
     const out = run(["migrate"], root, {}, fake);
@@ -926,6 +890,14 @@ describe("backlog: migrate", () => {
       "dry run: no database was written and no file changed",
     ]);
     assert.equal(out.code, 0);
+    cleanup();
+    const bare = mkdtempSync(join(tmpdir(), "backlog-cli-"));
+    const { lines, code } = run(["migrate", "--write"], bare, {});
+    assert.equal(code, 2);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!, /^backlog: .* is not a checkout: it has no \.git$/);
+    assert.deepEqual(readdirSync(bare), []);
+    rmSync(bare, { recursive: true, force: true });
   });
 });
 
@@ -972,13 +944,7 @@ const written = () => storeFor(root).events().map((e) => [e.by, e.command]);
 describe("backlog: priority", () => {
   afterEach(cleanup);
 
-  it("reads its arguments, and refuses a bad priority", () => {
-    assert.deepEqual(parseArgs(["priority", "a", "1.5"]), { command: "priority", subject: { kind: "story", id: "a" }, value: 1.5, by: null });
-    assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
-    assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
-  });
-
-  it("sets a story's and an epic's priority, and takes one away, one event each", () => {
+  it("sets a story's and an epic's priority, and takes one away, one event each, naming the writer from the environment or as `--by` says; refuses `--by user` and `--by ui` in a Claude Code session, a story or an epic with no file, and a writer that is none, writing nothing", () => {
     checkout([story("a")]);
     assert.deepEqual(cli("priority", "a", "2.5"), { lines: ["set story a to p2.5, by user"], errors: [], code: 0 });
     assert.deepEqual(storeFor(root).story(storyId("a"))?.priority, { value: 2.5, by: "user", at: SEED_AT });
@@ -991,9 +957,7 @@ describe("backlog: priority", () => {
       ["user", { kind: "priority-set", subject: { kind: "epic", id: "f.md" }, value: null }],
       ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: null }],
     ]);
-  });
-
-  it("names the writer from the environment, or as `--by` says", () => {
+    cleanup();
     checkout([story("a")]);
     const by = () => storeFor(root).story(storyId("a"))?.priority?.by;
     assert.equal(cli("priority", "a", "2").code, 0);
@@ -1009,9 +973,7 @@ describe("backlog: priority", () => {
     assert.equal(agentCli("priority", "e.md", "7").code, 0);
     assert.deepEqual(storeFor(root).epic(epicFile("e.md"))?.priority, { value: 7, by: "agent", at: SEED_AT });
     assert.equal(written().length, 6);
-  });
-
-  it("refuses `--by user` and `--by ui` in a Claude Code session, and writes nothing", () => {
+    cleanup();
     checkout([story("a")]);
     for (const who of ["user", "ui"]) {
       for (const subject of ["a", "e.md"]) {
@@ -1022,9 +984,7 @@ describe("backlog: priority", () => {
     }
     assert.deepEqual(written(), []);
     assert.equal(storeFor(root).story(storyId("a"))?.priority?.value, 1);
-  });
-
-  it("refuses a story or an epic with no file, and a writer that is none, and writes nothing", () => {
+    cleanup();
     checkout([story("a")]);
     assert.deepEqual(cli("priority", "zz", "1"), refused(["backlog: no story `zz`"], 2));
     const dotted = cli("priority", "../a", "1");
@@ -1069,10 +1029,6 @@ describe("backlog: priority", () => {
 describe("backlog: resume", () => {
   afterEach(cleanup);
 
-  it("reads its story id", () => {
-    assert.deepEqual(parseArgs(["resume", "a"]), { command: "resume", id: "a" });
-  });
-
   it("clears a stopped story's stop in the store, and refuses a story with no stop or no file, writing nothing", () => {
     checkout([story("a", { status: "running" }), story("b", { status: "running" })], {
       a: { ...STARTED, stop: { reason: "the verify failed", at: "2026-12-11T10:00:00.000Z" } },
@@ -1090,22 +1046,7 @@ describe("backlog: resume", () => {
 describe("backlog: skip-retro", () => {
   afterEach(cleanup);
 
-  it("reads a story id and `on` or `off`", () => {
-    assert.deepEqual(parseArgs(["skip-retro", "a", "on"]), { command: "skip-retro", id: "a", on: true });
-    assert.deepEqual(parseArgs(["skip-retro", "a", "off"]), { command: "skip-retro", id: "a", on: false });
-  });
-
-  it("sets and clears a story's skipped retro in the store, one event each, as whoever runs it", () => {
-    checkout([story("a")]);
-    assert.deepEqual(cli("skip-retro", "a", "on"), { lines: ["story a skips its retro and optimize, by user"], errors: [], code: 0 });
-    assert.equal(storeFor(root).story(storyId("a"))?.skipRetro, true);
-    assert.deepEqual(agentCli("skip-retro", "a", "off"), { lines: ["story a runs its retro and optimize, by agent"], errors: [], code: 0 });
-    assert.equal(storeFor(root).story(storyId("a"))?.skipRetro, false);
-    assert.deepEqual(written(), [["user", { kind: "skip-retro-set", id: "a", on: true }], ["agent", { kind: "skip-retro-set", id: "a", on: false }]]);
-    assert.doesNotMatch(readFileSync(storyFile(root, "a"), "utf8"), /skipRetro/);
-  });
-
-  it("refuses a story whose retro has run, and one with no file, and writes nothing", () => {
+  it("refuses a story whose retro has run, and one with no file, writing nothing; sets and clears a story's skipped retro in the store, one event each, as whoever runs it", () => {
     checkout([story("a", { status: "running" }), story("b", { status: "running" })], {
       a: { ...STARTED, spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: "retro", points: 0.5 }] },
       b: { ...STARTED, spent: [{ step: phaseStep(phaseName("1")), points: 1 }] },
@@ -1117,6 +1058,14 @@ describe("backlog: skip-retro", () => {
     assert.deepEqual(written(), []);
     assert.equal(cli("skip-retro", "b", "on").code, 0, "a step that is not the retro refuses nothing");
     assert.equal(storeFor(root).story(storyId("b"))?.skipRetro, true);
+    cleanup();
+    checkout([story("a")]);
+    assert.deepEqual(cli("skip-retro", "a", "on"), { lines: ["story a skips its retro and optimize, by user"], errors: [], code: 0 });
+    assert.equal(storeFor(root).story(storyId("a"))?.skipRetro, true);
+    assert.deepEqual(agentCli("skip-retro", "a", "off"), { lines: ["story a runs its retro and optimize, by agent"], errors: [], code: 0 });
+    assert.equal(storeFor(root).story(storyId("a"))?.skipRetro, false);
+    assert.deepEqual(written(), [["user", { kind: "skip-retro-set", id: "a", on: true }], ["agent", { kind: "skip-retro-set", id: "a", on: false }]]);
+    assert.doesNotMatch(readFileSync(storyFile(root, "a"), "utf8"), /skipRetro/);
   });
 });
 
@@ -1147,19 +1096,13 @@ describe("backlog: decide", () => {
     if (epicToo) assert.ok(storeFor(root).apply({ kind: "parked", subject: { kind: "epic", id: "e.md" }, park: { ...PARK, by: "planner", decisions: [PARK.decisions[0]!] } }, "runner").ok);
   }
 
-  it("reads a target, a number and an answer, `--accept` or `--accept-all`, and `--by`", () => {
-    assert.deepEqual(parseArgs(["decide", "a", "2", "yes"]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
-    assert.deepEqual(parseArgs(["decide", "e.md", "1", "--accept", "--by", "ui"]), { command: "decide", target: "e.md", n: 1, answer: { accept: true }, by: "ui" });
-    assert.deepEqual(parseArgs(["decide", "a", "--accept-all"]), { command: "decide", target: "a", n: "all", answer: { accept: true }, by: null });
-    for (const argv of [["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"]]) {
-      assert.throws(() => parseArgs(argv), /give <n> "<answer>", <n> --accept, or --accept-all alone/, argv.join(" "));
-    }
-    assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0, not "0"/);
-    assert.throws(() => parseArgs(["decide", "a", "1", " "]), /<answer> wants an answer that is not empty/);
-    assert.throws(() => parseArgs(["decide", "a", "--accept", "--accept-all"]), /do not go together/);
-  });
-
-  it("commits the answer, records it, and adds nothing when run again", () => {
+  it("refuses `--by user` in a Claude Code session, and a target with no park; commits the answer, records it, and adds nothing when run again", () => {
+    parkedCheckout();
+    assert.deepEqual(agentCli("decide", "a", "1", "--accept", "--by", "user"), refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent answers as `agent`"], 2));
+    assert.deepEqual(cli("decide", "e.md", "1", "x"), refused(["backlog: epic `e.md` is not parked"], 2));
+    assert.deepEqual(cli("decide", "zz", "1", "x"), refused(["backlog: no story `zz`"], 2));
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind === "decision-answered").length, 0);
+    cleanup();
     parkedCheckout();
     assert.deepEqual(cli("decide", "a", "1", "--accept"), { lines: ["answered decision 1 of story a, by user", "  committed c0ffee"], errors: [], code: 0 });
     const story = `${STORIES_DIR}/a.md`;
@@ -1172,14 +1115,6 @@ describe("backlog: decide", () => {
     const last = cli("decide", "a", "2", "name it quiet");
     assert.equal(last.code, 0, last.lines.join("\n"));
     assert.equal(last.lines.at(-1), "  the park is lifted");
-  });
-
-  it("refuses `--by user` in a Claude Code session, and a target with no park", () => {
-    parkedCheckout();
-    assert.deepEqual(agentCli("decide", "a", "1", "--accept", "--by", "user"), refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent answers as `agent`"], 2));
-    assert.deepEqual(cli("decide", "e.md", "1", "x"), refused(["backlog: epic `e.md` is not parked"], 2));
-    assert.deepEqual(cli("decide", "zz", "1", "x"), refused(["backlog: no story `zz`"], 2));
-    assert.equal(storeFor(root).events().filter((e) => e.command.kind === "decision-answered").length, 0);
   });
 
   it("`show` prints the story's park and its epic's, each decision with its recommendation, confidence and answer", () => {
@@ -1206,13 +1141,7 @@ describe("backlog: decide", () => {
 describe("backlog: state-log", () => {
   afterEach(cleanup);
 
-  it("reads at most one story id or epic file", () => {
-    assert.deepEqual(parseArgs(["state-log"]), { command: "state-log", of: null });
-    assert.deepEqual(parseArgs(["state-log", "a"]), { command: "state-log", of: { kind: "story", id: "a" } });
-    assert.deepEqual(parseArgs(["state-log", "e.md"]), { command: "state-log", of: { kind: "epic", id: "e.md" } });
-  });
-
-  it("prints each event's sequence, time, writer, subject and command, all of them or one subject's", () => {
+  it("prints each event's sequence, time, writer, subject and command, all of them or one subject's, and a long log's newest events, writing them all to a file under tmp/logs", () => {
     checkout([story("a")]);
     assert.deepEqual(cli("state-log"), { lines: ["no events"], errors: [], code: 0 });
     assert.equal(cli("priority", "a", "2").code, 0);
@@ -1231,21 +1160,21 @@ describe("backlog: state-log", () => {
     assert.deepEqual(cli("state-log", "zz").lines, ["no events about story zz"]);
     assert.equal(storeFor(root).events().length, 3, "reading the log adds nothing to it");
     assert.equal(existsSync(join(root, "tmp")), false);
-  });
-
-  it("prints a long log's newest events and writes them all to a file under tmp/logs", () => {
-    checkout([story("a")]);
-    const onMain = mockGit({ "cat-file": "" });
-    for (let n = 1; n <= 42; n++) assert.equal(run(["priority", "a", String(n)], root, {}, onMain).code, 0);
-    const { lines, code } = cli("state-log", "a");
-    assert.equal(code, 0);
-    assert.equal(lines[0], "42 events about story a; the last 40 follow, and all of them are in tmp/logs/backlog-state-log.txt");
-    assert.equal(lines.length, 41);
-    assert.match(lines[1]!, /  story a  priority-set \{"value":3\}$/);
-    assert.match(lines[40]!, /  story a  priority-set \{"value":42\}$/);
-    const all = readFileSync(join(root, "tmp", "logs", "backlog-state-log.txt"), "utf8").trimEnd().split("\n");
-    assert.equal(all.length, 42);
-    assert.deepEqual(all.slice(2), lines.slice(1));
+    cleanup();
+    {
+      checkout([story("a")]);
+      const onMain = mockGit({ "cat-file": "" });
+      for (let n = 1; n <= 42; n++) assert.equal(run(["priority", "a", String(n)], root, {}, onMain).code, 0);
+      const { lines, code } = cli("state-log", "a");
+      assert.equal(code, 0);
+      assert.equal(lines[0], "42 events about story a; the last 40 follow, and all of them are in tmp/logs/backlog-state-log.txt");
+      assert.equal(lines.length, 41);
+      assert.match(lines[1]!, /  story a  priority-set \{"value":3\}$/);
+      assert.match(lines[40]!, /  story a  priority-set \{"value":42\}$/);
+      const all = readFileSync(join(root, "tmp", "logs", "backlog-state-log.txt"), "utf8").trimEnd().split("\n");
+      assert.equal(all.length, 42);
+      assert.deepEqual(all.slice(2), lines.slice(1));
+    }
   });
 });
 
@@ -1278,22 +1207,22 @@ describe("backlog: backup and restore", () => {
     assert.match(again.lines.join("\n"), /^backlog: there is already a store at .*store\.db; a restore never replaces one$/);
   });
 
-  it("reports a restore with no snapshot here and none fetched from origin, and exits 1", () => {
+  it("reports a restore with no snapshot here and none fetched from origin, and exits 1, and backs nothing up from a checkout with no store of its own", () => {
     checkout([story("a")]);
     const fake = mockGit({ "rev-parse --git-common-dir": join(root, ".git"), "for-each-ref": "", fetch: gitFail("fatal: 'origin' does not appear to be a git repository") });
     const none = run(["restore"], root, {}, fake);
     assert.deepEqual(none, { lines: ["backlog: could not fetch the snapshot from origin: fatal: 'origin' does not appear to be a git repository"], errors: ["backlog: could not fetch the snapshot from origin: fatal: 'origin' does not appear to be a git repository"], code: 1 });
     assert.deepEqual(gitCalls(fake), ["rev-parse --git-common-dir", "for-each-ref --format=%(refname) %(objectname) refs/backlog/state", "fetch --no-tags origin refs/backlog/state:refs/backlog/state"]);
     assert.equal(existsSync(database()), false);
-  });
-
-  it("backs nothing up from a checkout with no store of its own", () => {
-    root = tempCheckout("backlog-cli-");
-    const fake = mockGit({ "rev-parse --git-common-dir": join(root, ".git"), "ls-files": "", "for-each-ref": "", fetch: gitFail("fatal: couldn't find remote ref", "no-such-ref") });
-    const { lines, code } = run(["backup"], root, {}, fake);
-    assert.equal(code, 2);
-    assert.match(lines.join("\n"), /^backlog: (there is no backlog store at |no backlog store was provided for )/);
-    assert.deepEqual(gitCalls(fake).filter((c) => /^(push|update-ref|commit-tree)/.test(c)), [], "and writes no snapshot");
+    cleanup();
+    {
+      root = tempCheckout("backlog-cli-");
+      const fake = mockGit({ "rev-parse --git-common-dir": join(root, ".git"), "ls-files": "", "for-each-ref": "", fetch: gitFail("fatal: couldn't find remote ref", "no-such-ref") });
+      const { lines, code } = run(["backup"], root, {}, fake);
+      assert.equal(code, 2);
+      assert.match(lines.join("\n"), /^backlog: (there is no backlog store at |no backlog store was provided for )/);
+      assert.deepEqual(gitCalls(fake).filter((c) => /^(push|update-ref|commit-tree)/.test(c)), [], "and writes no snapshot");
+    }
   });
 });
 
@@ -1308,12 +1237,6 @@ describe("backlog: done", () => {
     mkdirSync(join(root, "docs/plans/active"), { recursive: true });
     writeFileSync(join(root, "docs/plans/active/a.md"), "# a\n");
   }
-
-  it("reads a story id, a reason and `--by`", () => {
-    assert.deepEqual(parseArgs(["done", "a", " built by hand "]), { command: "done", id: "a", reason: "built by hand", by: null });
-    assert.deepEqual(parseArgs(["done", "a", "r", "--by", "agent"]), { command: "done", id: "a", reason: "r", by: "agent" });
-    assert.throws(() => parseArgs(["done", "a", " "]), /<reason> wants a reason that is not empty/);
-  });
 
   /**
    * Git as `done` asks it: `paths` listed under the story's run state, each commit's command answered with commit
@@ -1334,23 +1257,6 @@ describe("backlog: done", () => {
   const FROM = `${STORIES_DIR}/a.md`;
   const TO = `${DONE_STORIES_DIR}/a.md`;
   const HANDOFF = "docs/plans/active/a.md";
-
-  it("moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {
-    doneFiles([lone("a"), story("b")]);
-    const fake = doneGit();
-    const r = run(["done", "a", "built and merged by hand"], root, {}, fake);
-    assert.deepEqual(r, { lines: ["story a is done, by user: built and merged by hand", `  committed c0ffee: ${FROM} → ${TO}, deleted ${HANDOFF}`], errors: [], code: 0 });
-    assert.ok(existsSync(join(root, TO)) && !existsSync(join(root, FROM)) && !existsSync(join(root, HANDOFF)));
-    assert.deepEqual(gitCalls(fake), [
-      "ls-files -- docs/plans/run-state/a",
-      ...committed([TO, FROM, HANDOFF], `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted`),
-      "rev-parse --verify --quiet refs/heads/run/a",
-    ]);
-    assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
-    const event = storeFor(root).events().at(-1)!;
-    assert.deepEqual([event.command, event.by], [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
-    assert.deepEqual(run(["done", "a", "again"], root, {}, doneGit()), refused(["backlog: story `a` is done already"], 2));
-  });
 
   it("sets the story's ledger opportunity to done in the same commit, and says so when the ledger refuses", () => {
     doneFiles([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], LEDGER);
@@ -1391,7 +1297,7 @@ describe("backlog: done", () => {
     return { dir, fire };
   }
 
-  it("deletes the run state in its commit, folds the worktree's run state, and removes the worktree and its merged branch", () => {
+  it("deletes the run state in its commit, folds the worktree's run state, and removes the worktree and its merged branch, or keeps one git refuses to remove, with git's first line, still marking the story done", () => {
     doneFiles([lone("a")]);
     const state = "docs/plans/run-state/a/state.json";
     mkdirSync(join(root, state, ".."), { recursive: true });
@@ -1409,30 +1315,47 @@ describe("backlog: done", () => {
     assert.ok(!existsSync(join(root, "docs/plans/run-state/a")), "the run state's folder, left empty, goes");
     assert.deepEqual(gitCalls(fake).slice(-4), ["rev-parse HEAD", `worktree remove ${dir}`, "rev-parse --verify --quiet refs/heads/run/a", "branch -d run/a"]);
     assert.match(gitCalls(fake).find((c) => c.startsWith("commit"))!, /its handoff deleted and its run state deleted -- .* docs\/plans\/run-state\/a\/state\.json$/);
+    cleanup();
+    {
+      doneFiles([lone("a")]);
+      runWorktree();
+      const fake = doneGit([], {
+        "worktree remove": gitFail("fatal: '.claude/worktrees/a' contains modified or untracked files, use --force to delete it\nmore"),
+        "rev-parse --verify": "",
+        "branch -d": gitFail("error: the branch 'run/a' is not fully merged"),
+      });
+      const r = run(["done", "a", "built by hand"], root, {}, fake);
+      assert.deepEqual(r.lines.slice(3), [
+        "  kept worktree .claude/worktrees/a: git worktree remove refused: fatal: '.claude/worktrees/a' contains modified or untracked files, use --force to delete it",
+        "  kept branch run/a: git branch -d refused: error: the branch 'run/a' is not fully merged",
+      ]);
+      assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
+    }
   });
 
-  it("keeps a worktree and a branch git refuses to remove, with git's first line, and still marks the story done", () => {
-    doneFiles([lone("a")]);
-    runWorktree();
-    const fake = doneGit([], {
-      "worktree remove": gitFail("fatal: '.claude/worktrees/a' contains modified or untracked files, use --force to delete it\nmore"),
-      "rev-parse --verify": "",
-      "branch -d": gitFail("error: the branch 'run/a' is not fully merged"),
-    });
-    const r = run(["done", "a", "built by hand"], root, {}, fake);
-    assert.deepEqual(r.lines.slice(3), [
-      "  kept worktree .claude/worktrees/a: git worktree remove refused: fatal: '.claude/worktrees/a' contains modified or untracked files, use --force to delete it",
-      "  kept branch run/a: git branch -d refused: error: the branch 'run/a' is not fully merged",
-    ]);
-    assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
-  });
-
-  it("refuses `--by user` in a Claude Code session and a story it does not have, and writes nothing", () => {
+  it("refuses `--by user` in a Claude Code session and a story it does not have, writing nothing; moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {
     doneFiles([lone("a")]);
     const fake = mockGit();
     assert.deepEqual(run(["done", "a", "r", "--by", "user"], root, { CLAUDECODE: "1" }, fake), refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent marks a story done as `agent`"], 2));
     assert.deepEqual(run(["done", "zz", "r"], root, {}, fake), refused(["backlog: no story `zz`"], 2));
     assert.deepEqual(gitCalls(fake), []);
     assert.equal(storeFor(root).events().filter((e) => e.command.kind === "marked-done").length, 0);
+    cleanup();
+    {
+      doneFiles([lone("a"), story("b")]);
+      const fake = doneGit();
+      const r = run(["done", "a", "built and merged by hand"], root, {}, fake);
+      assert.deepEqual(r, { lines: ["story a is done, by user: built and merged by hand", `  committed c0ffee: ${FROM} → ${TO}, deleted ${HANDOFF}`], errors: [], code: 0 });
+      assert.ok(existsSync(join(root, TO)) && !existsSync(join(root, FROM)) && !existsSync(join(root, HANDOFF)));
+      assert.deepEqual(gitCalls(fake), [
+        "ls-files -- docs/plans/run-state/a",
+        ...committed([TO, FROM, HANDOFF], `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted`),
+        "rev-parse --verify --quiet refs/heads/run/a",
+      ]);
+      assert.equal(storeFor(root).story(storyId("a"))?.life.status, "done");
+      const event = storeFor(root).events().at(-1)!;
+      assert.deepEqual([event.command, event.by], [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
+      assert.deepEqual(run(["done", "a", "again"], root, {}, doneGit()), refused(["backlog: story `a` is done already"], 2));
+    }
   });
 });
