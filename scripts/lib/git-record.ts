@@ -42,10 +42,16 @@ export function gitVersion(): string {
   return r.out;
 }
 
+/** `text` with the root and the temp folder as placeholders. */
+function marker(root: string): (text: string) => string {
+  const tmp = realpathSync(tmpdir());
+  return (text) => text.replaceAll(root, ROOT_MARK).replaceAll(tmp, TMP_MARK);
+}
+
 /** `text` with the root and the temp folder as placeholders, then each rule of `vary` applied. */
 function normaliser(root: string, vary: readonly Vary[]): (text: string) => string {
-  const tmp = realpathSync(tmpdir());
-  return (text) => vary.reduce((t, v) => t.replace(v.pattern, v.as), text.replaceAll(root, ROOT_MARK).replaceAll(tmp, TMP_MARK));
+  const mark = marker(root);
+  return (text) => vary.reduce((t, v) => t.replace(v.pattern, v.as), mark(text));
 }
 
 /** Throws when a rule of `vary` turns all of a non-empty output into its placeholder: a rule may hide a part, never the whole. */
@@ -102,7 +108,7 @@ export function recordScene(scene: Scene): RecordedScene {
     const tree = snapshot(root, norm);
     const calls: RecordedCall[] = [];
     const keep = (runner: RunnerName, cwd: string, args: string[], input: string | undefined, r: GitResult): GitResult => {
-      refuseWholeOutput(vary, r.out, args);
+      refuseWholeOutput(vary, marker(root)(r.out), args);
       calls.push({
         runner,
         cwd: norm(cwd),

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { compareRecordings, recordScene, recordScenes } from "./git-record.ts";
-import { defineScenes, type Recording, sceneHash } from "./git-scene.ts";
+import { compareRecordings, recordScene } from "./git-record.ts";
+import { defineScenes, type Recording, type SceneContext, sceneHash } from "./git-scene.ts";
 // test-git: real: the recorder's subject is real git's answers.
 // test-process: own
 
@@ -19,41 +19,43 @@ const SCENES = defineScenes("demo", {
 });
 
 describe("recordScene", () => {
-  it("records each call and the tree after the setup, with the root as a placeholder, the same on every run", () => {
+  it("records each call and the tree after the setup, with the root as a placeholder, and the commit dates fixed", () => {
     const recorded = recordScene(SCENES.scenes.read);
     assert.deepEqual(recorded.tree, { dotGit: "folder", files: { "a.md": "a\n", "b.md": "b\n", "dir/c.md": "c\n" } });
-    const head = recorded.calls[2]!.out;
-    assert.match(head, /^[0-9a-f]{40}$/);
+    // The commit's id is fixed by the recorder's dates, so a recording repeats.
+    const head = "27106d9ba16d0513880d1f584b5bfd8b602e15c9";
     assert.deepEqual(recorded.calls, [
       { runner: "git", cwd: "<root>", args: ["rev-parse", "--show-toplevel"], ok: true, out: "<root>" },
       { runner: "git", cwd: "<root>", args: ["status", "--porcelain"], ok: true, out: "?? dir/" },
       { runner: "git", cwd: "<root>", args: ["rev-parse", "HEAD"], ok: true, out: head },
       { runner: "git", cwd: "<root>", args: ["rev-parse", "nope"], ok: false, out: recorded.calls[3]!.out, reason: "no-such-ref" },
     ]);
-    assert.deepEqual(recordScene(SCENES.scenes.read), recorded);
   });
 
   it("refuses a vary rule that hides a whole output", () => {
-    const hides = { ...SCENES.scenes.read, vary: [{ pattern: /[0-9a-f]{40}/, as: "<commit>", why: "test" }] };
-    assert.throws(() => recordScene(hides), /the vary rule \/\[0-9a-f\]\{40\}\/ \(test\) hides the whole output of git rev-parse HEAD/);
+    const hides = { run: ({ root, git }: SceneContext) => git(root, "rev-parse", "--show-toplevel"), vary: [{ pattern: /<root>/, as: "<top>", why: "test" }] };
+    assert.throws(() => recordScene(hides), /the vary rule \/<root>\/ \(test\) hides the whole output of git rev-parse --show-toplevel/);
   });
 });
 
 describe("compareRecordings", () => {
-  const recorded: Recording = recordScenes(SCENES, "scene text", "git version 2.0.0");
+  const recorded: Recording = {
+    git: "git version 2.0.0",
+    sceneHash: sceneHash("scene text"),
+    scenes: { read: { tree: { dotGit: "folder", files: {} }, calls: [{ runner: "git", cwd: "<root>", args: ["status", "--porcelain"], ok: true, out: "?? dir/" }] } },
+  };
 
-  it("finds no difference in a recording made again", () => {
-    assert.equal(recorded.sceneHash, sceneHash("scene text"));
-    assert.deepEqual(compareRecordings("demo", recorded, recordScenes(SCENES, "scene text", "git version 2.0.0")), []);
+  it("finds no difference in the same recording", () => {
+    assert.deepEqual(compareRecordings("demo", recorded, structuredClone(recorded)), []);
   });
 
   it("names a changed output with the call and both answers, and another git version with both", () => {
     const changed = structuredClone(recorded);
-    changed.scenes["read"]!.calls[1]!.out = "?? other/";
+    changed.scenes["read"]!.calls[0]!.out = "?? other/";
     changed.git = "git version 3.0.0";
     assert.deepEqual(compareRecordings("demo", recorded, changed), [
       "demo: recorded with git version 2.0.0, and this is git version 3.0.0",
-      'demo, scene "read", call 2: git status --porcelain (in <root>)\n  recorded ok: "?? dir/"\n  now      ok: "?? other/"',
+      'demo, scene "read", call 1: git status --porcelain (in <root>)\n  recorded ok: "?? dir/"\n  now      ok: "?? other/"',
     ]);
   });
 });
