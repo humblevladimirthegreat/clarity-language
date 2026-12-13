@@ -4,36 +4,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLUSTER_FACTOR } from "./cluster-size.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { clusterGrowthLines, commitClusters, gitTextAt, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type GrowthSession, type TextAt } from "./token-report-clusters.ts";
+import { replay } from "./git-replay.ts";
+import { analysis, bash, call, commit, owner, PHASE, ROOT, SCENES } from "./git-scenes/token-report-clusters.ts";
+import { clusterGrowthLines, commitClusters, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type GrowthSession, type TextAt } from "./token-report-clusters.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
-
-const ROOT = "/repo";
-const call = (ctx: number, name: string, input: ToolCallRow["input"], error?: true): ToolCallRow => ({ ctx, name, input, ...(error ? { error } : {}) }) as ToolCallRow;
-const bash = (ctx: number, command: string) => call(ctx, "Bash", { command });
-const commit = (ctx: number, message: string) => bash(ctx, `git add scripts && git commit -m "${message}"`);
-const analysis = (session: string, ctx0: number, calls: ToolCallRow[], sub = false, start = "2026-12-10T10:00:00Z") =>
-  ({ session, sub, start, ctx0, toolCalls: calls }) as unknown as Analysis;
-const owner = (calls: ToolCallRow[], ctx0 = 8000): GrowthSession => ({ story: null, phase: "s1", analysis: analysis("s1", ctx0, calls) });
 
 /** scripts/a.ts is 1000 tokens, scripts/b.ts three lines of 100 tokens each, scripts/c.ts 500 tokens; nothing else exists. */
 const FILES: Record<string, string> = { "scripts/a.ts": "a".repeat(4000), "scripts/b.ts": ["b".repeat(400), "b".repeat(400), "b".repeat(400)].join("\n"), "scripts/c.ts": "c".repeat(2000) };
 const textAt: TextAt = (file) => FILES[file] ?? null;
-
-/** A phase: reads its story, sizes its clusters, then C1 (a.ts read and edited), C2 (two lines of b.ts, all of c.ts), then the handoff. */
-const PHASE = [
-  call(10000, "Read", { file_path: "docs/backlog/stories/story.md" }),
-  bash(12000, "npm run -s outline -- --cluster scripts/a.ts scripts/b.ts"),
-  call(15000, "Read", { file_path: `${ROOT}/.claude/worktrees/story/scripts/a.ts` }),
-  call(20000, "Edit", { file_path: `${ROOT}/.claude/worktrees/story/scripts/a.ts` }),
-  commit(30000, "story C1: the a module"),
-  call(32000, "Read", { file_path: "scripts/b.ts", offset: 1, limit: 2 }),
-  bash(35000, "cat scripts/c.ts tmp/logs/test-last.log"),
-  commit(50000, "story C2: b and c"),
-  call(52000, "Write", { file_path: "docs/plans/active/story.md" }),
-  commit(55000, "story: handoff"),
-];
 
 describe("cluster growth", () => {
   it("reads the story and the clusters a commit message names, in -m, a heredoc or a git -C commit", () => {
@@ -124,28 +103,14 @@ describe("cluster growth", () => {
 });
 
 describe("gitTextAt", () => {
-  it("reads a file as it stood at the commit a call made, else as it is now, and asks git once per file and commit", () => {
-    const run = mockGit({
-      log: "bbbbbbbbbb\x002026-12-10T11:00:00Z\x00story C2: b and c\naaaaaaaaaa\x002026-12-10T10:30:00Z\x00story C1: the a module\n",
-      "show aaaaaaaaaa:scripts/a.ts": "a at C1",
-      "show bbbbbbbbbb:scripts/gone.ts": gitFail("fatal: path 'scripts/gone.ts' does not exist in 'bbbbbbbbbb'"),
-      "show bbbbbbbbbb:scripts/b.ts": gitFail("fatal: bad object bbbbbbbbbb"),
-    });
-    const textAt = gitTextAt("/nowhere", [owner(PHASE)], run);
-    assert.equal(textAt("scripts/a.ts", PHASE[4]!), "a at C1");
-    assert.equal(textAt("scripts/a.ts", PHASE[4]!), "a at C1");
-    assert.equal(textAt("scripts/gone.ts", PHASE[7]!), null);
-    assert.equal(textAt("scripts/c.ts", PHASE[0]!), null);
-    assert.throws(() => textAt("scripts/b.ts", PHASE[7]!), /^Error: git show bbbbbbbbbb:scripts\/b\.ts in \/nowhere: fatal: bad object/);
-    assert.deepEqual(gitCalls(run), [
-      "log --all --abbrev=10 --format=%h%x00%aI%x00%s --since=2026-12-09T10:00:00.000Z",
-      "show aaaaaaaaaa:scripts/a.ts",
-      "show bbbbbbbbbb:scripts/gone.ts",
-      "show bbbbbbbbbb:scripts/b.ts",
-    ]);
+  it("reads a file as it stood at the commit a call made, else as it is now, asking git once per file and commit, and throws on any other git failure", () => {
+    const { result: { b, ...rest }, root } = replay(SCENES, "commits");
+    assert.deepEqual(rest, { a: ["a at C1", "a at C1"], gone: null, c: "c now\n" });
+    assert.match(String(b), new RegExp(`^git show \\w{10}:scripts/b\\.ts in ${root}: fatal: bad object \\w{10}:scripts/b\\.ts$`));
   });
 
   it("throws on a git failure rather than reading it as no commits", () => {
-    assert.throws(() => gitTextAt("/nowhere", [], mockGit({ log: gitFail("fatal: not a git repository") })), /not a git repository/);
+    const { result, root } = replay(SCENES, "noRepo");
+    assert.equal(result, `git log --all --abbrev=10 --format=%h%x00%aI%x00%s in ${root}: fatal: not a git repository (or any of the parent directories): .git`);
   });
 });

@@ -1,0 +1,27 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "4d9f6fbed248bdf2",
+  "scenes": {
+    "noCommits": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

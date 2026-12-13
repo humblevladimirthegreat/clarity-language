@@ -1,0 +1,82 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "a79efb8d530db8e6",
+  "scenes": {
+    "checkouts": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "src/a.ts": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/run",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "19f75fa12261a1f5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/run/src",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>/.claude/worktrees/run",
+          "tree": "19f75fa12261a1f5"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "noStore": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/stories/three.md": "---\n{\n  \"epic\": null\n}\n---\n\nBody.\n",
+          "docs/backlog/stories/three.state.json": "{\"phases\":[\"1\",\"2\"],\"spent\":[{\"step\":\"phase 1\",\"points\":3}],\"sessions\":[\"f0000000-3\"]}"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "533fd7c875cae162"
+        }
+      ]
+    }
+  }
+}

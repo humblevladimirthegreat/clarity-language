@@ -9,10 +9,9 @@ import { after, before, describe, it } from "node:test";
 import type { Story } from "./backlog.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { FILED, SCENES, storyFileIn } from "./git-scenes/token-report-story.ts";
 import {
-  checkoutRoot,
-  mainCheckoutRoot,
   phaseLines,
   priceTranscript,
   readHeavyRuns,
@@ -54,14 +53,6 @@ const jsonl = (rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") 
 /** A story for `seedRoot`, which reads its id, its status and its priority. */
 function story(id: string, front: Partial<Story> = {}): Story {
   return { id: storyId(id), status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: "Body.\n", ...front };
-}
-
-/** Writes story `id`'s file in `folder` (`stories` or `done`) of `at`'s backlog, with `epic`, and returns the folder's path. */
-function storyFileIn(at: string, folder: "stories" | "done", id: string, epic: string | null): string {
-  const dir = join(at, "docs", "backlog", folder);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${id}.md`), `---\n${JSON.stringify({ epic }, null, 2)}\n---\n\nBody.\n`);
-  return dir;
 }
 
 let root: MainCheckout;
@@ -124,10 +115,10 @@ after(() => {
 
 describe("finding the checkouts", () => {
   it("takes the main checkout's root from the common git folder, a checkout's from its top level, and throws on a git failure", () => {
-    const run = mockGit({ "rev-parse --path-format=absolute --git-common-dir": "/repo/.git", "rev-parse --show-toplevel": "/repo/.claude/worktrees/run" });
-    assert.deepEqual([mainCheckoutRoot("/repo/.claude/worktrees/run", run), checkoutRoot("/repo/.claude/worktrees/run/src", run)], ["/repo", "/repo/.claude/worktrees/run"]);
-    assert.deepEqual(gitCalls(run), ["rev-parse --path-format=absolute --git-common-dir", "rev-parse --show-toplevel"]);
-    assert.throws(() => checkoutRoot("/nowhere", mockGit({ "rev-parse": gitFail("fatal: not a git repository") })), /^Error: git rev-parse --show-toplevel in \/nowhere: fatal: not a git repository$/);
+    const { result, root } = replay(SCENES, "checkouts");
+    assert.deepEqual(result, { main: root, checkout: join(root, ".claude/worktrees/run") });
+    const noRepo = replay(SCENES, "noRepo");
+    assert.equal(noRepo.result, `git rev-parse --show-toplevel in ${noRepo.root}: fatal: not a git repository (or any of the parent directories): .git`);
   });
 });
 
@@ -222,8 +213,6 @@ describe("resolveStory", () => {
 });
 
 describe("resolveStory's state", () => {
-  /** What a state file left in the folder says, which no store here agrees with. */
-  const FILED = { phases: ["1", "2"], spent: [{ step: phaseStep(phaseName("1")), points: 3 }], sessions: ["f0000000-3"] };
   let root3: MainCheckout;
 
   /** A folder with the story `three`, in `stories/`, and no store. */
@@ -276,13 +265,11 @@ describe("resolveStory's state", () => {
     const dir = makeRoot();
     try {
       writeFileSync(join(dir, "three.state.json"), JSON.stringify(FILED));
-      // Git finds no clone's store in a folder outside any repository: its message, from a real run in one.
-      const run = mockGit({ "rev-parse --git-common-dir": gitFail("fatal: not a git repository (or any of the parent directories): .git") });
-      for (const three of [resolveStory(root3, "three", projects, undefined, run), withNoStore(() => (forgetStore(root3), resolveStory(root3, "three", projects)))]) {
-        assert.deepEqual(three.state, FILED);
-        assert.deepEqual(three.sessions.map((s) => s.id), ["f0000000-3"]);
-      }
-      assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir"]);
+      const three = withNoStore(() => (forgetStore(root3), resolveStory(root3, "three", projects)));
+      const filed = { state: FILED, sessions: ["f0000000-3"] };
+      assert.deepEqual({ state: three.state, sessions: three.sessions.map((s) => s.id) }, filed);
+      // The same story where git finds no clone's store, in a folder outside any repository.
+      assert.deepEqual(replay(SCENES, "noStore").result, filed);
     } finally {
       removeRoot();
     }

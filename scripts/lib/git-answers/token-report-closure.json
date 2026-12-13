@@ -1,0 +1,39 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "fd8c46783a1a49f0",
+  "scenes": {
+    "handoff": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/plans/active/demo.md": "# Demo\n\n## Closed files\n\n- `scripts/a.ts`\n- the tests: `scripts/a.test.ts`\n\n## Open files\n\n- `scripts/c.ts`\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:docs/plans/active/demo.md"
+          ],
+          "ok": true,
+          "out": "# Demo\n\n## Closed files\n\n- `scripts/a.ts`\n- the tests: `scripts/a.test.ts`\n\n## Open files\n\n- `scripts/c.ts`\n",
+          "tree": "250510f3d74df6a6"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:docs/plans/active/other.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/active/other.md' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "250510f3d74df6a6"
+        }
+      ]
+    }
+  }
+}
