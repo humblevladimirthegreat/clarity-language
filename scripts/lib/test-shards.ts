@@ -219,6 +219,21 @@ export function readOwnProcessFiles(files: readonly string[], root: string): Set
   return new Set(files.filter((file) => ownsProcess(readFileSync(join(root, file), "utf8"))));
 }
 
+/**
+ * Node's flags that change how a run's processes are planned: how files are isolated, and how many run at once. A
+ * full run plans them itself, and one run of every file with `--test-isolation=process` crashed the machine.
+ */
+export const PROCESS_PLAN_FLAGS = ["--test-isolation", "--experimental-test-isolation", "--test-concurrency"] as const;
+
+/** The first of `PROCESS_PLAN_FLAGS` among `args` (written `--flag`, `--flag=value`, or `--flag value`), else null. */
+export function processPlanFlag(args: readonly string[]): string | null {
+  for (const arg of args) {
+    const name = PROCESS_PLAN_FLAGS.find((flag) => arg === flag || arg.startsWith(`${flag}=`));
+    if (name) return name;
+  }
+  return null;
+}
+
 /** One shard of a run: its files, and whether each runs in a process of its own (else all share one). */
 export interface ShardPlan {
   files: string[];

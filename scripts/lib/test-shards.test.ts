@@ -14,6 +14,7 @@ import {
   parseSuiteRecord,
   parseTimes,
   planShards,
+  processPlanFlag,
   readRunTimes,
   shardGroupOf,
   slowestTestLines,
@@ -115,5 +116,12 @@ describe("test shards", () => {
       "last full npm test: 2.40 s, 4.0× the new alone time: set a target from it",
     ]);
     assert.match(compareLines(old, next, undefined).at(-1)!, /^not in the last full npm test's times/);
+  });
+
+  it("finds a flag that changes a run's process plan, in any of its spellings, and no other", () => {
+    assert.equal(processPlanFlag(["--test-force-exit", "--test-isolation=process"]), "--test-isolation");
+    assert.equal(processPlanFlag(["--experimental-test-isolation", "process"]), "--experimental-test-isolation");
+    assert.equal(processPlanFlag(["--test-concurrency=8"]), "--test-concurrency");
+    assert.equal(processPlanFlag(["--test-name-pattern=isolation", "--test-isolationx", "--test-timeout=5"]), null);
   });
 });

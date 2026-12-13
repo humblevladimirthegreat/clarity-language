@@ -26,7 +26,7 @@ import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
-import { parseTimes, planShards, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
+import { parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -40,6 +40,9 @@ const cli = defineCli({
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
     "Each flag below passes through to node's test runner. Any other node flag goes after a second separator:\n" +
     "npm test -- FILE -- --test-force-exit.\n\n" +
+    "A full run refuses a flag that changes how its processes are planned (--test-isolation, its older name\n" +
+    "--experimental-test-isolation, and --test-concurrency), given here, after the second separator or in\n" +
+    "NODE_OPTIONS: a full run with --test-isolation=process crashed the machine. A run of named FILEs may use them.\n\n" +
     "On failure, stdout ends with a footer: each failing test's file:line, name and assertion (the fix and the rule's\n" +
     "docs/meta/ anchor where the test states them), and the command that reruns its file. Read it instead of rerunning.\n" +
     "Full output: tmp/logs/test-last.log; BUILD_VERBOSE=1 prints every shard's full output.\n" +
@@ -53,7 +56,7 @@ const cli = defineCli({
     "test-name-pattern": { type: "string", value: "NAME", multiple: true, help: "run only the tests whose name matches NAME (a regular expression): one test of a file" },
     "test-skip-pattern": { type: "string", value: "NAME", multiple: true, help: "skip the tests whose name matches NAME" },
     "test-only": { type: "boolean", help: "run only the tests marked `only`" },
-    "test-concurrency": { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number of files", help: "how many test files node runs at once in a shard" },
+    "test-concurrency": { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number of files", help: "how many test files node runs at once in a shard; only with FILE" },
     "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit)" },
     "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
@@ -71,7 +74,7 @@ const cli = defineCli({
   exits: {
     0: "every test passed",
     1: ["a test failed", "a full run asked for in a unit worktree"],
-    2: ["a bad argument", "a named directory holds no test file"],
+    2: ["a bad argument", "a named directory holds no test file", "a full run given a flag that changes its process plan"],
   },
 });
 
@@ -93,6 +96,10 @@ const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
 if (opts.times && (!named.length || opts["test-reporter"].length)) cli.refuse("--times goes with FILE and no --test-reporter; a full run's slowest tests: npm run test-times -- --tests");
+// A full run plans its own processes (one per shard, two at a time in the own-process shard); a flag that overrides
+// that plan across every file can start hundreds of processes at once, as --test-isolation=process did in a crash.
+const planFlag = named.length ? null : processPlanFlag([...flags, ...(process.env.NODE_OPTIONS ?? "").split(/\s+/)]);
+if (planFlag) cli.refuse(`${planFlag} changes how a full run's processes are planned, which every file shares: name the files to run with it (npm test -- FILE -- ${planFlag}=…)`);
 // The build's own test job runs under the build's lock, in a checkout the build already accepted.
 const refusal = named.length || process.env.HEAVY_LOCK_HELD ? null : fullRunRefusal(root, "A full test run");
 if (refusal) {
