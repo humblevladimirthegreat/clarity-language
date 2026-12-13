@@ -46,6 +46,13 @@ function lint(files: Record<string, string>): string[] {
   return fallbacks(root, ["tsconfig.json"], ["scripts"]).map((f) => `${f.file}:${f.line} ${f.rule}`);
 }
 
+describe("lint-fallbacks: files read", () => {
+  it("leaves out Vite's temp bundle beside a data loader", () => {
+    const bad = "export function f(run: () => void) {\n  try {\n    run();\n  } catch {}\n}\n";
+    assert.deepEqual(lint({ "scripts/a.data.ts.timestamp-1796153545818-916ce9b1596c4.mjs": bad, "scripts/b.mjs": bad }), ["scripts/b.mjs:4 catch-all"]);
+  });
+});
+
 describe("lint-fallbacks: catch-all", () => {
   it("finds a catch that neither rethrows nor narrows, and passes one that does", () => {
     const text = `class Rejected extends Error {}

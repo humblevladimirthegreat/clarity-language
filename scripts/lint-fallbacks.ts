@@ -37,6 +37,8 @@ export const PROJECTS = ["tsconfig.json", "scripts/runner-ui/tsconfig.json", "do
 export const JS_DIRS = ["src", "scripts", "docs/grammar/.vitepress"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "cache", ".temp", "generated"]);
 const MARKER = /^\/\/\s*fallback:(.*)$/;
+/** The temp bundle Vite writes beside a config or data loader and deletes once loaded; a killed build leaves it behind (gitignored). */
+const VITE_TEMP = /\.timestamp-.*\.mjs$/;
 
 const MESSAGES: Record<Rule, string> = {
   "catch-all": "a `catch` that neither rethrows nor narrows; catch only what you expect and rethrow the rest",
@@ -231,14 +233,14 @@ export function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, file: s
   return out;
 }
 
-/** The `.mjs`, `.js` and `.cjs` files under `dir`, test files left out. */
+/** The `.mjs`, `.js` and `.cjs` files under `dir`, test files and Vite's temp bundles left out. */
 function jsFiles(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(entry.name)) out.push(...jsFiles(path));
-    } else if (/\.[cm]?js$/.test(entry.name) && !isTest(entry.name)) out.push(path);
+    } else if (/\.[cm]?js$/.test(entry.name) && !isTest(entry.name) && !VITE_TEMP.test(entry.name)) out.push(path);
   }
   return out;
 }
