@@ -24228,5 +24228,77 @@
       "id": "lean-tests-trim-workflow",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-13T13:57:14.380Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1359,
+    "subject": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T13:57:14.404Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T13:57:14.400Z",
+      "id": "lean-tests-trim-workflow",
+      "kind": "session-landing-begun",
+      "main": "76c01bf3c461382fe61626030c86c2931e6e534f",
+      "step": "pushed",
+      "tip": "68afa264dbda0d48a77e54c4cdd20d0efd55064d"
+    },
+    "seq": 1360,
+    "subject": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T13:57:14.654Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1361,
+    "subject": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T13:57:14.788Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1362,
+    "subject": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T13:57:14.794Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "session-ended"
+    },
+    "seq": 1363,
+    "subject": {
+      "id": "lean-tests-trim-workflow",
+      "kind": "story"
+    }
   }
 ]
