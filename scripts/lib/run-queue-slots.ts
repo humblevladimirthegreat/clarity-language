@@ -1,7 +1,7 @@
 // The rules of the runner's slots (`queues.md#slots`): which story may start in a free slot while
 // others are under way (`slotBlock`), and whether two stories' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
-// (`Mutex`). Pure functions over a loaded backlog and handoff text; no I/O, no CLI. Last, the start check of `stopAt`
+// (`Mutex`). Functions over a loaded backlog and handoff text, no CLI; only `rankedNext` runs git, through the `GitRun` it is given. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, explainNext, next, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
