@@ -1,0 +1,94 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "ed393d211df6b3e9",
+  "scenes": {
+    "known": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "two\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "34c82ddaabd2f6b0aefb61846d68ba7015e88e09",
+          "tree": "d447f270579cde28"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "34c82ddaabd2f6b0aefb61846d68ba7015e88e09^{commit}"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "d447f270579cde28"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "0000000deadbeef^{commit}"
+          ],
+          "ok": false,
+          "out": "fatal: Not a valid object name 0000000deadbeef^{commit}",
+          "reason": "other",
+          "tree": "d447f270579cde28"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-shallow-repository"
+          ],
+          "ok": true,
+          "out": "false",
+          "tree": "d447f270579cde28"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/shallow",
+          "args": [
+            "rev-parse",
+            "--is-shallow-repository"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "d447f270579cde28"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-shallow-repository"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

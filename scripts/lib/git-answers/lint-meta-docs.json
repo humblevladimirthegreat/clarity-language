@@ -1,0 +1,53 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "ea30e87e44e2c899",
+  "scenes": {
+    "stamps": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "package.json": "{ \"scripts\": {} }\n",
+          "scripts/a.ts": "// see docs/meta/glosses.md#nope\nexport const A = 1;\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "src",
+            "scripts",
+            "docs"
+          ],
+          "ok": true,
+          "out": "scripts/a.ts\n",
+          "tree": "1f3bfcfc74831fbc"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "*.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1f3bfcfc74831fbc"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z"
+          ],
+          "ok": true,
+          "out": "package.json\u0000scripts/a.ts\u0000",
+          "tree": "1f3bfcfc74831fbc"
+        }
+      ]
+    }
+  }
+}

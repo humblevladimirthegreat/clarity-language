@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { LINE_WIDTH } from "./lib/build-output.ts";
-import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
-import { loadCodeCites } from "./lib/meta-docs-code-cites.ts";
-import { isMetaPage, loadMetaPages, metaPageFiles, RECORD_FILES } from "./lib/meta-docs-pages.ts";
+import { replay } from "./lib/git-replay.ts";
+import { SCENES as LINT_SCENES } from "./lib/git-scenes/lint-meta-docs.ts";
+import { SCENES as CITE_SCENES } from "./lib/git-scenes/meta-docs-code-cites.ts";
+import { SCENES as PAGE_SCENES } from "./lib/git-scenes/meta-docs-pages.ts";
+import { isMetaPage, RECORD_FILES } from "./lib/meta-docs-pages.ts";
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
-import { tempCheckout } from "./lib/temp-checkout.ts";
 import { issueLines } from "./lib/verify.ts";
 import { recordFor, type SizeRecords } from "./lib/meta-docs-shape.ts";
-import { loadTrackedFiles, taskCostLines, type TaskSizeRecords } from "./lib/meta-docs-tasks.ts";
+import { taskCostLines, type TaskSizeRecords } from "./lib/meta-docs-tasks.ts";
 import {
   type AllowEntry,
   type AllowList,
@@ -62,29 +63,25 @@ const ANCHOR = fakeRule("anchor-on-heading", "shape", "one");
 const REFS: MetaRule[] = [IDENTIFIERS, PATHS];
 const LISTS: MetaRule[] = [...REFS, HISTORY];
 const options = (...argv: string[]) => readOptions(argv, { cwd: "/repo", env: {} }, "/repo");
-let repoPages: MetaPage[] | undefined;
-/** The repo's own scanned pages, listed by the real git once for the tests that read them. */
-const ownPages = (): MetaPage[] => (repoPages ??= loadMetaPages(REPO_ROOT));
-
 describe("the scanned pages", () => {
-  const files = metaPageFiles(REPO_ROOT);
-
   it("names eight record files, and each exists", () => {
     assert.equal(RECORD_FILES.length, 8);
     assert.equal(new Set(RECORD_FILES).size, 8);
     for (const file of RECORD_FILES) assert.ok(existsSync(join(REPO_ROOT, file)), file);
   });
-  it("holds AGENTS.md, an agent definition and a procedure, and no record file", () => {
-    assert.ok(files.includes("AGENTS.md"));
-    assert.ok(files.includes("docs/meta/meta-docs.md"));
-    assert.ok(files.some((file) => /^\.claude\/agents\/[^/]+\.md$/.test(file)));
-    assert.ok(files.some((file) => /^docs\/meta\/procedures\/[^/]+\.md$/.test(file)));
+  it("keeps of git's listing the pages the tree holds, less the record files, sorted, each with its text", () => {
+    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md"];
+    const { result } = replay(PAGE_SCENES, "pages");
+    assert.deepEqual(result.files, files);
     assert.deepEqual(
-      files.filter((file) => RECORD_FILES.includes(file)),
-      [],
+      result.pages.map((page) => page.file),
+      files,
     );
-    assert.deepEqual(files, [...files].sort());
-    assert.ok(files.every(isMetaPage));
+    assert.equal(result.pages.find((page) => page.file === "docs/meta/meta-docs.md")!.text, "# Meta docs\n\n## Record files\n");
+  });
+  it("throws git's refusal outside a repo", () => {
+    const { result, root } = replay(PAGE_SCENES, "noRepo");
+    assert.equal(result, `git ls-files failed in ${root} (other): fatal: not a git repository (or any of the parent directories): .git`);
   });
   it("is the four places only", () => {
     assert.ok(isMetaPage("docs/meta/procedures/conducting.md"));
@@ -93,46 +90,16 @@ describe("the scanned pages", () => {
       assert.ok(!isMetaPage(file), file);
     }
   });
-  it("loads each page's text under its repo path", () => {
-    const pages = ownPages();
-    assert.deepEqual(
-      pages.map((page) => page.file),
-      files,
-    );
-    assert.match(pages.find((page) => page.file === "docs/meta/meta-docs.md")!.text, /^## Record files$/m);
-  });
-  it("keeps of git's listing the pages the tree holds, less the record files, sorted", () => {
-    const listed = ["docs/meta/meta-docs.md", "AGENTS.md", RECORD_FILES[0]!, "docs/meta/gone.md", "README.md", ""].join("\0");
-    const run = mockGit({ "ls-files -z --": listed });
-    assert.deepEqual(metaPageFiles(REPO_ROOT, run), ["AGENTS.md", "docs/meta/meta-docs.md"]);
-    assert.deepEqual(gitCalls(run), ["ls-files -z -- AGENTS.md :(glob).claude/agents/*.md :(glob)docs/meta/*.md :(glob)docs/meta/procedures/*.md"]);
-    assert.throws(() => metaPageFiles(REPO_ROOT, mockGit({ "ls-files": gitFail("fatal: not a git repository") })), /not a git repository/);
-  });
 });
 
 describe("the tracked files the rules read", () => {
-  it("lists every tracked file from git's NUL-separated listing", () => {
-    const run = mockGit({ "ls-files -z": "a.md\0dir/b c.ts\0" });
-    assert.deepEqual(loadTrackedFiles("/repo", run), ["a.md", "dir/b c.ts"]);
-    assert.deepEqual(gitCalls(run), ["ls-files -z"]);
-    assert.throws(() => loadTrackedFiles("/repo", mockGit({ "ls-files": gitFail("fatal: bad") })), /fatal: bad/);
-  });
   it("splits the code-cite inputs into meta pages, their site namesakes, sources and backlog names", () => {
-    const tracked = ["docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md", "docs/backlog/x.md", "scripts/lint-meta-docs.ts", "scripts/lib/meta-docs-sizes.json"];
-    const run = mockGit({ "ls-files src scripts docs": tracked.join("\n") + "\n", "ls-files -- *.md": "docs/backlog/done/only-a-story.md\ndocs/meta/meta-docs.md\n" });
-    const { sources, targets } = loadCodeCites(REPO_ROOT, run);
-    assert.deepEqual(
-      targets.pages.map((p) => p.file),
-      ["docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md"],
-    );
-    assert.deepEqual(targets.namesakes, []);
-    assert.deepEqual(
-      sources.map((p) => p.file),
-      ["scripts/lint-meta-docs.ts"],
-    );
-    assert.match(sources[0]!.text, /RULES/);
-    assert.deepEqual([...targets.backlogNames!], ["only-a-story.md"]);
-    assert.deepEqual(gitCalls(run), ["ls-files src scripts docs", "ls-files -- *.md"]);
+    assert.deepEqual(replay(CITE_SCENES, "inputs").result, {
+      pages: ["docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md"],
+      namesakes: ["docs/guide/backlog.md"],
+      sources: [["scripts/lint-meta-docs.ts", "export const RULES = [];\n"]],
+      backlogNames: ["only-a-story.md"],
+    });
   });
 });
 
@@ -228,33 +195,12 @@ describe("the command", () => {
     assert.equal(RULES.length, 20);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
-    // No spec is read: running every script's --help=json belongs to the lint, not to this test. The repo's own
-    // pages run against a near-empty root, its git listing mocked, so the rules that scan the tree read a few files,
-    // not all of src/, and the rules that check pages against it (paths, identifiers) find plenty to stamp.
-    const root = tempCheckout("lint-meta-docs-");
-    try {
-      mkdirSync(join(root, "scripts/lib"), { recursive: true });
-      mkdirSync(join(root, "src"));
-      const records = ["meta-docs-sizes.json", "meta-docs-task-sizes.json", "meta-docs-agent-caps.json"].map((name) => `scripts/lib/${name}`);
-      for (const file of ["package.json", ...records]) copyFileSync(join(REPO_ROOT, file), join(root, file));
-      writeFileSync(join(root, "scripts/a.ts"), "// see docs/meta/glosses.md#nope\nexport const A = 1;\n");
-      // What git lists in the root with every file added, from a real run.
-      const tracked = ["scripts/a.ts", "scripts/lib/meta-docs-agent-caps.json", "scripts/lib/meta-docs-sizes.json", "scripts/lib/meta-docs-task-sizes.json"];
-      const run = mockGit({ "ls-files src scripts docs": `${tracked.join("\n")}\n`, "ls-files -- *.md": "", "ls-files -z": `${["package.json", ...tracked].join("\0")}\0` });
-      const ctx: LintContext = { root, pages: ownPages(), specs: () => new Map(), git: run };
-      const fired = new Set<string>();
-      for (const rule of RULES) {
-        const findings = rule.run(ctx);
-        const other = findings.find((finding) => finding.rule !== rule.rule);
-        assert.equal(other, undefined, `${rule.rule} gave a finding of ${other?.rule}`);
-        if (findings.length > 0) fired.add(rule.rule);
-      }
-      for (const rule of ["paths", "identifiers", "code-cites"]) assert.ok(fired.has(rule), `${rule} found nothing in the fixture root`);
-      assert.deepEqual(gitCalls(run), ["ls-files src scripts docs", "ls-files -- *.md", "ls-files -z"]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    const stamped = replay(LINT_SCENES, "stamps").result;
+    assert.deepEqual(stamped.map((r) => r.rule), RULES.map((rule) => rule.rule));
+    assert.deepEqual(stamped.filter((r) => r.other !== undefined), []);
+    for (const rule of ["paths", "identifiers", "code-cites"]) assert.ok(stamped.find((r) => r.rule === rule)!.fired, `${rule} found nothing in the fixture root`);
   });
+
   it("prints OK with its count of warnings and exits 0 with no failing finding", () => {
     assert.deepEqual(lint(options(), CTX, []), { exitCode: 0, out: ["OK: 2 pages, 0 rules, 0 warning(s)"], err: [] });
     const clean: LintContext = { root: "/repo", pages: [{ file: "AGENTS.md", text: "nothing\n" }] };
@@ -487,10 +433,6 @@ describe("the tasks group", () => {
     assert.match(result.out[1]!, /^  write-story  ~\d+t  \d+%$/);
     assert.equal(result.out[2], "1 tagged page(s)");
     assert.deepEqual(lint(options("--tasks", "docs/meta/plain.md"), ctx(TEXT, { pages: {} })).out, ["0 tagged page(s)"]);
-  });
-  it("finds no tasks finding on the repo's own pages", () => {
-    const real: LintContext = { root: REPO_ROOT, pages: ownPages() };
-    assert.deepEqual(runLint(TASK_RULES, real), []);
   });
 });
 
