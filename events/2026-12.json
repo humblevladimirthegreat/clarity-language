@@ -24300,5 +24300,297 @@
       "id": "lean-tests-trim-workflow",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-13T14:09:48.330Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 88
+      },
+      "session": "4d8cb877-b1f1-4b23-b91b-27ea8969a1b9",
+      "worktree": ".claude/worktrees/lean-tests-recorded-git"
+    },
+    "seq": 1364,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:05.819Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-corpus",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 1365,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:06.514Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-shard-load",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 1366,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:07.221Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-result-cache",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 1367,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:07.936Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-engine",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 1368,
+    "subject": {
+      "id": "lean-tests-trim-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:08.662Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-language",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 1369,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:09.398Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-tooling",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 1370,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T14:51:10.116Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests-trim-learner",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 1371,
+    "subject": {
+      "id": "lean-tests-trim-learner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:50.845Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 88
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 102.14026200000004
+      }
+    },
+    "seq": 1372,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:50.883Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "finishing"
+    },
+    "seq": 1373,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:50.903Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:50.897Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "step-begun",
+      "main": "b428ef7aa289adb2a6157acf75be85b90b0dd90a",
+      "step": "rebase",
+      "tip": "964848c3927c642353f98b41217df8d8a0eb1a3e"
+    },
+    "seq": 1374,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:50.929Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:50.918Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "session-landing-begun",
+      "main": "b428ef7aa289adb2a6157acf75be85b90b0dd90a",
+      "step": "merged",
+      "tip": "964848c3927c642353f98b41217df8d8a0eb1a3e"
+    },
+    "seq": 1375,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:50.949Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:50.944Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "step-begun",
+      "main": "b428ef7aa289adb2a6157acf75be85b90b0dd90a",
+      "step": "rebase",
+      "tip": "964848c3927c642353f98b41217df8d8a0eb1a3e"
+    },
+    "seq": 1376,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:51.018Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:51.013Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "step-begun",
+      "main": "b428ef7aa289adb2a6157acf75be85b90b0dd90a",
+      "step": "merge",
+      "tip": "92e1e8dfc4b833efbc84ee59c750a427e2ba0f2a"
+    },
+    "seq": 1377,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:51.327Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:51.323Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "step-begun",
+      "main": "d717526ea57d4e4261e71cfcff8ef6b0f10d7eb4",
+      "step": "fold",
+      "tip": "92e1e8dfc4b833efbc84ee59c750a427e2ba0f2a"
+    },
+    "seq": 1378,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:51.533Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-13T17:36:51.528Z",
+      "id": "lean-tests-recorded-git",
+      "kind": "step-begun",
+      "main": "d717526ea57d4e4261e71cfcff8ef6b0f10d7eb4",
+      "step": "cleanup",
+      "tip": "92e1e8dfc4b833efbc84ee59c750a427e2ba0f2a"
+    },
+    "seq": 1379,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T17:36:51.725Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-recorded-git",
+      "kind": "done"
+    },
+    "seq": 1380,
+    "subject": {
+      "id": "lean-tests-recorded-git",
+      "kind": "story"
+    }
   }
 ]
