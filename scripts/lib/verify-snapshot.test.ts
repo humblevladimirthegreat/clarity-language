@@ -1,23 +1,26 @@
-// `verify --snapshot` and `--harness` (verify-snapshot.ts) on a throwaway checkout and a mocked git (its one real-repo
-// test is verify-snapshot-repo.test.ts). Every test runs snapshotBaseline in process, with fake locks and a fake signal
-// source, and every test but one with a fake spawn; that one runs the build as a real `sh`. No test here starts a
+// `verify --snapshot` and `--harness` (verify-snapshot.ts): the snapshot worktree and the shared store on recorded git
+// (git-scenes/verify-snapshot.ts), and snapshotBaseline on a throwaway checkout and a mocked git. Every test of it runs
+// in process, with fake locks and a fake signal source, and every test but one with a fake spawn; that one runs the
+// build as a real `sh`. No test here starts a
 // process that re-runs itself under flock: the locks' real processes are heavy-lock.test.ts's, and the whole command
 // runs for real at every `verify --baseline --snapshot`.
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { describe, it, type TestContext } from "node:test";
 
-import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "./engine-diff-record.ts";
-import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
-import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "./shared-store.ts";
-import { headOf, makeSnapshot, reuseEngineRecord, type SnapshotNeeds, snapshotBaseline, type SnapshotSys, snapshotPath } from "./verify-snapshot.ts";
+import { type GitMock, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { KINDS, SCENES } from "./git-scenes/verify-snapshot.ts";
+import { type SnapshotNeeds, snapshotBaseline, type SnapshotSys } from "./verify-snapshot.ts";
 
 /**
  * The mocked git snapshotBaseline asks: the checkout as its clone's main checkout, HEAD from the `HEAD` file beside
- * it, a worktree of a commit as a copy of its `commits/` folder, and its removal.
+ * it, a worktree of a commit as a copy of its `commits/` folder, and its removal. A hand-written git, kept because a
+ * scene's run is synchronous: snapshotBaseline awaits its locks and its commands between its git calls, and its
+ * commands read the commit's files in the snapshot, which a replayed `worktree add` does not make.
  */
 function snapshotGit(root: string): GitMock {
   return mockGit({
@@ -184,55 +187,6 @@ describe("verify --snapshot in process", () => {
     assert.ok(gone());
   });
 
-  it("--harness: a record the shared store holds for the commit's engine-inputs key is written to the checkout without a run", () => {
-    const dir = mkdtempSync(join(tmpdir(), "verify-snapshot-reuse-"));
-    try {
-      const repo = join(dir, "checkout");
-      mkdirSync(repo);
-      // Commits h1 and h2 differ only under docs/meta/, a plan-only path; h3 changes file.txt, an engine input.
-      const blobs: Record<string, string> = { h1: "b1", h2: "b1", h3: "b3" };
-      const git = mockGit({
-        "rev-parse --git-common-dir": `${join(dir, "git")}\n`,
-        "ls-tree": (args) => {
-          const [rev, path] = args[1]!.split(":");
-          return path === "" ? `100644 blob ${blobs[rev!]}\tfile.txt\n040000 tree t-${rev}\tdocs\n` : `040000 tree m-${rev}\tmeta\n`;
-        },
-      });
-      const inputs = treeInputsKey(repo, "h1", PLAN_ONLY_PATHS, git)!;
-      const kinds = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
-      fileSharedRecord(repo, ENGINE_DIFF_STORE, inputs, { version: 1, head: "h1", clean: true, inputs, kinds } satisfies SavedRecords, git);
-      git.mock.resetCalls();
-      assert.equal(reuseEngineRecord(repo, "h2", git), "engine-diff: record reused from the clone's shared store for h2 (ran on h1)");
-      assert.deepEqual(gitCalls(git), ["ls-tree h2:", "ls-tree h2:docs/", "rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
-      const record = JSON.parse(readFileSync(join(repo, "tmp/state/engine-diff.json"), "utf8")) as SavedRecords;
-      assert.deepEqual(record, { version: 1, head: "h2", clean: true, inputs, kinds });
-      assert.equal(reuseEngineRecord(repo, "h3", git), null);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  it("makeSnapshot removes a left-over snapshot in the main checkout's tmp/worktrees, then throws naming the commit when git cannot add the worktree; headOf throws when git cannot read HEAD", () => {
-    const dir = mkdtempSync(join(tmpdir(), "verify-snapshot-make-"));
-    try {
-      // A linked worktree `unit` of the clone whose main checkout is `main`: the snapshot goes under the main checkout.
-      const unit = join(dir, "unit");
-      mkdirSync(unit);
-      const path = join(dir, "main", "tmp", "worktrees", "unit.baseline");
-      const outside = "fatal: not a git repository (or any of the parent directories): .git";
-      const git = mockGit({ [COMMON_DIR]: `${dir}/main/.git\n`, "worktree add": gitFail("fatal: invalid reference: h1"), worktree: "", "rev-parse HEAD": gitFail(outside) });
-      assert.equal(snapshotPath(unit, git), path);
-      git.mock.resetCalls();
-      assert.throws(() => makeSnapshot(unit, "h1", git), { message: `git worktree add ${path} h1 failed in ${unit}` });
-      assert.deepEqual(gitCalls(git), [COMMON_DIR, `worktree remove --force --force ${path}`, "worktree prune", COMMON_DIR, `worktree add --quiet --detach ${path} h1`]);
-      assert.throws(() => headOf(unit, git), { message: `git rev-parse HEAD failed in ${unit}` });
-      assert.equal(headOf(unit, mockGit({ "rev-parse HEAD": "h1\n" })), "h1");
-      assert.equal(snapshotPath(unit, mockGit({}, gitFail(outside))), join(unit, "tmp", "worktrees", "unit.baseline"), "outside git, under the folder itself");
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
   // Spawned on purpose, the file's one real process: the real spawn of a command, one `sh` that writes a file and
   // ends. It shows the wiring the fake spawn stands in for: the command runs under `sh -c` in the snapshot's folder
   // (it reads the commit's file, not the checkout's edit), with the environment the locks are marked held in, and its
@@ -247,5 +201,36 @@ describe("verify --snapshot in process", () => {
     assert.equal(readFileSync(join(repo, "ran.txt"), "utf8"), "one 11");
     assert.equal(existsSync(join(repo, "tmp/state/verify-baseline.json")), false);
     assert.ok(gone());
+  });
+});
+
+describe("the snapshot worktree and the shared store, on recorded git", () => {
+  it("makes the snapshot of the commit it is given, seeded, in the main checkout's tmp/worktrees; then removes it and git's entry", () => {
+    const { result: r, root } = replay(SCENES, "snapshot");
+    const path = join(root, "tmp", "worktrees", "unit.baseline");
+    assert.equal(r.head, r.unitHead);
+    assert.deepEqual(r.made, { path, at: path, head: r.first, seeded: true });
+    assert.equal(r.removed.gone, true);
+    assert.deepEqual(r.removed.worktrees.split("\n").filter((line) => line.startsWith("worktree ")), [`worktree ${root}`, `worktree ${r.unit}`], "git's entry is gone");
+  });
+
+  it("makeSnapshot removes a left-over snapshot, then throws naming the commit when git cannot add the worktree", () => {
+    const { result: r, root } = replay(SCENES, "snapshot");
+    const path = join(root, "tmp", "worktrees", "unit.baseline");
+    assert.equal(r.failed, `git worktree add ${path} nosuch failed in ${r.unit}`);
+    assert.deepEqual(r.failedCalls, [COMMON_DIR, `worktree remove --force --force ${path}`, "worktree prune", COMMON_DIR, `worktree add --quiet --detach ${path} nosuch`]);
+  });
+
+  it("outside git, headOf throws and the snapshot is under the folder itself", () => {
+    const { result, root } = replay(SCENES, "noRepo");
+    assert.deepEqual(result, { head: `git rev-parse HEAD failed in ${root}`, path: join(root, "tmp", "worktrees", `${basename(root)}.baseline`) });
+  });
+
+  it("--harness: a record the shared store holds for the commit's engine-inputs key is written to the checkout without a run", () => {
+    const { result: r } = replay(SCENES, "reuse");
+    assert.equal(r.line, `engine-diff: record reused from the clone's shared store for ${r.h2.slice(0, 12)} (ran on ${r.h1.slice(0, 12)})`);
+    assert.deepEqual(r.calls, [`ls-tree ${r.h2}:`, `ls-tree ${r.h2}:docs/`, "rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
+    assert.deepEqual(r.record, { version: 1, head: r.h2, clean: true, inputs: r.inputs, kinds: KINDS });
+    assert.equal(r.other, null, "a commit that changes an engine input has no record");
   });
 });

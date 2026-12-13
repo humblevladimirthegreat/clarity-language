@@ -1,0 +1,340 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "74f3bcd241807da8",
+  "scenes": {
+    "unit": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "a.md": "b\n",
+          "tmp/worktrees/U1/.git": "gitdir: <root>/.git/worktrees/U1\n",
+          "tmp/worktrees/U1/.gitignore": "tmp/\n",
+          "tmp/worktrees/U1/a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main~1"
+          ],
+          "ok": true,
+          "out": "b6c85f60e3794929a7a9bb964744d9c8bfb736c8",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "2ecb28fbcbebb86d6d2678d8497974f0d6d2ece1",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "4a2fea21a9fa6c9b"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "4a2fea21a9fa6c9b"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "4a2fea21a9fa6c9b"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "1b57619685a26286"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a4c8ba8e2536cb33"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a4c8ba8e2536cb33"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "71ff15e289d81e8e"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "71ff15e289d81e8e"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "1a851f799c3fbffe"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "1a851f799c3fbffe"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "2ecb28fbcbebb86d6d2678d8497974f0d6d2ece1",
+          "tree": "a4c8ba8e2536cb33"
+        }
+      ]
+    },
+    "wait": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "a.md": "b\n",
+          "tmp/worktrees/U1/.git": "gitdir: <root>/.git/worktrees/U1\n",
+          "tmp/worktrees/U1/.gitignore": "tmp/\n",
+          "tmp/worktrees/U1/a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main~1"
+          ],
+          "ok": true,
+          "out": "b6c85f60e3794929a7a9bb964744d9c8bfb736c8",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "2ecb28fbcbebb86d6d2678d8497974f0d6d2ece1",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "c7ac14930ebcc4a7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "a4c8ba8e2536cb33"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "a4c8ba8e2536cb33"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root><tmp>/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/U1",
+          "tree": "a4c8ba8e2536cb33"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

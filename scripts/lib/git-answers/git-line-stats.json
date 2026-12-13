@@ -1,0 +1,205 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "cfe7dbdbcaa8b903",
+  "scenes": {
+    "session": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitattributes": "*.png binary\n",
+          "notes.md": "n\nm\n",
+          "pic.png": "two\n",
+          "src/a.ts": "export function a() {\n}\n",
+          "src/b.ts": "uncommitted\n",
+          "x.md": "line 1\nline 2\n--- a removed-looking added line\nb\nc\nd\ne\nline 6\nline 7\nline 8\nline 9\nline 11\nline 12\nnew\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD~1"
+          ],
+          "ok": true,
+          "out": "cb8a2197d6e7b32ce56bcd60cf52134242c3d0a2",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "9ac6d68db4e072fec106d9385e4243b12a72b848",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "9ac6d68db4e072fec106d9385e4243b12a72b848",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "cb8a2197d6e7b32ce56bcd60cf52134242c3d0a2",
+            "9ac6d68db4e072fec106d9385e4243b12a72b848"
+          ],
+          "ok": true,
+          "out": "diff --git a/notes.md b/notes.md\nindex 8ba3a16..b20e7b9 100644\n--- a/notes.md\n+++ b/notes.md\n@@ -1,0 +2 @@ n\n+m\ndiff --git a/pic.png b/pic.png\nindex 5626abf..f719efd 100644\nBinary files a/pic.png and b/pic.png differ\ndiff --git a/src/a.ts b/src/a.ts\nindex 0e0d990..7e588b6 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2,20 +1,0 @@ export function a() {\n-  const value0 = computeSomething(0, \"moved block line\");\n-  const value1 = computeSomething(1, \"moved block line\");\n-  const value2 = computeSomething(2, \"moved block line\");\n-  const value3 = computeSomething(3, \"moved block line\");\n-  const value4 = computeSomething(4, \"moved block line\");\n-  const value5 = computeSomething(5, \"moved block line\");\n-  const value6 = computeSomething(6, \"moved block line\");\n-  const value7 = computeSomething(7, \"moved block line\");\n-  const value8 = computeSomething(8, \"moved block line\");\n-  const value9 = computeSomething(9, \"moved block line\");\n-  const value10 = computeSomething(10, \"moved block line\");\n-  const value11 = computeSomething(11, \"moved block line\");\n-  const value12 = computeSomething(12, \"moved block line\");\n-  const value13 = computeSomething(13, \"moved block line\");\n-  const value14 = computeSomething(14, \"moved block line\");\n-  const value15 = computeSomething(15, \"moved block line\");\n-  const value16 = computeSomething(16, \"moved block line\");\n-  const value17 = computeSomething(17, \"moved block line\");\n-  const value18 = computeSomething(18, \"moved block line\");\n-  const value19 = computeSomething(19, \"moved block line\");\ndiff --git a/src/b.ts b/src/b.ts\nindex b423fb5..c59a61c 100644\n--- a/src/b.ts\n+++ b/src/b.ts\n@@ -1,0 +2,21 @@ export function b() {\n+  const value0 = computeSomething(0, \"moved block line\");\n+  const value1 = computeSomething(1, \"moved block line\");\n+  const value2 = computeSomething(2, \"moved block line\");\n+  const value3 = computeSomething(3, \"moved block line\");\n+  const value4 = computeSomething(4, \"moved block line\");\n+  const value5 = computeSomething(5, \"moved block line\");\n+  const value6 = computeSomething(6, \"moved block line\");\n+  const value7 = computeSomething(7, \"moved block line\");\n+  const value8 = computeSomething(8, \"moved block line\");\n+  const value9 = computeSomething(9, \"moved block line\");\n+  const value10 = computeSomething(10, \"moved block line\");\n+  const value11 = computeSomething(11, \"moved block line\");\n+  const value12 = computeSomething(12, \"moved block line\");\n+  const value13 = computeSomething(13, \"moved block line\");\n+  const value14 = computeSomething(14, \"moved block line\");\n+  const value15 = computeSomething(15, \"moved block line\");\n+  const value16 = computeSomething(16, \"moved block line\");\n+  const value17 = computeSomething(17, \"moved block line\");\n+  const value18 = computeSomething(18, \"moved block line\");\n+  const value19 = computeSomething(19, \"moved block line\");\n+  return 1;\n@@ -2,0 +24,2 @@ export function b() {\n+export const c = 2;\n+export const d = 3;\ndiff --git a/x.md b/x.md\nindex 624b469..7df30d9 100644\n--- a/x.md\n+++ b/x.md\n@@ -3,3 +3,5 @@ line 2\n-line 3\n-line 4\n-line 5\n+--- a removed-looking added line\n+b\n+c\n+d\n+e\n@@ -10 +11,0 @@ line 9\n-line 10\n@@ -12,0 +14 @@ line 12\n+new",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "9ac6d68db4e072fec106d9385e4243b12a72b848",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "9ac6d68db4e072fec106d9385e4243b12a72b848",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "nosuch",
+            "9ac6d68db4e072fec106d9385e4243b12a72b848"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'nosuch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "cb8a2197d6e7b32ce56bcd60cf52134242c3d0a2",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "diff --git a/notes.md b/notes.md\nindex 8ba3a16..b20e7b9 100644\n--- a/notes.md\n+++ b/notes.md\n@@ -1,0 +2 @@ n\n+m\ndiff --git a/pic.png b/pic.png\nindex 5626abf..f719efd 100644\nBinary files a/pic.png and b/pic.png differ\ndiff --git a/src/a.ts b/src/a.ts\nindex 0e0d990..7e588b6 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2,20 +1,0 @@ export function a() {\n-  const value0 = computeSomething(0, \"moved block line\");\n-  const value1 = computeSomething(1, \"moved block line\");\n-  const value2 = computeSomething(2, \"moved block line\");\n-  const value3 = computeSomething(3, \"moved block line\");\n-  const value4 = computeSomething(4, \"moved block line\");\n-  const value5 = computeSomething(5, \"moved block line\");\n-  const value6 = computeSomething(6, \"moved block line\");\n-  const value7 = computeSomething(7, \"moved block line\");\n-  const value8 = computeSomething(8, \"moved block line\");\n-  const value9 = computeSomething(9, \"moved block line\");\n-  const value10 = computeSomething(10, \"moved block line\");\n-  const value11 = computeSomething(11, \"moved block line\");\n-  const value12 = computeSomething(12, \"moved block line\");\n-  const value13 = computeSomething(13, \"moved block line\");\n-  const value14 = computeSomething(14, \"moved block line\");\n-  const value15 = computeSomething(15, \"moved block line\");\n-  const value16 = computeSomething(16, \"moved block line\");\n-  const value17 = computeSomething(17, \"moved block line\");\n-  const value18 = computeSomething(18, \"moved block line\");\n-  const value19 = computeSomething(19, \"moved block line\");\ndiff --git a/src/b.ts b/src/b.ts\nindex b423fb5..c59a61c 100644\n--- a/src/b.ts\n+++ b/src/b.ts\n@@ -1,0 +2,21 @@ export function b() {\n+  const value0 = computeSomething(0, \"moved block line\");\n+  const value1 = computeSomething(1, \"moved block line\");\n+  const value2 = computeSomething(2, \"moved block line\");\n+  const value3 = computeSomething(3, \"moved block line\");\n+  const value4 = computeSomething(4, \"moved block line\");\n+  const value5 = computeSomething(5, \"moved block line\");\n+  const value6 = computeSomething(6, \"moved block line\");\n+  const value7 = computeSomething(7, \"moved block line\");\n+  const value8 = computeSomething(8, \"moved block line\");\n+  const value9 = computeSomething(9, \"moved block line\");\n+  const value10 = computeSomething(10, \"moved block line\");\n+  const value11 = computeSomething(11, \"moved block line\");\n+  const value12 = computeSomething(12, \"moved block line\");\n+  const value13 = computeSomething(13, \"moved block line\");\n+  const value14 = computeSomething(14, \"moved block line\");\n+  const value15 = computeSomething(15, \"moved block line\");\n+  const value16 = computeSomething(16, \"moved block line\");\n+  const value17 = computeSomething(17, \"moved block line\");\n+  const value18 = computeSomething(18, \"moved block line\");\n+  const value19 = computeSomething(19, \"moved block line\");\n+  return 1;\n@@ -2,0 +24,2 @@ export function b() {\n+export const c = 2;\n+export const d = 3;\ndiff --git a/x.md b/x.md\nindex 624b469..7df30d9 100644\n--- a/x.md\n+++ b/x.md\n@@ -3,3 +3,5 @@ line 2\n-line 3\n-line 4\n-line 5\n+--- a removed-looking added line\n+b\n+c\n+d\n+e\n@@ -10 +11,0 @@ line 9\n-line 10\n@@ -12,0 +14 @@ line 12\n+new\n",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "cb8a2197d6e7b32ce56bcd60cf52134242c3d0a2",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "\u001b[1mdiff --git a/notes.md b/notes.md\u001b[m\n\u001b[1mindex 8ba3a16..b20e7b9 100644\u001b[m\n\u001b[1m--- a/notes.md\u001b[m\n\u001b[1m+++ b/notes.md\u001b[m\n\u001b[36m@@ -1,0 +2 @@\u001b[m \u001b[mn\u001b[m\n\u001b[32m+\u001b[m\u001b[32mm\u001b[m\n\u001b[1mdiff --git a/pic.png b/pic.png\u001b[m\n\u001b[1mindex 5626abf..f719efd 100644\u001b[m\nBinary files a/pic.png and b/pic.png differ\n\u001b[1mdiff --git a/src/a.ts b/src/a.ts\u001b[m\n\u001b[1mindex 0e0d990..7e588b6 100644\u001b[m\n\u001b[1m--- a/src/a.ts\u001b[m\n\u001b[1m+++ b/src/a.ts\u001b[m\n\u001b[36m@@ -2,20 +1,0 @@\u001b[m \u001b[mexport function a() {\u001b[m\n\u001b[38;2;1;2;1m-  const value0 = computeSomething(0, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value1 = computeSomething(1, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value2 = computeSomething(2, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value3 = computeSomething(3, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value4 = computeSomething(4, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value5 = computeSomething(5, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value6 = computeSomething(6, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value7 = computeSomething(7, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value8 = computeSomething(8, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value9 = computeSomething(9, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value10 = computeSomething(10, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value11 = computeSomething(11, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value12 = computeSomething(12, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value13 = computeSomething(13, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value14 = computeSomething(14, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value15 = computeSomething(15, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value16 = computeSomething(16, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value17 = computeSomething(17, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value18 = computeSomething(18, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;1m-  const value19 = computeSomething(19, \"moved block line\");\u001b[m\n\u001b[1mdiff --git a/src/b.ts b/src/b.ts\u001b[m\n\u001b[1mindex b423fb5..c59a61c 100644\u001b[m\n\u001b[1m--- a/src/b.ts\u001b[m\n\u001b[1m+++ b/src/b.ts\u001b[m\n\u001b[36m@@ -1,0 +2,21 @@\u001b[m \u001b[mexport function b() {\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value0 = computeSomething(0, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value1 = computeSomething(1, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value2 = computeSomething(2, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value3 = computeSomething(3, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value4 = computeSomething(4, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value5 = computeSomething(5, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value6 = computeSomething(6, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value7 = computeSomething(7, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value8 = computeSomething(8, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value9 = computeSomething(9, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value10 = computeSomething(10, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value11 = computeSomething(11, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value12 = computeSomething(12, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value13 = computeSomething(13, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value14 = computeSomething(14, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value15 = computeSomething(15, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value16 = computeSomething(16, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value17 = computeSomething(17, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value18 = computeSomething(18, \"moved block line\");\u001b[m\n\u001b[38;2;1;2;3m+\u001b[m\u001b[38;2;1;2;3m  const value19 = computeSomething(19, \"moved block line\");\u001b[m\n\u001b[32m+\u001b[m\u001b[32m  return 1;\u001b[m\n\u001b[36m@@ -2,0 +24,2 @@\u001b[m \u001b[mexport function b() {\u001b[m\n\u001b[32m+\u001b[m\u001b[32mexport const c = 2;\u001b[m\n\u001b[32m+\u001b[m\u001b[32mexport const d = 3;\u001b[m\n\u001b[1mdiff --git a/x.md b/x.md\u001b[m\n\u001b[1mindex 624b469..7df30d9 100644\u001b[m\n\u001b[1m--- a/x.md\u001b[m\n\u001b[1m+++ b/x.md\u001b[m\n\u001b[36m@@ -3,3 +3,5 @@\u001b[m \u001b[mline 2\u001b[m\n\u001b[31m-line 3\u001b[m\n\u001b[31m-line 4\u001b[m\n\u001b[31m-line 5\u001b[m\n\u001b[32m+\u001b[m\u001b[32m--- a removed-looking added line\u001b[m\n\u001b[32m+\u001b[m\u001b[32mb\u001b[m\n\u001b[32m+\u001b[m\u001b[32mc\u001b[m\n\u001b[32m+\u001b[m\u001b[32md\u001b[m\n\u001b[32m+\u001b[m\u001b[32me\u001b[m\n\u001b[36m@@ -10 +11,0 @@\u001b[m \u001b[mline 9\u001b[m\n\u001b[31m-line 10\u001b[m\n\u001b[36m@@ -12,0 +14 @@\u001b[m \u001b[mline 12\u001b[m\n\u001b[32m+\u001b[m\u001b[32mnew\u001b[m\n",
+          "tree": "0c1672f8cf01728a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "cb8a2197d6e7b32ce56bcd60cf52134242c3d0a2",
+            "nosuch"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'nosuch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "0c1672f8cf01728a"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}
