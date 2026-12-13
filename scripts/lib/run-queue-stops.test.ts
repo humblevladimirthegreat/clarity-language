@@ -7,31 +7,10 @@ import { dirname, join } from "node:path";
 import type { Story } from "./backlog.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
-import { launchSettings, type RunnerSettings } from "./run-queue-settings.ts";
+import { replayAsync } from "./git-replay.ts";
+import { onAgent, plainLaunch, roles, SCENES, settings, type Snap, stopNow } from "./git-scenes/run-queue-stops.ts";
 import { QueueRun } from "../run-queue.ts";
 import { world, limitsOf, storyOf, type World, putStory, writeStoryFileOf } from "./run-queue-world.ts";
-
-const STOP_LIMITS = limitsOf({ ceiling: 98, stories: 0 });
-const FILE_END = "the run was stopped on request (stories 0 in the settings)";
-const COUNT_END = "no story left in the stories limit";
-
-/** The settings read back from the world's store. */
-function settings(w: World): RunnerSettings {
-  assert.ok(w.limits, "the store holds settings");
-  return w.limits;
-}
-
-/** Sets `stories` 0 in the settings, as the user's `--stop now` does mid-step. */
-function stopNow(w: World): void {
-  w.limits = STOP_LIMITS;
-}
-
-/** A run with no flags: the launch writes its settings (`launchSettings`), with no cap, then the runner runs. */
-function plainLaunch(w: World): Promise<number> {
-  w.limits = launchSettings(settings(w), {})!;
-  assert.equal(settings(w).stories, null, "a plain launch sets the stored stories 0 to null");
-  return new QueueRun(w.deps, { resume: false }).run();
-}
 
 /** The runner's first run, ended by `stories` 0 at `next`: exit 0, no stop recorded, the end line naming the settings. */
 async function stoppedAt(w: World, id: string, next: string): Promise<void> {
@@ -48,20 +27,22 @@ async function carriedOn(w: World, id: string): Promise<void> {
   assert.equal(w.story(id).stop, undefined);
 }
 
-const roles = (w: World, role: string) => w.agents.filter((a) => a.role === role).length;
+const FILE_END = "the run was stopped on request (stories 0 in the settings)";
+const COUNT_END = "no story left in the stories limit";
+
+/** A replayed first run ended by `stories` 0 at `next`: exit 0, no stop recorded, the end line naming the settings. */
+function replayedStop(first: Snap, id: string, next: string): void {
+  assert.deepEqual([first.code, first.stop], [0, undefined]);
+  assert.ok(first.lines.includes(`run-queue: ${FILE_END}, 0 stories merged; ${id} goes on at ${next}`), first.lines.filter((l) => l.includes("goes on at")).join(" | "));
+}
+
+/** The replayed plain launch after the stop: the story merged, no stop. */
+function replayedCarry(second: Snap): void {
+  assert.deepEqual([second.code, second.status, second.stop], [0, "done", undefined]);
+}
 
 /** How many times the store recorded story `id` taken up (`planned`). */
 const planned = (w: World, id: string) => w.store.events().filter((e) => e.command.kind === "planned" && e.command.id === id).length;
-
-/** The first agent launch with `role` first runs `before`, as the user setting it while that agent runs. */
-function onAgent(w: World, role: string, before: () => void): void {
-  const { agent } = w.deps;
-  let first = true;
-  w.deps.agent = async (launch) => {
-    if (launch.role === role && first) [first] = [false, before()];
-    return agent(launch);
-  };
-}
 
 /** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section. */
 const STANDING_EPIC = [
@@ -142,48 +123,6 @@ function refillWorld(): { w: World; refill: string } {
   return { w, refill };
 }
 
-/**
- * Makes main move past story `id`'s branch once its last phase (of `phases`) has run, until its rebase, so only the
- * merge rebases: `moved()` says main moved again, as a commit landing during the verify does. The rebase reads
- * `scripts/x.ts` as changed on main, so a verify follows it. Returns the count of rebases run and the setters.
- */
-function mainMoves(w: World, id: string, phases = 2): { rebases: () => number; moved: () => void; onRebase: (f: () => void) => void } {
-  const wt = w.deps.worktree(id);
-  let based = true;
-  const { phase } = w.deps;
-  w.deps.phase = async (cwd, story, name, launch) => {
-    const run = await phase(cwd, story, name, launch);
-    if (w.phases.length === phases) based = false;
-    return run;
-  };
-  let rebases = 0;
-  let hook: () => void = () => {};
-  w.gitHook = (cwd, args) => {
-    const line = args.join(" ");
-    if (line === `merge-base --is-ancestor main run/${id}`) return based ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
-    if (cwd === w.root && line.startsWith("diff --name-only -z")) return { ok: true, out: "scripts/x.ts\0" };
-    if (cwd === wt && line === "merge-base main HEAD") return { ok: true, out: "base" };
-    if (cwd === wt && line === "rebase main") {
-      based = true;
-      rebases++;
-      hook();
-    }
-    return null;
-  };
-  return { rebases: () => rebases, moved: () => (based = false), onRebase: (f) => (hook = f) };
-}
-
-/** Counts the merge's verify runs in the run worktree (not the gate's `--since main`), running `during` inside each. */
-function verifies(w: World, during: (n: number) => void = () => {}): () => number {
-  let n = 0;
-  w.npmHook = (_cwd, script, args) => {
-    if (script !== "verify" || args.length) return null;
-    during(++n);
-    return true;
-  };
-  return () => n;
-}
-
 describe("run-queue stories 0 at each step boundary", () => {
   it("before the take-up: the story is not taken up, and the plain launch takes it up", async () => {
     const w = world(["alpha"]);
@@ -262,120 +201,62 @@ describe("run-queue stories 0 at each step boundary", () => {
   });
 
   it("before the rebase: stories 0 written during the retro, which does not run again", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const main = mainMoves(w, "alpha");
-    const verified = verifies(w);
-    onAgent(w, "retro", () => stopNow(w));
-    await stoppedAt(w, "alpha", "the rebase onto main");
-    assert.equal(main.rebases(), 0);
-    assert.deepEqual(w.merges, []);
-    await carriedOn(w, "alpha");
-    assert.equal(roles(w, "retro"), 1, "the retro does not run again");
-    assert.equal(main.rebases(), 1);
-    assert.equal(verified(), 1);
-    assert.deepEqual(w.merges, ["alpha"]);
+    const { result: r } = await replayAsync(SCENES, "retro");
+    replayedStop(r.first, "alpha", "the rebase onto main");
+    assert.deepEqual([r.first.rebases, r.first.merges], [0, []]);
+    replayedCarry(r.second);
+    assert.equal(r.second.retro, 1, "the retro does not run again");
+    assert.deepEqual([r.second.rebases, r.second.verified, r.second.merges], [1, 1, ["alpha"]]);
   });
 
   it("before the rebase again: stories 0 written during the verify while main moved, which does not run again", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const main = mainMoves(w, "alpha");
-    const verified = verifies(w, (n) => {
-      if (n > 1) return;
-      main.moved();
-      stopNow(w);
-    });
-    await stoppedAt(w, "alpha", "the rebase onto main");
-    assert.equal(main.rebases(), 1);
-    assert.equal(verified(), 1);
-    await carriedOn(w, "alpha");
-    assert.equal(main.rebases(), 2, "the second rebase runs; the first does not run again");
-    assert.equal(verified(), 2, "the second rebase's verify");
-    assert.deepEqual(w.merges, ["alpha"]);
+    const { result: r } = await replayAsync(SCENES, "verifyMoved");
+    replayedStop(r.first, "alpha", "the rebase onto main");
+    assert.deepEqual([r.first.rebases, r.first.verified], [1, 1]);
+    replayedCarry(r.second);
+    assert.equal(r.second.rebases, 2, "the second rebase runs; the first does not run again");
+    assert.equal(r.second.verified, 2, "the second rebase's verify");
+    assert.deepEqual(r.second.merges, ["alpha"]);
   });
 
   it("before the verify after the rebase: stories 0 written during the rebase, which does not run again", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const main = mainMoves(w, "alpha");
-    const verified = verifies(w);
-    main.onRebase(() => stopNow(w));
-    await stoppedAt(w, "alpha", "the verify after the rebase");
-    assert.equal(main.rebases(), 1);
-    assert.equal(verified(), 0);
-    main.onRebase(() => {});
-    await carriedOn(w, "alpha");
-    assert.equal(main.rebases(), 1, "the rebase does not run again");
-    assert.equal(verified(), 1, "the verify the rebase needs runs before the merge");
-    assert.deepEqual(w.merges, ["alpha"]);
+    const { result: r } = await replayAsync(SCENES, "rebase");
+    replayedStop(r.first, "alpha", "the verify after the rebase");
+    assert.deepEqual([r.first.rebases, r.first.verified], [1, 0]);
+    replayedCarry(r.second);
+    assert.equal(r.second.rebases, 1, "the rebase does not run again");
+    assert.equal(r.second.verified, 1, "the verify the rebase needs runs before the merge");
+    assert.deepEqual(r.second.merges, ["alpha"]);
   });
 
   it("a verify that fails after the rebase stops; --resume runs it again, with no second rebase, and merges", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const main = mainMoves(w, "alpha");
-    let passes = false;
-    let verified = 0;
-    w.npmHook = (_cwd, script, args) => {
-      if (script !== "verify" || args.length) return null;
-      verified++;
-      return passes;
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, /the full verify failed after the rebase onto main/);
-    assert.equal(main.rebases(), 1);
-    assert.equal(verified, 1);
-    assert.deepEqual(w.merges, []);
-    passes = true;
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    assert.equal(w.story("alpha").status, "done");
-    assert.equal(main.rebases(), 1, "the rebase does not run again");
-    assert.equal(verified, 2, "the owed verify runs once before the merge");
-    assert.deepEqual(w.merges, ["alpha"]);
+    const { result: r } = await replayAsync(SCENES, "verifyFails");
+    assert.equal(r.first.code, 3);
+    assert.match(r.first.stop!, /the full verify failed after the rebase onto main/);
+    assert.deepEqual([r.first.rebases, r.first.verified, r.first.merges], [1, 1, []]);
+    assert.deepEqual([r.second.code, r.second.status], [0, "done"]);
+    assert.equal(r.second.rebases, 1, "the rebase does not run again");
+    assert.equal(r.second.verified, 2, "the owed verify runs once before the merge");
+    assert.deepEqual(r.second.merges, ["alpha"]);
   });
 
-  /** A world whose verify after the merge's rebase fails until the run merger's fix, which answers `fix` and leaves the verify passing when `heals`. */
-  function failingVerify(fix: unknown, heals: boolean): { w: World; verified: () => number } {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    mainMoves(w, "alpha");
-    let verified = 0;
-    let fixed = false;
-    w.npmHook = (_cwd, script, args) => {
-      if (script !== "verify" || args.length) return null;
-      verified++;
-      return fixed && heals;
-    };
-    const agent = w.deps.agent;
-    w.deps.agent = async (launch) => {
-      const run = await agent(launch);
-      if (launch.role !== "run-merger" || launch.tag !== "verify") return run;
-      fixed = true;
-      return { ...run, result: fix };
-    };
-    return { w, verified: () => verified };
-  }
-
   it("a verify that fails after the rebase gets one run-merger fix, and merges when the verify then passes", async () => {
-    const { w, verified } = failingVerify({ outcome: "fixed" }, true);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.equal(verified(), 2);
-    assert.deepEqual(w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag), ["verify"]);
-    assert.deepEqual(w.merges, ["alpha"]);
-    assert.equal(w.story("alpha").stop, undefined);
+    const { result: r } = await replayAsync(SCENES, "fixHeals");
+    assert.equal(r.run.code, 0, r.run.lines.join("\n"));
+    assert.equal(r.run.verified, 2);
+    assert.deepEqual(r.w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag), ["verify"]);
+    assert.deepEqual(r.run.merges, ["alpha"]);
+    assert.equal(r.run.stop, undefined);
   });
 
   it("a verify still failing after the run merger's fix stops the story, and so does a fix that stops", async () => {
-    const still = failingVerify({ outcome: "fixed" }, false);
-    assert.equal(await new QueueRun(still.w.deps, { resume: false }).run(), 3);
-    assert.equal(still.verified(), 2);
-    assert.match(still.w.story("alpha").stop!.reason, /^the full verify failed after the rebase onto main, and failed again after the run merger's fix/);
-    assert.deepEqual(still.w.merges, []);
-    const choice = failingVerify({ outcome: "stopped", note: "a.ts: both rules hold" }, true);
-    assert.equal(await new QueueRun(choice.w.deps, { resume: false }).run(), 3);
-    assert.equal(choice.verified(), 1, "no second verify after a fix that stopped");
-    assert.equal(choice.w.story("alpha").stop!.reason, "the full verify failed after the rebase onto main, and the run merger's fix needs the user: a.ts: both rules hold");
+    const { run: still } = (await replayAsync(SCENES, "fixStill")).result;
+    assert.deepEqual([still.code, still.verified, still.merges], [3, 2, []]);
+    assert.match(still.stop!, /^the full verify failed after the rebase onto main, and failed again after the run merger's fix/);
+    const { run: choice } = (await replayAsync(SCENES, "fixStops")).result;
+    assert.equal(choice.code, 3);
+    assert.equal(choice.verified, 1, "no second verify after a fix that stopped");
+    assert.equal(choice.stop, "the full verify failed after the rebase onto main, and the run merger's fix needs the user: a.ts: both rules hold");
   });
 });
 

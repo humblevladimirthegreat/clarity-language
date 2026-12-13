@@ -1,0 +1,687 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "46fcaee79aef0352",
+  "scenes": {
+    "reloadMidTakeUp": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\ntmp/\n",
+          "docs/backlog/epics/alpha-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
+          "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "run/alpha",
+            "<root>/wt/alpha",
+            "main"
+          ],
+          "ok": true,
+          "out": "HEAD is now at e8d8be3 story alpha",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge",
+            "--ff-only",
+            "main"
+          ],
+          "ok": true,
+          "out": "Already up to date.",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "add",
+            "--",
+            "work/alpha-1.md",
+            "docs/plans/active/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "commit",
+            "-q",
+            "--no-verify",
+            "--allow-empty",
+            "-m",
+            "alpha: phase 1"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "28e631dc768a343482a819c68674f14f4c38cfcb",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "add",
+            "--",
+            "work/alpha-2.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rm",
+            "-q",
+            "--cached",
+            "--ignore-unmatch",
+            "--",
+            "docs/plans/active/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "commit",
+            "-q",
+            "--no-verify",
+            "--allow-empty",
+            "-m",
+            "alpha: phase 2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "run/alpha",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main"
+          ],
+          "ok": true,
+          "out": "e8d8be3740d89bddbbd915f75e05dbb05519d5b1",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "c34ffbaebf77862cae3b7e5eae9ef95363faef2b",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "log",
+            "--no-merges",
+            "-M",
+            "-p",
+            "-U0",
+            "--no-color",
+            "--no-ext-diff",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            "--format=%x1e%s",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 9f59cac..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..9f59cac\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,31 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main"
+          ],
+          "ok": true,
+          "out": "e8d8be3740d89bddbbd915f75e05dbb05519d5b1",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "c34ffbaebf77862cae3b7e5eae9ef95363faef2b",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main"
+          ],
+          "ok": true,
+          "out": "e8d8be3740d89bddbbd915f75e05dbb05519d5b1",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "c34ffbaebf77862cae3b7e5eae9ef95363faef2b",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/alpha.md",
+            "docs/backlog/done/alpha.md",
+            "docs/backlog/epics/alpha-epic.md"
+          ],
+          "ok": true,
+          "out": "100644 bb5ac7f891d93d6632882b3181ef4656bbbdd883 0\tdocs/backlog/epics/alpha-epic.md\u0000100644 16ff2a526e4ff1251de9c8fa8c0226c1cebaaed7 0\tdocs/backlog/stories/alpha.md\u0000",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "mv",
+            "--",
+            "docs/backlog/stories/alpha.md",
+            "docs/backlog/done/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "docs/backlog/epics/alpha-epic.md"
+          ],
+          "ok": true,
+          "out": "docs/backlog/epics/alpha-epic.md",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rm",
+            "-q",
+            "-f",
+            "--",
+            "docs/backlog/epics/alpha-epic.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "docs/backlog/stories/alpha.md",
+            "docs/backlog/done/alpha.md",
+            "docs/backlog/epics/alpha-epic.md"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "commit",
+            "-m",
+            "alpha: done, its story file moved to docs/backlog/done/",
+            "--",
+            "docs/backlog/done/alpha.md",
+            "docs/backlog/epics/alpha-epic.md",
+            "docs/backlog/stories/alpha.md"
+          ],
+          "ok": true,
+          "out": "[run/alpha 5967d8c] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main"
+          ],
+          "ok": true,
+          "out": "e8d8be3740d89bddbbd915f75e05dbb05519d5b1",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "5967d8ca3955f87776dd5091a32842fb071fe976",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "alpha: merge run/alpha",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/alpha.md | 0\n docs/backlog/epics/alpha-epic.md        | 7 -------\n work/alpha-1.md                         | 1 +\n work/alpha-2.md                         | 1 +\n 4 files changed, 2 insertions(+), 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md\n create mode 100644 work/alpha-1.md\n create mode 100644 work/alpha-2.md",
+          "tree": "b8a85a1b086d6981"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "log",
+            "--no-merges",
+            "-M",
+            "-p",
+            "-U0",
+            "--no-color",
+            "--no-ext-diff",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            "--format=%x1e%s",
+            "main^1..main^2"
+          ],
+          "ok": true,
+          "out": "\u001ealpha: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 9f59cac..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..9f59cac\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,31 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f36ee24734bf1194fc14f1264e27f6c789492c81",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "f36ee24734bf1194fc14f1264e27f6c789492c81^1",
+            "f36ee24734bf1194fc14f1264e27f6c789492c81"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "f36ee24734bf1194fc14f1264e27f6c789492c81:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main"
+          ],
+          "ok": true,
+          "out": "f36ee24734bf1194fc14f1264e27f6c789492c81",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "5967d8ca3955f87776dd5091a32842fb071fe976",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main"
+          ],
+          "ok": true,
+          "out": "f36ee24734bf1194fc14f1264e27f6c789492c81",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "5967d8ca3955f87776dd5091a32842fb071fe976",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/alpha"
+          ],
+          "ok": true,
+          "out": "5967d8ca3955f87776dd5091a32842fb071fe976",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-d",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/alpha (was 5967d8c).",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "4",
+          "tree": "e1a7da8d92d9536d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e1a7da8d92d9536d"
+        }
+      ]
+    }
+  }
+}

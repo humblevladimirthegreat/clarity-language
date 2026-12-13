@@ -3,25 +3,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
+import { replayAsync } from "./git-replay.ts";
+import { DEFAULTS, SCENES } from "./git-scenes/run-queue-fable.ts";
 import { world, limitsOf, type World } from "./run-queue-world.ts";
-
-const DEFAULTS = { owner: null, checker: null };
-
-/** A world whose plain rebase before phase 2 conflicts, so the run merger runs, and which answers it `rebased`. */
-function withMerger(w: World): void {
-  w.gitHook = (_cwd, args) =>
-    w.phases.length === 1 && args[0] === "merge-base" && args[1] === "--is-ancestor"
-      ? { ok: false, out: "", reason: "other" }
-      : w.phases.length === 1 && args[0] === "rebase" && args[1] === "main"
-        ? { ok: false, out: "CONFLICT (content): Merge conflict in X", reason: "conflict" }
-        : null;
-  const agent = w.deps.agent;
-  w.deps.agent = async (launch) => {
-    if (launch.role !== "run-merger") return agent(launch);
-    w.agents.push(launch);
-    return { session: "m", exit: 0, result: { outcome: "rebased", note: "both sides changed X" }, log: "log" };
-  };
-}
 
 /** Each phase owner's launch: its `id:phase`, model and override. */
 function owners(w: World): { phase: string; model: string; fableOverride: boolean }[] {
@@ -46,11 +30,17 @@ async function runAlpha(w: World): Promise<void> {
   assert.equal(w.story("alpha").status, "done");
 }
 
+/** The scene's world once story alpha is done: its rebase before phase 2 conflicted, so the run merger ran. */
+async function merged(name: "on" | "off"): Promise<World> {
+  const { result: r } = await replayAsync(SCENES, name);
+  assert.equal(r.code, 0);
+  assert.equal(r.w.story("alpha").status, "done");
+  return r.w;
+}
+
 describe("the fable override", () => {
   it("on: the owner, the optimize applier and the default merger and retro run on fable", async () => {
-    const w = world(["alpha"], { settings: { ...DEFAULTS, fableOverride: true } });
-    withMerger(w);
-    await runAlpha(w);
+    const w = await merged("on");
     assert.deepEqual(owners(w), [
       { phase: "alpha:1", model: "fable", fableOverride: true },
       { phase: "alpha:2", model: "fable", fableOverride: true },
@@ -61,9 +51,7 @@ describe("the fable override", () => {
   });
 
   it("off: everything runs on opus and no override is passed", async () => {
-    const w = world(["alpha"], { settings: { ...DEFAULTS, fableOverride: false } });
-    withMerger(w);
-    await runAlpha(w);
+    const w = await merged("off");
     assert.deepEqual(owners(w), [
       { phase: "alpha:1", model: "opus", fableOverride: false },
       { phase: "alpha:2", model: "opus", fableOverride: false },

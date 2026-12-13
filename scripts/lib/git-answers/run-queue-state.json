@@ -1,0 +1,149 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "c84d6678c7a3dc37",
+  "scenes": {
+    "dirty": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\ntmp/\n",
+          "docs/backlog/epics/alpha-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
+          "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "src/a b.ts": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "run/alpha",
+            "<root>/wt/alpha",
+            "main"
+          ],
+          "ok": true,
+          "out": "HEAD is now at 9609e95 story alpha",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "merge",
+            "--ff-only",
+            "main"
+          ],
+          "ok": true,
+          "out": "Already up to date.",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "add",
+            "--",
+            "work/alpha-1.md",
+            "docs/plans/active/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "commit",
+            "-q",
+            "--no-verify",
+            "--allow-empty",
+            "-m",
+            "alpha: phase 1"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": " M src/a b.ts\u0000?? src/new.ts\u0000",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "add",
+            "--",
+            "docs/plans/run-state/alpha/alpha-phase-1.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50489a54f8ec1dca"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "commit",
+            "-m",
+            "run state of alpha.md, stopped by the runner",
+            "--",
+            "docs/plans/run-state/alpha/alpha-phase-1.md"
+          ],
+          "ok": true,
+          "out": "[run/alpha c20bfc7] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
+          "tree": "50489a54f8ec1dca"
+        }
+      ]
+    }
+  }
+}

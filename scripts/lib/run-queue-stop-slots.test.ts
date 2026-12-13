@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
+import { replayAsync } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/run-queue-stop-slots.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import { limitsOf, putStory, storyOf, world, type World } from "./run-queue-world.ts";
 import { storyId } from "./plan-paths.ts";
 import { sendCommand } from "./run-queue-store.ts";
-import { MANUAL_RELOAD } from "./runner-settings-commands.ts";
-import { sendSettings } from "./runner-settings-store.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -203,24 +203,14 @@ describe("story stops", () => {
 
 describe("a reload asked mid-take-up", () => {
   it("waits for the next boundary: the take-up is recorded first, and the reloaded run does not take the story up again", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
     // The user asks for a reload while the take-up catches the run worktree up with main.
-    w.gitHook = (cwd, args) => {
-      if (cwd === w.deps.worktree("alpha") && args[0] === "merge" && args[1] === "--ff-only") assert.ok(sendSettings(w.root, { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, "user").ok);
-      return null;
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT, w.lines.join("\n"));
-    assert.ok(w.lines.some((l) => /^run-queue: reload asked by user \(manual\) at .*; starting again before alpha the run$/.test(l)), w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "reloadMidTakeUp");
+    assert.deepEqual(r.codes, [RELOAD_EXIT, 0], r.w.lines.join("\n"));
+    assert.ok(r.afterFirst.lines.some((l) => /^run-queue: reload asked by user \(manual\) at .*; starting again before alpha the run$/.test(l)), r.afterFirst.lines.join("\n"));
     // The take-up was recorded before the reload.
-    assert.equal(w.story("alpha").status, "planned");
-    assert.equal(w.story("alpha").stop, undefined);
-    assert.deepEqual(w.phases, []);
-    w.gitHook = null;
-    w.limits = limitsOf({ ceiling: 98 });
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.equal(w.lines.filter((l) => l === "run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story").length, 1, "the reloaded run does not take alpha up again");
-    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-    assert.equal(w.story("alpha").status, "done");
+    assert.deepEqual([r.afterFirst.status, r.afterFirst.stop, r.afterFirst.phases], ["planned", undefined, []]);
+    assert.equal(r.w.lines.filter((l) => l === "run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story").length, 1, "the reloaded run does not take alpha up again");
+    assert.deepEqual(r.w.phases, ["alpha:1", "alpha:2"]);
+    assert.equal(r.w.story("alpha").status, "done");
   });
 });
