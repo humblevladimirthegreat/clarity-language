@@ -75,8 +75,7 @@ export function writeStoryFileOf(root: Checkout, story: Story): void {
  * with its lifecycle in `states`) in a memory store seeded for the checkout, which runs on the world's clock. The
  * store alone says what state a story is in.
  */
-export function backlogRoot(stories: Story[], states: Record<string, StoryState> = {}): MainCheckout {
-  const root = tempCheckout("run-queue-");
+export function backlogRoot(stories: Story[], states: Record<string, StoryState> = {}, root: MainCheckout = tempCheckout("run-queue-")): MainCheckout {
   for (const s of stories) writeStoryFileOf(root, s);
   seedRoot(root, stories, states, {}, { now: worldNow });
   return root;
@@ -95,12 +94,28 @@ export function putStory(root: Checkout, story: Story, state?: StoryState): void
   if ((record?.skipRetro ?? false) !== (story.skipRetro === true)) sendCommand(root, { kind: "skip-retro-set", id: story.id, on: story.skipRetro === true }, "user");
 }
 
-/** Writes the ready epic `name`, and gives its record `priority` in the store seeded for `root`. */
-function writeEpic(root: Checkout, name: string, priority: number | null): void {
+/** Writes the ready epic `name`'s file in the checkout at `root`. */
+function writeEpicFile(root: Checkout, name: string): void {
   const file = epicPath(root, epicFile(name));
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n`);
+}
+
+/** Writes the ready epic `name`, and gives its record `priority` in the store seeded for `root`. */
+function writeEpic(root: Checkout, name: string, priority: number | null): void {
+  writeEpicFile(root, name);
   seedPriority(root, { kind: "epic", id: epicFile(name) }, priority, "user");
+}
+
+/**
+ * Writes the files `world(ids)` puts in its main checkout, each story's and its epic's, and no store: what a scene's
+ * setup commits on main before a world runs on its repo (`WorldOptions.repo`), so that a run branch holds them.
+ */
+export function writeWorldFiles(root: Checkout, ids: string[]): void {
+  for (const id of ids) {
+    writeStoryFileOf(root, storyOf(id));
+    writeEpicFile(root, `${id}-epic.md`);
+  }
 }
 
 export type World = {
@@ -170,6 +185,17 @@ export type World = {
   /** Each `npm ci` the run started, in order. */
   npmCis: { checkout: string; log: string }[];
   /**
+   * On a scene's repo (`WorldOptions.repo`), the files story `id`'s `phase` commits on its run branch besides
+   * `work/<id>-<phase>.md`, as a phase owner commits its work, by path from the checkout; null for none.
+   */
+  workHook: ((id: string, phase: string) => Record<string, string> | null) | null;
+  /**
+   * On a scene's repo (`WorldOptions.repo`), writes `files` in checkout `cwd` (null deletes one) and commits them,
+   * with no hook and empty when nothing changed, as a phase owner or the user does: kept as the branch's, so that a
+   * replay's merge brings them to main as git's did. Throws on the fake git, which keeps no commit.
+   */
+  commitFiles(cwd: string, files: Record<string, string | null>, message: string): void;
+  /**
    * The runner's settings in the world's store, every key; null when it holds none. Setting it writes the store's
    * rows with no event, as a test's runner finds them; a world on a branch store keeps them in memory, as a cloud
    * run keeps its own.
@@ -212,6 +238,15 @@ export type WorldOptions = {
    * event. The seeding helpers (`putStory`, `seedState`) no longer reach the store of such a world.
    */
   branchStore?: string;
+  /**
+   * A scene's repo (`git-scene.ts`) for the world to run on, in place of a temp checkout and the fake git: its main
+   * checkout `root`, which the world seeds with its backlog's files and store as `backlogRoot` does, and the scene's
+   * runners, which answer every git call (after `gitHook`). `makeWorktree` adds the run worktree `<root>/wt/<id>` for
+   * real, from main. Under replay git writes no file, so the world does what git's write did when git has not: it
+   * makes the added worktree's folder, and moves, removes and merges files as the fake does; a test's own writes it
+   * makes itself. The repo's main holds the world's files (`writeWorldFiles`), and ignores `wt/` and `tmp/`.
+   */
+  repo?: { root: string; git: GitRun; gitRaw: GitRun };
 };
 
 /**
@@ -219,7 +254,8 @@ export type WorldOptions = {
  * i + 1); worktrees under it, phase owners that write handoffs and reports.
  */
 export function world(ids: string[], opts: WorldOptions = {}): World {
-  const root = backlogRoot(ids.map((id) => storyOf(id)));
+  const repo = opts.repo;
+  const root = backlogRoot(ids.map((id) => storyOf(id)), {}, repo ? mainCheckout(repo.root) : undefined);
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
   const gates = new Map<string, Promise<void>>();
   /** The ends of the loop's waits for a raised `parallel` still pending (`tickNow`). */
@@ -266,6 +302,24 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     npmHook: null,
     npmCiHook: null,
     npmCis: [],
+    workHook: null,
+    commitFiles: (cwd, files, message) => {
+      assert.ok(repo, "commitFiles: only a world on a scene's repo commits files");
+      for (const [path, body] of Object.entries(files)) {
+        if (body === null) rmSync(join(cwd, path), { force: true });
+        else {
+          mkdirSync(dirname(join(cwd, path)), { recursive: true });
+          writeFileSync(join(cwd, path), body);
+        }
+      }
+      const kept = Object.keys(files).filter((p) => files[p] !== null);
+      const gone = Object.keys(files).filter((p) => files[p] === null);
+      const steps = kept.length ? [repo.git(cwd, "add", "--", ...kept)] : [];
+      if (gone.length) steps.push(repo.git(cwd, "rm", "-q", "--cached", "--ignore-unmatch", "--", ...gone));
+      steps.push(repo.git(cwd, "commit", "-q", "--no-verify", "--allow-empty", "-m", message));
+      for (const r of steps) assert.ok(r.ok, r.out);
+      if (cwd !== root) for (const [path, body] of Object.entries(files)) branchOf(cwd).head.set(path, body);
+    },
     get limits(): RunnerSettings | null {
       return opts.branchStore === undefined ? storedSettings(root) : ownLimits;
     },
@@ -330,35 +384,58 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     provideStore(root, w.store);
   }
   const handoff = (cwd: string, id: string) => join(cwd, PLANS_ACTIVE_DIR, `${id}.md`);
-  /** The fake git, a mocked `GitRun` with its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
-  const gitRaw = mock.fn<GitRun>((cwd: string, ...args: string[]): GitResult => {
-    const hooked = w.gitHook?.(cwd, args);
-    if (hooked) return hooked;
-    w.git.push({ cwd, args });
-    if (cwd === root) w.mainGit.push(args);
-    if (args[0] === "commit") w.commits.push(args[2]!);
-    // The staged paths that differ from the branch's last commit, as `commitChanges` asks before it commits them.
-    if (args[0] === "diff" && args.includes("--cached") && args.includes("-z")) return { ok: true, out: after(args).filter((p) => text(cwd, p) !== headText(cwd, p)).join("\0") };
+  /**
+   * A git call's writes, as git makes them: a commit of listed paths kept as its branch's, a move, a removal, and a
+   * merge of a run branch bringing its files to main. On a scene's repo (`real`) git made them already, except under
+   * replay, so each is done only when git has not: a move whose source is gone, a removal already made, and a merge's
+   * files already as the branch left them change nothing.
+   */
+  const writes = (cwd: string, args: string[], real: boolean): void => {
     if (args[0] === "commit" && cwd !== root) for (const p of after(args)) branchOf(cwd).head.set(p, text(cwd, p));
     if (args[0] === "mv") {
       const [from, to] = after(args) as [string, string];
-      renameSync(join(cwd, from), join(cwd, to));
+      if (!real || existsSync(join(cwd, from))) {
+        if (real) mkdirSync(dirname(join(cwd, to)), { recursive: true });
+        renameSync(join(cwd, from), join(cwd, to));
+      }
       branchOf(cwd).moves.push([from, to]);
     }
-    if (args[0] === "merge") w.commits.push(args.join(" "));
-    // `git rm` removes its paths, so a test sees them gone.
-    if (args[0] === "rm") for (const p of args.includes("--") ? args.slice(args.indexOf("--") + 1) : args.slice(1).filter((a) => !a.startsWith("-"))) rmSync(join(cwd, p), { recursive: true, force: true });
+    // `git rm` removes its paths, so a test sees them gone (git's `--cached` keeps them).
+    if (args[0] === "rm" && !(real && args.includes("--cached"))) for (const p of args.includes("--") ? args.slice(args.indexOf("--") + 1) : args.slice(1).filter((a) => !a.startsWith("-"))) rmSync(join(cwd, p), { recursive: true, force: true });
     // Main holds a run branch once it is merged; every other ancestry check says yes.
     if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") {
       const branch = args[args.length - 1]!;
       mergedBranches.add(branch);
       bringToMain(worktree(branch.slice("run/".length)));
     }
+    if (real && cwd === root && args[0] === "worktree" && args[1] === "remove") rmSync(args.at(-1)!, { recursive: true, force: true });
+  };
+  /**
+   * The world's git, a mocked `GitRun`: `gitHook`'s answer, else the scene's runner `real` (`WorldOptions.repo`)
+   * and the writes git made, else the fake's, with its stdout as the hook gives it.
+   */
+  const answer = (real: GitRun | null, cwd: string, args: string[]): GitResult => {
+    const hooked = w.gitHook?.(cwd, args);
+    if (hooked) return hooked;
+    w.git.push({ cwd, args });
+    if (cwd === root) w.mainGit.push(args);
+    if (args[0] === "commit") w.commits.push(args[2]!);
+    if (args[0] === "merge") w.commits.push(args.join(" "));
+    if (real) {
+      const r = real(cwd, ...args);
+      if (r.ok) writes(cwd, args, true);
+      return r;
+    }
+    // The staged paths that differ from the branch's last commit, as `commitChanges` asks before it commits them.
+    if (args[0] === "diff" && args.includes("--cached") && args.includes("-z")) return { ok: true, out: after(args).filter((p) => text(cwd, p) !== headText(cwd, p)).join("\0") };
+    writes(cwd, args, false);
     if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
     // Every path asked about is tracked, as a local story's files are.
     if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
     return { ok: true, out: "" };
-  });
+  };
+  /** The world's `gitRaw`: the scene's when the world runs on one, else the fake git. */
+  const gitRaw = mock.fn<GitRun>((cwd: string, ...args: string[]): GitResult => answer(repo?.gitRaw ?? null, cwd, args));
   w.deps = {
     root,
     unitCap: opts.unitCap ?? 4,
@@ -369,7 +446,17 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     costs: (_cwd, id) => new Map(w.costs.get(id) ?? []),
     worktree,
     makeWorktree: (id) => {
-      mkdirSync(join(root, "wt", id), { recursive: true });
+      const dir = join(root, "wt", id);
+      if (repo) {
+        const added = repo.git(root, "worktree", "add", "--no-track", "-b", `run/${id}`, dir, "main");
+        if (!added.ok) return added;
+      }
+      // Under replay git made no folder: the world makes it, with the `.git` file git writes.
+      if (repo && !existsSync(join(dir, ".git"))) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, ".git"), `gitdir: ${join(root, ".git", "worktrees", id)}\n`);
+      }
+      mkdirSync(dir, { recursive: true });
       const wt = worktree(id);
       // The branch forks from main: the run worktree holds main's backlog, and the ledger when main has one.
       for (const path of [BACKLOG_ROOT, relative(REPO_ROOT, LEDGER_PATH)]) if (existsSync(join(root, path))) cpSync(join(root, path), join(wt, path), { recursive: true });
@@ -402,12 +489,19 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
       const incidents = w.incidents === null ? "" : `- Incidents: ${w.incidents}\n`;
       writeFileSync(report, `${outcome}\n\n${incidents}- Inefficient: none\n${w.reportBody}`);
+      // On a scene's repo the phase commits its work and its handoff (or the handoff's deletion), so its branch is
+      // ahead of main and its worktree clean, as a phase owner's are.
+      if (repo) {
+        const work = { [`work/${id}-${phase}.md`]: `${id} phase ${phase}\n`, ...w.workHook?.(id, phase) };
+        w.commitFiles(cwd, { ...work, [relative(cwd, file)]: existsSync(file) ? readFileSync(file, "utf8") : null }, `${id}: phase ${phase}`);
+      }
       if (w.signalAfterPhase !== null && w.phases.length >= w.signalAfterPhase) stop = true;
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     // Trimmed when it succeeds, as the real `git` is: a reader handed it in place of `gitRaw` loses a first field's space.
     git: mock.fn<GitRun>((cwd, ...args) => {
+      if (repo) return answer(repo.git, cwd, args);
       const r = gitRaw(cwd, ...args);
       return r.ok ? { ok: true, out: r.out.trim() } : r;
     }),
@@ -472,7 +566,12 @@ export function quietRun(w: World): void {
 
 /** Adds lone story `id` to the world's backlog, with a Design authority line and a Definition of Done. */
 export function addLone(w: World, id: string, priority: number | null): void {
-  putStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n\n## Definition of Done\n\n- ${id} is done.\n` }));
+  putStory(w.root, loneOf(id, priority));
+}
+
+/** Lone story `id` as `addLone` adds it: a scene's setup writes its file (`writeStoryFileOf`) and commits it on main. */
+export function loneOf(id: string, priority: number | null): Story {
+  return storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n\n## Definition of Done\n\n- ${id} is done.\n` });
 }
 
 /** Yields to the event loop until `done` holds, failing after many turns. */

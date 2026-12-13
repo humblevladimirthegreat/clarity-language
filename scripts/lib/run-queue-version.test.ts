@@ -11,8 +11,8 @@ import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { endOnVersionClash, runOf, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
-import { addLone, pending, until, world } from "./run-queue-world.ts";
-import { replay } from "./git-replay.ts";
+import { world } from "./run-queue-world.ts";
+import { replay, replayAsync } from "./git-replay.ts";
 import { RAISED, SCENES } from "./git-scenes/run-queue-version.ts";
 import { storyId } from "./plan-paths.ts";
 
@@ -109,54 +109,28 @@ describe("a merge that raises the store's version", () => {
     assert.ok(OWN_STORE_VERSION !== null, "this process loaded a store version");
     const own = OWN_STORE_VERSION;
     const raised = own + 1;
+    assert.equal(RAISED, raised);
 
-    // The runner's side. Two slots, three one-phase stories: one merges while two's phase still runs.
-    const w = world([], { phases: 1, settings: { parallel: 2 } });
-    ["one", "two", "three"].forEach((id, i) => addLone(w, id, i + 1));
-    w.usage = [10];
-    const shows: string[] = [];
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rev-parse" && args[1] === "HEAD") return { ok: true, out: "abc123\n" };
-      if (args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1") return { ok: true, out: "docs/x.md\0" };
-      if (args[0] !== "show") return null;
-      shows.push(args[1]!);
-      // Main holds the raised version once one has merged it.
-      const version = args[1]!.startsWith("HEAD:") && !w.merges.includes("one") ? own : raised;
-      return { ok: true, out: `{ "version": ${version} }\n` };
-    };
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.merges.includes("one"));
+    // The runner's side. Two slots, three one-phase stories: one merges a raised version while two's phase still runs.
+    const { result: r } = await replayAsync(SCENES, "raise");
+    const { w } = r;
     const reason = `store version ${raised} above the runner's ${own}`;
-    const hold = "run-queue: a slot is free, but no story starts beside two: main holds a store version above this runner's; the runner reloads once they merge";
-    await until(() => w.lines.includes(hold));
-    assert.ok(shows.includes(`abc123:${STORE_VERSION_FILE}`), "the merge's log line reads the version from the merge commit");
+    assert.ok(w.lines.includes("run-queue: a slot is free, but no story starts beside two: main holds a store version above this runner's; the runner reloads once they merge"), w.lines.join("\n"));
+    assert.ok(w.mainGit.some((args) => args.join(" ") === `show ${r.oneMerge}:${STORE_VERSION_FILE}`), "the merge's log line reads the version from the merge commit");
     assert.ok(w.lines.some((l) => l.endsWith(` one asks the runner to reload: ${reason}`)), w.lines.join("\n"));
-    assert.equal(storedSettings(w.root)?.reload, false, "no setting says so: main does");
-    assert.ok(await pending(run), "the run waits for two, still under way");
-    assert.equal(w.story("two").status, "running");
-    assert.equal(w.story("three").status, "todo");
-    releaseTwo();
-    assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
-    assert.deepEqual(w.merges, ["one", "two"], "two merged before the run ended");
-    assert.equal(w.story("two").status, "done");
-    assert.equal(w.story("three").status, "todo", "three never started");
-    assert.deepEqual(w.started, ["one:1", "two:1"]);
-    assert.ok(!w.agents.some((launch) => launch.id === "three"), "and no agent of three ran");
-    // The run ends on main's version alone: neither story has the reload flag.
-    assert.equal(storedSettings(w.root)?.reload, false);
+    assert.deepEqual(r.held, { pending: true, two: "running", three: "todo", reload: false }, "the run waits for two, still under way; no setting says so: main does");
+    assert.equal(r.code, RELOAD_EXIT, w.lines.join("\n"));
+    // The run ends on main's version alone: neither story has the reload flag; three and its agents never started.
+    assert.deepEqual(r.ended, { merges: ["one", "two"], two: "done", three: "todo", started: ["one:1", "two:1"], threeAgent: false, reload: false });
 
-    // A runner on code that speaks main's version goes on with three.
-    w.gitHook = (_cwd, args) => (args[0] === "show" ? { ok: true, out: `{ "version": ${own} }\n` } : null);
-    const again = await new QueueRun(w.deps, { resume: false }).run();
-    assert.notEqual(again, RELOAD_EXIT, w.lines.join("\n"));
+    // A runner whose code speaks main's version goes on with three.
+    assert.notEqual(r.again, RELOAD_EXIT, w.lines.join("\n"));
     assert.deepEqual(w.started, ["one:1", "two:1", "three:1"]);
-    assert.equal(w.story("three").status, "done");
+    assert.equal(r.three, "done");
 
     // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
     // A clone with nothing to move gets an empty store at this code's version, the lower one; the upgrade step runs
     // once; then the new code finds nothing to do, and the old code is told it is behind.
-    assert.equal(RAISED, raised);
     const { result, root } = replay(SCENES, "upgrade");
     const upgraded = `upgraded the backlog store at ${root}/.git/backlog/store.db from version ${own} to ${raised}`;
     assert.deepEqual(result, {
@@ -171,29 +145,14 @@ describe("a merge that raises the store's version", () => {
 
 describe("a raised store version beside a story with phases left", () => {
   it("lets the story under way run its next phase and merge, and reloads only then", async () => {
-    assert.ok(OWN_STORE_VERSION !== null, "this process loaded a store version");
-    const raised = OWN_STORE_VERSION + 1;
     // Two slots: one merges a raised store version while two, a story of two phases, runs its first; three waits.
-    const w = world([], { phases: 1, settings: { parallel: 2 } });
-    ["one", "two", "three"].forEach((id, i) => addLone(w, id, i + 1));
-    w.outcomesBy["two"] = ["HANDOFF", "DONE"];
-    w.usage = [10];
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rev-parse" && args[1] === "HEAD") return { ok: true, out: "abc123\n" };
-      if (args[0] === "diff" && args[1] === "--name-only") return { ok: true, out: "docs/x.md\0" };
-      if (args[0] !== "show") return null;
-      const version = args[1]!.startsWith("HEAD:") && !w.merges.includes("one") ? OWN_STORE_VERSION! : raised;
-      return { ok: true, out: `{ "version": ${version} }\n` };
-    };
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.merges.includes("one"));
-    releaseTwo();
-    assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "beside");
+    const { w } = r;
+    assert.equal(r.code, RELOAD_EXIT, w.lines.join("\n"));
     assert.deepEqual(w.started, ["one:1", "two:1", "two:2"], "two is not ended at its next phase");
     assert.deepEqual(w.merges, ["one", "two"], "two merged before the run ended");
-    assert.equal(w.story("two").status, "done", "no story is under way at the reload, so the store can be upgraded");
-    assert.equal(w.story("three").status, "todo", "three never started");
+    assert.equal(r.two, "done", "no story is under way at the reload, so the store can be upgraded");
+    assert.equal(r.three, "todo", "three never started");
     assert.ok(!w.lines.some((line) => line.includes("starting again before two")), w.lines.join("\n"));
   });
 });
