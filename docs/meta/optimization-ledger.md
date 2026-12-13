@@ -2292,3 +2292,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /split (\w+ ){0,3}back|merg\w* (\w+ ){0,4}(independent|separate) tests/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-087 test-times --compare --git counts each side's git starts
+
+- **Tier:** unattended
+- **Applied:** 2026-12-13, `4e4a4b1d2`, `tips-from_lean-tests-recorded-git.md` #1
+- **Cause:** no tool counted a test file's git starts before and after a conversion to recorded git, so the owner hand-wrote logging `git` wrappers, ran a full `npm test` with process isolation to attribute them (which crashed the container), and 22 of 23 leaves each copied the old file and counted by hand (about 1.1M weighted tokens and 24 critical-path minutes)
+- **Change:** `scripts/test-times.ts` (`--git` with `--compare`: a logging `git` first on PATH, its log in `TEST_TIMES_GIT_LOG`), `scripts/lib/test-shards.ts` (`compareLines` adds a `git starts:` line), `scripts/lib/test-shards.test.ts`
+- **Expected:** about 35k weighted tokens per test-conversion leaf (one call instead of 2 to 4), and no full suite run to attribute git starts
+- **Watch:** sessions and workers that count a test file's git starts before and after a change: whether they run `npm run test-times -- --compare FILE --git`, or still write their own wrapper or `*.oldcount.test.ts` copy
+- **Harm:** a `--git` count that differs from the file's real starts (a test that drops PATH), or a leaf that trusts it and misses a start the full run's log finds
+- **Probe:** `bash /GIT_LOG_FILE|QLOG_FILE|oldcount\.test/` or `bash /test-times -- --compare .*--git/`
+- **Status:** trial
+- **Runs:**
