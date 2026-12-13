@@ -4,6 +4,7 @@
  * Each push is followed by a backup of the backlog's store, whose failure is logged and stops nothing.
  */
 import { assertNever } from "../../src/assert.ts";
+import type { SnapshotGit } from "./backlog-snapshot.ts";
 import { backupStore, type BackupOutcome } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
@@ -20,9 +21,9 @@ export type MainBackup = (root: string) => BackupOutcome;
  */
 export type PushMainOptions = { backup?: MainBackup | null; log?: (line: string) => void };
 
-/** The real backup: the store of `root`, through the real git. */
-export function backupMain(root: string): BackupOutcome {
-  return backupStore(root, storeFor(root));
+/** The real backup: the store of `root`, through `git` (the real git when not given). */
+export function backupMain(root: string, git?: SnapshotGit): BackupOutcome {
+  return backupStore(root, storeFor(root), git);
 }
 
 /**

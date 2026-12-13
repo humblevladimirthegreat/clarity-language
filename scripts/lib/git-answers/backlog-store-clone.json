@@ -1,0 +1,527 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "929be1cb47a3d2d3",
+  "scenes": {
+    "oldStory": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/stories/tidy-up.md": "---\n{\n  \"status\": \"todo\",\n  \"size\": 1\n}\n---\n\nTidy up.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "25296b7e5dbcf7cf"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "25296b7e5dbcf7cf"
+        }
+      ]
+    },
+    "stateFile": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/done/old-story.state.json": "{}\n",
+          "docs/backlog/stories/tidy-up.md": "---\n{\"size\":1}\n---\n\nThe word \"status\": in the body is not a field.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "a1c8b1310942c663"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/old-story.state.json\u0000",
+          "tree": "a1c8b1310942c663"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "a1c8b1310942c663"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": false,
+          "out": "fatal: .git/index: index file smaller than expected",
+          "reason": "other",
+          "tree": "a1c8b1310942c663"
+        }
+      ]
+    },
+    "snapshots": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref refs/backlog/state",
+          "reason": "no-such-ref",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "HEAD:refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 9442ec23d290a100a26c642a710f2073408d5fd4\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "-d",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "HEAD^{tree}",
+            "-m",
+            "another writer's snapshot"
+          ],
+          "ok": true,
+          "out": "aea5fddd2861f27073d2c313df4936511d919179",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "aea5fddd2861f27073d2c313df4936511d919179"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "From <origin>\n ! [rejected] refs/backlog/state -> refs/backlog/state  (non-fast-forward)",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "-d",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    },
+    "versions": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    },
+    "worktree": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "wt/.git": "gitdir: <root>/.git/worktrees/wt\n",
+          "wt/a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "a3a0d61c036bff20"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a3a0d61c036bff20"
+        }
+      ]
+    }
+  }
+}
