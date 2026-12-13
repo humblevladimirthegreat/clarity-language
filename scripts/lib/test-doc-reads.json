@@ -1050,7 +1050,7 @@
     ]
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
-    "hash": "c3aefb9198be",
+    "hash": "88ff3fa37460",
     "reads": []
   },
   "scripts/lib/metaphor-assign-data.test.ts": {
@@ -1415,7 +1415,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "3e8c23edc13b",
+    "hash": "18894590a3a3",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -1469,7 +1469,7 @@
     "reads": []
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "db9f1baab2e9",
+    "hash": "40ecd3fbaf76",
     "reads": [
       "AGENTS.md",
       "docs/meta",
@@ -1491,7 +1491,7 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "de4dadb051e2",
+    "hash": "9c386ddd05af",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
