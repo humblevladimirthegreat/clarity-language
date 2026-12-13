@@ -118,6 +118,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### leaf-sized-past-its-context
+
+- **Cause:** leaves that rewrite large test files, or that depend on a shared helper another leaf changes, run out of context or get blocked and need continuations that re-read their predecessors' files; in `lean-tests-recorded-git.md` five continuations spent 116k to 388k each (1.17M) before their first edit, with `run-queue-world.ts` carried 262k across 7 agents (low evidence: one run; sizing a leaf by the tokens of the files it rewrites, and giving a shared helper its own leaf first, is a planning rule)
+- **Estimate:** about 400k weighted tokens per run with a large test-conversion leaf, 1 retro, about 400k weighted tokens in total
+- **Fix size:** medium, a sizing and ordering rule in `docs/meta/procedures/planning.md` (a leaf's rewrite tokens, a shared helper's leaf first), perhaps backed by `token-report -- --unit-sizes`
+- **Source:** `tips-from_lean-tests-recorded-git.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
