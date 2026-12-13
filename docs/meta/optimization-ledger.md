@@ -2364,3 +2364,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /lint-test-hooks\.ts|lint-fallbacks\.ts|lint-test-git\.ts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-089 unit-worktree counts a unit's commits from its fork
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-13, `053860446`, `tips-from_lean-tests-recorded-git.md` #4
+- **Cause:** after the story's branch was rebased onto `main`, `unit-worktree merge` picked a leaf's copies of story commits whose rebase changed their patch, and conflicted; `remove` refused without `--force` for the same reason (about 160k weighted tokens and 3 critical-path minutes)
+- **Change:** `scripts/unit-worktree.ts` (`merge`, `remove` and `list` take a unit's commits since the fork its `unit-fork.json` names, less those whose change the branch holds), `scripts/unit-worktree.test.ts`, `scripts/lib/git-scenes/unit-worktree.ts`
+- **Expected:** about 160k weighted tokens and 3 critical-path minutes per run that rebases its branch while leaves are open
+- **Watch:** owners that merge a leaf after rebasing the story's branch: whether `unit-worktree merge` picks only the leaf's commits, with no `cherry-pick --abort` and no hand-made cherry-pick
+- **Harm:** a leaf commit left unpicked (one made before the fork that the branch lacks), or `remove` dropping a unit whose branch held work nobody merged
+- **Probe:** `bash /cherry-pick --abort/` or `bash /unit-worktree -- remove .*--force/`
+- **Status:** trial
+- **Runs:**
