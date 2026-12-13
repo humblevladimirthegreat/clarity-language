@@ -1,0 +1,778 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "d4b86c3b85b06951",
+  "scenes": {
+    "cases": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".claude/worktrees/story-a/.git": "gitdir: <root>/.git/worktrees/story-a\n",
+          ".claude/worktrees/story-a/a.txt": "a\n",
+          ".claude/worktrees/story-a/m.txt": "m\n",
+          ".claude/worktrees/story-a/p.txt": "p\n",
+          "a.txt": "a\n",
+          "m.txt": "m\n",
+          "p.txt": "p\n",
+          "wt/busy/.git": "gitdir: <root>/.git/worktrees/busy\n",
+          "wt/busy/a.txt": "a\n",
+          "wt/busy/m.txt": "m\n",
+          "wt/busy/p.txt": "p\n",
+          "wt/dirty/.git": "gitdir: <root>/.git/worktrees/dirty\n",
+          "wt/dirty/a.txt": "changed\n",
+          "wt/dirty/m.txt": "m\n",
+          "wt/dirty/p.txt": "p\n",
+          "wt/expired/.git": "gitdir: <root>/.git/worktrees/expired\n",
+          "wt/expired/a.txt": "a\n",
+          "wt/expired/m.txt": "m\n",
+          "wt/expired/p.txt": "p\n",
+          "wt/locked/.git": "gitdir: <root>/.git/worktrees/locked\n",
+          "wt/locked/a.txt": "a\n",
+          "wt/locked/m.txt": "m\n",
+          "wt/locked/p.txt": "p\n",
+          "wt/merged/.git": "gitdir: <root>/.git/worktrees/merged\n",
+          "wt/merged/a.txt": "a\n",
+          "wt/merged/m.txt": "m\n",
+          "wt/orphan/.git": "gitdir: <root>/.git/worktrees/orphan\n",
+          "wt/orphan/a.txt": "a\n",
+          "wt/orphan/m.txt": "m\n",
+          "wt/orphan/o.txt": "o\n",
+          "wt/orphan/p.txt": "p\n",
+          "wt/picked/.git": "gitdir: <root>/.git/worktrees/picked\n",
+          "wt/picked/a.txt": "a\n",
+          "wt/picked/m.txt": "m\n",
+          "wt/picked/p.txt": "p\n",
+          "wt/unmerged/.git": "gitdir: <root>/.git/worktrees/unmerged\n",
+          "wt/unmerged/a.txt": "a\n",
+          "wt/unmerged/m.txt": "m\n",
+          "wt/unmerged/p.txt": "p\n",
+          "wt/unmerged/u.txt": "u\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/story-a\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/run/story-a\n\nworktree <root>/wt/busy\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/busy\n\nworktree <root>/wt/dirty\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/dirty\n\nworktree <root>/wt/expired\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/expired\nlocked exp until 2000-01-01\n\nworktree <root>/wt/gone\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location\n\nworktree <root>/wt/locked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/locked\nlocked exp\n\nworktree <root>/wt/merged\nHEAD 87aafe3f984691d03fe1803e382df0c36ecb5084\nbranch refs/heads/merged\n\nworktree <root>/wt/orphan\nHEAD 90ba59ee55a957b774ffa7184a419cf694518ac5\ndetached\n\nworktree <root>/wt/picked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/picked\n\nworktree <root>/wt/unmerged\nHEAD 85569967a2625aad3bb0968228d06fa194449b2a\nbranch refs/heads/unmerged\n\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/dirty",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M a.txt\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/dirty",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/dirty",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/dirty\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/expired",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/expired",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/expired",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/expired\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "24f974f3f3be34ef85e369b31605d62661b96f84",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/merged",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/merged",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/merged",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/merged\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "87aafe3f984691d03fe1803e382df0c36ecb5084",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/orphan",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/orphan",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/orphan",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/orphan\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "90ba59ee55a957b774ffa7184a419cf694518ac5",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "cherry",
+            "main",
+            "90ba59ee55a957b774ffa7184a419cf694518ac5"
+          ],
+          "ok": true,
+          "out": "+ 90ba59ee55a957b774ffa7184a419cf694518ac5\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--contains",
+            "90ba59ee55a957b774ffa7184a419cf694518ac5",
+            "--count=1",
+            "--format=%(refname)"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/picked",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/picked",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/picked",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/picked\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "24f974f3f3be34ef85e369b31605d62661b96f84",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unmerged",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unmerged",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unmerged",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/unmerged\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "85569967a2625aad3bb0968228d06fa194449b2a",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "cherry",
+            "main",
+            "85569967a2625aad3bb0968228d06fa194449b2a"
+          ],
+          "ok": true,
+          "out": "+ 85569967a2625aad3bb0968228d06fa194449b2a\n",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/orphan",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "90ba59ee55a957b774ffa7184a419cf694518ac5",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/archive/worktrees/2000-01-01/old",
+            "90ba59ee55a957b774ffa7184a419cf694518ac5"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "unlock",
+            "<root>/wt/expired"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/expired"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "54b3aac66928e661"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "expired"
+          ],
+          "ok": true,
+          "out": "Deleted branch expired (was 24f974f).\n",
+          "tree": "e02d688d059ed475"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/merged"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e02d688d059ed475"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "merged"
+          ],
+          "ok": true,
+          "out": "Deleted branch merged (was 87aafe3).\n",
+          "tree": "9482d685b366d946"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/orphan",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "90ba59ee55a957b774ffa7184a419cf694518ac5\n",
+          "tree": "9482d685b366d946"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/archive/worktrees/2026-01-11/wt_orphan",
+            "90ba59ee55a957b774ffa7184a419cf694518ac5"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9482d685b366d946"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/orphan"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9482d685b366d946"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/picked"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3ba20a0e2db8166d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "picked"
+          ],
+          "ok": true,
+          "out": "Deleted branch picked (was 24f974f).\n",
+          "tree": "e37b498de4e58419"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/unmerged"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e37b498de4e58419"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b7db16e33e3eec61"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/archive/worktrees/"
+          ],
+          "ok": true,
+          "out": "refs/archive/worktrees/2000-01-01/old\nrefs/archive/worktrees/2026-01-11/wt_orphan\n",
+          "tree": "b7db16e33e3eec61"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "-d",
+            "refs/archive/worktrees/2000-01-01/old"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b7db16e33e3eec61"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/story-a\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/run/story-a\n\nworktree <root>/wt/busy\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/busy\n\nworktree <root>/wt/dirty\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/dirty\n\nworktree <root>/wt/locked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/locked\nlocked exp",
+          "tree": "b7db16e33e3eec61"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--list",
+            "merged",
+            "picked",
+            "unmerged",
+            "expired"
+          ],
+          "ok": true,
+          "out": "unmerged",
+          "tree": "b7db16e33e3eec61"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "refs/archive/worktrees/2026-01-11/wt_orphan"
+          ],
+          "ok": true,
+          "out": "90ba59ee55a957b774ffa7184a419cf694518ac5",
+          "tree": "b7db16e33e3eec61"
+        }
+      ]
+    },
+    "branches": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n",
+          "used/.git": "gitdir: <root>/.git/worktrees/used\n",
+          "used/a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/main\n\nworktree <root>/used\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/exp/used\n\n",
+          "tree": "16d83ffd95c0219d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/heads/unit/",
+            "refs/heads/run/",
+            "refs/heads/exp/",
+            "refs/heads/opt/"
+          ],
+          "ok": true,
+          "out": "refs/heads/exp/done\nrefs/heads/exp/open\nrefs/heads/exp/used\nrefs/heads/unit/story-a.U1\n",
+          "tree": "16d83ffd95c0219d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "refs/heads/exp/done",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "16d83ffd95c0219d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "refs/heads/exp/open",
+            "main"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "16d83ffd95c0219d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "cherry",
+            "main",
+            "refs/heads/exp/open"
+          ],
+          "ok": true,
+          "out": "+ 67350c5916ff1cd25516856b519dcf2e06218c2e\n",
+          "tree": "16d83ffd95c0219d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "exp/done"
+          ],
+          "ok": true,
+          "out": "Deleted branch exp/done (was 6490e47).\n",
+          "tree": "16d83ffd95c0219d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--list",
+            "exp/*",
+            "feature"
+          ],
+          "ok": true,
+          "out": "exp/open\n+ exp/used\n  feature",
+          "tree": "16d83ffd95c0219d"
+        }
+      ]
+    },
+    "fresh": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n",
+          "fresh/.git": "gitdir: <root>/.git/worktrees/fresh\n",
+          "fresh/a.txt": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/main\n\nworktree <root>/fresh\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/fresh\n\n",
+          "tree": "b69ca616dfdeeb60"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/fresh",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b69ca616dfdeeb60"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/fresh",
+          "args": [
+            "log",
+            "-1",
+            "--format=%ct",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "1767225600\n",
+          "tree": "b69ca616dfdeeb60"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/fresh",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git/worktrees/fresh\n",
+          "tree": "b69ca616dfdeeb60"
+        }
+      ]
+    }
+  }
+}
