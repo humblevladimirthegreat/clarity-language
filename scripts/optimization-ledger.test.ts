@@ -9,8 +9,6 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import {
   checkLedger,
   dormantChanges,
-  gitHasCommit,
-  gitIsShallow,
   LEDGER_PATH,
   main,
   openLines,
@@ -20,9 +18,9 @@ import {
   setOpportunityStatus,
   triageLines,
 } from "./optimization-ledger.ts";
-import { gitFail, mockGit } from "./lib/git-mock.ts";
+import { replay } from "./lib/git-replay.ts";
+import { SCENES } from "./lib/git-scenes/optimization-ledger.ts";
 import type { ProbeEvidence } from "./lib/ledger-probe.ts";
-import { testRepo } from "./lib/test-repo.ts";
 
 const KNOWN = new Set(["abc1234", "def5678", "1234abc"]);
 const known = (sha: string) => KNOWN.has(sha);
@@ -397,21 +395,10 @@ describe("setLedgerStatus", () => {
   });
 });
 
-describe("gitIsShallow", () => {
-  it("reads git's answer, and a failed command is not shallow", () => {
-    assert.equal(gitIsShallow("/repo", mockGit({ "rev-parse --is-shallow-repository": "true" })), true);
-    assert.equal(gitIsShallow("/repo", mockGit({ "rev-parse --is-shallow-repository": "false" })), false);
-    assert.equal(gitIsShallow("/repo", mockGit({ "rev-parse": gitFail("not a git repository") })), false);
-  });
-});
-
-describe("the git wiring", () => {
-  it("knows a commit of a real repository, and that it is not shallow", () => {
-    const dir = testRepo({ message: "x", prefix: "ledger-git-" });
-    const head = readFileSync(join(dir, ".git/refs/heads/main"), "utf8").trim();
-    assert.equal(gitHasCommit(head, dir), true);
-    assert.equal(gitHasCommit("0000000deadbeef", dir), false);
-    assert.equal(gitIsShallow(dir), false);
+describe("gitHasCommit and gitIsShallow", () => {
+  it("know the head and not a made-up commit, and read a shallow clone; a folder that is no repo is not shallow", () => {
+    assert.deepEqual(replay(SCENES, "known").result, { head: true, unknown: false, shallow: false, clone: true });
+    assert.equal(replay(SCENES, "noRepo").result, false);
   });
 });
 

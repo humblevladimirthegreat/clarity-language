@@ -1,0 +1,1332 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "3d09dd1b524d655f",
+  "scenes": {
+    "commits": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n",
+          "ok": true,
+          "out": "0967ef424bce6791893e9a57bb952f80fd536e93\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n127396180848ab53eaad4f7077b0f63fbbbaff2b\n",
+          "tree": "f99efb2e0b18bf72"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\ts.json\u0000",
+          "ok": true,
+          "out": "90f44429df6048fc6d4b6d4cacf1b9971a028154\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\té.json\u0000",
+          "ok": true,
+          "out": "f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 90f44429df6048fc6d4b6d4cacf1b9971a028154\tstories\u0000040000 tree f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\tnotes\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "bb8ada5eb7081c8a8254c4947d7290a5363217ea",
+            "-m",
+            "backlog snapshot 1"
+          ],
+          "ok": true,
+          "out": "2d9441fa5f07eead658ec7c13c83f0134d94f7c3\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "2d9441fa5f07eead658ec7c13c83f0134d94f7c3",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 2d9441fa5f07eead658ec7c13c83f0134d94f7c3\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "2d9441fa5f07eead658ec7c13c83f0134d94f7c3"
+          ],
+          "ok": true,
+          "out": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\tnotes/é.json\u0000100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\tstories/s.json\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "127396180848ab53eaad4f7077b0f63fbbbaff2b\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n0967ef424bce6791893e9a57bb952f80fd536e93\n",
+          "ok": true,
+          "out": "127396180848ab53eaad4f7077b0f63fbbbaff2b blob 5\n\"é\"\n\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761 blob 8\nnaïve\r\n\n0967ef424bce6791893e9a57bb952f80fd536e93 blob 3\n{}\n\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 2d9441fa5f07eead658ec7c13c83f0134d94f7c3\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "2d9441fa5f07eead658ec7c13c83f0134d94f7c3^{tree}"
+          ],
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n",
+          "ok": true,
+          "out": "0967ef424bce6791893e9a57bb952f80fd536e93\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n127396180848ab53eaad4f7077b0f63fbbbaff2b\n",
+          "tree": "f99efb2e0b18bf72"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\ts.json\u0000",
+          "ok": true,
+          "out": "90f44429df6048fc6d4b6d4cacf1b9971a028154\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\té.json\u0000",
+          "ok": true,
+          "out": "f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 90f44429df6048fc6d4b6d4cacf1b9971a028154\tstories\u0000040000 tree f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\tnotes\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 2d9441fa5f07eead658ec7c13c83f0134d94f7c3\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "2d9441fa5f07eead658ec7c13c83f0134d94f7c3^{tree}"
+          ],
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
+          "ok": true,
+          "out": "cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\ne8cc5f779544174a87eac5d9c75defce88f87bb3\n2ab998a237a11f3d0ec2132f40ac5f8772ab403e\n75296f556b28dfea60e3ef5c2b07edfe6daa8494\neef389b27d27e895d281256ee7233bb42d19b40a\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd\n",
+          "tree": "6eae3f5c5055117a"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob e8cc5f779544174a87eac5d9c75defce88f87bb3\ta-story.json\u0000100644 blob 2ab998a237a11f3d0ec2132f40ac5f8772ab403e\tb-story.json\u0000",
+          "ok": true,
+          "out": "9fa3ab98792c22b7e2383c02aa6e89417329c8a8\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 75296f556b28dfea60e3ef5c2b07edfe6daa8494\tsome-epic.md.json\u0000",
+          "ok": true,
+          "out": "e4dac6bc15d9c8a89ddb118de2a90ace2bb4a7fc\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob eef389b27d27e895d281256ee7233bb42d19b40a\t2026-11.json\u0000100644 blob ec5258205a6dbc7a9da13db4c19b86fb712e3dfd\t2026-12.json\u0000",
+          "ok": true,
+          "out": "97f6b1715f3378307e4995bc1e1dfd3a032810f8\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 9fa3ab98792c22b7e2383c02aa6e89417329c8a8\tstories\u0000040000 tree e4dac6bc15d9c8a89ddb118de2a90ace2bb4a7fc\tepics\u0000040000 tree 97f6b1715f3378307e4995bc1e1dfd3a032810f8\tevents\u0000100644 blob cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\tversion.json\u0000",
+          "ok": true,
+          "out": "ae7835ad774f08fb333819394d166b238b6d0f54\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "ae7835ad774f08fb333819394d166b238b6d0f54",
+            "-p",
+            "2d9441fa5f07eead658ec7c13c83f0134d94f7c3",
+            "-m",
+            "backlog snapshot 2"
+          ],
+          "ok": true,
+          "out": "f21c6b73e3ebf6c8f2be0664dd34376163ac9a67\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "f21c6b73e3ebf6c8f2be0664dd34376163ac9a67",
+            "2d9441fa5f07eead658ec7c13c83f0134d94f7c3"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state f21c6b73e3ebf6c8f2be0664dd34376163ac9a67\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "f21c6b73e3ebf6c8f2be0664dd34376163ac9a67"
+          ],
+          "ok": true,
+          "out": "100644 blob 75296f556b28dfea60e3ef5c2b07edfe6daa8494\tepics/some-epic.md.json\u0000100644 blob eef389b27d27e895d281256ee7233bb42d19b40a\tevents/2026-11.json\u0000100644 blob ec5258205a6dbc7a9da13db4c19b86fb712e3dfd\tevents/2026-12.json\u0000100644 blob e8cc5f779544174a87eac5d9c75defce88f87bb3\tstories/a-story.json\u0000100644 blob 2ab998a237a11f3d0ec2132f40ac5f8772ab403e\tstories/b-story.json\u0000100644 blob cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\tversion.json\u0000",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "75296f556b28dfea60e3ef5c2b07edfe6daa8494\neef389b27d27e895d281256ee7233bb42d19b40a\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd\ne8cc5f779544174a87eac5d9c75defce88f87bb3\n2ab998a237a11f3d0ec2132f40ac5f8772ab403e\ncd2f236b292fcc4e93b5ee45bee567045c3fdfdf\n",
+          "ok": true,
+          "out": "75296f556b28dfea60e3ef5c2b07edfe6daa8494 blob 50\n{\n  \"created\": \"2026-10-30\",\n  \"priority\": null\n}\n\neef389b27d27e895d281256ee7233bb42d19b40a blob 413\n[\n  {\n    \"at\": \"2026-11-30T23:59:59.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"a-story\",\n      \"type\": \"add\"\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a-story\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T23:59:59.500Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"type\": \"finish\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"b-story\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd blob 439\n[\n  {\n    \"at\": \"2026-12-01T00:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"type\": \"prioritize\",\n      \"value\": 1\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"some-epic.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-12-09T08:30:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"type\": \"prioritize\",\n      \"value\": 2\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"b-story\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\ne8cc5f779544174a87eac5d9c75defce88f87bb3 blob 130\n{\n  \"a\": [\n    {\n      \"b\": null,\n      \"y\": true\n    },\n    []\n  ],\n  \"empty\": {},\n  \"note\": \"naïve — two\\nlines\",\n  \"z\": 1\n}\n\n2ab998a237a11f3d0ec2132f40ac5f8772ab403e blob 41\n{\n  \"id\": \"b-story\",\n  \"state\": \"done\"\n}\n\ncd2f236b292fcc4e93b5ee45bee567045c3fdfdf blob 19\n{\n  \"version\": 3\n}\n\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state f21c6b73e3ebf6c8f2be0664dd34376163ac9a67\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "f21c6b73e3ebf6c8f2be0664dd34376163ac9a67",
+            "--",
+            "events/"
+          ],
+          "ok": true,
+          "out": "100644 blob eef389b27d27e895d281256ee7233bb42d19b40a\tevents/2026-11.json\u0000100644 blob ec5258205a6dbc7a9da13db4c19b86fb712e3dfd\tevents/2026-12.json\u0000",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "eef389b27d27e895d281256ee7233bb42d19b40a\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd\n",
+          "ok": true,
+          "out": "eef389b27d27e895d281256ee7233bb42d19b40a blob 413\n[\n  {\n    \"at\": \"2026-11-30T23:59:59.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"a-story\",\n      \"type\": \"add\"\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a-story\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T23:59:59.500Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"type\": \"finish\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"b-story\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd blob 439\n[\n  {\n    \"at\": \"2026-12-01T00:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"type\": \"prioritize\",\n      \"value\": 1\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"some-epic.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-12-09T08:30:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"type\": \"prioritize\",\n      \"value\": 2\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"b-story\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state f21c6b73e3ebf6c8f2be0664dd34376163ac9a67\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "f21c6b73e3ebf6c8f2be0664dd34376163ac9a67",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "refs/backlog/state^"
+          ],
+          "ok": true,
+          "out": "2d9441fa5f07eead658ec7c13c83f0134d94f7c3",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    },
+    "fails": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:a.md"
+          ],
+          "ok": true,
+          "out": "78981922613b2afb6025042ff6bd878ac1994e85",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD^{tree}"
+          ],
+          "ok": true,
+          "out": "1916a083dfa163cf6c9c0a417959bb15bfd9f0f3",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "78981922613b2afb6025042ff6bd878ac1994e85"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 78981922613b2afb6025042ff6bd878ac1994e85\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "78981922613b2afb6025042ff6bd878ac1994e85^{tree}"
+          ],
+          "ok": false,
+          "out": "error: 78981922613b2afb6025042ff6bd878ac1994e85^{tree}: expected tree type, but the object dereferences to blob type\nfatal: Needed a single revision",
+          "reason": "no-such-ref",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "78981922613b2afb6025042ff6bd878ac1994e85",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "1916a083dfa163cf6c9c0a417959bb15bfd9f0f3"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 1916a083dfa163cf6c9c0a417959bb15bfd9f0f3\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "1916a083dfa163cf6c9c0a417959bb15bfd9f0f3^{tree}"
+          ],
+          "ok": true,
+          "out": "1916a083dfa163cf6c9c0a417959bb15bfd9f0f3\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n",
+          "ok": true,
+          "out": "0967ef424bce6791893e9a57bb952f80fd536e93\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n127396180848ab53eaad4f7077b0f63fbbbaff2b\n",
+          "tree": "f99efb2e0b18bf72"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\ts.json\u0000",
+          "ok": true,
+          "out": "90f44429df6048fc6d4b6d4cacf1b9971a028154\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\té.json\u0000",
+          "ok": true,
+          "out": "f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 90f44429df6048fc6d4b6d4cacf1b9971a028154\tstories\u0000040000 tree f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\tnotes\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "bb8ada5eb7081c8a8254c4947d7290a5363217ea",
+            "-p",
+            "1916a083dfa163cf6c9c0a417959bb15bfd9f0f3",
+            "-m",
+            "never"
+          ],
+          "ok": false,
+          "out": "fatal: 1916a083dfa163cf6c9c0a417959bb15bfd9f0f3 is not a valid 'commit' object",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "1916a083dfa163cf6c9c0a417959bb15bfd9f0f3",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "-d",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n",
+          "ok": true,
+          "out": "0967ef424bce6791893e9a57bb952f80fd536e93\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n127396180848ab53eaad4f7077b0f63fbbbaff2b\n",
+          "tree": "f99efb2e0b18bf72"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\ts.json\u0000",
+          "ok": true,
+          "out": "90f44429df6048fc6d4b6d4cacf1b9971a028154\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\té.json\u0000",
+          "ok": true,
+          "out": "f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 90f44429df6048fc6d4b6d4cacf1b9971a028154\tstories\u0000040000 tree f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\tnotes\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "bb8ada5eb7081c8a8254c4947d7290a5363217ea",
+            "-m",
+            "never"
+          ],
+          "ok": true,
+          "out": "6263816b05fdf8023288a658a68a6dd9d6d07f3c\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "6263816b05fdf8023288a658a68a6dd9d6d07f3c",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": false,
+          "out": "fatal: update_ref failed for ref 'refs/backlog/state': cannot lock ref 'refs/backlog/state': Unable to create '<root>/.git/refs/backlog/state.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n",
+          "ok": true,
+          "out": "0967ef424bce6791893e9a57bb952f80fd536e93\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n127396180848ab53eaad4f7077b0f63fbbbaff2b\n",
+          "tree": "f99efb2e0b18bf72"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\ts.json\u0000",
+          "ok": true,
+          "out": "90f44429df6048fc6d4b6d4cacf1b9971a028154\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\té.json\u0000",
+          "ok": true,
+          "out": "f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 90f44429df6048fc6d4b6d4cacf1b9971a028154\tstories\u0000040000 tree f4c5c2262c36f0a9c80877ed31bd6f5f659c7c41\tnotes\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "ok": true,
+          "out": "bb8ada5eb7081c8a8254c4947d7290a5363217ea\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "bb8ada5eb7081c8a8254c4947d7290a5363217ea",
+            "-m",
+            "backlog snapshot"
+          ],
+          "ok": true,
+          "out": "cb6e36c41d95c2c441ee1b4671248c16984d2965\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "cb6e36c41d95c2c441ee1b4671248c16984d2965",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "refs/backlog/state:version.json"
+          ],
+          "ok": true,
+          "out": "0967ef424bce6791893e9a57bb952f80fd536e93",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state cb6e36c41d95c2c441ee1b4671248c16984d2965\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "cb6e36c41d95c2c441ee1b4671248c16984d2965"
+          ],
+          "ok": true,
+          "out": "100644 blob 127396180848ab53eaad4f7077b0f63fbbbaff2b\tnotes/é.json\u0000100644 blob d1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\tstories/s.json\u0000100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tversion.json\u0000",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "127396180848ab53eaad4f7077b0f63fbbbaff2b\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761\n0967ef424bce6791893e9a57bb952f80fd536e93\n",
+          "ok": true,
+          "out": "127396180848ab53eaad4f7077b0f63fbbbaff2b blob 5\n\"é\"\n\nd1d8a7b51cdb7d07f340dfd0dfc986aa7155f761 blob 8\nnaïve\r\n\n0967ef424bce6791893e9a57bb952f80fd536e93 missing\n",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "remote": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref refs/backlog/state",
+          "reason": "no-such-ref",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
+          "ok": true,
+          "out": "cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\ne8cc5f779544174a87eac5d9c75defce88f87bb3\nf07e98a84b13a4eb3f603369e38a93b2c22bb8b6\n75296f556b28dfea60e3ef5c2b07edfe6daa8494\n565923c7687623affd8709eed9d3a0f3d4405669\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd\n",
+          "tree": "9b469927f0456055"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob e8cc5f779544174a87eac5d9c75defce88f87bb3\ta-story.json\u0000100644 blob f07e98a84b13a4eb3f603369e38a93b2c22bb8b6\tb-story.json\u0000",
+          "ok": true,
+          "out": "4774ad13b602526fb3e0bdc3d2654ca5bce951c4\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 75296f556b28dfea60e3ef5c2b07edfe6daa8494\tsome-epic.md.json\u0000",
+          "ok": true,
+          "out": "e4dac6bc15d9c8a89ddb118de2a90ace2bb4a7fc\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 565923c7687623affd8709eed9d3a0f3d4405669\t2026-11.json\u0000100644 blob ec5258205a6dbc7a9da13db4c19b86fb712e3dfd\t2026-12.json\u0000",
+          "ok": true,
+          "out": "36b1759276d9b08831ca3d0d2c5d3b2bbadd7401\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 4774ad13b602526fb3e0bdc3d2654ca5bce951c4\tstories\u0000040000 tree e4dac6bc15d9c8a89ddb118de2a90ace2bb4a7fc\tepics\u0000040000 tree 36b1759276d9b08831ca3d0d2c5d3b2bbadd7401\tevents\u0000100644 blob cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\tversion.json\u0000",
+          "ok": true,
+          "out": "1df9d62f469d92e74a7128d2883b6e377d5fdf7b\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "1df9d62f469d92e74a7128d2883b6e377d5fdf7b",
+            "-m",
+            "backlog snapshot 1"
+          ],
+          "ok": true,
+          "out": "a210aa713845ade8265d64c8e661f0e1c0e5ab8e\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "a210aa713845ade8265d64c8e661f0e1c0e5ab8e",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "a210aa713845ade8265d64c8e661f0e1c0e5ab8e",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "-d",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
+          "ok": true,
+          "out": "cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\ne8cc5f779544174a87eac5d9c75defce88f87bb3\n2ab998a237a11f3d0ec2132f40ac5f8772ab403e\n75296f556b28dfea60e3ef5c2b07edfe6daa8494\neef389b27d27e895d281256ee7233bb42d19b40a\nec5258205a6dbc7a9da13db4c19b86fb712e3dfd\n",
+          "tree": "6eae3f5c5055117a"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob e8cc5f779544174a87eac5d9c75defce88f87bb3\ta-story.json\u0000100644 blob 2ab998a237a11f3d0ec2132f40ac5f8772ab403e\tb-story.json\u0000",
+          "ok": true,
+          "out": "9fa3ab98792c22b7e2383c02aa6e89417329c8a8\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 75296f556b28dfea60e3ef5c2b07edfe6daa8494\tsome-epic.md.json\u0000",
+          "ok": true,
+          "out": "e4dac6bc15d9c8a89ddb118de2a90ace2bb4a7fc\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob eef389b27d27e895d281256ee7233bb42d19b40a\t2026-11.json\u0000100644 blob ec5258205a6dbc7a9da13db4c19b86fb712e3dfd\t2026-12.json\u0000",
+          "ok": true,
+          "out": "97f6b1715f3378307e4995bc1e1dfd3a032810f8\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 9fa3ab98792c22b7e2383c02aa6e89417329c8a8\tstories\u0000040000 tree e4dac6bc15d9c8a89ddb118de2a90ace2bb4a7fc\tepics\u0000040000 tree 97f6b1715f3378307e4995bc1e1dfd3a032810f8\tevents\u0000100644 blob cd2f236b292fcc4e93b5ee45bee567045c3fdfdf\tversion.json\u0000",
+          "ok": true,
+          "out": "ae7835ad774f08fb333819394d166b238b6d0f54\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "ae7835ad774f08fb333819394d166b238b6d0f54",
+            "-m",
+            "elsewhere"
+          ],
+          "ok": true,
+          "out": "b315a2d86306bea4ac8b279d442104fed54cc428\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "b315a2d86306bea4ac8b279d442104fed54cc428",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "To <origin>\n ! [rejected]        refs/backlog/state -> refs/backlog/state (non-fast-forward)\nerror: failed to push some refs to '<origin>'\nhint: Updates were rejected because a pushed branch tip is behind its remote\nhint: counterpart. If you want to integrate the remote changes, use 'git pull'\nhint: before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "From <origin>\n ! [rejected] refs/backlog/state -> refs/backlog/state  (non-fast-forward)",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "b315a2d86306bea4ac8b279d442104fed54cc428",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    }
+  }
+}

@@ -182,8 +182,14 @@ export function textMerge(basePath: string, oursPath: string, theirsPath: string
 /**
  * Runs a driver: reads `%O %A %B` from `argv`, merges their texts with `merge` (null to fall back to git's text merge),
  * writes the result to `%A`, and returns the exit code: 0 clean, 1 on a conflict (a bad argument ends the run with 2).
+ * `run` is the git the fallback runs.
  */
-export function runDriver(name: string, argv: readonly string[], merge: (base: string, ours: string, theirs: string) => { text: string; conflict: boolean } | null): number {
+export function runDriver(
+  name: string,
+  argv: readonly string[],
+  merge: (base: string, ours: string, theirs: string) => { text: string; conflict: boolean } | null,
+  run: GitRun = gitRaw,
+): number {
   const cli = defineCli({
     summary: `The ${name} merge driver, which git runs with the three versions of a file; writes the merge to OURS.`,
     args: [
@@ -197,7 +203,7 @@ export function runDriver(name: string, argv: readonly string[], merge: (base: s
   const { args } = cli.parse(argv);
   const { BASE: basePath, OURS: oursPath, THEIRS: theirsPath } = args;
   const read = (path: string) => readFileSync(path, "utf8");
-  const result = merge(read(basePath), read(oursPath), read(theirsPath)) ?? textMerge(basePath, oursPath, theirsPath);
+  const result = merge(read(basePath), read(oursPath), read(theirsPath)) ?? textMerge(basePath, oursPath, theirsPath, run);
   writeFileSync(oursPath, result.text);
   return result.conflict ? 1 : 0;
 }

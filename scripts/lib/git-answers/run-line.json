@@ -1,0 +1,106 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "a36e186069f4f32b",
+  "scenes": {
+    "session": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "start\n",
+          "src/a.ts": "export const a = 1;\nexport const b = 2;\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "HEAD~1..HEAD"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "fa7446db3ba341a0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "HEAD~1",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "diff --git a/src/a.ts b/src/a.ts\nnew file mode 100644\nindex 0000000..72ab60e\n--- /dev/null\n+++ b/src/a.ts\n@@ -0,0 +1,2 @@\n+export const a = 1;\n+export const b = 2;",
+          "tree": "fa7446db3ba341a0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "HEAD~1",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "\u001b[1mdiff --git a/src/a.ts b/src/a.ts\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..72ab60e\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/src/a.ts\u001b[m\n\u001b[36m@@ -0,0 +1,2 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mexport const a = 1;\u001b[m\n\u001b[32m+\u001b[m\u001b[32mexport const b = 2;\u001b[m",
+          "tree": "fa7446db3ba341a0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "nosuch..HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'nosuch..HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "fa7446db3ba341a0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "nosuch",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'nosuch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "fa7446db3ba341a0"
+        }
+      ]
+    }
+  }
+}

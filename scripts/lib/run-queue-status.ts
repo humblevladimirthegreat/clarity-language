@@ -12,6 +12,7 @@ import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { phaseCapOf } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { parallelEpic } from "./run-queue-slots.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
@@ -220,10 +221,10 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
 /**
  * The open top-level items by priority, each with its open stories, and the ledger's open opportunities. Each story's
  * state is read from the store of `backlog.root` once, so a record that does not parse throws the store's error, which
- * names the record.
+ * names the record. `run` answers the `next` pick's age of an item with no `created` (real git when left out).
  */
-export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): BacklogView {
-  return viewOf(backlog, ledgerFile, storeReads(backlog.root));
+export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH, run: GitRun = git): BacklogView {
+  return viewOf(backlog, ledgerFile, storeReads(backlog.root), run);
 }
 
 /**
@@ -247,7 +248,7 @@ function epicSpend(backlog: Backlog, reads: StoreReads): Map<string, { usd: numb
 }
 
 /** `backlogView` over the store as `reads` gives it, so a caller that has read it does not read it again. */
-function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): BacklogView {
+function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads, run: GitRun = git): BacklogView {
   const spend = epicSpend(backlog, reads);
   const items = openItems(backlog).map(
     (item): BacklogItemView => ({
@@ -263,7 +264,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );
-  return { items, opportunities: openOpportunities(ledgerFile), next: nextViews(backlog, reads) };
+  return { items, opportunities: openOpportunities(ledgerFile), next: nextViews(backlog, reads, run) };
 }
 
 /**
@@ -272,9 +273,9 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
  * lock, since the backlog view reads none. A pick now that starts nothing is left out; a story in a slot keeps its line
  * with `id` null.
  */
-function nextViews(backlog: Backlog, reads: StoreReads): NextView[] {
+function nextViews(backlog: Backlog, reads: StoreReads, run: GitRun): NextView[] {
   const stateOf = (s: Story) => reads.stateOf(s.id);
-  const cases = whenEachEnds(backlog, underWayOf(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root) });
+  const cases = whenEachEnds(backlog, underWayOf(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root), git: run });
   return cases.flatMap((c): NextView[] => {
     const id = c.kind !== "stopped" && c.pick.kind === "story" ? c.pick.story.id : null;
     if (c.kind === "now") return id === null ? [] : [{ ends: null, id }];

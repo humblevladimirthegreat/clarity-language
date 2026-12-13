@@ -1,82 +1,28 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
-import { type StoryFile, storyFileText } from "./backlog-files.ts";
+import { loadBacklog } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { forgetStore, stateOf } from "./backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedSessionBuild, seedRoot } from "./backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedSessionBuild } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
+import { replayAsync } from "./git-replay.ts";
+import { args, fakes, inEpic, lone, noGit, put, putEpic, SCENES, type StorySpec } from "./git-scenes/run-story-session.ts";
+import { STORIES_DIR, storyId } from "./plan-paths.ts";
 import { makeWorktree, worktreePath } from "./run-queue-procs.ts";
 import { claimOf } from "./run-story-claim.ts";
-import { sessionBuild, type SessionBuildArgs, type SessionBuildDeps, sessionId } from "./run-story-session.ts";
+import { sessionBuild, sessionId } from "./run-story-session.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-
-type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
-
-/** A story of epic `e.md`, ready (todo, priority 1). */
-function inEpic(id: string, spec: StorySpec = {}): Story {
-  const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" } as Story;
-}
-
-const lone = (id: string, spec: StorySpec = {}): Story => inEpic(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
-
-/** Writes each story's file and seeds the store of `root` with a record per story, in its state of `states` (else one phase). */
-function put(root: MainCheckout, list: Story[], states: Record<string, StoryState> = {}): void {
-  for (const story of list) {
-    const done = story.status === "done";
-    const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...story, done } as unknown as StoryFile));
-  }
-  const fill = (s: Story): StoryState => states[s.id] ?? (s.status === "running" ? { phases: ["1"], phase: "1" } : {});
-  seedRoot(root, list, Object.fromEntries(list.map((s) => [s.id, fill(s)])), Object.fromEntries(readdirSync(join(root, EPICS_DIR)).map((n) => [n, 1])));
-}
-
-type World = { deps: SessionBuildDeps; lines: string[]; made: string[]; costs: string[] };
-
-/** Fakes: a worktree made by making its folder, packages in step, no doctor line, a reading of 40, session `s1`. */
-function fakes(root: MainCheckout, over: Partial<SessionBuildDeps> = {}): World {
-  const lines: string[] = [];
-  const made: string[] = [];
-  const costs: string[] = [];
-  const deps: SessionBuildDeps = {
-    // No local run branch and no handoff on one, for the launch checks and the footprint.
-    git: mockGit({ "for-each-ref": "", show: gitFail("fatal: invalid object name", "no-such-ref") }),
-    makeWorktree: (id) => {
-      made.push(id);
-      mkdirSync(worktreePath(id, root), { recursive: true });
-      writeFileSync(join(worktreePath(id, root), ".git"), "gitdir: elsewhere\n");
-      return { ok: true, out: "" };
-    },
-    sync: async () => null,
-    doctor: () => [],
-    reading: () => ({ used: 40, resets_at: null }),
-    session: () => "s1",
-    cost: (id) => void costs.push(id),
-    now: () => new Date("2026-12-11T12:00:00Z"),
-    log: (line) => void lines.push(line),
-    claimRead: { projects: join(root, "no-projects") },
-    ...over,
-  };
-  return { deps, lines, made, costs };
-}
-
-const args = (id: string, spec: Partial<SessionBuildArgs> = {}): SessionBuildArgs => ({ mode: "session", id, action: "claim", force: null, paths: [], ...spec });
 
 describe("run-story --session", () => {
   let root: MainCheckout;
 
   beforeEach(() => {
     root = tempCheckout("run-story-session-");
-    mkdirSync(join(root, EPICS_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_DIR, "e.md"), "# e.md\n\n**Status:** READY\n\n## Problem\n");
+    putEpic(root);
   });
 
   afterEach(() => {
@@ -120,20 +66,13 @@ describe("run-story --session", () => {
   it("keeps a run worktree already at the path, and its work: no second worktree add", async () => {
     put(root, [lone("k")]);
     const wt = worktreePath("k", root);
-    // git's worktree add: it makes the folder, with the `.git` file pointing at the main checkout's entry for it.
-    const run = mockGit({
-      "worktree add": () => {
-        mkdirSync(wt, { recursive: true });
-        writeFileSync(join(wt, ".git"), `gitdir: ${root}/.git/worktrees/k\n`);
-        return "HEAD is now at 1a76eef base";
-      },
-    });
-    assert.ok(makeWorktree("k", root, "run/k", "main", run).ok);
+    // The folder git's worktree add leaves, with the `.git` file pointing at the main checkout's entry for it.
+    mkdirSync(wt, { recursive: true });
+    writeFileSync(join(wt, ".git"), `gitdir: ${root}/.git/worktrees/k\n`);
     writeFileSync(join(wt, "work.txt"), "kept\n");
-    const w = fakes(root, { makeWorktree: (id) => makeWorktree(id, root, "run/k", "main", run) });
+    const w = fakes(root, { makeWorktree: (id) => makeWorktree(id, root, "run/k", "main", noGit) });
     assert.equal(await sessionBuild(root, args("k"), w.deps), 0, w.lines.join("\n"));
     assert.ok(existsSync(join(wt, "work.txt")));
-    assert.deepEqual(gitCalls(run), [`worktree add --no-track -b run/k ${wt} main`]);
   });
 
   /** Stories of each kind under way beside `c`, of epic `e.md`: `a` fired in the cloud, `b` stopped, `d` a held launch, and `r` a refill when `refill`. */
@@ -175,21 +114,6 @@ describe("run-story --session", () => {
     assert.match(w.lines[0]!, /c claimed by force beside a, b, d \(the user says b is idle\)/);
   });
 
-  it("--footprint prints each overlap with a story under way, and exits 0 with or without one", async () => {
-    put(root, [lone("a"), lone("o", { status: "running" }), lone("p", { status: "running" })]);
-    const handoff = join(worktreePath("o", root), "docs", "plans", "active", "o.md");
-    mkdirSync(join(handoff, ".."), { recursive: true });
-    writeFileSync(handoff, "# o\n\n## Work map\n\n- `scripts/x.ts`\n\n## Clusters left\n\n1. `docs/meta/y.md`\n");
-    // `p` has no run worktree: its handoff is read from `origin/run/p`, as its local branch has none.
-    const pHandoff = "show origin/run/p:docs/plans/active/p.md";
-    const git = mockGit({ [pHandoff]: "# p\n\n## Work map\n\n- `scripts/w.ts`\n", show: gitFail("fatal: invalid object name", "no-such-ref") });
-    const w = fakes(root, { git });
-    assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/x.ts", "scripts/w.ts", "scripts/z.ts"] }), w.deps), 0);
-    assert.equal(await sessionBuild(root, args("a", { action: "footprint", paths: ["scripts/z.ts"] }), w.deps), 0);
-    assert.deepEqual(w.lines, ["run-story: a footprint overlaps o: scripts/x.ts", "run-story: a footprint overlaps p: scripts/w.ts", "run-story: a footprint overlaps no story under way"]);
-    assert.deepEqual(gitCalls(git), Array(2).fill(["show run/p:docs/plans/active/p.md", pHandoff]).flat());
-  });
-
   it("--stop keeps the claim and records the cost, --again adds a session, --release drops the claim at its phase", async () => {
     put(root, [lone("a", { status: "running" })], { a: { phases: ["1"], phase: "1", rest: true } });
     seedSessionBuild(root, "a", { sessions: ["s1"] });
@@ -227,4 +151,16 @@ describe("run-story --session's session id", () => {
     }
   });
 
+});
+
+describe("run-story --session --footprint", () => {
+  it("prints each overlap with a story under way, from its run worktree or else origin/run/<id>, and exits 0 with or without one", async () => {
+    const { result } = await replayAsync(SCENES, "footprint");
+    const show = ["show run/p:docs/plans/active/p.md", "show origin/run/p:docs/plans/active/p.md"];
+    assert.deepEqual(result, {
+      codes: [0, 0],
+      lines: ["run-story: a footprint overlaps o: scripts/x.ts", "run-story: a footprint overlaps p: scripts/w.ts", "run-story: a footprint overlaps no story under way"],
+      calls: [...show, ...show],
+    });
+  });
 });

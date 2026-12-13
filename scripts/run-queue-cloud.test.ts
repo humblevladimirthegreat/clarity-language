@@ -9,6 +9,8 @@ import { openBranchStore, recordOfBranchFile } from "./lib/backlog-store-branch.
 import { provideStore } from "./lib/backlog-store-for.ts";
 import { PLANS_ACTIVE_DIR, runLogFile, runRecordFile, storyId } from "./lib/plan-paths.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
+import { replayAsync } from "./lib/git-replay.ts";
+import { REFUSAL, SCENES } from "./lib/git-scenes/run-queue-cloud.ts";
 import { QueueRun } from "./run-queue.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES } from "./lib/run-queue-modes.ts";
 import { handoffWith, quietRun, storyOf, world, type World, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
@@ -122,13 +124,12 @@ describe("run-queue single story", () => {
   });
 
   it("retries a failed push at the end and exits 1 when it still fails", async () => {
-    const w = world(["alpha"]);
-    w.gitHook = (_cwd, args) => (args[0] === "push" ? { ok: false, out: "fatal: unable to access origin\nmore", reason: "other" } : null);
-    const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
-    assert.equal(exit, 1);
-    assert.equal(w.story("alpha").status, "finishing");
-    assert.deepEqual(w.pauses.filter((ms) => ms === PUSH_PAUSE_MS).length, PUSH_RETRIES);
-    assert.ok(w.lines.includes("run-queue: push failed: fatal: unable to access origin"));
+    const { result: r } = await replayAsync(SCENES, "pushRefused");
+    assert.equal(r.exit, 1);
+    assert.equal(r.w.story("alpha").status, "finishing");
+    assert.deepEqual(r.w.pauses.filter((ms) => ms === PUSH_PAUSE_MS).length, PUSH_RETRIES);
+    const failed = r.w.lines.filter((l) => l.startsWith("run-queue: push failed")).map((l) => l.trimEnd());
+    assert.deepEqual(failed, Array<string>(3 + 1 + PUSH_RETRIES).fill(`run-queue: push failed: remote: ${REFUSAL}`), "the take-up's, each phase's, then the end's and its retries, each naming git's first line");
   });
 });
 

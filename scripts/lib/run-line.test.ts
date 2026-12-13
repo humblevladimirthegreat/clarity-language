@@ -6,11 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { KindLines, LineKind } from "./git-line-stats.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/run-line.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { endFields, startFields } from "./run-line.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { commitFiles, testRepo } from "./test-repo.ts";
 
 describe("run line fields", () => {
   const story = (root: string, dir: string, id: string, front: Record<string, unknown>) => {
@@ -28,42 +29,24 @@ describe("run line fields", () => {
     assert.deepEqual(startFields(root, "opt-open-one", "optimization-applier"), { schema: 2, role: "optimization-applier", story: "open-one", epic: "big-epic" });
   });
 
-  const sessionEnd = (git: ReturnType<typeof mockGit>, headStart: string | null, extra: Record<string, unknown> = {}) => {
-    const projects = mkdtempSync(join(tmpdir(), "run-line-projects-"));
-    const start = new Date("2026-01-01T00:00:00Z");
-    const end = new Date("2026-01-01T00:01:30Z");
-    return endFields({ cwd: "/repo", session: "00000000-0000-4000-8000-000000000000", start, end, headStart, headEnd: "e".repeat(40), mainRoot: projects, projects, git, ...extra });
-  };
-  const diffText = "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -0,0 +1,2 @@\n+a\n+b\n";
-
   it("counts the session's wall time, commits and lines; no agents when no project folder holds it", () => {
-    const run = mockGit({ "rev-list": "1", "-c": diffText });
-    const fields = sessionEnd(run, "s".repeat(40));
-    assert.equal(fields["wall_ms"], 90_000);
-    assert.equal(fields["commits"], 1);
-    assert.equal((fields["lines"] as Record<LineKind, KindLines>).code.added, 2);
-    assert.equal("agents" in fields, false);
-    assert.equal("heavy_wait_ms" in fields, false);
-    assert.equal(gitCalls(run)[0], `rev-list --count ${"s".repeat(40)}..${"e".repeat(40)}`);
-    assert.equal(gitCalls(run).length, 3);
+    const { work } = replay(SCENES, "session").result;
+    assert.equal(work.fields["wall_ms"], 90_000);
+    assert.equal(work.fields["commits"], 1);
+    assert.equal((work.fields["lines"] as Record<LineKind, KindLines>).code.added, 2);
+    assert.equal("agents" in work.fields, false);
+    assert.equal("heavy_wait_ms" in work.fields, false);
+    assert.equal(work.calls[0], "rev-list --count HEAD~1..HEAD");
+    assert.equal(work.calls.length, 3);
   });
 
   it("asks git nothing without a start head, and leaves out what git cannot answer", () => {
-    const none = mockGit();
-    assert.deepEqual(sessionEnd(none, null), { wall_ms: 90_000 });
-    assert.deepEqual(gitCalls(none), []);
-    const failing = mockGit({ "rev-list": gitFail("bad revision"), "-c": gitFail("bad revision") });
-    assert.deepEqual(sessionEnd(failing, "s".repeat(40)), { wall_ms: 90_000 });
-    assert.deepEqual(sessionEnd(mockGit({ "rev-list": "many", "-c": gitFail("x") }), "s".repeat(40)), { wall_ms: 90_000 });
-  });
-
-  it("reads a real repo's commits and lines", () => {
-    const dir = testRepo({ files: { "README.md": "start\n" }, message: "start" });
-    commitFiles(dir, { "src/a.ts": "export const a = 1;\nexport const b = 2;\n" }, "work");
+    const { noStart, unknown } = replay(SCENES, "session").result;
+    assert.deepEqual(noStart, { fields: { wall_ms: 90_000 }, calls: [] });
+    assert.deepEqual(unknown.fields, { wall_ms: 90_000 });
+    // `rev-list --count` prints a number whenever it succeeds: a count that is no number is no scene's.
     const projects = mkdtempSync(join(tmpdir(), "run-line-projects-"));
-    // The heads by name: git reads them as it reads the hashes `gitHead` gives, which git-line-stats.test.ts reads for real.
-    const fields = endFields({ cwd: dir, session: "s", start: new Date(0), end: new Date(1000), headStart: "HEAD~1", headEnd: "HEAD", mainRoot: dir, projects });
-    assert.equal(fields["commits"], 1);
-    assert.equal((fields["lines"] as Record<LineKind, KindLines>).code.added, 2);
+    const fields = endFields({ cwd: "/repo", session: "s", start: new Date(0), end: new Date(1000), headStart: "HEAD~1", headEnd: "HEAD", mainRoot: projects, projects, git: mockGit({ "rev-list": "many", "-c": gitFail("x") }) });
+    assert.deepEqual(fields, { wall_ms: 1000 });
   });
 });

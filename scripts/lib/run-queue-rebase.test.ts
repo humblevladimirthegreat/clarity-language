@@ -1,95 +1,43 @@
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { QueueRun } from "../run-queue.ts";
-import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { resultPath } from "./run-queue-procs.ts";
-import { type GitResult } from "./git-run.ts";
-import { world, type World } from "./run-queue-world.ts";
-import { seedState } from "./backlog-store-seed.ts";
+import { replayAsync } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/run-queue-rebase.ts";
+import { type World } from "./run-queue-world.ts";
 import { stopOf } from "./run-queue-life.ts";
 
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
-  /**
-   * A world whose story alpha is at `finishing`, its worktree made; `git` answers a git call first, and `merger` is the
-   * run-merger's result file. `rebase` rebases as the merge does.
-   */
-  function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; tr: QueueRun; rebase: () => Promise<string[]> } {
-    const w = world(["alpha"]);
-    const wt = w.deps.worktree("alpha");
-    seedState(w.root, "alpha", {}, "finishing");
-    mkdirSync(wt, { recursive: true });
-    w.gitHook = (cwd, args) => git(cwd, args.join(" "));
-    const agent = w.deps.agent;
-    w.deps.agent = async (launch) => {
-      const run = await agent(launch);
-      return launch.role === "run-merger" ? { ...run, result: merger } : run;
-    };
-    const tr = new QueueRun(w.deps, { resume: false });
-    return { w, wt, tr, rebase: () => rebaseOntoMain(tr, "alpha", wt, "rebase") };
-  }
-
   const mergers = (w: World) => w.agents.filter((a) => a.role === "run-merger").length;
 
   it("bug E: stops with git's message when merge-base fails, before any diff or rebase", async () => {
-    const calls: string[] = [];
-    const { w, rebase } = rebasing((_cwd, line) => {
-      calls.push(line);
-      return line === "merge-base main HEAD" ? { ok: false, out: "fatal: Not a valid object name main", reason: "no-such-ref" } : null;
-    });
-    await assert.rejects(rebase(), /Not a valid object name main/);
-    assert.ok(!calls.some((c) => c.startsWith("diff") || c.startsWith("rebase")));
-    assert.equal(mergers(w), 0);
+    const { result } = await replayAsync(SCENES, "noMain");
+    assert.match(result.error!.message, /fatal: Not a valid object name main/);
+    assert.deepEqual(result.calls, ["merge-base main HEAD"]);
+    assert.equal(mergers(result.w), 0);
   });
 
   it("bug E: stops with git's message when the diff of main fails", async () => {
-    const { rebase } = rebasing((_cwd, line) => (line.startsWith("diff") ? { ok: false, out: "fatal: bad revision 'abc123'", reason: "no-such-ref" } : null));
-    await assert.rejects(rebase(), /bad revision 'abc123'/);
+    const { result } = await replayAsync(SCENES, "foreignBase");
+    assert.match(result.error!.message, /fatal: bad object [0-9a-f]{40}/);
   });
 
   it("bug E: aborts and records a story stop with git's message on a rebase refused for a dirty tree, without the run merger", async () => {
-    const calls: string[] = [];
-    const { w, tr, rebase } = rebasing((_cwd, line) => {
-      calls.push(line);
-      return line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null;
-    });
-    const stops: unknown[][] = [];
-    const stop = tr.stop.bind(tr);
-    tr.stop = (...args: Parameters<typeof stop>) => {
-      stops.push(args);
-      return stop(...args);
-    };
-    await assert.rejects(rebase(), /cannot rebase: You have unstaged changes/);
-    assert.ok(calls.includes("rebase --abort"));
-    assert.equal(mergers(w), 0);
-    assert.deepEqual(stops.map((c) => c[2]), ["story"], "a refused rebase stops its own story only");
-    assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
+    const { result: dirty } = await replayAsync(SCENES, "dirty");
+    assert.match(dirty.error!.message, /cannot rebase: You have unstaged changes/);
+    assert.ok(dirty.calls.includes("rebase --abort"));
+    assert.equal(mergers(dirty.w), 0);
+    assert.deepEqual(dirty.stops, ["story"], "a refused rebase stops its own story only");
+    assert.match(stopOf(dirty.w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
   });
 
-  it("bug E: reads main's changed paths with git diff -z, and hands a conflict to the run merger, whose result may carry keys it does not know", async () => {
-    const { w, rebase } = rebasing(
-      (_cwd, line) => {
-        if (line === "merge-base main HEAD") return { ok: true, out: "abc123" };
-        if (line === "diff --name-only -z abc123 main") return { ok: true, out: "docs/a b.md\0scripts/x.ts\0" };
-        return line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null;
-      },
-      { outcome: "rebased", note: "kept both", files: ["a.ts"] },
-    );
-    assert.deepEqual(await rebase(), ["docs/a b.md", "scripts/x.ts"], "main's changed paths, read with git diff -z");
-    assert.equal(mergers(w), 1);
-    assert.ok(!w.lines.some((l) => l.includes("STOPPED")));
-  });
-
-  const conflict = (_cwd: string, line: string): GitResult | null => (line === "rebase main" ? { ok: false, out: "CONFLICT (content): Merge conflict in a.ts", reason: "conflict" } : null);
-
-  it("bug E: stops on a conflict the run merger could not settle, with its note", async () => {
-    await assert.rejects(rebasing(conflict, { outcome: "stopped", note: "both sides rewrote a.ts" }).rebase(), /needs the user: both sides rewrote a\.ts/);
-  });
-
-  it("stops naming the result file and the issue paths when the run merger's result does not parse", async () => {
-    const { wt, rebase } = rebasing(conflict, { outcome: "done", note: 3 });
-    const file = resultPath(wt, { id: "alpha", role: "run-merger" });
-    await assert.rejects(rebase(), (e: Error) => e.message.includes(file) && /outcome/.test(e.message) && /note/.test(e.message));
+  it("bug E: reads main's changed paths with git diff -z, hands a conflict to the run merger, and stops when it could not settle it or its result does not parse", async () => {
+    const { rebased, stopped, unparsed } = (await replayAsync(SCENES, "conflict")).result;
+    assert.deepEqual(rebased.changed, ["a.ts", "docs/a b.md", "scripts/x.ts"], "main's changed paths, read with git diff -z, the merger's unknown key let through");
+    assert.equal(mergers(rebased.w), 1);
+    assert.ok(!rebased.w.lines.some((l) => l.includes("STOPPED")));
+    assert.match(stopped.error!.message, /needs the user: both sides rewrote a\.ts/);
+    const file = resultPath(unparsed.wt, { id: "alpha", role: "run-merger" });
+    assert.ok(unparsed.error!.message.includes(file) && /outcome/.test(unparsed.error!.message) && /note/.test(unparsed.error!.message));
   });
 });

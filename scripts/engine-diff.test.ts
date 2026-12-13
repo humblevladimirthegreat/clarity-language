@@ -1,12 +1,13 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commitsSince, gitTreeState, substituteLetter, waitForParentLock } from "./engine-diff.js";
-import { gitCalls, gitFail, mockGit } from "./lib/git-mock.ts";
+import { substituteLetter, waitForParentLock } from "./engine-diff.js";
+import { replay } from "./lib/git-replay.ts";
+import { SCENES as GIT, writeRecordIn } from "./lib/git-scenes/engine-diff.ts";
 import {
   compact,
   dealShares,
@@ -27,12 +28,10 @@ import {
   summarize,
   textValue,
   toSaved,
-  unitRecord,
-  unitRecordPath,
   type EngineRecords,
 } from "./lib/engine-diff-record.js";
-import { busyFlock, flockFlags } from "./lib/heavy-lock-fake.ts";
-import { harnessRunLine, heavyLockPath, holdHeavyLock, recordUnitOwner } from "./lib/heavy-lock.mjs";
+import { flockFlags } from "./lib/heavy-lock-fake.ts";
+import { harnessRunLine } from "./lib/heavy-lock.mjs";
 
 const records = (kind: "parse" | "read", entries: Record<string, string>): EngineRecords => ({ [kind]: new Map(Object.entries(entries)) });
 
@@ -209,24 +208,25 @@ describe("engine-diff records", () => {
   });
 });
 
+// On recorded git (git-scenes/engine-diff.ts): the script reads its own checkout, and the scenes point its runner at
+// theirs.
 describe("engine-diff git reads", () => {
   it("reads HEAD and counts a tree clean when its tracked changes are all plan-only, renames by both paths", () => {
-    const planOnly = mockGit({ "rev-parse HEAD": "abc\n", status: " M docs/backlog/a.md\nR  docs/plans/b.md -> tmp/c.md\n" });
-    assert.deepEqual(gitTreeState(planOnly), { head: "abc", clean: true });
-    assert.deepEqual(gitCalls(planOnly), ["rev-parse HEAD", "status --porcelain --untracked-files=no"]);
-    const renamedOut = mockGit({ "rev-parse HEAD": "abc\n", status: "R  docs/plans/b.md -> src/c.ts\n" });
-    assert.deepEqual(gitTreeState(renamedOut), { head: "abc", clean: false });
-    const noRepo = mockGit({ "rev-parse": gitFail("not a git repository"), status: gitFail("not a git repository") });
-    assert.deepEqual(gitTreeState(noRepo), { head: "", clean: false });
+    const planOnly = replay(GIT, "planOnly").result;
+    assert.equal(planOnly.state.clean, true);
+    assert.match(planOnly.state.head, /^[0-9a-f]{40}$/);
+    assert.deepEqual(planOnly.calls, [`${dirname(HERE)}: rev-parse HEAD`, `${dirname(HERE)}: status --porcelain --untracked-files=no`]);
+    assert.deepEqual(replay(GIT, "renamedOut").result.state, { head: planOnly.state.head, clean: false });
+    assert.deepEqual(replay(GIT, "noRepo").result.state, { head: "", clean: false });
   });
 
   it("counts the commits since the record, all and those on the engine's inputs; null when it is no ancestor", () => {
-    const ahead = mockGit({ "merge-base": "", "rev-list --count rec..HEAD": "5", "rev-list --count rec..HEAD --": "2" });
-    assert.deepEqual(commitsSince("rec", ahead), { behind: 5, touching: 2 });
-    assert.deepEqual(gitCalls(ahead), ["merge-base --is-ancestor rec HEAD", "rev-list --count rec..HEAD", "rev-list --count rec..HEAD -- docs/grammar src data"]);
-    const apart = mockGit({ "merge-base": gitFail("") });
-    assert.equal(commitsSince("rec", apart), null);
-    assert.deepEqual(gitCalls(apart), ["merge-base --is-ancestor rec HEAD"]);
+    const { rec, since, calls, apart } = replay(GIT, "since").result;
+    const at = (args: string) => `${dirname(HERE)}: ${args}`;
+    assert.deepEqual(since, { behind: 5, touching: 2 });
+    assert.deepEqual(calls, [at(`merge-base --is-ancestor ${rec} HEAD`), at(`rev-list --count ${rec}..HEAD`), at(`rev-list --count ${rec}..HEAD -- docs/grammar src data`)]);
+    assert.equal(apart.since, null);
+    assert.equal(apart.calls.length, 1);
   });
 });
 
@@ -330,100 +330,65 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     });
   });
 
-  // A run checkout and a unit made from it, as `unit-worktree add` makes one: on a mocked git over a temp folder, each
-  // git directory a real folder (the unit's holds its owner record). The owner record and lock on a real repository
-  // are heavy-lock's (heavy-lock-repo.test.ts, unit-worktree.test.ts).
+  // A run checkout and a unit made from it, as `unit-worktree add` makes one, on recorded git; the unit's owner record
+  // is written in the replay's `.git`.
   describe("engine-diff record in a unit worktree", { concurrency: false }, () => {
-    const fork = "1111111111111111111111111111111111111111";
     const recordIn = (root: string) => join(root, "tmp", "state", "engine-diff.json");
-    const writeRecordIn = (root: string, head: string) => {
-      mkdirSync(dirname(recordIn(root)), { recursive: true });
-      writeFileSync(recordIn(root), JSON.stringify({ version: 1, head, clean: true, kinds: { parse: {} } }) + "\n");
-    };
-
-    let base = "";
-    let run = "";
-    let unit = "";
-    let lock = "";
-    const gitDirs: Record<string, string> = {};
-    const notGit = gitFail("fatal: not a git repository (or any of the parent directories): .git");
-    const mockRun = () =>
-      mockGit({
-        "rev-parse --absolute-git-dir": (_args, cwd) => gitDirs[cwd] ?? notGit,
-        "rev-parse --path-format=absolute --git-common-dir": (_args, cwd) => (gitDirs[cwd] ? join(base, ".git") : notGit),
-      });
-
-    before(() => {
-      base = realpathSync(mkdtempSync(join(tmpdir(), "engine-diff-unit-")));
-      run = join(base, "run-a");
-      unit = join(base, "tmp", "worktrees", "run-a.U1");
-      const runGitDir = join(base, ".git", "worktrees", "run-a");
-      const unitGitDir = join(base, ".git", "worktrees", "run-a.U1");
-      gitDirs[base] = join(base, ".git");
-      gitDirs[run] = runGitDir;
-      gitDirs[unit] = unitGitDir;
-      for (const dir of [run, unit, runGitDir, unitGitDir]) mkdirSync(dir, { recursive: true });
-      lock = join(runGitDir, "heavy.lock");
-      recordUnitOwner(unit, run, mockRun());
-    });
-    after(() => rmSync(base, { recursive: true, force: true }));
 
     it("reads the parent's record while the unit has none, the unit's own once it has one, and the own one outside a unit", () => {
-      const git = mockRun();
-      assert.equal(unitRecordPath(unit, git), recordIn(run), "no record anywhere: the parent's, which a running save will write");
-      writeRecordIn(run, fork);
-      assert.equal(unitRecordPath(unit, git), recordIn(run));
-      writeRecordIn(unit, fork);
-      assert.equal(unitRecordPath(unit, git), recordIn(unit), "the unit's own record wins");
-      assert.equal(unitRecordPath(run, git), recordIn(run));
-      assert.equal(unitRecordPath(base, git), recordIn(base), "outside a unit, the own path even when it is missing");
-      // git is asked for the owner record only where the checkout has no record of its own.
-      assert.deepEqual(gitCalls(git), Array(3).fill("rev-parse --absolute-git-dir"));
-      for (const root of [run, unit]) rmSync(recordIn(root));
+      const { result: r, root } = replay(GIT, "unitRecord");
+      const run = join(root, "run-a");
+      assert.deepEqual(r, {
+        // No record anywhere: the parent's, which a running save will write.
+        none: recordIn(run),
+        parents: recordIn(run),
+        // The unit's own record wins.
+        own: recordIn(join(root, "tmp", "worktrees", "run-a.U1")),
+        run: recordIn(run),
+        // Outside a unit, the own path even when it is missing.
+        main: recordIn(root),
+        // git is asked for the owner record only where the checkout has no record of its own.
+        calls: Array(3).fill("rev-parse --absolute-git-dir"),
+      });
     });
 
     describe("waiting on the parent's lock", { concurrency: false }, () => {
       // Main's record sequence in a unit (`unitRecord`, then the heavy lock, then the read), in process: the lock is
       // taken on a fake flock that is busy at the first try, as while a save in the parent checkout holds it.
-      // `holdHeavyLock` finds it through the unit's record, on the mocked git.
+      // `holdHeavyLock` finds it through the unit's record, on recorded git.
       it("waits for a save holding the parent's lock, then reads the record it wrote", async (t) => {
-        const git = mockRun();
-        assert.equal(heavyLockPath(unit, {}, git), lock, "the unit's lock is its parent's");
         const errors = t.mock.method(console, "error", () => {});
-        // The second flock waits, and starts the script once the save has written its record and let the lock go.
-        const flock = busyFlock(() => writeRecordIn(run, fork));
-        const record = unitRecord(unit, git);
-        assert.deepEqual(record, { path: recordIn(run), parent: true });
-        assert.equal(existsSync(record.path), false, "no record before the lock: the read waits for it");
-        await holdHeavyLock(unit, { env: {}, sys: flock.sys, run: git });
+        const { result: r, root } = replay(GIT, "lockWait");
+        const lock = join(root, ".git", "worktrees", "run-a", "heavy.lock");
+        assert.equal(r.lock, lock, "the unit's lock is its parent's");
+        assert.deepEqual(r.record, { path: recordIn(join(root, "run-a")), parent: true });
+        assert.equal(r.before, false, "no record before the lock: the read waits for it");
+        await r.wait;
         assert.deepEqual(
-          flock.runs.map((flockRun) => flockFlags(flockRun, lock)),
+          r.flock.runs.map((flockRun) => flockFlags(flockRun, lock)),
           [["-n", "-E", "75", lock], [lock]],
           "the unit takes its parent's lock: a try, then a blocking wait",
         );
         assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build or checks on this lock to finish (${lock})`]);
-        const held = flock.runs[1]!.env;
+        const held = r.flock.runs[1]!.env;
         assert.ok(held["HEAVY_LOCK_HELD"] === "1" || held["HEAVY_CHECKOUT_HELD"] === "1", "the re-run under the lock is marked as holding it");
-        assert.deepEqual(flock.exits, [0], "the run exits with the re-run's code");
-        assert.equal((JSON.parse(readFileSync(record.path, "utf8")) as { head: string }).head, fork);
-        rmSync(recordIn(run));
+        assert.deepEqual(r.flock.exits, [0], "the run exits with the re-run's code");
+        assert.equal((JSON.parse(readFileSync(r.record.path, "utf8")) as { head: string }).head, r.fork);
       });
 
       // `--save --reuse` waits before it reads: main's reuse sequence (`unitRecord`, `waitForParentLock` on the
       // checkout's heavy lock, then the read and `reusable`), in process on a fake flock.
       it("in --save --reuse, waits for a save holding the parent's lock, then reuses the record it wrote", (t) => {
-        const git = mockRun();
-        assert.equal(heavyLockPath(unit, {}, git), lock);
+        const { result: r, root } = replay(GIT, "reuseWait");
+        const lock = join(root, ".git", "worktrees", "run-a", "heavy.lock");
+        assert.deepEqual({ record: r.record, calls: r.calls, lock: r.lock }, { record: { path: recordIn(r.run), parent: true }, calls: ["rev-parse --absolute-git-dir"], lock });
         const errors = t.mock.method(console, "error", () => {});
         const calls: string[][] = [];
-        const record = unitRecord(unit, git);
-        assert.equal(record.parent, true);
-        assert.deepEqual(gitCalls(git), ["rev-parse --absolute-git-dir", "rev-parse --absolute-git-dir"]);
         // The lock is busy at the try (75); the blocking flock returns once the save has written its record.
         waitForParentLock(lock, (command, args) => {
           calls.push([command, ...args]);
           if (calls.length === 1) return { status: 75 };
-          writeRecordIn(run, fork);
+          writeRecordIn(r.run, r.fork);
           return { status: 0 };
         });
         assert.deepEqual(calls, [
@@ -431,9 +396,8 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
           ["flock", "-s", lock, "true"],
         ]);
         assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build or checks in the parent checkout to finish (${lock})`]);
-        const saved = JSON.parse(readFileSync(record.path, "utf8")) as Parameters<typeof reusable>[0];
-        assert.ok(reusable(saved, { head: fork, clean: true }, ["parse"]), "the record the save wrote is reused");
-        rmSync(recordIn(run));
+        const saved = JSON.parse(readFileSync(r.record.path, "utf8")) as Parameters<typeof reusable>[0];
+        assert.ok(reusable(saved, { head: r.fork, clean: true }, ["parse"]), "the record the save wrote is reused");
       });
     });
 

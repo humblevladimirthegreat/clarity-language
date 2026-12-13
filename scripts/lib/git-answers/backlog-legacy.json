@@ -1,0 +1,750 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "ce0d45c617e43b59",
+  "scenes": {
+    "fixture": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/done/finished.md": "---\n{\n  \"status\": \"done\",\n  \"epic\": null,\n  \"priority\": 5,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/done/finished.state.json": "{\n  \"phases\": [\n    \"1\"\n  ],\n  \"finished\": [\n    \"1\"\n  ],\n  \"sessions\": [\n    \"s1\"\n  ]\n}\n",
+          "docs/backlog/epics/ready/paced.md": "# paced.md\n\n**Priority:** 1.5\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n",
+          "docs/backlog/epics/refining/open.md": "# open.md\n\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n",
+          "docs/backlog/stories/alpha.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": \"paced.md\",\n  \"priority\": 2,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/stories/audited.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": null,\n  \"priority\": 4,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"skipRetro\": true\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/stories/bare.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": null,\n  \"priority\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/stories/carried.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": null,\n  \"priority\": 2.5,\n  \"after\": [],\n  \"related\": [],\n  \"from\": \"alpha\",\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/stories/misfit.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": null,\n  \"priority\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/stories/misfit.state.json": "{\n  \"phases\": [\n    \"1\"\n  ],\n  \"phase\": \"1\"\n}\n",
+          "docs/backlog/stories/planned.md": "---\n{\n  \"status\": \"planned\",\n  \"epic\": null,\n  \"priority\": 1,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\n# The story\n\nThe first paragraph says what the story is for, in a full line of text.\n\nThe second paragraph names what is in scope and what is left out of it.\n\nThe third paragraph says how the work is checked before it is merged.\n",
+          "docs/backlog/stories/planned.state.json": "{\n  \"phases\": [\n    \"1\",\n    \"2\"\n  ],\n  \"phase\": \"1\",\n  \"spent\": [\n    {\n      \"step\": \"planning\",\n      \"points\": 3\n    }\n  ]\n}\n",
+          "tmp/state/queues/cloud/planned.json": "{\n  \"session\": null,\n  \"url\": null,\n  \"fired\": null,\n  \"watcher\": null\n}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "04406ed1564745b632935d8ea724a014ee92928d",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/alpha.md",
+            "docs/backlog/stories/audited.md",
+            "docs/backlog/stories/bare.md",
+            "docs/backlog/stories/carried.md",
+            "docs/backlog/stories/misfit.md",
+            "docs/backlog/stories/planned.md"
+          ],
+          "ok": true,
+          "out": "\u00001768125600\u0001\u0001misfit: stopped: the plan check failed\n\ndocs/backlog/stories/misfit.md\n\u00001767866400\u0001\u0001alpha: planned: 2 phase(s), carryover story written as carried\n\ndocs/backlog/stories/carried.md\n\u00001767780000\u0001\u0001audit audited: auto, priority 4\n\ndocs/backlog/stories/audited.md\n\u00001767693600\u0001Claude <noreply@anthropic.com>\u0001refine the backlog\n\ndocs/backlog/stories/planned.md\n\u00001767607200\u0001\u0001backlog: the first stories\n\ndocs/backlog/stories/alpha.md\ndocs/backlog/stories/bare.md",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/finished.md",
+            "docs/backlog/done/finished.md"
+          ],
+          "ok": true,
+          "out": "\u00001767952800\u0001\u0001finished.md: priority 5 (runner UI)\n\ndocs/backlog/stories/finished.md\n\u00001767607200\u0001\u0001backlog: the first stories\n\ndocs/backlog/stories/finished.md",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/alpha.md"
+          ],
+          "ok": true,
+          "out": "1767607200",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/audited.md"
+          ],
+          "ok": true,
+          "out": "1767780000",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/bare.md"
+          ],
+          "ok": true,
+          "out": "1767607200",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/carried.md"
+          ],
+          "ok": true,
+          "out": "1767866400",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/done/finished.md"
+          ],
+          "ok": true,
+          "out": "1768039200\n1767952800\n1767607200",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/misfit.md"
+          ],
+          "ok": true,
+          "out": "1768125600",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/planned.md"
+          ],
+          "ok": true,
+          "out": "1767693600",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "-G^\\*\\*Priority:\\*\\*",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/epics/paced.md",
+            "docs/backlog/epics/ready/paced.md",
+            "docs/backlog/epics/refining/paced.md",
+            "docs/backlog/epics/open.md",
+            "docs/backlog/epics/ready/open.md",
+            "docs/backlog/epics/refining/open.md"
+          ],
+          "ok": true,
+          "out": "\u00001767693600\u0001Claude <noreply@anthropic.com>\u0001refine the backlog\n\ndocs/backlog/epics/ready/paced.md\n\u00001767607200\u0001\u0001backlog: the first stories\n\ndocs/backlog/epics/ready/paced.md",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/ready/paced.md"
+          ],
+          "ok": true,
+          "out": "1767693600\n1767607200",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/refining/open.md"
+          ],
+          "ok": true,
+          "out": "1767607200",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-r"
+          ],
+          "ok": true,
+          "out": "origin/main\n  origin/run/planned",
+          "tree": "f70104b39e471011"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f70104b39e471011"
+        }
+      ]
+    },
+    "history": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/ready/paced.md": "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n",
+          "docs/backlog/stories/lone.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": null,\n  \"priority\": 3,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nA story.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "6ab11e990287c7e8200b4b553a57f4e15bb6c305",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": true,
+          "out": "\u00001767261600\u0001\u0001lone.md: priority 3 (runner UI)\n\ndocs/backlog/stories/lone.md\n\u00001767175200\u0001\u0001backlog: a story\n\ndocs/backlog/stories/lone.md",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": true,
+          "out": "1767261600\n1767175200",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "-G^\\*\\*Priority:\\*\\*",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/epics/paced.md",
+            "docs/backlog/epics/ready/paced.md",
+            "docs/backlog/epics/refining/paced.md"
+          ],
+          "ok": true,
+          "out": "\u00001767348000\u0001Claude <noreply@anthropic.com>\u0001refine the backlog\n\ndocs/backlog/epics/ready/paced.md\n\u00001767261600\u0001\u0001backlog: an epic\n\ndocs/backlog/epics/refining/paced.md",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/ready/paced.md"
+          ],
+          "ok": true,
+          "out": "1767348000\n1767261600",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-r"
+          ],
+          "ok": true,
+          "out": "origin/HEAD -> origin/main\n  origin/main\n  origin/run/a\n  origin/run/b",
+          "tree": "125e27185538b3b1"
+        }
+      ]
+    },
+    "untracked": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "62190d850b62ce4c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "9442ec23d290a100a26c642a710f2073408d5fd4",
+          "tree": "62190d850b62ce4c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "62190d850b62ce4c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "62190d850b62ce4c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "-G^\\*\\*Priority:\\*\\*",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/epics/paced.md",
+            "docs/backlog/epics/ready/paced.md",
+            "docs/backlog/epics/refining/paced.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "62190d850b62ce4c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/ready/paced.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "62190d850b62ce4c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-r"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "62190d850b62ce4c"
+        }
+      ]
+    },
+    "noCommit": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: Needed a single revision",
+          "reason": "no-such-ref",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-r"
+          ],
+          "ok": true,
+          "out": "origin/run/x",
+          "tree": "125e27185538b3b1"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ca4f2a4e5a9dee3"
+        }
+      ]
+    },
+    "fails": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/ready/paced.md": "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n",
+          "docs/backlog/stories/lone.md": "---\n{\n  \"status\": \"todo\",\n  \"epic\": null,\n  \"priority\": 3,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nA story.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": false,
+          "out": "fatal: unexpected line in .git/packed-refs: not a line",
+          "reason": "other",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "branch.sort",
+            "nonsense"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "4b0eb76fd84b5a9a326d3103d3d226714e293868",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\u0001\u0001base\n\ndocs/backlog/stories/lone.md",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "-G^\\*\\*Priority:\\*\\*",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/epics/paced.md",
+            "docs/backlog/epics/ready/paced.md",
+            "docs/backlog/epics/refining/paced.md"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\u0001\u0001base\n\ndocs/backlog/epics/ready/paced.md",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/ready/paced.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-r"
+          ],
+          "ok": false,
+          "out": "fatal: unknown field name: nonsense",
+          "reason": "other",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--unset",
+            "branch.sort"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "4b0eb76fd84b5a9a326d3103d3d226714e293868",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "4b0eb76fd84b5a9a326d3103d3d226714e293868",
+          "tree": "125e27185538b3b1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/lone.md"
+          ],
+          "ok": false,
+          "out": "fatal: bad object HEAD",
+          "reason": "other",
+          "tree": "125e27185538b3b1"
+        }
+      ]
+    }
+  }
+}

@@ -7,8 +7,9 @@ import { join } from "node:path";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
-import { gitCalls, mockGit } from "./lib/git-mock.ts";
-import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { replay } from "./lib/git-replay.ts";
+import { SCENES } from "./lib/git-scenes/conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -69,11 +70,10 @@ describe("conduct arguments", () => {
     assert.deepEqual(claudeArgs(args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
   });
 
-  it("puts the unit worktrees' folder in the main checkout's tmp/worktrees", () => {
-    // git's answer in a run worktree `/main/.claude/worktrees/a`: the main checkout's git folder.
-    const run = mockGit({ "rev-parse --path-format=absolute --git-common-dir": "/main/.git" });
-    assert.equal(unitWorktreesDir("/main/.claude/worktrees/a", run), "/main/tmp/worktrees");
-    assert.deepEqual(gitCalls(run), ["rev-parse --path-format=absolute --git-common-dir"]);
+  it("puts the unit worktrees' folder in the main checkout's tmp/worktrees, from a run worktree or the main checkout", () => {
+    const { result, root } = replay(SCENES, "units");
+    const units = join(root, "tmp", "worktrees");
+    assert.deepEqual(result, { fromWorktree: units, fromMain: units });
   });
 
   it("starts the process with AGENTS.md and the context hook's threshold, keeping the rest of the environment", async () => {

@@ -1,4 +1,4 @@
-// Who may commit. Under scripts/, outside test files, a git call whose verb is `commit` or `add` sits only in the files
+// Who may commit. Under scripts/, outside test files and git scenes, a git call whose verb is `commit` or `add` sits only in the files
 // named below, each beside the checkout it acts on; the module that commits the user's acts is the only one on `main`.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const MAIN_COMMIT = "scripts/lib/main-commit.ts";
+const SCENES_DIR = "scripts/lib/git-scenes/";
 
 /** The checkout a listed file's `commit` and `add` act on. */
 type Checkout = "main" | "run worktree" | "throwaway worktree" | "temp repo" | "conductor's checkout";
@@ -37,10 +38,8 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "scripts/lib/test-repo.ts": "temp repo",
   // A temp repo made under the system's temp folder: a git scene's, which `npm run record-git` builds and records.
   "scripts/lib/git-record.ts": "temp repo",
-  // A temp repo made under the system's temp folder: the main-commit scenes' setup, before the recorded run.
-  "scripts/lib/git-scenes/main-commit.ts": "temp repo",
-  // A temp repo made under the system's temp folder: the merge drivers' test fixtures.
-  "scripts/merge-drivers/test-repo.ts": "temp repo",
+  // A temp repo made under the system's temp folder: a scene's, in which the tests' run-queue world commits each phase's work.
+  "scripts/lib/run-queue-world.ts": "temp repo",
   // The conductor's checkout: `runGenerators`, the generators' output after a unit's merge.
   "scripts/unit-worktree.ts": "conductor's checkout",
 };
@@ -73,7 +72,8 @@ function gitWrites(text: string): string[] {
 function findings(files: readonly SourceFile[]): string[] {
   const out: string[] = [];
   for (const { path, text } of files) {
-    if (/\.test\.(?:ts|mjs)$/.test(path)) continue;
+    // A git scene's setup and run act only in the temp repo `npm run record-git` builds, as a test's do in its own.
+    if (/\.test\.(?:ts|mjs)$/.test(path) || path.startsWith(SCENES_DIR)) continue;
     const verbs = gitWrites(text);
     const listed = Object.hasOwn(COMMITTERS, path);
     if (verbs.length && !listed) out.push(`${path} runs git ${verbs.join(" and ")}: only the files COMMITTERS names may, and ${MAIN_COMMIT} alone on main`);

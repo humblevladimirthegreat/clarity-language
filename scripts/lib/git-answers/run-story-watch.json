@@ -1,0 +1,1943 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "6f248509aa8ceb61",
+  "scenes": {
+    "fires": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "ahead.md": "not pushed yet\n",
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref run/w",
+          "reason": "no-such-ref",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(objectname)",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "0298c8b0426624e4833f7b25bc59fe852bdb372d",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--detach",
+            "--no-checkout",
+            "<tmp>/run-branch-w-XXXXXX",
+            "0298c8b0426624e4833f7b25bc59fe852bdb372d"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "read-tree",
+            "0298c8b0426624e4833f7b25bc59fe852bdb372d"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "add",
+            "-f",
+            "--",
+            "docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "write-tree"
+          ],
+          "ok": true,
+          "out": "29a99c4238de07c6bd420ee6840403ef4d89cba2",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "commit-tree",
+            "29a99c4238de07c6bd420ee6840403ef4d89cba2",
+            "-p",
+            "0298c8b0426624e4833f7b25bc59fe852bdb372d",
+            "-m",
+            "w: the record at the launch"
+          ],
+          "ok": true,
+          "out": "84b8a658a7b5a6a5aa010129e8828c310cc73419",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "84b8a658a7b5a6a5aa010129e8828c310cc73419:refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<tmp>/run-branch-w-XXXXXX"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "84b8a658a7b5a6a5aa010129e8828c310cc73419\trefs/heads/run/w\n",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "84b8a658a7b5a6a5aa010129e8828c310cc73419",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "84b8a658a7b5a6a5aa010129e8828c310cc73419:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"status\": \"todo\"\n      },\n      \"priority\": {\n        \"value\": 1,\n        \"by\": \"user\",\n        \"at\": \"2026-01-02T03:04:05.000Z\"\n      },\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "84b8a658a7b5a6a5aa010129e8828c310cc73419:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '84b8a658a7b5a6a5aa010129e8828c310cc73419'",
+          "reason": "other",
+          "tree": "396fad5002874b60"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "84b8a658a7b5a6a5aa010129e8828c310cc73419",
+          "tree": "396fad5002874b60"
+        }
+      ]
+    },
+    "fireFails": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref run/w",
+          "reason": "no-such-ref",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(objectname)",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "fbf04d210df14dba330d1976b2c01a5d7d807112",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--detach",
+            "--no-checkout",
+            "<tmp>/run-branch-w-XXXXXX",
+            "fbf04d210df14dba330d1976b2c01a5d7d807112"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "read-tree",
+            "fbf04d210df14dba330d1976b2c01a5d7d807112"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "add",
+            "-f",
+            "--",
+            "docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "write-tree"
+          ],
+          "ok": true,
+          "out": "93edeef6642ce7e8378fe8d3b61ba58adc5877c6",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-w-XXXXXX",
+          "args": [
+            "commit-tree",
+            "93edeef6642ce7e8378fe8d3b61ba58adc5877c6",
+            "-p",
+            "fbf04d210df14dba330d1976b2c01a5d7d807112",
+            "-m",
+            "w: the record at the launch"
+          ],
+          "ok": true,
+          "out": "609ed9bc9a794114abf3a7638298a7f5acae6d58",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "609ed9bc9a794114abf3a7638298a7f5acae6d58:refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<tmp>/run-branch-w-XXXXXX"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6d91b8d32f5553cf"
+        }
+      ]
+    },
+    "copies": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "b64d0c4ad2564837c05fead30da8789fa0457208:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "b64d0c4ad2564837c05fead30da8789fa0457208:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'b64d0c4ad2564837c05fead30da8789fa0457208'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "again": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "a65756b36325af2ffd619c18836113ceb8c5c153\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "a65756b36325af2ffd619c18836113ceb8c5c153",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a65756b36325af2ffd619c18836113ceb8c5c153:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "a65756b36325af2ffd619c18836113ceb8c5c153:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "plan written\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "a65756b36325af2ffd619c18836113ceb8c5c153\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "a65756b36325af2ffd619c18836113ceb8c5c153\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "a65756b36325af2ffd619c18836113ceb8c5c153\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "a65756b36325af2ffd619c18836113ceb8c5c153",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "spent": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "da5ff57bb4e90fe25f3a3522e848d7a1cb3d25e2",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "0e4aaf3b8adf62b338d682ec1df44584eba05114",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "0e4aaf3b8adf62b338d682ec1df44584eba05114\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "0e4aaf3b8adf62b338d682ec1df44584eba05114",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "0e4aaf3b8adf62b338d682ec1df44584eba05114:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"id\": \"runner-1\",\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"id\": \"runner-2\",\n            \"step\": \"phase 2\",\n            \"points\": 3\n          }\n        ],\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "0e4aaf3b8adf62b338d682ec1df44584eba05114:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '0e4aaf3b8adf62b338d682ec1df44584eba05114'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "da5ff57bb4e90fe25f3a3522e848d7a1cb3d25e2:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'da5ff57bb4e90fe25f3a3522e848d7a1cb3d25e2'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "0e4aaf3b8adf62b338d682ec1df44584eba05114\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "logs": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "aac571c08140f56fb107c105d0deb49646086bec\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "aac571c08140f56fb107c105d0deb49646086bec",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "aac571c08140f56fb107c105d0deb49646086bec:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "aac571c08140f56fb107c105d0deb49646086bec:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "one\ntwo\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/bbb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "c67159fa69ccf7068242bf7f12542c49e877266a\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "c67159fa69ccf7068242bf7f12542c49e877266a",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "c67159fa69ccf7068242bf7f12542c49e877266a:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "c67159fa69ccf7068242bf7f12542c49e877266a:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "two\nthree\ntwo\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "aac571c08140f56fb107c105d0deb49646086bec:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "one\ntwo\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "c67159fa69ccf7068242bf7f12542c49e877266a\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/ccc"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "95aff53a9e1620f30241367099507187710cc32d\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "95aff53a9e1620f30241367099507187710cc32d",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "95aff53a9e1620f30241367099507187710cc32d:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "95aff53a9e1620f30241367099507187710cc32d:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "five\nsix\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "c67159fa69ccf7068242bf7f12542c49e877266a:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "two\nthree\ntwo\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/ddd"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "1e64d7e7a38d244a8c08b3e367b4033f9c1a4e5e\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "1e64d7e7a38d244a8c08b3e367b4033f9c1a4e5e",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "1e64d7e7a38d244a8c08b3e367b4033f9c1a4e5e:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "1e64d7e7a38d244a8c08b3e367b4033f9c1a4e5e:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '1e64d7e7a38d244a8c08b3e367b4033f9c1a4e5e'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "95aff53a9e1620f30241367099507187710cc32d:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "five\nsix\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/ddd"
+          ],
+          "ok": true,
+          "out": "1e64d7e7a38d244a8c08b3e367b4033f9c1a4e5e",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "sshWarning": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "neverPushed": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "badRecords": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/invalid"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "fdedde4442f9f8a55743256ca9704e303ebea6e1\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "fdedde4442f9f8a55743256ca9704e303ebea6e1",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "fdedde4442f9f8a55743256ca9704e303ebea6e1:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": 3,\n        \"spent\": [\n          {\n            \"step\": \"retro\",\n            \"points\": \"2\"\n          }\n        ],\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/none"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "5e53d4b901da54ef464cc1cb97813a95a4f348bf\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "5e53d4b901da54ef464cc1cb97813a95a4f348bf",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "5e53d4b901da54ef464cc1cb97813a95a4f348bf:docs/plans/run-state/w/record.json"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/record.json' does not exist in '5e53d4b901da54ef464cc1cb97813a95a4f348bf'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/garbled"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "6ef31d182513d1f3b86c8be87406924136de6dad\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6ef31d182513d1f3b86c8be87406924136de6dad",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "6ef31d182513d1f3b86c8be87406924136de6dad:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{ not json",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/invalid"
+          ],
+          "ok": true,
+          "out": "fdedde4442f9f8a55743256ca9704e303ebea6e1",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/none"
+          ],
+          "ok": true,
+          "out": "5e53d4b901da54ef464cc1cb97813a95a4f348bf",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/garbled"
+          ],
+          "ok": true,
+          "out": "6ef31d182513d1f3b86c8be87406924136de6dad",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "fetchFails": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": false,
+          "out": "fatal: '<origin>' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "b64d0c4ad2564837c05fead30da8789fa0457208:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "b64d0c4ad2564837c05fead30da8789fa0457208:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'b64d0c4ad2564837c05fead30da8789fa0457208'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "b64d0c4ad2564837c05fead30da8789fa0457208",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "stopOnBranch": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "d582657e3fa5f3abf1fae6c44736beaacbdce5b5\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "d582657e3fa5f3abf1fae6c44736beaacbdce5b5",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "d582657e3fa5f3abf1fae6c44736beaacbdce5b5:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"stop\": {\n          \"reason\": \"phase P1 BLOCKED\",\n          \"at\": \"2026-12-07T11:00:00.000Z\"\n        },\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "d582657e3fa5f3abf1fae6c44736beaacbdce5b5:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'd582657e3fa5f3abf1fae6c44736beaacbdce5b5'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "d582657e3fa5f3abf1fae6c44736beaacbdce5b5",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "stopInStore": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "d582657e3fa5f3abf1fae6c44736beaacbdce5b5",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "d582657e3fa5f3abf1fae6c44736beaacbdce5b5\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "park": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "93431bbc2a50d3f27adc4c50e64111316d4be08e\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "93431bbc2a50d3f27adc4c50e64111316d4be08e",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "93431bbc2a50d3f27adc4c50e64111316d4be08e:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"status\": \"running\",\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"rest\": false,\n        \"finished\": [],\n        \"park\": {\n          \"at\": \"2026-12-07T11:00:00.000Z\",\n          \"by\": \"phase\",\n          \"phase\": \"1\",\n          \"decisions\": [\n            {\n              \"n\": 1,\n              \"text\": \"Which reading?\",\n              \"recommendation\": \"the first\",\n              \"confidence\": \"high\",\n              \"answer\": {\n                \"text\": \"the first\",\n                \"accepted\": true,\n                \"at\": \"2026-12-07T11:10:00.000Z\"\n              }\n            },\n            {\n              \"n\": 2,\n              \"text\": \"Which order?\",\n              \"recommendation\": null,\n              \"confidence\": null\n            }\n          ]\n        }\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "93431bbc2a50d3f27adc4c50e64111316d4be08e:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '93431bbc2a50d3f27adc4c50e64111316d4be08e'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    },
+    "oldStop": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/run/w",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "cc2d4d08db09e5d47b6fd740e3711c75ae33440e\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "cc2d4d08db09e5d47b6fd740e3711c75ae33440e",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "cc2d4d08db09e5d47b6fd740e3711c75ae33440e:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"stop\": {\n          \"reason\": \"the session ended\",\n          \"at\": \"2026-12-07T09:00:00.000Z\"\n        },\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "cc2d4d08db09e5d47b6fd740e3711c75ae33440e:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'cc2d4d08db09e5d47b6fd740e3711c75ae33440e'",
+          "reason": "other",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "cc2d4d08db09e5d47b6fd740e3711c75ae33440e\trefs/heads/run/w\n",
+          "tree": "9ec1f3bfacf1becb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "refs/tips/aaa"
+          ],
+          "ok": true,
+          "out": "cc2d4d08db09e5d47b6fd740e3711c75ae33440e",
+          "tree": "9ec1f3bfacf1becb"
+        }
+      ]
+    }
+  }
+}

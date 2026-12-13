@@ -1,19 +1,18 @@
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { rmSync } from "node:fs";
+import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
-import { createStore, memoryStore } from "./backlog-store.ts";
-import { CloneStoreError } from "./backlog-store-clone.ts";
+import { memoryStore } from "./backlog-store.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { STORIES_DIR, phaseName, storyId, epicFile } from "./plan-paths.ts";
+import { phaseName, storyId, epicFile } from "./plan-paths.ts";
 import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { RUNNING, SCENES, story } from "./git-scenes/backlog-store-for.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import type { Checkout, MainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 const NOW = new Date("2026-03-04T05:06:07.000Z");
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -35,28 +34,6 @@ const restore = (): void => {
 
 const memory = (): BacklogStore => memoryStore(backlogRules, null, { now: () => NOW });
 
-function story(id: string, front: Partial<Story> = {}): Story {
-  return { id: storyId(id), status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: `# ${id}\n`, ...front };
-}
-
-/** Writes a story file with its state in its frontmatter, as a clone that was never migrated holds it. */
-function put(s: Story): void {
-  mkdirSync(join(root, STORIES_DIR), { recursive: true });
-  writeFileSync(join(root, STORIES_DIR, `${s.id}.md`), storyText(s));
-}
-
-/** Gives the checkout `at` a store at `file` (by default in its own `.git` folder), with a record for each of `stories`. */
-function makeStore(at: Checkout, stories: Story[] = [], states: Record<string, StoryState> = {}, file = join(at, ".git", "backlog", "store.db")): void {
-  const seeded = seedRoot(at, stories, states);
-  const dump = seeded.dump();
-  seeded.close();
-  forgetStore(at);
-  mkdirSync(dirname(file), { recursive: true });
-  createStore(file, backlogRules, dump).close();
-}
-
-const RUNNING: StoryState = { phases: ["1", "2"], phase: "2", rest: true, finished: ["1"] };
-
 describe("storeFor", () => {
   beforeEach(setUp);
   afterEach(restore);
@@ -72,56 +49,28 @@ describe("storeFor", () => {
   });
 
   it("opens the clone's store when none was provided, once, after the clone's one line while it had none, and a provided store wins over it", () => {
-    // The git of a new checkout with no remote, each answer as git prints it there.
-    const noOrigin = "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.";
-    const run = mockGit({ "rev-parse --git-common-dir": ".git\n", "ls-files": "", "for-each-ref": "", fetch: gitFail(noOrigin) });
-    const problemOf = (): string => {
-      try {
-        storeFor(root, { git: run });
-      } catch (e) {
-        assert.ok(e instanceof CloneStoreError, String(e));
-        return e.problem;
-      }
-      return "opened";
-    };
-    assert.equal(problemOf(), "empty");
-    // A story file that still holds its status makes the folder a clone to migrate.
-    put(story("gamma", { priority: 2 }));
-    assert.equal(problemOf(), "unmigrated");
-
-    makeStore(root, [story("alpha", { priority: 2 }), story("beta", { status: "running" })], { beta: RUNNING });
-    const store = storeFor(root, { git: run });
+    const r = replay(SCENES, "opens").result;
+    // A new checkout with no remote has no store; a story file that still holds its status makes it a clone to migrate.
+    assert.deepEqual([r.empty, r.unmigrated], ["empty", "unmigrated"]);
     const where = "rev-parse --git-common-dir";
     const asked = [where, "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `fetch --no-tags origin ${SNAPSHOT_REF}:${SNAPSHOT_REF}`];
-    assert.deepEqual(gitCalls(run), [...asked, where, where]);
-    assert.equal(storeFor(root), store);
-    const { stories } = store.all();
-    assert.deepEqual(
-      Object.entries(stories).map(([id, r]) => [id, r.life.status, r.priority?.value ?? null, r.skipRetro]),
-      [
-        ["alpha", "todo", 2, false],
-        ["beta", "running", null, false],
-      ],
-    );
-    assert.deepEqual(stateOf(root, storyId("beta")), RUNNING);
-
-    const provided = memory();
-    provideStore(root, provided);
-    assert.equal(storeFor(root), provided);
-    assert.equal(storeFor(root).story(storyId("alpha")), null);
-    provided.close();
+    assert.deepEqual([r.emptyCalls, r.unmigratedCalls, r.openCalls].map((calls) => calls.map((a) => a.join(" "))), [asked, [where], [where]]);
+    assert.equal(r.again, true);
+    assert.deepEqual(r.stories, [
+      ["alpha", "todo", 2, false],
+      ["beta", "running", null, false],
+    ]);
+    assert.deepEqual(r.beta, RUNNING);
+    assert.deepEqual(r.wins, { same: true, alpha: null });
   });
 
   it("finds the clone's store through the git it is given", () => {
-    const common = join(root, "common");
-    makeStore(root, [story("alpha", { priority: 2 })], {}, join(common, "backlog", "store.db"));
-    const run = mockGit({ "rev-parse --git-common-dir": `${common}\n` });
-    const store = storeFor(root, { git: run });
-    assert.deepEqual(Object.keys(store.all().stories), ["alpha"]);
-    assert.deepEqual(gitCalls(run), ["rev-parse --git-common-dir"]);
+    // From a worktree, git names the main checkout's git folder, which holds the store.
+    const r = replay(SCENES, "worktree").result;
+    assert.deepEqual(r.stories, ["alpha"]);
+    assert.deepEqual(r.calls, [["rev-parse", "--git-common-dir"]]);
     // Opened once: a later call, with or without a git, is handed the same store.
-    assert.equal(storeFor(root), store);
-    assert.equal(run.mock.callCount(), 1);
+    assert.deepEqual([r.again, r.laterCalls], [true, 0]);
   });
 
   it("keeps one store per root, forgets one root's store or every root's, and throws for a root with none when the default is set to none", () => {

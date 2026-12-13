@@ -1,0 +1,94 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "091c86659398be67",
+  "scenes": {
+    "listed": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/guide/stray.md": "# Stray\n\n## Tools\n<!-- when: runs=sorter -->\n\nStray notes.\n",
+          "docs/meta/other.md": "# Other\n\n## Notes\n\nCore notes.\n\n## Tools\n<!-- when: runs=sorter -->\n\nTool notes.\n\n## Broken\n<!-- when: reads=x -->\n\nText.\n",
+          "docs/meta/plain.md": "# Plain\n\n## One\n\nText.\n",
+          "docs/meta/procedures/things.md": "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write a thing. |\n| `sort` | You sort things. |\n\n## Steps\n\nAlways do this.\n\n## Writing\n<a id=\"write-it\"></a>\n<!-- when: task=write; edits=docs/things/** -->\n\nHow to write.\n\n### Fields\n\nField rules.\n\n## Sorting\n<!-- when: task=sort; runs=sorter -->\n\nHow to sort.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000docs/meta/procedures/things.md\u0000",
+          "tree": "e16f7d9f8e88faa9"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000docs/meta/procedures/things.md\u0000",
+          "tree": "e16f7d9f8e88faa9"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000docs/meta/procedures/things.md\u0000",
+          "tree": "e16f7d9f8e88faa9"
+        }
+      ]
+    },
+    "untracked": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/meta/procedures/things.md": "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write a thing. |\n| `sort` | You sort things. |\n\n## Steps\n\nAlways do this.\n\n## Writing\n<a id=\"write-it\"></a>\n<!-- when: task=write; edits=docs/things/** -->\n\nHow to write.\n\n### Fields\n\nField rules.\n\n## Sorting\n<!-- when: task=sort; runs=sorter -->\n\nHow to sort.\n",
+          "docs/meta/untracked.md": "# Other\n\n## Notes\n\nCore notes.\n\n## Tools\n<!-- when: runs=sorter -->\n\nTool notes.\n\n## Broken\n<!-- when: reads=x -->\n\nText.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "5e83d46583346605"
+        }
+      ]
+    }
+  }
+}

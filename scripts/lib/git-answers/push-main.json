@@ -1,0 +1,451 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "cf8f7232f5cef55a",
+  "scenes": {
+    "pushes": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "second\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n",
+          "ok": true,
+          "out": "6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\n",
+          "tree": "9ecdfb4c78b3632d"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\tversion.json\u0000",
+          "ok": true,
+          "out": "575c89e0c0e9d83c4c3f97d0a98c57853c0d8ccb\n",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "575c89e0c0e9d83c4c3f97d0a98c57853c0d8ccb",
+            "-m",
+            "backlog snapshot: stories 0, epics 0, events 0"
+          ],
+          "ok": true,
+          "out": "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb\n",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/origin",
+            "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "9519fe7921a556be3d45d1cec828522db0329905",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "9519fe7921a556be3d45d1cec828522db0329905",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state",
+            "refs/backlog/origin"
+          ],
+          "ok": true,
+          "out": "refs/backlog/origin 8b124b9bf660cd9c5a6723bff69e9d21b5d752fb\nrefs/backlog/state 8b124b9bf660cd9c5a6723bff69e9d21b5d752fb\n",
+          "tree": "de319ffbcc4ea71c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb",
+            "--not",
+            "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb"
+          ],
+          "ok": true,
+          "out": "0\n",
+          "tree": "de319ffbcc4ea71c"
+        }
+      ]
+    },
+    "noBackup": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "one\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "two"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "three"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "four"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "commit-tree",
+            "main^{tree}",
+            "-p",
+            "main",
+            "-m",
+            "theirs"
+          ],
+          "ok": true,
+          "out": "e69b8edd7c0bd7ad9d14da71b7a389558f86c0c4",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "update-ref",
+            "refs/heads/main",
+            "e69b8edd7c0bd7ad9d14da71b7a389558f86c0c4"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": false,
+          "out": "To <origin>\n ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs to '<origin>'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you want to integrate the remote changes,\nhint: use 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+          "reason": "other",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e16fb732cc361d5f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "e16fb732cc361d5f"
+        }
+      ]
+    }
+  }
+}

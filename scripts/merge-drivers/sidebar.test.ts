@@ -1,30 +1,16 @@
-// The sidebar JSON merge driver: mergeSidebar on texts, and one real `git merge` in a throwaway repository
-// (test-repo.ts) whose config runs the driver.
+// The sidebar JSON merge driver: mergeSidebar on texts, the driver script's one run on three files, and git's text
+// merge as the fallback (recorded git, git-scenes/sidebar.ts).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { afterEach, describe, it } from "node:test";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
+import { replay } from "../lib/git-replay.ts";
+import { BASE, item, NOT_JSON, SCENES, sidebar, text, unit } from "../lib/git-scenes/sidebar.ts";
 import { mergeSidebar } from "./sidebar.ts";
-import { dropRepo, makeDriverRepo, mergeBranches } from "./test-repo.ts";
-
-type Item = { text: string; link: string };
-type Unit = { text: string; items: Item[] };
-type Sidebar = { orientation: Item[]; beginnerUnits: Unit[]; intermediateUnits: Unit[]; advancedUnits: Unit[]; claritishLessons: Item[]; recipePages: Item[] };
-
-const FILE = "docs/grammar/.vitepress/lib/reading-order.json";
-const item = (name: string): Item => ({ text: name.toUpperCase(), link: `/${name}` });
-const unit = (text: string, ...items: string[]): Unit => ({ text, items: items.map(item) });
-const sidebar = (beginner: Unit[], intermediate: Unit[] = [unit("Middle", "m1")]): Sidebar => ({
-  orientation: [{ text: "Why Ageben", link: "/" }],
-  beginnerUnits: beginner,
-  intermediateUnits: intermediate,
-  advancedUnits: [],
-  claritishLessons: [item("lesson")],
-  recipePages: [],
-});
-const text = (data: Sidebar): string => `${JSON.stringify(data, null, 2)}\n`;
-const BASE = sidebar([unit("First words", "phonology", "words", "sentences"), unit("Second", "s1", "s2")]);
 
 describe("sidebar mergeSidebar", () => {
   it("keeps both items added after the same item, ours first", () => {
@@ -81,20 +67,27 @@ describe("sidebar mergeSidebar", () => {
     assert.deepEqual(mergeSidebar(text(BASE), text(ours), text(theirs)), { text: text(sidebar(theirs.beginnerUnits, ours.intermediateUnits)), conflict: false });
   });
 
-  it("falls back to the text merge when a side is not JSON", () => {
-    assert.equal(mergeSidebar(text(BASE), "{", text(BASE)), null);
+  it("falls back to git's text merge when a side is not JSON", () => {
+    assert.deepEqual(replay(SCENES, "fallback").result, { status: 0, text: NOT_JSON });
   });
 });
 
-describe("sidebar in git", () => {
-  let repo = "";
-  afterEach(() => dropRepo(repo));
-
-  it("merge: two branches moving one item to different places conflict, and the driver exits 1", () => {
-    repo = makeDriverRepo({ [FILE]: text(BASE) });
-    const ours = sidebar([unit("First words", "words", "phonology", "sentences"), unit("Second", "s1", "s2")]);
-    const theirs = sidebar([unit("First words", "words", "sentences", "phonology"), unit("Second", "s1", "s2")]);
-    assert.equal(mergeBranches(repo, { [FILE]: text(ours) }, { [FILE]: text(theirs) }, "merge"), 1);
-    assert.equal(readFileSync(join(repo, FILE), "utf8"), mergeSidebar(text(BASE), text(ours), text(theirs))!.text);
+describe("sidebar driver script", () => {
+  it("as git runs it on %O %A %B: two sides moving one item to different places conflict, and the driver exits 1", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sidebar-driver-script-"));
+    try {
+      const [o, a, b] = ["O", "A", "B"].map((name) => join(dir, name)) as [string, string, string];
+      const ours = text(sidebar([unit("First words", "words", "phonology", "sentences"), unit("Second", "s1", "s2")]));
+      const theirs = text(sidebar([unit("First words", "words", "sentences", "phonology"), unit("Second", "s1", "s2")]));
+      writeFileSync(o, text(BASE));
+      writeFileSync(a, ours);
+      writeFileSync(b, theirs);
+      const script = join(dirname(fileURLToPath(import.meta.url)), "sidebar.ts");
+      const run = spawnSync(process.execPath, ["--import", "tsx", script, o, a, b], { encoding: "utf8" });
+      assert.equal(run.status, 1, run.stderr);
+      assert.equal(readFileSync(a, "utf8"), mergeSidebar(text(BASE), ours, theirs)!.text);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

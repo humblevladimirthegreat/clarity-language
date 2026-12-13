@@ -3,9 +3,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
-import { QueueRun } from "../run-queue.ts";
+import { replayAsync } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/run-queue-state.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import { world } from "./run-queue-world.ts";
 import { blockingDirtyPaths, reportIncidents, reportOutcome, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -81,14 +81,8 @@ describe("run-queue-state", () => {
 
 describe("the dirty check after a phase", () => {
   it("reads the first changed path whole, past the git dep's trim and git's quoting", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    // What the real git prints: `--short` quotes a path with a space, and the trimming dep drops the first ` M`'s space.
-    w.gitHook = (cwd, args) => {
-      if (cwd !== w.deps.worktree("alpha") || args[0] !== "status" || w.phases.length !== 1) return null;
-      return { ok: true, out: args[1] === "--short" ? ' M "src/a b.ts"\n?? src/new.ts\n' : " M src/a b.ts\0?? src/new.ts\0" };
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.equal(w.story("alpha").stop!.reason, "the run worktree is dirty after phase 1: src/a b.ts, src/new.ts");
+    const { result: r } = await replayAsync(SCENES, "dirty");
+    assert.equal(r.code, 3);
+    assert.equal(r.w.story("alpha").stop!.reason, "the run worktree is dirty after phase 1: src/a b.ts, src/new.ts");
   });
 });

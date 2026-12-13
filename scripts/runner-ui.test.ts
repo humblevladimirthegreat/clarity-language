@@ -1,24 +1,20 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { request } from "node:http";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Story, StoryState } from "./lib/backlog.ts";
-import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
-import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
-import { doctor } from "./lib/backlog-doctor.ts";
-import { seedCloud, seedDump, seedSessionBuild, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
+import { seedCloud, seedDump, seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
+import { EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitRun } from "./lib/git-run.ts";
-import { gitCalls, gitFail, mockGit, type GitMock } from "./lib/git-mock.ts";
+import { replayAsync } from "./lib/git-replay.ts";
+import { CLOUD, DECIDE_ID, type Got, NOW, parked, putIn, reply, SCENES, sendTo } from "./lib/git-scenes/runner-ui.ts";
 import { parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
-import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
-import { storyFlagReason } from "./lib/runner-settings-commands.ts";
-import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
+import { storedSettings } from "./lib/runner-settings-store.ts";
+import { writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
@@ -27,7 +23,6 @@ import { createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs } from ".
 import { until } from "./lib/run-queue-world.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { backlogBodySchema, liveBodySchema, logsBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
-import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudStory, type CloudView } from "./runner-ui/cloud-view.ts";
 import { buildInSessionPrompt, buildInSessionShown, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
@@ -36,8 +31,6 @@ import { type CardSlot, epicSummary, itemReadiness, reloadText, shownBlocks, sta
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
-
-type Got = { status: number; type: string; text: string };
 
 let root: MainCheckout;
 let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
@@ -51,43 +44,27 @@ let cancelAnswer = { code: 0, out: "" };
 /** The id of each release the stub ran, and what it answers next. */
 let releases: string[] = [];
 let releaseAnswer = { code: 0, out: "" };
-let watchers: string[] = [];
-/** The git the server runs: `mockedGit()`'s, unless a test sets another mock. */
-let gitRun: GitRun = mockGit();
-/** The commit a mocked `git rev-parse HEAD` answers. */
-const HEAD = "0123456789abcdef0123456789abcdef01234567";
-
-/** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
-const DEAD_PID = 2 ** 30;
-
-/** A mocked git with nothing staged and no backup: `rev-parse HEAD` answers `HEAD`, any other `rev-parse` fails. */
-function mockedGit(): GitMock {
-  return mockGit({ "rev-parse HEAD": HEAD, "rev-parse": gitFail("fatal: not a git repository"), "ls-files": "", add: "", commit: "", "for-each-ref": "" });
-}
-
-/** A mocked git that fails every command, as outside a repo: the doctor's. */
-const noRepo = (): GitMock => mockGit({}, gitFail("fatal: not a git repository"));
-
-/** The message of each `git commit` the server's mocked git was asked for (a write's). */
-const commits = (): string[] => gitCalls(gitRun as GitMock).flatMap((c) => (c.startsWith("commit ") ? [c.replace(/^commit --only --quiet -m (.*) -- .*$/, "$1")] : []));
 /** The server's terminal log lines. */
 let logged: string[] = [];
 
 /**
- * Writes each story's file, with none of what its record holds, and seeds the folder's store with a record per story
- * (`states` giving a story's lifecycle) and per epic in `epics`. Returns the store.
+ * Not a git answer: the git of a server whose tests ask none (each request that does is a case of the scene file's),
+ * which fails a request on any call, so a write that would commit fails its request.
  */
-function put(stories: Story[], states: Record<string, StoryState> = {}, epics: Record<string, number | null> = {}): BacklogStore {
-  for (const story of stories) {
-    const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = story;
-    const dir = join(root, status === "done" ? DONE_STORIES_DIR : STORIES_DIR);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...front, done: status === "done" } as StoryFile));
-  }
-  return seedRoot(root, stories, states, epics);
-}
+const noGit: GitRun = (_cwd, ...args) => {
+  throw new Error(`no git call expected, got git ${args.join(" ")}`);
+};
+
+/** `putIn` on the test's folder. */
+const put = (stories: Story[], states: Record<string, StoryState> = {}, epics: Record<string, number | null> = {}): BacklogStore => putIn(root, stories, states, epics);
+
+/** This process's unit cap before `setUp` set it. */
+let unitCap: string | undefined;
 
 async function setUp(): Promise<void> {
+  // The status's workers line reads the unit cap from the server's env; set, it asks no git in this process's own checkout for the main checkout's `.env`.
+  unitCap = process.env["MAX_WORKERS"];
+  process.env["MAX_WORKERS"] = "4";
   root = tempCheckout("runner-ui-");
   seedRoot(root, []);
   launches = [];
@@ -97,9 +74,7 @@ async function setUp(): Promise<void> {
   cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud entry in the store is removed" };
   releases = [];
   releaseAnswer = { code: 0, out: "run-story: lone released: the runner carries it on from its handoff" };
-  watchers = [];
   logged = [];
-  gitRun = mockedGit();
   ui = await createRunnerUi({
     root,
     port: 0,
@@ -121,44 +96,29 @@ async function setUp(): Promise<void> {
       return releaseAnswer;
     },
     startWatcher: (r, id) => {
-      watchers.push(id);
       writeWatcherPid(r, id, process.pid);
       return process.pid;
     },
-    git: (cwd, ...args) => gitRun(cwd, ...args),
-    now: () => new Date("2026-12-10T09:00:00.000Z"),
-    doctor: async (r) => doctor(r, { git: noRepo() }),
+    git: noGit,
+    now: () => NOW,
+    // Not the doctor's lines: no status these tests ask for reaches them (the doctor's case is the scene file's).
+    doctor: async () => [],
   });
 }
 
 async function tearDown(): Promise<void> {
   await ui?.close();
   ui = null;
+  if (unitCap === undefined) delete process.env["MAX_WORKERS"];
+  else process.env["MAX_WORKERS"] = unitCap;
   if (root) {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   }
 }
 
-/** The commands the server's mocked git was asked for that start with one of `verbs`. */
-const ran = (...verbs: string[]): string[] => gitCalls(gitRun as GitMock).filter((c) => verbs.some((v) => c.startsWith(`${v} `)));
-
-/** A request to the server with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
-function send(method: string, path: string, body?: string, headers: Record<string, string | undefined> = {}): Promise<Got> {
-  const port = ui!.port;
-  const base: Record<string, string | undefined> = { Host: `127.0.0.1:${port}` };
-  if (method === "POST") Object.assign(base, { Origin: `http://127.0.0.1:${port}`, "Content-Type": "application/json" });
-  const all = Object.fromEntries(Object.entries({ ...base, ...headers }).filter((e): e is [string, string] => e[1] !== undefined));
-  return new Promise((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, method, path, headers: all }, (res) => {
-      const chunks: Buffer[] = [];
-      res.on("data", (c: Buffer) => chunks.push(c));
-      res.on("end", () => resolve({ status: res.statusCode ?? 0, type: String(res.headers["content-type"] ?? ""), text: Buffer.concat(chunks).toString("utf8") }));
-    });
-    req.on("error", reject);
-    req.end(body);
-  });
-}
+/** A request to the test's server with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
+const send = (method: string, path: string, body?: string, headers: Record<string, string | undefined> = {}): Promise<Got> => sendTo(ui!.port, method, path, body, headers);
 
 describe("runner-ui server", () => {
   beforeEach(setUp);
@@ -173,57 +133,6 @@ describe("runner-ui server", () => {
     assert.equal(script.status, 200);
     assert.match(script.type, /javascript/);
     assert.equal((await send("GET", "/style.css")).status, 200);
-  });
-
-  it("answers the reads as JSON", async () => {
-    const status = await send("GET", "/api/status");
-    assert.equal(status.status, 200);
-    assert.equal(JSON.parse(status.text).running, false);
-    // The status asks the server's git for the main checkout (for the load log and the usage), then for the backup refs.
-    assert.deepEqual(gitCalls(gitRun as GitMock), [...Array(2).fill("rev-parse --path-format=absolute --git-common-dir"), "for-each-ref --format=%(refname) %(objectname) refs/backlog/state refs/backlog/origin"]);
-    // The test root is no git repo and has no backup, so the doctor's one line is the backup's note.
-    assert.deepEqual((JSON.parse(status.text).doctor as { check: string }[]).filter((l) => l.check !== "backup"), []);
-    const backlog = await send("GET", "/api/backlog");
-    assert.equal(backlog.status, 200);
-    assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [], next: [] });
-    const logs = await send("GET", "/api/logs");
-    assert.equal(logs.status, 200);
-    assert.deepEqual(logsBodySchema.parse(JSON.parse(logs.text)), []);
-    // No runner runs, so no slot has a live session.
-    const live = await send("GET", "/api/live");
-    assert.equal(live.status, 200);
-    assert.deepEqual(liveBodySchema.parse(JSON.parse(live.text)), []);
-  });
-
-  it("shows a pending reload's writer and reason in the status, and none once it is taken back", async () => {
-    const reloadOf = async (): Promise<unknown> => JSON.parse((await send("GET", "/api/status")).text).reload;
-    assert.equal(await reloadOf(), null, "no settings, no reload");
-    seedSettings(root, parseSettings('{"ceiling": 80}') as RunnerSettings);
-    assert.ok(sendSettings(root, { kind: "settings-reload", on: true, reason: storyFlagReason("lone") }, "watcher").ok);
-    const pending = (await reloadOf()) as { by: string; reason: string; at: string };
-    assert.deepEqual([pending.by, pending.reason], ["watcher", "story flag: lone"]);
-    assert.equal(reloadText(pending), "asked by watcher (story flag: lone)");
-    assert.ok(sendSettings(root, { kind: "settings-reload", on: false }, "user").ok);
-    assert.equal(await reloadOf(), null);
-  });
-
-  it("sets, replaces and clears the command at reload, with no runner running, and shows it in the status", async () => {
-    const set = async (command: unknown) => send("POST", "/api/control/reload-command", JSON.stringify({ command }));
-    const shown = async () => (JSON.parse((await send("GET", "/api/status")).text) as { reloadCommand: { command: string } | null }).reloadCommand;
-    assert.equal(await shown(), null);
-    assert.equal((await set("echo one")).status, 200);
-    assert.equal((await set("  echo two  ")).status, 200);
-    assert.equal(readReloadCommand(root)?.command, "echo two", "a second set replaces the first, trimmed");
-    assert.equal((await shown())?.command, "echo two");
-    assert.equal((await set("echo a\necho b")).status, 409);
-    assert.equal((await set("x".repeat(MAX_COMMAND + 1))).status, 409);
-    assert.equal((await set(3)).status, 400);
-    assert.equal(readReloadCommand(root)?.command, "echo two", "a refused set keeps the waiting command");
-    const cleared = await set(null);
-    assert.equal(cleared.status, 200);
-    assert.deepEqual(JSON.parse(cleared.text), { ok: true, message: "cleared the command at reload" });
-    assert.equal(existsSync(reloadCommandPath(root)), false);
-    assert.equal(await shown(), null);
   });
 
   it("refuses a write without its own Origin, Host or JSON, a path the API does not have and a log the list does not name, writing nothing", async () => {
@@ -386,7 +295,6 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
     assert.equal(events().length, 2);
     assert.equal(readFileSync(file, "utf8"), text);
-    assert.deepEqual(commits(), []);
   });
 
   it("sets an epic's priority on its record, as a command from ui, leaving its file as it is", async () => {
@@ -407,7 +315,6 @@ describe("runner-ui server", () => {
     assert.equal(store.events().length, 3);
     assert.equal((await post(1, "missing.md")).status, 404);
     assert.equal(readFileSync(file, "utf8"), bare);
-    assert.deepEqual(commits(), []);
   });
 
   it("sets and clears a story's skipRetro as a command from ui, committing nothing, and refuses once its retro is recorded", async () => {
@@ -440,7 +347,6 @@ describe("runner-ui server", () => {
     assert.equal((await skip({ name: "lone", on: "yes" })).status, 400);
     assert.equal(store.events().length, 2);
     assert.equal(readFileSync(file, "utf8"), text);
-    assert.deepEqual(commits(), []);
   });
 
   it("resumes a stopped story as a command from ui, as backlog resume does, and refuses one with no stop", async () => {
@@ -460,106 +366,17 @@ describe("runner-ui server", () => {
     assert.equal((await resume({ id: "missing" })).status, 404);
     assert.equal((await resume({ id: "../x" })).status, 400);
     assert.equal(store.events().length, before + 1);
-    assert.deepEqual(commits(), []);
   });
 
-  it("writes a standing epic's refill story, commits it alone, and refuses a second while it is open", async () => {
-    mkdirSync(join(root, EPICS_DIR), { recursive: true });
-    mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_DIR, "opt.md"), "# Opt\n\n**Status:** READY\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
-    writeFileSync(join(root, EPICS_DIR, "plain.md"), "# Plain\n\n**Status:** READY\n\n**Design authority:** none\n\n## Stories\n");
-    const refill = (epic: unknown): Promise<Got> => send("POST", "/api/control/refill", JSON.stringify({ epic }));
-    const first = await refill("opt.md");
-    assert.equal(first.status, 200);
-    const message = JSON.parse(first.text).message as string;
-    const id = message.match(/^wrote (opt-refill-\d{4}-\d{2}-\d{2}) for opt\.md$/)?.[1];
-    assert.ok(id, message);
-    const rel = `${STORIES_DIR}/${id}.md`;
-    assert.ok(existsSync(join(root, rel)));
-    assert.deepEqual(ran("add", "commit"), [`add --all -- ${rel}`, `commit --only --quiet -m refill ${id}: written for opt.md (runner UI) -- ${rel}`]);
-    const second = await refill("opt.md");
-    assert.equal(second.status, 409);
-    assert.deepEqual(JSON.parse(second.text), { ok: false, message: `open refill ${id}` });
-    assert.deepEqual(JSON.parse((await refill("plain.md")).text), { ok: false, message: "not a standing epic" });
-    assert.equal((await refill("../x")).status, 400);
-    assert.equal((await refill(3)).status, 400);
-    assert.equal(ran("commit").length, 1, "the refusals commit nothing");
-    const items = JSON.parse((await send("GET", "/api/backlog")).text).items as { kind: string; name: string; priority: number | null; refill: { open: string | null; refusal: string | null } | null }[];
-    const epic = items.find((item) => item.name === "opt.md");
-    assert.equal(epic?.refill?.refusal, `open refill ${id}`);
-    assert.equal(epic?.refill?.open, id);
-    const story = items.find((item) => item.name === id);
-    assert.equal(story?.kind, "story");
-    assert.equal(story?.priority, null);
-  });
-
-  describe("decide", () => {
-    const ID = "pick";
-    const FIRST = "Pick A or B.\n\n   **Recommendation (high):** A.";
-    const SECOND = "Name the flag.\n\n   **Recommendation (low):** `--x`.";
-    const PARK: NewPark = {
-      at: "2026-12-09T09:00:00.000Z",
-      by: "phase",
-      decisions: [
-        { n: 1, text: FIRST, recommendation: "A.", confidence: "high" },
-        { n: 2, text: SECOND, recommendation: "`--x`.", confidence: "low" },
-      ],
-    };
-    const EPIC_PARK: NewPark = { at: "2026-12-09T09:00:00.000Z", by: "planner", decisions: [{ n: 1, text: "Split it?\n\n   **Recommendation (medium):** no.", recommendation: "no.", confidence: "medium" }] };
-    const decideBody = (body: Record<string, unknown>): Promise<Got> => send("POST", "/api/control/decide", JSON.stringify(body));
-    const reply = (got: Got): { status: number; ok: boolean; message: string } => ({ status: got.status, ...(JSON.parse(got.text) as { ok: boolean; message: string }) });
-
-    /** Story `pick` and epic `e.md`, each parked, and story `free`, not parked; returns the store. */
-    function parked(): BacklogStore {
-      mkdirSync(join(root, EPICS_DIR), { recursive: true });
-      writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** READY.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
-      const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
-      const story = (id: string, text: string): Story => ({ id: storyId(id), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
-      const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });
-      for (const [kind, id, park] of [["story", ID, PARK], ["epic", "e.md", EPIC_PARK]] as const) {
-        const r = store.apply({ kind: "parked", subject: { kind, id }, park }, "runner");
-        assert.ok(r.ok, JSON.stringify(r));
-      }
-      return store;
-    }
-
-    it("answers each body shape as ui and commits once for each, and a second answer to a decision adds no commit", async () => {
-      const store = parked();
-      const answered = (): { by: string; n: unknown }[] =>
-        store.events().flatMap((e) => (e.command.kind === "decision-answered" ? [{ by: e.by, n: e.command.n }] : []));
-      const first = reply(await decideBody({ target: ID, n: 1, answer: "B, for speed" }));
-      assert.deepEqual({ ...first, message: "" }, { status: 200, ok: true, message: "" });
-      assert.equal(first.message, `runner-ui: pick: answered decision 1; committed ${HEAD.slice(0, 12)}`);
-      assert.deepEqual(commits(), ["pick: user decision 1"]);
-      const again = reply(await decideBody({ target: ID, n: 1, answer: "C" }));
-      assert.deepEqual(again, { status: 200, ok: true, message: "runner-ui: pick: decision 1 answered already; no commit: the file holds the answers" });
-      assert.equal(commits().length, 1);
-      const accepted = reply(await decideBody({ target: ID, n: 2, accept: true }));
-      assert.equal(accepted.message, `runner-ui: pick: answered decision 2; committed ${HEAD.slice(0, 12)}; the park is lifted`);
-      assert.deepEqual(commits(), ["pick: user decision 1", "pick: user decision 2"]);
-      const all = reply(await decideBody({ target: "e.md", all: true }));
-      assert.equal(all.message, `runner-ui: e.md: answered decision 1; committed ${HEAD.slice(0, 12)}; the park is lifted`);
-      assert.deepEqual(commits(), ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
-      assert.deepEqual(answered(), [{ by: "ui", n: 1 }, { by: "ui", n: 2 }, { by: "ui", n: 1 }]);
-      assert.equal(store.epic(epicFile("e.md"))?.park, undefined);
-      const text = readFileSync(join(root, STORIES_DIR, `${ID}.md`), "utf8");
-      assert.match(text, /\*\*User decision \(2026-12-10\):\*\* B, for speed/);
-      assert.ok(!text.includes("C\n"), text);
-    });
-
-    it("answers 409 for a decision number the park lacks or a target with no park, and 400 for a body of no shape, committing nothing", async () => {
-      const store = parked();
-      const bad = reply(await decideBody({ target: ID, n: 3, answer: "x" }));
-      assert.deepEqual(bad, { status: 409, ok: false, message: "story `pick`'s park has decisions 1 to 2, not 3" });
-      assert.equal((await decideBody({ target: ID, n: 0, accept: true })).status, 409);
-      assert.equal((await decideBody({ target: ID, n: 1, answer: "  " })).status, 409);
-      assert.equal(reply(await decideBody({ target: "free", n: 1, answer: "x" })).status, 409);
-      for (const body of [{ target: ID, n: "1", answer: "x" }, { target: ID, n: 1 }, { target: "../x", all: true }, { n: 1, answer: "x" }]) {
-        assert.equal((await decideBody(body)).status, 400, JSON.stringify(body));
-      }
-      assert.deepEqual(commits(), []);
-      assert.equal(store.events().filter((e) => e.command.kind === "decision-answered").length, 0);
-    });
+  it("answers a decide with 409 for a decision number the park lacks or a target with no park, and 400 for a body of no shape, committing nothing", async () => {
+    const store = parked(root);
+    const decide = async (body: Record<string, unknown>) => reply(await send("POST", "/api/control/decide", JSON.stringify(body)));
+    assert.deepEqual(await decide({ target: DECIDE_ID, n: 3, answer: "x" }), { status: 409, ok: false, message: "story `pick`'s park has decisions 1 to 2, not 3" });
+    const bodies = [{ target: DECIDE_ID, n: 0, accept: true }, { target: DECIDE_ID, n: 1, answer: "  " }, { target: "free", n: 1, answer: "x" }, { target: DECIDE_ID, n: "1", answer: "x" }, { target: DECIDE_ID, n: 1 }, { target: "../x", all: true }, { n: 1, answer: "x" }];
+    const statuses: number[] = [];
+    for (const body of bodies) statuses.push((await decide(body)).status);
+    assert.deepEqual(statuses, [409, 409, 409, 400, 400, 400, 400]);
+    assert.equal(store.events().filter((e) => e.command.kind === "decision-answered").length, 0);
   });
 
   it("starts and resumes through the launch it is given", async () => {
@@ -582,48 +399,6 @@ describe("runner-ui server", () => {
     assert.deepEqual(cloudLaunches, [{ id: "lone", again: false }, { id: "lone", again: true }]);
   });
 
-  it("shows a story in the cloud in the status and the backlog, and a held launch as held", async () => {
-    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
-    mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    put([lone]);
-    const cloud = { session: "session_1", url: "https://claude.ai/code/session_1", fired: "2026-12-07T10:00:00Z" };
-    seedCloud(root, "lone", cloud);
-    writeWatcherPid(root, "lone", process.pid);
-    const status = JSON.parse((await send("GET", "/api/status")).text);
-    statusBodySchema.parse(status);
-    const [{ story, ...record }] = status.cloud;
-    assert.deepEqual(record, { id: "lone", ...cloud, watcher: process.pid, watching: true });
-    // Its story's facts, read as a slot's, give its card a slot card's badges.
-    assert.deepEqual([story.id, story.epic, story.status, story.reload, story.areas], ["lone", null, "todo", false, []]);
-    const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
-    assert.equal(await storyCloud(), "running");
-    seedCloud(root, "lone", { ...cloud, stop: "the branch stopped" });
-    assert.equal(await storyCloud(), "stopped");
-    seedCloud(root, "lone", { held: { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null } });
-    assert.equal(await storyCloud(), "held");
-    assert.deepEqual(watchers, []);
-  });
-
-  it("starts a watcher on a status poll for a story in the cloud or a held launch whose watcher is dead or has no pid file, not for one with a stop, and not while its landing is under way", async () => {
-    seedCloud(root, "a");
-    seedCloud(root, "b", { stop: "the branch stopped" });
-    seedCloud(root, "c");
-    seedCloud(root, "d", { held: { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 } });
-    seedCloud(root, "e");
-    for (const id of ["a", "b", "d", "e"]) writeWatcherPid(root, id, DEAD_PID);
-    const lock = landingLockPath(root, "e");
-    mkdirSync(dirname(lock), { recursive: true });
-    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
-    const status = JSON.parse((await send("GET", "/api/status")).text);
-    assert.deepEqual(watchers, ["a", "c", "d"]);
-    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]).slice(0, 4), [["a", true], ["b", false], ["c", true], ["d", true]]);
-    await send("GET", "/api/status");
-    assert.deepEqual(watchers, ["a", "c", "d"]);
-    rmSync(lock);
-    await send("GET", "/api/status");
-    assert.deepEqual(watchers, ["a", "c", "d", "e"], "once the landing ends, the poll starts one");
-  });
-
   it("runs the cancel and the release with the id and answers with its output, 409 for a refusal, and 400 for a bad id, running nothing", async () => {
     for (const path of ["cancel", "release"] as const) {
       const post = (body: unknown): Promise<Got> => send("POST", `/api/control/${path}`, JSON.stringify(body));
@@ -638,18 +413,6 @@ describe("runner-ui server", () => {
       assert.deepEqual({ status: refused.status, ...JSON.parse(refused.text) }, { status: 409, ok: false, message: refusal.out });
     }
     assert.deepEqual([cloudCancels, releases, cloudLaunches], [["lone", "lone"], ["lone", "lone"], []]);
-  });
-
-  it("lists a claimed story in the status's sessionBuilds, with its fields", async () => {
-    put([{ id: storyId("lone"), status: "running", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" }], { lone: { phases: ["1"], phase: "1" } });
-    gitRun = mockGit({ "rev-parse --path-format=absolute --git-common-dir": join(root, ".git"), "rev-parse": gitFail("fatal: no such ref"), "for-each-ref": "" });
-    seedSessionBuild(root, "lone", { forced: { by: ["sib"], why: "the user asked" }, stopped: "2026-12-10T08:00:00Z" });
-    const status = statusBodySchema.parse(JSON.parse((await send("GET", "/api/status")).text));
-    assert.deepEqual(
-      status.sessionBuilds.map((v) => [v.id, v.sessions, v.worktree, v.active, v.tip, v.forced, v.stopped]),
-      [["lone", ["session_lone"], ".claude/worktrees/lone", null, null, { by: ["sib"], why: "the user asked" }, "2026-12-10T08:00:00Z"]],
-    );
-    assert.deepEqual(status.idle, [], "a claimed story is not idle");
   });
 
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
@@ -667,49 +430,6 @@ describe("runner-ui server", () => {
     assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
     assert.equal(views.get("sib")?.cloudBlock, null, "in the cloud");
     assert.equal(views.get("sib")?.cloud, "running");
-  });
-
-  it("answers /api/status with the doctor's lines, run at most once a minute, cached between and refreshed behind the answer", async () => {
-    let at = Date.parse("2026-12-10T09:00:00.000Z");
-    // Each run of the doctor, so the test awaits a run behind an answer by its promise, never by a poll.
-    const runs: Promise<unknown>[] = [];
-    const ran = (r: Parameters<typeof doctor>[0]) => {
-      const run = Promise.resolve(doctor(r, { git: noRepo() }));
-      runs.push(run);
-      return run;
-    };
-    const own = await createRunnerUi({ root, port: 0, git: mockedGit(), now: () => new Date(at), doctor: ran });
-    const first = ui;
-    ui = own;
-    try {
-      // The test root is no git repo and has no backup: the backup's note is left out, and every other line kept.
-      const doctor = async () => (JSON.parse((await send("GET", "/api/status")).text) as { doctor: { check: string; subject: string; fix: string; severity: string }[] }).doctor.filter((l) => l.check !== "backup");
-      /** The doctor's lines once the run a stale answer started behind it, the `count`th run, has ended. */
-      const refreshed = async (count: number) => {
-        assert.equal(runs.length, count, "a stale answer starts one run behind it");
-        await runs.at(-1);
-        return doctor();
-      };
-      assert.deepEqual(await doctor(), [], "a clean backlog has no lines: the first answer waits for the run");
-      at += 60_000;
-      // A record with no story file: the doctor names the command that brings the file back.
-      const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
-      seedRoot(root, [lone]);
-      assert.deepEqual(await doctor(), [], "a stale cache answers at once, with the last lines");
-      const lines = await refreshed(2);
-      assert.deepEqual(lines.map((l) => [l.check, l.subject, l.severity]), [["story-file", "lone", "note"]]);
-      assert.match(lines[0]!.fix, /^git checkout /);
-      put([lone]);
-      at += 59_999;
-      assert.deepEqual(await doctor(), lines, "within the minute, the cached lines");
-      assert.equal(runs.length, 2, "and no run");
-      at += 1;
-      assert.deepEqual(await doctor(), lines, "a minute on, the cached lines once more, and a run behind them");
-      assert.deepEqual(await refreshed(3), [], "whose lines the next answer has");
-    } finally {
-      ui = first;
-      await own.close();
-    }
   });
 
   it("answers /api/status with the store's error, naming the record, when a record does not parse", async () => {
@@ -820,6 +540,131 @@ describe("runner-ui server", () => {
       }
     });
 
+  });
+});
+
+describe("runner-ui server, on recorded git", () => {
+  /** The `server` scene's cases (each a server outside a repo), replayed once for the tests that read them. */
+  let server: ReturnType<typeof serverCases> | null = null;
+  const serverCases = async () => (await replayAsync(SCENES, "server")).result;
+  const cases = (): ReturnType<typeof serverCases> => (server ??= serverCases());
+
+  it("answers the reads as JSON", async () => {
+    const { reads } = await cases();
+    assert.equal(reads.status.status, 200);
+    const status = JSON.parse(reads.status.text) as { running: boolean; doctor: { check: string }[] };
+    assert.equal(status.running, false);
+    // The status asks the server's git for the main checkout (for the load log and the usage), then for the backup refs.
+    assert.deepEqual(reads.calls, [...Array(2).fill("rev-parse --path-format=absolute --git-common-dir"), "for-each-ref --format=%(refname) %(objectname) refs/backlog/state refs/backlog/origin"]);
+    // The folder is no git repo and has no backup, so the doctor's one line is the backup's note.
+    assert.deepEqual(status.doctor.filter((l) => l.check !== "backup"), []);
+    assert.equal(reads.backlog.status, 200);
+    assert.deepEqual(JSON.parse(reads.backlog.text), { items: [], opportunities: [], next: [] });
+    assert.equal(reads.logs.status, 200);
+    assert.deepEqual(logsBodySchema.parse(JSON.parse(reads.logs.text)), []);
+    // No runner runs, so no slot has a live session.
+    assert.equal(reads.live.status, 200);
+    assert.deepEqual(liveBodySchema.parse(JSON.parse(reads.live.text)), []);
+  });
+
+  it("shows a pending reload's writer and reason in the status, and none once it is taken back", async () => {
+    const { reload } = await cases();
+    assert.equal(reload.none, null, "no settings, no reload");
+    assert.deepEqual([reload.asked, reload.taken], [true, true]);
+    assert.deepEqual([reload.pending.by, reload.pending.reason], ["watcher", "story flag: lone"]);
+    assert.equal(reloadText(reload.pending), "asked by watcher (story flag: lone)");
+    assert.equal(reload.after, null);
+  });
+
+  it("sets, replaces and clears the command at reload, with no runner running, and shows it in the status", async () => {
+    const r = (await cases()).reloadCommand;
+    assert.equal(r.before, null);
+    assert.deepEqual(r.sets, [200, 200]);
+    assert.equal(r.set, "echo two", "a second set replaces the first, trimmed");
+    assert.equal(r.shownTwo, "echo two");
+    assert.deepEqual(r.refused, [409, 409, 400]);
+    assert.equal(r.kept, "echo two", "a refused set keeps the waiting command");
+    assert.deepEqual(r.cleared, { status: 200, body: { ok: true, message: "cleared the command at reload" } });
+    assert.equal(r.file, false);
+    assert.equal(r.after, null);
+  });
+
+  it("shows a story in the cloud in the status and the backlog, and a held launch as held", async () => {
+    const { cloud } = await cases();
+    statusBodySchema.parse(cloud.status);
+    const [{ story, ...record }] = cloud.status.cloud;
+    assert.deepEqual(record, { id: "lone", ...CLOUD, watcher: process.pid, watching: true });
+    // Its story's facts, read as a slot's, give its card a slot card's badges.
+    assert.deepEqual([story.id, story.epic, story.status, story.reload, story.areas], ["lone", null, "todo", false, []]);
+    assert.deepEqual(cloud.clouds, ["running", "stopped", "held"]);
+    assert.deepEqual(cloud.watchers, []);
+  });
+
+  it("starts a watcher on a status poll for a story in the cloud or a held launch whose watcher is dead or has no pid file, not for one with a stop, and not while its landing is under way", async () => {
+    const w = (await cases()).watchers;
+    assert.deepEqual(w.first, ["a", "c", "d"]);
+    assert.deepEqual(w.status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]).slice(0, 4), [["a", true], ["b", false], ["c", true], ["d", true]]);
+    assert.deepEqual(w.second, ["a", "c", "d"]);
+    assert.deepEqual(w.landed, ["a", "c", "d", "e"], "once the landing ends, the poll starts one");
+  });
+
+  it("answers /api/status with the doctor's lines, run at most once a minute, cached between and refreshed behind the answer", async () => {
+    const d = (await cases()).doctor;
+    assert.deepEqual(d.first, [], "a clean backlog has no lines: the first answer waits for the run");
+    assert.deepEqual(d.stale, [], "a stale cache answers at once, with the last lines");
+    assert.equal(d.staleRuns, 2, "a stale answer starts one run behind it");
+    // A record with no story file: the doctor names the command that brings the file back.
+    assert.deepEqual(d.refreshed.map((l) => [l.check, l.subject, l.severity]), [["story-file", "lone", "note"]]);
+    assert.match(d.refreshed[0]!.fix, /^git checkout /);
+    assert.deepEqual(d.cached, d.refreshed, "within the minute, the cached lines");
+    assert.equal(d.cachedRuns, 2, "and no run");
+    assert.deepEqual(d.minuteOn, d.refreshed, "a minute on, the cached lines once more");
+    assert.equal(d.minuteOnRuns, 3, "and a run behind them");
+    assert.deepEqual(d.last, [], "whose lines the next answer has");
+  });
+
+  it("lists a claimed story in the status's sessionBuilds, with its fields", async () => {
+    const status = statusBodySchema.parse((await replayAsync(SCENES, "claimed")).result);
+    assert.deepEqual(
+      status.sessionBuilds.map((v) => [v.id, v.sessions, v.worktree, v.active, v.tip, v.forced, v.stopped]),
+      [["lone", ["session_lone"], ".claude/worktrees/lone", null, null, { by: ["sib"], why: "the user asked" }, "2026-12-10T08:00:00Z"]],
+    );
+    assert.deepEqual(status.idle, [], "a claimed story is not idle");
+  });
+
+  it("writes a standing epic's refill story, commits it alone, and refuses a second while it is open", async () => {
+    const r = (await replayAsync(SCENES, "refill")).result;
+    // Named by the server's clock.
+    const id = "opt-refill-2026-12-10";
+    const rel = `${STORIES_DIR}/${id}.md`;
+    assert.deepEqual(r.first, { status: 200, ok: true, message: `wrote ${id} for opt.md` });
+    assert.deepEqual(r.written, [`${id}.md`]);
+    assert.deepEqual(r.firstCalls, [`ls-files -s -z -- ${rel}`, `add --all -- ${rel}`, `commit --only --quiet -m refill ${id}: written for opt.md (runner UI) -- ${rel}`, "rev-parse HEAD"]);
+    assert.deepEqual(r.second, { status: 409, ok: false, message: `open refill ${id}` });
+    assert.deepEqual(r.plain, { status: 409, ok: false, message: "not a standing epic" });
+    assert.deepEqual(r.bad, [400, 400]);
+    assert.deepEqual(r.commits, [`refill ${id}: written for opt.md (runner UI)`], "the refusals commit nothing");
+    const items = r.backlog.items as { kind: string; name: string; priority: number | null; refill: { open: string | null; refusal: string | null } | null }[];
+    const epic = items.find((item) => item.name === "opt.md");
+    assert.deepEqual(epic?.refill && [epic.refill.open, epic.refill.refusal], [id, `open refill ${id}`]);
+    const story = items.find((item) => item.name === id);
+    assert.deepEqual([story?.kind, story?.priority], ["story", null]);
+  });
+
+  it("answers a decide in each body shape as ui and commits once for each, and a second answer to a decision adds no commit", async () => {
+    const r = (await replayAsync(SCENES, "decide")).result;
+    // Each commit's hash is the one git gave it in the recording.
+    assert.deepEqual(r.first, { status: 200, ok: true, message: "runner-ui: pick: answered decision 1; committed 22046c50e471" });
+    assert.deepEqual(r.firstCommits, ["pick: user decision 1"]);
+    assert.deepEqual(r.again, { status: 200, ok: true, message: "runner-ui: pick: decision 1 answered already; no commit: the file holds the answers" });
+    assert.equal(r.againCommits, 1);
+    assert.deepEqual(r.accepted, { status: 200, ok: true, message: "runner-ui: pick: answered decision 2; committed de4eb1225066; the park is lifted" });
+    assert.deepEqual(r.all, { status: 200, ok: true, message: "runner-ui: e.md: answered decision 1; committed b5e59c892191; the park is lifted" });
+    assert.deepEqual(r.commits, ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
+    assert.deepEqual(r.answered, [{ by: "ui", n: 1 }, { by: "ui", n: 2 }, { by: "ui", n: 1 }]);
+    assert.equal(r.epicPark, undefined);
+    assert.match(r.text, /\*\*User decision \(2026-12-10\):\*\* B, for speed/);
+    assert.ok(!r.text.includes("C\n"), r.text);
   });
 });
 

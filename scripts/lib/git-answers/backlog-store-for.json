@@ -1,0 +1,111 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "b166a691d48fcf06",
+  "scenes": {
+    "opens": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "1b192a6667ad0c91"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "1b192a6667ad0c91"
+        }
+      ]
+    },
+    "worktree": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "wt/.git": "gitdir: <root>/.git/worktrees/wt\n",
+          "wt/a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a3a0d61c036bff20"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "a14d0277a0b3a1cd",
+  "scenes": {
+    "inputs": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/done/only-a-story.md": "# A story\n",
+          "docs/backlog/x.md": "# X\n",
+          "docs/guide/backlog.md": "# The backlog\n",
+          "docs/meta/meta-docs.md": "# Meta docs\n",
+          "docs/meta/procedures/backlog.md": "# Backlog\n",
+          "scripts/lib/meta-docs-sizes.json": "{}\n",
+          "scripts/lint-meta-docs.ts": "export const RULES = [];\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "src",
+            "scripts",
+            "docs"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/only-a-story.md\ndocs/backlog/x.md\ndocs/guide/backlog.md\ndocs/meta/meta-docs.md\ndocs/meta/procedures/backlog.md\nscripts/lib/meta-docs-sizes.json\nscripts/lint-meta-docs.ts\n",
+          "tree": "6f7184a9b279e21a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "*.md"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/only-a-story.md\ndocs/backlog/x.md\ndocs/guide/backlog.md\ndocs/meta/meta-docs.md\ndocs/meta/procedures/backlog.md\n",
+          "tree": "6f7184a9b279e21a"
+        }
+      ]
+    }
+  }
+}

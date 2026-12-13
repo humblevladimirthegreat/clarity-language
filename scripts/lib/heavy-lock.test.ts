@@ -12,26 +12,19 @@ import { dirname, join } from "node:path";
 import { after, before, describe, it, type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/heavy-lock.ts";
 import {
-  harnessLockPath,
   type HarnessRunProcess,
   harnessRunLine,
   hasFlock,
-  heavyLockPath,
-  heavyRunLogPath,
   heavySlotCount,
-  heavySlotsDir,
   heldHeavySlots,
   holdHeavyLock,
   holdRecallLock,
   type HeavyLockSys,
-  mainCheckoutRoot,
-  recallLockPath,
   recordHarnessRun,
-  recordUnitOwner,
   TIMED_OUT,
-  unitOwner,
 } from "./heavy-lock.mjs";
 
 // test-process: own
@@ -497,99 +490,63 @@ console.log("second ran");
   });
 });
 
-// A mocked git over a temp folder: each checkout's git directory is a real folder, so a unit owner record can be
-// written and read, and `rev-parse` answers from the table `gitDirs`.
+// On recorded git (git-scenes/heavy-lock.ts): a main checkout and its linked worktrees under `wt/`, and a folder that
+// is no repo. A unit's owner record is written and read in the replay's `.git`.
 describe("heavy lock path", () => {
-  let base = "";
-  let common = "";
-  const gitDirs: Record<string, string> = {};
-  /** A checkout `name` in `base`, its git directory `common/worktrees/<name>` (or `common` for `main`). */
-  const checkout = (name: string): string => {
-    const root = join(base, name);
-    const gitDir = name === "main" ? common : join(common, "worktrees", name);
-    mkdirSync(root, { recursive: true });
-    mkdirSync(gitDir, { recursive: true });
-    gitDirs[root] = gitDir;
-    return root;
-  };
-  const notGit = gitFail("fatal: not a git repository (or any of the parent directories): .git");
-  const mockRun = () =>
-    mockGit({
-      "rev-parse --absolute-git-dir": (_args, cwd) => gitDirs[cwd] ?? notGit,
-      "rev-parse --path-format=absolute --git-common-dir": (_args, cwd) => (gitDirs[cwd] ? common : notGit),
+  it("gives the main checkout and a run checkout each a lock of its own, and both the main checkout's slots and run log", () => {
+    const { result, root } = replay(SCENES, "paths");
+    const run = join(root, ".git", "worktrees", "run-a");
+    const shared = { main: root, slots: join(root, ".git", "heavy-slots"), log: join(root, "tmp", "state", "heavy-runs.jsonl") };
+    assert.deepEqual(result.wiring, {
+      mainLock: join(root, ".git", "heavy.lock"),
+      runLock: join(run, "heavy.lock"),
+      runRecall: join(run, "recall.lock"),
+      runHarness: join(run, "sweep.lock"),
+      runOwner: null,
+      shared: [shared, shared],
     });
-
-  before(() => {
-    base = mkdtempSync(join(tmpdir(), "heavy-lock-path-"));
-    common = join(base, "main", ".git");
   });
-  after(() => rmSync(base, { recursive: true, force: true }));
 
   it("a unit worktree shares the lock of the checkout that made it, through a unit made from a unit", () => {
-    const run = mockRun();
-    const main = checkout("main");
-    const from = checkout("run-c");
-    const u1 = checkout("run-c.U1");
-    const u2 = checkout("run-c.U2");
-    const mainUnit = checkout("U1");
-    recordUnitOwner(u1, from, run);
-    recordUnitOwner(u2, u1, run);
-    recordUnitOwner(mainUnit, main, run);
-    const runLock = heavyLockPath(from, {}, run);
-    assert.equal(runLock, join(common, "worktrees", "run-c", "heavy.lock"));
-    assert.equal(unitOwner(from, run), null);
-    assert.deepEqual(unitOwner(u2, run), { owner: from, lock: runLock });
-    assert.equal(heavyLockPath(u1, {}, run), runLock);
-    assert.equal(heavyLockPath(u2, {}, run), runLock);
-    assert.equal(heavyLockPath(mainUnit, {}, run), join(common, "heavy.lock"));
-    assert.equal(recallLockPath(u2, {}, run), join(dirname(runLock!), "recall.lock"));
-    assert.equal(recallLockPath(main, {}, run), join(common, "recall.lock"));
-    // The harness lock is the checkout's own, never its owner's.
-    assert.equal(harnessLockPath(u2, "engine-diff", {}, run), join(common, "worktrees", "run-c.U2", "engine-diff.lock"));
-    assert.equal(harnessLockPath(main, "engine-diff", {}, run), join(common, "engine-diff.lock"));
-    assert.equal(harnessLockPath(u2, "sweep", { HARNESS_LOCK_DIR: "/x" }, run), "/x/sweep.lock");
-    assert.ok(gitCalls(run).every((c) => c === "rev-parse --absolute-git-dir"), gitCalls(run).join("\n"));
+    const { result, root } = replay(SCENES, "paths");
+    const common = join(root, ".git");
+    const runLock = join(common, "worktrees", "run-c", "heavy.lock");
+    assert.deepEqual(result.units, {
+      runLock,
+      runOwner: null,
+      u2Owner: { owner: join(root, "wt", "run-c"), lock: runLock },
+      u1Lock: runLock,
+      u2Lock: runLock,
+      mainUnitLock: join(common, "heavy.lock"),
+      u2Recall: join(common, "worktrees", "run-c", "recall.lock"),
+      mainRecall: join(common, "recall.lock"),
+      // The harness lock is the checkout's own, never its owner's.
+      u2Harness: join(common, "worktrees", "run-c.U2", "engine-diff.lock"),
+      mainHarness: join(common, "engine-diff.lock"),
+      envHarness: "/x/sweep.lock",
+      calls: result.units.calls,
+    });
+    assert.ok(result.units.calls.every((c) => c === "rev-parse --absolute-git-dir"), result.units.calls.join("\n"));
   });
 
   it("throws on a unit owner record it cannot read, rather than giving the unit a lock of its own", () => {
-    const run = mockRun();
-    const unit = checkout("unit-bad");
-    const file = join(common, "worktrees", "unit-bad", "unit-owner.json");
-    writeFileSync(file, "{ cut off");
-    assert.throws(() => heavyLockPath(unit, {}, run), /unit owner record .* cannot be read/);
-    writeFileSync(file, `${JSON.stringify({ owner: base })}\n`);
-    assert.throws(() => unitOwner(unit, run), /has no string owner and lock/);
+    const { result } = replay(SCENES, "paths");
+    assert.match(result.cutOff, /unit owner record .* cannot be read/);
+    assert.match(result.noLock, /has no string owner and lock/);
   });
 
   it("gives a unit the main checkout, its slots folder and run log, unless the env names them", () => {
-    const run = mockRun();
-    const unit = checkout("run-d.U1");
-    const main = dirname(common);
-    assert.equal(mainCheckoutRoot(unit, run), main);
-    assert.equal(heavySlotsDir(unit, {}, run), join(common, "heavy-slots"));
-    assert.equal(heavyRunLogPath(unit, {}, run), join(main, "tmp", "state", "heavy-runs.jsonl"));
-    assert.deepEqual(gitCalls(run), Array(3).fill("rev-parse --path-format=absolute --git-common-dir"));
-    assert.equal(heavySlotsDir(unit, { HEAVY_LOCK_PATH: "/x/heavy.lock" }, run), "/x/heavy-slots");
-    assert.equal(heavyRunLogPath(unit, { HEAVY_LOCK_PATH: "/x/heavy.lock" }, run), "/x/heavy-slots/heavy-runs.jsonl");
-    assert.equal(heavyRunLogPath(unit, { HEAVY_SLOTS_DIR: "/y", HEAVY_LOCK_PATH: "/x/heavy.lock" }, run), "/y/heavy-runs.jsonl");
-    assert.equal(heavyRunLogPath(unit, { HEAVY_RUN_LOG: "/z.jsonl" }, run), "/z.jsonl");
-    assert.equal(gitCalls(run).length, 3);
+    const { result, root } = replay(SCENES, "paths");
+    const common = Array(3).fill("rev-parse --path-format=absolute --git-common-dir");
+    assert.deepEqual(result.fromGit, { main: root, slots: join(root, ".git", "heavy-slots"), log: join(root, "tmp", "state", "heavy-runs.jsonl"), calls: common });
+    assert.deepEqual(result.fromEnv, { slots: "/x/heavy-slots", lockLog: "/x/heavy-slots/heavy-runs.jsonl", slotsLog: "/y/heavy-runs.jsonl", log: "/z.jsonl", calls: [] });
   });
 
-  it("gives no lock, main checkout, slots folder or run log outside git, and records no unit there", () => {
-    const run = mockRun();
-    const outside = join(base, "outside");
-    mkdirSync(outside, { recursive: true });
-    const unit = checkout("unit-out");
-    assert.equal(heavyLockPath(outside, {}, run), null);
-    assert.equal(recallLockPath(outside, {}, run), null);
-    assert.equal(harnessLockPath(outside, "sweep", {}, run), null);
-    assert.equal(mainCheckoutRoot(outside, run), null);
-    assert.equal(heavySlotsDir(outside, {}, run), null);
-    assert.equal(heavyRunLogPath(outside, {}, run), null);
-    assert.throws(() => recordUnitOwner(outside, unit, run), /is not a git checkout/);
-    assert.throws(() => recordUnitOwner(unit, outside, run), /is not a git checkout/);
-    assert.equal(heavyLockPath(join(base, "missing"), {}, run), null);
+  it("gives no lock, main checkout, slots folder or run log outside git, and records no unit there or from there", () => {
+    const { result, root } = replay(SCENES, "noRepo");
+    assert.deepEqual(result, { lock: null, recall: null, harness: null, main: null, slots: null, log: null, unitHere: `${root} is not a git checkout` });
+    const paths = replay(SCENES, "paths");
+    assert.deepEqual(paths.result.missing, { lock: null, unitFrom: `${join(paths.root, "missing")} is not a git checkout` });
   });
 
   it("reads HEAVY_SLOTS as a whole number of at least 1, else 1", () => {

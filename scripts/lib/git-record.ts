@@ -14,6 +14,7 @@ import { type GitEnv, type GitInputRun, type GitResult, type GitRun, GIT_LOCATIO
 import {
   ANSWERS_DIR,
   callLine,
+  markFolders,
   filesHash,
   type Ignore,
   type RecordedCall,
@@ -26,14 +27,12 @@ import {
   type SceneSet,
   readRecording,
   recordingText,
-  ROOT_MARK,
   SCENES_DIR,
   sceneHash,
-  TMP_MARK,
   treeFiles,
   type Vary,
 } from "./git-scene.ts";
-import { testRepo, writeFiles } from "./test-repo.ts";
+import { testClone, testRepo, writeFiles } from "./test-repo.ts";
 
 /** The dates of every commit a recording makes, so its commit and tree ids are the same on every run. */
 export const RECORD_DATES: GitEnv = { GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z", GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z" };
@@ -45,15 +44,15 @@ export function gitVersion(): string {
   return r.out;
 }
 
-/** `text` with the root and the temp folder as placeholders. */
-function marker(root: string): (text: string) => string {
+/** `text` with the root, the origin and the temp folder as placeholders. */
+function marker(root: string, origin: string | undefined): (text: string) => string {
   const tmp = realpathSync(tmpdir());
-  return (text) => text.replaceAll(root, ROOT_MARK).replaceAll(tmp, TMP_MARK);
+  return (text) => markFolders(text, root, origin, tmp);
 }
 
-/** `text` with the root and the temp folder as placeholders, then each rule of `vary` applied. */
-function normaliser(root: string, vary: readonly Vary[]): (text: string) => string {
-  const mark = marker(root);
+/** `text` with the root, the origin and the temp folder as placeholders, then each rule of `vary` applied. */
+function normaliser(root: string, origin: string | undefined, vary: readonly Vary[]): (text: string) => string {
+  const mark = marker(root, origin);
   return (text) => vary.reduce((t, v) => t.replace(v.pattern, v.as), mark(text));
 }
 
@@ -76,10 +75,14 @@ function snapshot(root: string, ignore: readonly Ignore[], norm: (text: string) 
   return { dotGit, files: treeFiles(root, ignore, norm) };
 }
 
-/** Runs one scene on real git and gives its recording. */
-export function recordScene(scene: Scene): RecordedScene {
+/** Runs one scene on real git and gives its recording, once its run has settled. */
+export async function recordScene(scene: Scene): Promise<RecordedScene> {
   const vary = scene.vary ?? [];
-  const root = scene.repo === null ? realpathSync(mkdtempSync(join(tmpdir(), "git-scene-"))) : testRepo({ ...scene.repo, env: { ...scene.repo?.env, ...RECORD_DATES } });
+  if (scene.origin && (scene.repo === null || !scene.repo?.files)) throw new Error("a scene with an origin needs repo files, as testClone does");
+  const repo = { ...scene.repo, env: { ...scene.repo?.env, ...RECORD_DATES } };
+  const clone = scene.origin ? testClone({ ...repo, files: repo.files! }) : undefined;
+  const root = scene.repo === null ? realpathSync(mkdtempSync(join(tmpdir(), "git-scene-"))) : (clone?.root ?? testRepo(repo));
+  const origin = clone?.origin;
   try {
     const setupGit = gitWithEnv(RECORD_DATES).git;
     const must = (...args: string[]): string => {
@@ -89,6 +92,7 @@ export function recordScene(scene: Scene): RecordedScene {
     };
     scene.setup?.({
       root,
+      ...(origin === undefined ? {} : { origin }),
       git: must,
       write: (files) => writeFiles(root, files),
       commit: (files, message = "edit") => {
@@ -97,13 +101,13 @@ export function recordScene(scene: Scene): RecordedScene {
         must("commit", "-q", "--allow-empty", "-m", message);
       },
     });
-    const norm = normaliser(root, vary);
+    const norm = normaliser(root, origin, vary);
     const ignore = scene.ignore ?? [];
     const tree = snapshot(root, ignore, norm);
     const filesNow = (): string => filesHash(treeFiles(root, ignore, norm));
     const calls: RecordedCall[] = [];
     const keep = (runner: RunnerName, cwd: string, args: string[], input: string | undefined, files: string, r: GitResult): GitResult => {
-      refuseWholeOutput(vary, marker(root)(r.out), args);
+      refuseWholeOutput(vary, marker(root, origin)(r.out), args);
       calls.push({
         runner,
         cwd: norm(cwd),
@@ -133,19 +137,20 @@ export function recordScene(scene: Scene): RecordedScene {
       gitInput: wrapInput("gitInput", plain.gitInput),
       clean: { git: wrap("clean.git", clean.git), gitRaw: wrap("clean.gitRaw", clean.gitRaw), gitInput: wrapInput("clean.gitInput", clean.gitInput) },
     };
-    scene.run({ ...runners, root });
+    await scene.run({ ...runners, root, ...(origin === undefined ? {} : { origin }) });
     return { tree, calls };
   } finally {
     rmSync(root, { recursive: true, force: true });
+    if (origin !== undefined) rmSync(origin, { recursive: true, force: true });
   }
 }
 
 /** Records every scene of `set`; `sceneText` is its scene file's text, whose hash the recording keeps. */
-export function recordScenes(set: SceneSet, sceneText: string, version = gitVersion()): Recording {
+export async function recordScenes(set: SceneSet, sceneText: string, version = gitVersion()): Promise<Recording> {
   const scenes: Record<string, RecordedScene> = {};
   for (const [name, scene] of Object.entries(set.scenes)) {
     try {
-      scenes[name] = recordScene(scene);
+      scenes[name] = await recordScene(scene);
     } catch (e) { // fallback: rethrown with the scene's name, so the user knows which scene to fix
       throw new Error(`recording scene "${name}" of ${set.module}: ${(e as Error).message}`, { cause: e });
     }
@@ -206,7 +211,7 @@ export async function recordModules(modules: readonly string[], check: boolean, 
     if (!existsSync(file)) throw new Error(`no scene file for ${module}: ${file}`);
     const set = ((await import(pathToFileURL(file).href)) as { SCENES?: SceneSet }).SCENES;
     if (!set || set.module !== module) throw new Error(`${file} exports no SCENES for module ${module}`);
-    const fresh = recordScenes(set, readFileSync(file, "utf8"), version);
+    const fresh = await recordScenes(set, readFileSync(file, "utf8"), version);
     const target = join(dirs.answers, `${module}.json`);
     if (check) {
       const diffs = existsSync(target) ? compareRecordings(module, readRecording(module, dirs.answers), fresh) : [`${module}: not recorded`];

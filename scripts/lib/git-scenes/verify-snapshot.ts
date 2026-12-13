@@ -1,0 +1,277 @@
+/**
+ * The git scenes of `verify-snapshot.ts` (`git-scene.ts`): the snapshot worktree of a commit, made and removed from a
+ * linked worktree `wt/unit` (so its folder's name, which names the snapshot, is the same in every recording), and the
+ * `engine-diff` record the shared store holds for a commit's engine-inputs key; and the whole `--snapshot` command
+ * (`snapshotBaseline`) run in process from `wt/unit`, with fake locks, a fake signal source and, in every scene but
+ * `realShell`, a fake spawn.
+ */
+import { EventEmitter } from "node:events";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
+import { defineScenes, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import type { GitRun } from "../git-run.ts";
+import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
+import { headOf, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
+
+/** `run`'s git, each call's arguments kept in `calls`. */
+function logged(run: GitRun): { git: GitRun; calls: string[] } {
+  const calls: string[] = [];
+  return { calls, git: (cwd, ...args) => (calls.push(args.join(" ")), run(cwd, ...args)) };
+}
+
+/** The message `f` throws. */
+function thrown(f: () => unknown): string {
+  try {
+    f();
+  } catch (e) {
+    if (!(e instanceof Error)) throw e;
+    return e.message;
+  }
+  throw new Error("expected a throw");
+}
+
+/** The kinds of an `engine-diff` record that holds every kind. */
+export const KINDS = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
+
+/** The message the promise rejects with. */
+async function rejection(p: Promise<unknown>): Promise<string> {
+  try {
+    await p;
+  } catch (e) {
+    if (!(e instanceof Error)) throw e;
+    return e.message;
+  }
+  throw new Error("expected a rejection");
+}
+
+/** `main` holds `file.txt` "one"; the linked worktree `wt/unit` is on branch `unit`, which commits "two" past it. */
+function unitCheckout({ git, commit }: SceneSetup): void {
+  git("checkout", "-q", "-b", "unit");
+  commit({ "file.txt": "two" }, "two");
+  git("checkout", "-q", "main");
+  git("worktree", "add", "-q", "wt/unit", "unit");
+}
+
+/**
+ * The scene's git for `snapshotBaseline`, each call's arguments kept in `calls`. A `worktree add` that passed leaves
+ * its folder made, as git does: under replay git makes none, and the commands run in it.
+ */
+function snapshotGit(c: SceneContext): { git: GitRun; calls: string[] } {
+  const calls: string[] = [];
+  const git: GitRun = (cwd, ...args) => {
+    calls.push(args.join(" "));
+    const r = c.clean.gitRaw(cwd, ...args);
+    if (r.ok && args[0] === "worktree" && args[1] === "add") mkdirSync(args.at(-2)!, { recursive: true });
+    return r;
+  };
+  return { git, calls };
+}
+
+/** A fake command: runs in the snapshot's folder with the command's environment; a number ends it with that code, undefined leaves it running until a kill. */
+type Step = (cwd: string, env: NodeJS.ProcessEnv) => number | undefined;
+
+/**
+ * The fake `sys` of one in-process run: `steps` are the commands, named by VERIFY_SNAPSHOT_BUILD and
+ * VERIFY_SNAPSHOT_SAVE in `env`. `calls` records the locks taken and the commands run, in order; `ran` the
+ * commands' environments and `cwds` their folders; `started` resolves when a command starts.
+ */
+function fakeSys(steps: Record<string, Step>) {
+  const calls: string[] = [];
+  const ran: Record<string, NodeJS.ProcessEnv> = {};
+  const cwds: Record<string, string> = {};
+  const signals = new EventEmitter();
+  const env: NodeJS.ProcessEnv = { VERIFY_SNAPSHOT_BUILD: "build", VERIFY_SNAPSHOT_SAVE: "save", HEAVY_CHECKOUT_HELD: "1" };
+  let onStart = (_command: string) => {};
+  const started = (command: string) => new Promise<void>((resolve) => (onStart = (c) => c === command && resolve()));
+  const sys: Partial<SnapshotSys> = {
+    env,
+    signals,
+    holdHarnessLock: async (_root, name) => void calls.push(`harness lock ${name}`),
+    holdHeavyLock: async (_root, options) => void calls.push(`heavy lock${options.env === env ? "" : " with another env"}`),
+    spawnShell: (command, cwd, childEnv) => {
+      calls.push(`run ${command}`);
+      ran[command] = childEnv;
+      cwds[command] = cwd;
+      const child = Object.assign(new EventEmitter(), {
+        kill: (signal: NodeJS.Signals) => setImmediate(() => child.emit("close", null, signal)),
+      });
+      setImmediate(() => {
+        onStart(command);
+        const code = steps[command]!(cwd, childEnv);
+        if (code !== undefined) child.emit("close", code, null);
+      });
+      return child;
+    },
+  };
+  return { sys, env, calls, ran, cwds, signals, started };
+}
+
+const writeBaseline: Step = (cwd) => {
+  mkdirSync(join(cwd, "tmp/state"), { recursive: true });
+  writeFileSync(join(cwd, "tmp/state/verify-baseline.json"), JSON.stringify({ saved: "s", fast: false, keys: [] }));
+  return 0;
+};
+const writeRecord: Step = (cwd, env) => {
+  mkdirSync(join(cwd, "tmp/state"), { recursive: true });
+  writeFileSync(join(cwd, "tmp/state/engine-diff.json"), JSON.stringify({ version: 1, head: "x", clean: false, kinds: {} }));
+  return env["ENGINE_DIFF_RUN_PATH"] ? 0 : 5;
+};
+export const BOTH = { build: true, save: true };
+export const BUILD_ONLY = { build: true, save: false };
+
+/** The JSON at `rel` in `dir`, or null when there is none. */
+const readAt = (dir: string, rel: string): unknown => (existsSync(join(dir, rel)) ? JSON.parse(readFileSync(join(dir, rel), "utf8")) : null);
+
+/**
+ * What a `snapshotBaseline` run from `wt/unit` left: the checkout's baseline and `engine-diff` record (null when
+ * none), the snapshot's folder, whether it is gone, and the `worktree add` call that made it.
+ */
+function leftBy(root: string, unit: string, calls: string[]) {
+  const path = join(root, "tmp", "worktrees", "unit.baseline");
+  return {
+    baseline: readAt(unit, "tmp/state/verify-baseline.json"),
+    record: readAt(unit, "tmp/state/engine-diff.json"),
+    path,
+    gone: !existsSync(path),
+    added: calls.filter((call) => call.startsWith("worktree add")),
+  };
+}
+
+/** A scene of `snapshotBaseline` from `wt/unit` (`unitCheckout`), the snapshot git adds left out of the tree. */
+const fromUnit = <T>(run: (c: SceneContext, unit: string) => Promise<T>): Scene<Promise<T>> => ({
+  repo: { files: { ".gitignore": "tmp/\nwt/\n", "file.txt": "one" }, message: "one" },
+  setup: unitCheckout,
+  ignore: [{ path: "tmp/worktrees", why: "the snapshot worktree git adds in the recording, which replay does not make" }],
+  run: (c) => run(c, join(c.root, "wt", "unit")),
+});
+
+export const SCENES = defineScenes("verify-snapshot", {
+  /**
+   * `main` holds `file.txt` "one"; the linked worktree `wt/unit` (branch `unit`) commits "two", then edits the file
+   * and keeps `tmp/state/other.json`. Its snapshot of `main` is made, then removed; then one of a commit that does not
+   * exist fails.
+   */
+  snapshot: {
+    repo: { files: { ".gitignore": "tmp/\nwt/\n", "file.txt": "one" }, message: "one" },
+    setup: ({ git, commit, write }) => {
+      git("checkout", "-q", "-b", "unit");
+      commit({ "file.txt": "two" }, "two");
+      git("checkout", "-q", "main");
+      git("worktree", "add", "-q", "wt/unit", "unit");
+      write({ "wt/unit/file.txt": "edited", "wt/unit/tmp/state/other.json": "{}" });
+    },
+    ignore: [{ path: "tmp/worktrees", why: "the snapshot worktree git adds in the recording, which replay does not make" }],
+    run: ({ root, clean }) => {
+      const unit = join(root, "wt", "unit");
+      const read: GitRun = clean.git;
+      const first = read(root, "rev-parse", "main").out;
+      const head = headOf(unit, clean.gitRaw);
+      const path = makeSnapshot(unit, first, clean.gitRaw);
+      const made = { path, at: snapshotPath(unit, clean.gitRaw), head: read(path, "rev-parse", "HEAD").out, seeded: existsSync(join(path, "tmp/state/other.json")) };
+      removeSnapshot(unit, clean.gitRaw);
+      const removed = { gone: !existsSync(path), worktrees: read(root, "worktree", "list", "--porcelain").out };
+      const { git, calls } = logged(clean.gitRaw);
+      const failed = thrown(() => makeSnapshot(unit, "nosuch", git));
+      return { unit, first, head, unitHead: read(root, "rev-parse", "unit").out, made, removed, failed, failedCalls: calls };
+    },
+  },
+  /** A folder that is no repo: no HEAD, and the snapshot under the folder itself. */
+  noRepo: {
+    repo: null,
+    run: ({ root, clean }) => ({ head: thrown(() => headOf(root, clean.gitRaw)), path: snapshotPath(root, clean.gitRaw) }),
+  },
+  /**
+   * `main~2` and `main~1` differ only under `docs/meta/`, a plan-only path; `main` changes `file.txt`, an engine
+   * input. A record of `main~2` is filed in the shared store, then reused for `main~1`, and for `main` not.
+   */
+  reuse: {
+    repo: { files: { "file.txt": "one", "docs/meta/a.md": "a\n" } },
+    setup: ({ commit }) => {
+      commit({ "docs/meta/a.md": "b\n" }, "meta");
+      commit({ "file.txt": "two" }, "engine input");
+    },
+    run: ({ root, clean }) => {
+      const rev = (name: string) => clean.git(root, "rev-parse", name).out;
+      const [h1, h2, h3] = [rev("main~2"), rev("main~1"), rev("main")];
+      const inputs = treeInputsKey(root, h1, PLAN_ONLY_PATHS, clean.gitRaw)!;
+      fileSharedRecord(root, ENGINE_DIFF_STORE, inputs, { version: 1, head: h1, clean: true, inputs, kinds: KINDS } satisfies SavedRecords, clean.gitRaw);
+      const { git, calls } = logged(clean.gitRaw);
+      const line = reuseEngineRecord(root, h2, git);
+      const record = JSON.parse(readFileSync(join(root, "tmp/state/engine-diff.json"), "utf8")) as SavedRecords;
+      return { h1, h2, inputs, line, calls: calls.splice(0), record, other: reuseEngineRecord(root, h3, git) };
+    },
+  },
+  /** The build of the commit `decide` is given, under the heavy lock, with every lock marked held. */
+  built: fromUnit(async (c, unit) => {
+    const { git, calls } = snapshotGit(c);
+    const fake = fakeSys({ build: writeBaseline });
+    const decided: string[] = [];
+    const code = await snapshotBaseline(unit, (head) => (decided.push(head), BUILD_ONLY), git, fake.sys);
+    return { code, decided, calls: fake.calls, ran: fake.ran["build"]!, cwd: fake.cwds["build"], passed: [fake.env["VERIFY_SNAPSHOT_HEAD"], fake.env["VERIFY_SNAPSHOT_NEEDS"]], ...leftBy(c.root, unit, calls) };
+  }),
+  /** A re-run under a lock, given `main`'s commit and the needs in its environment; then a run with nothing to do. */
+  rerun: fromUnit(async (c, unit) => {
+    const first = c.clean.git(c.root, "rev-parse", "main").out;
+    const { git, calls } = snapshotGit(c);
+    const fake = fakeSys({ build: writeBaseline });
+    Object.assign(fake.env, { VERIFY_SNAPSHOT_HEAD: first, VERIFY_SNAPSHOT_NEEDS: JSON.stringify(BUILD_ONLY) });
+    const decided: string[] = [];
+    const code = await snapshotBaseline(unit, (head) => (decided.push(head), BUILD_ONLY), git, fake.sys);
+    const left = leftBy(c.root, unit, calls);
+    const idle = fakeSys({});
+    const idleCode = await snapshotBaseline(unit, () => ({ build: false, save: false }), git, idle.sys);
+    return { first, code, decided, ...left, idle: { code: idleCode, calls: idle.calls } };
+  }),
+  /** A build that exits 3. */
+  failed: fromUnit(async (c, unit) => {
+    const { git, calls } = snapshotGit(c);
+    const code = await snapshotBaseline(unit, () => BUILD_ONLY, git, fakeSys({ build: () => 3 }).sys);
+    return { code, ...leftBy(c.root, unit, calls) };
+  }),
+  /** `--harness`: a save that writes a record that is not JSON. */
+  notJson: fromUnit(async (c, unit) => {
+    const { git, calls } = snapshotGit(c);
+    const fake = fakeSys({
+      save: (cwd) => (mkdirSync(join(cwd, "tmp/state"), { recursive: true }), writeFileSync(join(cwd, "tmp/state/engine-diff.json"), `{"version":1,`), 0),
+    });
+    const error = await rejection(snapshotBaseline(unit, () => ({ build: false, save: true }), git, fake.sys));
+    return { error, ...leftBy(c.root, unit, calls) };
+  }),
+  /** A SIGTERM while the save runs, before the build. */
+  signal: fromUnit(async (c, unit) => {
+    const { git, calls } = snapshotGit(c);
+    const fake = fakeSys({
+      save: () => undefined,
+      build: () => {
+        throw new Error("nothing runs after a signal");
+      },
+    });
+    const running = snapshotBaseline(unit, () => BOTH, git, fake.sys);
+    await fake.started("save");
+    fake.signals.emit("SIGTERM", "SIGTERM");
+    const code = await running;
+    return { code, calls: fake.calls, listeners: fake.signals.listenerCount("SIGTERM"), ...leftBy(c.root, unit, calls) };
+  }),
+  /** `--harness`: the save and then the build, each writing its record. */
+  harness: fromUnit(async (c, unit) => {
+    const { git, calls } = snapshotGit(c);
+    const fake = fakeSys({ save: writeRecord, build: writeBaseline });
+    const decided: string[] = [];
+    const code = await snapshotBaseline(unit, (head) => (decided.push(head), BOTH), git, fake.sys);
+    return { code, decided, calls: fake.calls, runPath: fake.ran["save"]!["ENGINE_DIFF_RUN_PATH"], ...leftBy(c.root, unit, calls) };
+  }),
+  /**
+   * The build as a real `sh -c`, the real spawn the fake stands in for: it writes its folder and the lock marks to
+   * `ran.txt` in the checkout, and exits 4 with no baseline.
+   */
+  realShell: fromUnit(async (c, unit) => {
+    const { git, calls } = snapshotGit(c);
+    const { spawnShell: _fakeSpawn, ...sys } = fakeSys({}).sys;
+    const build = `printf '%s %s' "$PWD" "$HEAVY_LOCK_HELD$HARNESS_LOCK_HELD" > "$VERIFY_SNAPSHOT_OF/ran.txt"; exit 4`;
+    Object.assign(sys.env!, { PATH: process.env["PATH"], VERIFY_SNAPSHOT_BUILD: build });
+    const code = await snapshotBaseline(unit, () => BUILD_ONLY, git, sys);
+    return { code, ran: readFileSync(join(unit, "ran.txt"), "utf8"), ...leftBy(c.root, unit, calls) };
+  }),
+});

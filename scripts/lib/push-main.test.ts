@@ -1,103 +1,56 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
-import { backupBehind, type BackupOutcome } from "./backlog-store-backup.ts";
-import { gitCalls, gitFail, type GitMock, mockGit } from "./git-mock.ts";
-import { forgetStore } from "./backlog-store-for.ts";
-import { seedRoot } from "./backlog-store-seed.ts";
-import { backupLine, pushMain } from "./push-main.ts";
-import { git } from "./git-run.ts";
-import { type MainCheckout, mainCheckout } from "./checkouts.ts";
-import { commitFiles, testClone } from "./test-repo.ts";
+import type { BackupOutcome } from "./backlog-store-backup.ts";
+import { replay } from "./git-replay.ts";
+import { PUSHED, SCENES } from "./git-scenes/push-main.ts";
+import { backupLine } from "./push-main.ts";
 
-const PUSHED: BackupOutcome = { ok: true, snapshot: "committed", commit: "c1", push: "pushed", out: "" };
+const FETCH = ["fetch", "origin", "main"];
+const COUNT = ["rev-list", "--count", "origin/main..main"];
+const PUSH = ["push", "origin", "main"];
 
-/** A mocked git where `main` is `ahead` of `origin/main`, and each command in `fail` fails with its message. */
-function fakeGit(ahead: number, fail: Partial<Record<"fetch" | "push", string>> = {}): GitMock {
-  const answer = (verb: "fetch" | "push") => (fail[verb] === undefined ? "" : gitFail(fail[verb]));
-  return mockGit({ fetch: answer("fetch"), "rev-list": `${ahead}\n`, push: answer("push") });
-}
-
-describe("pushMain's backup", () => {
-  it("backs the store up after a push, and logs nothing when origin took the snapshot", () => {
-    const git = fakeGit(2);
-    const roots: string[] = [];
-    const lines: string[] = [];
-    const result = pushMain("/r", git, { backup: (root) => (roots.push(root), PUSHED), log: (l) => lines.push(l) });
-    assert.equal(result, null);
-    assert.deepEqual(gitCalls(git), ["fetch origin main", "rev-list --count origin/main..main", "push origin main"]);
-    assert.deepEqual(roots, ["/r"]);
-    assert.deepEqual(lines, []);
+describe("pushMain", () => {
+  it("pushes main and then the store's snapshot, so origin is not behind, and logs nothing when origin took the snapshot", () => {
+    const { result: r } = replay(SCENES, "pushes");
+    assert.deepEqual({ result: r.result, calls: r.calls, lines: r.lines, behind: r.behind }, { result: null, calls: [FETCH, COUNT, PUSH], lines: [], behind: 0 });
+    assert.equal(r.main[0], r.main[1], "origin's main is the clone's");
+    assert.equal(r.snapshot[0], r.snapshot[1], "origin's snapshot is the clone's");
   });
 
-  it("makes no backup when main is not ahead, or when its push fails", () => {
-    let backups = 0;
-    const backup = (): BackupOutcome => (backups++, PUSHED);
-    assert.equal(pushMain("/r", fakeGit(0), { backup }), null);
-    assert.equal(pushMain("/r", fakeGit(1, { push: "no route" }), { backup }), "git push origin main refused: no route");
-    assert.equal(pushMain("/r", fakeGit(1, { fetch: "offline" }), { backup }), "git fetch origin main failed: offline");
-    assert.equal(backups, 0);
+  it("makes no backup when main is not ahead, or when its push or fetch fails, nor under a caller's own git unless handed one", () => {
+    const { result: r, root } = replay(SCENES, "noBackup");
+    assert.deepEqual([r.notAhead, r.notAheadCalls], [null, [FETCH, COUNT]]);
+    // The real backup would commit and push from the folder named: a git that is not the real one gets none by default.
+    assert.deepEqual([r.own, r.ownCalls], [null, [FETCH, COUNT, PUSH]]);
+    assert.match(r.refused!, /^git push origin main refused: To .*\n ! \[rejected\] +main -> main \(non-fast-forward\)/);
+    assert.match(r.offline!, new RegExp(`^git fetch origin main failed: fatal: '${root}/gone' does not appear to be a git repository`));
+    assert.equal(r.backups, 0);
   });
 
   it("logs a backup that throws, as one with no store to read does, and still says main was pushed", () => {
-    const lines: string[] = [];
-    const backup = (): BackupOutcome => {
-      throw new Error("no store at /r");
-    };
-    assert.equal(pushMain("/r", fakeGit(1), { backup, log: (l) => lines.push(l) }), null);
-    assert.deepEqual(lines, ["backlog backup: not made (no store at /r)"]);
-  });
-
-  it("makes no backup under a git that is not the real one, unless it is handed one", () => {
-    // The real backup would commit and push from the folder named: a fake git gets none by default.
-    const lines: string[] = [];
-    assert.equal(pushMain(process.cwd(), fakeGit(1), { log: (l) => lines.push(l) }), null);
-    assert.deepEqual(lines, []);
+    const { result: r } = replay(SCENES, "noBackup");
+    assert.equal(r.thrown, null);
+    assert.deepEqual(r.lines, ["backlog backup: not made (no store at the clone)"]);
   });
 
   it("words each outcome, and has no line for a snapshot origin holds", () => {
+    const c1 = PUSHED.commit;
     const outcomes: BackupOutcome[] = [
       PUSHED,
-      { ...PUSHED, out: "could not record that origin holds snapshot c1: locked" },
-      { ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "" },
-      { ok: false, snapshot: "committed", commit: "c1", push: "failed", out: "no route to host" },
-      { ok: false, snapshot: "unchanged", commit: "c1", push: "not-fast-forward", out: "! [rejected]" },
+      { ...PUSHED, out: `could not record that origin holds snapshot ${c1}: locked` },
+      { ok: false, snapshot: "committed", commit: c1, push: "failed", out: "" },
+      { ok: false, snapshot: "committed", commit: c1, push: "failed", out: "no route to host" },
+      { ok: false, snapshot: "unchanged", commit: c1, push: "not-fast-forward", out: "! [rejected]" },
       { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "disk full" },
     ];
     assert.deepEqual(outcomes.map(backupLine), [
       null,
-      "backlog backup: pushed, but could not record that origin holds snapshot c1: locked",
+      `backlog backup: pushed, but could not record that origin holds snapshot ${c1}: locked`,
       "backlog backup: snapshot not pushed; the next push of main tries again",
       "backlog backup: snapshot not pushed (no route to host); the next push of main tries again",
       "backlog backup: origin refused the snapshot, which is not built on the one it holds (! [rejected]); another clone has written one",
       "backlog backup: no snapshot made (disk full); the next push of main tries again",
     ]);
-  });
-});
-
-describe("pushMain with the real git", () => {
-  const must = (cwd: string, ...args: string[]): string => {
-    const r = git(cwd, ...args);
-    assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-    return r.out;
-  };
-
-  it("pushes main and then the store's snapshot, so origin is not behind", () => {
-    const clone = testClone({ files: { "a.txt": "one\n" } });
-    const origin = clone.origin;
-    const root: MainCheckout = mainCheckout(clone.root);
-    try {
-      seedRoot(root, []);
-      commitFiles(root, { "a.txt": "second\n" }, "two");
-      const lines: string[] = [];
-      assert.equal(pushMain(root, git, { log: (l) => lines.push(l) }), null);
-      assert.deepEqual(lines, []);
-      assert.equal(must(origin, "rev-parse", "main"), must(root, "rev-parse", "main"));
-      assert.equal(must(origin, "rev-parse", "--verify", SNAPSHOT_REF), must(root, "rev-parse", "--verify", SNAPSHOT_REF));
-      assert.equal(backupBehind(root), 0);
-    } finally {
-      forgetStore(root);
-    }
   });
 });

@@ -1,0 +1,194 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "b22670facdaafbba",
+  "scenes": {
+    "launch": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "README.md": "the repo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "origin/main..main"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/a"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref run/a",
+          "reason": "no-such-ref",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(objectname)",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "b0ef525bdbc47c4a3e609183e20e3181507db8de",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--detach",
+            "--no-checkout",
+            "<tmp>/run-branch-a-XXXXXX",
+            "b0ef525bdbc47c4a3e609183e20e3181507db8de"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-a-XXXXXX",
+          "args": [
+            "read-tree",
+            "b0ef525bdbc47c4a3e609183e20e3181507db8de"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-a-XXXXXX",
+          "args": [
+            "add",
+            "-f",
+            "--",
+            "docs/plans/run-state/a/record.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-a-XXXXXX",
+          "args": [
+            "write-tree"
+          ],
+          "ok": true,
+          "out": "4b6a61240f76fe254ca5fabc459600c2ad51d863",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<tmp>/run-branch-a-XXXXXX",
+          "args": [
+            "commit-tree",
+            "4b6a61240f76fe254ca5fabc459600c2ad51d863",
+            "-p",
+            "b0ef525bdbc47c4a3e609183e20e3181507db8de",
+            "-m",
+            "a: the record at the launch"
+          ],
+          "ok": true,
+          "out": "feb3ee3d7e0c60de53beebb79a32319d7081282e",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "feb3ee3d7e0c60de53beebb79a32319d7081282e:refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<tmp>/run-branch-a-XXXXXX"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285d191c004e31d9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "run/a"
+          ],
+          "ok": true,
+          "out": "feb3ee3d7e0c60de53beebb79a32319d7081282e",
+          "tree": "285d191c004e31d9"
+        }
+      ]
+    }
+  }
+}

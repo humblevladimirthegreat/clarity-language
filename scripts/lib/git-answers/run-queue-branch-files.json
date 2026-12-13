@@ -1,0 +1,801 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "565bc9165c137625",
+  "scenes": {
+    "commits": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "b.md": "b\n",
+          "dir/c.md": "c\n",
+          "loose.md": "loose\n",
+          "moved.md": "a\n",
+          "stray.md": "stray\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "new/deep/n.md",
+            "b.md",
+            "loose.md",
+            "dir/c.md",
+            "done/c.md",
+            "a.md",
+            "moved.md"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdir/c.md\u0000",
+          "tree": "28ac2cf896d0afce"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "new/deep/n.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a7e726fef71efb16"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "b.md"
+          ],
+          "ok": true,
+          "out": "b.md\n",
+          "tree": "a7e726fef71efb16"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rm",
+            "-q",
+            "-f",
+            "--",
+            "b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a7e726fef71efb16"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "loose.md"
+          ],
+          "ok": false,
+          "out": "error: pathspec 'loose.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
+          "reason": "no-such-ref",
+          "tree": "c8514c18e8e2fca2"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "mv",
+            "--",
+            "dir/c.md",
+            "done/c.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "06154bbe6ae447d3"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "moved.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "a.md\n",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rm",
+            "-q",
+            "--cached",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "new/deep/n.md",
+            "b.md",
+            "loose.md",
+            "dir/c.md",
+            "done/c.md",
+            "a.md",
+            "moved.md"
+          ],
+          "ok": true,
+          "out": "a.md\u0000b.md\u0000dir/c.md\u0000done/c.md\u0000moved.md\u0000new/deep/n.md\u0000",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-m",
+            "all five",
+            "--",
+            "a.md",
+            "b.md",
+            "dir/c.md",
+            "done/c.md",
+            "moved.md",
+            "new/deep/n.md"
+          ],
+          "ok": true,
+          "out": "[main 882442d] all five\n 4 files changed, 1 insertion(+), 1 deletion(-)\n delete mode 100644 b.md\n rename {dir => done}/c.md (100%)\n rename a.md => moved.md (100%)\n create mode 100644 new/deep/n.md\n",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%s"
+          ],
+          "ok": true,
+          "out": "all five\n",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "--format=",
+            "--name-status",
+            "--no-renames",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "D\ta.md\nD\tb.md\nD\tdir/c.md\nA\tdone/c.md\nA\tmoved.md\nA\tnew/deep/n.md\n",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "new/deep/n.md",
+            "b.md",
+            "loose.md",
+            "dir/c.md",
+            "done/c.md",
+            "a.md",
+            "moved.md"
+          ],
+          "ok": true,
+          "out": "100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdone/c.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tmoved.md\u0000100644 8ba3a16384aacc37d01564b28401755ce8053f51 0\tnew/deep/n.md\u0000",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "new/deep/n.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "b.md"
+          ],
+          "ok": false,
+          "out": "error: pathspec 'b.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
+          "reason": "no-such-ref",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "loose.md"
+          ],
+          "ok": false,
+          "out": "error: pathspec 'loose.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
+          "reason": "no-such-ref",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "done/c.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "dir/c.md"
+          ],
+          "ok": false,
+          "out": "error: pathspec 'dir/c.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
+          "reason": "no-such-ref",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "moved.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "a.md"
+          ],
+          "ok": false,
+          "out": "error: pathspec 'a.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
+          "reason": "no-such-ref",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "new/deep/n.md",
+            "b.md",
+            "loose.md",
+            "dir/c.md",
+            "done/c.md",
+            "a.md",
+            "moved.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "2\n",
+          "tree": "6a8e6fd0fbba93c0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1"
+          ],
+          "ok": true,
+          "out": "?? stray.md\n",
+          "tree": "6a8e6fd0fbba93c0"
+        }
+      ]
+    },
+    "beaten": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "dir/c.md": "c\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000",
+          "tree": "63554e1f55d482e8"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b69173f6eb772c31"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "a.md\u0000",
+          "tree": "b69173f6eb772c31"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "first",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b69173f6eb772c31"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-m",
+            "a",
+            "--",
+            "a.md"
+          ],
+          "ok": false,
+          "out": "On branch main\nnothing to commit, working tree clean",
+          "reason": "other",
+          "tree": "b69173f6eb772c31"
+        }
+      ]
+    },
+    "refused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a unstaged\n",
+          "b.md": "b\n",
+          "dir/c.md": "c\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\n100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\n100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdir/c.md\n",
+          "tree": "4d8f2b07ea3e9334"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md",
+            "n.md",
+            "b.md",
+            "dir/c.md",
+            "done/c.md"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdir/c.md\u0000",
+          "tree": "4d8f2b07ea3e9334"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b69173f6eb772c31"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "n.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5cf70f6bf8fa77fa"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "b.md"
+          ],
+          "ok": true,
+          "out": "b.md\n",
+          "tree": "5cf70f6bf8fa77fa"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rm",
+            "-q",
+            "-f",
+            "--",
+            "b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5cf70f6bf8fa77fa"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "mv",
+            "--",
+            "dir/c.md",
+            "done/c.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "95daf2316f784779"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "a.md",
+            "n.md",
+            "b.md",
+            "dir/c.md",
+            "done/c.md"
+          ],
+          "ok": true,
+          "out": "a.md\u0000b.md\u0000dir/c.md\u0000done/c.md\u0000n.md\u0000",
+          "tree": "5af79795493999ac"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-m",
+            "fails",
+            "--",
+            "a.md",
+            "b.md",
+            "dir/c.md",
+            "done/c.md",
+            "n.md"
+          ],
+          "ok": false,
+          "out": "commit refused",
+          "reason": "other",
+          "tree": "5af79795493999ac"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,78981922613b2afb6025042ff6bd878ac1994e85,a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5af79795493999ac"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--force-remove",
+            "--",
+            "n.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "27df39ca350575be"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,61780798228d17af2d34fce4cfbdf35556832472,b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b2f1ac252c6b256d"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,f2ad6c76f0115a6ba5b00456a849810e7ec0af20,dir/c.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f64d0579f1bdfeff"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--force-remove",
+            "--",
+            "done/c.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ed8ab751df3af0b7"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\n100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\n100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdir/c.md\n",
+          "tree": "4d8f2b07ea3e9334"
+        }
+      ]
+    },
+    "locked": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "dir/c.md": "c\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "b.md",
+            "missing.md",
+            "done/missing.md"
+          ],
+          "ok": true,
+          "out": "100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000",
+          "tree": "63554e1f55d482e8"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            "b.md"
+          ],
+          "ok": true,
+          "out": "b.md\n",
+          "tree": "63554e1f55d482e8"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rm",
+            "-q",
+            "-f",
+            "--",
+            "b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "63554e1f55d482e8"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,61780798228d17af2d34fce4cfbdf35556832472,b.md"
+          ],
+          "ok": false,
+          "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy",
+          "tree": "24cbc95ccb0dbcf4"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--force-remove",
+            "--",
+            "missing.md"
+          ],
+          "ok": false,
+          "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy",
+          "tree": "63554e1f55d482e8"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--force-remove",
+            "--",
+            "done/missing.md"
+          ],
+          "ok": false,
+          "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy",
+          "tree": "63554e1f55d482e8"
+        }
+      ]
+    },
+    "corrupt": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "dir/c.md": "c\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "b.md"
+          ],
+          "ok": false,
+          "out": "fatal: .git/index: index file smaller than expected",
+          "reason": "other",
+          "tree": "63554e1f55d482e8"
+        }
+      ]
+    }
+  }
+}

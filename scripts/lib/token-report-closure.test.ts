@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { testRepo } from "./test-repo.ts";
-import { callReadPaths, callReads, closedAt, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/token-report-closure.ts";
+import { callReadPaths, callReads, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
 const ROOT = "/repo";
@@ -63,16 +63,7 @@ describe("file closure", () => {
   });
 
   it("reads the closed files of a story's handoff at a commit, and none where git has no handoff", () => {
-    const handoff = "# Demo\n\n## Closed files\n\n- `scripts/a.ts`\n- the tests: `scripts/a.test.ts`\n\n## Open files\n\n- `scripts/c.ts`\n";
-    const run = mockGit({ "show abc:docs/plans/active/demo.md": handoff, show: gitFail("fatal: path 'docs/plans/active/other.md' does not exist in 'abc'") });
-    assert.deepEqual(closedAt(ROOT, "abc", "demo", run), ["scripts/a.ts", "scripts/a.test.ts"]);
-    assert.deepEqual(closedAt(ROOT, "abc", "other", run), []);
-    assert.deepEqual(gitCalls(run), ["show abc:docs/plans/active/demo.md", "show abc:docs/plans/active/other.md"]);
-  });
-
-  it("reads a handoff from a real repository's commit", () => {
-    const root = testRepo({ files: { "docs/plans/active/demo.md": "# Demo\n\n## Closed files\n\n- `scripts/a.ts`\n" }, message: "handoff" });
-    assert.deepEqual(closedAt(root, "HEAD", "demo"), ["scripts/a.ts"]);
+    assert.deepEqual(replay(SCENES, "handoff").result, { demo: ["scripts/a.ts", "scripts/a.test.ts"], other: [] });
   });
 
   it("counts a subagent's reads of a file its owner read before starting it, or an earlier subagent read", () => {

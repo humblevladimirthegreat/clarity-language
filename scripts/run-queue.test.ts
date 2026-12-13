@@ -12,7 +12,6 @@ import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
-import { SINCE_REUSE_REL, type SinceReuse } from "./lib/verify-reuse.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, writeLock } from "./lib/runner-lock.ts";
@@ -27,15 +26,12 @@ import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, pu
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { Checkout } from "./lib/checkouts.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
+import { replayAsync } from "./lib/git-replay.ts";
+import { SCENES } from "./lib/git-scenes/cli-run-queue.ts";
 
-/** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
+/** Each commit the world's run branches got, as its message and the paths it carries. */
 function branchCommits(w: World): { message: string; paths: string[] }[] {
-  const commits: { message: string; paths: string[] }[] = [];
-  w.gitHook = (cwd, args) => {
-    if (cwd !== w.root && args[0] === "commit") commits.push({ message: args[2]!, paths: args.slice(args.indexOf("--") + 1) });
-    return null;
-  };
-  return commits;
+  return w.git.filter((c) => c.cwd !== w.root && c.args[0] === "commit").map(({ args }) => ({ message: args[2]!, paths: args.slice(args.indexOf("--") + 1) }));
 }
 
 /** Sets the keyword on epic `name`'s **Status:** line in the checkout at `root` to `keyword`, moving no file. */
@@ -199,39 +195,22 @@ describe("run-queue loop", () => {
     assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: the full `npm test` fails/);
   });
 
-  /**
-   * A world whose gate's verify passes on a reused full run with `testKeys` test keys, judged at `HEAD_SHA`, as
-   * `verify --since main --reuse` says in the run worktree; `runs` collects each npm script the gate runs.
-   */
-  function reuseWorld(testKeys: number, head = "c0ffee"): { w: World; runs: string[] } {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const runs: string[] = [];
-    w.gitHook = (_cwd, args) => (args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "c0ffee\n" } : null);
-    w.npmHook = (cwd, script, args) => {
-      runs.push([script, ...args].join(" "));
-      if (script !== "verify" || args[0] !== "--since") return null;
-      const word: SinceReuse = { head, reusedFrom: "abc123abc123def", testKeys };
-      mkdirSync(join(cwd, "tmp", "state"), { recursive: true });
-      writeFileSync(join(cwd, SINCE_REUSE_REL), JSON.stringify(word));
-      return true;
-    };
-    return { w, runs };
-  }
+  /** The npm scripts a replayed reuse scene's gate ran: its verify since main, and its full npm test if any. */
+  const gateRuns = (runs: string[]): string[] => runs.filter((r) => r === "test" || r.startsWith("verify --since"));
 
   it("skips the gate's full npm test when verify passed on the owner's full run with no test key", async () => {
-    const { w, runs } = reuseWorld(0);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-    assert.deepEqual(runs.filter((r) => r === "test" || r.startsWith("verify --since")), ["verify --since main --reuse"], "one verify, no npm test, at the one gate");
-    assert.ok(w.lines.some((l) => l.includes("the full npm test is skipped: verify reused the owner's full run of abc123abc123")), w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "reuseSkips");
+    assert.equal(r.exit, 0);
+    assert.deepEqual(r.w.phases, ["alpha:1", "alpha:2"]);
+    assert.deepEqual(gateRuns(r.runs), ["verify --since main --reuse"], "one verify, no npm test, at the one gate");
+    assert.ok(r.w.lines.some((l) => l.includes("the full npm test is skipped: verify reused the owner's full run of abc123abc123")), r.w.lines.join("\n"));
   });
 
   it("runs the gate's full npm test when the reused full run holds a test key, or was judged at another commit", async () => {
-    for (const [keys, head] of [[1, "c0ffee"], [0, "beef"]] as const) {
-      const other = reuseWorld(keys, head);
-      assert.equal(await new QueueRun(other.w.deps, { resume: false }).run(), 0);
-      assert.deepEqual(other.runs.filter((r) => r === "test" || r.startsWith("verify --since")), ["verify --since main --reuse", "test"], `${keys} ${head}`);
+    for (const name of ["reuseKeys", "reuseElsewhere"] as const) {
+      const { result: r } = await replayAsync(SCENES, name);
+      assert.equal(r.exit, 0);
+      assert.deepEqual(gateRuns(r.runs), ["verify --since main --reuse", "test"], name);
     }
   });
 
@@ -314,20 +293,11 @@ describe("run-queue loop", () => {
   });
 
   it("records the step a stop ends, and logs the backlog's usage so far", async () => {
-    const w = world(["alpha"]);
-    const lines: string[] = [];
-    w.deps.log = (line) => lines.push(line);
     // main moved after the last phase, the rebase conflicts, and the merger (no result) hands it to the user: a stop
     // inside the rebase step.
-    w.gitHook = (_cwd, args) =>
-      w.phases.length === 2 && args[0] === "merge-base" && args[1] === "--is-ancestor"
-        ? { ok: false, out: "", reason: "other" }
-        : w.phases.length === 2 && args[0] === "rebase"
-          ? { ok: false, out: "CONFLICT (content): Merge conflict in X", reason: "conflict" }
-          : null;
-    w.usage = [12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const alpha = w.story("alpha");
+    const { result: r } = await replayAsync(SCENES, "mergeConflict");
+    assert.equal(r.exit, 3);
+    const alpha = r.w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
       { id: "runner-1", step: phaseStep(phaseName("1")), ...readings(12, 15), usd: 0, model: "opus" },
@@ -336,7 +306,7 @@ describe("run-queue loop", () => {
       { id: "runner-4", step: "optimize", ...readings(21, 21), usd: 0 },
       { id: "runner-5", step: "rebase", ...readings(21, 23), usd: 0 },
     ]);
-    assert.equal(lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
+    assert.equal(r.w.lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
   });
 
   it("launches each phase owner on its resolved model and records it: fable with fableOverride on and the default owner", async () => {
@@ -354,118 +324,58 @@ describe("run-queue loop", () => {
   });
 
   it("rebases onto main before a phase when main moved, with no verify, and records the step", async () => {
-    const w = world(["alpha"]);
-    const calls: string[] = [];
-    let verifies = 0;
-    w.deps.npm = async (_cwd, script, ...args) => {
-      // The merge's verify; the gate after a handoff runs `verify --since main`.
-      if (script === "verify" && !args.length) verifies++;
-      return true;
-    };
     // main moves while phase 1 runs; the rebase before phase 2 catches the branch up.
-    let moved = false;
-    w.afterPhase = (n) => {
-      if (n === 1) moved = true;
-    };
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rebase") {
-        calls.push(`rebase after ${w.phases.length}`);
-        moved = false;
-      }
-      return args[0] === "merge-base" && args[1] === "--is-ancestor" && moved ? { ok: false, out: "", reason: "other" } : null;
-    };
-    w.usage = [10];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(calls, ["rebase after 1"]);
-    assert.equal(verifies, 0, "the next phase owner's checks take main in");
-    assert.ok(w.story("alpha").spent!.some((e) => e.step === "rebase before phase 2"));
-    const at = w.stepMarks.indexOf("alpha rebase");
-    assert.ok(at > 0 && w.stepMarks[at + 1] === "alpha -", `the rebase shows as its own step, cleared once done: ${w.stepMarks.join(", ")}`);
-    assert.equal(w.story("alpha").status, "done");
+    const { result: r } = await replayAsync(SCENES, "rebaseBeforePhase");
+    assert.equal(r.exit, 0);
+    assert.deepEqual(r.rebases, [1], "one rebase, after phase 1");
+    assert.equal(r.verifies, 0, "the next phase owner's checks take main in");
+    assert.ok(r.w.story("alpha").spent!.some((e) => e.step === "rebase before phase 2"));
+    const at = r.w.stepMarks.indexOf("alpha rebase");
+    assert.ok(at > 0 && r.w.stepMarks[at + 1] === "alpha -", `the rebase shows as its own step, cleared once done: ${r.w.stepMarks.join(", ")}`);
+    assert.equal(r.w.story("alpha").status, "done");
   });
 
   it("rebases the merge again while main moves during it, and stops after MERGE_REBASES rounds", async () => {
-    for (const landings of [1, MERGE_REBASES]) {
-      const w = world(["alpha"]);
-      const lines: string[] = [];
-      w.deps.log = (line) => lines.push(line);
-      // After the last phase main is ahead; during each of the first `landings` rebases another commit lands on it.
-      let behind = true;
-      let left = landings;
-      w.gitHook = (_cwd, args) => {
-        if (w.phases.length !== 2) return null;
-        if (args[0] === "rebase") {
-          if (left > 0) left--;
-          else behind = false;
-        }
-        return args[0] === "merge-base" && args[1] === "--is-ancestor" && behind ? { ok: false, out: "", reason: "other" } : null;
-      };
-      w.usage = [10];
-      const code = await new QueueRun(w.deps, { resume: false }).run();
-      const rounds = lines.filter((l) => /alpha rebasing run\/alpha onto main \(rebase\)$/.test(l)).length;
+    // After the last phase main is ahead; during each of the first `landings` rebases another commit lands on it.
+    for (const [name, landings] of [["mergeMovesOnce", 1], ["mergeMovesEach", MERGE_REBASES]] as const) {
+      const { result: r } = await replayAsync(SCENES, name);
+      const rounds = r.w.lines.filter((l) => /alpha rebasing run\/alpha onto main \(rebase\)$/.test(l)).length;
       if (landings < MERGE_REBASES) {
-        assert.equal(code, 0);
+        assert.equal(r.exit, 0);
         assert.equal(rounds, landings + 1);
-        assert.ok(lines.includes("run-queue: alpha main moved during the rebase or the verify; rebasing again (round 2 of 3)"));
-        assert.equal(w.story("alpha").status, "done");
-        assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
+        assert.ok(r.w.lines.includes("run-queue: alpha main moved during the rebase or the verify; rebasing again (round 2 of 3)"));
+        assert.equal(r.w.story("alpha").status, "done");
+        assert.ok(r.w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
       } else {
-        assert.equal(code, 3);
+        assert.equal(r.exit, 3);
         assert.equal(rounds, MERGE_REBASES);
-        assert.match(w.story("alpha").stop!.reason, /main moved past run\/alpha during each of 3 rebases; resume to rebase again/);
-        assert.ok(!w.commits.some((c) => c.startsWith("merge --no-ff")));
+        assert.match(r.w.story("alpha").stop!.reason, /main moved past run\/alpha during each of 3 rebases; resume to rebase again/);
+        assert.ok(!r.w.commits.some((c) => c.startsWith("merge --no-ff")));
       }
     }
   });
 
   it("a conflict between phases goes to the run merger, which settles it or stops the runner", async () => {
-    for (const outcome of ["rebased", "stopped"] as const) {
-      const w = world(["alpha"]);
-      // main moved during phase 1, and the plain rebase before phase 2 conflicts.
-      w.gitHook = (_cwd, args) =>
-        w.phases.length === 1 && args[0] === "merge-base" && args[1] === "--is-ancestor"
-          ? { ok: false, out: "", reason: "other" }
-          : w.phases.length === 1 && args[0] === "rebase" && args[1] === "main"
-            ? { ok: false, out: "CONFLICT (content): Merge conflict in X", reason: "conflict" }
-            : null;
-      const agent = w.deps.agent;
-      w.deps.agent = async (launch) => (launch.role === "run-merger" ? { session: "m", exit: 0, result: { outcome, note: "both sides changed X" }, log: "log" } : agent(launch));
-      w.usage = [10];
-      const code = await new QueueRun(w.deps, { resume: false }).run();
-      if (outcome === "rebased") {
-        assert.equal(code, 0);
-        assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-      } else {
-        assert.equal(code, 3);
-        assert.deepEqual(w.phases, ["alpha:1"]);
-        assert.match(w.story("alpha").stop!.reason, /rebase onto main needs the user: both sides changed X/);
-      }
-    }
+    // main changed the branch's file during phase 1, and the plain rebase before phase 2 conflicts.
+    const { result: rebased } = await replayAsync(SCENES, "mergerRebased");
+    assert.equal(rebased.exit, 0);
+    assert.deepEqual(rebased.w.phases, ["alpha:1", "alpha:2"]);
+    const { result: stopped } = await replayAsync(SCENES, "mergerStopped");
+    assert.equal(stopped.exit, 3);
+    assert.deepEqual(stopped.w.phases, ["alpha:1"]);
+    assert.match(stopped.w.story("alpha").stop!.reason, /rebase onto main needs the user: both sides changed X/);
   });
 
   it("never rebases before a phase's rest, and waits while the worktree has uncommitted changes", async () => {
-    const w = world(["alpha"]);
-    const rebases: number[] = [];
-    // main moved from the start; phase 1's report has no outcome, so the story stops there and its rest runs on
-    // --resume, on the old base; a dirty tree defers the rebase before phase 1.
-    w.outcomes = [""];
-    let dirtyOnce = true;
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rebase") rebases.push(w.phases.length);
-      if (args[0] === "status" && args[1] === "--porcelain=v1" && w.phases.length === 0 && dirtyOnce) {
-        dirtyOnce = false;
-        return { ok: true, out: " M docs/meta/doc-style.md\0" };
-      }
-      return args[0] === "merge-base" && args[1] === "--is-ancestor" ? { ok: false, out: "", reason: "other" } : null;
-    };
-    w.usage = [10];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, /the report of phase 1 has no outcome/);
-    await new QueueRun(w.deps, { resume: true }).run();
-    assert.deepEqual(w.phases.slice(0, 3), ["alpha:1", "alpha:1:rest", "alpha:2"]);
-    // Deferred before phase 1, none before its rest, then before phase 2, and the end-of-run rebase, whose rounds main
-    // (never caught up here) uses up.
-    assert.deepEqual(rebases, [2, ...Array<number>(MERGE_REBASES).fill(3)]);
+    // main moved once the run worktree was made, which holds an edit; phase 1's report has no outcome, so the story
+    // stops there and its rest runs on --resume, on the old base; the dirty tree defers the rebase before phase 1.
+    const { result: r } = await replayAsync(SCENES, "restNoRebase");
+    assert.equal(r.exit, 3);
+    assert.match(r.stop!, /the report of phase 1 has no outcome/);
+    assert.ok(r.w.lines.includes("run-queue: alpha main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase"));
+    assert.deepEqual(r.w.phases, ["alpha:1", "alpha:1:rest", "alpha:2"]);
+    // Deferred before phase 1, none before its rest, then one before phase 2, which leaves the merge none to do.
+    assert.deepEqual(r.rebases, [2]);
   });
 
   it("stops at the window after the take-up, and runs the story on --resume", async () => {
@@ -720,13 +630,12 @@ describe("run-queue loop", () => {
   it("commits no status change on main: the store takes each, and the run branch carries the story file's move and its finished epic's deletion into the merge", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
-    const branch = branchCommits(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit" || a[0] === "add"), [], "main gets the merge alone");
     const statuses = ["planned", "run-started", "finishing", "done"];
     assert.deepEqual(w.store.events().flatMap((e) => (statuses.includes(e.command.kind) ? [`${e.by} ${e.command.kind}`] : [])), statuses.map((kind) => `runner ${kind}`));
     const done = "alpha: done, its story file moved to docs/backlog/done/";
-    assert.deepEqual(branch, [{ message: done, paths: [`${STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.md`, `${EPICS_DIR}/alpha-epic.md`] }]);
+    assert.deepEqual(branchCommits(w), [{ message: done, paths: [`${STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.md`, `${EPICS_DIR}/alpha-epic.md`] }]);
     assert.deepEqual(w.commits.slice(-2), [done, "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"], "committed before the merge");
     assert.ok(!existsSync(join(w.root, STORIES_DIR, "alpha.state.json")), "the store holds the state, in no file");
     assert.equal(storyFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.md"));
@@ -885,33 +794,23 @@ describe("run-queue and the optimize launcher", () => {
   });
 
   it("names each area the story changed in substance and did not declare, in the retro pack and as a note after the merge, and a declared minor one in the pack", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
     // The story's own commits change the engine past the line limit and the learner in one line; the optimize's
-    // commit, left out, a workflow page.
-    const diff = (path: string, n: number) => `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n${"+x\n".repeat(n)}`;
-    const log = `\x1ealpha C1: the reading\n\n${diff("src/interpret/solve.ts", 41)}${diff("src/tts/say.ts", 1)}${diff("docs/backlog/stories/alpha.md", 3)}\x1eoptimization OPT-1: a tip\n\n${diff(".claude/agents/worker.md", 90)}`;
-    w.gitHook = (_cwd, args) => (args.includes("log") && args.includes("--no-merges") ? { ok: true, out: log } : null);
-    // The story declares `tooling`, which its commits never touch.
-    putStory(w.root, storyOf("alpha", { areas: ["tooling"] }));
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    // commit, left out, a workflow page. The story declares `tooling`, which its commits never touch.
+    const { result: r } = await replayAsync(SCENES, "areas");
+    assert.equal(r.exit, 0);
     const line = "alpha changed area engine in substance, which it did not declare (major: 41 lines)";
-    const pack = readFileSync(join(w.root, "wt", "alpha", "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8");
-    assert.ok(pack.endsWith(`\n## Areas\n\n- ${line}\n- alpha declared area tooling, which measured minor (minor: not touched): a possible over-tag\n`), pack);
-    assert.ok(w.lines.includes(`run-queue: note: ${line}`), w.lines.join("\n"));
-    assert.ok(!w.lines.some((l) => l.includes("area learner")), w.lines.join("\n"));
-    assert.equal(w.story("alpha").status, "done");
+    assert.ok(r.pack.endsWith(`\n## Areas\n\n- ${line}\n- alpha declared area tooling, which measured minor (minor: not touched): a possible over-tag\n`), r.pack);
+    assert.ok(r.w.lines.includes(`run-queue: note: ${line}`), r.w.lines.join("\n"));
+    assert.ok(!r.w.lines.some((l) => l.includes("area learner")), r.w.lines.join("\n"));
+    assert.equal(r.w.story("alpha").status, "done");
   });
 
   it("says in the retro pack that the areas were not checked, and why, when git cannot read the story's commits", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    // What git prints for `log main..HEAD` in a repo with no `main`.
+    // main is gone while the pack reads `log main..HEAD`.
+    const { result: r } = await replayAsync(SCENES, "logFails");
+    assert.equal(r.exit, 0);
     const fatal = "fatal: ambiguous argument 'main..HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'";
-    w.gitHook = (_cwd, args) => (args.includes("log") && args.includes("--no-merges") ? { ok: false, out: fatal, reason: "no-such-ref" } : null);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const pack = readFileSync(join(w.root, "wt", "alpha", "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8");
-    assert.ok(pack.endsWith(`\n## Areas\n\n- alpha's areas were not checked: git log main..HEAD failed: ${fatal}\n`), pack);
+    assert.ok(r.pack.endsWith(`\n## Areas\n\n- alpha's areas were not checked: git log main..HEAD failed: ${fatal}\n`), r.pack);
   });
 
   it("logs a failing retro pack command and lists the sessions in the retro's prompt", async () => {
@@ -940,17 +839,10 @@ describe("run-queue and the optimize launcher", () => {
   });
 
   it("retries a main-checkout git write while another process holds index.lock", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    let locked = 1;
-    w.gitHook = (cwd, args) => {
-      if (cwd !== w.root || args[0] !== "merge" || locked === 0) return null;
-      locked--;
-      return { ok: false, out: `fatal: Unable to create '${w.root}/.git/index.lock': File exists.`, reason: "busy" };
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.pauses, [INDEX_LOCK_PAUSE_MS]);
-    assert.equal(w.story("alpha").status, "done");
+    const { result: r } = await replayAsync(SCENES, "indexLock");
+    assert.equal(r.exit, 0);
+    assert.deepEqual(r.w.pauses, [INDEX_LOCK_PAUSE_MS]);
+    assert.equal(r.w.story("alpha").status, "done");
   });
 
   it("--status lists the backlog by top-level item in priority order, no-priority items last, then the ledger's open opportunities, or none", () => {

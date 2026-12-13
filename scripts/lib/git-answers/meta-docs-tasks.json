@@ -1,0 +1,49 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "f3543c05e979a7e2",
+  "scenes": {
+    "tracked": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "AGENTS.md": "agents\n",
+          "dir/b c.ts": "b\n",
+          "untracked.md": "not added\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z"
+          ],
+          "ok": true,
+          "out": "AGENTS.md\u0000dir/b c.ts\u0000",
+          "tree": "48a15c613bbfaa57"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

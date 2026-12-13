@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/unit-cap.ts";
 import { DEFAULT_UNIT_CAP, mainEnvFile, unitCap } from "./unit-cap.ts";
 
 describe("unit cap", () => {
@@ -29,10 +31,9 @@ describe("unit cap", () => {
   });
 
   it("reads .env from the main checkout git names, and from the folder itself where git names none", () => {
-    const found = mockGit({ "rev-parse --path-format=absolute --git-common-dir": "/main/.git\n" });
-    assert.equal(mainEnvFile("/main/.claude/worktrees/x", found), "/main/.env");
-    assert.deepEqual(gitCalls(found), ["rev-parse --path-format=absolute --git-common-dir"]);
-    const none = mockGit({ "rev-parse": gitFail("fatal: not a git repository (or any of the parent directories): .git") });
-    assert.equal(mainEnvFile("/no/repo", none), "/no/repo/.env");
+    const worktree = replay(SCENES, "worktree");
+    assert.equal(worktree.result, join(worktree.root, ".env"));
+    const none = replay(SCENES, "noRepo");
+    assert.equal(none.result, join(none.root, ".env"));
   });
 });

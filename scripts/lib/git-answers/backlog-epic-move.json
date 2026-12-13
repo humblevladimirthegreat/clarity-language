@@ -1,0 +1,503 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "617771b72a3dbf6e",
+  "scenes": {
+    "moves": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/ready/alpha.md": "# Alpha\n\n**Status:** READY, 2026-12-01. No decision open.\n\nThe design.\n",
+          "docs/backlog/epics/ready/gamma.md": "# Gamma\n\n**Status:** READY, 2026-12-02.\n\nThe design.\n",
+          "docs/backlog/epics/refining/beta.md": "# Beta\n\n**Status:** REFINING, 2026-12-01. One decision open.\n\nThe design.\n",
+          "docs/backlog/stories/a1.md": "---\n{\n  \"epic\": \"alpha.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/b1.md": "---\n{\n  \"epic\": \"beta.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/g1.md": "---\n{\n  \"epic\": \"gamma.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "6d19e564e718951fad5e2b5c1336ae751b12dd59",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/gamma.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/ready/alpha.md"
+          ],
+          "ok": true,
+          "out": "100644 00f8248f3342b24733c37e8b9ea918dc4f5d7e2d 0\tdocs/backlog/epics/ready/alpha.md\u0000",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/ready/gamma.md"
+          ],
+          "ok": true,
+          "out": "100644 d8d6ea6814d4a6430aea2480d21dc5ebbc48266d 0\tdocs/backlog/epics/ready/gamma.md\u0000",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "100644 4d8f777967c8c252fdc77cf3b144f329058ea47d 0\tdocs/backlog/epics/refining/beta.md\u0000",
+          "tree": "6dbec0f89137533a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5c604de9db6b7523"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5c604de9db6b7523"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "83c59516c2b624d03a3e66873919fbfb5fd24fd2",
+          "tree": "5c604de9db6b7523"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%H %s"
+          ],
+          "ok": true,
+          "out": "83c59516c2b624d03a3e66873919fbfb5fd24fd2 backlog: every epic in one folder, ready or refining by its Status keyword\n6d19e564e718951fad5e2b5c1336ae751b12dd59 the old layout",
+          "tree": "5c604de9db6b7523"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-status",
+            "-M",
+            "HEAD~1",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "R100\tdocs/backlog/epics/ready/alpha.md\tdocs/backlog/epics/alpha.md\nR100\tdocs/backlog/epics/refining/beta.md\tdocs/backlog/epics/beta.md\nR100\tdocs/backlog/epics/ready/gamma.md\tdocs/backlog/epics/gamma.md",
+          "tree": "5c604de9db6b7523"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5c604de9db6b7523"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%H %s"
+          ],
+          "ok": true,
+          "out": "83c59516c2b624d03a3e66873919fbfb5fd24fd2 backlog: every epic in one folder, ready or refining by its Status keyword\n6d19e564e718951fad5e2b5c1336ae751b12dd59 the old layout",
+          "tree": "5c604de9db6b7523"
+        }
+      ]
+    },
+    "keyword": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/ready/alpha.md": "# Alpha\n\n**Status:** READY, 2026-12-01. No decision open.\n\nThe design.\n",
+          "docs/backlog/epics/ready/gamma.md": "# Gamma\n\n**Status:** READY, 2026-12-02.\n\nThe design.\n",
+          "docs/backlog/epics/refining/beta.md": "# Beta\n\n**Status:** READY, 2026-12-01. One decision open.\n\nThe design.\n",
+          "docs/backlog/stories/a1.md": "---\n{\n  \"epic\": \"alpha.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/b1.md": "---\n{\n  \"epic\": \"beta.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/g1.md": "---\n{\n  \"epic\": \"gamma.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/alpha.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/gamma.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/ready/alpha.md"
+          ],
+          "ok": true,
+          "out": "100644 00f8248f3342b24733c37e8b9ea918dc4f5d7e2d 0\tdocs/backlog/epics/ready/alpha.md\u0000",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/ready/gamma.md"
+          ],
+          "ok": true,
+          "out": "100644 d8d6ea6814d4a6430aea2480d21dc5ebbc48266d 0\tdocs/backlog/epics/ready/gamma.md\u0000",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "100644 137e5d945de9e33767702185c98a19bb79279cd2 0\tdocs/backlog/epics/refining/beta.md\u0000",
+          "tree": "50c51de1c476b928"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "be06cb1cb2cb6e94"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "be06cb1cb2cb6e94"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "5bbe1d08dab758abcc8f4eb7f17aa581f3970d1f",
+          "tree": "be06cb1cb2cb6e94"
+        }
+      ]
+    },
+    "refused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/ready/alpha.md": "# Alpha\n\n**Status:** READY, 2026-12-01. No decision open.\n\nThe design.\nMore.\n",
+          "docs/backlog/epics/ready/gamma.md": "# Gamma\n\n**Status:** READY, 2026-12-02.\n\nThe design.\n",
+          "docs/backlog/epics/refining/beta.md": "# Beta\n\n**Status:** REFINING, 2026-12-01. One decision open.\n\nThe design.\n",
+          "docs/backlog/stories/a1.md": "---\n{\n  \"epic\": \"alpha.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/b1.md": "---\n{\n  \"epic\": \"beta.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/g1.md": "---\n{\n  \"epic\": \"gamma.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "e2f46d9c8f23b57a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=all",
+            "--",
+            "docs/backlog/epics/alpha.md",
+            "docs/backlog/epics/gamma.md",
+            "docs/backlog/epics/beta.md",
+            "docs/backlog/epics/ready/alpha.md",
+            "docs/backlog/epics/ready/gamma.md",
+            "docs/backlog/epics/refining/beta.md"
+          ],
+          "ok": true,
+          "out": "M docs/backlog/epics/ready/alpha.md\u0000",
+          "tree": "e2f46d9c8f23b57a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "checkout",
+            "-q",
+            "-b",
+            "run/x"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e2f46d9c8f23b57a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/x",
+          "tree": "e2f46d9c8f23b57a"
+        }
+      ]
+    }
+  }
+}

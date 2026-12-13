@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import type { GitFailure, GitInputRun, GitRun } from "./git-run.ts";
+import type { GitFailure, GitInputRun, GitResult, GitRun } from "./git-run.ts";
 import type { TestRepoOptions } from "./test-repo.ts";
 
 /** The runners a scene's run hands the module: as `git-run.ts` exports them, and `cleanGit`'s. */
@@ -24,15 +24,20 @@ export type SceneRunners = {
 /** The runner a call went through, as a recording names it. */
 export type RunnerName = "git" | "gitRaw" | "gitInput" | "clean.git" | "clean.gitRaw" | "clean.gitInput";
 
-/** What a scene's run gets: the runners, and the repo's root (the replay's own folder under replay). */
-export type SceneContext = SceneRunners & { root: string };
+/**
+ * What a scene's run gets: the runners, the repo's root (the replay's own folder under replay), and its bare `origin`
+ * when the scene has one (an empty folder under replay).
+ */
+export type SceneContext = SceneRunners & { root: string; origin?: string };
 
 /**
- * What a scene's setup gets, only when recording: the repo's root, git there (its stdout, trimmed; a failure
- * throws), and writing files, or writing and committing them (`git add -A`, then `git commit`).
+ * What a scene's setup gets, only when recording: the repo's root and its bare `origin` when it has one, git there
+ * (its stdout, trimmed; a failure throws; `-C <origin>` runs it in the origin), and writing files, or writing and
+ * committing them (`git add -A`, then `git commit`).
  */
 export type SceneSetup = {
   root: string;
+  origin?: string;
   git: (...args: string[]) => string;
   write: (files: Readonly<Record<string, string>>) => void;
   commit: (files: Readonly<Record<string, string>>, message?: string) => void;
@@ -45,20 +50,28 @@ export type Vary = { pattern: RegExp; as: string; why: string };
 export type Ignore = { path: string; why: string };
 
 /**
- * One scene: the repo it starts from (`testRepo`'s options; `null` for a folder that is no repo), the setup that
+ * One scene: the repo it starts from (`testRepo`'s options; `null` for a folder that is no repo), with `origin` a bare
+ * remote holding its first commit that `main` tracks, as `testClone` makes (the repo then needs `files`), the setup that
  * builds the rest with real git (run only when recording, and not recorded), and the run, whose git calls are
- * recorded and replayed. The run returns what the test asserts on.
+ * recorded and replayed. The run returns what the test asserts on, or a promise of it (`replayAsync`).
  */
 export type Scene<T = unknown> = {
   repo?: TestRepoOptions | null;
+  origin?: boolean;
   setup?: (s: SceneSetup) => void;
-  run: (c: SceneContext) => T;
+  run: (c: SceneContext) => T | Promise<T>;
   vary?: readonly Vary[];
   ignore?: readonly Ignore[];
 };
 
 /** A module's scenes, by name. */
 export type SceneSet<S extends Record<string, Scene<any>> = Record<string, Scene<any>>> = { module: string; scenes: S };
+
+/** A step of a scene's run that must succeed, such as a ref a test moves: its output, or a throw that stops the recording. */
+export function must(result: GitResult): string {
+  if (!result.ok) throw new Error(`a scene's git step failed (${result.reason}): ${result.out}`);
+  return result.out;
+}
 
 /** The scenes of `module`, the base name of its scene file in `scripts/lib/git-scenes/`. */
 export function defineScenes<S extends Record<string, Scene<any>>>(module: string, scenes: S): SceneSet<S> {
@@ -93,8 +106,25 @@ export type Recording = { git: string; sceneHash: string; scenes: Record<string,
 
 /** The placeholder for the scene's repo root in a recording. */
 export const ROOT_MARK = "<root>";
+/** The placeholder for a scene's bare origin in a recording. */
+export const ORIGIN_MARK = "<origin>";
 /** The placeholder for the system's temp folder in a recording. */
 export const TMP_MARK = "<tmp>";
+
+/**
+ * `text` with each place `folder` starts a path replaced by `mark`: never inside a longer name, so the temp folder
+ * `/tmp` stays in `/workspaces/x/tmp/a` and the root `/tmp/r` in `/tmp/r2`; a dot may follow, as at a sentence's end.
+ */
+function markFolder(text: string, folder: string, mark: string): string {
+  const escaped = folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replace(new RegExp(`(?<![\\w.-])${escaped}(?![\\w-])`, "g"), mark);
+}
+
+/** `text` with the scene's folders as their placeholders: the root, then the origin, then the temp folder that holds both. */
+export function markFolders(text: string, root: string, origin: string | undefined, tmp: string): string {
+  const marked = markFolder(text, root, ROOT_MARK);
+  return markFolder(origin === undefined ? marked : markFolder(marked, origin, ORIGIN_MARK), tmp, TMP_MARK);
+}
 
 /** Where the scene files are. */
 export const SCENES_DIR = join(REPO_ROOT, "scripts/lib/git-scenes");

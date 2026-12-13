@@ -1,0 +1,190 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "f9446a31379b8c1d",
+  "scenes": {
+    "history": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n2\nthree\n",
+          "b.txt": "b\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s: authored %aI, committed %cI",
+            "main"
+          ],
+          "ok": true,
+          "out": "late: after the sessions: authored 2026-01-01T11:30:00Z, committed 2026-01-01T11:30:00Z\nearly: rebased later: authored 2026-01-01T10:00:00Z, committed 2026-01-01T11:15:00Z\nfirst: authored 2026-01-01T00:00:00Z, committed 2026-01-01T00:00:00Z",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "071ca0aca76c8edd1c0a0c6c858ed82cca5a5b2d\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "main",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s",
+            "--since=2026-01-01T09:00:00.000Z"
+          ],
+          "ok": true,
+          "out": "071ca0aca7\u00002026-01-01T11:30:00Z\u0000late: after the sessions\n93cf45953b\u00002026-01-01T10:00:00Z\u0000early: rebased later\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--stdin",
+            "--no-walk=unsorted",
+            "--abbrev=10",
+            "--format=%x01%h",
+            "--numstat"
+          ],
+          "input": "93cf45953b\n",
+          "ok": true,
+          "out": "\u000193cf45953b\n\n1\t1\ta.txt\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "071ca0aca76c8edd1c0a0c6c858ed82cca5a5b2d\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "main",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s"
+          ],
+          "ok": true,
+          "out": "071ca0aca7\u00002026-01-01T11:30:00Z\u0000late: after the sessions\n93cf45953b\u00002026-01-01T10:00:00Z\u0000early: rebased later\n0a6c8b6984\u00002026-01-01T00:00:00Z\u0000first\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "071ca0aca76c8edd1c0a0c6c858ed82cca5a5b2d\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "main",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s"
+          ],
+          "ok": true,
+          "out": "071ca0aca7\u00002026-01-01T11:30:00Z\u0000late: after the sessions\n93cf45953b\u00002026-01-01T10:00:00Z\u0000early: rebased later\n0a6c8b6984\u00002026-01-01T00:00:00Z\u0000first\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--stdin",
+            "--no-walk=unsorted",
+            "--abbrev=10",
+            "--format=%x01%h",
+            "--numstat"
+          ],
+          "input": "071ca0aca7\n93cf45953b\n0a6c8b6984\n",
+          "ok": true,
+          "out": "\u0001071ca0aca7\n\n1\t0\tb.txt\n\u000193cf45953b\n\n1\t1\ta.txt\n\u00010a6c8b6984\n\n3\t0\ta.txt\n",
+          "tree": "84151cd38dfda7ed"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "nope^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "84151cd38dfda7ed"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "main^{commit}"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

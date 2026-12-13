@@ -1,0 +1,862 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "b06b17f030328505",
+  "scenes": {
+    "readers": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "g.txt": "f\n",
+          "keep.txt": "keep edited\n",
+          "with space.txt": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": "R  g.txt\u0000f.txt\u0000 M keep.txt\u0000?? with space.txt\u0000",
+          "tree": "77f14ad686c9fa29"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main..spaces"
+          ],
+          "ok": true,
+          "out": "a b.txt\u0000keep.txt\u0000",
+          "tree": "77f14ad686c9fa29"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--diff-filter=A",
+            "main",
+            "spaces"
+          ],
+          "ok": true,
+          "out": "a b.txt\u0000",
+          "tree": "77f14ad686c9fa29"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/main"
+          ],
+          "ok": true,
+          "out": "9b8439bfe52c4e4f284bc67cb516855d74bc61b1\trefs/heads/main\n",
+          "tree": "77f14ad686c9fa29"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/run/none"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "77f14ad686c9fa29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "9b8439bfe52c4e4f284bc67cb516855d74bc61b1",
+          "tree": "77f14ad686c9fa29"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main..nope"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'main..nope': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "77f14ad686c9fa29"
+        }
+      ]
+    },
+    "worktree": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "node_modules\n",
+          "f.txt": "one\n",
+          "node_modules/main-pkg.txt": "main\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "1aba6f1d283856df"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-remote",
+            "origin",
+            "refs/heads/main"
+          ],
+          "ok": false,
+          "out": "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "1aba6f1d283856df"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "run/a",
+            "<root>/.claude/worktrees/a",
+            "main"
+          ],
+          "ok": true,
+          "out": "HEAD is now at a411ec6 base",
+          "tree": "1aba6f1d283856df"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/a",
+          "args": [
+            "rev-parse",
+            "--abbrev-ref",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/a",
+          "tree": "1aba6f1d283856df"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "run/z",
+            "<root>/.claude/worktrees/z",
+            "origin/run/z"
+          ],
+          "ok": false,
+          "out": "fatal: invalid reference: origin/run/z",
+          "reason": "no-such-ref",
+          "tree": "1aba6f1d283856df"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "agents": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "f.txt": "one\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90..7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90..7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90..7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90..7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90..7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90..7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90",
+            "7e60d294d0f3f13b3d240ac59eaf6fde2e8b8c90"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "56dd9c4d2f0ba197"
+        }
+      ]
+    }
+  }
+}

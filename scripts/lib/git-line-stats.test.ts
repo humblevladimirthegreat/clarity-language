@@ -1,61 +1,29 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { recordStart, sessionField } from "../conduct.ts";
-import { countDiff, gitHead, lineKinds, pathKind, sessionLineStats, type LineKind } from "./git-line-stats.ts";
-import { git, gitRaw } from "./git-run.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
-import { testRepo } from "./test-repo.ts";
-
-const HEAD = "a".repeat(40);
-const START = "b".repeat(40);
+import { countDiff, lineKinds, pathKind, type LineKind } from "./git-line-stats.ts";
+import { gitFail, mockGit } from "./git-mock.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/git-line-stats.ts";
 
 describe("git line stats", () => {
-  it("counts hunks by their headers, modified as the smaller side of each hunk", () => {
-    const diff = [
-      "diff --git a/x.md b/x.md",
-      "--- a/x.md",
-      "+++ b/x.md",
-      "@@ -3,3 +3,5 @@ heading",
-      "-a",
-      "-b",
-      "-c",
-      "+--- a removed-looking added line",
-      "+b",
-      "+c",
-      "+d",
-      "+e",
-      "@@ -10 +11,0 @@",
-      "-gone",
-      "@@ -0,0 +12 @@",
-      "+new",
-      "diff --git a/pic.png b/pic.png",
-      "Binary files a/pic.png and b/pic.png differ",
-    ].join("\n");
-    assert.deepEqual(countDiff(diff), { files_changed: 2, lines_added: 6, lines_removed: 4, lines_modified: 3 });
+  it("counts hunks by their headers, modified as the smaller side of each hunk; a binary file as a file with no lines", () => {
+    // x.md: lines 3-5 replaced by 5 (3 modified), line 10 deleted, one added; notes.md one added; a 20-line block moved
+    // from src/a.ts to src/b.ts with 3 more lines; pic.png binary.
+    const { result } = replay(SCENES, "session");
+    assert.deepEqual(result.stats, { head_end: result.head, files_changed: 5, lines_added: 30, lines_removed: 24, lines_modified: 3 });
     assert.deepEqual(countDiff(""), { files_changed: 0, lines_added: 0, lines_removed: 0, lines_modified: 0 });
   });
 
-  it("counts only what was committed since the start head", () => {
-    const run = mockGit({
-      "rev-parse HEAD": HEAD,
-      diff: "diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -2 +2 @@\n-two\n+TWO\n@@ -3,0 +4 @@\n+four\n",
-    });
-    assert.deepEqual(sessionLineStats("/repo", START, run), { head_end: HEAD, files_changed: 1, lines_added: 2, lines_removed: 1, lines_modified: 1 });
-    assert.deepEqual(gitCalls(run), ["rev-parse HEAD", `diff -U0 -M --no-color --no-ext-diff ${START} ${HEAD}`]);
-  });
-
   it("gives only the head when there is no start head or the diff fails, and nothing when HEAD is unreadable", () => {
-    const run = mockGit({ "rev-parse HEAD": HEAD, diff: gitFail("bad object") });
-    assert.deepEqual(sessionLineStats("/repo", null, run), { head_end: HEAD });
-    assert.deepEqual(sessionLineStats("/repo", START, run), { head_end: HEAD });
-    assert.deepEqual(gitCalls(run), ["rev-parse HEAD", "rev-parse HEAD", `diff -U0 -M --no-color --no-ext-diff ${START} ${HEAD}`]);
-    assert.equal(gitHead("/repo", mockGit({ "rev-parse HEAD": gitFail("not a repo") })), null);
-    assert.equal(gitHead("/repo", mockGit({ "rev-parse HEAD": "" })), null);
+    const { result } = replay(SCENES, "session");
+    assert.deepEqual([result.noStart, result.badStart], [{ head_end: result.head }, { head_end: result.head }]);
+    assert.deepEqual(replay(SCENES, "noRepo").result, { head: null, stats: {} });
   });
 
   it("classifies a path by the first rule that matches", () => {
@@ -83,52 +51,17 @@ describe("git line stats", () => {
   });
 
   it("counts lines by kind from the plain diff, and moved ones from the colored diff", () => {
-    const plain = [
-      "diff --git a/src/a.ts b/src/a.ts", "--- a/src/a.ts", "+++ b/src/a.ts", "@@ -2,3 +1,0 @@", "-x", "-y", "-z",
-      "diff --git a/notes.md b/notes.md", "--- a/notes.md", "+++ b/notes.md", "@@ -1 +1,2 @@", "-n", "+n", "+m", "",
-    ].join("\n");
-    const colored = [
-      "diff --git a/src/a.ts b/src/a.ts", "--- a/src/a.ts", "+++ b/src/a.ts", "@@ -2,3 +1,0 @@", "\x1b[38;2;1;2;1m-x\x1b[m",
-      "diff --git a/notes.md b/notes.md", "--- a/notes.md", "+++ b/notes.md", "@@ -1 +1,2 @@", "\x1b[38;2;1;2;3m+n\x1b[m", "\x1b[38;2;1;2;4m+m\x1b[m", "",
-    ].join("\n");
-    const run = mockGit({ "-c": (args) => (args.includes("--color=always") ? colored : plain) });
-    const kinds = lineKinds("/repo", START, HEAD, run);
-    assert.deepEqual(kinds?.code, { added: 0, removed: 3, moved: 0 });
-    assert.deepEqual(kinds?.meta, { added: 2, removed: 1, moved: 2 });
-    assert.deepEqual(Object.keys(kinds ?? {}).sort(), ["backlog", "code", "data", "generated", "grammar", "meta", "other", "test"]);
-    const [first, second] = gitCalls(run);
-    assert.match(first!, /^-c core\.quotePath=false diff -U0 -M --no-ext-diff --no-color [b]+ [a]+$/);
-    assert.match(second!, /^-c core\.quotePath=false -c color\.diff\.oldMoved=#010201 .* diff -U0 -M --no-ext-diff --color=always --color-moved=zebra /);
+    const { result } = replay(SCENES, "session");
+    const none = { added: 0, removed: 0, moved: 0 };
+    assert.deepEqual(result.kinds, { code: { added: 23, removed: 20, moved: 20 }, test: none, grammar: none, meta: { added: 7, removed: 4, moved: 0 }, backlog: none, data: none, generated: none, other: none });
   });
 
   it("gives null when either diff fails", () => {
-    assert.equal(lineKinds("/repo", START, HEAD, mockGit({ "-c": gitFail("bad revision") })), null);
+    assert.equal(replay(SCENES, "session").result.badEnd, null);
+    // Hand-written: the colored diff fails after the plain one of the same commits passed, which no repo makes git do.
     const second = mockGit({ "-c": (args) => (args.includes("--color=always") ? gitFail("boom") : "") });
-    assert.equal(lineKinds("/repo", START, HEAD, second), null);
+    assert.equal(lineKinds("/repo", "start", "head", second), null);
     assert.equal(second.mock.callCount(), 2);
-  });
-
-  it("reads a real repo: head, commits since the start head, and a moved block", () => {
-    const block = Array.from({ length: 20 }, (_, i) => `  const value${i} = computeSomething(${i}, "moved block line");`);
-    const dir = testRepo({
-      files: { "src/a.ts": ["export function a() {", ...block, "}", ""].join("\n"), "src/b.ts": ["export function b() {", "}", ""].join("\n") },
-      message: "start",
-    });
-    const run = (...args: string[]) => {
-      const r = git(dir, ...args);
-      assert.ok(r.ok, r.out);
-    };
-    const start = gitHead(dir) ?? "";
-    assert.match(start, /^[0-9a-f]{40}$/);
-    writeFileSync(join(dir, "src/a.ts"), ["export function a() {", "}", ""].join("\n"));
-    writeFileSync(join(dir, "src/b.ts"), ["export function b() {", ...block, "  return 1;", "}", "export const c = 2;", "export const d = 3;", ""].join("\n"));
-    run("commit", "-qam", "move");
-    writeFileSync(join(dir, "src/b.ts"), "uncommitted\n");
-    const head = gitHead(dir) ?? "";
-    assert.deepEqual(lineKinds(dir, start, head, gitRaw)?.code, { added: 23, removed: 20, moved: 20 });
-    assert.equal(lineKinds(dir, start, "0".repeat(40)), null);
-    assert.deepEqual(sessionLineStats(dir, start), { head_end: head, files_changed: 2, lines_added: 23, lines_removed: 20, lines_modified: 0 });
-    assert.deepEqual(sessionLineStats(dir, null), { head_end: head });
   });
 
   it("reads a session's start head back from the run log", () => {

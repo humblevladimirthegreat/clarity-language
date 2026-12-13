@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { git } from "./git-run.ts";
 import { builtRepo, commitFiles, testBareRepo, testClone, testRepo } from "./test-repo.ts";
+// test-git: real: the repo builders' own test, of the repos real git sees in their copies.
 
 /** Runs git in `cwd`, asserting it succeeds; its trimmed stdout. */
 function out(cwd: string, ...args: string[]): string {

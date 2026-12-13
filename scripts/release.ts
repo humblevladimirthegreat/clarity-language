@@ -31,6 +31,7 @@ const cli = defineCli({
       "the commit's message holds a skip marker such as [skip-cd] or [skip ci]",
       "the commit has no .github/workflows/release.yml",
       "a git command failed (fetch, push, tag)",
+      "a git recording differs from what git answers now (npm run record-git -- --all --check)",
     ],
   },
 });
@@ -135,4 +136,22 @@ function fail(message: string): number {
   return 1;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+/**
+ * Records every git scene again in memory (`npm run record-git -- --all --check`, docs/meta/testing.md#lean-tests), so a
+ * new git that answers a scene otherwise is caught before a deploy. False, with each difference printed, when one differs.
+ */
+async function recordingsCurrent(): Promise<boolean> {
+  const { recordModules, sceneModules } = await import("./lib/git-record.ts");
+  const { lines, failed } = await recordModules(sceneModules(), true);
+  if (failed) {
+    console.error(lines.join("\n"));
+    fail("a git recording differs from what git answers now: run npm run record-git -- --all, check the tests, and commit the recordings first.");
+  }
+  return !failed;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // The arguments first, so --help and a refused flag answer before the recordings are checked.
+  cli.parse(process.argv.slice(2));
+  process.exitCode = (await recordingsCurrent()) ? main(process.argv.slice(2)) : 1;
+}

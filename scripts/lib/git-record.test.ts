@@ -16,11 +16,21 @@ const SCENES = defineScenes("demo", {
     },
     run: ({ root, git }) => [git(root, "rev-parse", "--show-toplevel"), git(root, "status", "--porcelain"), git(root, "rev-parse", "HEAD"), git(root, "rev-parse", "nope")],
   },
+  /** A clone whose bare origin holds its commit: the remote's URL, and origin's own `main`. */
+  remote: {
+    repo: { files: { "a.md": "a\n" } },
+    origin: true,
+    run: async ({ root, origin, git }) => {
+      const url = git(root, "remote", "get-url", "origin");
+      await new Promise((resolve) => setImmediate(resolve));
+      return [url, git(origin!, "rev-parse", "--is-bare-repository")];
+    },
+  },
 });
 
 describe("recordScene", () => {
-  it("records each call and the tree after the setup, with the root as a placeholder, and the commit dates fixed", () => {
-    const recorded = recordScene(SCENES.scenes.read);
+  it("records each call and the tree after the setup, with the root as a placeholder, and the commit dates fixed", async () => {
+    const recorded = await recordScene(SCENES.scenes.read);
     assert.deepEqual(recorded.tree, { dotGit: "folder", files: { "a.md": "a\n", "b.md": "b\n", "dir/c.md": "c\n" } });
     // The commit's id is fixed by the recorder's dates, so a recording repeats.
     const head = "27106d9ba16d0513880d1f584b5bfd8b602e15c9";
@@ -33,9 +43,14 @@ describe("recordScene", () => {
     ]);
   });
 
-  it("refuses a vary rule that hides a whole output", () => {
+  it("records a scene's origin as a placeholder of its own, in a folder and in an output, and a call after the run awaits", async () => {
+    const { calls } = await recordScene(SCENES.scenes.remote);
+    assert.deepEqual(calls.map((c) => [c.cwd, c.out]), [["<root>", "<origin>"], ["<origin>", "true"]]);
+  });
+
+  it("refuses a vary rule that hides a whole output", async () => {
     const hides = { run: ({ root, git }: SceneContext) => git(root, "rev-parse", "--show-toplevel"), vary: [{ pattern: /<root>/, as: "<top>", why: "test" }] };
-    assert.throws(() => recordScene(hides), /the vary rule \/<root>\/ \(test\) hides the whole output of git rev-parse --show-toplevel/);
+    await assert.rejects(recordScene(hides), /the vary rule \/<root>\/ \(test\) hides the whole output of git rev-parse --show-toplevel/);
   });
 });
 

@@ -1,0 +1,2470 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "c72fb17ebfc991a6",
+  "scenes": {
+    "doctor": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "649a3c61650baf4a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "625a4f96db9406a9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/r^{commit}"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "a60e307940273a2c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "a60e307940273a2c"
+        }
+      ]
+    },
+    "newPriority": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/b.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "976e76224c5e0b34"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "976e76224c5e0b34"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/c.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "f268c51bd3c88e8a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "f268c51bd3c88e8a"
+        }
+      ]
+    },
+    "priority": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        }
+      ]
+    },
+    "staged": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/c.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/c.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "b6e74e9610d01645"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "run/a",
+          "tree": "b6e74e9610d01645"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b6e74e9610d01645"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/d.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/d.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "run/a",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "checkout",
+            "-q",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/c.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/c.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "a72e45b4be173255"
+        }
+      ]
+    },
+    "backup": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)"
+          ],
+          "ok": true,
+          "out": "refs/heads/main 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/HEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/main 9442ec23d290a100a26c642a710f2073408d5fd4",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
+          "ok": true,
+          "out": "6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
+          "tree": "45aeea0edf61a869"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\ta.json\u0000",
+          "ok": true,
+          "out": "32fc95815e54a01a89e7d627daee0d9cc9da5fc5\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\te.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tf.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tr.md.json\u0000",
+          "ok": true,
+          "out": "a267159681c9e4e66163777e8fbf7b3e47d58d06\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\t2026-01.json\u0000",
+          "ok": true,
+          "out": "051584ed90fd727b9535993ef8e128c9ed4cdfef\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\tversion.json\u0000",
+          "ok": true,
+          "out": "5972a0de84319b0609b78e6394cc20ef285895e6\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "commit-tree",
+            "5972a0de84319b0609b78e6394cc20ef285895e6",
+            "-m",
+            "backlog snapshot: stories 1, epics 3, events 1"
+          ],
+          "ok": true,
+          "out": "10a2d2a597596b948f23986f15c9b22df090815a\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/state",
+            "10a2d2a597596b948f23986f15c9b22df090815a",
+            "0000000000000000000000000000000000000000"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<origin>"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 10a2d2a597596b948f23986f15c9b22df090815a\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "10a2d2a597596b948f23986f15c9b22df090815a^{tree}"
+          ],
+          "ok": true,
+          "out": "5972a0de84319b0609b78e6394cc20ef285895e6\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "hash-object",
+            "-w",
+            "--no-filters",
+            "--stdin-paths"
+          ],
+          "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
+          "ok": true,
+          "out": "6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
+          "tree": "45aeea0edf61a869"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\ta.json\u0000",
+          "ok": true,
+          "out": "32fc95815e54a01a89e7d627daee0d9cc9da5fc5\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\te.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tf.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tr.md.json\u0000",
+          "ok": true,
+          "out": "a267159681c9e4e66163777e8fbf7b3e47d58d06\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\t2026-01.json\u0000",
+          "ok": true,
+          "out": "051584ed90fd727b9535993ef8e128c9ed4cdfef\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "mktree",
+            "-z"
+          ],
+          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\tversion.json\u0000",
+          "ok": true,
+          "out": "5972a0de84319b0609b78e6394cc20ef285895e6\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "update-ref",
+            "refs/backlog/origin",
+            "10a2d2a597596b948f23986f15c9b22df090815a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)"
+          ],
+          "ok": true,
+          "out": "refs/backlog/origin 10a2d2a597596b948f23986f15c9b22df090815a\nrefs/backlog/state 10a2d2a597596b948f23986f15c9b22df090815a\nrefs/heads/main 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/HEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/main 9442ec23d290a100a26c642a710f2073408d5fd4",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "refs/backlog/state 10a2d2a597596b948f23986f15c9b22df090815a\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "10a2d2a597596b948f23986f15c9b22df090815a"
+          ],
+          "ok": true,
+          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tepics/r.md.json\u0000100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\tevents/2026-01.json\u0000100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\tstories/a.json\u0000100644 blob 6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\tversion.json\u0000",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n85e2feedf576c7be0ab807035598436ff48eef53\n6b67085e7deb88cd8cb1768a8b9fc01dc118dd98\n",
+          "ok": true,
+          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\n73ab4f0a98cd851881bb89038d6d3b806ad5963d blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  }\n}\n\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9 blob 286\n[\n  {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"a\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n85e2feedf576c7be0ab807035598436ff48eef53 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n6b67085e7deb88cd8cb1768a8b9fc01dc118dd98 blob 19\n{\n  \"version\": 9\n}\n\n",
+          "tree": "f75872f27984a475"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "f75872f27984a475"
+        }
+      ]
+    },
+    "noSnapshot": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<root>/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+          "reason": "other",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "remote",
+            "set-url",
+            "origin",
+            "<origin>"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--no-tags",
+            "origin",
+            "refs/backlog/state:refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: couldn't find remote ref refs/backlog/state",
+          "reason": "no-such-ref",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    },
+    "migrateWrite": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# docs/backlog/epics/e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# docs/backlog/epics/f.md\n\n**Status:** READY\n**Priority:** 2\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# docs/backlog/epics/r.md\n\n**Status:** REFINING\n**Priority:** 3\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"status\": \"todo\",\n  \"priority\": 2\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/b.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"status\": \"todo\",\n  \"priority\": null,\n  \"skipRetro\": true\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/c.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"status\": \"planned\",\n  \"priority\": 1.5\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/c.state.json": "{\"phases\":[\"1\",\"2\"],\"phase\":\"1\"}"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "654409787f96e6943e61f91c772f59fab98d4561",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-G\"priority\":",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/stories/a.md",
+            "docs/backlog/stories/b.md",
+            "docs/backlog/stories/c.md"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\u0001\u0001base\n\ndocs/backlog/stories/a.md\ndocs/backlog/stories/b.md\ndocs/backlog/stories/c.md",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/b.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/c.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "-G^\\*\\*Priority:\\*\\*",
+            "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s",
+            "--name-only",
+            "--",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/ready/e.md",
+            "docs/backlog/epics/refining/e.md",
+            "docs/backlog/epics/f.md",
+            "docs/backlog/epics/ready/f.md",
+            "docs/backlog/epics/refining/f.md",
+            "docs/backlog/epics/r.md",
+            "docs/backlog/epics/ready/r.md",
+            "docs/backlog/epics/refining/r.md"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\u0001\u0001base\n\ndocs/backlog/epics/e.md\ndocs/backlog/epics/f.md\ndocs/backlog/epics/r.md",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/f.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-r"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            ":(glob)docs/backlog/**/*.state.json"
+          ],
+          "ok": true,
+          "out": "docs/backlog/stories/c.state.json\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "654409787f96e6943e61f91c772f59fab98d4561",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state",
+            "refs/backlog/origin"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\n\ndocs/backlog/stories/a.md\ndocs/backlog/stories/b.md\ndocs/backlog/stories/c.md\ndocs/backlog/stories/c.state.json",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/f.md",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\n\ndocs/backlog/epics/e.md\ndocs/backlog/epics/f.md\ndocs/backlog/epics/r.md",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "docs/backlog/stories/c.state.json"
+          ],
+          "ok": true,
+          "out": "docs/backlog/stories/c.state.json\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 dfea31802be763f4cc731fef625af5a6320c7dff 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/b.md"
+          ],
+          "ok": true,
+          "out": "100644 5bfa3ac5ce33f189cc0bca190072bf034615dbcf 0\tdocs/backlog/stories/b.md\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/c.md"
+          ],
+          "ok": true,
+          "out": "100644 a8e2c9e175f225eef663cbb3c2b71add0fc53258 0\tdocs/backlog/stories/c.md\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": true,
+          "out": "100644 4fcb845a5a3fcfde908ffe8e17478726d0504a8f 0\tdocs/backlog/epics/e.md\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/f.md"
+          ],
+          "ok": true,
+          "out": "100644 b2b0fd6473079fc76de07632ecd4568c3a84e5ac 0\tdocs/backlog/epics/f.md\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "100644 6498a24bf04774d89f98aef87489fd5e154af957 0\tdocs/backlog/epics/r.md\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/c.state.json"
+          ],
+          "ok": true,
+          "out": "100644 894f9cca71f5ef5e62cda7da52170881b01f62ca 0\tdocs/backlog/stories/c.state.json\u0000",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/a.md",
+            "docs/backlog/stories/b.md",
+            "docs/backlog/stories/c.md",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/f.md",
+            "docs/backlog/epics/r.md",
+            "docs/backlog/stories/c.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--",
+            "docs/backlog/stories/a.md",
+            "docs/backlog/stories/b.md",
+            "docs/backlog/stories/c.md",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/f.md",
+            "docs/backlog/epics/r.md",
+            "docs/backlog/stories/c.state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "0521acd318d3d700c6e0403a17db99f9278d4f07",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "0521acd318d3d700c6e0403a17db99f9278d4f07",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state",
+            "refs/backlog/origin"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\n\ndocs/backlog/stories/a.md\ndocs/backlog/stories/b.md\ndocs/backlog/stories/c.md\ndocs/backlog/stories/c.state.json",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/f.md",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "\u00001767225600\n\ndocs/backlog/epics/e.md\ndocs/backlog/epics/f.md\ndocs/backlog/epics/r.md",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "0521acd318d3d700c6e0403a17db99f9278d4f07",
+          "tree": "505b1e7a879d79d5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "505b1e7a879d79d5"
+        }
+      ]
+    },
+    "migrateDry": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "fe376d23f0b0985c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "fe376d23f0b0985c"
+        }
+      ]
+    },
+    "decide": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 aad56e2637e3d0c06f6a793a36a755a273a1228c 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "92841948dd0ecf19"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "60ec71491408c630"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: user decision 1",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "60ec71491408c630"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "984089a6318f32d27d31339ce3e4e8b07829b054",
+          "tree": "60ec71491408c630"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "984089a6318f32d27d31339ce3e4e8b07829b054",
+          "tree": "60ec71491408c630"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 294828ceda836db261611323e093c682918203fb 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "60ec71491408c630"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3f0b461b65069735"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: user decision 2",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3f0b461b65069735"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "bd264abf891ed254df0c73bdaac125f40695f6d5",
+          "tree": "3f0b461b65069735"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 001b2075e45a972706557dae2e617d7f85986805 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "92841948dd0ecf19"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "d8847d430729062d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: user decision 1",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "d8847d430729062d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "0e87f4341c9e880672bdf78023e1d1ba6d52bb7b",
+          "tree": "d8847d430729062d"
+        }
+      ]
+    },
+    "doneLedger": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ],\n  \"opportunity\": \"slow-scan\"\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "docs/backlog/stories/b.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ],\n  \"opportunity\": \"no-such-key\"\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "docs/meta/optimization-ledger.md": "# Optimization ledger\n\n## Opportunities\n\n### slow-scan\n\n- **Cause:** a scan\n- **Status:** queued: t\n\n## Entries\n",
+          "docs/plans/active/a.md": "# a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "2efa16a9ed645b3c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/done/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "2efa16a9ed645b3c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/meta/optimization-ledger.md"
+          ],
+          "ok": true,
+          "out": "100644 14081fc3bbbe8ba075a83f7764503ddfcc12e27e 0\tdocs/meta/optimization-ledger.md\u0000",
+          "tree": "2efa16a9ed645b3c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 e157322a45040f34b7f31c5fccaf2064f00d9dd1 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "2efa16a9ed645b3c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "2efa16a9ed645b3c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/meta/optimization-ledger.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: done by hand, its story file moved to docs/backlog/done/ and its handoff deleted and its ledger opportunity slow-scan set to done",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/meta/optimization-ledger.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "a10b9f689eb9acd71479792e798092ed42f14c90",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/b"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/done/b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/b.md"
+          ],
+          "ok": true,
+          "out": "100644 93e4f4940444ea66dee1784023130def1253b33a 0\tdocs/backlog/stories/b.md\u0000",
+          "tree": "abfafec8cacbedda"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/done/b.md",
+            "docs/backlog/stories/b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4c424a35e74e6a8b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "b: done by hand, its story file moved to docs/backlog/done/",
+            "--",
+            "docs/backlog/done/b.md",
+            "docs/backlog/stories/b.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4c424a35e74e6a8b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "b041b206da03cff61b0a1259010befffd36038c3",
+          "tree": "4c424a35e74e6a8b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/b"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "4c424a35e74e6a8b"
+        }
+      ]
+    },
+    "doneInDone": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "docs/backlog/stories/e1.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/plans/active/a.md": "# a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/e1"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "428a8f915b6dedcc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/e1"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "428a8f915b6dedcc"
+        }
+      ]
+    },
+    "doneRun": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "docs/plans/active/a.md": "# a\n",
+          "docs/plans/run-state/a/state.json": "{}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/a/state.json",
+          "tree": "9affc084ab47f00c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/done/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9affc084ab47f00c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 afc9e1a9ba8169240ee85d57a8f623da333e09b7 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "9affc084ab47f00c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "9affc084ab47f00c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\tdocs/plans/run-state/a/state.json\u0000",
+          "tree": "9affc084ab47f00c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "83009249e5245c8c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: done by hand, its story file moved to docs/backlog/done/ and its handoff deleted and its run state deleted",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "83009249e5245c8c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "2a7cc94f8b9611ebc005cb18253939f0d86c53d0",
+          "tree": "83009249e5245c8c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/.claude/worktrees/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "64d36f11e4d9028e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "6a7b98daa56db634480fe6527ef0c16f9838282d",
+          "tree": "64d36f11e4d9028e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-d",
+            "run/a"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/a (was 6a7b98d).",
+          "tree": "64d36f11e4d9028e"
+        }
+      ]
+    },
+    "doneKept": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "docs/plans/active/a.md": "# a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "499c3475683e582f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/done/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "499c3475683e582f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 afc9e1a9ba8169240ee85d57a8f623da333e09b7 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "499c3475683e582f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "499c3475683e582f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "83009249e5245c8c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: done by hand, its story file moved to docs/backlog/done/ and its handoff deleted",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "83009249e5245c8c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "3e03ba833caf495bbcf702434ff563cf79d49bd4",
+          "tree": "83009249e5245c8c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/.claude/worktrees/a"
+          ],
+          "ok": false,
+          "out": "fatal: '<root>/.claude/worktrees/a' contains modified or untracked files, use --force to delete it",
+          "reason": "dirty",
+          "tree": "64d36f11e4d9028e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "16067a1be24854c0bc3c130f9faf6d901b18ff5b",
+          "tree": "64d36f11e4d9028e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-d",
+            "run/a"
+          ],
+          "ok": false,
+          "out": "error: cannot delete branch 'run/a' used by worktree at '<root>/.claude/worktrees/a'",
+          "reason": "other",
+          "tree": "64d36f11e4d9028e"
+        }
+      ]
+    },
+    "donePlain": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
+          "docs/backlog/stories/b.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/plans/active/a.md": "# a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ff5b63f387cfb29e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/done/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ff5b63f387cfb29e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 afc9e1a9ba8169240ee85d57a8f623da333e09b7 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "ff5b63f387cfb29e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "ff5b63f387cfb29e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "954e978ca61efe87"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: done by hand, its story file moved to docs/backlog/done/ and its handoff deleted",
+            "--",
+            "docs/backlog/done/a.md",
+            "docs/backlog/stories/a.md",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "954e978ca61efe87"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "df5599339510195f5f0266ecde92efa5fdcf8a74",
+          "tree": "954e978ca61efe87"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "954e978ca61efe87"
+        }
+      ]
+    },
+    "stale": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--diff-filter=D",
+            "-1",
+            "--format=%h",
+            "--",
+            "scripts/brief.ts"
+          ],
+          "ok": true,
+          "out": "541e54a",
+          "tree": "3c201b51400d1f82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--diff-filter=D",
+            "-1",
+            "--format=%h",
+            "--",
+            "docs/x.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3c201b51400d1f82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--diff-filter=D",
+            "-1",
+            "--format=%h",
+            "--",
+            "scripts/brief.ts"
+          ],
+          "ok": true,
+          "out": "541e54a",
+          "tree": "3c201b51400d1f82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "541e54a",
+          "tree": "3c201b51400d1f82"
+        }
+      ]
+    }
+  }
+}

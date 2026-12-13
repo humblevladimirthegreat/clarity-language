@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
 
@@ -20,12 +20,11 @@ import {
   parseStoryText,
   readiness,
   type Story,
-  type StoryState,
   storyText,
   unblocks,
   validate,
 } from "./backlog.ts";
-import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
+import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
@@ -34,68 +33,21 @@ import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFi
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { gitCalls, gitFail, mockGit } from "./git-mock.ts";
+import type { GitRun } from "./git-run.ts";
+import { replay } from "./git-replay.ts";
+import { epic, fileOf, layBacklog, lone, SCENES, story, type StorySpec } from "./git-scenes/backlog.ts";
 
-/** The git of a folder that is no checkout: every `git log` of a first commit fails, as it would there. */
-const noGit = mockGit({}, gitFail("fatal: not a git repository"));
+/** A git no test may reach: each case's order is settled before an epic's first commit is asked for. */
+const noGit: GitRun = (_cwd, ...args) => {
+  throw new Error(`git ${args.join(" ")} was asked`);
+};
 
 let root: MainCheckout;
 
-type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
-
-/** A story in an epic unless `epic: null`, in area `tooling` unless `areas` says otherwise; ready by default (todo, priority 1). */
-function story(id: string, spec: StorySpec = {}): Story {
-  const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, areas: ["tooling"], ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
-}
-
-const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
-
-function epic(name: string, header: string): [string, string] {
-  return [`${EPICS_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
-}
-
-/** `s` as the file it is written as: none of its state, and `done` for a story that is done. */
-function fileOf(s: Story): StoryFile {
-  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = s;
-  // A story's optional keys may be undefined, which a file's may not; the writer leaves those out.
-  return { ...front, done: status === "done" } as StoryFile;
-}
-
-/** Writes `s`'s file with no state in it, in `done/` for a done story. */
-function putStory(s: Story): void {
-  const file = fileOf(s);
-  if (!file.done) {
-    writeStoryFile(root, file);
-    return;
-  }
-  mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
-  writeFileSync(join(root, DONE_STORIES_DIR, `${s.id}.md`), storyFileText(file));
-}
-
-/** The run a seeded story that is planned, running or finishing has. */
-const UNDER_WAY: StoryState = { phases: ["1"], phase: "1", rest: false };
-const PRIORITY_LINE = /^\*\*Priority:\*\* (\S+)\n/m;
-
-/**
- * A checkout with `files` and `stories`, and a store seeded with each story's status, priority and `skipRetro`. An
- * epic's priority is its record's: the **Priority:** line of a file here seeds the store and is left out of the file.
- */
-function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "**Priority:** 1\n")]): Backlog {
+/** A checkout with `files` and `stories`, as {@link layBacklog} lays them. */
+function checkout(stories: Story[], files?: [string, string][]): Backlog {
   root = tempCheckout("backlog-");
-  const epics: Record<string, number | null> = {};
-  for (const [rel, text] of files) {
-    mkdirSync(join(root, rel, ".."), { recursive: true });
-    const priority = text.match(PRIORITY_LINE);
-    if (priority) epics[basename(rel)] = Number(priority[1]);
-    writeFileSync(join(root, rel), text.replace(PRIORITY_LINE, ""));
-  }
-  for (const s of stories) putStory(s);
-  const states = Object.fromEntries(stories.filter((s) => s.status !== "todo" && s.status !== "done").map((s) => [s.id, UNDER_WAY]));
-  seedRoot(root, stories, states, epics);
-  const backlog = loadBacklog(root, new Date());
-  backlog.today = "2026-12-05";
-  return backlog;
+  return layBacklog(root, stories, files);
 }
 
 /** Story `id` read back from `text`, a file `storyText` wrote, unchecked: the file schema's checks are `backlog-files.test.ts`'s. */
@@ -411,18 +363,12 @@ describe("backlog: next", () => {
   });
 
   it("breaks a top-level tie by the older first commit, then the name", () => {
-    const files = [epic("a.md", "**Priority:** 1\n\nThe first epic's own design, unlike any other.\n"), epic("z.md", "**Priority:** 1\n\nA second, quite different body of text.\n")];
-    const b = checkout([story("a1", { epic: "a.md" }), story("z1", { epic: "z.md" })], files);
-    assert.equal(next(b, { git: noGit }).story?.id, "a1");
-    // firstCommit's `git log`, as git prints it when z.md is committed on 2026-01-01 and a.md on 2026-02-01.
-    const run = mockGit({
-      [`log --follow --format=%ct -- ${EPICS_DIR}/z.md`]: "1767225600",
-      [`log --follow --format=%ct -- ${EPICS_DIR}/a.md`]: "1769904000",
-    });
+    // z.md is first committed on 2026-01-01 and a.md on 2026-02-01; with the records' times no git is asked.
+    const { withTimes, byCommit, calls } = replay(SCENES, "olderFirst").result;
+    assert.deepEqual(withTimes, { next: "a1", calls: 0 });
     // An epic whose record has no time is ordered by its file's first commit.
-    for (const e of b.epics.values()) e.created = null;
-    assert.equal(next(b, { git: run }).story?.id, "z1");
-    assert.deepEqual(gitCalls(run).sort(), ["a.md", "z.md"].map((f) => `log --follow --format=%ct -- ${EPICS_DIR}/${f}`));
+    assert.equal(byCommit, "z1");
+    assert.deepEqual(calls.sort(), ["a.md", "z.md"].map((f) => `log --follow --format=%ct -- ${EPICS_DIR}/${f}`));
   });
 
   it("gives a tie on priority to a carryover, then the story that unblocks most, then `created` where it is set and the id, and a top-level one by the first commit where it is not", () => {
@@ -450,33 +396,17 @@ describe("backlog: next", () => {
     of(l, "lb").created = "2026-01-01T00:00:00.000Z";
     assert.equal(next(l, { git: noGit }).story?.id, "lb");
 
-    const files = [epic("a.md", "**Priority:** 1\n\nThe first epic's own design, unlike any other.\n"), epic("z.md", "**Priority:** 1\n\nA second, quite different body of text.\n")];
-    cleanup();
-    const b = checkout([story("a1", { epic: "a.md" }), story("z1", { epic: "z.md" })], files);
-    // Both epic files' first commit is 2026-02-01.
-    const run = mockGit({ "log --follow --format=%ct --": String(Date.parse("2026-02-01T00:00:00Z") / 1000) });
-    for (const e of b.epics.values()) e.created = null;
-    assert.equal(next(b, { git: run }).story?.id, "a1");
-    // One `git log` a file, each followed (an epic may have moved), and none once found.
-    assert.deepEqual(gitCalls(run).sort(), ["a.md", "z.md"].map((f) => `log --follow --format=%ct -- ${EPICS_DIR}/${f}`));
-    // A time and a first commit are compared as one clock: z.md's time is before a.md's commit, then a.md's own is before it.
-    b.epics.get(epicFile("z.md"))!.created = "2026-01-15T00:00:00.000Z";
-    assert.equal(next(b, { git: run }).story?.id, "z1");
-    b.epics.get(epicFile("a.md"))!.created = "2026-01-10T00:00:00.000Z";
-    assert.equal(next(b, { git: run }).story?.id, "a1");
-    b.epics.get(epicFile("a.md"))!.created = "2026-02-02T00:00:00.000Z";
-    assert.equal(next(b, { git: run }).story?.id, "z1");
+    // Both epic files' first commit is 2026-02-01: the tie goes to the name.
+    const sameDay = replay(SCENES, "sameDay").result;
+    assert.equal(sameDay.tie, "a1");
+    // One `git log` a file, each followed (an epic may have moved).
+    assert.deepEqual(sameDay.tieCalls.sort(), ["a.md", "z.md"].map((f) => `log --follow --format=%ct -- ${EPICS_DIR}/${f}`));
+    // z.md's time (2026-01-15), then a.md's own before it (2026-01-10), then after it (2026-02-02).
+    assert.deepEqual([sameDay.zTime, sameDay.aEarlier, sameDay.aLater], ["z1", "a1", "z1"]);
   });
 
   it("never returns an item with no priority, and validate finds nothing wrong with one", () => {
-    const b = checkout([story("s", { epic: "n.md" }), lone("l", { priority: null })], [epic("n.md", "")]);
-    const n = next(b, { git: noGit });
-    assert.equal(n.story, null);
-    assert.deepEqual(
-      n.noPriority.map((i) => i.name),
-      ["l", "n.md"],
-    );
-    assert.deepEqual(validate(b), []);
+    assert.deepEqual(replay(SCENES, "noPriority").result, { story: null, noPriority: ["l", "n.md"], problems: [] });
   });
 
   it("passes over a story the exclusion holds, chooses the next ready one, and logs the reason", () => {

@@ -1,7 +1,7 @@
 // The rules of the runner's slots (`queues.md#slots`): which story may start in a free slot while
 // others are under way (`slotBlock`), and whether two stories' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
-// (`Mutex`). Pure functions over a loaded backlog and handoff text; no I/O, no CLI. Last, the start check of `stopAt`
+// (`Mutex`). Functions over a loaded backlog and handoff text, no CLI; only `rankedNext` runs git, through the `GitRun` it is given. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, explainNext, next, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
@@ -10,6 +10,7 @@ import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { epicFile } from "./plan-paths.ts";
+import { git, type GitRun } from "./git-run.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { Life } from "./run-queue-life.ts";
 import { type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
@@ -293,15 +294,15 @@ export type RankedNext = NextResult & { why?: string };
  * (`rankMeasure`), ties in `next`'s order. It tries floors in turn, each measure an open story has, greatest first,
  * and takes the first ready story at the first floor that finds one; a refill story passes every floor, and a story
  * with no measure none, so with none found, `next` as `exclude` alone gives one of those. With `prioritize` null, `next`
- * as `exclude` alone gives it.
+ * as `exclude` alone gives it. `run` answers `next`'s age of an item with no `created` (real git when left out).
  */
-export function rankedNext(backlog: Backlog, exclude: (s: Story) => string | null, prioritize: Prioritize | null): RankedNext {
-  const plain = next(backlog, { exclude });
+export function rankedNext(backlog: Backlog, exclude: (s: Story) => string | null, prioritize: Prioritize | null, run: GitRun = git): RankedNext {
+  const plain = next(backlog, { exclude, git: run });
   if (prioritize === null || !plain.story) return plain;
   const open = backlog.stories.filter((s) => s.status !== "done");
   const floors = [...new Set(open.flatMap((s) => rankMeasure(backlog, s, prioritize) ?? []))].sort((a, b) => b - a);
   for (const floor of floors) {
-    const ranked = next(backlog, { exclude: (s) => exclude(s) ?? rankBlock(backlog, s, prioritize, floor) });
+    const ranked = next(backlog, { exclude: (s) => exclude(s) ?? rankBlock(backlog, s, prioritize, floor), git: run });
     if (!ranked.story) continue;
     if (ranked.story.id === plain.story.id) return ranked;
     const taken = `${ranked.story.id} (${measureText(backlog, ranked.story, prioritize)})`;

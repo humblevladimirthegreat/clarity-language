@@ -1,0 +1,71 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "00d4c1a5facd1b74",
+  "scenes": {
+    "place": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n",
+          "wt/.git": "gitdir: <root>/.git/worktrees/wt\n",
+          "wt/a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "a3a0d61c036bff20"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/sub",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "../.git",
+          "tree": "a3a0d61c036bff20"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a3a0d61c036bff20"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

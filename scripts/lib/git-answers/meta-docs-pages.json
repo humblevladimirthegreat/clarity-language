@@ -1,0 +1,81 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "909dc77dacf08d37",
+  "scenes": {
+    "pages": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".claude/agents/worker.md": "# Worker\n",
+          "AGENTS.md": "# Agents\n",
+          "docs/meta/a.ts": "export {};\n",
+          "docs/meta/meta-docs.md": "# Meta docs\n\n## Record files\n",
+          "docs/meta/optimization-ledger.md": "# Ledger\n",
+          "docs/meta/procedures/backlog.md": "# Backlog\n",
+          "docs/meta/procedures/x/y.md": "# Deeper still\n",
+          "docs/meta/x/y.md": "# Deeper\n",
+          "README.md": "# Readme\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": ".claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/backlog.md\u0000",
+          "tree": "e25d2bd5d1e020a1"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": ".claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/backlog.md\u0000",
+          "tree": "e25d2bd5d1e020a1"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

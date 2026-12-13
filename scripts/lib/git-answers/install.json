@@ -1,0 +1,358 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "815e1628a8a07642",
+  "scenes": {
+    "fresh": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.name"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-lexicon.name",
+            "Ageben lexicon CSV rows merged by key"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.driver"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-lexicon.driver",
+            "npx --no-install tsx scripts/merge-drivers/lexicon-csv.ts %O %A %B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.name"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-sidebar.name",
+            "Ageben sidebar reading order merged by unit and item"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.driver"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-sidebar.driver",
+            "npx --no-install tsx scripts/merge-drivers/sidebar.ts %O %A %B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.name"
+          ],
+          "ok": true,
+          "out": "Ageben lexicon CSV rows merged by key\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx scripts/merge-drivers/lexicon-csv.ts %O %A %B\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.name"
+          ],
+          "ok": true,
+          "out": "Ageben sidebar reading order merged by unit and item\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx scripts/merge-drivers/sidebar.ts %O %A %B\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.name"
+          ],
+          "ok": true,
+          "out": "Ageben lexicon CSV rows merged by key\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx scripts/merge-drivers/lexicon-csv.ts %O %A %B\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.name"
+          ],
+          "ok": true,
+          "out": "Ageben sidebar reading order merged by unit and item\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.driver"
+          ],
+          "ok": true,
+          "out": "npx --no-install tsx scripts/merge-drivers/sidebar.ts %O %A %B\n",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "differs": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": true,
+          "out": "true\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.name"
+          ],
+          "ok": true,
+          "out": "Ageben lexicon CSV rows merged by key\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-lexicon.driver"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-lexicon.driver",
+            "npx --no-install tsx scripts/merge-drivers/lexicon-csv.ts %O %A %B"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.name"
+          ],
+          "ok": true,
+          "out": "an old name\n",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-sidebar.name",
+            "Ageben sidebar reading order merged by unit and item"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "--get",
+            "merge.ageben-sidebar.driver"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "config",
+            "merge.ageben-sidebar.driver",
+            "npx --no-install tsx scripts/merge-drivers/sidebar.ts %O %A %B"
+          ],
+          "ok": false,
+          "out": "error: could not lock config file .git/config: File exists",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--is-inside-work-tree"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

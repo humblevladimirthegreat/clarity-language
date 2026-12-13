@@ -4,6 +4,7 @@ import { after, before, describe, it } from "node:test";
 
 import { classifyGit, type GitFailure, git, gitRaw } from "./git-run.ts";
 import { testRepo } from "./test-repo.ts";
+// test-git: real: the seam's own test, of how a real git's exit and message become a result.
 
 describe("git-run: classifying git's failures", () => {
   it("classifies git's messages: a conflict, a dirty tree, a busy index, a missing ref, a spawn failure, anything else", () => {

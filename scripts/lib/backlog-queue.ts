@@ -12,6 +12,7 @@ import { type Backlog, cloudReadiness, type NextResult, readiness, type Story, t
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import type { GitRun } from "./git-run.ts";
 import { DEFAULT_PARALLEL, type Prioritize } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type RankedNext, rankedNext, slotBlock, waitingStories } from "./run-queue-slots.ts";
@@ -203,6 +204,8 @@ export type PickContext = {
   resumable?: (s: Story) => boolean;
   /** The runner's `--resume`: a story parked before it was taken up comes back once its park is lifted, as one parked mid-run does. */
   resume?: boolean;
+  /** What answers `next`'s age of an item with no `created` (`firstCommit`): real git when left out. */
+  git?: GitRun;
 };
 
 /**
@@ -260,7 +263,7 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);
   if (back) return { pick: { kind: "back", story: back }, waiting, stopped };
   // A story whose areas are free beside the stories under way first, then any.
-  const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => rankedNext(backlog, ex, ctx.prioritize));
+  const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => rankedNext(backlog, ex, ctx.prioritize, ctx.git));
   const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
   if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, waiting, stopped };
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, waiting, stopped };

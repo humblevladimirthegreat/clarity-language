@@ -1,0 +1,89 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "0bb5cbfcac4246d8",
+  "scenes": {
+    "commits": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "scripts/a.ts": "a now",
+          "scripts/b.ts": "b at C2",
+          "scripts/c.ts": "c now\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s",
+            "--since=2026-12-09T10:00:00.000Z"
+          ],
+          "ok": true,
+          "out": "10706f559a\u00002026-12-10T11:00:00Z\u0000story C2: b and c\neb0ca2ae79\u00002026-12-10T10:30:00Z\u0000story C1: the a module\n",
+          "tree": "587727e6f1dd400b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "eb0ca2ae79:scripts/a.ts"
+          ],
+          "ok": true,
+          "out": "a at C1",
+          "tree": "587727e6f1dd400b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "10706f559a:scripts/gone.ts"
+          ],
+          "ok": false,
+          "out": "fatal: path 'scripts/gone.ts' does not exist in '10706f559a'",
+          "reason": "other",
+          "tree": "587727e6f1dd400b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "10706f559a:scripts/b.ts"
+          ],
+          "ok": false,
+          "out": "fatal: bad object 10706f559a:scripts/b.ts",
+          "reason": "other",
+          "tree": "587727e6f1dd400b"
+        }
+      ]
+    },
+    "noRepo": {
+      "tree": {
+        "dotGit": "none",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "89c70a73442c00d0",
+  "scenes": {
+    "olderFirst": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/a.md": "# a.md\n\n**Status:** READY\n\nThe first epic's own design, unlike any other.\n\n## Problem\n",
+          "docs/backlog/epics/z.md": "# z.md\n\n**Status:** READY\n\nA second, quite different body of text.\n\n## Problem\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/z.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "fabb5e0a27135899"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/a.md"
+          ],
+          "ok": true,
+          "out": "1769904000",
+          "tree": "fabb5e0a27135899"
+        }
+      ]
+    },
+    "sameDay": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/a.md": "# a.md\n\n**Status:** READY\n\nThe first epic's own design, unlike any other.\n\n## Problem\n",
+          "docs/backlog/epics/z.md": "# z.md\n\n**Status:** READY\n\nA second, quite different body of text.\n\n## Problem\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/z.md"
+          ],
+          "ok": true,
+          "out": "1769904000",
+          "tree": "fabb5e0a27135899"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/a.md"
+          ],
+          "ok": true,
+          "out": "1769904000",
+          "tree": "fabb5e0a27135899"
+        }
+      ]
+    },
+    "noPriority": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/n.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "68e9ab5c9f42bf06"
+        }
+      ]
+    }
+  }
+}
