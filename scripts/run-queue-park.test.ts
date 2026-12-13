@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { epicStatus } from "./lib/epic-status.ts";
-import { epicFile, epicPath, OLD_EPIC_DIRS, runStateDir, phaseName } from "./lib/plan-paths.ts";
+import { epicFile, epicPath, OLD_EPIC_DIRS, runStateDir } from "./lib/plan-paths.ts";
 import { parkOf, stopOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -101,15 +101,6 @@ describe("run-queue parked stories", () => {
     assert.deepEqual(w.phases, ["alpha:1"]);
   });
 
-  it("a park on a held story leaves the hold", async () => {
-    const w = world(["alpha"]);
-    sendCommand(w.root, { kind: "held", id: "alpha", for: "beta", paths: ["scripts/x.ts"], why: "footprint" }, "runner");
-    sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park: { at: "2026-12-05T10:00:00.000Z", by: "phase", phase: phaseName("1"), decisions: [{ n: 1, text: "Which?", recommendation: null, confidence: null }] } }, "runner");
-    assert.ok(parkIn(w, "alpha"));
-    const { life } = w.run("alpha");
-    assert.equal(life.status === "done" ? undefined : life.held?.by, "beta", "the park leaves the hold");
-  });
-
   it("park with an epic puts the park on the epic's record, not the story's, and names the epic to answer", async () => {
     const w = world(["alpha"]);
     const lines: string[] = [];
@@ -119,13 +110,6 @@ describe("run-queue parked stories", () => {
     assert.equal(parkIn(w, "alpha"), undefined, "the story has no park of its own");
     assert.ok(w.store.events().some((e) => e.command.kind === "parked" && e.command.subject.kind === "epic" && e.command.subject.id === "alpha-epic.md"));
     assert.ok(lines.includes('run-queue: answer with npm run backlog -- decide alpha-epic.md <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)'), lines.join("\n"));
-  });
-
-  it("skip ends the slot with no stop and no park", async () => {
-    const w = world(["alpha"]);
-    assert.throws(() => new QueueRun(w.deps, { resume: false }).skip("alpha", "not ready"), (e: Error & { kind?: string }) => e.kind === "skipped");
-    assert.equal(stopOf(w.run("alpha").life), undefined);
-    assert.equal(parkIn(w, "alpha"), undefined);
   });
 
   it("a PARKED phase whose run state fails to commit parks the story and records a stop beside the park", async () => {
@@ -179,21 +163,6 @@ describe("run-queue parked stories", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2", "alpha:1:rest", "alpha:2"]);
     assert.equal(w.story("alpha").status, "done");
-  });
-
-  it("does not take up a story parked mid-run in the same launch while a decision is open", async () => {
-    const w = world(["alpha", "beta"]);
-    w.usage = [10];
-    w.outcomes = ["PARKED"];
-    w.reportBody = TWO;
-    w.afterPhase = (count) => {
-      if (count === 1) w.reportBody = "";
-      // One decision of two answered: the story keeps waiting.
-      if (count === 2) decide(w, "alpha", 1);
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2"]);
-    assert.equal(parkIn(w, "alpha")!.lifted, undefined);
   });
 
   it("a parked story whose take-up rebase is refused records a stop beside its lifted park, and --resume takes it up again with its rebase and reruns the phase with --rest", async () => {

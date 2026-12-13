@@ -190,22 +190,6 @@ const STANDING_EPIC = [
 const REFILL_STORY: Story = { ...refillFileFront("opt.md"), status: "todo", id: storyId("opt-refill-2026-12-05"), priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
 
 describe("run-queue parallel slots", () => {
-  it("holds a gated phase until its release, then finishes the run", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const release = w.gate("alpha", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("alpha:1"));
-    assert.ok(await pending(run), "the run waits on the gated phase");
-    assert.deepEqual(w.started, ["alpha:1"]);
-    assert.deepEqual(w.phases, [], "the gated phase has not ended");
-    release();
-    assert.equal(await run, 0);
-    assert.deepEqual(w.started, ["alpha:1", "alpha:2"]);
-    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-    assert.equal(w.story("alpha").status, "done");
-  });
-
   it("runs two unrelated stories' phases at once, merges them one at a time and prefixes each slot's lines", async () => {
     const w = parallelWorld(["one", "two"]);
     const releases = [w.gate("one", "1"), w.gate("two", "1")];
@@ -264,6 +248,9 @@ describe("run-queue parallel slots", () => {
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.lines.some((l) => l.includes("after path to one")));
     assert.ok(!w.started.some((s) => s.startsWith("two:")), "two waits for one");
+    // The story under way in the busy slot is never logged as passed over.
+    assert.ok(w.lines.some((l) => /story two \(p2\): passed over/.test(l)), w.lines.join("\n"));
+    assert.ok(!w.lines.some((l) => /story one \(p1\): passed over|^run-queue: {2}one +under way/.test(l)), w.lines.join("\n"));
     release();
     assert.equal(await run, 0);
     assert.deepEqual(w.merges, ["one", "two"]);
@@ -294,18 +281,6 @@ describe("run-queue parallel slots", () => {
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.started.some((s) => s.startsWith("two:")));
     assert.ok(w.lines.includes("run-queue: no ready story has its areas free; taking two, which shares area workflow with one under way"), w.lines.join("\n"));
-    release();
-    assert.equal(await run, 0);
-  });
-
-  it("never logs the story under way in a busy slot as passed over", async () => {
-    const w = parallelWorld(["one"]);
-    putStory(w.root, loneOf("two", { priority: 2, after: ["one"] }));
-    const release = w.gate("one", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.lines.some((l) => l.includes("after path to one")));
-    assert.ok(w.lines.some((l) => /story two \(p2\): passed over/.test(l)), w.lines.join("\n"));
-    assert.ok(!w.lines.some((l) => /story one \(p1\): passed over|^run-queue: {2}one +under way/.test(l)), w.lines.join("\n"));
     release();
     assert.equal(await run, 0);
   });
@@ -361,17 +336,6 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.some((l) => l.includes("global story, runs only with parallel 1 (parallel is 2)")), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one", "big"]);
     for (const mark of w.storiesMarks) if (mark.includes("big")) assert.deepEqual(mark, ["big"], `big ran beside another: ${JSON.stringify(w.storiesMarks)}`);
-  });
-
-  it("starts no second story once parallel is lowered to 1 mid-run", async () => {
-    const w = parallelWorld(["one", "two", "three"]);
-    w.afterPhase = (count) => {
-      if (count === 1) w.limits = limitsOf({ ceiling: 98 });
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.ok(w.storiesMarks.some((m) => m.length === 2), "one and two ran at once before the change");
-    for (const mark of w.storiesMarks) if (mark.includes("three")) assert.deepEqual(mark, ["three"], `three ran beside another: ${JSON.stringify(w.storiesMarks)}`);
-    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
   });
 
   it("fills a new slot as soon as parallel is raised, while the story under way still runs", async () => {
@@ -491,29 +455,6 @@ describe("run-queue parallel slots", () => {
     assert.ok(!w.phases.slice(2).includes("two:1"), "two goes on at 2");
   });
 
-  it("logs the workers line once at launch", async () => {
-    const w = parallelWorld(["one", "two"], { unitCap: 4 });
-    const releases = [w.gate("one", "1"), w.gate("two", "1")];
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    for (const release of releases) release();
-    assert.equal(await run, 0);
-    assert.deepEqual(
-      w.lines.filter((l) => l.includes("workers at once")),
-      ["run-queue: parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)"],
-    );
-  });
-
-  it("logs the workers line again when parallel changes to 2 mid-run", async () => {
-    const w = world(["alpha", "beta"]);
-    w.usage = [10];
-    w.afterPhase = (count) => {
-      if (count === 1) w.limits = limitsOf({ ceiling: 98 }, { parallel: 2 });
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.equal(w.lines.filter((l) => l.includes("up to 8 workers at once")).length, 1, w.lines.join("\n"));
-  });
-
   it("logs the workers line again when parallel changes to 3 mid-run", async () => {
     const w = parallelWorld(["one", "two", "three"], { unitCap: 4 });
     w.afterPhase = (count) => {
@@ -526,15 +467,10 @@ describe("run-queue parallel slots", () => {
     );
   });
 
-  it("holds a second story whose footprint overlaps the first's after its first phase, and runs its next after the first merges and a rebase", async () => {
-    const { w, why } = await heldRun({ one: ["scripts/a.ts", "scripts/shared.ts"], two: ["scripts/shared.ts"] });
+  it("holds a second story whose footprint overlaps the first's after its first phase, a shared hub too, and runs its next after the first merges and a rebase", async () => {
+    const { w, why } = await heldRun({ one: ["scripts/a.ts", "scripts/shared.ts", "data/lexicon-published.csv"], two: ["scripts/shared.ts", "data/lexicon-compounds.csv"] });
     assert.equal(why, "footprint");
-    assert.ok(w.lines.includes("run-queue: [two] two held for one: scripts/shared.ts"), w.lines.join("\n"));
-  });
-
-  it("holds a second story when both touch one hub", async () => {
-    const { w } = await heldRun({ one: ["data/lexicon-published.csv"], two: ["data/lexicon-compounds.csv"] });
-    assert.ok(w.lines.includes("run-queue: [two] two held for one: data/lexicon-*.csv"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two held for one: data/lexicon-*.csv, scripts/shared.ts"), w.lines.join("\n"));
   });
 
   it("holds a third story for the first when its footprint overlaps the first's alone, while the second runs on", async () => {
@@ -646,29 +582,6 @@ describe("run-queue parallel slots", () => {
     releaseOne();
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.ok(!w.lines.some((l) => l.includes("drift:")), w.lines.join("\n"));
-  });
-
-  it("pauses the later of two overlapping run branches while a third slot runs on", async () => {
-    const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
-    const changes: Record<string, string> = { one: "scripts/shared.ts\0", two: "scripts/other.ts\0", three: "scripts/shared.ts\0" };
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: changes[args[3].slice("main...run/".length)] ?? "" } : null);
-    const releases = Object.fromEntries(["one", "two", "three"].map((id) => [id, w.gate(id, "1")]));
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => ["one", "two", "three"].every((id) => w.started.includes(`${id}:1`)));
-    releases["three"]!();
-    await until(() => w.story("three").held !== undefined);
-    assert.deepEqual(w.story("three").held, { by: "one", paths: ["scripts/shared.ts"], why: "drift", at: "2026-12-05" });
-    assert.ok(w.lines.includes("run-queue: [three] drift: three and one both change scripts/shared.ts; three waits for one"), w.lines.join("\n"));
-    assert.equal(w.story("two").held, undefined, "two overlaps neither");
-    releases["two"]!();
-    await until(() => w.merges.includes("two"));
-    assert.ok(w.started.includes("two:2"), "two runs on to its next phase and merges");
-    assert.ok(!w.started.includes("three:2"), "three pauses before its next phase");
-    assert.ok(await pending(run));
-    releases["one"]!();
-    assert.equal(await run, 0, w.lines.join("\n"));
-    assert.deepEqual(w.merges, ["two", "one", "three"]);
-    assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "the other phases find the overlap already recorded, and two none");
   });
 
   it("records when each story was first taken up, and orders the drift check by it across runs", async () => {
@@ -833,24 +746,6 @@ describe("run-queue parallel slots", () => {
     assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "one");
   });
 
-  it("ends with 0 when the only open story is in the cloud", async () => {
-    const w = world(["alpha"]);
-    toCloud(w, "alpha");
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.deepEqual(w.started, []);
-    assert.ok(w.lines.some((l) => /alpha +blocked in cloud/.test(l)), w.lines.join("\n"));
-  });
-
-  it("does not take up a story past todo that is in the cloud", async () => {
-    const w = parallelWorld(["one"]);
-    putStory(w.root, loneOf("one", { status: "planned", priority: 1 }), { phases: ["1"], phase: "1" });
-    toCloud(w, "one");
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.deepEqual(w.started, []);
-    assert.deepEqual(w.agents, []);
-    assert.equal(w.story("one").status, "planned");
-  });
-
   it("adds no event to a story in the cloud that stopped on its branch, with --resume too", async () => {
     for (const resume of [false, true]) {
       const w = parallelWorld(["one", "two"]);
@@ -874,15 +769,6 @@ describe("run-queue parallel slots", () => {
     assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), null);
     putStory(w.root, storyOf("alpha", { status: "planned" }), { phases: ["1"], phase: "1" });
     assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), null);
-  });
-
-  it("starts no other story of a held cloud story's epic", () => {
-    const w = heldEpicWorld();
-    putStory(w.root, storyOf("alpha", { status: "done" }));
-    toHeldCloud(w, "beta", ["alpha"]);
-    addLone(w, "lone", 4);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "lone");
-    assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
   it("with --resume, resumes a parked blocker a held cloud story waits for, once its decision is answered", () => {

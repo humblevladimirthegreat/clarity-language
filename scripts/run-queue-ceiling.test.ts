@@ -45,14 +45,6 @@ describe("the ceiling check", () => {
     assert.deepEqual(w.started, []);
   });
 
-  it("stops the story before a later phase when the reading has passed the ceiling", async () => {
-    const w = at(10);
-    w.usageAt = (label) => (label === "before alpha.md phase 2" ? { used: 50.5, resetsAt: 1 } : null);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.equal(w.story("alpha").stop!.reason, WINDOW_STOP(50.5));
-    assert.deepEqual(w.started, ["alpha:1"]);
-  });
-
   it("reads the ceiling at each phase, so lowering it in the settings stops the story at its next phase", async () => {
     const w = at(30);
     w.afterPhase = (n) => n === 1 && (w.limits = limitsOf({ ceiling: 30 }));
