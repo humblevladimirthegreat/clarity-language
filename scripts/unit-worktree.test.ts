@@ -1,41 +1,20 @@
-// Runs unit-worktree against a mocked git (git-mock.ts) for what it asks git and what it makes of the answers, and in
-// two tests against a throwaway repository in the OS temp directory, never this repo's own worktrees, for its wiring:
-// one makes, lists and removes real worktrees in process, and one runs the script itself through tsx, under a held
-// lock, against a new repository (useRepo). Every other test, the CLI's through main() too, starts no process.
+// Runs unit-worktree on recorded git (git-scenes/unit-worktree.ts): what it asks git and what it makes of the answers,
+// the worktrees it seeds and the owner records it writes, and the CLI through main(), once while another process holds
+// the heavy lock. No test starts git.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
-import { after, before, describe, it, mock } from "node:test";
+import { dirname, join } from "node:path";
+import { describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { format } from "node:util";
 
 import { CliRefusal } from "../src/define-cli.mjs";
-import { gitCalls, gitFail, mockGit, type GitAnswer, type GitMock } from "./lib/git-mock.ts";
-import { git as runGit } from "./lib/git-run.ts";
-import { UNIT_OWNER_FILE, unitOwner } from "./lib/heavy-lock.mjs";
-import { commitFiles, testRepo } from "./lib/test-repo.ts";
-import {
-  UnitWorktreeError,
-  addUnits,
-  cli as unitCli,
-  listUnits,
-  main,
-  mergeUnits,
-  pendingCommits,
-  removeUnits,
-  runGenerators,
-  unitPaths,
-  worktreePath,
-  type GeneratorRunner,
-} from "./unit-worktree.ts";
+import { replay, replayAsync } from "./lib/git-replay.ts";
+import type { GitRun } from "./lib/git-run.ts";
+import { cli, SCENES } from "./lib/git-scenes/unit-worktree.ts";
+import { UnitWorktreeError, addUnits, cli as unitCli, type GeneratorStep } from "./unit-worktree.ts";
 
-// test-process: own
-
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
-/** tsx's loader, so a script run is one node process rather than the tsx CLI's two. */
-const TSX_LOADER = import.meta.resolve("tsx");
 const HEAVY_LOCK_MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "lib", "heavy-lock.mjs")).href;
 // Takes the heavy lock exclusive (the checkout lock, then a slot), prints `held`, and keeps it until its stdin closes.
 const HOLDER = `import { holdHeavyLock } from ${JSON.stringify(HEAVY_LOCK_MODULE)};
@@ -44,171 +23,91 @@ console.log("held");
 await new Promise((r) => process.stdin.on("end", r).resume());
 `;
 
-/** Runs git in `cwd` for a test's setup or check, asserting it succeeds; its trimmed stdout. */
-function git(cwd: string, ...args: string[]): string {
-  const run = runGit(cwd, ...args);
-  assert.ok(run.ok, `git ${args.join(" ")}: ${run.out}`);
-  return run.out;
-}
+/** A git no test may reach: the call refuses before it asks git anything. */
+const noGit: GitRun = (_cwd, ...args) => {
+  throw new Error(`git ${args.join(" ")} was asked`);
+};
 
-/** {@link addUnits} of one unit through `run` (the real git when left out): its path. */
-function add(cwd: string, id: string, run?: GitMock): string {
-  const paths = addUnits(cwd, [id], run);
-  assert.equal(paths.length, 1);
-  return paths[0]!;
-}
-
-function write(path: string, text: string): void {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-}
-
-// The real repository.
-
-let repo = "";
-
-/** Puts at `repo` a new repository with no worktrees: `a.txt` committed, and a package folder and files under `tmp/` untracked. */
-function useRepo(): void {
-  repo = testRepo({ files: { ".gitignore": "node_modules\n.venv\ntmp/\n", "a.txt": "one\n" }, prefix: "unit-worktree-" });
-  mkdirSync(join(repo, "node_modules", "pkg"), { recursive: true });
-  write(join(repo, "tmp", "cache", "eslint"), "cache");
-  write(join(repo, "tmp", "state", "verify-baseline.json"), "{}");
-  write(join(repo, "tmp", "state", "other.json"), "{}");
-  write(join(repo, "tmp", "state", "full-runs.jsonl"), "");
-  write(join(repo, "tmp", "state", "full-runs", "x.json"), "{}");
-}
-
-// The mocked git.
-
-/** A checkout no test makes: the mocked git answers for it, and heavy-lock finds no unit record there. */
-const MAIN = join(tmpdir(), "unit-worktree-mocked-main");
-/** A run checkout of MAIN, whose units are keyed `run.<ID>`. */
-const RUN = join(MAIN, "run");
-/** The answers that find the checkout `top` and MAIN as the main checkout. */
-const located = (top = MAIN): Record<string, GitAnswer> => ({
-  "rev-parse --show-toplevel": `${top}\n`,
-  "rev-parse --path-format=absolute --git-common-dir": `${MAIN}/.git\n`,
-});
-const CLEAN = "status --porcelain --untracked-files=no";
 const pending = (branch: string): string => `rev-list --reverse --right-only --cherry-pick --no-merges HEAD...${branch}`;
-const verify = (branch: string): string => `rev-parse --verify --quiet refs/heads/${branch}`;
-/** The commands of `run` that start with one of `verbs`. */
-const ran = (run: GitMock, ...verbs: string[]): string[] => gitCalls(run).filter((c) => verbs.some((v) => c === v || c.startsWith(`${v} `)));
-
 
 describe("unit-worktree add, refusals", () => {
   it("refuses uncommitted changes to tracked files, naming each line as git gives it", () => {
-    const run = mockGit({ ...located(), [CLEAN]: " M a.txt\n" });
-    assert.throws(() => addUnits(MAIN, ["U1"], run), (error: Error) => error instanceof UnitWorktreeError && error.message.endsWith("Commit or stash first:\n M a.txt"));
-    assert.equal(gitCalls(run).at(-1), CLEAN);
+    const { result } = replay(SCENES, "refusals");
+    assert.ok(result.dirty.endsWith("Commit or stash first:\n M a.txt"), result.dirty);
+    assert.equal(result.dirtyLast, "status --porcelain --untracked-files=no");
   });
 
   it("refuses an existing branch or a bad ID before making any worktree", () => {
-    const run = mockGit({ ...located(), [CLEAN]: "", [verify("unit/U1")]: gitFail(""), [verify("unit/U2")]: "abc\n" });
-    assert.throws(() => addUnits(MAIN, ["U1", "U2"], run), /branch unit\/U2 already exists/);
-    assert.equal(gitCalls(run).at(-1), verify("unit/U2"));
-    assert.throws(() => addUnits(MAIN, ["../x"], mockGit()), UnitWorktreeError);
+    const { result } = replay(SCENES, "refusals");
+    assert.deepEqual([result.exists, result.existsLast], ["branch unit/U2 already exists", "rev-parse --verify --quiet refs/heads/unit/U2"]);
+    assert.throws(() => addUnits("/nowhere", ["../x"], noGit), UnitWorktreeError);
   });
 });
 
 describe("unit-worktree merge", () => {
-  /** A checkout with every unit branch, nothing uncommitted, each commit touching `<sha>.txt`, and every pick clean. */
-  const mergeGit = (answers: Record<string, GitAnswer>): GitMock =>
-    mockGit({ ...located(), "rev-parse --verify --quiet": "abc\n", [CLEAN]: "", "diff-tree": (args) => `${args.at(-1)}.txt\n`, "cherry-pick": "", ...answers });
-
   it("cherry-picks each unit's pending commits in the order given", () => {
-    const run = mergeGit({ [pending("unit/U1")]: "c1\nc2\n", [pending("unit/U2")]: "d1\n", [pending("unit/U3")]: "" });
-    assert.deepEqual(mergeUnits(MAIN, ["U2", "U3", "U1"], run), {
-      ok: true,
-      picked: [
-        { id: "U2", commits: 1 },
-        { id: "U3", commits: 0 },
-        { id: "U1", commits: 2 },
-      ],
+    const { result } = replay(SCENES, "merge");
+    const { U1, U2 } = result.shas as Record<string, string[]>;
+    assert.deepEqual(result.ordered, {
+      result: {
+        ok: true,
+        picked: [
+          { id: "U2", commits: 1 },
+          { id: "U3", commits: 0 },
+          { id: "U1", commits: 2 },
+        ],
+      },
+      picks: [`cherry-pick --allow-empty ${U2![0]}`, `cherry-pick --allow-empty ${U1!.join(" ")}`],
     });
-    assert.deepEqual(ran(run, "cherry-pick"), ["cherry-pick --allow-empty d1", "cherry-pick --allow-empty c1 c2"]);
   });
 
   it("stops at the first pick that fails, naming the unmerged files and git's message", () => {
-    const message = "error: could not apply d1... edit a.txt";
-    const run = mergeGit({
-      [pending("unit/U1")]: "c1\n",
-      [pending("unit/U2")]: "d1\n",
-      "cherry-pick --allow-empty d1": gitFail(message, "conflict"),
-      "diff --name-only --diff-filter=U": "a.txt\n",
-    });
-    assert.deepEqual(mergeUnits(MAIN, ["U1", "U2"], run), { ok: false, picked: [{ id: "U1", commits: 1 }], id: "U2", files: [join(MAIN, "a.txt")], message });
+    const { result, root } = replay(SCENES, "merge");
+    const conflict = result.conflict.result;
+    assert.ok(typeof conflict === "object" && !conflict.ok);
+    assert.deepEqual({ ...conflict, message: "" }, { ok: false, picked: [{ id: "U5", commits: 1 }], id: "U6", files: [join(root, "picked", "c.txt")], message: "" });
+    assert.match(conflict.message, new RegExp(`^error: could not apply ${result.shas["U6"]![0]!.slice(0, 7)}`));
   });
 
   it("refuses, before picking any, a missing branch or a pending commit that touches a generated file", () => {
-    assert.throws(() => mergeUnits(MAIN, ["U9"], mergeGit({ [verify("unit/U9")]: gitFail("") })), /no branch unit\/U9/);
-    const run = mergeGit({
-      [pending("unit/U1")]: "c1\n",
-      [pending("unit/U2")]: "d1\n",
-      "diff-tree --no-commit-id --name-only --no-renames -r --root d1": "src/tables.generated.ts\n",
-    });
-    assert.throws(() => mergeUnits(MAIN, ["U1", "U2"], run), (error: Error) => error instanceof UnitWorktreeError && error.message.endsWith("\nunit/U2 d1 src/tables.generated.ts"));
-    assert.deepEqual(ran(run, "cherry-pick"), []);
+    const { result } = replay(SCENES, "merge");
+    assert.deepEqual(result.missing, { result: "no branch unit/U9", picks: [] });
+    assert.ok(typeof result.generated.result === "string" && result.generated.result.endsWith(`\nunit/U4 ${result.shas["U4"]![1]!.slice(0, 12)} src/tables.generated.ts`), String(result.generated.result));
+    assert.deepEqual(result.generated.picks, []);
   });
 
   it("from a run checkout, takes the plain ID and keys its branch by the run's folder", () => {
-    const run = mergeGit({ ...located(RUN), [pending("unit/run.U1")]: "c1\n" });
-    assert.deepEqual(mergeUnits(RUN, ["U1"], run), { ok: true, picked: [{ id: "U1", commits: 1 }] });
-    assert.deepEqual(pendingCommits(RUN, "U1", run), ["c1"]);
+    const { result } = replay(SCENES, "merge");
+    const commits = result.shas["run-a.U1"]!;
+    assert.deepEqual(result.runPending, commits);
+    assert.deepEqual(result.runA, { result: { ok: true, picked: [{ id: "U1", commits: 1 }] }, picks: [`cherry-pick --allow-empty ${commits[0]}`] });
   });
 });
 
 describe("unit-worktree merge --generate", () => {
-  /**
-   * A generator runner and a mocked git for runGenerators: `writes` gives the tracked files each script changes and
-   * the untracked ones it creates, `fail` a script that exits 3, `touched` the files the picked commits touch. Before
-   * any script runs, `stray.txt` is untracked.
-   */
-  function generatorRig(touched: string[], writes: Record<string, { changed?: string[]; created?: string[] }>, fail?: string) {
-    const scripts: string[] = [];
-    let justRan = false;
-    const wrote = () => writes[scripts.at(-1)!] ?? {};
-    const run: GeneratorRunner = (_checkout, generator) => {
-      scripts.push(generator.script);
-      justRan = true;
-      return generator.script === fail ? { status: 3, output: "boom\n" } : { status: 0, output: "" };
-    };
-    const lines = (files: readonly string[] = []) => files.map((file) => `${file}\n`).join("");
-    const git = mockGit({
-      "diff-tree": lines(touched),
-      // Asked once before a script runs and once after.
-      "ls-files --others --exclude-standard": () => {
-        const created = justRan ? wrote().created : [];
-        justRan = false;
-        return lines(["stray.txt", ...(created ?? [])]);
-      },
-      "diff --name-only --no-renames": () => lines(wrote().changed),
-      add: "",
-      "diff --cached --quiet": () => (writes[scripts.at(-1)!] ? gitFail("") : ""),
-      commit: "",
-      "rev-parse --short HEAD": () => `${scripts.at(-1)}-sha\n`,
+  /** `steps` with each commit's short sha checked and replaced by `<sha>`. */
+  const shaless = (steps: GeneratorStep[]) =>
+    steps.map((step) => {
+      if (step.result !== "committed") return step;
+      assert.match(step.sha, /^[0-9a-f]{7,}$/);
+      return { ...step, sha: "<sha>" };
     });
-    return { run, scripts, git };
-  }
 
   it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word and english-helper-wordnet", () => {
-    const { run, scripts, git } = generatorRig(["b.txt"], {
-      "grammar-rows": { changed: ["a.txt"] },
-      "page-readers": { created: ["docs/new.md", "tmp/logs/x.log"] },
-    });
+    const { first } = replay(SCENES, "generate").result;
     const trailer = "Co-Authored-By: A <a@example.com>";
-    assert.deepEqual(runGenerators(MAIN, "plan-x", trailer, ["c1"], run, git), [
+    assert.deepEqual(shaless(first.steps), [
       { script: "generate:word", result: "skipped" },
       { script: "grammar-sets", result: "nothing" },
-      { script: "grammar-rows", result: "committed", sha: "grammar-rows-sha" },
+      { script: "grammar-rows", result: "committed", sha: "<sha>" },
       { script: "unassigned-rows", result: "nothing" },
-      { script: "page-readers", result: "committed", sha: "page-readers-sha" },
+      { script: "page-readers", result: "committed", sha: "<sha>" },
       { script: "cheat-sheet-blocks", result: "nothing" },
       { script: "realizer-tables", result: "nothing" },
       { script: "english-helper-wordnet", result: "skipped" },
     ]);
-    assert.deepEqual(scripts, ["grammar-sets", "grammar-rows", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
-    assert.deepEqual(ran(git, "add", "commit"), [
+    assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
+    assert.deepEqual(first.ran, [
       "add -u -- a.txt",
       `commit --quiet -m plan-x: npm run grammar-rows -- --render --write\n\n${trailer}`,
       "add -- docs/new.md",
@@ -217,361 +116,203 @@ describe("unit-worktree merge --generate", () => {
   });
 
   it("runs generate:word when a picked commit touches word.peggy, names the commit by the plan's file name, and stops at a failing generator, leaving its writes", () => {
-    const { run, scripts, git } = generatorRig(
-      ["src/parse/word.peggy"],
-      { "generate:word": { created: ["src/generated/word-parser.js"] }, "unassigned-rows": { changed: ["a.txt"] } },
-      "unassigned-rows",
-    );
-    assert.deepEqual(runGenerators(MAIN, "docs/plans/active/plan-y.md", undefined, ["c1"], run, git), [
-      { script: "generate:word", result: "committed", sha: "generate:word-sha" },
+    const { second } = replay(SCENES, "generate").result;
+    assert.deepEqual(shaless(second.steps), [
+      { script: "generate:word", result: "committed", sha: "<sha>" },
       { script: "grammar-sets", result: "nothing" },
       { script: "grammar-rows", result: "nothing" },
       { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" },
     ]);
-    assert.deepEqual(scripts, ["generate:word", "grammar-sets", "grammar-rows", "unassigned-rows"]);
-    assert.deepEqual(ran(git, "add", "commit"), ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run generate:word"]);
+    assert.deepEqual(second.scripts, ["generate:word", "grammar-sets", "grammar-rows", "unassigned-rows"]);
+    assert.deepEqual(second.ran, ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run generate:word"]);
   });
 });
 
-describe("unit-worktree remove", () => {
-  const U1 = worktreePath(MAIN, "U1");
-  /** MAIN with a registered U1 whose branch has `commits` pending. */
-  const removeGit = (commits: string): GitMock =>
-    mockGit({
-      ...located(),
-      "rev-parse --verify --quiet": "abc\n",
-      [pending("unit/U1")]: commits,
-      "worktree list --porcelain": `worktree ${MAIN}\nHEAD abc\nbranch refs/heads/main\n\nworktree ${U1}\nHEAD abc\nbranch refs/heads/unit/U1\n\n`,
-      worktree: "",
-      branch: "",
-    });
+describe("unit-worktree add, path, list and remove, from main, a unit and run checkouts", () => {
+  it("asks git for the checkout, its tracked changes, the branch and HEAD, then adds the worktree on unit/<ID> at that commit", () => {
+    const { result, root } = replay(SCENES, "units");
+    const path = join(root, "tmp", "worktrees", "U1");
+    assert.deepEqual(result.firstCalls, [
+      [root, "rev-parse --show-toplevel"],
+      [root, "rev-parse --path-format=absolute --git-common-dir"],
+      [root, "status --porcelain --untracked-files=no"],
+      [root, "rev-parse --show-toplevel"],
+      [root, "rev-parse --absolute-git-dir"],
+      [root, "rev-parse --path-format=absolute --git-common-dir"],
+      [root, "rev-parse --verify --quiet refs/heads/unit/U1"],
+      [root, "rev-parse HEAD"],
+      [root, `worktree add --quiet -b unit/U1 ${path} ${result.fork}`],
+      // The owner record: the new worktree's git directory, then the checkout's own record (none) and its lock.
+      [path, "rev-parse --absolute-git-dir"],
+      [root, "rev-parse --absolute-git-dir"],
+      [root, "rev-parse --absolute-git-dir"],
+      [root, "rev-parse --absolute-git-dir"],
+    ]);
+  });
 
-  it("refuses a branch with pending commits unless forced; removes the registered worktree, prunes, and deletes the branch", () => {
-    const refused = removeGit("c1\n");
-    assert.throws(() => removeUnits(MAIN, ["U1"], false, refused), /unit\/U1 has 1 commit\(s\) not on the current branch/);
-    assert.deepEqual(ran(refused, "worktree", "branch"), []);
-    for (const [force, run] of [
-      [true, removeGit("c1\n")],
-      [false, removeGit("")],
+  it("seeds from the checkout it runs in: its caches, its .json state but the parent's records, and links to the real package directories", () => {
+    const { result, root } = replay(SCENES, "units");
+    const fork = `{"head":"${result.fork}"}\n`;
+    const none = { "tmp/state/verify-baseline.json": null, "tmp/state/engine-diff.json": null, "tmp/state/full-runs.jsonl": null, fullRuns: false, venv: false, scratch: true };
+    assert.deepEqual(result.seeds.u1, { ...none, link: join(root, "node_modules"), "tmp/cache/eslint": "cache", "tmp/state/other.json": "{}", "tmp/state/unit-fork.json": fork });
+    assert.deepEqual(result.seeds.ua, { ...none, link: join(root, "node_modules"), "tmp/cache/eslint": "run cache", "tmp/state/other.json": '{"run":true}', "tmp/state/unit-fork.json": fork });
+    // run-b's own packages, not the main checkout's.
+    assert.deepEqual(result.seeds.ub, { ...none, link: join(root, "run-b", "node_modules"), "tmp/cache/eslint": null, "tmp/state/other.json": null, "tmp/state/unit-fork.json": fork, own: true, mains: false });
+  });
+
+  it("keys each run checkout's units by its folder, so two runs and the main checkout can all have a U1, each on its branch at the commit it forked from", () => {
+    const { result, root } = replay(SCENES, "units");
+    const at = (key: string) => join(root, "tmp", "worktrees", key);
+    assert.deepEqual(result.units, { u1: at("U1"), u2: at("U2"), ua: at("run-a.U1"), ub: at("run-b.U1"), ua2: at("run-a.U2") });
+    const entry = (path: string, head: string, branch: string): string => `worktree ${path}\nHEAD ${head}\nbranch refs/heads/${branch}`;
+    const { fork, u1Head } = result;
+    assert.equal(
+      result.worktrees,
+      [
+        entry(root, fork, "main"),
+        entry(join(root, "run-a"), fork, "run/a"),
+        entry(join(root, "run-b"), fork, "run/b"),
+        entry(at("U1"), u1Head, "unit/U1"),
+        entry(at("U2"), u1Head, "unit/U2"),
+        entry(at("run-a.U1"), fork, "unit/run-a.U1"),
+        entry(at("run-a.U2"), fork, "unit/run-a.U2"),
+        entry(at("run-b.U1"), fork, "unit/run-b.U1"),
+      ].join("\n\n"),
+    );
+  });
+
+  it("records the checkout a unit belongs to and the heavy lock it shares", () => {
+    const { result, root } = replay(SCENES, "units");
+    const main = { owner: root, lock: join(root, ".git", "heavy.lock") };
+    const runA = { owner: join(root, "run-a"), lock: join(root, ".git", "worktrees", "run-a", "heavy.lock") };
+    // A unit made from a run's unit belongs to the run; one made from a unit of main to main.
+    assert.deepEqual(result.owners, { u1: main, u2: main, ua: runA, ua2: runA, ub: { owner: join(root, "run-b"), lock: join(root, ".git", "worktrees", "run-b", "heavy.lock") } });
+  });
+
+  it("gives the path add will make, before add and after: in the main checkout, and keyed by the run in a run checkout and its units", () => {
+    const { result, root } = replay(SCENES, "units");
+    const at = (key: string) => join(root, "tmp", "worktrees", key);
+    assert.deepEqual(result.before, { main: [at("U1"), at("U2")], runA: [at("run-a.U1")] });
+    assert.equal(result.u1Existed, false, "no worktree needed");
+    assert.deepEqual(result.after, { main: [at("U1")], unitOfRunA: [at("run-a.U3")] });
+  });
+
+  it("lists each unit of the checkout's own run by plain ID, with its commits ahead and files changed, committed or not", () => {
+    const { result, root } = replay(SCENES, "units");
+    const [a, u] = [join(root, "run-a"), (key: string) => join(root, "tmp", "worktrees", key)];
+    // U1 and U2 hold the commit of b.txt; a.txt is changed, uncommitted, in U1.
+    assert.deepEqual(result.lists.main, {
+      rows: [
+        ["U1", "unit/U1", 1, 2, u("U1")],
+        ["U2", "unit/U2", 1, 1, u("U2")],
+      ],
+      asked: [
+        [root, "worktree list --porcelain"],
+        [root, "diff --name-only HEAD...unit/U1"],
+        [u("U1"), "status --porcelain"],
+        [root, pending("unit/U1")],
+        [root, "diff --name-only HEAD...unit/U2"],
+        [u("U2"), "status --porcelain"],
+        [root, pending("unit/U2")],
+      ],
+    });
+    assert.deepEqual(result.lists.runA, {
+      rows: [
+        ["U1", "unit/run-a.U1", 0, 0, u("run-a.U1")],
+        ["U2", "unit/run-a.U2", 0, 0, u("run-a.U2")],
+      ],
+      asked: [
+        [root, "worktree list --porcelain"],
+        [a, "diff --name-only HEAD...unit/run-a.U1"],
+        [u("run-a.U1"), "status --porcelain"],
+        [a, pending("unit/run-a.U1")],
+        [a, "diff --name-only HEAD...unit/run-a.U2"],
+        [u("run-a.U2"), "status --porcelain"],
+        [a, pending("unit/run-a.U2")],
+      ],
+    });
+  });
+
+  it("refuses to remove the worktree it runs from, or a branch with pending commits unless forced; removes the registered worktree, prunes, and deletes the branch", () => {
+    const { result, root } = replay(SCENES, "units");
+    const { ownWorktree, pending: refused, forced, runA } = result.removals;
+    assert.deepEqual(ownWorktree, { removed: "run remove U1 from another checkout than its own worktree", ran: [] });
+    assert.match(String(refused.removed), /^unit\/U2 has 1 commit\(s\) not on the current branch/);
+    assert.deepEqual(refused.ran, []);
+    for (const [removed, key] of [
+      [forced, "U1"],
+      [runA, "run-a.U2"],
     ] as const) {
-      assert.deepEqual(removeUnits(MAIN, ["U1"], force, run), [U1]);
-      assert.deepEqual(ran(run, "worktree", "branch"), ["worktree list --porcelain", `worktree remove --force ${U1}`, "worktree prune", "branch -D unit/U1"]);
+      const path = join(root, "tmp", "worktrees", key);
+      assert.deepEqual(removed, { removed: [path], ran: ["worktree list --porcelain", `worktree remove --force ${path}`, "worktree prune", `branch -D unit/${key}`] });
     }
+    assert.equal(result.branches, "unit/U2\nunit/run-a.U1\nunit/run-b.U1");
   });
 });
 
 describe("unit-worktree CLI, in-process", () => {
-  /**
-   * main() in MAIN with `run` for git, and what it prints. Only for commands that take no lock: `merge` takes the
-   * recall lock. main() reaches no await before it returns for these, so the console is mocked only while it runs. A
-   * help or a refusal ends the run through the io's exit, which throws here.
-   */
-  async function cli(run: GitMock, ...argv: string[]): Promise<{ status: number; stdout: string; stderr: string }> {
-    const stdout: string[] = [];
-    const stderr: string[] = [];
-    const log = mock.method(console, "log", (...args: unknown[]) => stdout.push(`${format(...args)}\n`));
-    const error = mock.method(console, "error", (...args: unknown[]) => stderr.push(`${format(...args)}\n`));
-    const ended = { code: -1 };
-    const io = {
-      out: (text: string) => stdout.push(text),
-      err: (text: string) => stderr.push(text),
-      exit: (code: number): never => {
-        ended.code = code;
-        throw ended;
-      },
-    };
-    let status: Promise<number>;
-    try {
-      status = main(argv, MAIN, io, run).catch((thrown: unknown) => {
-        if (thrown !== ended) throw thrown;
-        return ended.code;
-      });
-    } finally {
-      log.mock.restore();
-      error.mock.restore();
-    }
-    return { status: await status, stdout: stdout.join(""), stderr: stderr.join("") };
-  }
-
   it("prints absolute paths, list rows (with --overlap, the files main moved that the unit changes) and removed paths, and exits non-zero on a refusal", async () => {
-    const [u1, u2] = [worktreePath(MAIN, "U1"), worktreePath(MAIN, "U2")];
-    assert.deepEqual(await cli(mockGit(located()), "path", "U1", "U2"), { status: 0, stdout: `${u1}\n${u2}\n`, stderr: "" });
-    const units = {
-      ...located(),
-      "worktree list --porcelain": `worktree ${MAIN}\nbranch refs/heads/main\n\nworktree ${u1}\nbranch refs/heads/unit/U1\n\n`,
-      "diff --name-only HEAD...unit/U1": "b.txt\n",
-      [pending("unit/U1")]: "c1\n",
-      // Since U1 forked, the branch has 3 commits that change a.txt and b.txt; U1 changes b.txt.
-      "rev-list --count unit/U1..HEAD": "3\n",
-      "diff --name-only unit/U1...HEAD": "b.txt\na.txt\n",
-      "rev-parse --verify --quiet": "abc\n",
-      worktree: "",
-      branch: "",
-    };
-    assert.deepEqual(await cli(mockGit(units), "list"), { status: 0, stdout: `U1\tunit/U1\t1 ahead\t1 files\t${u1}\n`, stderr: "" });
-    assert.deepEqual(await cli(mockGit(units), "list", "--overlap"), {
-      status: 0,
-      stdout: `U1\tunit/U1\t1 ahead\t1 files\t${u1}\t3 behind\t1 overlapping\n  b.txt\n`,
-      stderr: "",
-    });
-    const refused = await cli(mockGit(units), "remove", "U1");
-    assert.equal(refused.status, 1);
-    assert.match(refused.stderr, /not on the current branch/);
-    assert.deepEqual(await cli(mockGit(units), "remove", "--force", "U1"), { status: 0, stdout: `removed ${u1}\n`, stderr: "" });
-    const trailerAlone = await cli(mockGit(), "merge", "U1", "--trailer", "T: x");
+    const { result, root } = await replayAsync(SCENES, "cli");
+    const [u1, u2] = [join(root, "tmp", "worktrees", "U1"), join(root, "tmp", "worktrees", "U2")];
+    assert.deepEqual(result.path, { status: 0, stdout: `${u1}\n${u2}\n`, stderr: "" });
+    assert.deepEqual(result.list, { status: 0, stdout: `U1\tunit/U1\t1 ahead\t1 files\t${u1}\n`, stderr: "" });
+    // Since U1 forked, main has 3 commits that change a.txt and b.txt; U1 changes b.txt.
+    assert.deepEqual(result.overlap, { status: 0, stdout: `U1\tunit/U1\t1 ahead\t1 files\t${u1}\t3 behind\t1 overlapping\n  b.txt\n`, stderr: "" });
+    assert.equal(result.refused.status, 1);
+    assert.match(result.refused.stderr, /not on the current branch/);
+    assert.deepEqual(result.forced, { status: 0, stdout: `removed ${u1}\n`, stderr: "" });
+    const trailerAlone = await cli(noGit, root, "merge", "U1", "--trailer", "T: x");
     assert.equal(trailerAlone.status, 2);
     assert.match(trailerAlone.stderr, /--trailer goes with --generate/);
   });
-});
 
-describe("unit-worktree add, path and list, from main, a unit and run checkouts", () => {
-  // A clone no git made: each checkout a real folder with a real git directory (a unit's holds its owner record),
-  // and a mocked git answering for them as git did for the same clone (the answers are a real run's). Its
-  // `worktree add` leaves the two folders git leaves, for add to seed and record in. The tests only read the clone,
-  // made once: U1 from main, a commit on it, and U2 from U1; run checkouts run-a (its packages a link to the main
-  // checkout's, state and cache of its own) and run-b (packages of its own), a U1 from each, and U2 from run-a's U1.
-  const fork = "33962610b47548f5d9cccd63ad23798442489e98";
-  const u1Head = "bb5f07ec43992d864bed771fbc1cd5574c3f3a9f";
-  let base = "";
-  let main = "";
-  const gitDirs: Record<string, string> = {};
-  const heads: Record<string, string> = {};
-  /** The folder of the checkout `path` at `head` and its git directory. */
-  const checkout = (path: string, head: string): void => {
-    gitDirs[path] = path === main ? join(main, ".git") : join(main, ".git", "worktrees", basename(path));
-    for (const dir of [path, gitDirs[path]]) mkdirSync(dir, { recursive: true });
-    heads[path] = head;
-  };
-  const clone = (answers: Record<string, GitAnswer> = {}): GitMock =>
-    mockGit({
-      "rev-parse --show-toplevel": (_args, cwd) => `${cwd}\n`,
-      "rev-parse --path-format=absolute --git-common-dir": () => `${main}/.git\n`,
-      "rev-parse --absolute-git-dir": (_args, cwd) => (gitDirs[cwd] ? `${gitDirs[cwd]}\n` : gitFail("fatal: not a git repository (or any of the parent directories): .git")),
-      "rev-parse --verify --quiet": gitFail(""),
-      "rev-parse HEAD": (_args, cwd) => `${heads[cwd]}\n`,
-      [CLEAN]: "",
-      "worktree add": (args) => {
-        checkout(args[5]!, args[6]!);
-        return "";
-      },
-      ...answers,
-    });
-  /** Each `worktree add` of `run`: the checkout it ran in, then the branch, the path and the commit it named. */
-  const added = (run: GitMock): (string | undefined)[][] =>
-    run.mock.calls.map((call) => call.arguments).filter((args) => args[1] === "worktree" && args[2] === "add").map((args) => [args[0], args[5], args[6], args[7]]);
-
-  let git = clone();
-  /** unitPaths before any add: U1 and U2 from main, and whether U1's existed; U1 from run-a. */
-  const pathsBefore = { main: [] as string[], u1Existed: true, runA: [] as string[] };
-  const u = { u1: "", u2: "", a: "", b: "", ua: "", ub: "", ua2: "" };
-  before(() => {
-    base = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-mocked-")));
-    main = join(base, "repo");
-    git = clone();
-    checkout(main, fork);
-    mkdirSync(join(main, "node_modules", "pkg"), { recursive: true });
-    write(join(main, "tmp", "cache", "eslint"), "cache");
-    write(join(main, "tmp", "state", "other.json"), "{}");
-    pathsBefore.main = unitPaths(main, ["U1", "U2"], git);
-    pathsBefore.u1Existed = existsSync(pathsBefore.main[0]!);
-    u.u1 = add(main, "U1", git);
-    // The worker's commit in U1.
-    heads[u.u1] = u1Head;
-    u.u2 = add(u.u1, "U2", git);
-    u.a = join(main, "run-a");
-    u.b = join(main, "run-b");
-    checkout(u.a, fork);
-    checkout(u.b, fork);
-    symlinkSync(join(main, "node_modules"), join(u.a, "node_modules"), "dir");
-    write(join(u.a, "tmp", "state", "verify-baseline.json"), '{"run":true}');
-    write(join(u.a, "tmp", "state", "engine-diff.json"), '{"run":true}');
-    write(join(u.a, "tmp", "state", "other.json"), '{"run":true}');
-    write(join(u.a, "tmp", "cache", "eslint"), "run cache");
-    // run-b has packages of its own (what the runner's `npm ci` leaves), not a link to the main checkout's.
-    write(join(u.b, "node_modules", "only-in-run", "index.js"), "run");
-    pathsBefore.runA = unitPaths(u.a, ["U1"], git);
-    u.ua = add(u.a, "U1", git);
-    u.ub = add(u.b, "U1", git);
-    u.ua2 = add(u.ua, "U2", git);
-  });
-  after(() => rmSync(base, { recursive: true, force: true }));
-
-  it("asks git for the checkout, its tracked changes, the branch and HEAD, then adds the worktree on unit/<ID> at that commit", () => {
-    const run = clone();
-    const path = join(main, "tmp", "worktrees", "U7");
-    assert.equal(add(main, "U7", run), path);
-    assert.deepEqual(
-      run.mock.calls.map((call) => [call.arguments[0], call.arguments.slice(1).join(" ")]),
-      [
-        [main, "rev-parse --show-toplevel"],
-        [main, "rev-parse --path-format=absolute --git-common-dir"],
-        [main, CLEAN],
-        [main, "rev-parse --show-toplevel"],
-        [main, "rev-parse --absolute-git-dir"],
-        [main, "rev-parse --path-format=absolute --git-common-dir"],
-        [main, verify("unit/U7")],
-        [main, "rev-parse HEAD"],
-        [main, `worktree add --quiet -b unit/U7 ${path} ${fork}`],
-        // The owner record: the new worktree's git directory, then the checkout's own record (none) and its lock.
-        [path, "rev-parse --absolute-git-dir"],
-        [main, "rev-parse --absolute-git-dir"],
-        [main, "rev-parse --absolute-git-dir"],
-        [main, "rev-parse --absolute-git-dir"],
-      ],
-    );
-    rmSync(path, { recursive: true });
-    rmSync(gitDirs[path]!, { recursive: true });
-  });
-
-  it("seeds from the checkout it runs in, linking the real package directories", () => {
-    const path = u.ua;
-    assert.equal(path, join(main, "tmp", "worktrees", "run-a.U1"), "under the main checkout, keyed by the run's folder");
-    assert.equal(readFileSync(join(path, "tmp", "state", "other.json"), "utf8"), '{"run":true}');
-    assert.ok(!existsSync(join(path, "tmp", "state", "verify-baseline.json")), "a unit reads the baseline from its parent");
-    assert.ok(!existsSync(join(path, "tmp", "state", "engine-diff.json")), "and the engine-diff record");
-    assert.equal(readFileSync(join(path, "tmp", "cache", "eslint"), "utf8"), "run cache");
-    assert.equal(readlinkSync(join(path, "node_modules")), join(main, "node_modules"));
-  });
-
-  it("links a run checkout's own node_modules directory, not the main checkout's", () => {
-    const path = u.ub;
-    assert.equal(readlinkSync(join(path, "node_modules")), realpathSync(join(main, "run-b", "node_modules")));
-    assert.ok(existsSync(join(path, "node_modules", "only-in-run", "index.js")), "the run's own package shows");
-    assert.ok(!existsSync(join(path, "node_modules", "pkg")), "the main checkout's package does not");
-  });
-
-  it("keys each run checkout's units by its folder, so two runs and the main checkout can all have a U1", () => {
-    assert.deepEqual([u.ua, u.ub, u.u1], ["run-a.U1", "run-b.U1", "U1"].map((key) => join(main, "tmp", "worktrees", key)));
-    assert.equal(u.ua2, join(main, "tmp", "worktrees", "run-a.U2"), "a unit made from a run's unit keeps the run's key");
-    assert.deepEqual(added(git), [
-      [main, "unit/U1", u.u1, fork],
-      [u.u1, "unit/U2", u.u2, u1Head],
-      [u.a, "unit/run-a.U1", u.ua, fork],
-      [u.b, "unit/run-b.U1", u.ub, fork],
-      [u.ua, "unit/run-a.U2", u.ua2, fork],
-    ]);
-  });
-
-  it("records the checkout a unit belongs to and the heavy lock it shares", () => {
-    const owner = (unit: string): unknown => JSON.parse(readFileSync(join(gitDirs[unit]!, UNIT_OWNER_FILE), "utf8"));
-    const record = { owner: u.a, lock: join(main, ".git", "worktrees", "run-a", "heavy.lock") };
-    assert.deepEqual(owner(u.ua), record);
-    assert.deepEqual(owner(u.ua2), record, "a unit made from a run's unit belongs to the run");
-    assert.deepEqual(owner(u.u1), { owner: main, lock: join(main, ".git", "heavy.lock") });
-    assert.deepEqual(owner(u.u2), { owner: main, lock: join(main, ".git", "heavy.lock") }, "and one made from a unit of main to main");
-  });
-
-  it("gives the path add will make, before add and after: in the main checkout, and keyed by the run in a run checkout and its units", () => {
-    const [p1, p2] = pathsBefore.main;
-    assert.deepEqual([p1, p2], ["U1", "U2"].map((id) => join(main, "tmp", "worktrees", id)));
-    assert.ok(!pathsBefore.u1Existed, "no worktree needed");
-    assert.equal(u.u1, p1);
-    assert.deepEqual(unitPaths(main, ["U1"], clone()), [p1]);
-    assert.throws(() => unitPaths(main, ["../x"], clone()), UnitWorktreeError);
-    // In a run checkout and its units, the main checkout's path keyed by the run.
-    assert.deepEqual(pathsBefore.runA, [u.ua]);
-    assert.deepEqual(unitPaths(u.ua, ["U3"], clone()), [join(main, "tmp", "worktrees", "run-a.U3")]);
-  });
-
-  it("lists each unit of the checkout's own run by plain ID, with its commits ahead and files changed, committed or not", () => {
-    const entry = (path: string, head: string, branch: string): string => `worktree ${path}\nHEAD ${head}\nbranch refs/heads/${branch}\n\n`;
-    const listed = (): GitMock =>
-      clone({
-        "worktree list --porcelain":
-          entry(main, fork, "main") +
-          entry(u.a, fork, "run/a") +
-          entry(u.b, fork, "run/b") +
-          entry(u.u1, u1Head, "unit/U1") +
-          entry(u.u2, u1Head, "unit/U2") +
-          entry(u.ua, fork, "unit/run-a.U1") +
-          entry(u.ua2, fork, "unit/run-a.U2") +
-          entry(u.ub, fork, "unit/run-b.U1"),
-        // U1 and U2 hold the commit of b.txt; a.txt is changed, uncommitted, in U1.
-        "diff --name-only": (args) => (/unit\/U[12]$/.test(args[2]!) ? "b.txt\n" : ""),
-        "status --porcelain": (_args, cwd) => (cwd === u.u1 ? " M a.txt\n" : ""),
-        "rev-list": (args) => (/unit\/U[12]$/.test(args.at(-1)!) ? `${u1Head}\n` : ""),
-      });
-    const rows = (cwd: string, run: GitMock) => listUnits(cwd, run).map(({ id, branch, ahead, changedFiles, path }) => [id, branch, ahead, changedFiles, path]);
-    /** What `run` asked of each unit: each command from the list on, but for the owner records' git directories. */
-    const asked = (run: GitMock): string[][] => {
-      const calls = run.mock.calls.map((call) => [call.arguments[0], call.arguments.slice(1).join(" ")]);
-      return calls.slice(calls.findIndex((call) => call[1] === "worktree list --porcelain")).filter((call) => call[1] !== "rev-parse --absolute-git-dir");
+  // The lock is held by a real process, and add must not wait on it.
+  it("add makes the worktree at once while a heavy run holds the checkout lock, printing the absolute path and no warning, even with a baseline and an engine-diff record from another tree", async (t) => {
+    if (spawnSync("flock", ["--version"], { stdio: "ignore" }).error) return t.skip("no flock on this system");
+    const locks = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-lock-")));
+    // The temp lock and slots, so the test never contends with a real build; the HELD variables are
+    // cleared, since a check that runs this test holds the real lock and sets them.
+    const lockEnv: Record<string, string> = {
+      HEAVY_LOCK_HELD: "",
+      HEAVY_CHECKOUT_HELD: "",
+      HEAVY_LOCK_PATH: join(locks, "heavy.lock"),
+      HEAVY_SLOTS: "",
+      HEAVY_SLOTS_DIR: join(locks, "slots"),
+      HEAVY_RUN_LOG: "",
     };
-    const fromMain = listed();
-    assert.deepEqual(rows(main, fromMain), [
-      ["U1", "unit/U1", 1, 2, u.u1],
-      ["U2", "unit/U2", 1, 1, u.u2],
-    ]);
-    assert.deepEqual(asked(fromMain), [
-      [main, "worktree list --porcelain"],
-      [main, "diff --name-only HEAD...unit/U1"],
-      [u.u1, "status --porcelain"],
-      [main, pending("unit/U1")],
-      [main, "diff --name-only HEAD...unit/U2"],
-      [u.u2, "status --porcelain"],
-      [main, pending("unit/U2")],
-    ]);
-    const fromRun = listed();
-    assert.deepEqual(rows(u.a, fromRun), [
-      ["U1", "unit/run-a.U1", 0, 0, u.ua],
-      ["U2", "unit/run-a.U2", 0, 0, u.ua2],
-    ]);
-    assert.deepEqual(asked(fromRun), [
-      [main, "worktree list --porcelain"],
-      [u.a, "diff --name-only HEAD...unit/run-a.U1"],
-      [u.ua, "status --porcelain"],
-      [u.a, pending("unit/run-a.U1")],
-      [u.a, "diff --name-only HEAD...unit/run-a.U2"],
-      [u.ua2, "status --porcelain"],
-      [u.a, pending("unit/run-a.U2")],
-    ]);
-  });
-
-  it("refuses to remove the worktree it runs from", () => {
-    const run = clone();
-    assert.throws(() => removeUnits(u.u1, ["U1"], true, run), /another checkout/);
-    assert.deepEqual(ran(run, "worktree", "branch"), []);
-  });
-});
-
-describe("unit-worktree in a real repository", () => {
-  // The file's one in-process test on real git: what `git worktree add`, `list` and `remove` leave and print, the
-  // owner record read back through git, and the seeding of a real new worktree.
-  it("makes worktrees from main and from a run checkout, lists main's with its commits and changes, and removes it with its branch", () => {
-    useRepo();
-    const fork = readFileSync(join(repo, ".git", "refs", "heads", "main"), "utf8").trim();
-    const u1 = add(repo, "U1");
-    assert.equal(u1, join(repo, "tmp", "worktrees", "U1"));
-    assert.ok(lstatSync(join(u1, "node_modules")).isSymbolicLink());
-    assert.ok(existsSync(join(u1, "node_modules", "pkg")));
-    assert.ok(!existsSync(join(u1, ".venv")), "no .venv in the main checkout, so none linked");
-    assert.equal(readFileSync(join(u1, "tmp", "cache", "eslint"), "utf8"), "cache");
-    assert.ok(!existsSync(join(u1, "tmp", "state", "verify-baseline.json")), "a unit reads the baseline from its parent");
-    assert.ok(existsSync(join(u1, "tmp", "state", "other.json")));
-    assert.ok(!existsSync(join(u1, "tmp", "state", "full-runs.jsonl")), "only .json files");
-    assert.ok(!existsSync(join(u1, "tmp", "state", "full-runs")), "only top-level files");
-    assert.ok(statSync(join(u1, "tmp", "scratch")).isDirectory(), "an empty tmp/scratch/ for probes");
-    assert.equal(readFileSync(join(u1, "tmp", "state", "unit-fork.json"), "utf8"), `{"head":"${fork}"}\n`);
-    assert.deepEqual(unitOwner(u1), { owner: repo, lock: join(repo, ".git", "heavy.lock") });
-
-    // A run checkout and its unit: keyed by the run's folder, sharing the run's lock, and no unit of main's.
-    const a = join(repo, "run-a");
-    git(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
-    const ua = add(a, "U1");
-    assert.equal(ua, join(repo, "tmp", "worktrees", "run-a.U1"));
-    assert.deepEqual(unitOwner(ua), { owner: a, lock: join(repo, ".git", "worktrees", "run-a", "heavy.lock") });
-    // Each worktree on its branch, at the commit add forked it from.
-    const entry = (path: string, branch: string): string => `worktree ${path}\nHEAD ${fork}\nbranch refs/heads/${branch}`;
-    assert.equal(git(repo, "worktree", "list", "--porcelain"), [entry(repo, "main"), entry(a, "run/a"), entry(u1, "unit/U1"), entry(ua, "unit/run-a.U1")].join("\n\n"));
-
-    // A commit in U1, and a.txt changed there, uncommitted.
-    commitFiles(u1, { "b.txt": "b\n" });
-    write(join(u1, "a.txt"), "uncommitted\n");
-    assert.deepEqual(listUnits(repo), [{ id: "U1", path: u1, branch: "unit/U1", ahead: 1, changedFiles: 2 }]);
-
-    assert.deepEqual(removeUnits(repo, ["U1"], true), [u1]);
-    assert.deepEqual([existsSync(u1), existsSync(ua)], [false, true]);
-    assert.equal(git(repo, "branch", "--list", "unit/*", "--format=%(refname:short)"), "unit/run-a.U1");
+    writeFileSync(join(locks, "holder.mjs"), HOLDER);
+    const holder = spawn(process.execPath, [join(locks, "holder.mjs")], { cwd: locks, env: { ...process.env, ...lockEnv }, stdio: ["pipe", "pipe", "pipe"] });
+    holder.stdin.on("error", () => {}); // a killed holder's pipe
+    let out = "";
+    holder.stdout.on("data", (d) => (out += d));
+    holder.stderr.on("data", (d) => (out += d));
+    const closed = new Promise<void>((done) => holder.on("close", () => done()));
+    // Held once it prints `held`; an exit or 20 s without it fails the test.
+    const held = new Promise<void>((done, fail) => {
+      const timer = setTimeout(() => fail(new Error(`the holder never took the lock: ${out}`)), 20_000);
+      holder.stdout.on("data", () => /^held$/m.test(out) && (clearTimeout(timer), done()));
+      holder.on("close", () => (clearTimeout(timer), fail(new Error(`the holder exited before it took the lock: ${out}`))));
+    });
+    const saved = Object.fromEntries(Object.keys(lockEnv).map((key) => [key, process.env[key]]));
+    try {
+      await held;
+      Object.assign(process.env, lockEnv);
+      // Time-bound, so an add that waits for the lock fails here instead of hanging the test.
+      let timer: NodeJS.Timeout | undefined;
+      const late = new Promise<never>((_, fail) => (timer = setTimeout(() => fail(new Error("add waited for the lock")), 20_000)));
+      const { result, root } = await Promise.race([replayAsync(SCENES, "cliAdd"), late]).finally(() => clearTimeout(timer));
+      assert.deepEqual(result, { status: 0, stdout: join(root, "tmp", "worktrees", "U1") + "\n", stderr: "" });
+      assert.equal(holder.exitCode, null, "the holder still holds the lock");
+    } finally {
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+      holder.stdin.end();
+      if (holder.exitCode === null) setTimeout(() => holder.kill("SIGTERM"), 5_000).unref();
+      await closed;
+      rmSync(locks, { recursive: true, force: true });
+    }
   });
 });
 
@@ -584,55 +325,6 @@ describe("unit-worktree arguments", () => {
       ["path", "../x"],
     ]) {
       assert.throws(() => read(...argv), CliRefusal, argv.join(" "));
-    }
-  });
-});
-
-describe("unit-worktree CLI, as a script", () => {
-  // The lock is held by a real process, and add must not wait on it.
-  it("runs as a script: add makes the worktree at once while a heavy run holds the checkout lock, printing the absolute path and no warning, even with a baseline and an engine-diff record from another tree", async (t) => {
-    if (spawnSync("flock", ["--version"], { stdio: "ignore" }).error) return t.skip("no flock on this system");
-    useRepo();
-    write(join(repo, "tmp", "state", "engine-diff.json"), JSON.stringify({ head: "b".repeat(40) }));
-    const locks = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-lock-")));
-    // The temp lock and slots, so the test never contends with a real build; the HELD variables are
-    // cleared, since a check that runs this test holds the real lock and sets them.
-    const env = {
-      ...process.env,
-      HEAVY_LOCK_HELD: "",
-      HEAVY_CHECKOUT_HELD: "",
-      HEAVY_LOCK_PATH: join(locks, "heavy.lock"),
-      HEAVY_SLOTS: "",
-      HEAVY_SLOTS_DIR: join(locks, "slots"),
-      HEAVY_RUN_LOG: "",
-    };
-    writeFileSync(join(locks, "holder.mjs"), HOLDER);
-    const holder = spawn(process.execPath, [join(locks, "holder.mjs")], { cwd: repo, env, stdio: ["pipe", "pipe", "pipe"] });
-    holder.stdin.on("error", () => {}); // a killed holder's pipe
-    let out = "";
-    holder.stdout.on("data", (d) => (out += d));
-    holder.stderr.on("data", (d) => (out += d));
-    const closed = new Promise<void>((done) => holder.on("close", () => done()));
-    // Held once it prints `held`; an exit or 20 s without it fails the test.
-    const held = new Promise<void>((done, fail) => {
-      const timer = setTimeout(() => fail(new Error(`the holder never took the lock: ${out}`)), 20_000);
-      holder.stdout.on("data", () => /^held$/m.test(out) && (clearTimeout(timer), done()));
-      holder.on("close", () => (clearTimeout(timer), fail(new Error(`the holder exited before it took the lock: ${out}`))));
-    });
-    try {
-      await held;
-      // Time-bound, so an add that waits for the lock fails here instead of hanging the test.
-      const add = spawnSync(process.execPath, ["--import", TSX_LOADER, SCRIPT, "add", "U1"], { cwd: repo, env, encoding: "utf8", timeout: 20_000 });
-      assert.equal(add.status, 0, `add did not return (signal ${add.signal}): ${add.stderr}`);
-      assert.equal(add.stdout, join(repo, "tmp", "worktrees", "U1") + "\n");
-      assert.equal(add.stderr, "");
-      assert.equal(readFileSync(join(repo, ".git", "worktrees", "U1", "HEAD"), "utf8"), "ref: refs/heads/unit/U1\n");
-      assert.equal(holder.exitCode, null, "the holder still holds the lock");
-    } finally {
-      holder.stdin.end();
-      if (holder.exitCode === null) setTimeout(() => holder.kill("SIGTERM"), 5_000).unref();
-      await closed;
-      rmSync(locks, { recursive: true, force: true });
     }
   });
 });
