@@ -2,7 +2,8 @@
 {
   "epic": "lean-tests.md",
   "after": [
-    "lean-tests-shard-load"
+    "lean-tests-shard-load",
+    "lean-tests-recorded-git"
   ],
   "related": [],
   "size": 2,
