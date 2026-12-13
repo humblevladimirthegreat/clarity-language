@@ -115,6 +115,9 @@ export type WatchWorld = {
  * `merge` runs `mergeFn`, `main` is `ahead` commits past `origin/main`, the routine's fire answers with `fire` (else a
  * new session), each pause first runs `onPause` with its count, and the `ends`-th pause ends the loop by throwing `end`.
  * The landing's pid is `pid` (777 by default).
+ * `real`, when set, is git itself (a scene's runners, `git-scene.ts`), in place of every answer below; each call is
+ * still kept in `gitCalls`, and the throwaway folder of a branch commit goes after `worktree remove`, as git removes
+ * it, since a replay removes nothing.
  * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default).
  *
  * Git answers from what the test merged and pushed, as a real repo would: `merge-base --is-ancestor A main` holds only
@@ -144,6 +147,7 @@ export function watchFakes(o: {
   pid?: number;
   lsRemote?: (args: string[]) => GitResult;
   now?: () => Date;
+  real?: { git: GitRun; gitRaw: GitRun };
 }): WatchWorld {
   const fires: string[] = [];
   const gitCalls: string[][] = [];
@@ -220,13 +224,22 @@ export function watchFakes(o: {
     }
     return { ok: true, out: "" };
   });
+  /** `run`, each call kept in `gitCalls`. */
+  const kept = (run: GitRun): GitRun => (cwd, ...args) => {
+    gitCalls.push(args);
+    const r = run(cwd, ...args);
+    if (args[0] === "worktree" && args[1] === "remove") rmSync(args.at(-1)!, { recursive: true, force: true });
+    return r;
+  };
   const deps: WatchDeps = {
-    git,
+    git: o.real ? kept(o.real.git) : git,
     // Untrimmed: the fake's answers, each with the newline git ends its output with, in the same call list.
-    gitRaw: mock.fn<GitRun>((cwd, ...args) => {
-      const r = git(cwd, ...args);
-      return r.ok && r.out !== "" && !r.out.endsWith("\n") ? { ok: true, out: `${r.out}\n` } : r;
-    }),
+    gitRaw: o.real
+      ? kept(o.real.gitRaw)
+      : mock.fn<GitRun>((cwd, ...args) => {
+          const r = git(cwd, ...args);
+          return r.ok && r.out !== "" && !r.out.endsWith("\n") ? { ok: true, out: `${r.out}\n` } : r;
+        }),
     makeWorktree: (id, start) => {
       worktrees.push(`${id} ${start}`);
       madeFrom.set(id, start);

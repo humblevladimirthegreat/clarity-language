@@ -16,7 +16,7 @@ import { ownSettings, queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
 import { makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
-import { git, gitRaw } from "./lib/git-run.ts";
+import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
@@ -239,13 +239,13 @@ export const LANDING_SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS
 /**
  * The launch's real deps for the main checkout `root`: the routine's fire with its keys from `root`'s `.env`, the
  * checkout's git for the pushes and for the story file's `git status`, a detached spawn for the watcher, the clock,
- * and the terminal for its lines.
+ * and the terminal for its lines. `run` is that git (the real one by default).
  */
-export function launchDeps(root: string): LaunchDeps {
+export function launchDeps(root: string, run: GitRun = git): LaunchDeps {
   return {
     fire: (payload, routine) => fireRoutine(payload, routine),
-    git,
-    status: git,
+    git: run,
+    status: run,
     spawn,
     now: () => new Date(),
     log: (line) => console.log(line),

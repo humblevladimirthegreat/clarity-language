@@ -2,21 +2,13 @@
 // own tests are in `lib/run-story-launch-flow.test.ts`, the watcher's in `lib/run-story-watch.test.ts` and the
 // landing's in `lib/run-story-land.test.ts`.
 import assert from "node:assert/strict";
-import type { spawn } from "node:child_process";
-import { cpSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { join, relative } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 import { forgetStore } from "./lib/backlog-store-for.ts";
-import { git } from "./lib/git-run.ts";
+import { replayAsync } from "./lib/git-replay.ts";
+import { SCENES } from "./lib/git-scenes/cli-run-story.ts";
 import { CliRefusal } from "../src/define-cli.mjs";
-import { cloudOf } from "./lib/run-story-cloud.ts";
-import type { FireResult, Routine } from "./lib/run-story-fire.ts";
-import { launch } from "./lib/run-story-launch.ts";
-import { type Known, lone, put, putEpic, ROUTINE } from "./lib/run-story-watch-fakes.ts";
-import { launchDeps, storyArgs } from "./run-story.ts";
-import { tempCheckout } from "./lib/temp-checkout.ts";
-import { testClone } from "./lib/test-repo.ts";
-import type { MainCheckout } from "./lib/checkouts.ts";
+import { ROUTINE } from "./lib/run-story-watch-fakes.ts";
+import { storyArgs } from "./run-story.ts";
 
 describe("run-story launch", () => {
   it("parses each mode, and refuses --ceiling 100 and anything else, with the reason in one line", () => {
@@ -69,62 +61,16 @@ describe("run-story launch", () => {
   });
 });
 
-/** Runs git in `cwd` and fails the test when git does. */
-function mustGit(cwd: string, ...args: string[]): string {
-  const r = git(cwd, ...args);
-  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-  return r.out;
-}
-
 describe("run-story --cloud", () => {
-  let root: MainCheckout;
-  let origin = "";
-
-  // Story `a`, cloud-safe, in a temp checkout with no repo yet.
-  beforeEach(() => {
-    root = tempCheckout("run-story-cloud-");
-    putEpic(root);
-    const known: Known = new Map();
-    put(root, known, [lone("a")]);
-  });
-
-  /** Makes `root` a repo with the stories committed on `main`, pushed to a bare `origin`: a `testClone` of its files, whose git folder it takes. */
-  const repo = (): void => {
-    const paths = readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(root, join(e.parentPath, e.name)));
-    const made = testClone({ files: Object.fromEntries(paths.map((path) => [path, readFileSync(join(root, path), "utf8")])) });
-    cpSync(join(made.root, ".git"), join(root, ".git"), { recursive: true });
-    origin = made.origin;
-  };
-
-  afterEach(() => {
-    forgetStore(root);
-    rmSync(root, { recursive: true, force: true });
-    if (origin) rmSync(origin, { recursive: true, force: true });
-    origin = "";
-  });
-
-  // The CLI's real deps (`launchDeps`) against a real repo and `origin`: their wiring.
+  // The CLI's real deps (`launchDeps`) on replayed git, with a fake routine and spawn: their wiring.
   it("with a fake routine, pushes run/<id> to origin, fires once and records the session", async () => {
-    repo();
-    const lines: string[] = [];
-    const fires: string[] = [];
-    const spawns: string[][] = [];
-    const fire = async (payload: string, routine: Routine): Promise<FireResult> => {
-      fires.push(payload);
-      assert.deepEqual(routine, ROUTINE);
-      return { ok: true, session: "session_new", url: "https://claude.ai/code/session_new" };
-    };
-    const fakeSpawn = (_command: string, args: string[]) => {
-      spawns.push(args);
-      return { pid: 4242, unref: () => {} };
-    };
-    const deps = { ...launchDeps(root), fire, routine: () => ROUTINE, spawn: fakeSpawn as unknown as typeof spawn, log: (line: string) => void lines.push(line) };
-    const code = await launch(root, { mode: "launch", id: "a", again: false, ceiling: 30 }, deps);
-    assert.equal(code, 0, lines.join("\n"));
-    assert.deepEqual(fires, ["a --ceiling 30"]);
-    assert.deepEqual(spawns, [["scripts/run-story.ts", "--watch", "a"]]);
-    assert.equal(cloudOf(root, "a")?.url, "https://claude.ai/code/session_new");
-    assert.notEqual(mustGit(origin, "rev-parse", "--verify", "run/a"), "");
-    assert.match(lines.join("\n"), /run-story: a fired, session https:\/\/claude\.ai\/code\/session_new/);
+    const { result, root } = await replayAsync(SCENES, "launch");
+    forgetStore(root);
+    assert.equal(result.code, 0, result.lines.join("\n"));
+    assert.deepEqual(result.fires, [{ payload: "a --ceiling 30", routine: ROUTINE }]);
+    assert.deepEqual(result.spawns, [["scripts/run-story.ts", "--watch", "a"]]);
+    assert.equal(result.url, "https://claude.ai/code/session_new");
+    assert.equal(result.pushed.ok, true);
+    assert.match(result.lines.join("\n"), /run-story: a fired, session https:\/\/claude\.ai\/code\/session_new/);
   });
 });
