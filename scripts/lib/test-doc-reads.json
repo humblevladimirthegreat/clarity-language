@@ -240,11 +240,11 @@
     ]
   },
   "scripts/lib/backlog-legacy.test.ts": {
-    "hash": "6c420fb07b97",
+    "hash": "5c8072931730",
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "f347eafdcb51",
+    "hash": "a675369c11ee",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
@@ -337,7 +337,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-for.test.ts": {
-    "hash": "26046f3a538c",
+    "hash": "72cfd08f6d9c",
     "reads": []
   },
   "scripts/lib/backlog-store-procs.test.ts": {
@@ -357,11 +357,11 @@
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "3b2839e2e979",
+    "hash": "c39e89888283",
     "reads": []
   },
   "scripts/lib/backlog-store-upgrade-dry-run.test.ts": {
-    "hash": "e08741bf8344",
+    "hash": "44cb919ae698",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
@@ -369,7 +369,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "d0c3d4344e6a",
+    "hash": "bea531d64c07",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
