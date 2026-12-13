@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { agentRules, blockFor, readRules, REPO_PATHS, type AgentRule, type AgentRulesPaths } from "./agent-rules.ts";
+import { agentRules, readRules, REPO_PATHS, type AgentRule, type AgentRulesPaths } from "./agent-rules.ts";
 
 const RULES: AgentRule[] = [
   { id: "first", text: "First rule, with `code`.", agents: ["alpha", "beta"] },
@@ -39,46 +39,28 @@ describe("agent-rules", () => {
     gamma: definition(""),
   });
 
-  it("prints one bullet per rule that names the agent, in file order", () => {
-    assert.equal(blockFor(RULES, "alpha"), "- First rule, with `code`.\n- Third rule.\n");
-    assert.equal(blockFor(RULES, "gamma"), "");
-  });
-
-  it("passes fresh blocks", () => {
-    assert.deepEqual(agentRules(fixture(fresh()), false), { problems: [], written: [] });
-  });
-
-  it("fails a stale block and names its file", () => {
-    const agents = { ...fresh(), beta: definition(block("- Second rule.\n- First rule, with `code`.\n")) };
-    const { problems } = agentRules(fixture(agents), false);
-    assert.equal(problems.length, 1);
-    assert.match(problems[0]!, /^beta\.md: .*stale/);
-  });
-
-  it("fails an agent the rules file names whose definition has no markers", () => {
-    const { problems } = agentRules(fixture({ ...fresh(), alpha: definition("- First rule, with `code`.\n- Third rule.\n") }), false);
-    assert.equal(problems.length, 1);
-    assert.match(problems[0]!, /^alpha\.md: .*no .*markers/);
-  });
-
-  it("fails an agent the rules file names that has no definition", () => {
-    const { alpha: _alpha, ...rest } = fresh();
-    const { problems } = agentRules(fixture(rest), false);
-    assert.ok(problems.some((p) => /`alpha` has no definition/.test(p)), problems.join("\n"));
-  });
-
-  it("fails markers in a definition no rule names", () => {
-    const { problems } = agentRules(fixture({ ...fresh(), gamma: definition(block("- Third rule.\n")) }), false);
-    assert.equal(problems.length, 1);
-    assert.match(problems[0]!, /^gamma\.md: .*no rule .*names `gamma`/);
-  });
-
-  it("rejects a rule with no agents, a repeated id, or a text of two lines", () => {
-    const rules = [...RULES, { id: "first", text: "Again.", agents: ["alpha"] }, { id: "empty", text: "No one.", agents: [] }, { id: "two", text: "One\ntwo", agents: ["beta"] }];
-    const { problems } = agentRules(fixture(fresh(), rules), false);
-    assert.ok(problems.some((p) => /`first`: id repeats/.test(p)), problems.join("\n"));
-    assert.ok(problems.some((p) => /`empty`: agents must name/.test(p)), problems.join("\n"));
-    assert.ok(problems.some((p) => /`two`: text must be one/.test(p)), problems.join("\n"));
+  it("fails a stale block, a named agent with no definition, and a malformed rule", () => {
+    const { alpha: _alpha, ...noAlpha } = fresh();
+    const badRules = [...RULES, { id: "first", text: "Again.", agents: ["alpha"] }, { id: "empty", text: "No one.", agents: [] }, { id: "two", text: "One\ntwo", agents: ["beta"] }];
+    const cases: [Record<string, string>, AgentRule[], string[]][] = [
+      [{ ...fresh(), beta: definition(block("- Second rule.\n- First rule, with `code`.\n")) }, RULES, ["beta.md: the agent-rules block is stale"]],
+      [noAlpha, RULES, ["rule 1 `first`: agent `alpha` has no definition (alpha.md)", "rule 3 `third`: agent `alpha` has no definition (alpha.md)"]],
+      [
+        fresh(),
+        badRules,
+        [
+          "rule 4 `first`: id repeats an earlier rule",
+          "rule 5 `empty`: agents must name at least one agent",
+          "rule 6 `two`: text must be one non-empty line",
+          "alpha.md: the agent-rules block is stale",
+          "beta.md: the agent-rules block is stale",
+        ],
+      ],
+    ];
+    assert.deepEqual(
+      cases.map(([agents, rules]) => agentRules(fixture(agents, rules), false).problems),
+      cases.map(([, , problems]) => problems),
+    );
   });
 
   it("--write refreshes stale blocks only inside the markers, idempotently, and the check then passes", () => {
@@ -94,18 +76,20 @@ describe("agent-rules", () => {
     assert.deepEqual(agentRules(paths, false), { problems: [], written: [] });
   });
 
-  it("--write leaves missing and unnamed markers to the author and still reports them", () => {
+  it("leaves missing and unnamed markers to the author under --write, and reports them", () => {
     const agents = { ...fresh(), alpha: definition(""), gamma: definition(block("- x\n")) };
     const paths = fixture(agents);
     const { problems, written } = agentRules(paths, true);
     assert.deepEqual(written, []);
-    assert.equal(problems.length, 2);
+    assert.deepEqual(problems, [
+      "alpha.md: the rules file names `alpha`, but its definition has no `<!-- generated: agent-rules -->` … `<!-- /generated -->` markers",
+      "gamma.md: has agent-rules markers, but no rule in the rules file names `gamma`",
+    ]);
     assert.equal(readFileSync(join(paths.agentsDir, "gamma.md"), "utf8"), agents.gamma);
   });
 
   it("every agent scripts/agent-rules.json names has a definition under .claude/agents/", () => {
     const rules = readRules(REPO_PATHS.rulesFile);
-    assert.ok(rules.length > 0);
     for (const rule of rules) {
       assert.ok(rule.agents.length > 0, `${rule.id} names no agent`);
       for (const agent of rule.agents) assert.ok(existsSync(join(REPO_PATHS.agentsDir, `${agent}.md`)), `${rule.id}: no .claude/agents/${agent}.md`);

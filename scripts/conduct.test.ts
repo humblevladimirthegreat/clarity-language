@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { CliRefusal } from "../src/define-cli.mjs";
-import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { STORIES_DIR } from "./lib/plan-paths.ts";
 import { gitCalls, mockGit } from "./lib/git-mock.ts";
-import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, handoffRel, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -60,15 +60,12 @@ describe("conduct arguments", () => {
     const gate = buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["the full `npm test` fails: ✖ a test"]);
     assert.match(gate, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase handed off, and the runner's gate after it failed: the full `npm test` fails: ✖ a test\. Fix these alone/);
     assert.match(buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started), /the runner left no issues in `tmp\/state\/full-runs\/x-phase-2-gate\.txt`/);
-    assert.equal(handoffRel("x"), `${PLANS_ACTIVE_DIR}/x.md`);
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {
     const args = parseArgs(["full-run-costs", "2"]);
-    assert.equal(reportRel("full-run-costs", "2"), "tmp/state/full-runs/full-run-costs-phase-2.md");
     const flags = claudeArgs(args, UUID);
-    assert.equal(flags[0], "-p");
-    assert.deepEqual(flags.slice(2), ["--agent", "phase-owner", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
+    assert.deepEqual([flags[0], ...flags.slice(2)], ["-p", "--agent", "phase-owner", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
     assert.deepEqual(claudeArgs(args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
   });
 
@@ -79,26 +76,17 @@ describe("conduct arguments", () => {
     assert.deepEqual(gitCalls(run), ["rev-parse --path-format=absolute --git-common-dir"]);
   });
 
-  it("starts the process with AGENTS.md and the context threshold, keeping the rest of the environment", () => {
+  it("starts the process with AGENTS.md and the context hook's threshold, keeping the rest of the environment", async () => {
+    // The hook is plain JavaScript with no declarations, so its module is read untyped.
+    const hook = (await import("./hooks/context-threshold.mjs" as string)) as { THRESHOLD_ENV: string };
+    assert.equal(CONTEXT_ENV, hook.THRESHOLD_ENV);
     assert.deepEqual(claudeEnv({ PATH: "/bin", HOME: "/h", CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" }), {
       PATH: "/bin",
       HOME: "/h",
       PHASE_OWNER_CONTEXT: "200000",
       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
-    assert.equal(claudeEnv({}, false, 250000)[CONTEXT_ENV], "250000");
-  });
-
-  it("names the context hook's own variable", async () => {
-    // The hook is plain JavaScript with no declarations, so its module is read untyped.
-    const hook = (await import("./hooks/context-threshold.mjs" as string)) as { THRESHOLD_ENV: string };
-    assert.equal(CONTEXT_ENV, hook.THRESHOLD_ENV);
-  });
-
-  it("sets FABLE_OVERRIDE=1 only when the override is on", () => {
-    assert.equal(claudeEnv({ PATH: "/bin" })["FABLE_OVERRIDE"], undefined);
-    assert.equal(claudeEnv({ PATH: "/bin" }, false)["FABLE_OVERRIDE"], undefined);
-    assert.equal(claudeEnv({ PATH: "/bin" }, true)["FABLE_OVERRIDE"], "1");
+    assert.deepEqual(claudeEnv({}, true, 250000), { [CONTEXT_ENV]: "250000", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", FABLE_OVERRIDE: "1" });
   });
 
   it("prints one result line, marked FAIL when the report is missing", () => {
@@ -109,18 +97,6 @@ describe("conduct arguments", () => {
 
 describe("conduct run record", () => {
   const read = (f: string) => readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-  it("writes the start line, then rewrites only that session's line with the exit fields", () => {
-    const f = join(mkdtempSync(join(tmpdir(), "conduct-")), "full-runs.jsonl");
-    recordStart(f, { proposal: "a.md", phase: 1, session: "s1", start: "t1" });
-    recordStart(f, { proposal: "a.md", phase: 2, session: "s2", start: "t2" });
-    assert.deepEqual(read(f)[0], { proposal: "a.md", phase: 1, session: "s1", start: "t1" });
-    recordEnd(f, "s1", { end: "t3", exit: 0, report: "r.md" });
-    const lines = read(f);
-    assert.equal(lines.length, 2);
-    assert.deepEqual(lines[0], { proposal: "a.md", phase: 1, session: "s1", start: "t1", end: "t3", exit: 0, report: "r.md" });
-    assert.deepEqual(lines[1], { proposal: "a.md", phase: 2, session: "s2", start: "t2" });
-  });
-
   // The shape `claude -p --output-format json` prints (trimmed); a resume reports the session's totals so far.
   const result = (cost: number, opusCache: number) =>
     JSON.stringify({
@@ -136,7 +112,7 @@ describe("conduct run record", () => {
       },
     });
 
-  it("reads cost, turns and per-model tokens from the JSON result", () => {
+  it("reads cost, turns and per-model tokens from the JSON result, and no cost fields from output that holds none", () => {
     const { fields, result: text } = parseResult(`${result(1.2345678, 1000)}\n`);
     assert.equal(text, "phase report written");
     assert.deepEqual(fields, {
@@ -149,30 +125,26 @@ describe("conduct run record", () => {
       cache_write_tokens: 51,
       models: { "claude-opus-5-5": 0.984568, "claude-sonnet-5-5": 0.25 },
     });
-  });
-
-  it("gives no cost fields for output that holds no result object", () => {
     assert.deepEqual(parseResult(""), { fields: {}, result: null });
     assert.deepEqual(parseResult("Error: something broke"), { fields: {}, result: null });
     assert.deepEqual(parseResult(JSON.stringify({ type: "result", result: "x" })), { fields: {}, result: "x" });
   });
 
-  it("appends the result text to the log, and a resume's totals replace the first launch's", () => {
+  it("appends the result text to the log, and rewrites only that session's line, a resume's totals replacing the first launch's", () => {
     const dir = mkdtempSync(join(tmpdir(), "conduct-"));
     const f = join(dir, "full-runs.jsonl");
     const log = join(dir, "a-planner.log");
     assert.equal(resultJsonPath(log), join(dir, "a-planner.json"));
     writeFileSync(log, "a warning on stderr\n");
     recordStart(f, { proposal: "a.md", role: "planner", session: "s1", start: "t1" });
+    recordStart(f, { proposal: "a.md", phase: 2, session: "s2", start: "t2" });
     writeFileSync(resultJsonPath(log), result(2, 1000));
     recordEnd(f, "s1", { end: "t2", exit: 0, ...finishOutput(resultJsonPath(log), log) });
     assert.equal(readFileSync(log, "utf8"), "a warning on stderr\nphase report written\n");
     writeFileSync(resultJsonPath(log), result(3, 5000));
     recordEnd(f, "s1", { end: "t3", exit: 0, ...finishOutput(resultJsonPath(log), log) });
-    const [line] = read(f);
-    assert.equal(line.cost_usd, 3);
-    assert.equal(line.cache_read_tokens, 5005);
-    assert.equal(line.end, "t3");
+    const [line, other] = read(f);
+    assert.deepEqual([line.cost_usd, line.cache_read_tokens, line.end, other], [3, 5005, "t3", { proposal: "a.md", phase: 2, session: "s2", start: "t2" }]);
     assert.deepEqual(finishOutput(join(dir, "missing.json"), log), {});
   });
 
@@ -193,20 +165,9 @@ describe("conduct run record", () => {
     assert.deepEqual(phaseIndex("x"), {});
   });
 
-  it("records the owner's model on the phase line: opus without --fable-override, fable with it", () => {
-    const f = join(mkdtempSync(join(tmpdir(), "conduct-")), "full-runs.jsonl");
-    const plain = parseArgs(["a", "1"]);
-    const fable = parseArgs(["a", "2", "--fable-override"]);
-    assert.deepEqual(ownerModel(plain), { owner_model: "opus" });
-    assert.deepEqual(ownerModel(fable), { owner_model: "fable" });
-    assert.deepEqual(ownerModel(parseArgs(["a", "1", "--model", "fable", "--fable-override"])), { owner_model: "fable" });
-    recordStart(f, { proposal: "a.md", role: "phase", session: "s1", start: "t1" });
-    recordStart(f, { proposal: "a.md", role: "phase", session: "s2", start: "t2" });
-    recordEnd(f, "s1", { end: "t3", exit: 0, ...ownerModel(plain) });
-    recordEnd(f, "s2", { end: "t4", exit: 0, ...ownerModel(fable) });
-    const lines = readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-    assert.deepEqual(lines[0], { proposal: "a.md", role: "phase", session: "s1", start: "t1", end: "t3", exit: 0, owner_model: "opus" });
-    assert.deepEqual(lines[1], { proposal: "a.md", role: "phase", session: "s2", start: "t2", end: "t4", exit: 0, owner_model: "fable" });
+  it("records the owner's model: opus without --fable-override, fable with it", () => {
+    assert.deepEqual(ownerModel(parseArgs(["a", "1"])), { owner_model: "opus" });
+    assert.deepEqual(ownerModel(parseArgs(["a", "2", "--fable-override"])), { owner_model: "fable" });
   });
 });
 

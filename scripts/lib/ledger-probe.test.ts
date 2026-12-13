@@ -16,41 +16,19 @@ const parsed = (text: string): Probe => {
 };
 
 describe("parseProbe", () => {
-  it("parses each clause kind", () => {
-    const probe = parsed("`agent style-editor` or `hook deny-prettier` or `bash /engine-diff/` or `read docs/grammar/**/*.md` or `edit scripts/*.ts` or `report /continuation/i`");
-    assert.deepEqual(
-      probe.clauses.map((c) => [c.kind, c.agentType]),
-      [
-        ["agent", null],
-        ["hook", null],
-        ["bash", null],
-        ["read", null],
-        ["edit", null],
-        ["report", null],
+  it("parses each clause kind, an agent limit, and keeps the field's trimmed text", () => {
+    const text = "`agent style-editor` or `hook deny-prettier` or `bash /engine-diff/` or `worker: read docs/grammar/**/*.md` or `edit scripts/*.ts` or `report /continuation/i`";
+    assert.deepEqual(parsed(` ${text} `), {
+      text,
+      clauses: [
+        { kind: "agent", text: "agent style-editor", agentType: null, type: "style-editor" },
+        { kind: "hook", text: "hook deny-prettier", agentType: null, name: "deny-prettier" },
+        { kind: "bash", text: "bash /engine-diff/", agentType: null, regex: /engine-diff/ },
+        { kind: "read", text: "worker: read docs/grammar/**/*.md", agentType: "worker", glob: "docs/grammar/**/*.md" },
+        { kind: "edit", text: "edit scripts/*.ts", agentType: null, glob: "scripts/*.ts" },
+        { kind: "report", text: "report /continuation/i", agentType: null, regex: /continuation/i },
       ],
-    );
-    const [agent, hook, bash, read, edit, report] = probe.clauses;
-    assert.equal(agent?.kind === "agent" && agent.type, "style-editor");
-    assert.equal(hook?.kind === "hook" && hook.name, "deny-prettier");
-    assert.ok(bash?.kind === "bash" && bash.regex.test("npm run engine-diff -- --diff") && !bash.regex.flags.includes("i"));
-    assert.equal(read?.kind === "read" && read.glob, "docs/grammar/**/*.md");
-    assert.equal(edit?.kind === "edit" && edit.glob, "scripts/*.ts");
-    assert.ok(report?.kind === "report" && report.regex.test("a CONTINUATION ran"));
-    assert.equal(bash?.text, "bash /engine-diff/");
-  });
-
-  it("parses a single clause and keeps the field's text", () => {
-    const probe = parsed(" `bash /npm run verify(?! -- --changed)/` ");
-    assert.equal(probe.text, "`bash /npm run verify(?! -- --changed)/`");
-    assert.equal(probe.clauses.length, 1);
-  });
-
-  it("parses an agent limit on every kind but agent", () => {
-    const probe = parsed("`worker: bash /engine-diff/` or `conductor: hook deny-prettier` or `planner: read docs/plans/**` or `worker: edit src/*.ts` or `retro: report /gap/`");
-    assert.deepEqual(
-      probe.clauses.map((c) => c.agentType),
-      ["worker", "conductor", "planner", "worker", "retro"],
-    );
+    });
   });
 
   it("refuses each malformed shape with its message", () => {
@@ -75,7 +53,6 @@ describe("parseProbe", () => {
     ];
     for (const [text, message] of cases) {
       const result = parseProbe(text);
-      assert.equal(typeof result, "string", `${text} parsed`);
       assert.match(result as string, message, text);
     }
   });
@@ -103,7 +80,7 @@ const EVIDENCE: ProbeEvidence = {
 const matches = (text: string) => matchProbe(parsed(text), EVIDENCE);
 
 describe("matchProbe", () => {
-  it("matches each clause kind against its evidence, and not against other evidence", () => {
+  it("matches each clause kind against its evidence, any clause of several, and an agent limit only on that agent's evidence", () => {
     const cases: [string, string[]][] = [
       ["`agent worker`", ["agent worker"]],
       ["`agent planner`", []],
@@ -118,38 +95,33 @@ describe("matchProbe", () => {
       ["`edit docs/grammar/**`", []],
       ["`report /continuation/`", ["report: *Inefficient:* a continuation re-read the brief"]],
       ["`report /heavy lock/`", []],
+      ["`agent planner` or `edit src/**/*.ts` or `agent worker`", ["edit (worker): src/parse/lexer.ts", "agent worker"]],
+      ["`agent planner` or `hook deny-edit`", []],
+      ["`worker: bash /engine-diff/`", ["bash (worker): cd /wt && npm run engine-diff -- --diff"]],
+      ["`conductor: bash /engine-diff/`", []],
+      ["`worker: bash /verify/`", []],
+      ["`conductor: read **/*.mjs`", ["read (conductor): scripts/token-report.mjs"]],
+      ["`worker: read **/*.mjs`", []],
+      ["`conductor: edit src/**`", []],
+      ["`conductor: hook deny-prettier`", []],
+      // A fire with no agent type passes no limit; phase reports are the phase owner's.
+      ["`worker: hook read-cap`", []],
+      ["`phase-owner: report /Outcome/`", ["report: - **Outcome:** done"]],
+      ["`worker: report /Outcome/`", []],
     ];
-    for (const [probe, lines] of cases) assert.deepEqual(matches(probe), lines, probe);
-  });
-
-  it("matches when any clause does, listing each clause's lines", () => {
-    assert.deepEqual(matches("`agent planner` or `edit src/**/*.ts` or `agent worker`"), ["edit (worker): src/parse/lexer.ts", "agent worker"]);
-    assert.deepEqual(matches("`agent planner` or `hook deny-edit`"), []);
-  });
-
-  it("lets an agent-limited clause match only evidence of that agent type", () => {
-    assert.deepEqual(matches("`worker: bash /engine-diff/`"), ["bash (worker): cd /wt && npm run engine-diff -- --diff"]);
-    assert.deepEqual(matches("`conductor: bash /engine-diff/`"), []);
-    assert.deepEqual(matches("`worker: bash /verify/`"), []);
-    assert.deepEqual(matches("`conductor: read **/*.mjs`"), ["read (conductor): scripts/token-report.mjs"]);
-    assert.deepEqual(matches("`worker: read **/*.mjs`"), []);
-    assert.deepEqual(matches("`conductor: edit src/**`"), []);
-    assert.deepEqual(matches("`conductor: hook deny-prettier`"), []);
-    assert.deepEqual(matches("`worker: hook read-cap`"), [], "a fire with no agent type passes no limit");
-    assert.deepEqual(matches("`phase-owner: report /Outcome/`"), ["report: - **Outcome:** done"]);
-    assert.deepEqual(matches("`worker: report /Outcome/`"), [], "phase reports are the phase owner's");
+    assert.deepEqual(
+      cases.map(([probe]) => matches(probe)),
+      cases.map(([, lines]) => lines),
+    );
   });
 });
 
 describe("bashReadPaths and repoPath", () => {
-  it("finds the paths of cat and sed -n, not of other commands or of redirects", () => {
+  it("finds the paths of cat and sed -n, not of other commands, redirects or a heredoc's body, each line of a command on its own", () => {
     assert.deepEqual(bashReadPaths("cd /wt && cat scripts/a.ts docs/b.md | head -5"), ["scripts/a.ts", "docs/b.md"]);
     assert.deepEqual(bashReadPaths("sed -n '1,40p' 'docs/meta/x.md' 2>&1; sed -n -e 5p src/y.ts"), ["docs/meta/x.md", "src/y.ts"]);
     assert.deepEqual(bashReadPaths("sed -i 's/a/b/' src/z.ts && cat > tmp/scratch/s.mjs <<'EOF'"), []);
     assert.deepEqual(bashReadPaths("grep -n foo scripts/a.ts && head scripts/b.ts"), []);
-  });
-
-  it("reads nothing in a heredoc's body, and reads each line of a command on its own", () => {
     assert.deepEqual(bashReadPaths("cat > tmp/scratch/s.sh <<'EOF'\ncat x.md\nsed -n 1p y.md\nEOF\nbash tmp/scratch/s.sh"), []);
     assert.deepEqual(bashReadPaths("cat docs/meta/a.md\ncat docs/meta/b.md"), ["docs/meta/a.md", "docs/meta/b.md"]);
   });

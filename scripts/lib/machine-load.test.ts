@@ -67,20 +67,13 @@ describe("parsing /proc", () => {
 });
 
 describe("overloadSignals", () => {
-  it("a calm sample trips none", () => {
-    assert.deepEqual(overloadSignals(calm), []);
-  });
-
-  it("each signal trips on its own fixture", () => {
+  it("each signal trips on its own fixture, and a sample without the fields trips none", () => {
     assert.deepEqual(overloadSignals({ ...calm, oomKill: 1 }), ["oom"]);
     assert.deepEqual(overloadSignals({ ...calm, pswpin: 30_001 }), ["swap-in"]);
     assert.deepEqual(overloadSignals({ ...calm, pswpin: 30_000 }), []);
     assert.deepEqual(overloadSignals({ ...calm, memAvailableKb: 3_000_000 }), ["memory"]);
     assert.deepEqual(overloadSignals({ ...calm, load1: 18.1 }), ["load"]);
     assert.deepEqual(overloadSignals({ ...calm, load1: 18 }), []);
-  });
-
-  it("a sample without the fields trips none", () => {
     assert.deepEqual(overloadSignals({ t: calm.t, cores: 12, stories: [], slotsHeld: null, overload: [] }), []);
   });
 });
@@ -93,28 +86,19 @@ describe("takeSample", () => {
     const procDir = procFixture({ meminfo: MEMINFO, loadavg: LOADAVG });
     const first = takeSample({ procDir, now: new Date("2026-12-07T10:00:00Z") });
     const second = takeSample({ procDir, prev: first.state, now: new Date("2026-12-07T10:00:30Z") });
-    assert.equal(second.sample.intervalS, 30);
-    for (const key of ["pswpin", "pswpout", "oomKill"] as const) assert.equal(key in second.sample, false);
-    assert.equal(second.sample.memAvailableKb, 20_000_000);
-    assert.equal(second.sample.load1, 3.4);
+    const { pswpin: _in, pswpout: _out, oomKill: _oom, ...memAndLoad } = calm;
+    assert.deepEqual(second.sample, { ...memAndLoad, t: "2026-12-07T10:00:30.000Z", cores: availableParallelism() });
   });
 
   it("the first sample has no deltas and the second has them", () => {
     const procDir = procFixture({ meminfo: MEMINFO, vmstat: VMSTAT(100, 200, 0), loadavg: LOADAVG });
     const first = takeSample({ procDir, stories: ["s1"], slotsHeld: 1, now: new Date("2026-12-07T10:00:00Z") });
-    assert.equal("intervalS" in first.sample, false);
-    assert.equal("pswpin" in first.sample, false);
-    assert.equal(first.sample.cores, availableParallelism());
-    assert.deepEqual(first.sample.stories, ["s1"]);
-    assert.equal(first.sample.slotsHeld, 1);
+    const { intervalS: _interval, pswpin: _in, pswpout: _out, oomKill: _oom, ...noDeltas } = calm;
+    assert.deepEqual(first.sample, { ...noDeltas, cores: availableParallelism(), stories: ["s1"], slotsHeld: 1 });
 
     writeFileSync(join(procDir, "vmstat"), VMSTAT(100 + 60_000, 230, 2));
     const second = takeSample({ procDir, prev: first.state, now: new Date("2026-12-07T10:00:30Z") });
-    assert.equal(second.sample.intervalS, 30);
-    assert.equal(second.sample.pswpin, 60_000);
-    assert.equal(second.sample.pswpout, 30);
-    assert.equal(second.sample.oomKill, 2);
-    assert.deepEqual(second.sample.overload, ["oom", "swap-in"]);
+    assert.deepEqual(second.sample, { ...calm, t: "2026-12-07T10:00:30.000Z", pswpin: 60_000, pswpout: 30, oomKill: 2, cores: availableParallelism(), overload: ["oom", "swap-in"] });
   });
 });
 
@@ -173,13 +157,10 @@ describe("startSampler", () => {
     const stop = startSampler({ file, intervalMs: 20, procDir, stories: () => ["a"], slotsHeld: () => 2 });
     await new Promise((resolve) => setTimeout(resolve, 150));
     stop();
-    const count = readSamples(file).length;
+    const samples = readSamples(file);
+    const count = samples.length;
     assert.ok(count >= 2, `expected at least two lines, got ${count}`);
-    const [first, second] = readSamples(file);
-    assert.equal("intervalS" in first!, false);
-    assert.equal(second!.pswpin, 0);
-    assert.deepEqual(second!.stories, ["a"]);
-    assert.equal(second!.slotsHeld, 2);
+    assert.deepEqual([samples[0]!.intervalS, samples[1]!.pswpin, samples[1]!.stories, samples[1]!.slotsHeld], [undefined, 0, ["a"], 2]);
     await new Promise((resolve) => setTimeout(resolve, 80));
     assert.equal(readFileSync(file, "utf8").trim().split("\n").length, count);
   });
