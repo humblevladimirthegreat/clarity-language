@@ -279,6 +279,7 @@ describe("unit-worktree CLI, in-process", () => {
       HEAVY_SLOTS: "",
       HEAVY_SLOTS_DIR: join(locks, "slots"),
       HEAVY_RUN_LOG: "",
+      HEAVY_MIN_FREE_MB: "0",
     };
     writeFileSync(join(locks, "holder.mjs"), HOLDER);
     const holder = spawn(process.execPath, [join(locks, "holder.mjs")], { cwd: locks, env: { ...process.env, ...lockEnv }, stdio: ["pipe", "pipe", "pipe"] });

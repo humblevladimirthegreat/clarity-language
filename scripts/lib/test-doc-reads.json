@@ -525,7 +525,7 @@
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "7997ff1c5b60",
+    "hash": "d7fa1597d142",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -1543,7 +1543,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "726cc497300e",
+    "hash": "44fd8a891e4c",
     "reads": []
   },
   "scripts/verify.test.ts": {

@@ -25,6 +25,7 @@ export function busyFlock(whenFree: () => void = () => {}): BusyFlock {
   const runs: BusyFlock["runs"] = [];
   const exits: number[] = [];
   const sys: Partial<HeavyLockSys> = {
+    meminfo: () => "MemTotal: 33554432 kB\nMemAvailable: 33554432 kB\n",
     spawnSync: (() => ({})) as unknown as HeavyLockSys["spawnSync"],
     spawn: ((_command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => {
       runs.push({ args, env: options.env });

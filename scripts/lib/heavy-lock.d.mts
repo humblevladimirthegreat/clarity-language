@@ -16,6 +16,8 @@ export interface HeavyLockSys {
   kill: (pid: number, signal: NodeJS.Signals | number) => void;
   /** The exit with the run's code; the real one never returns. */
   exit: (code: number) => void;
+  /** The text of `/proc/meminfo`, or null where there is none. */
+  meminfo: () => string | null;
 }
 /** The options of a hold function: shared, the environment read and passed on, and the parts of `sys` to swap. */
 export interface HoldOptions {
@@ -31,6 +33,10 @@ export interface HarnessRunProcess {
 export const UNIT_OWNER_FILE: string;
 /** The exit code of a heavy run stopped at HEAVY_RUN_TIMEOUT_MS. */
 export const TIMED_OUT: number;
+/** The exit code of a heavy run that gave up waiting for memory: it never started. */
+export const LOW_MEMORY: number;
+/** The available memory and the floor a heavy run needs, in MB, or null when there is no check (HEAVY_MIN_FREE_MB=0, no /proc). */
+export function memoryCheck(env?: NodeJS.ProcessEnv, sys?: Pick<HeavyLockSys, "meminfo">): { availableMb: number; floorMb: number } | null;
 export function unitOwner(root: string, run?: GitRun): UnitOwnerRecord | null;
 export function recordUnitOwner(unit: string, from: string, run?: GitRun): void;
 export function heavyLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;

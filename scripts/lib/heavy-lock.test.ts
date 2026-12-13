@@ -23,6 +23,8 @@ import {
   holdHeavyLock,
   holdRecallLock,
   type HeavyLockSys,
+  LOW_MEMORY,
+  memoryCheck,
   recordHarnessRun,
   TIMED_OUT,
 } from "./heavy-lock.mjs";
@@ -35,6 +37,8 @@ const NOW = Date.parse("2026-12-12T10:00:00.000Z");
 /** The source's defaults: the poll between slot rounds, the report interval, the run cap. */
 const POLL_MS = 3000;
 const REPORT_MS = 5 * 60_000;
+/** `/proc/meminfo` text of a 32 GB machine with `availableGb` available. */
+const meminfo = (availableGb: number) => `MemTotal: ${32 * 1024 * 1024} kB\nMemFree: 1024 kB\nMemAvailable: ${availableGb * 1024 * 1024} kB\n`;
 const CAP_MS = 15 * 60_000;
 
 /** One `flock` the code under test started, or a holder a test placed: its lock, its mode, and whether it runs. */
@@ -124,6 +128,7 @@ function fakeFlock() {
     return { status: holding(args.at(-2)!).length ? 75 : 0, error: undefined };
   };
   const sys: Partial<HeavyLockSys> = {
+    meminfo: () => meminfo(32),
     now: () => Date.now(),
     sleep: (ms) => new Promise<void>((r) => setTimeout(r, ms)),
     spawn: spawnFake as unknown as HeavyLockSys["spawn"],
@@ -336,6 +341,47 @@ describe("heavy lock on a fake flock", () => {
       held[0]!.end(0);
     });
 
+    it("with a free slot but memory under the floor, waits saying so, and takes the slot once memory frees, logging what was available", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      let available = 4;
+      const done = holdHeavyLock(dir, { env: slotEnv(1), sys: { ...f.sys, meminfo: () => meminfo(available) } });
+      await settle();
+      assert.deepEqual(f.spawned(), [], "no try while memory is short");
+      assert.deepEqual(errors, ["waiting for memory before a heavy run: 4.0 GB available, under the 12.8 GB a heavy run needs (HEAVY_MIN_FREE_MB)"]);
+      available = 20;
+      await advance(t, POLL_MS);
+      const [run] = f.spawned();
+      assert.deepEqual(JSON.parse(readFileSync(holderFile(0), "utf8")).availableMb, 20 * 1024);
+      run!.end(0);
+      await done;
+      assert.deepEqual(f.exits, [0]);
+      assert.deepEqual(runLog().map(({ waitedMs, exit, availableMb }) => ({ waitedMs, exit, availableMb })), [{ waitedMs: POLL_MS, exit: 0, availableMb: 20 * 1024 }]);
+    });
+
+    it("gives up with LOW_MEMORY after HEAVY_MEMORY_WAIT_MS of short memory, logged, without running", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const done = holdHeavyLock(dir, { env: slotEnv(1, { HEAVY_MIN_FREE_MB: "8192", HEAVY_MEMORY_WAIT_MS: String(2 * POLL_MS) }), sys: { ...f.sys, meminfo: () => meminfo(4) } });
+      await advance(t, 2 * POLL_MS);
+      await done;
+      assert.deepEqual(f.spawned(), []);
+      assert.deepEqual(f.exits, [LOW_MEMORY]);
+      assert.match(errors.at(-1)!, /^gave up after 6s waiting for memory \(HEAVY_MEMORY_WAIT_MS\): 4\.0 GB available, under the 8\.0 GB a heavy run needs \(HEAVY_MIN_FREE_MB\); .* did not run\./);
+      assert.deepEqual(logged(), [{ waitedMs: 2 * POLL_MS, ranMs: 0, exit: LOW_MEMORY, slotsHeld: 0, slots: 1, timedOut: undefined }]);
+    });
+
+    it("memoryCheck: the floor is 40% of the total or HEAVY_MIN_FREE_MB; 0 or no /proc/meminfo means no check", () => {
+      const check = (env: NodeJS.ProcessEnv, text: string | null) => memoryCheck(env, { meminfo: () => text });
+      assert.deepEqual(
+        [check({}, meminfo(5)), check({ HEAVY_MIN_FREE_MB: "1000" }, meminfo(5)), check({ HEAVY_MIN_FREE_MB: "0" }, meminfo(5)), check({}, null)],
+        [{ availableMb: 5120, floorMb: 13107 }, { availableMb: 5120, floorMb: 1000 }, null, null],
+      );
+      assert.throws(() => check({}, "MemTotal: 1 kB\n"), /no MemAvailable line/);
+    });
+
     it("skips a slot taken between its check and its try, and takes the next", async (t) => {
       fresh();
       setup(t);
@@ -471,7 +517,7 @@ console.log("second ran");
     writeFileSync(join(dir, "second.mjs"), SECOND);
     const slotsDir = join(dir, "slots");
     const record = join(dir, "npm.txt");
-    const env = { HEAVY_LOCK_PATH: join(repo, "heavy.lock"), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2", PATH: `${bin}:${process.env["PATH"]}`, NPM_RECORD: record, npm_config_allow_scripts: "false" };
+    const env = { HEAVY_LOCK_PATH: join(repo, "heavy.lock"), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2", HEAVY_MIN_FREE_MB: "0", PATH: `${bin}:${process.env["PATH"]}`, NPM_RECORD: record, npm_config_allow_scripts: "false" };
     const held = () => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" });
 
     const ci = run([join(repo, "scripts", "npm-ci.mjs")], repo, env);

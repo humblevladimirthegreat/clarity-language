@@ -25,6 +25,10 @@
 // other checkout's build waiting. The run under a slot writes `<n>.holder.json` beside the slot file (its
 // checkout, command and start), so a run waiting for a slot names who holds each one and for how long, at
 // once and again every WAIT_REPORT_MS.
+// A free slot is taken only while the machine has HEAVY_MIN_FREE_MB of memory available (default 40% of its total;
+// `0` turns the check off); under it the run waits as for a busy slot, saying so, and after HEAVY_MEMORY_WAIT_MS
+// (10 minutes) gives up with LOW_MEMORY (69), logged, without running. The memory available at the start goes in the
+// holder file, which outlives a machine that froze, and in the run's log line.
 // Each lock is held by re-running the calling script under `flock`. For the checkout lock the first
 // try is `flock -n -E 75`; when another holder has the lock it prints one waiting line and runs
 // under a blocking `flock`. The re-run (HEAVY_CHECKOUT_HELD=1) then re-runs the script once more
@@ -73,6 +77,16 @@ const DEFAULT_KILL_GRACE_MS = 10_000;
 export const TIMED_OUT = 124;
 /** How often a run still waiting for a slot prints who holds them again. */
 const WAIT_REPORT_MS = 5 * 60_000;
+/**
+ * The share of the machine's memory that must be available before a heavy run takes a free slot, when HEAVY_MIN_FREE_MB
+ * is unset: 40%, 12.4 GB of 31 GB, about what a full verify held at its peak (12.6 GB, `tmp/logs/mem-guard.log`). A
+ * full `npm test` started at 4.8 GB available froze the machine on 2026-12-13, its five shards building the parser at once.
+ */
+const DEFAULT_MIN_FREE_SHARE = 0.4;
+/** How long a run with a free slot waits for memory to free before it gives up, when HEAVY_MEMORY_WAIT_MS is unset. */
+const DEFAULT_MEMORY_WAIT_MS = 10 * 60_000;
+/** The exit code of a heavy run that gave up waiting for memory (EX_UNAVAILABLE): it never started. */
+export const LOW_MEMORY = 69;
 /** Set in the re-run under the checkout lock, which still has a slot to take; dropped from the run under the slot. */
 const CHECKOUT_HELD = "HEAVY_CHECKOUT_HELD";
 /** In a unit worktree's git directory: `{ owner, lock }`, the checkout that made the unit and the lock it shares. */
@@ -202,6 +216,14 @@ const REAL_SYS = {
   spawnSync,
   kill: (pid, signal) => process.kill(pid, signal),
   exit: (code) => process.exit(code),
+  meminfo: () => {
+    try {
+      return readFileSync("/proc/meminfo", "utf8");
+    } catch (error) {
+      if (!hasCode(error, "ENOENT")) throw error;
+      return null; // fallback: optional data, no /proc (macOS), so no memory check, as with no flock
+    }
+  },
 };
 
 /** The slot files `0.lock` … `<count-1>.lock` in `dir`. */
@@ -454,18 +476,22 @@ async function holdHeavySlot(root, baseEnv, sys, git) {
   const graceMs = envMs(baseEnv, "HEAVY_RUN_KILL_GRACE_MS", DEFAULT_KILL_GRACE_MS);
   const me = runIdentity(root);
   const asked = sys.now();
+  const memoryWaitMs = envMs(baseEnv, "HEAVY_MEMORY_WAIT_MS", DEFAULT_MEMORY_WAIT_MS);
   let reported = 0;
+  let waitedFor = "";
   for (;;) {
     const taken = slots.map((slot) => slotTaken(slot, sys));
+    const memory = taken.includes(false) ? memoryCheck(baseEnv, sys) : null;
+    const short = memory && memory.availableMb < memory.floorMb ? memory : null;
     for (const [i, slot] of slots.entries()) {
-      if (taken[i]) continue;
+      if (taken[i] || short) continue;
       const slotsHeld = taken.filter(Boolean).length + 1;
       const started = sys.now();
       const holderFile = slotHolderFile(slot);
       const { code, started: ran, timedOut } = await runFlock(["-n", "-E", String(BUSY)], slot, command, env, {
         timeoutMs,
         graceMs,
-        onStart: () => writeHolder(holderFile, { pid: process.pid, ...me, started: new Date().toISOString() }),
+        onStart: () => writeHolder(holderFile, { pid: process.pid, ...me, started: new Date().toISOString(), ...(memory ? { availableMb: memory.availableMb } : {}) }),
         onTimeout: () =>
           console.error(
             `heavy run passed its ${duration(timeoutMs)} cap (HEAVY_RUN_TIMEOUT_MS): stopping ${me.command} in ${me.checkout} to free slot ${i}`,
@@ -476,14 +502,27 @@ async function holdHeavySlot(root, baseEnv, sys, git) {
         continue;
       }
       clearHolder(holderFile);
-      logHeavyRun(root, baseEnv, { asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut }, git);
+      logHeavyRun(root, baseEnv, { asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut, availableMb: memory?.availableMb }, git);
       return sys.exit(code);
     }
-    if (sys.now() - reported >= WAIT_REPORT_MS) {
-      const again = reported ? `still waiting after ${duration(sys.now() - asked)} for` : "waiting for";
-      const who = slots.flatMap((slot, i) => (taken[i] ? [describeHolder(slot, i, sys.now())] : []));
-      console.error(`${again} a heavy-build slot (${taken.filter(Boolean).length} of ${count} in use, ${dir}): ${who.join("; ")}`);
+    if (short && sys.now() - asked >= memoryWaitMs) {
+      console.error(
+        `gave up after ${duration(sys.now() - asked)} waiting for memory (HEAVY_MEMORY_WAIT_MS): ${memoryText(short)}; ${me.command} did not run. Free memory (a stray test shard, probe or language server), then run it again`,
+      );
+      const now = sys.now();
+      logHeavyRun(root, baseEnv, { asked, started: now, ended: now, exit: LOW_MEMORY, slotsHeld: taken.filter(Boolean).length, slots: count, availableMb: short.availableMb }, git);
+      return sys.exit(LOW_MEMORY);
+    }
+    const waiting = short ? "memory" : "slot";
+    if (waiting !== waitedFor || sys.now() - reported >= WAIT_REPORT_MS) {
+      const again = waiting === waitedFor ? `still waiting after ${duration(sys.now() - asked)} for` : "waiting for";
+      if (short) console.error(`${again} memory before a heavy run: ${memoryText(short)}`);
+      else {
+        const who = slots.flatMap((slot, i) => (taken[i] ? [describeHolder(slot, i, sys.now())] : []));
+        console.error(`${again} a heavy-build slot (${taken.filter(Boolean).length} of ${count} in use, ${dir}): ${who.join("; ")}`);
+      }
       reported = sys.now();
+      waitedFor = waiting;
     }
     await sys.sleep(poll);
   }
@@ -542,6 +581,30 @@ function duration(ms) {
   return ms < 60_000 ? `${Math.max(0, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)} min`;
 }
 
+/**
+ * The machine's available memory and the floor a heavy run needs, in MB, or null when there is no check: HEAVY_MIN_FREE_MB
+ * is 0, or there is no `/proc/meminfo` to read. The floor is HEAVY_MIN_FREE_MB, else DEFAULT_MIN_FREE_SHARE of the total.
+ */
+export function memoryCheck(env = process.env, sys = REAL_SYS) {
+  const setting = String(env.HEAVY_MIN_FREE_MB ?? "").trim();
+  if (setting === "0") return null;
+  const text = sys.meminfo();
+  if (text === null) return null;
+  const mb = (name) => {
+    const kb = new RegExp(`^${name}:\\s+(\\d+) kB`, "m").exec(text)?.[1];
+    if (kb === undefined) throw new Error(`/proc/meminfo has no ${name} line`);
+    return Math.round(Number(kb) / 1024);
+  };
+  const floorMb = /^\d+$/.test(setting) ? Number(setting) : Math.round(mb("MemTotal") * DEFAULT_MIN_FREE_SHARE);
+  return { availableMb: mb("MemAvailable"), floorMb };
+}
+
+/** `4.8 GB available, under the 12.4 GB a heavy run needs (HEAVY_MIN_FREE_MB)`. */
+function memoryText({ availableMb, floorMb }) {
+  const gb = (mb) => `${(mb / 1024).toFixed(1)} GB`;
+  return `${gb(availableMb)} available, under the ${gb(floorMb)} a heavy run needs (HEAVY_MIN_FREE_MB)`;
+}
+
 /** `name` from the environment when it is a whole number ≥ 1 (or 0, with `zero`, meaning none), else `fallback`. */
 function envMs(env, name, fallback, { zero = false } = {}) {
   const value = String(env[name] ?? "").trim();
@@ -568,6 +631,7 @@ function logHeavyRun(root, env, run, git) {
     slotsHeld: run.slotsHeld,
     slots: run.slots,
     ...(run.timedOut ? { timedOut: true } : {}),
+    ...(run.availableMb === undefined ? {} : { availableMb: run.availableMb }),
   };
   try {
     mkdirSync(dirname(file), { recursive: true });
