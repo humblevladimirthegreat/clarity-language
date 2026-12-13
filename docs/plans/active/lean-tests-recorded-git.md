@@ -1,6 +1,6 @@
 # lean-tests-recorded-git
 
-**Status:** IN PROGRESS, 2026-12-13. Phase 1 (the pilot) done, owned in the session the user talks to; phase 2 starts at C6. *Decided by agent:* decisions 1 to 8 under **Decisions settled**, not yet reviewed by the user.
+**Status:** IN PROGRESS, 2026-12-13. Phase 1 (the pilot) done, owned in the session the user talks to; phase 2 starts at C6. *Decided by agent:* decisions 1 to 8 under **Decisions settled**, not yet reviewed by the user; decision 9 is the user's.
 
 ## Work map
 
@@ -62,7 +62,7 @@ None.
 ## Facts
 
 **The API.**
-- `scripts/lib/git-scene.ts`: `defineScenes(module, scenes)` gives a `SceneSet`; a `Scene` has `repo?` (`testRepo`'s options; `null` for a folder that is no repo), `setup?(s: SceneSetup)` with `{ root, git(...args): string, write(files), commit(files, message?) }`, `run(c: SceneContext)` with `{ root, git, gitRaw, gitInput, clean: { git, gitRaw, gitInput } }`, and `vary?: { pattern, as, why }[]`. Also `RecordedCall`, `Recording`, `ROOT_MARK` (`<root>`), `TMP_MARK` (`<tmp>`), `SCENES_DIR`, `ANSWERS_DIR`, `recordCommand(module)`, `sceneHash`, `readRecording`, `recordingText`, `callLine`, `staleRecordings(scenesDir?, answersDir?)`.
+- `scripts/lib/git-scene.ts`: `defineScenes(module, scenes)` gives a `SceneSet`; a `Scene` has `repo?` (`testRepo`'s options; `null` for a folder that is no repo), `setup?(s: SceneSetup)` with `{ root, git(...args): string, write(files), commit(files, message?) }`, `run(c: SceneContext)` with `{ root, git, gitRaw, gitInput, clean: { git, gitRaw, gitInput } }`, `vary?: { pattern, as, why }[]`, and `ignore?: { path, why }[]` (paths neither the snapshot nor a call's tree hash reads). Also `RecordedCall` (with `tree`, the hash of the files on disk just before the call), `treeFiles(root, ignore, norm)`, `filesHash(files)`, `Recording`, `ROOT_MARK` (`<root>`), `TMP_MARK` (`<tmp>`), `SCENES_DIR`, `ANSWERS_DIR`, `recordCommand(module)`, `sceneHash`, `readRecording`, `recordingText`, `callLine`, `staleRecordings(scenesDir?, answersDir?)`.
 - `scripts/lib/git-record.ts`: `RECORD_DATES` (2026-01-01, author and committer), `gitVersion()`, `recordScene(scene)`, `recordScenes(set, sceneText, version?)`, `compareRecordings(module, recorded, fresh)`, `sceneModules(dir?)`, `recordModules(modules, check, dirs?)`.
 - `scripts/lib/git-replay.ts`: `replay(set, name, recording?)` gives `{ result, root }`.
 - A scene file is `scripts/lib/git-scenes/<module>.ts` and exports `SCENES`, whose `module` is the file's base name; `record-git` refuses one that does not. Its fixtures live in it, and a test imports them from it.
@@ -74,11 +74,13 @@ None.
 - `main-commit`: `onlyItsPaths` (the old real test, now with the commit's contents read back through recorded `git show`), `deletes`, `busy` (a real `.git/index.lock`, removed at the second pause), `refused` (a real `pre-commit` hook that exits 1; the index read before and after through recorded `git ls-files -s`).
 - `backlog-areas`: `measure` (14 patch cases, each a branch `run/<case>` off a `base/<case>` that holds its prep commit; every hand-written `git log -p` text is gone, and every expected weight held on real git's patches), `alpha` (the old real test, also feeding `doneAreasLines` and the weights the mocked `alphaGit` answered).
 - Git processes, each file run alone under a logging `git` first on `PATH` (`tmp/scratch/git-log-bin/git` in the main checkout appends each call's arguments to `$GIT_LOG_FILE`, then runs the real git): before, `run-queue-dirty.test.ts` 9, `main-commit.test.ts` 14, `backlog-areas.test.ts` 13 (36); after, 0, 0, 0, and the new `git-record.test.ts` 10, `git-replay.test.ts` 0, `git-answers.test.ts` 0.
+- A change to the files a module writes is caught too, with its git calls unchanged: with `commitFiles` writing `${w.text}!`, `main-commit.test.ts` fails with `call 3: git add --all -- a.md dir/new.md (in <root>): the files on disk differ from those git answered it on`.
 - A module change is caught as the story means: with `-z` dropped from `statusEntries`'s `git status`, `run-queue-dirty.test.ts` fails with `call 1: [gitRaw] git status --porcelain=v1 (in <root>), where the recording has [gitRaw] git status --porcelain=v1 -z (in <root>); if the module's git commands changed, run npm run record-git -- run-queue-dirty`.
 
 **For C6.**
 - A scene's repo is a `testRepo` only. A module tested on `testClone` or `testBareRepo` needs a scene option for an `origin`, and its folder a placeholder of its own (its name is random), added to `recordScene`, `replay` and their tests: `git-record.ts`, `git-replay.ts` and `git-scene.ts` reopen for it, under **Incidents**.
 - The tree snapshot reads every file as UTF-8 text; a module whose setup leaves a binary file (a SQLite store) needs it written in the run instead, as `backlog-areas`'s `alpha` seeds its store in its run.
+- A scene whose run leaves files that differ from run to run (a SQLite store, a timestamp) names their folder under `ignore`, with why, as `backlog-areas`'s `alpha` ignores `tmp`; otherwise its replay fails on the files.
 - A module that catches git's errors (`mergeOverlap`) would hide a mismatch; replay throws the first mismatch again after the run, so the failure still names the call.
 
 ## Decisions settled
@@ -91,3 +93,4 @@ None.
 6. **Replay throws the first mismatch again after the run** (code shape, agent, high confidence), since a module that catches git's errors turns it into a result of its own.
 7. **A vary rule is checked after the root and temp placeholders** (code shape, agent, high confidence), so a rule written against `<root>` is refused when it would hide a whole output.
 8. **The recorder's test pins the fixed-date commit id rather than recording twice** (test layout, agent, high confidence): the id is fixed by `RECORD_DATES`, and a second recording cost 6 git processes.
+9. **Each recorded call keeps a hash of the working tree's files just before it, and replay fails when the files differ** (code shape, user, 2026-12-13): an answer holds only for the files git saw, so a module that writes other text with the same git calls fails instead of being answered from the old state. `.git` and a scene's `ignore` paths are left out.
