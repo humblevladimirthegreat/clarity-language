@@ -5,10 +5,17 @@ import { CliRefusal } from "../../src/define-cli.mjs";
 import { parseArgs } from "./run-queue-args.ts";
 
 describe("run-queue args", () => {
-  it("--parallel takes 1 to 5 and nothing else", () => {
+  it("--parallel takes 1 to 5 and nothing else; no flag, no key", () => {
+    assert.deepEqual(parseArgs([]), { mode: "run", resume: false });
     for (const n of [1, 2, 3, 4, 5]) assert.equal(parseArgs(["--parallel", String(n)]).parallel, n);
-    assert.equal("parallel" in parseArgs([]), false, "no flag, no key");
     for (const word of ["0", "6", "two"]) assert.throws(() => parseArgs(["--parallel", word]), { name: "Error", message: `--parallel wants 1, 2, 3, 4 or 5, not "${word}"` });
+  });
+
+  it("--fable-override and --no-fable-override set fableOverride, the later one winning", () => {
+    assert.equal(parseArgs(["--fable-override"]).fableOverride, true);
+    assert.equal(parseArgs(["--no-fable-override"]).fableOverride, false);
+    assert.equal(parseArgs(["--fable-override", "--no-fable-override"]).fableOverride, false);
+    assert.equal(parseArgs(["--no-fable-override", "--fable-override"]).fableOverride, true);
   });
 
   it("each number or time flag refuses a value it cannot read, naming what it wanted", () => {
@@ -20,22 +27,10 @@ describe("run-queue args", () => {
       [["--owner", "fable"], /^--owner wants MODEL\/EFFORT, such as opus\/high, not "fable"$/],
       [["--checker", "opus/high/x"], /^--checker wants MODEL\/EFFORT/],
       [["--stop-at", "25:00"], /^--stop-at wants a local time of day, HH:MM \(24-hour\), not "25:00"$/],
+      [["--stop-at", "7h"], /^--stop-at wants a local time of day, HH:MM \(24-hour\), not "7h"$/],
     ];
     for (const [argv, message] of refusals) assert.throws(() => parseArgs(argv), (e: unknown) => e instanceof CliRefusal && message.test(e.message), argv.join(" "));
-    assert.deepEqual(parseArgs(["--ceiling", "80", "--stories", "3"]), { mode: "run", resume: false, ceiling: 80, stories: 3 });
-  });
-
-  it("--fable-override and --no-fable-override set fableOverride, the later one winning", () => {
-    assert.equal(parseArgs(["--fable-override"]).fableOverride, true);
-    assert.equal(parseArgs(["--no-fable-override"]).fableOverride, false);
-    assert.equal("fableOverride" in parseArgs([]), false, "no flag, no key");
-    assert.equal(parseArgs(["--fable-override", "--no-fable-override"]).fableOverride, false);
-    assert.equal(parseArgs(["--no-fable-override", "--fable-override"]).fableOverride, true);
-  });
-
-  it("--stop-at takes HH:MM and refuses anything else", () => {
-    assert.deepEqual(parseArgs(["--stop-at", "07:30"]), { mode: "run", resume: false, stopAt: "07:30" });
-    assert.throws(() => parseArgs(["--stop-at", "7h"]), /^Error: --stop-at wants a local time of day, HH:MM \(24-hour\), not "7h"$/);
+    assert.deepEqual(parseArgs(["--ceiling", "80", "--stories", "3", "--stop-at", "07:30"]), { mode: "run", resume: false, ceiling: 80, stories: 3, stopAt: "07:30" });
   });
 
   it("--stop takes its when and, after after-story, a story id, right after it", () => {

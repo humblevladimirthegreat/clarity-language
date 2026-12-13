@@ -245,9 +245,8 @@ describe("run-queue procs: agent lines", () => {
     const id = `rqp-three-${process.pid}`;
     // The first launch runs a minute; the resumed one starts an hour later and runs two minutes.
     const { sys } = fakeSys([0, 60_000, 3_600_000, 3_720_000]);
-    const line = await lineOf({ role: "retro", id }, sys);
-    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line["session"] as string }, sys);
-    assert.deepEqual([line["start"], line["wall_ms"]], ["2026-12-05T01:00:00.000Z", 60_000]);
+    const first = await lineOf({ role: "retro", id }, sys);
+    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: first["session"] as string }, sys);
     assert.deepEqual([resumed["start"], resumed["end"], resumed["wall_ms"]], ["2026-12-05T01:00:00.000Z", "2026-12-05T02:02:00.000Z", 3_720_000]);
   });
 

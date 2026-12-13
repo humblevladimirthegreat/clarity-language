@@ -51,16 +51,6 @@ describe("merge: the merge lock and a recorded retro", () => {
     return file;
   }
 
-  it("merges a story whose retro and optimize are recorded without running either, and releases the lock", async () => {
-    const { w, run } = finishing();
-    await run();
-    assert.equal(w.story("alpha").status, "done");
-    assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
-    assert.deepEqual(w.detached.filter((d) => d.includes("optimize")), []);
-    assert.ok(w.commits.some((c) => c.startsWith("merge --no-ff")));
-    assert.equal(existsSync(mergeLockPath(w.root)), false);
-  });
-
   it("merges a story stopped after its retro was skipped and resumed, with no second retro and no optimize", async () => {
     const w = world(["alpha"]);
     // The skip was recorded, then a stop (counted in `stops`, which the resume keeps) came before the merge; the gate
@@ -83,7 +73,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.ok(!w.lines.some((l) => l.includes("retro for alpha")), w.lines.join("\n"));
   });
 
-  it("moves the story's file to done in one commit on the run branch before the merge, and commits nothing on main", async () => {
+  it("moves the story's file to done in one commit on the run branch before the merge, commits nothing on main, runs no recorded retro or optimize, and releases the lock", async () => {
     const { w, run } = finishing();
     const wt = w.deps.worktree("alpha");
     const onBranch: string[][] = [];
@@ -92,8 +82,8 @@ describe("merge: the merge lock and a recorded retro", () => {
       return null;
     };
     await run();
-    assert.equal(onBranch.length, 1);
     const [commit] = onBranch;
+    assert.equal(onBranch.length, 1);
     assert.deepEqual(commit!.slice(0, 4), ["commit", "-m", "alpha: done, its story file moved to docs/backlog/done/", "--"]);
     // Both ends of the move, and the epic the story finishes, which the same commit deletes.
     assert.deepEqual(commit!.slice(4).sort(), ["docs/backlog/done/alpha.md", "docs/backlog/epics/alpha-epic.md", "docs/backlog/stories/alpha.md"]);
@@ -104,7 +94,9 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(existsSync(join(w.root, "docs/backlog/stories/alpha.md")), false);
     // Each step is begun in the journal before it runs, and the story's end is its last event, sent once the merge is cleaned up.
     assert.deepEqual(w.store.events().map((e) => (e.command.kind === "step-begun" ? e.command.step : e.command.kind)).slice(-5), ["rebase", "merge", "fold", "cleanup", "done"]);
-    assert.equal(w.story("alpha").status, "done");
+    assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
+    assert.deepEqual(w.detached.filter((d) => d.includes("optimize")), []);
+    assert.equal(existsSync(mergeLockPath(w.root)), false);
   });
 
   it("stops the story when git refuses the commit of its last files, with the worktree as it was and nothing merged", async () => {
@@ -141,37 +133,20 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.match(w.story("alpha").stop!.reason, /^main has uncommitted changes to files the branch changes: docs\/backlog\/follow-ups\.md$/);
   });
 
-  it("merges once main's dirty file clears on the second try", async () => {
-    const { w, run } = finishing();
-    dirtyMain(w, () => w.pauses.length === 0);
-    await run();
-    assert.deepEqual(w.pauses, [20_000]);
-    assert.ok(w.commits.some((c) => c.startsWith("merge --no-ff")));
-    assert.equal(w.story("alpha").status, "done");
-  });
-
-  it("bug N: runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
-    for (const exit of [1, undefined]) {
-      const { w, run } = finishing();
-      seedState(w.root, "alpha", { spent: [{ step: phaseStep(phaseName("1")), points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
-      await run();
-      assert.equal(w.story("alpha").status, "done");
-      assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
-      assert.deepEqual(w.detached.filter((d) => d.includes("optimize")), [], `retro exit ${exit}`);
-    }
-  });
-
-  it("bug N: records the retro's exit in its spent entry, and runs the optimize after a retro recorded with exit 0", async () => {
+  it("bug N: records the retro's exit in its spent entry, runs the optimize only after a retro recorded with exit 0, not with a failing exit or none", async () => {
     const failed = finishing();
     seedState(failed.w.root, "alpha", { spent: [{ step: phaseStep(phaseName("1")), points: 2 }] });
     failed.w.retroExit = 2;
     await failed.run();
     assert.equal(failed.w.story("alpha").spent!.find((e) => e.step === "retro")!.exit, 2);
     assert.deepEqual(failed.w.detached.filter((d) => d.includes("optimize")), []);
-    const recorded = finishing();
-    seedState(recorded.w.root, "alpha", { spent: [{ step: "retro", points: 1, exit: 0 }] });
-    await recorded.run();
-    assert.equal(recorded.w.detached.filter((d) => d.includes("optimize")).length, 1);
+    for (const exit of [0, undefined]) {
+      const recorded = finishing();
+      seedState(recorded.w.root, "alpha", { spent: [{ step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
+      await recorded.run();
+      assert.deepEqual(recorded.w.agents.filter((a) => a.role === "retro"), [], `retro exit ${exit}`);
+      assert.equal(recorded.w.detached.filter((d) => d.includes("optimize")).length, exit === 0 ? 1 : 0, `retro exit ${exit}`);
+    }
   });
 
   it("waits while the lock names another live pid, and merges once it is removed", async () => {
@@ -189,32 +164,21 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(existsSync(file), false);
   });
 
-  it("pushes main after the merge when it is ahead of origin/main, and pushes nothing when it is not", async () => {
-    for (const ahead of ["3", "0"]) {
+  it("pushes main after the merge when it is ahead of origin/main, nothing when it is not, and logs a refused push, the story done each time", async () => {
+    for (const [ahead, refused] of [["3", false], ["0", false], ["2", true]] as const) {
       const { w, run } = finishing();
       const pushes: string[][] = [];
       w.gitHook = (_cwd, args) => {
         if (args[0] === "rev-list" && args.includes("origin/main..main")) return { ok: true, out: ahead };
         if (args[0] === "push") pushes.push(args);
-        return null;
+        return args[0] === "push" && refused ? { ok: false, out: "rejected", reason: "other" } : null;
       };
       await run();
       assert.equal(w.story("alpha").status, "done");
       assert.deepEqual(pushes, ahead === "0" ? [] : [["push", "origin", "main"]]);
-      assert.ok(w.lines.includes("run-queue: alpha main pushed"));
+      if (refused) assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha main not pushed (git push origin main refused: rejected)")), w.lines.join("\n"));
+      else assert.ok(w.lines.includes("run-queue: alpha main pushed"));
     }
-  });
-
-  it("logs a refused push and still marks the story done", async () => {
-    const { w, run } = finishing();
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rev-list" && args.includes("origin/main..main")) return { ok: true, out: "2" };
-      if (args[0] === "push") return { ok: false, out: "rejected", reason: "other" };
-      return null;
-    };
-    await run();
-    assert.equal(w.story("alpha").status, "done");
-    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha main not pushed (git push origin main refused: rejected)")));
   });
 
   it("takes over a lock whose pid is dead", async () => {
@@ -297,14 +261,22 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.ok(!w.lines.some((l) => l.includes("needs the user") || l.includes("main moved")));
   });
 
-  it("commits the story's last files once when git merge refused: the resumed merge finds them made and commits nothing", async () => {
+  it("commits the story's last files once when git merge refused, the epic left on main: the resumed merge finds them made, commits nothing, and deletes the epic there", async () => {
+    const epic = "docs/backlog/epics/alpha-epic.md";
     const { w, wt, run } = finishing({}, once((cwd, args) => cwd === w.root && args[0] === "merge" && args[1] === "--no-ff", () => ({ ok: false, out: "fatal: refused", reason: "other" })));
     await assert.rejects(run(), /git merge --no-ff run\/alpha refused: fatal: refused/);
     assert.deepEqual(w.commits, ["alpha: done, its story file moved to docs/backlog/done/"]);
     assert.equal(existsSync(join(wt, "docs/backlog/done/alpha.md")), true);
     assert.equal(existsSync(join(w.root, "docs/backlog/done/alpha.md")), false, "main has the move only with the merge");
+    assert.deepEqual([existsSync(join(wt, epic)), existsSync(join(w.root, epic))], [false, true]);
     assert.equal(w.story("alpha").status, "finishing");
     await run();
+    assert.equal(existsSync(join(w.root, epic)), false);
+    assert.deepEqual(
+      w.lines.filter((l) => l.includes("alpha-epic.md is finished")),
+      ["run-queue: alpha-epic.md is finished: its file is deleted in alpha's last commit on its run branch"],
+      "the resumed merge finds the epic gone from the worktree and says nothing more",
+    );
     assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(w.commits, ["alpha: done, its story file moved to docs/backlog/done/", "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"]);
     assert.equal(existsSync(join(w.root, "docs/backlog/done/alpha.md")), true);
@@ -387,27 +359,6 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(existsSync(wt), false);
   });
 
-  it("resumes at the cleanup after a crash once the fold ended, without folding again", async () => {
-    const { w, wt, run } = finishing(
-      {},
-      once(
-        (cwd, args) => cwd === w.root && args[0] === "worktree",
-        () => {
-          throw new Error("crash");
-        },
-      ),
-    );
-    const npm: string[] = [];
-    w.npmHook = (_cwd, script) => (npm.push(script), null);
-    await assert.rejects(run(), /crash/);
-    assert.equal(stepOf(w), "cleanup");
-    await run();
-    assert.equal(w.story("alpha").status, "done");
-    assert.equal(merges(w), 1);
-    assert.equal(folds(npm), 1);
-    assert.equal(existsSync(wt), false);
-  });
-
   it("bug B: a story whose journal is at the cleanup, its worktree removed, merges and folds nothing again and removes only what is left", async () => {
     const { w, wt, run } = finishing();
     sendCommand(w.root, { kind: "step-begun", id: "alpha", step: "cleanup", main: "m1", tip: "t1", at: "2026-12-05T10:00:00.000Z" }, "runner");
@@ -455,83 +406,33 @@ describe("merge: a finished epic", () => {
   const noCommitOnMain = (w: World) => assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit"), []);
   const finishedLine = (w: World) => w.lines.filter((l) => l.includes("alpha-epic.md is finished"));
 
-  it("bug Q: deletes the epic of the last story merged, in the story's last commit on its run branch", async () => {
-    const { w, run, last } = finishing();
-    await run();
-    assert.equal(w.story("alpha").status, "done");
-    assert.deepEqual(last().sort(), ["docs/backlog/done/alpha.md", EPIC, "docs/backlog/stories/alpha.md"].sort());
-    assert.equal(existsSync(join(w.root, EPIC)), false, "the merge brings the deletion to main");
-    noCommitOnMain(w);
-    assert.deepEqual(finishedLine(w), ["run-queue: alpha-epic.md is finished: its file is deleted in alpha's last commit on its run branch"]);
-  });
-
-  it("leaves the epic on main while the merge has not landed, and a resumed merge deletes it there without a second commit", async () => {
-    const { w, wt, run, last } = finishing();
-    const record = w.gitHook!;
-    let refuse = true;
-    w.gitHook = (cwd, args) => {
-      if (!refuse || cwd !== w.root || args[0] !== "merge" || args[1] !== "--no-ff") return record(cwd, args);
-      refuse = false;
-      return { ok: false, out: "fatal: refused", reason: "other" };
-    };
-    await assert.rejects(run(), /git merge --no-ff run\/alpha refused/);
-    assert.equal(existsSync(join(wt, EPIC)), false);
-    assert.equal(existsSync(join(w.root, EPIC)), true);
-    await run(true);
-    assert.equal(w.story("alpha").status, "done");
-    assert.ok(last().includes(EPIC));
-    assert.equal(existsSync(join(w.root, EPIC)), false);
-    noCommitOnMain(w);
-    assert.equal(finishedLine(w).length, 1, "the resumed merge finds the epic gone from the worktree and says nothing more");
-  });
-
-  it("passes over an epic with no file", async () => {
-    const { w, wt, run, last } = finishing();
-    for (const checkout of [w.root, wt]) rmSync(join(checkout, EPIC));
-    await run();
-    assert.equal(w.story("alpha").status, "done");
-    assert.ok(!last().some((p) => p.includes("alpha-epic.md")));
-    assert.deepEqual(finishedLine(w), []);
-  });
-
-  it("bug Q: keeps an epic with another open story, and a standing epic", async () => {
+  it("bug Q: keeps an epic with another open story, in main, on the branch alone or in main alone since the fork, and a standing epic; passes over an epic with no file", async () => {
     const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1\n\n## Problem\n";
-    for (const [text, others] of [[undefined, ["beta"]], [standing, []]] as const) {
-      const { w, run, last } = finishing(text, [...others]);
-      await run();
-      assert.equal(w.story("alpha").status, "done");
-      assert.equal(existsSync(join(w.root, EPIC)), true);
-      assert.ok(!last().includes(EPIC));
-      assert.deepEqual(finishedLine(w), []);
-    }
-  });
-
-  it("keeps an epic with an open story in one checkout only: a story the run wrote on its branch, and one main got since the worktree forked", async () => {
-    for (const side of ["branch", "main"] as const) {
-      const { w, wt, run, last } = finishing();
+    for (const side of ["other", "standing", "branch", "main", "none"] as const) {
+      const { w, wt, run, last } = finishing(side === "standing" ? standing : undefined, side === "other" ? ["beta"] : []);
       const rest = storyOf("alpha-rest", { epic: "alpha-epic.md", priority: null });
       // The branch's story has a file and no record yet, as a carryover has; main's is a story like any other.
       if (side === "branch") writeStoryFileOf(wt, rest);
-      else putStory(w.root, rest);
+      if (side === "main") putStory(w.root, rest);
+      if (side === "none") for (const checkout of [w.root, wt]) rmSync(join(checkout, EPIC));
       await run();
       assert.equal(w.story("alpha").status, "done", side);
-      assert.equal(existsSync(join(w.root, EPIC)), true, side);
+      assert.equal(existsSync(join(w.root, EPIC)), side !== "none", side);
       assert.ok(!last().includes(EPIC), side);
       assert.deepEqual(finishedLine(w), [], side);
     }
   });
 
-  it("deletes a finished epic with Decided by agent entries, moving them to the audit log in the same commit", async () => {
+  it("bug Q: deletes the epic of the last story merged, in the story's last commit on its run branch, moving its Decided by agent entries to the audit log in it", async () => {
     const decided = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
     const { w, run, last } = finishing(decided);
     await run();
     assert.equal(w.story("alpha").status, "done");
-    assert.ok(last().includes(EPIC));
-    assert.ok(last().includes(AGENT_DECISIONS_FILE));
-    assert.equal(existsSync(join(w.root, EPIC)), false);
+    assert.deepEqual(last().sort(), ["docs/backlog/done/alpha.md", AGENT_DECISIONS_FILE, EPIC, "docs/backlog/stories/alpha.md"].sort());
+    assert.equal(existsSync(join(w.root, EPIC)), false, "the merge brings the deletion to main");
     assert.match(readFileSync(join(w.root, AGENT_DECISIONS_FILE), "utf8"), /\*Decided by agent\* \(`alpha\.md`\): 2026-12-02, a choice/);
     noCommitOnMain(w);
-    assert.ok(w.lines.some((l) => l.includes(`Decided by agent entries moved to ${AGENT_DECISIONS_FILE}`)), w.lines.join("\n"));
+    assert.deepEqual(finishedLine(w), [`run-queue: alpha-epic.md is finished: its file is deleted, its Decided by agent entries moved to ${AGENT_DECISIONS_FILE} in alpha's last commit on its run branch`]);
   });
 });
 

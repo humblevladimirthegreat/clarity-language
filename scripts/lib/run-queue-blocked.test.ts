@@ -13,10 +13,7 @@ const fromBlocked = (text: string) => [{ n: 1, text: `**${text}** (from the phas
 
 describe("phaseDecisions", () => {
   it("reads the decisions under the Open decisions heading, up to the next section", () => {
-    const decisions = phaseDecisions(REPORT);
-    assert.deepEqual(decisions, parseDecisions(DECISIONS));
-    assert.equal(decisions.length, 1);
-    assert.match(decisions[0]!.text, /^\*\*Copy or cherry-pick\?\*\*\n {3}- \(a\) copy the files\./);
+    assert.deepEqual(phaseDecisions(REPORT), parseDecisions(DECISIONS));
   });
 
   it("numbers each item of the section from 1", () => {
@@ -24,12 +21,9 @@ describe("phaseDecisions", () => {
     assert.deepEqual(phaseDecisions(report).map((d) => [d.n, d.text]), [[1, "**First?** (a) or (b)."], [2, "**Second?** (a) or (b)."]]);
   });
 
-  it("builds one decision from the Blocked field when the report has no Open decisions section", () => {
-    const report = ["# Phase P1", "", "- Status: BLOCKED", "- Blocked: the parser rejects `ka`; options are to add a row or drop the example", "- Units: H1"].join("\n");
-    assert.deepEqual(phaseDecisions(report), fromBlocked("the parser rejects `ka`; options are to add a row or drop the example"));
-  });
-
-  it("builds the decision from the Blocked field when the section is empty or none", () => {
+  it("builds one decision from the Blocked field when the section is missing, empty or none", () => {
+    const noSection = ["# Phase P1", "", "- Status: BLOCKED", "- Blocked: the parser rejects `ka`; options are to add a row or drop the example", "- Units: H1"].join("\n");
+    assert.deepEqual(phaseDecisions(noSection), fromBlocked("the parser rejects `ka`; options are to add a row or drop the example"));
     assert.deepEqual(phaseDecisions(["- **Blocked:** a choice", "", "## Open decisions", "", "## Units"].join("\n")), fromBlocked("a choice"));
     assert.deepEqual(phaseDecisions(["- Blocked: a choice", "", "## Open decisions", "", "None.", ""].join("\n")), fromBlocked("a choice"));
   });

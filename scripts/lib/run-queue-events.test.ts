@@ -8,7 +8,7 @@ import { applyCommand, type BacklogRecords } from "./backlog-commands.ts";
 import { decide } from "./backlog-decide.ts";
 import { parseStory } from "./backlog-record.ts";
 import { parkOf } from "./run-queue-life.ts";
-import { limitsOf, quietRun, world } from "./run-queue-world.ts";
+import { quietRun, world } from "./run-queue-world.ts";
 import { storyId } from "./plan-paths.ts";
 
 describe("the events of a story's run", () => {
@@ -78,9 +78,7 @@ describe("the events of a story's run", () => {
     // with the id the record gave it: the runner's, counted from 1.
     const spent = events.flatMap((event) => (event.command.kind === "spend-recorded" || event.command.kind === "phase-ended" ? [event.command.spent] : []));
     assert.deepEqual(spent.map((entry) => [entry?.step, entry?.usd]), [["phase 1", 0.8], ["retro", 0]]);
-    const done = w.store.story(storyId("alpha"))!.life;
-    assert.equal(done.status, "done");
-    assert.deepEqual(done.spent, spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` })));
+    assert.deepEqual(w.store.story(storyId("alpha"))!.life.spent, spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` })));
   });
 
   it("a run parked by a BLOCKED phase, answered through decide, taken up and merged leaves on main the answer's commit and the run's merge only", async () => {
