@@ -104,8 +104,8 @@ describe("run-story fire", () => {
     assert.match(String(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a" }, ownEnv)), /AGEBEN_ROUTINE_TOKEN/);
     assert.match(String(routineEnv(dir, {}, ownEnv)), /AGEBEN_ROUTINE_ID/);
     writeFileSync(join(dir, ".env"), "AGEBEN_ROUTINE_ID=from-file\nAGEBEN_ROUTINE_TOKEN=\"tok\"\n");
-    // The real lookup once: git names no main checkout for a folder outside a repo, so the folder's own .env is read.
-    assert.deepEqual(routineEnv(dir, {}), { id: "from-file", token: "tok" });
+    // The real lookup, git's main checkout or else the folder's own .env, is mainEnvFile's: unit-cap's scenes replay it.
+    assert.deepEqual(routineEnv(dir, {}, ownEnv), { id: "from-file", token: "tok" });
   });
 
   it("accepts only a story id with an optional ceiling under 100", () => {
