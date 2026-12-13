@@ -116,6 +116,9 @@ describe("test shards", () => {
       "last full npm test: 2.40 s, 4.0× the new alone time: set a target from it",
     ]);
     assert.match(compareLines(old, next, undefined).at(-1)!, /^not in the last full npm test's times/);
+    old.git = [12, 12, 12];
+    next.git = [0, 0];
+    assert.equal(compareLines(old, next, 2.4)[4], "git starts: 12 old, 0 new (median per run of the file)");
   });
 
   it("finds a flag that changes a run's process plan, in any of its spellings, and no other", () => {

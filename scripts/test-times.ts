@@ -3,7 +3,8 @@
  * record the test cost check holds a full run to (scripts/lib/test-cost.ts), lists the slowest single tests of the
  * last full run, or prints each area's tests (`--areas`).
  *
- * `--compare FILE` times FILE at a revision against the working copy instead, back to back.
+ * `--compare FILE` times FILE at a revision against the working copy instead, back to back; with `--git` it also counts
+ * each side's git starts through a logging `git` first on PATH.
  *
  * Reads the per-file seconds the last full `npm test` (or full build) left in tmp/logs/test-times-*.json.
  * A row changes only when its file's time moved by more than about a third, so a run on a busy
@@ -66,6 +67,10 @@ const cli = defineCli({
         "(FILE.compare-old.ts) so its relative imports resolve, and is deleted after; a test that reads its own path sees that name",
     },
     rev: { type: "string", value: "REV", help: "with --compare: the revision of the old copy (default HEAD)" },
+    git: {
+      type: "boolean",
+      help: "with --compare: also count each side's git starts, through a logging `git` first on PATH (its log path in\nTEST_TIMES_GIT_LOG, outside GIT_*, so a test that clears GIT_* keeps it)",
+    },
     runs: { type: "string", value: "N", check: isCount, help: "with --compare: the runs of each side (default 3)" },
     dir: {
       type: "string",
@@ -80,7 +85,18 @@ const cli = defineCli({
   },
 });
 
-function compare(file: string, rev: string, runs: number, run: GitRun = gitRaw): void {
+/** A directory holding a `git` that logs each start to $TEST_TIMES_GIT_LOG and runs the real one, for `--compare --git`. */
+function gitLogBin(): string {
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+  if (!real) cli.refuse("--git: no git on PATH");
+  const bin = tmpPath("state", "compare-git", "bin");
+  mkdirSync(bin, { recursive: true });
+  const quoted = `'${real.replaceAll("'", `'\\''`)}'`;
+  writeFileSync(join(bin, "git"), `#!/bin/sh\n[ -n "$TEST_TIMES_GIT_LOG" ] && echo "$*" >> "$TEST_TIMES_GIT_LOG"\nexec ${quoted} "$@"\n`, { mode: 0o755 });
+  return bin;
+}
+
+function compare(file: string, rev: string, runs: number, countGit = false, run: GitRun = gitRaw): void {
   const shown = run(REPO_ROOT, "show", `${rev}:${file}`);
   if (!shown.ok) cli.refuse(`git show ${rev}:${file}: ${shown.out}`);
   // A name no test pattern matches, so a full run never picks the copy up.
@@ -94,19 +110,23 @@ function compare(file: string, rev: string, runs: number, run: GitRun = gitRaw):
   mkdirSync(tmpPath("logs"), { recursive: true });
   writeFileSync(join(REPO_ROOT, copy), shown.out);
   const sides: Record<"old" | "new", CompareSide> = { old: { file: [], tests: new Map() }, new: { file: [], tests: new Map() } };
+  const gitLog = tmpPath("logs", "compare-git.log");
+  const gitEnv = countGit ? { PATH: `${gitLogBin()}:${process.env["PATH"] ?? ""}`, TEST_TIMES_GIT_LOG: gitLog } : {};
   try {
     for (let run = 0; run < runs; run++) {
       for (const side of run % 2 ? (["new", "old"] as const) : (["old", "new"] as const)) {
         const path = side === "old" ? copy : file;
         rmSync(out, { force: true });
+        if (countGit) writeFileSync(gitLog, "");
         const reporter = join(REPO_ROOT, "scripts", "lib", "test-times-reporter.mjs");
-        spawnSync(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", `--test-reporter=${reporter}`, `--test-reporter-destination=${out}`, path], { cwd: REPO_ROOT, stdio: "ignore", env: { ...process.env, CLAUDE_CODE_REMOTE: undefined } });
+        spawnSync(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", `--test-reporter=${reporter}`, `--test-reporter-destination=${out}`, path], { cwd: REPO_ROOT, stdio: "ignore", env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, ...gitEnv } });
         if (!existsSync(out)) {
           remove();
           console.error(`${path} left no times: run it with npm test -- ${path}`);
           process.exit(1);
         }
         addCompareRun(sides[side], path, JSON.parse(readFileSync(out, "utf8")));
+        if (countGit) (sides[side].git ??= []).push(readFileSync(gitLog, "utf8").split("\n").filter(Boolean).length);
       }
     }
   } finally {
@@ -137,11 +157,11 @@ function mainCheckoutTimes(): string[] {
 function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
-  if ((flags.rev ?? flags.runs) !== undefined && flags.compare === undefined) cli.refuse(`--rev and --runs go with --compare`);
+  if (((flags.rev ?? flags.runs) !== undefined || flags.git) && flags.compare === undefined) cli.refuse(`--rev, --runs and --git go with --compare`);
   const modes = [flags.compare !== undefined && "--compare", flags.tests !== undefined && "--tests", flags.areas && "--areas", (flags.write || flags["raise-record"]) && "--write"].filter(Boolean);
   if (modes.length > 1) cli.refuse(`${modes.join(" and ")} do not go together`);
   if (flags.dir !== undefined && flags.compare !== undefined) cli.refuse(`--dir does not go with --compare`);
-  if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3));
+  if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3), flags.git);
   const raise = flags["raise-record"];
   const write = flags.write || raise;
   const logsDir = flags.dir === undefined ? tmpPath("logs") : resolve(flags.dir);

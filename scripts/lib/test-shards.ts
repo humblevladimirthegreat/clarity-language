@@ -67,8 +67,8 @@ export function slowestTestLines(tests: ReadonlyMap<string, number>): string[] {
   return sorted.map(([key, seconds]) => `${String(Math.round(seconds * 1000)).padStart(7)} ms  ${key}`);
 }
 
-/** One side of `npm run test-times -- --compare`: the file's seconds in each run, and each test's, by name. */
-export type CompareSide = { file: number[]; tests: Map<string, number[]> };
+/** One side of `npm run test-times -- --compare`: the file's seconds in each run, each test's by name, and with `--git` the git starts of each run. */
+export type CompareSide = { file: number[]; tests: Map<string, number[]>; git?: number[] };
 
 /** Adds one run's report from test-times-reporter.mjs for the test file at `path` to `side`. */
 export function addCompareRun(side: CompareSide, path: string, report: { files: Record<string, number>; tests: Record<string, number> }): void {
@@ -94,6 +94,7 @@ export function compareLines(old: CompareSide, next: CompareSide, fullSeconds: n
   const lines = ["  old ms   new ms  test", ...names.sort((a, b) => key(b) - key(a)).map((name) => `${ms(old.tests.get(name))} ${ms(next.tests.get(name))}  ${name}`)];
   const alone = median(next.file);
   lines.push(`file: ${median(old.file).toFixed(2)} s old, ${alone.toFixed(2)} s new, alone (median of ${next.file.length} runs each, alternating)`);
+  if (old.git?.length || next.git?.length) lines.push(`git starts: ${median(old.git ?? [])} old, ${median(next.git ?? [])} new (median per run of the file)`);
   if (fullSeconds === undefined) lines.push("not in the last full npm test's times: set a target from a full run's seconds, not from alone times");
   else lines.push(`last full npm test: ${fullSeconds.toFixed(2)} s, ${(fullSeconds / Math.max(alone, 0.001)).toFixed(1)}× the new alone time: set a target from it`);
   return lines;
