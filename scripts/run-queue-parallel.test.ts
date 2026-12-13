@@ -2,24 +2,21 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
 import { refillFileFront } from "./lib/backlog-standing.ts";
-import { EPICS_DIR, PLANS_ACTIVE_DIR, phaseName, storyId } from "./lib/plan-paths.ts";
+import { EPICS_DIR, phaseName, storyId } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
-import { handoffWith, limitsOf, pending, putRun, storyOf, until, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
+import { limitsOf, pending, putRun, storyOf, until, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 import { seedCloud, seedSessionBuild, seedState } from "./lib/backlog-store-seed.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
-
-/** Lone story `id`, with a Design authority line and the one Definition of Done item its handoff check needs. */
-function loneOf(id: string, front: Partial<Story> = {}): Story {
-  return storyOf(id, { epic: null, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n\n## Definition of Done\n\n- ${id} is done.\n`, ...front });
-}
+import { replayAsync } from "./lib/git-replay.ts";
+import { gitLines, loneOf, mapPaths, PAGE, RUNNER_FILE, SCENES, SHARED } from "./lib/git-scenes/run-queue-parallel.ts";
 
 /** Adds lone story `id` (`loneOf`) to the world's backlog at `priority`. */
 function addLone(w: World, id: string, priority: number | null): void {
@@ -53,64 +50,6 @@ function mergedAlone(w: World, id: string, others: string[]): void {
   const from_ = own.findIndex((c) => c.kind === "step-begun" && c.step === "rebase");
   const steps = own.slice(from_).map((c) => (c.kind === "step-begun" ? c.step : c.kind));
   assert.deepEqual(steps, ["rebase", "merge", "fold", "cleanup", "done"]);
-}
-
-/** Story `id`'s handoff of phase `phase` whose work map names `paths`, as `handoffWith` writes it otherwise. */
-function handoffMapping(id: string, phase: string, paths: string[]): string {
-  const map = paths.length ? paths.map((p) => `- \`${p}\``).join("\n") : "- none";
-  return handoffWith(id, phase).replace("## Work map\n\n- none", `## Work map\n\n${map}`);
-}
-
-/**
- * Gives each story of `paths` a work map naming its paths: its phase owner writes the handoff with the map as its
- * phase begins, as preflight maps the story first, and again as it hands off. A later slot's footprint check then
- * finds the map in the run worktree of a story whose phase still runs.
- */
-function mapPaths(w: World, paths: Record<string, string[]>): void {
-  w.handoffHook = (id, phase) => (paths[id] ? handoffMapping(id, phase, paths[id]) : null);
-  const { phase } = w.deps;
-  w.deps.phase = async (cwd, id, name, launch) => {
-    if (paths[id]) {
-      const file = join(cwd, PLANS_ACTIVE_DIR, `${id}.md`);
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, handoffMapping(id, name, paths[id]));
-    }
-    return phase(cwd, id, name, launch);
-  };
-}
-
-/**
- * Runs `one` and `two`, each mapping its own paths, `one`'s first phase gated: `two`'s first phase hands off, and the
- * footprint check holds it for `one` before its second. Returns the world and the hold's reason.
- */
-async function heldRun(paths: Record<"one" | "two", string[]>): Promise<{ w: World; why: string | undefined }> {
-  const w = parallelWorld(["one", "two"]);
-  mapPaths(w, paths);
-  const git: string[] = [];
-  const merge = "main merge --no-ff --no-edit -m one: merge run/one run/one";
-  w.gitHook = (cwd, args) => {
-    git.push(`${cwd === w.root ? "main" : cwd.slice(w.root.length + 1)} ${args.join(" ")}`);
-    // Main moves under two once one merges, until two's branch is rebased onto it.
-    const moved = git.includes(merge) && !git.includes("wt/two rebase main");
-    return moved && args.join(" ") === "merge-base --is-ancestor main run/two" ? { ok: false, out: "", reason: "other" } : null;
-  };
-  const release = w.gate("one", "1");
-  const run = new QueueRun(w.deps, { resume: false }).run();
-  await until(() => w.story("two").held !== undefined);
-  const why = w.story("two").held?.why;
-  assert.equal(w.story("two").held?.by, "one");
-  assert.equal(w.story("two").status, "running");
-  assert.deepEqual(w.started, ["one:1", "two:1"], "two waits for one before its second phase");
-  release();
-  assert.equal(await run, 0, w.lines.join("\n"));
-  assert.deepEqual(w.merges, ["one", "two"]);
-  assert.equal(w.story("two").held, undefined, "the hold is cleared");
-  const merged = git.indexOf(merge);
-  const rebase = git.indexOf("wt/two rebase main");
-  assert.ok(merged >= 0 && rebase > merged, git.join("\n"));
-  const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
-  assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase 2 (cap 6) starts")), w.lines.join("\n"));
-  return { w, why };
 }
 
 /** Makes story `id`'s first phase wait until `ready` holds before it runs, so the stories started before it are under way. */
@@ -371,43 +310,25 @@ describe("run-queue parallel slots", () => {
   });
 
   it("does not reload on a merge that changes the runner's code at parallel 2, logs the skip and notes the code as stale", async () => {
-    const w = parallelWorld(["one", "two", "three"]);
-    let diffs = 0;
-    w.gitHook = (_cwd, args) =>
-      args[0] === "rev-parse" && args[1] === "HEAD"
-        ? { ok: true, out: "abc123\n" }
-        : args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1"
-          ? { ok: true, out: diffs++ === 0 ? "scripts/lib/runner-lock.ts\0docs/x.md\0" : "docs/x.md\0" }
-          : null;
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.merges.includes("one"));
-    await until(() => w.merges.includes("three"));
-    assert.ok(await pending(run), "the run waits for two's running phase");
-    assert.deepEqual(w.phases.filter((p) => p.startsWith("two:")), [], "two's gated phase has not ended");
-    releaseTwo();
-    assert.equal(await run, 0, w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "reloadSkip");
+    const { w } = r;
+    assert.ok(r.waits, "the run waits for two's running phase");
+    assert.deepEqual(r.twoPhases, [], "two's gated phase has not ended");
+    assert.equal(r.exit, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one", "three", "two"]);
-    const skip = "run-queue: one changed the runner's code (scripts/lib/runner-lock.ts); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)";
+    const skip = `run-queue: one changed the runner's code (${RUNNER_FILE}); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)`;
     assert.equal(w.lines.filter((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: ") === skip).length, 1, w.lines.join("\n"));
     assert.ok(!w.lines.some((l) => l.includes("reload after")), w.lines.join("\n"));
-    assert.deepEqual(w.staleMarks, ["one scripts/lib/runner-lock.ts"]);
+    assert.deepEqual(w.staleMarks, [`one ${RUNNER_FILE}`]);
   });
 
   it("logs once why a free slot starts no story while a flagged story's reload waits for the other slot", async () => {
-    const w = parallelWorld(["one", "two", "three"]);
-    putStory(w.root, loneOf("one", { priority: 1, reload: true }));
-    w.gitHook = (_cwd, args) =>
-      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\0" } : null;
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.merges.includes("one"));
+    const { result: r } = await replayAsync(SCENES, "reloadHold");
+    const { w } = r;
     const hold = /^run-queue: a slot is free, but no story starts beside two: reload asked by runner \(story flag: one\) at .*; the runner reloads at their next phase$/;
-    await until(() => w.lines.some((l) => hold.test(l)));
-    assert.ok(w.lines.some((l) => l.endsWith(" one asks the runner to reload: story flag; the merge changed scripts/lib/runner-lock.ts")), w.lines.join("\n"));
-    assert.ok(await pending(run), "the run waits for two's running phase");
-    releaseTwo();
-    assert.equal(await run, RELOAD_EXIT);
+    assert.ok(w.lines.some((l) => l.endsWith(` one asks the runner to reload: story flag; the merge changed ${RUNNER_FILE}`)), w.lines.join("\n"));
+    assert.ok(r.waits, "the run waits for two's running phase");
+    assert.equal(r.exit, RELOAD_EXIT);
     assert.equal(w.lines.filter((l) => hold.test(l)).length, 1, "the hold is logged once");
     assert.ok(!w.phases.includes("two:2"), "two is set down at its next phase boundary");
     assert.equal(w.story("three").status, "todo", "three never started");
@@ -468,9 +389,18 @@ describe("run-queue parallel slots", () => {
   });
 
   it("holds a second story whose footprint overlaps the first's after its first phase, a shared hub too, and runs its next after the first merges and a rebase", async () => {
-    const { w, why } = await heldRun({ one: ["scripts/a.ts", "scripts/shared.ts", "data/lexicon-published.csv"], two: ["scripts/shared.ts", "data/lexicon-compounds.csv"] });
-    assert.equal(why, "footprint");
+    const { result: r } = await replayAsync(SCENES, "footprint");
+    const { w } = r;
+    assert.deepEqual(r.held, { held: { by: "one", paths: ["data/lexicon-*.csv", "scripts/shared.ts"], why: "footprint", at: "2026-12-05" }, status: "running", started: ["one:1", "two:1"] }, "two waits for one before its second phase");
     assert.ok(w.lines.includes("run-queue: [two] two held for one: data/lexicon-*.csv, scripts/shared.ts"), w.lines.join("\n"));
+    assert.equal(r.exit, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "two"]);
+    assert.equal(w.story("two").held, undefined, "the hold is cleared");
+    const git = gitLines(w);
+    const merged = git.indexOf("main merge --no-ff --no-edit -m one: merge run/one run/one");
+    assert.ok(merged >= 0 && git.indexOf("wt/two rebase main") > merged, git.join("\n"));
+    const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
+    assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase 2 (cap 6) starts")), w.lines.join("\n"));
   });
 
   it("holds a third story for the first when its footprint overlaps the first's alone, while the second runs on", async () => {
@@ -540,20 +470,13 @@ describe("run-queue parallel slots", () => {
   });
 
   it("pauses the later story at its next phase when both run branches change one file, until the other merges", async () => {
-    const w = parallelWorld(["one", "two"]);
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.story("two").held !== undefined);
-    assert.deepEqual(w.story("two").held, { by: "one", paths: ["scripts/shared.ts"], why: "drift", at: "2026-12-05" });
-    assert.ok(w.lines.includes("run-queue: [two] drift: two and one both change scripts/shared.ts; two waits for one"), w.lines.join("\n"));
-    assert.ok(await pending(run));
-    assert.ok(!w.started.includes("two:2"), "two pauses before its next phase");
-    releaseOne();
-    assert.equal(await run, 0, w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "drift");
+    const { w } = r;
+    assert.deepEqual(r.held, { by: "one", paths: [SHARED], why: "drift", at: "2026-12-05" });
+    assert.ok(w.lines.includes(`run-queue: [two] drift: two and one both change ${SHARED}; two waits for one`), w.lines.join("\n"));
+    assert.ok(r.waits);
+    assert.ok(!r.twoNext, "two pauses before its next phase");
+    assert.equal(r.exit, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one", "two"]);
     assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "one's phases find the overlap already recorded");
     const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
@@ -561,45 +484,20 @@ describe("run-queue parallel slots", () => {
   });
 
   it("does not hold on a grammar page both run branches change only inside its generated blocks", async () => {
-    const w = parallelWorld(["one", "two"]);
-    const page = "docs/grammar/beginner/joins.md";
-    const text = (readBy: string, prose: string): string =>
-      ["# Joins", "<!-- read-by (generated: npm run page-readers -- --write; do not edit)", readBy, "-->", prose].join("\n");
-    const shown: Record<string, string> = { base: text("old", "Prose."), "run/one": text("new", "Prose."), "run/two": text("new", "Prose, edited.") };
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "diff" && args[3]?.startsWith("main...run/")) return { ok: true, out: `${page}\0` };
-      if (args[0] === "merge-base" && args[2]?.startsWith("run/")) return { ok: true, out: "base" };
-      if (args[0] === "show" && args[1]?.endsWith(`:${page}`)) return { ok: true, out: shown[args[1].split(":")[0]!]! };
-      return null;
-    };
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.started.includes("two:2"));
-    assert.equal(w.story("two").held, undefined);
-    releaseOne();
-    assert.equal(await run, 0, w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "generatedOnly");
+    const { w } = r;
+    assert.ok(gitLines(w).includes(`main show run/one:${PAGE}`), "the drift check read one's side of the page");
+    assert.equal(r.held, undefined);
+    assert.equal(r.exit, 0, w.lines.join("\n"));
     assert.ok(!w.lines.some((l) => l.includes("drift:")), w.lines.join("\n"));
   });
 
   it("records when each story was first taken up, and orders the drift check by it across runs", async () => {
-    const w = parallelWorld(["one", "two"]);
-    // As a reload finds them: two was taken up before one, though one comes first in the backlog.
-    seedState(w.root, "two", { takenUp: "2026-12-04T00:00:00.000Z" });
-    seedState(w.root, "one", { takenUp: "2026-12-04T00:00:01.000Z" });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.story("one").held !== undefined);
-    assert.deepEqual(w.story("one").held, { by: "two", paths: ["scripts/shared.ts"], why: "drift", at: "2026-12-05" });
-    assert.ok(w.lines.includes("run-queue: [two] drift: two and one both change scripts/shared.ts; one waits for two"), w.lines.join("\n"));
-    releaseOne();
-    assert.equal(await run, 0, w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "driftTakenUp");
+    const { w } = r;
+    assert.deepEqual(r.held, { by: "two", paths: [SHARED], why: "drift", at: "2026-12-05" });
+    assert.ok(w.lines.includes(`run-queue: [two] drift: two and one both change ${SHARED}; one waits for two`), w.lines.join("\n"));
+    assert.equal(r.exit, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["two", "one"]);
     assert.equal(w.story("one").takenUp, "2026-12-04T00:00:01.000Z", "a recorded time is kept");
   });
@@ -629,39 +527,20 @@ describe("run-queue parallel slots", () => {
   });
 
   it("holds the story with phases left when the other's are done, whichever was taken up first", async () => {
-    const w = parallelWorld(["one", "two"]);
-    w.outcomesBy = { two: ["DONE"] };
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.merges.includes("two"));
-    assert.ok(w.lines.includes("run-queue: [two] drift: two and one both change scripts/shared.ts; one waits for two"), w.lines.join("\n"));
-    releaseOne();
-    assert.equal(await run, 0, w.lines.join("\n"));
+    const { result: r } = await replayAsync(SCENES, "driftDone");
+    const { w } = r;
+    assert.ok(w.lines.includes(`run-queue: [two] drift: two and one both change ${SHARED}; one waits for two`), w.lines.join("\n"));
+    assert.equal(r.exit, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["two", "one"]);
   });
 
   it("lifts a drift hold once the held story's phases are done, so it merges without waiting", async () => {
-    const w = parallelWorld(["one", "two"]);
-    w.outcomesBy = { two: ["DONE"] };
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
-    const releaseOne = w.gate("one", "1");
-    const releaseOneP2 = w.gate("one", "2");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseOne();
-    await until(() => w.story("two").held !== undefined);
-    assert.equal(w.story("two").held?.by, "one", "two still runs its only phase, so it is the one held");
-    releaseTwo();
-    await until(() => w.merges.includes("two"));
+    const { result: r } = await replayAsync(SCENES, "driftLifted");
+    const { w } = r;
+    assert.equal(r.heldBy, "one", "two still runs its only phase, so it is the one held");
     assert.ok(w.lines.includes("run-queue: [two] two no longer held for one: its phases are done, so it does not wait to merge"), w.lines.join("\n"));
-    assert.ok(!w.merges.includes("one"), "two merges while one's last phase still runs");
-    releaseOneP2();
-    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.ok(!r.oneMerged, "two merges while one's last phase still runs");
+    assert.equal(r.exit, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["two", "one"]);
   });
 
