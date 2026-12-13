@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "6a2ac6a0f0f2071a",
+  "sceneHash": "9f591e4b03b9cd32",
   "scenes": {
     "removeRunState": {
       "tree": {
@@ -145,6 +145,273 @@
           "out": "fatal: Unable to create '<root>/.git/worktrees/wt/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
           "reason": "busy",
           "tree": "afc4bbf6f428aaf3"
+        }
+      ]
+    },
+    "lands": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "b.txt": "2\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "origin",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "origin/run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "cfe96939a1f350808e18122ee982a2777dfe9dc6",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "cfe96939a1f350808e18122ee982a2777dfe9dc6:docs/plans/run-state/w/record.json"
+          ],
+          "ok": true,
+          "out": "{\n  \"version\": 9,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "cfe96939a1f350808e18122ee982a2777dfe9dc6:docs/plans/run-state/w/cloud.log"
+          ],
+          "ok": true,
+          "out": "10:01 phase P1 started\n",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "be6b3fd89e773b4696620fe752adfba133001637",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "run/w",
+            "<tmp>/run-story-land-side-XXXXXX/wt",
+            "cfe96939a1f350808e18122ee982a2777dfe9dc6"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<tmp>/run-story-land-side-XXXXXX/wt",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/w/cloud.log\ndocs/plans/run-state/w/record.json\n",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<tmp>/run-story-land-side-XXXXXX/wt",
+          "args": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<tmp>/run-story-land-side-XXXXXX/wt",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "w: the run's record and log removed before the merge",
+            "--",
+            "docs/plans/run-state/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c0e242339050dd5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "9474a293d5661880e465bceff3ad37b7d55dff6f",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "9474a293d5661880e465bceff3ad37b7d55dff6f",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "origin",
+            "--delete",
+            "run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "main"
+          ],
+          "ok": true,
+          "out": "a.txt\nb.txt\ndocs/backlog/stories/w.md",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "main:a.txt"
+          ],
+          "ok": true,
+          "out": "2",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "main:b.txt"
+          ],
+          "ok": true,
+          "out": "2",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "9474a293d5661880e465bceff3ad37b7d55dff6f",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "9474a293d5661880e465bceff3ad37b7d55dff6f",
+          "tree": "a46bc656fef2f249"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/w"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "a46bc656fef2f249"
         }
       ]
     }

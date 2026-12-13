@@ -3,8 +3,7 @@
 // store, the copy of the branch's tip a landing by hand makes first, and the branch's run-state folder kept off `main`;
 // and `--land` of a story a session build claimed: its cost, its retro gate and pack, and its journal as `session`.
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import type { StoryState } from "./backlog.ts";
@@ -13,11 +12,10 @@ import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedSessionBuild, seedState } from "./backlog-store-seed.ts";
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
-import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
+import { runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
-import { replay } from "./git-replay.ts";
+import { replay, replayAsync } from "./git-replay.ts";
 import { RUN_STATE_DIR, SCENES } from "./git-scenes/run-story-land.ts";
-import { git as realGit, gitRaw as realGitRaw } from "./git-run.ts";
 import { parseSettingsValue } from "./run-queue-settings.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand, landStory, removeRunState, type WatchDeps } from "./run-story-land.ts";
@@ -28,7 +26,6 @@ import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } fro
 import { watchStory } from "./run-story-watch.ts";
 import { LANDING_SETTINGS } from "../run-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { commitFiles, testClone, writeFiles } from "./test-repo.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
 describe("run-story landing", () => {
@@ -416,55 +413,15 @@ describe("run-story landing", () => {
     assert.deepEqual(parseSettingsValue(LANDING_SETTINGS), LANDING_SETTINGS);
   });
 
-  it("lands a branch that holds the run's record file and log, in a real repo: the merged tree holds neither", async () => {
-    const side = mkdtempSync(join(tmpdir(), "run-story-land-side-"));
-    const run = (cwd: string, ...args: string[]): string => {
-      const r = realGit(cwd, ...args);
-      assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
-      return r.out;
-    };
-    const files = (ref: string): string[] => run(root, "ls-tree", "-r", "--name-only", ref).split("\n");
-    const record = relative(root, runRecordFile(root, "w"));
-    const log = relative(root, runLogFile(root, "w"));
-    try {
-      // The main checkout, with a bare `origin`, takes a testClone's git folder; the story's file is on `main`, as `put` wrote it.
-      const story = "docs/backlog/stories/w.md";
-      const { root: made, origin } = testClone({ files: { "a.txt": "1\n", "b.txt": "1\n", [story]: readFileSync(join(root, story), "utf8") } });
-      cpSync(join(made, ".git"), join(root, ".git"), { recursive: true });
-      writeFiles(root, { "a.txt": "1\n", "b.txt": "1\n" });
-      const wt = join(side, "wt");
-      // The session's branch: its work, with the record file and the log in the run-state folder, pushed to `origin`.
-      commitFiles(root, { "a.txt": "2\n", [record]: branchFileText("w", onBranch(RETRO)), [log]: "10:01 phase P1 started\n" }, "the session's work, its record and its log");
-      run(root, "push", "-q", "origin", "main:run/w");
-      run(root, "reset", "-q", "--hard", "origin/main");
-      commitFiles(root, { "b.txt": "2\n" }, "main moves");
-      const tip = run(root, "rev-parse", "origin/run/w");
-      assert.deepEqual([files(tip).includes(record), files(tip).includes(log)], [true, true], "the branch holds both");
-
-      const w = watchFakes({ tips: [], branches: {} });
-      const deps: WatchDeps = {
-        ...w.deps,
-        git: realGit,
-        gitRaw: realGitRaw,
-        makeWorktree: (id, start) => realGit(root, "worktree", "add", "-q", "-b", `run/${id}`, wt, start),
-        worktree: () => runCheckout(wt),
-        merge: async (story) => {
-          w.merged.push(story);
-          run(root, "merge", "-q", "--no-ff", "--no-edit", "-m", "w: merge run/w", "run/w");
-          return null;
-        },
-      };
-      assert.equal(await landByHand(root, "w", deps), 0, w.lines.join("\n"));
-      assert.deepEqual(w.merged.map((r) => [r.life.status, r.life.spent]), [["finishing", RETRO.spent]], "the run copied from the branch's record file");
-      assert.deepEqual(files("main").filter((f) => !f.startsWith("docs/backlog/")), ["a.txt", "b.txt"]);
-      assert.deepEqual([run(root, "show", "main:a.txt"), run(root, "show", "main:b.txt")], ["2", "2"]);
-      assert.ok(w.lines.some((l) => l === `watch: w removed ${dirname(record)} from run/w`), w.lines.join("\n"));
-      assert.equal(run(origin, "rev-parse", "main"), run(root, "rev-parse", "main"), "main pushed");
-      assert.equal(realGit(origin, "rev-parse", "--verify", "--quiet", "refs/heads/run/w").ok, false, "the branch deleted on origin");
-      assert.equal(cloudOf(root, "w"), null);
-    } finally {
-      rmSync(side, { recursive: true, force: true });
-    }
+  it("lands a branch that holds the run's record file and log: the merged tree holds neither", async () => {
+    const { result: r, root: replayed } = await replayAsync(SCENES, "lands");
+    forgetStore(replayed);
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.deepEqual(r.merged, [["finishing", RETRO.spent]], "the run copied from the branch's record file");
+    assert.deepEqual(r.mainFiles.filter((f) => !f.startsWith("docs/backlog/")), ["a.txt", "b.txt"]);
+    assert.deepEqual(r.shown, ["2", "2"]);
+    assert.ok(r.lines.includes(`watch: w removed ${RUN_STATE_DIR} from run/w`), r.lines.join("\n"));
+    assert.deepEqual([r.originMain, r.originRun, r.cloud], [r.main, false, null], "main pushed, the branch deleted on origin, the story out of the cloud");
   });
 
   it("removes the run-state folder from the branch in one commit of it alone, commits nothing when none is tracked, and gives a held index as busy", () => {
