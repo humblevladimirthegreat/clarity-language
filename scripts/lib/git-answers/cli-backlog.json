@@ -1,0 +1,482 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "5886dd0182ca4dff",
+  "scenes": {
+    "doctor": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "649a3c61650baf4a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "625a4f96db9406a9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/r^{commit}"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "a60e307940273a2c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "a60e307940273a2c"
+        }
+      ]
+    },
+    "newPriority": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/b.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "976e76224c5e0b34"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "976e76224c5e0b34"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/c.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "f268c51bd3c88e8a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "f268c51bd3c88e8a"
+        }
+      ]
+    },
+    "priority": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "74c9cb50f97b7e29"
+        }
+      ]
+    },
+    "staged": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/c.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/c.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "b6e74e9610d01645"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "run/a",
+          "tree": "b6e74e9610d01645"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "b6e74e9610d01645"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/d.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/d.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "run/a",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "checkout",
+            "-q",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/c.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/c.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "a72e45b4be173255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "a72e45b4be173255"
+        }
+      ]
+    },
+    "stale": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--diff-filter=D",
+            "-1",
+            "--format=%h",
+            "--",
+            "scripts/brief.ts"
+          ],
+          "ok": true,
+          "out": "541e54a",
+          "tree": "3c201b51400d1f82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--diff-filter=D",
+            "-1",
+            "--format=%h",
+            "--",
+            "docs/x.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3c201b51400d1f82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--diff-filter=D",
+            "-1",
+            "--format=%h",
+            "--",
+            "scripts/brief.ts"
+          ],
+          "ok": true,
+          "out": "541e54a",
+          "tree": "3c201b51400d1f82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "541e54a",
+          "tree": "3c201b51400d1f82"
+        }
+      ]
+    }
+  }
+}

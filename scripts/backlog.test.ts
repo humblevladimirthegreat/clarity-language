@@ -23,6 +23,8 @@ import { loadBacklog } from "./lib/backlog.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
+import { replay } from "./lib/git-replay.ts";
+import { fileOf, FOLLOW_UPS_EPIC, ITEMS_LINE, layCheckout, lone, pruneStories, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED } from "./lib/git-scenes/cli-backlog.ts";
 
 // test-process: own
 
@@ -30,55 +32,21 @@ let root: MainCheckout;
 
 const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH);
 
-type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
-
-/** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
-function story(id: string, spec: StorySpec = {}): Story {
-  const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
-}
-
-/** A lone story, in area `tooling` as the fixture epics are, unless `areas` says otherwise. */
-const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, areas: ["tooling"], body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
-
-/** What of `s` its file holds: every field but the record's. */
-function fileOf(s: Story): StoryFile {
-  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, id, body, ...front } = s;
-  const set = Object.fromEntries(Object.entries(front).filter(([, value]) => value !== undefined));
-  return { ...storyFileSchema.parse(set), id, body, done: status === "done" };
-}
-
-/** The least a record of a planned or a running story holds. */
-const STARTED: StoryState = { phases: ["1"], phase: "1" };
-
-/**
- * A checkout with epics `e.md` (p1) and `f.md` (p2) READY, `r.md` REFINING (p3), and the stories: each one's
- * file in the folder for its status, and a seeded store holding each one's status and priority with its state in
- * `states` (a planned or running story with none gets `STARTED`), and the epics' priorities.
- */
+/** A checkout laid by {@link layCheckout} in a new folder that is no git repository; its root. */
 function checkout(stories: Story[], states: Record<string, StoryState> = {}): string {
   root = tempCheckout("backlog-cli-");
-  mkdirSync(join(root, EPICS_DIR), { recursive: true });
-  for (const [name, status] of [["e.md", "READY"], ["f.md", "READY"], ["r.md", "REFINING"]]) {
-    writeFileSync(join(root, EPICS_DIR, name!), `# ${name}\n\n**Status:** ${status}\n\n**Areas:** \`tooling\`\n\n## Problem\n`);
-  }
-  for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) mkdirSync(join(root, dir), { recursive: true });
-  const seeded: Record<string, StoryState> = {};
-  for (const s of stories) {
-    writeFileSync(join(root, s.status === "done" ? DONE_STORIES_DIR : STORIES_DIR, `${s.id}.md`), storyFileText(fileOf(s)));
-    const state = states[s.id] ?? (s.status === "planned" || s.status === "running" ? STARTED : undefined);
-    if (state) seeded[s.id] = state;
-  }
-  seedRoot(root, stories, seeded, { "e.md": 1, "f.md": 2, "r.md": 3 });
+  layCheckout(root, stories, states);
   return root;
 }
 
-/** Git in a checkout that is no repository, as `checkout`'s is: every command fails. */
-const NO_REPO = mockGit({}, gitFail("fatal: not a git repository (or any of the parent directories): .git"));
-/** The command line as the user runs it: no Claude Code session in the environment, git as in {@link NO_REPO}. */
-const cli = (...argv: string[]) => run(argv, root, {}, NO_REPO);
+/** A git no test may reach: a command that asks git anything runs in a scene of `git-scenes/cli-backlog.ts`. */
+const NO_GIT = (_cwd: string, ...args: string[]): GitResult => {
+  throw new Error(`git ${args.join(" ")} was asked`);
+};
+/** The command line as the user runs it: no Claude Code session in the environment, and no git asked. */
+const cli = (...argv: string[]) => run(argv, root, {}, NO_GIT);
 /** The command line as an agent runs it. */
-const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, NO_REPO);
+const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, NO_GIT);
 /** What `run` returns for a command that fails: every line is an error. */
 const refused = (lines: string[], code: number) => ({ lines, errors: lines, code });
 
@@ -195,32 +163,14 @@ describe("backlog: parseArgs", () => {
 });
 
 describe("backlog: doctor", () => {
-  afterEach(cleanup);
-
-  /** The doctor's printed lines less the backup's note and its fix: the test checkout is no git repo and has no backup. */
-  function doctorLines(): { lines: string[]; code: number } {
-    const { lines, code } = cli("doctor");
-    const at = lines.findIndex((l) => l.startsWith("note backup store: "));
-    return { lines: at < 0 ? lines : lines.filter((_, i) => i !== at && i !== at + 1), code };
-  }
-
   it("prints nothing and exits 0 on a clean backlog, a note with its fix and exits 0, and exits 1 when a line stops the runner", () => {
-    checkout([story("a"), story("b", { status: "done" })]);
-    assert.deepEqual(doctorLines(), { lines: [], code: 0 });
-    cleanup();
-    checkout([story("d", { status: "done" })]);
-    renameSync(join(root, DONE_STORIES_DIR, "d.md"), join(root, STORIES_DIR, "d.md"));
-    const { lines, code } = doctorLines();
-    assert.equal(code, 0);
-    assert.deepEqual(lines, [`note folder d: d is done in the store, and its file is in ${STORIES_DIR}/`, `  fix: git mv ${STORIES_DIR}/d.md ${DONE_STORIES_DIR}/d.md`]);
-    cleanup();
-    {
-      checkout([story("r", { status: "running" })]);
-      const { lines, code } = cli("doctor");
-      assert.equal(code, 1);
-      assert.match(lines.join("\n"), /^stop branch r: r is running in the store, and there is no branch run\/r$/m);
-      assert.match(lines.join("\n"), /^stop worktree r: /m);
-    }
+    // In a folder that is no git repository, with no backup: the backup's note and its fix are left out.
+    const { clean, folder, running } = replay(SCENES, "doctor").result;
+    assert.deepEqual(clean, { lines: [], code: 0 });
+    assert.deepEqual(folder, { lines: [`note folder d: d is done in the store, and its file is in ${STORIES_DIR}/`, `  fix: git mv ${STORIES_DIR}/d.md ${DONE_STORIES_DIR}/d.md`], code: 0 });
+    assert.equal(running.code, 1);
+    assert.match(running.lines.join("\n"), /^stop branch r: r is running in the store, and there is no branch run\/r$/m);
+    assert.match(running.lines.join("\n"), /^stop worktree r: /m);
   });
 });
 
@@ -429,20 +379,19 @@ describe("backlog: graph", () => {
 describe("backlog: new", () => {
   afterEach(cleanup);
 
+  const newPriority = replay(SCENES, "newPriority").result;
+
   it("writes a story in an epic, in the canonical shape", () => {
-    checkout([story("a")]);
-    const { lines, code } = cli("new", "b", "--epic", "e", "--priority", "1.5", "--after", "a", "--part", "The second part.");
-    assert.equal(code, 0);
-    assert.match(lines[0]!, /wrote .*b\.md \(e\.md, p1\.5\)/);
-    assert.equal(lines.length, 1);
-    assert.deepEqual(fileAt("b"), { epic: "e.md", after: ["a"], related: [], size: null, defer_until: null, id: "b", body: "The second part.\n", done: false });
-    assert.doesNotMatch(readFileSync(storyFile(root, "b"), "utf8"), /status|priority/);
-    assert.deepEqual(storeFor(root).story(storyId("b")), { life: { status: "todo" }, priority: { value: 1.5, by: "user", at: SEED_AT }, skipRetro: false, created: SEED_AT, staged: {} });
-    assert.deepEqual(storeFor(root).events().map((e) => [e.by, e.command]), [["user", { kind: "priority-set", subject: { kind: "story", id: "b" }, value: 1.5 }]]);
+    const { out, text, record, events, before, after } = newPriority;
+    assert.equal(out.code, 0);
+    assert.match(out.lines[0]!, /wrote .*b\.md \(e\.md, p1\.5\)/);
+    assert.equal(out.lines.length, 1);
+    assert.deepEqual(parseStoryFile(storyId("b"), text, false).file, { epic: "e.md", after: ["a"], related: [], size: null, defer_until: null, id: "b", body: "The second part.\n", done: false });
+    assert.doesNotMatch(text, /status|priority/);
+    assert.deepEqual(record, { life: { status: "todo" }, priority: { value: 1.5, by: "user", at: SEED_AT }, skipRetro: false, created: SEED_AT, staged: {} });
+    assert.deepEqual(events, [["user", { kind: "priority-set", subject: { kind: "story", id: "b" }, value: 1.5 }]]);
     // `new` writes no Done list, and a story without one is not ready (`hasDone`) until it has one.
-    assert.deepEqual(cli("next", "--count", "2").lines, ["1. a (e.md, p1)", "then no story is ready"]);
-    writeFileSync(storyFile(root, "b"), `${readFileSync(storyFile(root, "b"), "utf8")}\n## Definition of Done\n\n- The second part holds.\n`);
-    assert.deepEqual(cli("next", "--count", "2").lines, ["1. a (e.md, p1)", "2. b (e.md, p1.5)"]);
+    assert.deepEqual([before, after], [["1. a (e.md, p1)", "then no story is ready"], ["1. a (e.md, p1)", "2. b (e.md, p1.5)"]]);
   });
 
   it("writes a lone story whose body is the part, with no priority and no record, and a story for an epic with no priority", () => {
@@ -462,10 +411,7 @@ describe("backlog: new", () => {
   });
 
   it("sets an agent's priority as the agent's; writes the reload and cloud flags only when given, and sets a skipped retro in the store, never in the file", () => {
-    checkout([]);
-    assert.equal(agentCli("new", "c", "--epic", "e", "--priority", "2").code, 0);
-    assert.deepEqual(storeFor(root).story(storyId("c"))?.priority, { value: 2, by: "agent", at: SEED_AT });
-    cleanup();
+    assert.deepEqual(newPriority.agent, { code: 0, priority: { value: 2, by: "agent", at: SEED_AT } });
     checkout([]);
     assert.equal(cli("new", "r", "--reload", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "r"), "utf8"), /"defer_until": null,\n  "reload": true\n\}/);
@@ -716,8 +662,6 @@ describe("backlog: close-epic", () => {
 describe("backlog: follow-ups-prune", () => {
   afterEach(cleanup);
 
-  const SOURCE = "docs/backlog/follow-ups.md";
-  const ITEMS_LINE = "**Items** (`docs/backlog/follow-ups.md`):";
   const SOURCE_LINES = [
     "# Follow-ups",
     "",
@@ -737,13 +681,8 @@ describe("backlog: follow-ups-prune", () => {
 
   /** A checkout with standing epic `follow-ups.md` naming {@link SOURCE}, the source file, a done story and a todo one quoting items. */
   function pruneCheckout(): string {
-    checkout([
-      story("d", { status: "done", body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-05 (\`a.md\` P1): "fix the dead link in \`y.md\`"\n\n**Definition of Done:** it passes.\n` }),
-      story("t", {
-        body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-06 (retro of \`b.md\`): “a long item continued here”\n\nThen a paragraph.\n\n- 2026-12-07 (user): "quoted only outside a list"\n`,
-      }),
-    ]);
-    writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), `# Follow-ups\n\n**Status:** READY\n**Standing:** stories 40\n**Source:** \`${SOURCE}\`\n\n## Problem\n`);
+    checkout(pruneStories());
+    writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), FOLLOW_UPS_EPIC);
     writeFileSync(join(root, SOURCE), SOURCE_LINES.join("\n"));
     return root;
   }
@@ -776,32 +715,16 @@ describe("backlog: follow-ups-prune", () => {
   });
 
   it("with --stale, lists items naming only deleted paths with the deleting commit, and repeats, and writes nothing", () => {
-    pruneCheckout();
-    mkdirSync(join(root, "scripts"), { recursive: true });
-    writeFileSync(join(root, "scripts/kept.ts"), "// here\n");
-    const fake = mockGit({ "log --diff-filter=D -1 --format=%h -- scripts/brief.ts": "abc1234" }, "");
-    const items = [
-      "## Items",
-      "",
-      "- 2026-12-01 (`a.md` P1): `scripts/brief.ts` misreads a plan",
-      "- 2026-12-01 (`a.md` P2): `docs/x.md` still cites `scripts/brief.ts`",
-      "- 2026-12-02 (`b.md` P1): `scripts/kept.ts` is 1,600 lines, past the ceiling",
-      "- 2026-12-03 (`c.md` P1): `view-spell.test.ts:113` fails",
-      "- 2026-12-04 (`d.md` P1): `scripts/kept.ts` is 1600 lines",
-      "- 2026-12-05 (`e.md` P1): again `view-spell.test.ts:113` fails",
-      "",
-    ];
-    writeFileSync(join(root, SOURCE), items.join("\n"));
-    const out = run(["follow-ups-prune", "--stale"], root, {}, fake);
+    const { out, calls, source, deleted } = replay(SCENES, "stale").result;
     assert.equal(out.code, 0);
-    assert.deepEqual(gitCalls(fake), ["scripts/brief.ts", "docs/x.md", "scripts/brief.ts"].map((path) => `log --diff-filter=D -1 --format=%h -- ${path}`));
+    assert.deepEqual(calls, ["scripts/brief.ts", "docs/x.md", "scripts/brief.ts"].map((path) => `log --diff-filter=D -1 --format=%h -- ${path}`));
     assert.deepEqual(out.lines, [
-      `item 1, 2026-12-01 (\`a.md\` P1): likely obsolete, scripts/brief.ts deleted in abc1234`,
+      `item 1, 2026-12-01 (\`a.md\` P1): likely obsolete, scripts/brief.ts deleted in ${deleted}`,
       "item 5, 2026-12-04 (`d.md` P1): repeat of item 3",
       "item 6, 2026-12-05 (`e.md` P1): repeat of item 4",
       `3 item(s) of ${SOURCE} likely stale`,
     ]);
-    assert.equal(sourceText(), items.join("\n"));
+    assert.equal(source, STALE_ITEMS.join("\n"));
   });
 });
 
@@ -942,87 +865,58 @@ function objectGit(pushes: GitResult[]): { git: GitMock & { input: GitInputRun }
 const written = () => storeFor(root).events().map((e) => [e.by, e.command]);
 
 describe("backlog: priority", () => {
-  afterEach(cleanup);
-
   it("sets a story's and an epic's priority, and takes one away, one event each, naming the writer from the environment or as `--by` says; refuses `--by user` and `--by ui` in a Claude Code session, a story or an epic with no file, and a writer that is none, writing nothing", () => {
-    checkout([story("a")]);
-    assert.deepEqual(cli("priority", "a", "2.5"), { lines: ["set story a to p2.5, by user"], errors: [], code: 0 });
-    assert.deepEqual(storeFor(root).story(storyId("a"))?.priority, { value: 2.5, by: "user", at: SEED_AT });
-    assert.deepEqual(cli("priority", "f.md", "none"), { lines: ["set epic f.md to no priority, by user"], errors: [], code: 0 });
-    assert.equal(storeFor(root).epic(epicFile("f.md"))?.priority, null);
-    assert.deepEqual(cli("priority", "a", "none"), { lines: ["set story a to no priority, by user"], errors: [], code: 0 });
-    assert.equal(storeFor(root).story(storyId("a"))?.priority, null);
-    assert.deepEqual(written(), [
-      ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 2.5 }],
-      ["user", { kind: "priority-set", subject: { kind: "epic", id: "f.md" }, value: null }],
-      ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: null }],
+    const { set, writers, agentRefused, noFile } = replay(SCENES, "priority").result;
+    assert.deepEqual(set, [
+      { lines: ["set story a to p2.5, by user"], errors: [], code: 0 },
+      { value: 2.5, by: "user", at: SEED_AT },
+      { lines: ["set epic f.md to no priority, by user"], errors: [], code: 0 },
+      null,
+      { lines: ["set story a to no priority, by user"], errors: [], code: 0 },
+      null,
+      [
+        ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 2.5 }],
+        ["user", { kind: "priority-set", subject: { kind: "epic", id: "f.md" }, value: null }],
+        ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: null }],
+      ],
     ]);
-    cleanup();
-    checkout([story("a")]);
-    const by = () => storeFor(root).story(storyId("a"))?.priority?.by;
-    assert.equal(cli("priority", "a", "2").code, 0);
-    assert.equal(by(), "user");
-    assert.deepEqual(agentCli("priority", "a", "3"), { lines: ["set story a to p3, by agent"], errors: [], code: 0 });
-    assert.equal(by(), "agent");
-    assert.equal(cli("priority", "a", "4", "--by", "ui").code, 0);
-    assert.equal(by(), "ui");
-    assert.equal(cli("priority", "a", "5", "--by", "agent").code, 0);
-    assert.equal(by(), "agent");
-    assert.equal(agentCli("priority", "a", "6", "--by", "auditor").code, 0);
-    assert.equal(by(), "auditor");
-    assert.equal(agentCli("priority", "e.md", "7").code, 0);
-    assert.deepEqual(storeFor(root).epic(epicFile("e.md"))?.priority, { value: 7, by: "agent", at: SEED_AT });
-    assert.equal(written().length, 6);
-    cleanup();
-    checkout([story("a")]);
-    for (const who of ["user", "ui"]) {
-      for (const subject of ["a", "e.md"]) {
-        const { lines, code } = agentCli("priority", subject, "9", "--by", who);
-        assert.equal(code, 2);
-        assert.deepEqual(lines, [`backlog: \`--by ${who}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``]);
-      }
-    }
-    assert.deepEqual(written(), []);
-    assert.equal(storeFor(root).story(storyId("a"))?.priority?.value, 1);
-    cleanup();
-    checkout([story("a")]);
-    assert.deepEqual(cli("priority", "zz", "1"), refused(["backlog: no story `zz`"], 2));
-    const dotted = cli("priority", "../a", "1");
-    assert.equal(dotted.code, 2);
-    assert.equal(dotted.lines[0], "backlog: not a story id: `../a`");
-    assert.deepEqual(cli("priority", "zz.md", "1"), refused(["backlog: no epic `zz.md` in an epic folder"], 2));
-    const bad = cli("priority", "a", "1", "--by", "nobody");
-    assert.equal(bad.code, 2);
-    assert.match(bad.lines.join("\n"), /^backlog: --by .*nobody/);
-    assert.deepEqual(written(), []);
-    assert.equal(storeFor(root).story(storyId("zz")), null);
-    assert.equal(storeFor(root).epic(epicFile("zz.md")), null);
+    assert.deepEqual(writers, [
+      [0, "user"],
+      [{ lines: ["set story a to p3, by agent"], errors: [], code: 0 }, "agent"],
+      [0, "ui"],
+      [0, "agent"],
+      [0, "auditor"],
+      [0, { value: 7, by: "agent", at: SEED_AT }],
+      6,
+    ]);
+    const refusal = (who: string) => refused([`backlog: \`--by ${who}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``], 2);
+    assert.deepEqual(agentRefused, { asAgent: [refusal("user"), refusal("user"), refusal("ui"), refusal("ui")], written: [], value: 1 });
+    assert.deepEqual(noFile.story, refused(["backlog: no story `zz`"], 2));
+    assert.deepEqual([noFile.dotted.code, noFile.dotted.lines[0]], [2, "backlog: not a story id: `../a`"]);
+    assert.deepEqual(noFile.epic, refused(["backlog: no epic `zz.md` in an epic folder"], 2));
+    assert.equal(noFile.nobody.code, 2);
+    assert.match(noFile.nobody.lines.join("\n"), /^backlog: --by .*nobody/);
+    assert.deepEqual([noFile.written, noFile.records], [[], [null, null]]);
   });
 
   it("stages the priority of a story `main` does not have on the story whose run branch wrote it, and makes no commit", () => {
-    checkout([story("a", { status: "running" })]);
-    let branch = "run/a";
-    const fake = mockGit({ [`cat-file -e main:${STORIES_DIR}/a.md`]: "", "cat-file": gitFail("fatal: path does not exist in 'main'"), "branch --show-current": () => branch });
-    const cli = (...argv: string[]) => run(argv, root, {}, fake);
-    const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, fake);
-    assert.equal(cli("new", "c", "--epic", "e").code, 0);
-    assert.deepEqual(agentCli("priority", "c", "2"), { lines: ["staged story c's p2 on a, by agent: it is set when a is done"], errors: [], code: 0 });
-    assert.equal(storeFor(root).story(storyId("c")), null, "a story main does not have gets no record");
-    assert.deepEqual(storeFor(root).story(storyId("a"))?.staged, { c: { value: 2, by: "agent", at: SEED_AT } });
+    const r = replay(SCENES, "staged").result;
+    assert.equal(r.newC, 0);
+    assert.deepEqual(r.stagedC, { lines: ["staged story c's p2 on a, by agent: it is set when a is done"], errors: [], code: 0 });
+    assert.deepEqual(r.records, { c: null, staged: { c: { value: 2, by: "agent", at: SEED_AT } } }, "a story main does not have gets no record");
     // A story `main` has is set on its own record, from a run branch too.
-    assert.deepEqual(agentCli("priority", "a", "3"), { lines: ["set story a to p3, by agent"], errors: [], code: 0 });
-    assert.deepEqual(cli("new", "d", "--epic", "e", "--priority", "4").lines.slice(1), ["staged its priority on a, to be set when a is done"]);
-    assert.deepEqual(written(), [
+    assert.deepEqual(r.setA, { lines: ["set story a to p3, by agent"], errors: [], code: 0 });
+    assert.deepEqual(r.newD, ["staged its priority on a, to be set when a is done"]);
+    assert.deepEqual(r.events, [
       ["agent", { kind: "priority-staged", id: "a", story: "c", value: 2 }],
       ["agent", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 3 }],
       ["user", { kind: "priority-staged", id: "a", story: "d", value: 4 }],
     ]);
     // Off a run branch no story holds the file, so the priority is the story's own.
-    branch = "main";
-    assert.deepEqual(cli("priority", "c", "5"), { lines: ["set story c to p5, by user"], errors: [], code: 0 });
+    assert.deepEqual(r.onMain, { lines: ["set story c to p5, by user"], errors: [], code: 0 });
     const asked = (id: string) => [`cat-file -e main:${STORIES_DIR}/${id}.md`, ...(id === "a" ? [] : ["branch --show-current"])];
-    assert.deepEqual(gitCalls(fake), [...asked("c"), ...asked("a"), ...asked("d"), ...asked("c")], "it reads git and commits nothing");
-    assert.deepEqual(storeFor(root).story(storyId("c"))?.priority, { value: 5, by: "user", at: SEED_AT });
+    assert.deepEqual(r.calls, [...asked("c"), ...asked("a"), ...asked("d"), ...asked("c")], "it reads git and commits nothing");
+    assert.deepEqual(r.c, { value: 5, by: "user", at: SEED_AT });
   });
 });
 
@@ -1141,11 +1035,16 @@ describe("backlog: decide", () => {
 describe("backlog: state-log", () => {
   afterEach(cleanup);
 
+  /** Sets a story's or an epic's priority in the checkout's store as `by`, as the `priority` command sends it. */
+  const setPriority = (kind: "story" | "epic", id: string, value: number, by: "user" | "agent") =>
+    storeFor(root).apply({ kind: "priority-set", subject: kind === "story" ? { kind, id: storyId(id) } : { kind, id: epicFile(id) }, value }, by);
+
   it("prints each event's sequence, time, writer, subject and command, all of them or one subject's, and a long log's newest events, writing them all to a file under tmp/logs", () => {
     checkout([story("a")]);
     assert.deepEqual(cli("state-log"), { lines: ["no events"], errors: [], code: 0 });
-    assert.equal(cli("priority", "a", "2").code, 0);
-    assert.equal(agentCli("priority", "e.md", "1.5").code, 0);
+    // The priorities are set on the store itself: the `priority` command, which asks git, is the priority tests'.
+    assert.ok(setPriority("story", "a", 2, "user").ok);
+    assert.ok(setPriority("epic", "e.md", 1.5, "agent").ok);
     assert.equal(cli("skip-retro", "a", "on").code, 0);
     const [first, second, third] = storeFor(root).events().map((e) => e.seq);
     const lines = [
@@ -1163,8 +1062,7 @@ describe("backlog: state-log", () => {
     cleanup();
     {
       checkout([story("a")]);
-      const onMain = mockGit({ "cat-file": "" });
-      for (let n = 1; n <= 42; n++) assert.equal(run(["priority", "a", String(n)], root, {}, onMain).code, 0);
+      for (let n = 1; n <= 42; n++) assert.ok(setPriority("story", "a", n, "user").ok);
       const { lines, code } = cli("state-log", "a");
       assert.equal(code, 0);
       assert.equal(lines[0], "42 events about story a; the last 40 follow, and all of them are in tmp/logs/backlog-state-log.txt");
@@ -1186,7 +1084,7 @@ describe("backlog: backup and restore", () => {
 
   it("backs the store up, pushed once origin takes it, and restores it into a clone with no database", () => {
     checkout([story("a")]);
-    assert.equal(cli("priority", "a", "2").code, 0);
+    assert.ok(storeFor(root).apply({ kind: "priority-set", subject: { kind: "story", id: storyId("a") }, value: 2 }, "user").ok);
     const refused = gitFail("fatal: 'origin' does not appear to be a git repository");
     const { git: fake, refs } = objectGit([refused, { ok: true, out: "" }]);
     const first = run(["backup"], root, {}, fake);

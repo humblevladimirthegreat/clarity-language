@@ -1,0 +1,344 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "7b4745fd6e0670f2",
+  "scenes": {
+    "twice": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "100644 46c1a3d08e4a5792e4735acfff4875ed9e582398 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "7a39a15c1cf9d9c8"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0bfe4752c31d43f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-01-pick: user decision 1",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0bfe4752c31d43f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "42f4e9a7e941b996fab012426fa9aa533c7d41c2",
+          "tree": "0bfe4752c31d43f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "42f4e9a7e941b996fab012426fa9aa533c7d41c2",
+          "tree": "0bfe4752c31d43f4"
+        }
+      ]
+    },
+    "acceptAll": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "100644 46c1a3d08e4a5792e4735acfff4875ed9e582398 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "7a39a15c1cf9d9c8"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4fbcf3787de639bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-01-pick: user decision 2",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4fbcf3787de639bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f86894ba719741aa4c883319bcef68ede6e00159",
+          "tree": "4fbcf3787de639bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "100644 fec682af759dcd5a01fe5d9db0d7f87aea62102e 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "4fbcf3787de639bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4c13435a975d251d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-01-pick: user decisions",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4c13435a975d251d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "57077817f16d0a7610c4867f4bfdd72c1d7d4244",
+          "tree": "4c13435a975d251d"
+        }
+      ]
+    },
+    "epic": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": true,
+          "out": "100644 058b00d7b8aa69617d06e9de46f0c72d9b260273 0\tdocs/backlog/epics/e.md\u0000",
+          "tree": "7a39a15c1cf9d9c8"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a494599ed2af9445"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "e.md: user decision 1",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a494599ed2af9445"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "3e800626b889794e763d240e281c32a78e1f3ffc",
+          "tree": "a494599ed2af9445"
+        }
+      ]
+    },
+    "noCommit": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+        }
+      },
+      "calls": []
+    },
+    "refused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "100644 46c1a3d08e4a5792e4735acfff4875ed9e582398 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "7a39a15c1cf9d9c8"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0bfe4752c31d43f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-01-pick: user decision 1",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": false,
+          "out": "hook said no",
+          "reason": "other",
+          "tree": "0bfe4752c31d43f4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,46c1a3d08e4a5792e4735acfff4875ed9e582398,docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7a39a15c1cf9d9c8"
+        }
+      ]
+    }
+  }
+}
