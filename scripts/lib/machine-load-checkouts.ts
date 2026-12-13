@@ -54,6 +54,29 @@ function processKb(pidDir: string): number | null {
 }
 
 /**
+ * The working directory of every process in `procDir` that this user can read, as real paths; empty when there is no
+ * `procDir`. A process that ends mid-scan, or another user's, is skipped.
+ */
+export function processCwds(procDir: string): string[] {
+  let pids: string[];
+  try {
+    pids = readdirSync(procDir).filter((name) => /^\d+$/.test(name));
+  } catch (error) {
+    if (!hasCode(error, "ENOENT")) throw error; // no /proc
+    return [];
+  }
+  const cwds: string[] = [];
+  for (const pid of pids) {
+    try {
+      cwds.push(readlinkSync(join(procDir, pid, "cwd")).replace(/ \(deleted\)$/, ""));
+    } catch (error) {
+      if (!hasCode(error, ...GONE_OR_NOT_OURS)) throw error;
+    }
+  }
+  return cwds;
+}
+
+/**
  * Scans `procDir` for processes whose working directory is in the clone at `mainRoot` and sums
  * their memory by checkout. A process that ends mid-scan, or whose working directory cannot be read
  * (another user's), is skipped.

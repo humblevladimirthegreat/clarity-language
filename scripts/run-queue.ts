@@ -77,7 +77,7 @@ import {
   type Reading,
   type SubagentSpan,
 } from "./lib/run-queue-procs.ts";
-import { type GitResult } from "./lib/git-run.ts";
+import { cleanGit, type GitResult } from "./lib/git-run.ts";
 import {
   DEFAULT_CEILING_HEADROOM,
   DEFAULT_CEILING_MAX,
@@ -112,6 +112,7 @@ import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
+import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, startRun } from "./lib/run-queue-planning.ts";
@@ -1219,6 +1220,13 @@ async function main(): Promise<void> {
       console.error(unsynced);
       await new Promise<void>((done) => out.end(`${unsynced}\n`, done));
       process.exit(2);
+    }
+    // Stale worktrees go at each launch, before any story takes a slot (`unit-worktree gc`); one that changed is only reported.
+    try {
+      for (const line of gcAtLaunch(REPO_ROOT, cleanGit.gitRaw)) emit(`${logStamp()} run-queue: worktree gc: ${line}\n`);
+    } catch (error) {
+      if (!(error instanceof Error)) throw error;
+      emit(`${logStamp()} run-queue: worktree gc failed: ${error.message}\n`); // fallback: best-effort cleanup, the run goes on without it
     }
     const logLine = `run-queue: log ${relative(REPO_ROOT, log)}\n`;
     let child: ChildProcess | null = null;

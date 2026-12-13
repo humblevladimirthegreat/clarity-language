@@ -55,4 +55,4 @@ Search the arm's transcript, and its subagents' transcripts, for the run branch'
 
 - The findings go into the story or idea they motivate ([ideas.md](ideas.md)), as the case for the change, with the base commit and the figures.
 - The scratch folder keeps the prompt, the launch script, each result JSON and session id, the test logs, the patches and the review report until the user says the experiment is closed.
-- Remove the clone, the arm's branch and the review worktrees only on the user's word.
+- Remove the clone, the arm's branch and the review worktrees only on the user's word. Lock each review worktree until the comparison ends, `git worktree lock --reason "experiment until YYYY-MM-DD" <wt>`, so the runner's [worktree gc](queues.md#stale-worktrees) leaves it.

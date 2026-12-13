@@ -27,6 +27,8 @@ import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
 import { cleanGit, type GitResult, type GitRun } from "./lib/git-run.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
+import { processCwds } from "./lib/machine-load-checkouts.ts";
+import { applyGc, DEFAULT_IDLE_DAYS, gcLines, liveStories, planGc } from "./lib/worktree-gc.ts";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -530,6 +532,25 @@ export const cli = defineCli({
       },
       exits: { 0: "the units listed", 1: gitFailed },
     },
+    gc: {
+      summary:
+        "Lists every worktree of the clone (unit, run, experiment or scratch) with what gc does with it, and with --write\n" +
+        "does it. Keeps one a process runs in, one whose story is not done or a session build claims, one locked (a lock\n" +
+        "reason with `until YYYY-MM-DD` expires after that day), and one active in the last --days. Reports, never removes,\n" +
+        "one with uncommitted changes. Removes the rest: a merged one with its branch, an unmerged one keeping its branch,\n" +
+        "and a detached one no ref holds after saving its commit as `refs/archive/worktrees/<date>/<name>`. With --write it\n" +
+        "then prunes and deletes archive refs older than 90 days. Run by the runner at each launch.",
+      flags: {
+        write: { type: "boolean", help: "remove what the list says; without it, only list" },
+        days: {
+          type: "string",
+          value: "N",
+          check: (n) => /^\d+$/.test(n) || "a whole number of days",
+          help: `keep a worktree active in the last N days (default ${DEFAULT_IDLE_DAYS})`,
+        },
+      },
+      exits: { 0: "listed (and with --write, every removal done)", 1: ["a removal failed (the rest still ran)", gitFailed] },
+    },
     path: {
       summary:
         "Prints the absolute worktree path each ID gets (or has) from this checkout, one per line.\n" +
@@ -539,6 +560,24 @@ export const cli = defineCli({
     },
   },
 });
+
+/** `gc`: prints the plan for every worktree, and with `write` carries it out; the exit code (1 when a removal failed). */
+export function runGc(cwd: string, write: boolean, idleDays: number, gitRun: GitRun = realGit, now = new Date()): number {
+  const main = mainRoot(cwd, gitRun);
+  const self = checkoutRoot(cwd, gitRun);
+  const entries = planGc({ main, self, now, idleDays, live: liveStories(main), cwds: processCwds("/proc"), gitRun });
+  for (const line of gcLines(main, entries)) console.log(line);
+  if (!write) {
+    if (entries.some((entry) => entry.action.kind === "remove" || entry.action.kind === "prune")) console.log("dry run: --write to remove");
+    return 0;
+  }
+  const { results, expired } = applyGc(main, entries, now, gitRun);
+  for (const ref of expired) console.log(`deleted ${ref}`);
+  const failed = results.filter((result) => !result.ok);
+  for (const result of failed) if (!result.ok) console.error(`failed ${result.path}: ${result.error}`);
+  console.log(`removed ${results.length - failed.length} worktree(s)`);
+  return failed.length ? 1 : 0;
+}
 
 /**
  * The CLI: reads `argv` through `cli` (help and a bad argument end the run through `io`), runs the command from
@@ -583,6 +622,8 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
         if (!unit.overlap) console.log(row);
         else console.log([`${row}\t${unit.behind} behind\t${unit.overlap.length} overlapping`, ...unit.overlap.map((file) => `  ${file}`)].join("\n"));
       }
+    } else if (parsed.command === "gc") {
+      return runGc(cwd, parsed.flags.write, parsed.flags.days === undefined ? DEFAULT_IDLE_DAYS : Number(parsed.flags.days), gitRun);
     } else {
       for (const path of unitPaths(cwd, parsed.args.ID, gitRun)) console.log(path);
     }

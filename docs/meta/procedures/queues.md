@@ -75,6 +75,11 @@ Every checkout the runner builds in must have `node_modules` that match its own 
 - **The main checkout.** At launch and at `--resume`, before any slot starts, the runner checks the main checkout and, when it is out of step, runs `npm ci` there. A reload does not check. The runner never runs `npm ci` in the main checkout during a run, since every linked worktree would lose its packages mid-phase; the next launch or resume fixes it. When `npm ci` fails, the launch refuses to start and exits 2. The log is `tmp/logs/queue/npm-ci.log`.
 - **A run worktree.** The runner checks it against its own lockfile after making it and after each rebase onto `main` (between phases, at the merge before its `verify`, and after the [run merger](#the-run-merger)). When the linked `node_modules` is out of step, the runner removes the link and runs `npm ci` in the worktree, so it has a `node_modules` of its own; an own one that is out of step gets `npm ci` again in place. The output is in `tmp/logs/queue/<id>-npm-ci.log`. The directory goes when the worktree is removed after the merge. A unit worktree links to the real `node_modules` of the checkout it runs from, so it follows.
 
+### Stale worktrees
+<!-- when: task=start-runner; edits=scripts/lib/worktree-gc.ts -->
+
+At launch and at `--resume`, before any slot starts, the runner runs `npm run unit-worktree -- gc --write` in the main checkout and logs each worktree it removed, reported or pruned, prefixed `worktree gc:`. gc keeps a worktree a process runs in, one whose story is not done or that a session build claims, one locked (a lock reason with `until YYYY-MM-DD` expires after that day), and one active within `DEFAULT_IDLE_DAYS` (`--days` changes it). It reports, and never removes, one with uncommitted changes; the user decides. It removes the rest: a merged one with its branch, an unmerged one keeping its branch, and a detached one no ref holds after saving its commit as `refs/archive/worktrees/<date>/<name>`, which it deletes after `ARCHIVE_DAYS`. A gc that fails is logged and the launch goes on. Run `gc` without `--write` to see the list.
+
 ## A session beside the runner {#beside-the-runner}
 <!-- when: task=work-beside-runner -->
 
