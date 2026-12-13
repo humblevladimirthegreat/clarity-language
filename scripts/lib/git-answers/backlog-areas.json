@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "71687e712a147762",
+  "sceneHash": "0c38b4dd8c266d5f",
   "scenes": {
     "measure": {
       "tree": {
@@ -95,7 +95,7 @@
             "base/rename..run/rename"
           ],
           "ok": true,
-          "out": "\u001ea C1: move\n\ndiff --git a/docs/meta/procedures/x.md b/scripts/y.ts\nsimilarity index 100%\nrename from docs/meta/procedures/x.md\nrename to scripts/y.ts\n",
+          "out": "\u001ea C1: move\n\ndiff --git a/.claude/x.md b/scripts/y.ts\nsimilarity index 100%\nrename from .claude/x.md\nrename to scripts/y.ts\n",
           "tree": "ac50f25ed25210ae"
         },
         {
@@ -139,7 +139,7 @@
             "base/heading..run/heading"
           ],
           "ok": true,
-          "out": "\u001ea C1: x\n\ndiff --git a/docs/meta/procedures/x.md b/docs/meta/procedures/x.md\nindex 09776f6..b0d05ae 100644\n--- a/docs/meta/procedures/x.md\n+++ b/docs/meta/procedures/x.md\n@@ -1,0 +2,3 @@\n+## New\n+\n+Text.\n",
+          "out": "\u001ea C1: x\n\ndiff --git a/.claude/x.md b/.claude/x.md\nindex 09776f6..b0d05ae 100644\n--- a/.claude/x.md\n+++ b/.claude/x.md\n@@ -1,0 +2,3 @@\n+## New\n+\n+Text.\n",
           "tree": "ac50f25ed25210ae"
         },
         {
@@ -161,7 +161,7 @@
             "base/anchor..run/anchor"
           ],
           "ok": true,
-          "out": "\u001ea C1: x\n\ndiff --git a/docs/meta/procedures/x.md b/docs/meta/procedures/x.md\nindex 7141514..27cd953 100644\n--- a/docs/meta/procedures/x.md\n+++ b/docs/meta/procedures/x.md\n@@ -2 +2 @@\n-<a id=\"old\"></a>\n+<a id=\"new\"></a>\n",
+          "out": "\u001ea C1: x\n\ndiff --git a/.claude/x.md b/.claude/x.md\nindex 7141514..27cd953 100644\n--- a/.claude/x.md\n+++ b/.claude/x.md\n@@ -2 +2 @@\n-<a id=\"old\"></a>\n+<a id=\"new\"></a>\n",
           "tree": "ac50f25ed25210ae"
         },
         {
@@ -183,7 +183,7 @@
             "base/noShape..run/noShape"
           ],
           "ok": true,
-          "out": "\u001ea C1: x\n\ndiff --git a/docs/meta/procedures/x.md b/docs/meta/procedures/x.md\nindex 09776f6..27cd953 100644\n--- a/docs/meta/procedures/x.md\n+++ b/docs/meta/procedures/x.md\n@@ -1,0 +2 @@\n+<a id=\"new\"></a>\ndiff --git a/scripts/lib/backlog-x.ts b/scripts/lib/backlog-x.ts\nindex 05f7e40..d616291 100644\n--- a/scripts/lib/backlog-x.ts\n+++ b/scripts/lib/backlog-x.ts\n@@ -1,0 +2 @@ const base = 0;\n+## not a heading\n",
+          "out": "\u001ea C1: x\n\ndiff --git a/.claude/x.md b/.claude/x.md\nindex 09776f6..27cd953 100644\n--- a/.claude/x.md\n+++ b/.claude/x.md\n@@ -1,0 +2 @@\n+<a id=\"new\"></a>\ndiff --git a/scripts/lib/backlog-x.ts b/scripts/lib/backlog-x.ts\nindex 05f7e40..d616291 100644\n--- a/scripts/lib/backlog-x.ts\n+++ b/scripts/lib/backlog-x.ts\n@@ -1,0 +2 @@ const base = 0;\n+## not a heading\n",
           "tree": "ac50f25ed25210ae"
         },
         {
@@ -315,7 +315,7 @@
             "base/patchHeader..run/patchHeader"
           ],
           "ok": true,
-          "out": "\u001ea C1: x\n\ndiff --git a/docs/meta/procedures/x.md b/docs/meta/procedures/x.md\nindex 485b4d2..1e86fb0 100644\n--- a/docs/meta/procedures/x.md\n+++ b/docs/meta/procedures/x.md\n@@ -2 +2 @@\n--- a/quoted\n+++ b/quoted\n",
+          "out": "\u001ea C1: x\n\ndiff --git a/.claude/x.md b/.claude/x.md\nindex 485b4d2..1e86fb0 100644\n--- a/.claude/x.md\n+++ b/.claude/x.md\n@@ -2 +2 @@\n--- a/quoted\n+++ b/quoted\n",
           "tree": "ac50f25ed25210ae"
         }
       ]

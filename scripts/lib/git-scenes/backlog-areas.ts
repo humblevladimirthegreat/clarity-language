@@ -55,7 +55,7 @@ const code = (n: number, from = 0): string => Array.from({ length: n }, (_, i) =
 
 const BASE = "const base = 0;\n";
 const X_TS = "scripts/lib/backlog-x.ts";
-const X_MD = "docs/meta/procedures/x.md";
+const X_MD = ".claude/x.md";
 
 /** One commit of a case: its subject, the files it writes, and the paths it deletes or renames. */
 type Step = { subject: string; files?: Record<string, string>; remove?: string[]; rename?: [string, string] };

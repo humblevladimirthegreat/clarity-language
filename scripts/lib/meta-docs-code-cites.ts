@@ -35,11 +35,6 @@ export const CODE_CITES_ALLOW: readonly { span: string; why: string; file?: stri
     span: "docs/meta/grammar-map.md",
     why: "the file `npm run grammar-map -- --write` makes; nobody commits it",
   },
-  {
-    span: "docs/meta/procedures/x.md",
-    why: "a file of a git scene's temp repo, which backlog-areas measures as a workflow page",
-    file: "scripts/lib/git-scenes/backlog-areas.ts",
-  },
 ];
 
 const RULE = "code-cites";
