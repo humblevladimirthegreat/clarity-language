@@ -30719,5 +30719,77 @@
       "id": "lean-tests-trim-tooling",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T19:22:20.327Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1744,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:22:20.344Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T19:22:20.340Z",
+      "id": "lean-tests-trim-tooling",
+      "kind": "session-landing-begun",
+      "main": "7a14c3475ef317a6109864cc71c4263a2238d95a",
+      "step": "pushed",
+      "tip": "c089a5550af1824ce8473985143e0b573b0127d9"
+    },
+    "seq": 1745,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:22:20.631Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1746,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:22:20.774Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1747,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:22:20.782Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "session-ended"
+    },
+    "seq": 1748,
+    "subject": {
+      "id": "lean-tests-trim-tooling",
+      "kind": "story"
+    }
   }
 ]

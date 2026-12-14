@@ -45,23 +45,6 @@
     "by": "agent",
     "value": 11
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T19:01:13.095Z",
-    "landingBegun": {
-      "at": "2026-12-14T19:22:11.457Z",
-      "main": "697c3cc4d17c6cdb42b1bab49036b710547f7e47",
-      "step": "merged",
-      "tip": "c089a5550af1824ce8473985143e0b573b0127d9"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 98
-    },
-    "sessions": [
-      "fa8b20e0-615b-42ec-9764-2f02994e3207"
-    ],
-    "worktree": ".claude/worktrees/lean-tests-trim-tooling"
-  },
   "skipRetro": false,
   "staged": {}
 }
