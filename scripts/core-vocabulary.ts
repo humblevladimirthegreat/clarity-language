@@ -3,7 +3,6 @@
  * checkpoint, space one checkpoint, list fix options for look-alike pairs, or seed an empty column.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { levelReviewPages, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
@@ -27,7 +26,7 @@ import {
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
-import { dataPath, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
+import { dataPath, grammarFile } from "../src/repo-paths.js";
 
 const files = [
   { path: dataPath("lexicon-published.csv"), key: "root" },

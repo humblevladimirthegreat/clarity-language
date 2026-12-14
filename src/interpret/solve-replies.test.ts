@@ -1,7 +1,5 @@
 /** Solver tests: a short reply's carried person terms keep the people of their own turn (fill-ask-jobs.md#short-replies). */
 import assert from "node:assert/strict";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { buildLog } from "./log.js";

@@ -3,8 +3,6 @@
  * say word's filler is a first mention, an adjective on a named thing goes into a holder's view, an empty verb list is left.
  */
 import assert from "node:assert/strict";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { buildLog } from "./log.js";

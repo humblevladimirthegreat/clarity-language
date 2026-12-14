@@ -6,7 +6,6 @@
 import { lookupPronunciation } from "./cmu-dict.ts";
 import { echo } from "./echo-metric.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";
-import { PHONEME_MAP } from "./pronunciation-map.ts";
 import { AGEBEN_CONSONANTS, AGEBEN_VOWELS, isAgebenRootShape } from "./root-shape.ts";
 
 export { AGEBEN_CONSONANTS, AGEBEN_VOWELS, isAgebenRootShape };

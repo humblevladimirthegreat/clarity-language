@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import {
-  attachOverlays,
   parseEnglishAliases,
   parseEnglishByPos,
   parseOverlayCsv,
