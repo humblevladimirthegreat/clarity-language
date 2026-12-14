@@ -18,7 +18,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { epicStanding, REFILL_KIND } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
 import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS, type StoryId, storyId } from "./plan-paths.ts";
-import { PLAN_ID } from "./run-queue-state.ts";
+import { EFFORTS, PLAN_ID } from "./run-queue-state.ts";
 import { AREAS, epicAreasLine } from "./story-areas.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -28,7 +28,7 @@ const AUDITS = ["auto", "review"] as const satisfies readonly StoryAudit[];
 
 /**
  * The frontmatter of a story file: every key it may hold, and no other. A left-out link list reads as `[]`, a left-out
- * `size` or `defer_until` as null; a flag is left out when it is not set.
+ * `size` or `defer_until` as null; a flag, and `effort`, is left out when it is not set.
  */
 export const storyFileSchema = z.strictObject({
   /** The epic's file name (`name.md`), or null for a lone story. */
@@ -40,6 +40,8 @@ export const storyFileSchema = z.strictObject({
   supersedes: z.array(z.string()).exactOptional(),
   /** The story a carryover came from. */
   from: z.string().nullable().exactOptional(),
+  /** The phase owner's effort; left out, the `owner` setting's effort (`high` unless set). */
+  effort: z.enum(EFFORTS).exactOptional(),
   /** The forecast in phases. */
   size: z.number().min(0).nullable().default(null),
   /** An ISO date before which the story is not ready. */
@@ -85,8 +87,8 @@ export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state a
 export const EPIC_MOVE_SUBJECT = "backlog: every epic in one folder, ready or refining by its Status keyword";
 
 /** The keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
-const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
+const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"];
 
 /** What is wrong with a key's value, in the words a story's author reads. */
 const KEY_PROBLEMS: Record<FrontKey, string> = {
@@ -95,6 +97,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   related: "`related` must be a list of story ids",
   supersedes: "`supersedes` must be a list of story ids",
   from: "`from` must be a story id or null",
+  effort: `\`effort\` must be one of ${EFFORTS.join(", ")}, or left out`,
   size: "`size` must be a number of units or null",
   defer_until: "`defer_until` must be an ISO date or null",
   reload: "`reload` must be true or false, or left out",

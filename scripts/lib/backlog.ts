@@ -25,6 +25,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stopSchema, storedStepCostSchema } from "./backlog-schemas.ts";
 import type { Area } from "./story-areas.ts";
+import type { Effort } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -41,6 +42,8 @@ export type StoryFront = StoryLinks & {
   epic: string | null;
   /** Lower first, decimals allowed; null keeps the story from being ready. */
   priority: number | null;
+  /** The phase owner's effort; left out, the runner's `owner` setting's effort (`high` unless set). */
+  effort?: Effort | undefined;
   /** The forecast in phases. */
   size: number | null;
   /** An ISO date before which the story is not ready. */
@@ -176,8 +179,8 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"];
 
 /**
  * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.

@@ -98,7 +98,7 @@ export const QUEUE_SPEC = {
         "another story. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
     },
-    owner: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the phase owner's model and effort (default opus/high)" },
+    owner: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the phase owner's model and effort (default opus/high); a story's own `effort` wins over the effort" },
     checker: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the model and effort of the run merger, the auditor and the retro (default opus/high)" },
     "fable-override": {
       type: "boolean",

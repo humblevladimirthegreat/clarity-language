@@ -212,3 +212,7 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
 export function buildReads(paths: string[]): boolean {
   return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
 }
+
+/** The efforts a phase owner, or a story's `effort`, may name (`claude --effort`). */
+export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+export type Effort = (typeof EFFORTS)[number];

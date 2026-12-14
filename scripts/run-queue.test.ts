@@ -416,6 +416,16 @@ describe("run-queue loop", () => {
     assert.deepEqual([retro.model, retro.effort], ["opus", "high"]);
   });
 
+  it("a story's own effort wins over the owner setting's, and a story with none runs at the setting's", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10, 10];
+    w.limits = limitsOf({ ceiling: 98 }, { owner: { model: "opus", effort: "medium" } });
+    putStory(w.root, storyOf("alpha", { priority: 1, effort: "max" }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const effortOf = (id: string) => w.owners.find((o) => o.phase.startsWith(`${id}:`))!.effort;
+    assert.deepEqual([effortOf("alpha"), effortOf("beta")], ["max", "medium"]);
+  });
+
   it("a standing setting edited mid-run takes effect at its next use", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
