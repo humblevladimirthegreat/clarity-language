@@ -2680,10 +2680,6 @@
     "hash": "9a6fa3543821",
     "reads": []
   },
-  "src/interpret/solve-browser.test.ts": {
-    "hash": "4a666993685e",
-    "reads": []
-  },
   "src/interpret/solve-claims.test.ts": {
     "hash": "4bded8b3c068",
     "reads": []

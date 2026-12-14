@@ -32,6 +32,7 @@ const cli = defineCli({
       "the commit has no .github/workflows/release.yml",
       "a git command failed (fetch, push, tag)",
       "a git recording differs from what git answers now (npm run record-git -- --all --check)",
+      "the browser solver does not bundle with Vite (scripts/lib/solve-browser-build.ts)",
     ],
   },
 });
@@ -150,8 +151,16 @@ async function recordingsCurrent(): Promise<boolean> {
   return !failed;
 }
 
+/** Builds the browser solver with Vite (`scripts/lib/solve-browser-build.ts`). False, with why printed, when it does not bundle. */
+async function solverBundles(): Promise<boolean> {
+  const { solveBrowserBuildProblem } = await import("./lib/solve-browser-build.ts");
+  const problem = await solveBrowserBuildProblem();
+  if (problem) fail(`the browser solver does not bundle: ${problem}. Fix it before releasing.`);
+  return !problem;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // The arguments first, so --help and a refused flag answer before the recordings are checked.
+  // The arguments first, so --help and a refused flag answer before the recordings and the bundle are checked.
   cli.parse(process.argv.slice(2));
-  process.exitCode = (await recordingsCurrent()) ? main(process.argv.slice(2)) : 1;
+  process.exitCode = (await recordingsCurrent()) && (await solverBundles()) ? main(process.argv.slice(2)) : 1;
 }

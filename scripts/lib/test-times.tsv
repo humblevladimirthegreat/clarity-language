@@ -22,7 +22,6 @@ src/game/compose.test.ts	2
 src/game/engine.test.ts	5
 src/interpret/accounting.test.ts	7
 src/interpret/cli.test.ts	3
-src/interpret/solve-browser.test.ts	5
 src/interpret/solve-rounds.test.ts	4
 src/interpret/solve.test.ts	9
 src/interpret/sweep.test.ts	2
