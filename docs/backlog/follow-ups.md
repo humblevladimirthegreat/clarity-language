@@ -8,3 +8,4 @@ Add an item as one bullet at the end of `## Items`: the date, where it was found
 
 ## Items
 
+- 2026-12-14 (`follow-ups-refill-2026-12-14`, area 1 checker): `npm run round-trip -- --variants --check` exits 1 on `main` with variant-ratchet rises (for example `overlay:evidential:th` 35 → 83); sort the rises (coverage or regression) and lower or fix the variant ratchet.
