@@ -5,10 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { invariant } from "../../src/assert.ts";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { isWrite } from "../hooks/count-calls.mjs";
 import { CLUSTER_FACTOR, tokensOf } from "./cluster-size.ts";
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
-import { repoPath } from "./ledger-probe.ts";
+import { bashSimpleCommands, oneLine, repoPath } from "./ledger-probe.ts";
 import { PLANS_ROOT } from "./plan-paths.ts";
 import { callReads, shareable } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
@@ -57,11 +59,47 @@ function endsStart(c: ToolCallRow): boolean {
   return cmd !== null && (COMMIT.test(cmd) || OUTLINE_CLUSTER.test(cmd));
 }
 
-/** The repo path a call edits (an Edit, Write or NotebookEdit that did not fail); null for any other call. */
-function editPath(c: ToolCallRow, mainRoot: string): string | null {
-  if (c.error || !EDITS.has(c.name)) return null;
+/** A `>` or `>>` redirect to a file (not to `&N` or under `/dev/`), as `isWrite` matches it: its target. */
+const REDIRECT_TARGET = /(?:^|[\s;|&(])>>?\s*(?!&|\/dev\/)(["']?)([^\s;|&()"'<>]+)\1/g;
+/** The path literal of a Python `open(…, "w")` or `open(…, "a")`. */
+const PYTHON_OPEN = /\bopen\(\s*(["'])([^"'\n]+)\1\s*,\s*["'][wa]/g;
+
+/** The files a Bash command writes, as written: each `sed -i` file operand, each redirect's target, and each path literal a Python `open(…, "w")` names. */
+function bashWritePaths(command: string): string[] {
+  const line = oneLine(command);
+  const paths: string[] = [];
+  for (const words of bashSimpleCommands(line)) {
+    const [head, ...args] = words;
+    if (head !== "sed" || !args.some((a) => /^-[A-Za-z]*i/.test(a))) continue;
+    const operands = args.filter((a) => !a.startsWith("-"));
+    paths.push(...(args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1)));
+  }
+  for (const m of line.matchAll(REDIRECT_TARGET)) paths.push(m[2]!);
+  for (const m of command.matchAll(PYTHON_OPEN)) paths.push(m[2]!);
+  return paths.filter(Boolean);
+}
+
+/**
+ * The repo paths a call writes: an Edit, Write or NotebookEdit's file, or the files a Bash write (`isWrite` of
+ * scripts/hooks/count-calls.mjs) names; an empty list for a Bash write that names no file it writes, and null for a
+ * call that writes nothing or failed.
+ */
+function editPaths(c: ToolCallRow, mainRoot: string): string[] | null {
+  if (c.error) return null;
+  const command = commandOf(c);
+  if (command !== null) return isWrite(c.name, c.input) ? bashWritePaths(command).map((f) => repoPath(f, mainRoot)) : null;
+  if (!EDITS.has(c.name)) return null;
   const file = typeof c.input.file_path === "string" ? c.input.file_path : typeof c.input["notebook_path"] === "string" ? c.input["notebook_path"] : null;
-  return file === null ? null : repoPath(file, mainRoot);
+  return file === null ? null : [repoPath(file, mainRoot)];
+}
+
+/**
+ * Whether a call writes outside the start's own output: a write to a repo file under neither `docs/plans/` nor `tmp/`
+ * (a path outside the repo, as the scratchpad, is no work), or a Bash write that names no file.
+ */
+function writesWork(c: ToolCallRow, mainRoot: string): boolean {
+  const paths = editPaths(c, mainRoot);
+  return paths !== null && (paths.length === 0 || paths.some((p) => !path.isAbsolute(p) && !p.startsWith(PLANS_ROOT) && !p.startsWith("tmp/")));
 }
 
 /**
@@ -78,8 +116,7 @@ export function spanReadTokens(calls: readonly ToolCallRow[], commit: ToolCallRo
       if (r.lines) ranges.set(r.path, [...(ranges.get(r.path) ?? []), ...r.lines]);
       else whole.add(r.path);
     }
-    const edited = editPath(c, mainRoot);
-    if (edited !== null) whole.add(edited);
+    for (const edited of editPaths(c, mainRoot) ?? []) whole.add(edited);
   }
   let read = 0;
   for (const p of new Set([...whole, ...ranges.keys()])) {
@@ -101,8 +138,8 @@ export function spanReadTokens(calls: readonly ToolCallRow[], commit: ToolCallRo
 /**
  * A session's spans and edges. A cluster's span runs from the call after the previous span's last call through the
  * cluster's own last commit; clusters whose last commit is the same call share one span. The first span starts after
- * the start: the calls through the last `git commit` or `outline --cluster` call before the session's first edit
- * outside `docs/plans/` (none: an empty start). Growth is the context at the span's last call less that at the call before its first.
+ * the start: the calls through the last `git commit` or `outline --cluster` call before the session's first write
+ * outside `docs/plans/` and `tmp/` (an Edit, a Write or a Bash write; none: an empty start). Growth is the context at the span's last call less that at the call before its first.
  */
 export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string): { spans: ClusterSpan[]; edges: SessionEdges | null } {
   const calls = s.analysis.toolCalls;
@@ -119,8 +156,8 @@ export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string
   const closes = new Map<number, string[]>();
   for (const [id, i] of lastOf) closes.set(i, [...(closes.get(i) ?? []), id]);
   const ends = [...closes.keys()].sort((a, b) => a - b);
-  // The handoff is the start's own output: an edit to it does not end the start.
-  const firstEdit = calls.findIndex((c, i) => i < ends[0]! && !(editPath(c, mainRoot) ?? PLANS_ROOT).startsWith(PLANS_ROOT));
+  // The handoff and scratch files are the start's own output: a write to them does not end the start.
+  const firstEdit = calls.findIndex((c, i) => i < ends[0]! && writesWork(c, mainRoot));
   const limit = firstEdit < 0 ? ends[0]! : firstEdit;
   let startEnd = -1;
   for (let i = 0; i < limit; i++) if (endsStart(calls[i]!)) startEnd = i;

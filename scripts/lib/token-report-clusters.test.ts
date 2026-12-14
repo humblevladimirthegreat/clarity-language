@@ -69,6 +69,28 @@ describe("cluster growth", () => {
     assert.deepEqual(noEdit.edges?.start, { calls: 2, from: 8000, to: 11000 });
   });
 
+  it("ends the start at a Bash write to a repo file, but not at one under docs/plans/ or tmp/, or outside the repo", () => {
+    const calls = [
+      commit(9000, "story: preflight handoff"),
+      bash(10000, "sed -i 's/x/y/' tmp/scratch/y"),
+      bash(10500, "echo note >> tmp/scratch/notes.md"),
+      bash(10600, "echo note > /tmp/scratchpad/notes.md"),
+      bash(10800, `python3 - <<'EOF'\nopen("docs/plans/active/story.md", "w").write("x")\nEOF`),
+      commit(11000, "story: notes"),
+      bash(12000, "sed -i 's/x/y/' scripts/x.ts"),
+      commit(14000, "story: later"),
+      commit(20000, "story C1: c"),
+    ];
+    const { spans, edges } = sessionGrowth(owner(calls), textAt, ROOT);
+    assert.deepEqual(edges?.start, { calls: 6, from: 8000, to: 11000 });
+    assert.deepEqual(spans, [{ story: "story", phase: "s1", clusters: ["C1"], calls: 3, read: 0, growth: 9000 }]);
+    // A redirect into a repo file counts, and so does a write whose file the command does not name.
+    const redirect = sessionGrowth(owner([commit(9000, "story: preflight handoff"), bash(10000, "echo x > scripts/a.ts"), commit(11000, "story: late"), commit(20000, "story C1: c")]), textAt, ROOT);
+    assert.deepEqual([redirect.edges?.start.calls, redirect.spans[0]!.read], [1, 1000]);
+    const unnamed = sessionGrowth(owner([commit(9000, "story: preflight handoff"), bash(10000, `python3 - <<'EOF'\nopen(name, "w")\nEOF`), commit(11000, "story: late"), commit(20000, "story C1: c")]), textAt, ROOT);
+    assert.equal(unnamed.edges?.start.calls, 1);
+  });
+
   it("prints no cluster commits for a session whose commits name none", () => {
     assert.deepEqual(clusterGrowthLines([owner([commit(20000, "story: handoff")])], textAt, ROOT).slice(1), ["  no cluster commits"]);
   });
