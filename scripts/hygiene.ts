@@ -11,7 +11,9 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
 import { filesOver } from "./lib/deps.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
-import { CONTENT_RULES, failsBuild, runLint } from "./lint-meta-docs.ts";
+import { copies, smells } from "./lib/hygiene-linters.ts";
+import type { MetaFinding } from "./lib/meta-docs-types.ts";
+import { CONTENT_RULES, failsBuild, runLint, SIZE_RULES } from "./lint-meta-docs.ts";
 
 /** Lines a hand-written source file may reach (docs/meta/code-layout.md#limits). */
 export const CEILING = 1500;
@@ -34,7 +36,7 @@ export interface HygieneCheck {
   name: string;
   /** What a finding of the check is, for `--help` and the summary. */
   finds: string;
-  run: (root: string) => HygieneFinding[];
+  run: (root: string) => HygieneFinding[] | Promise<HygieneFinding[]>;
 }
 
 /** Whether `text` holds a `// ── Title ──` section banner. */
@@ -65,24 +67,36 @@ export function softTarget(root: string): HygieneFinding[] {
     }));
 }
 
+/** A meta-docs lint finding as a hygiene finding of `check`. */
+function fromMeta(check: string, finding: MetaFinding): HygieneFinding {
+  const note = finding.note ? ` (${finding.note})` : "";
+  return { check, file: finding.file, line: finding.line, message: `${finding.rule}: ${finding.span.replace(/\s+/g, " ").trim()}${note}` };
+}
+
+/** A `meta-size` finding per finding of the meta-docs lint's size group: a page, section or task load past its record or cap. */
+export function metaSize(root: string): HygieneFinding[] {
+  return runLint(SIZE_RULES, { root, pages: loadMetaPages(root) }).map((finding) => fromMeta("meta-size", finding));
+}
+
 /** A `meta-content` finding per content finding of the meta-docs lint that does not fail it: one on a page no cap holds. */
 export function metaContent(root: string): HygieneFinding[] {
-  const ctx = { root, pages: loadMetaPages(root) };
-  return runLint(CONTENT_RULES, ctx)
+  return runLint(CONTENT_RULES, { root, pages: loadMetaPages(root) })
     .filter((finding) => !failsBuild(finding, "content"))
-    .map((finding) => ({
-      check: "meta-content",
-      file: finding.file,
-      line: finding.line,
-      message: `${finding.rule}: ${finding.span.replace(/\s+/g, " ").trim()}${finding.note ? ` (${finding.note})` : ""}`,
-    }));
+    .map((finding) => fromMeta("meta-content", finding));
 }
 
 /** Every check, in the order the summary prints them. */
 export const CHECKS: readonly HygieneCheck[] = [
   { name: "source-size", finds: `a hand-written .ts or .mjs file under src/ or scripts/ over ${CEILING} lines`, run: sourceSize },
   { name: "soft-target", finds: `one over ${SOFT_TARGET} lines with no section banner`, run: softTarget },
+  {
+    name: "meta-size",
+    finds: "a meta page, a section of one or a procedure task's load past its size record, or AGENTS.md or an agent definition past its cap",
+    run: metaSize,
+  },
   { name: "meta-content", finds: "a history, tool-output or restated finding of the meta-docs lint on a page other than AGENTS.md and an agent definition", run: metaContent },
+  { name: "copies", finds: "a stretch of code repeated elsewhere, found by jscpd (test files and grammar rows left out)", run: copies },
+  { name: "smells", finds: "a code smell or likely bug of the sonarjs rules the check runs, a function too complex to follow among them", run: smells },
 ];
 
 /** One finding as a list line: `check: file:line: message`. */
@@ -117,11 +131,12 @@ const cli = defineCli({
   exits: { 0: "always: a finding is never a failure", 2: ["a bad argument", "an unknown --check name"] },
 });
 
-function main(): void {
+async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const ran = flags.check === undefined ? CHECKS : CHECKS.filter((c) => c.name === flags.check);
   if (!ran.length) cli.refuse(`unknown check: ${flags.check}; checks: ${CHECKS.map((c) => c.name).join(", ")}`);
-  const findings = ran.flatMap((c) => c.run(REPO_ROOT));
+  const findings: HygieneFinding[] = [];
+  for (const check of ran) findings.push(...(await check.run(REPO_ROOT)));
   mkdirSync(tmpPath("logs"), { recursive: true });
   writeFileSync(tmpPath("logs", "hygiene.txt"), findings.map((f) => `${findingLine(f)}\n`).join(""));
   if (flags.json) writeFileSync(tmpPath("logs", "hygiene.json"), `${JSON.stringify(findings, null, 2)}\n`);
@@ -129,4 +144,4 @@ function main(): void {
   if (flags.json) console.log(`json: ${tmpRel("logs", "hygiene.json")}`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

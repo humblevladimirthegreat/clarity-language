@@ -114,11 +114,11 @@ A reader that matches no key may skip the section. A subsection takes its parent
 
 ## What the build checks
 
-`npm run lint:meta-docs` runs four groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A content finding fails on `AGENTS.md` and an agent definition; on any other page it is a [hygiene](hygiene-checks.md) finding, which the lint does not print and `npm run hygiene` reports.
+`npm run lint:meta-docs` runs five groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A size finding never does, on any page, and a content finding fails only on `AGENTS.md` and an agent definition: the rest are [hygiene](hygiene-checks.md) findings, which the lint does not print and `npm run hygiene` reports.
 
 A change that retires a name (a file, a folder, a role, a concept) adds it to `RETIRED_TERMS` in the same commit, with what to say instead.
 
-To fix a failure, correct the reference, trim the page, or delete or reword the sentence; a reference whose target is gone loses its sentence.
+To fix a failure, correct the reference or the tag, or delete or reword the sentence; a reference whose target is gone loses its sentence.
 
 An exception is for a false positive only: an entry with its reason in the rule's own file. The content allowlist, `CONTENT_ALLOW` in `scripts/lib/meta-docs-content.ts`, holds the thresholds and timeouts a rule states. A real finding gets none.
 
@@ -140,12 +140,12 @@ The `tasks` group checks the tags that [sections by task](#sections-by-task) des
 | `retired-terms` | references | A term of `RETIRED_TERMS` (`scripts/lib/meta-docs-retired.ts`) on a page, in an epic, or in what `code-cites` reads, outside the term's exempt files. No history is read: the record files, done stories, ideas, follow-ups, agent decisions and plans |
 | `allow-unused` | references | An allowlist entry, or an exempt file of `RETIRED_TERMS`, that passed no finding. It runs only when no file is named, and judges `PATHS_ALLOW` against tracked paths only |
 | `anchor-on-heading` | shape | An `<a id>` that is not on its own line right under its heading |
-| `section-size` | shape | A stretch between two headings over `SECTION_TOKEN_CAP` tokens (`scripts/lib/meta-docs-shape.ts`). One that is listed in `scripts/lib/meta-docs-sizes.json` may shrink but not grow |
-| `file-size` | shape | A page over its record in `scripts/lib/meta-docs-sizes.json`. A page grows past it only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
+| `section-size` | size | A stretch between two headings over `SECTION_TOKEN_CAP` tokens (`scripts/lib/meta-docs-shape.ts`). One that is listed in `scripts/lib/meta-docs-sizes.json` is a finding only past its entry |
+| `file-size` | size | A page over its record in `scripts/lib/meta-docs-sizes.json`, or one with no record. `npm run lint:meta-docs -- --record FILE` raises a record. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
+| `task-size` | size | A core, or a task's load, over its record in `scripts/lib/meta-docs-task-sizes.json`, or one with no record. `npm run lint:meta-docs -- --record FILE` raises the record |
 | `task-names` | tasks | A `task` value that the page's task table does not declare, a declared task that no section carries, or a tag on a page with no task table |
 | `tag-targets` | tasks | A `runs` value that is no script in `package.json`, or an `edits` glob that matches no tracked file |
 | `tag-shape` | tasks | A tag that is not directly under its heading or the heading's id line, or one with an unknown key, a repeated key or an empty value |
-| `task-size` | tasks | A core, or a task's load, over its record in `scripts/lib/meta-docs-task-sizes.json`, or one with no record. It grows only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit |
 | `procedure-calls` | tasks | An `npm run -s procedure -- …` call, in a code span or a fenced block, that names a page, a task or an id that does not exist. Skipped: a call with a flag or a placeholder (a word with an upper-case letter, an angle bracket or an ellipsis) |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |

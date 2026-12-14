@@ -32,6 +32,7 @@ import {
   RULES,
   runLint,
   SHAPE_RULES,
+  SIZE_RULES,
   TASK_RULES,
 } from "./lint-meta-docs.ts";
 
@@ -174,7 +175,7 @@ describe("the finding line", () => {
 describe("the command", () => {
   it("names each rule once, and keeps each list to its group", () => {
     assert.equal(new Set(RULES.map((rule) => rule.rule)).size, RULES.length);
-    assert.deepEqual(RULES, [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...CONTENT_RULES]);
+    assert.deepEqual(RULES, [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...SIZE_RULES, ...CONTENT_RULES]);
   });
   it("registers every rule name of the contract once, each in its group's list", () => {
     const named = (rules: readonly MetaRule[], group: MetaRule["group"]) => rules.filter((rule) => rule.group === group).map((rule) => rule.rule);
@@ -189,8 +190,9 @@ describe("the command", () => {
       "retired-terms",
       "allow-unused",
     ]);
-    assert.deepEqual(named(SHAPE_RULES, "shape"), ["anchor-on-heading", "section-size", "file-size"]);
-    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "task-size", "procedure-calls"]);
+    assert.deepEqual(named(SHAPE_RULES, "shape"), ["anchor-on-heading"]);
+    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "procedure-calls"]);
+    assert.deepEqual(named(SIZE_RULES, "size"), ["section-size", "file-size", "task-size"]);
     assert.deepEqual(named(CONTENT_RULES, "content"), ["history", "tool-output", "restated"]);
     assert.equal(RULES.length, 20);
   });
@@ -265,8 +267,8 @@ describe("the command", () => {
     assert.equal(result.exitCode, 0);
     assert.deepEqual(result.err, []);
     assert.deepEqual(result.out, [
-      "AGENTS.md: references 1, shape 0, tasks 0, content 1",
-      "docs/meta/solver.md: references 2, shape 0, tasks 0, content 1",
+      "AGENTS.md: references 1, shape 0, tasks 0, size 0, content 1",
+      "docs/meta/solver.md: references 2, shape 0, tasks 0, size 0, content 1",
       "5 finding(s) in tmp/logs/meta-docs-report.txt",
     ]);
     assert.deepEqual(result.report, [
@@ -285,9 +287,9 @@ describe("the command", () => {
       run: () => [{ file: "scripts/x.ts", line: 4, rule: "code-cites", span: "docs/meta/gone.md" }],
     };
     assert.deepEqual(reportSummary(PAGES, [cites], cites.run(CTX)), [
-      "AGENTS.md: references 0, shape 0, tasks 0, content 0",
-      "docs/meta/solver.md: references 0, shape 0, tasks 0, content 0",
-      "scripts/x.ts: references 1, shape 0, tasks 0, content 0",
+      "AGENTS.md: references 0, shape 0, tasks 0, size 0, content 0",
+      "docs/meta/solver.md: references 0, shape 0, tasks 0, size 0, content 0",
+      "scripts/x.ts: references 1, shape 0, tasks 0, size 0, content 0",
     ]);
   });
 });
@@ -322,15 +324,14 @@ describe("the size records", () => {
     caps: { "AGENTS.md": 100 },
     taskSizes: { pages: {} },
   });
-  it("fails a page grown past its record, and passes it once --record raises the record", () => {
+  it("leaves a page grown past its record to hygiene, and reports it until --record raises the record", () => {
     const grown = sized("x".repeat(800), { files: { "docs/meta/x.md": 150 }, sections: {} });
-    const failed = lint(options(), grown, SHAPE_RULES);
-    assert.equal(failed.exitCode, 1);
-    assert.deepEqual(failed.err, ["docs/meta/x.md:1: file-size: docs/meta/x.md (202 tokens, past its record of 150 in scripts/lib/meta-docs-sizes.json)", FIX_LINES.shape]);
+    assert.deepEqual(lint(options(), grown, SIZE_RULES), { exitCode: 0, out: ["OK: 1 pages, 3 rules"], err: [] });
+    assert.deepEqual(lint(options("--report"), grown, SIZE_RULES).report, ["docs/meta/x.md:1: file-size: docs/meta/x.md (202 tokens, past its record of 150 in scripts/lib/meta-docs-sizes.json)"]);
     const recorded = lint(options("--record", "docs/meta/x.md"), grown);
     assert.deepEqual(recorded.out, [`docs/meta/x.md: files 150 → ${recordFor(202)}`, "1 change(s) to scripts/lib/meta-docs-sizes.json", "0 change(s) to scripts/lib/meta-docs-task-sizes.json"]);
     assert.deepEqual(recorded.records, { files: { "docs/meta/x.md": 250 }, sections: {} });
-    assert.deepEqual(lint(options(), { ...grown, sizes: recorded.records }, SHAPE_RULES), { exitCode: 0, out: ["OK: 1 pages, 3 rules"], err: [] });
+    assert.deepEqual(lint(options("--report"), { ...grown, sizes: recorded.records }, SIZE_RULES).report, []);
   });
   it("--record leaves the caps and a grown sections entry alone", () => {
     const sections = { "docs/meta/x.md": { "## One": 1600 } };
@@ -341,10 +342,11 @@ describe("the size records", () => {
     assert.deepEqual(Object.keys(result.records!), ["files", "sections"]);
     assert.deepEqual(held.caps, { "AGENTS.md": 100 });
     assert.ok(!Object.hasOwn(result.records!.files, "AGENTS.md"));
-    const failed = lint(options(), { ...held, sizes: result.records! }, SHAPE_RULES);
+    const found = lint(options("--report"), { ...held, sizes: result.records! }, SIZE_RULES);
+    assert.equal(found.exitCode, 0);
     assert.deepEqual(
-      failed.err.map((line) => line.replace(/ \(.*$/, "")),
-      ["AGENTS.md:1: file-size: AGENTS.md", "docs/meta/x.md:1: section-size: ## One", FIX_LINES.shape.replace(/ \(.*$/, "")],
+      found.report!.map((line) => line.replace(/ \(.*$/, "")),
+      ["AGENTS.md:1: file-size: AGENTS.md", "docs/meta/x.md:1: section-size: ## One"],
     );
   });
 });
@@ -378,6 +380,7 @@ describe("the tasks group", () => {
     tracked: ["docs/backlog/stories/a.md"],
   });
   const recorded = lint(options("--record"), ctx(TEXT, { pages: {} }));
+  const TASK_SIZE = SIZE_RULES.filter((rule) => rule.rule === "task-size");
 
   it("--record writes a page's task records beside its files record, and the page then passes", () => {
     const core = recorded.taskRecords!.pages[FILE]!["(core)"]!;
@@ -390,7 +393,7 @@ describe("the tasks group", () => {
       "2 change(s) to scripts/lib/meta-docs-task-sizes.json",
     ]);
     assert.ok(Object.hasOwn(recorded.records!.files, FILE));
-    assert.deepEqual(lint(options(), ctx(TEXT, recorded.taskRecords!), TASK_RULES), { exitCode: 0, out: ["OK: 2 pages, 5 rules"], err: [] });
+    assert.deepEqual(lint(options("--report"), ctx(TEXT, recorded.taskRecords!), TASK_SIZE).report, []);
   });
   it("--record FILE sets the named page's task records and leaves another page's alone", () => {
     const two = ctx(TEXT, { pages: { "docs/meta/y.md": { "(core)": 10, "write-story": 10 } } });
@@ -399,29 +402,27 @@ describe("the tasks group", () => {
     assert.deepEqual(result.taskRecords, { pages: { ...recorded.taskRecords!.pages, "docs/meta/y.md": { "(core)": 10, "write-story": 10 } } });
     assert.deepEqual(Object.keys(result.taskRecords!.pages), [FILE, "docs/meta/y.md"]);
   });
-  it("fails the build on a tasks finding on any page, with the group's fix line", () => {
+  it("reports a task load grown past its record, or with none, as a size finding that never fails", () => {
     const grown = TEXT.replace("How a story", `${"More words. ".repeat(40)}How a story`);
-    const failed = lint(options(), ctx(grown, recorded.taskRecords!), TASK_RULES);
-    assert.equal(failed.exitCode, 1);
-    assert.deepEqual(failed.out, []);
-    assert.equal(failed.err.length, 2);
-    assert.match(failed.err[0]!, /^docs\/meta\/procedures\/x\.md:5: task-size: write-story \(\d+ tokens, past its record of \d+ in scripts\/lib\/meta-docs-task-sizes\.json\)$/);
-    assert.equal(failed.err[1], FIX_LINES.tasks);
+    assert.equal(lint(options(), ctx(grown, recorded.taskRecords!), TASK_SIZE).exitCode, 0);
+    const found = lint(options("--report"), ctx(grown, recorded.taskRecords!), TASK_SIZE).report!;
+    assert.equal(found.length, 1);
+    assert.match(found[0]!, /^docs\/meta\/procedures\/x\.md:5: task-size: write-story \(\d+ tokens, past its record of \d+ in scripts\/lib\/meta-docs-task-sizes\.json\)$/);
     const raised = lint(options("--record"), ctx(grown, recorded.taskRecords!));
     assert.deepEqual(raised.out.slice(-2), [`${FILE}: tasks write-story 200 → 300`, "1 change(s) to scripts/lib/meta-docs-task-sizes.json"]);
-    assert.equal(lint(options(), ctx(grown, raised.taskRecords!), TASK_RULES).exitCode, 0);
+    assert.deepEqual(lint(options("--report"), ctx(grown, raised.taskRecords!), TASK_SIZE).report, []);
+    assert.match(lint(options("--report"), ctx(TEXT, { pages: {} }), TASK_SIZE).report![0]!, /holds no record for it: set it with --record docs\/meta\/procedures\/x\.md\)$/);
   });
-  it("fails on each rule of the group: an undeclared task, a dead glob, a misplaced tag, a size with no record and a call that names no page", () => {
+  it("fails on each rule of the group: an undeclared task, a dead glob, a misplaced tag and a call that names no page", () => {
     const call = "npm run -s procedure -- no-such-page write-story";
     const bad = `${TEXT}\nLoad it with \`${call}\`.\n`.replace("task=write-story; edits=docs/backlog/stories/**", "task=write-story, close-story; edits=docs/gone/**").replace("## Steps\n", "## Steps\n\n<!-- when: task=write-story -->\n");
     const failed = lint(options(), ctx(bad, { pages: {} }), RULES.filter((rule) => rule.group === "tasks"));
     assert.equal(failed.exitCode, 1);
     assert.deepEqual(
       failed.err.map((line) => line.replace(/^[^ ]+ ([a-z-]+): .*$/, "$1")),
-      ["task-size", "task-size", "tag-shape", "tag-targets", "task-names", "procedure-calls", FIX_LINES.tasks],
+      ["tag-shape", "tag-targets", "task-names", "procedure-calls", FIX_LINES.tasks],
     );
-    assert.ok(failed.err[5]!.startsWith(`${FILE}:${bad.split("\n").length - 1}: procedure-calls: ${call} (No page no-such-page (`), failed.err[5]);
-    assert.match(failed.err[0]!, /holds no record for it: set it with --record docs\/meta\/procedures\/x\.md\)$/);
+    assert.ok(failed.err[3]!.startsWith(`${FILE}:${bad.split("\n").length - 1}: procedure-calls: ${call} (No page no-such-page (`), failed.err[3]);
   });
   it("--tasks prints the cost table of the tagged pages and exits 0, whatever the rules would find", () => {
     const result = lint(options("--tasks"), ctx(TEXT, { pages: {} }));

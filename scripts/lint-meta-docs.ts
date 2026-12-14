@@ -1,13 +1,14 @@
 /**
- * The meta-docs lint (docs/meta/meta-docs.md, *What the build checks*): the references, shape and content rules over the meta pages.
+ * The meta-docs lint (docs/meta/meta-docs.md, *What the build checks*): the references, shape, tasks, size and content
+ * rules over the meta pages.
  *
  * The scanned pages are `loadMetaPages` (scripts/lib/meta-docs-pages.ts). A rule is one entry of {@link RULES}, in
- * one of four groups. A finding of the references, the shape or the tasks group fails the lint, and so does a content
- * finding on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a hygiene
- * finding, which this lint does not print and `npm run hygiene` reports (docs/meta/hygiene-checks.md).
+ * one of five groups. A finding of the references, the shape or the tasks group fails the lint, and so does a content
+ * finding on `AGENTS.md` or an agent definition ({@link failsBuild}). A size finding, and a content finding on any other
+ * page, is a hygiene finding, which this lint does not print and `npm run hygiene` reports (docs/meta/hygiene-checks.md).
  * Each finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
- * shape group reads two record files: the size records, which the lint's record mode writes, and the agent caps, which
- * no command writes. The tasks group reads the task size records, which the record mode writes too.
+ * size group reads three record files: the size records and the task size records, which the lint's record mode writes,
+ * and the agent caps, which no command writes.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -55,7 +56,7 @@ import {
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
 import { runProcedure } from "./procedure.ts";
 
-export const RULE_GROUPS = ["references", "shape", "tasks", "content"] as const;
+export const RULE_GROUPS = ["references", "shape", "tasks", "size", "content"] as const;
 export type RuleGroup = (typeof RULE_GROUPS)[number];
 
 /**
@@ -205,19 +206,25 @@ export const REFERENCE_RULES: MetaRule[] = [
 /** The rules of the shape group: a finding fails the lint. */
 export const SHAPE_RULES: MetaRule[] = [
   { rule: "anchor-on-heading", group: "shape", run: (ctx) => anchorOnHeading(ctx.pages) },
-  { rule: "section-size", group: "shape", run: (ctx) => sectionSize(ctx.pages, sizesOf(ctx).sections) },
-  { rule: "file-size", group: "shape", run: (ctx) => fileSize(ctx.pages, sizesOf(ctx).files, capsOf(ctx)) },
 ];
 /**
- * The rules of the tasks group: a finding fails the lint. The first four read the pages whose sections say when they
+ * The rules of the tasks group: a finding fails the lint. The first three read the pages whose sections say when they
  * apply; `procedure-calls` reads every page, and resolves each call against the pages under the root.
  */
 export const TASK_RULES: MetaRule[] = [
   { rule: "task-names", group: "tasks", run: (ctx) => taskNames(ctx.pages) },
   { rule: "tag-targets", group: "tasks", run: (ctx) => tagTargets(ctx.pages, Object.keys(commandInputs(ctx.root).scripts), trackedOf(ctx)) },
   { rule: "tag-shape", group: "tasks", run: (ctx) => tagShape(ctx.pages) },
-  { rule: "task-size", group: "tasks", run: (ctx) => taskSize(ctx.pages, taskSizesOf(ctx).pages) },
   { rule: "procedure-calls", group: "tasks", run: (ctx) => procedureCalls(ctx.pages, (args) => runProcedure(args, ctx.root)) },
+];
+/**
+ * The rules of the size group, each held to a record file: a finding never fails the lint, on any page, and is a
+ * hygiene finding. `task-size` reads the pages whose sections say when they apply.
+ */
+export const SIZE_RULES: MetaRule[] = [
+  { rule: "section-size", group: "size", run: (ctx) => sectionSize(ctx.pages, sizesOf(ctx).sections) },
+  { rule: "file-size", group: "size", run: (ctx) => fileSize(ctx.pages, sizesOf(ctx).files, capsOf(ctx)) },
+  { rule: "task-size", group: "size", run: (ctx) => taskSize(ctx.pages, taskSizesOf(ctx).pages) },
 ];
 /** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a hygiene finding on any other page. */
 export const CONTENT_RULES: MetaRule[] = [
@@ -226,15 +233,16 @@ export const CONTENT_RULES: MetaRule[] = [
   { rule: "restated", group: "content", run: (ctx) => restated(ctx.pages) },
 ];
 /** Every rule, in group order: the default run. */
-export const RULES: MetaRule[] = [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...CONTENT_RULES];
+export const RULES: MetaRule[] = [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...SIZE_RULES, ...CONTENT_RULES];
 
 const CHECKS_ANCHOR = "docs/meta/meta-docs.md#what-the-build-checks";
 export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${CHECKS_ANCHOR})`;
 /** The line printed after each group's failures. */
 export const FIX_LINES: Record<RuleGroup, string> = {
   references: FIX_LINE,
-  shape: `Fix: trim the page, or raise its record with --record FILE in the same commit; an agent definition's cap is not raised (${CHECKS_ANCHOR})`,
-  tasks: `Fix: correct the tag, the task table or the call, or trim the sections; a core or a load grows only when --record FILE raises its record in the same commit (${CHECKS_ANCHOR})`,
+  shape: `Fix: put the <a id> on its own line right under its heading (${CHECKS_ANCHOR})`,
+  tasks: `Fix: correct the tag, the task table or the call (${CHECKS_ANCHOR})`,
+  size: `Fix: trim the page or section, or raise its record with --record FILE; an agent definition's cap is never raised (${CHECKS_ANCHOR})`,
   content: `Fix: delete or reword the sentence (${CHECKS_ANCHOR})`,
 };
 const REPORT_NAME = "meta-docs-report.txt";
@@ -242,17 +250,18 @@ const REPORT_NAME = "meta-docs-report.txt";
 export const cli = defineCli({
   summary: [
     "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
-    "Prints one line per finding, `file:line: rule: span`. The four groups of rules:",
+    "Prints one line per finding, `file:line: rule: span`. The five groups of rules:",
     "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
     "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",
-    `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
-    `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
-    `              agent definition, to ${CAPS_FILE}`,
-    "  tasks       task-names, tag-targets, tag-shape, task-size, procedure-calls: a finding fails. The first four read the",
-    `              pages whose sections carry a \`when:\` tag: each tag's tasks, scripts and globs exist, and the core and each`,
-    `              task's load are held to ${TASK_SIZES_FILE} (pages: page to (core) and each task to`,
-    "              tokens). procedure-calls reads every page: each `npm run -s procedure -- …` call in a code span or a fenced",
-    "              block names a page, and tasks or ids, that exist; a call with a placeholder or a flag is skipped",
+    "  shape       anchor-on-heading: a finding fails",
+    "  tasks       task-names, tag-targets, tag-shape, procedure-calls: a finding fails. The first three read the pages",
+    "              whose sections carry a `when:` tag: each tag's tasks, scripts and globs exist. procedure-calls reads",
+    "              every page: each `npm run -s procedure -- …` call in a code span or a fenced block names a page, and",
+    "              tasks or ids, that exist; a call with a placeholder or a flag is skipped",
+    `  size        section-size, file-size, task-size: a hygiene finding, never a failure, not printed here (--report`,
+    `              lists it; npm run hygiene reports it). Sizes are held to ${SIZES_FILE} (files: page to tokens;`,
+    `              sections: page to heading to tokens), for AGENTS.md and each agent definition to ${CAPS_FILE},`,
+    `              and the core and each task's load of a tagged page to ${TASK_SIZES_FILE}`,
     "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/; one on any other",
     "              page is a hygiene finding: not printed here (--report lists it; npm run hygiene reports it)",
   ].join("\n"),
@@ -338,8 +347,13 @@ export function runLint(
     .sort(byFileAndLine);
 }
 
-/** Whether a finding of `group` fails the lint: every references, shape and tasks finding, and a content finding on `AGENTS.md` or an agent definition. */
+/**
+ * Whether a finding of `group` fails the lint: every references, shape and tasks finding, and a content finding on
+ * `AGENTS.md` or an agent definition. A size finding never fails: it is a hygiene finding, as a content finding on any
+ * other page is.
+ */
 export function failsBuild(finding: MetaFinding, group: RuleGroup | undefined): boolean {
+  if (group === "size") return false;
   return group !== "content" || capKey(finding.file) !== undefined;
 }
 

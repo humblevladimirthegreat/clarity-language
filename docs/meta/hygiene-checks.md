@@ -12,7 +12,7 @@ A session that meets a hygiene finding leaves it: it neither fixes it outside it
 ## What belongs here
 <a id="what-belongs"></a>
 
-A check belongs here when its finding only makes code or notes harder to read: a size, a missing banner, a repeated sentence, duplicated code. A check stays in the build when its finding is wrong output, a hidden bug, a broken reference, a test that can harm the machine, or growth of what every session loads (the caps on `AGENTS.md` and the agent definitions).
+A check belongs here when its finding only makes code or notes harder to read or more costly to load: a size, a missing banner, a repeated sentence, repeated code, a function too complex to follow. Every size limit is one. A check stays in the build when its finding is wrong output, a hidden bug, a broken reference, or a test that can harm the machine.
 
 ## The checks
 <a id="checks"></a>
@@ -21,13 +21,18 @@ A check belongs here when its finding only makes code or notes harder to read: a
 |-------|-------|
 | `source-size` | A hand-written `.ts` or `.mjs` file under `src/` or `scripts/` over the 1500-line ceiling ([limits](code-layout.md#limits)) |
 | `soft-target` | One over the 800-line soft target, within the ceiling, with no `// ── Title ──` banner |
-| `meta-content` | A content finding of the meta-docs lint (`history`, `tool-output`, `restated`) on a page other than `AGENTS.md` and an agent definition, where it does not fail the build ([the rules](meta-docs.md#the-rules)) |
+| `meta-size` | A finding of the meta-docs lint's size group: a meta page, a section of one or a procedure task's load past its record or with none, or `AGENTS.md` or an agent definition past its cap ([the rules](meta-docs.md#the-rules)) |
+| `meta-content` | A content finding of the meta-docs lint (`history`, `tool-output`, `restated`) on a page other than `AGENTS.md` and an agent definition, where it does not fail the build |
+| `copies` | A stretch of 100 tokens or more that jscpd finds twice under `src/` and `scripts/` |
+| `smells` | A finding of the eslint-plugin-sonarjs rules the check runs (`SMELL_RULES`): repeated branches or conditions, dead stores, needless conditions, a function over 200 lines, a cognitive complexity over 50 |
 
-`npm run hygiene` prints each check's count with its first few findings, and writes every finding to `tmp/logs/hygiene.txt`, one `check: file:line: message` line each; `--json` also writes `tmp/logs/hygiene.json` for a refill. It exits 0 whatever it finds.
+`copies` and `smells` (`scripts/lib/hygiene-linters.ts`) leave out test files, which the [lean tests](testing.md#lean-tests) rules govern, and generated code. `copies` also leaves out a pair with both copies under `src/grammar/`: whether grammar rows share a spelled-out shape is a design question. `smells` runs only the sonarjs rules whose finding is a smell or a likely bug and that need no type information; the plugin's other rules, measured on the repo, are style choices or noise.
+
+`npm run hygiene` prints each check's count with its first few findings, and writes every finding to `tmp/logs/hygiene.txt`, one `check: file:line: message` line each; `--json` also writes `tmp/logs/hygiene.json` for a refill, and `--check NAME` runs one check. It exits 0 whatever it finds, and fails only when a check cannot read what it checks.
 
 ## Adding a check
 <a id="adding-a-check"></a>
 
-A check is an entry of `CHECKS` in `scripts/hygiene.ts`: a name, what a finding is, and a function from the repo root to findings. A third-party linter runs through an entry too, its output read into findings; it is a new dependency, so the user approves it.
+A check is an entry of `CHECKS` in `scripts/hygiene.ts`: a name, what a finding is, and a function from the repo root to findings. A third-party linter runs through an entry too, its output read into findings, in `scripts/lib/hygiene-linters.ts`; it is a new dependency, so the user approves it. A rule or threshold change to `copies` or `smells` is measured on the repo first: a check here is worth running only while most of its findings are worth a fix.
 
 A check moved here from the build leaves, in the same change, the build's jobs (`scripts/build.mjs`), the scoped verify's (`scripts/lib/changed-scope.ts`), and any rule of the edit-time hook that repeats it (`scripts/hooks/procedure-at-edit.mjs`). The epic `hygiene.md` gains a row of `## Kinds` for the check's findings, or its findings go to the `other` kind.
