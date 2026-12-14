@@ -127,7 +127,7 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "check only this checkout's uncommitted change: `git status --porcelain` (modified, added and untracked files;\n" +
-        "workers never commit, so that is the unit's whole change); on a clean tree it says it checked nothing, and how\n" +
+        "workers never commit, so that is the unit's whole change); on a clean tree it runs nothing and fails, naming how\n" +
         "many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared\n" +
         "(scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
         "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
@@ -358,6 +358,11 @@ function runChanged(since?: string, run: GitRun = gitRaw): Run & { scope: Change
     return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
   };
   const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since, run) : [])])];
+  if (!since && paths.length === 0) {
+    const ahead = gitExec(run, "rev-list", "--count", "main..HEAD");
+    console.log(cleanTreeLine(ahead.code === 0 ? Number(ahead.out.trim()) || 0 : null));
+    process.exit(1);
+  }
   const unrecorded: string[] = [];
   // While this run's unit worktrees exist each check must stay small: the doc-reading tests and a hub's importers wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
@@ -620,10 +625,6 @@ async function main(options: VerifyOptions): Promise<void> {
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
   const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
   console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
-  if (changed && !options.since && changed.paths.length === 0) {
-    const ahead = sh("git rev-list --count main..HEAD");
-    console.log(`  ${cleanTreeLine(ahead.code === 0 ? Number(ahead.out.trim()) || 0 : null)}`);
-  }
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
