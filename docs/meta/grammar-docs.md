@@ -1,6 +1,6 @@
 # Grammar doc content and teaching (for learners)
 
-What belongs in Ageben **grammar docs** under **`docs/grammar/`**, and how to organize it for learners. Applies **only** to that folder (not to `meta/`, `examples/`, or `backlog/`). For wording, voice, and sentence-level style, see [doc-style.md](doc-style.md). Design authority for morphology stays in those pages (one-clause grammar: [clause.md](/clause); hosted relations: [relations.md](/relations); dependents / continue: [dependents.md](/dependents)); this page standardizes **pedagogy and content** only.
+What belongs in Ageben **grammar docs** under **`docs/grammar/`**, and how to organize it for learners. Applies **only** to that folder (not to `meta/`, `examples/`, or `backlog/`). For wording, voice, and sentence-level style, see [doc-style.md](doc-style.md). Each subsystem is taught on its own page (one-clause grammar: [clause.md](/clause); hosted relations: [relations.md](/relations); dependents / continue: [dependents.md](/dependents)), and its rules are the [grammar rows](grammar-tables.md)', which cite those pages; this page standardizes **pedagogy and content** only.
 
 Grammar pages must **not** link to or mention `meta/` or any other folder outside `grammar/` — only peer links inside `grammar/`. Editors follow this page, [doc-style.md](doc-style.md), [learning-levels.md](learning-levels.md), and [translation-exercises.md](translation-exercises.md) privately. Which page holds each kind of material: [what belongs where](#what-belongs-where).
 
@@ -19,7 +19,7 @@ Grammar pages must **not** link to or mention `meta/` or any other folder outsid
 ## Dual role
 <!-- when: task=write-page, write-prose, place-content -->
 
-Each grammar page is both **source of truth** for its subsystem and **learner text**. Prefer teach-first structure over inventory-first dumps in **Beginner** ([Beginner stage shape](#beginner-stage-shape)). Later stages may complete a paradigm as a table ([later-stage shape](#later-stage-shape)); if Advanced dwarfs Beginner, split the file. Unassigned or unused-slot inventory stays in [unassigned-reserved.md](unassigned-reserved.md); a reason to keep a form out stays in [design-decisions.md](design-decisions.md); speculative features stay in [TODO.md](../../TODO.md) — never in a grammar page appendix. Grammar pages teach **assigned readings only**. Do not ship a form as “reserved,” “not used,” or “or reserved,” and do not keep a **Reserved forms** heading whose job is to fence unused phonotactics. *This spelling already has job X* (e.g. a time-code host) is a positive rule — say the job, not “reserved.” If the learner must not build a shape, omit it; if they might invent it *now*, one [Compare with](#compare-with) sentence is enough — never a leftover-slot inventory.
+Each grammar page is both the **cited text** of its subsystem's rules (the [grammar rows](grammar-tables.md) quote it) and **learner text**. Prefer teach-first structure over inventory-first dumps in **Beginner** ([Beginner stage shape](#beginner-stage-shape)). Later stages may complete a paradigm as a table ([later-stage shape](#later-stage-shape)); if Advanced dwarfs Beginner, split the file. Unassigned or unused-slot inventory stays in [unassigned-reserved.md](unassigned-reserved.md); a reason to keep a form out stays in [design-decisions.md](design-decisions.md); speculative features stay in [TODO.md](../../TODO.md) — never in a grammar page appendix. Grammar pages teach **assigned readings only**. Do not ship a form as “reserved,” “not used,” or “or reserved,” and do not keep a **Reserved forms** heading whose job is to fence unused phonotactics. *This spelling already has job X* (e.g. a time-code host) is a positive rule — say the job, not “reserved.” If the learner must not build a shape, omit it; if they might invent it *now*, one [Compare with](#compare-with) sentence is enough — never a leftover-slot inventory.
 
 ## Present the current language only
 <a id="present-the-current-language-only"></a>
@@ -226,7 +226,7 @@ A stage page or a recipe page is read by someone meeting its forms for the first
 
 These are checks on the finished section, not parts every section must contain. One sentence can pass several of them, and a test the table or an example already passes needs no prose of its own. A section that answers each test with a paragraph says the same thing five times ([say it once](doc-style.md#say-it-once)).
 
-The page is the source of truth, so explaining never changes the language:
+The rows state the rules and the page teaches them, so explaining never changes the language:
 
 - **Nothing new.** The prose adds no form, reading, rule, exception or default. Every rule it states is already on the page or on the page that owns that subsystem. When an explanation needs a point that no page states, leave it out and log it as a grammar gap in `TODO.md`.
 - **Structure stays.** Contrasts, near misses and new examples go inside the H3 that teaches the form, and the H3 count never grows for them. Headings, ids, Practice and See also stay as they are; Claritish lessons, which give each confused pair its own H3, are the exception ([Claritish newcomer tests](claritish-style.md#newcomer)).
@@ -495,7 +495,7 @@ After adding or moving a link on a stage page, run `npm run -s lint:forward-link
 
 A sentence that raises a question the section does not answer is the same fault ("a held `u` can sound like a denial", with no word on why). Explain it in a clause, or cut it.
 
-Pages stay dual-role (learner text + source of truth): Intermediate / Advanced inventories and precise end anchors are fine when the *lead and Beginner teach block* stay slim. Intermediate must not name Advanced as a teaser (“X is Advanced”); a later heading is enough. Later-stage H3 shape: [Intermediate and Advanced](#later-stage-shape).
+Pages stay dual-role (learner text + cited text of the rows): Intermediate / Advanced inventories and precise end anchors are fine when the *lead and Beginner teach block* stay slim. Intermediate must not name Advanced as a teaser (“X is Advanced”); a later heading is enough. Later-stage H3 shape: [Intermediate and Advanced](#later-stage-shape).
 
 ## Recipe track {#recipe-track}
 <!-- when: task=place-content, write-page, add-links -->

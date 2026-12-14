@@ -1,6 +1,6 @@
 # Grammar tables
 
-**Design authority:** the grammar pages under `docs/grammar/`. A row records what the engines do today, and where a page and an engine differ, the row follows the engine until the difference is ruled on.
+**Design authority:** the rows. A row states the rule, the grammar pages teach it, and the engines run it. Where the move onto rows found a page and an engine disagreeing, the row copied the engine; each such difference stays open until it is settled on its row ([settling a difference](#settling)).
 
 The grammar tables are typed rows under `src/grammar/` that state, for one family of forms, what the parser accepts and rejects, how words combine, and what a combination means. Each row cites the page sentence it rests on and carries example sentences the build runs, so a page cannot reword a rule away and an engine cannot drift from its rows without a failure. How each engine works stays in its own note: [interpreter](interpreter.md), [solver](solver.md), [realizer](realizer.md).
 
@@ -116,3 +116,17 @@ A new construction states its classification key on its row in the same change.
 A new family row states its traits, and a new member row only the keys where it differs; `npm test -- src/grammar/traits.test.ts` checks them.
 
 Assigning a reading to a rejected spelling removes its reservation row or makes it `allowed` with its cite, closing it gives it `closed` and a `decision`, and reopening it gives it `open` and a `note`; then run `npm run unassigned-rows -- --write`.
+
+## Settling a difference
+<a id="settling"></a>
+
+A difference is a page sentence and an engine that disagree, kept as a `pending` verdict or as an item of a rulings idea. It is settled on its row: the row states the ruling, and the page and the engine change with it, in one change ([changing a family with rows](#changing)). These rules settle most differences; one they leave open goes to the user.
+
+1. **A form rule the engine misses.** A page sentence rules out a spelling or a structure the parser accepts: the spelling becomes a `reject` witness of the row that cites the sentence, and the engine rejects it. Where the form is intuitive and reads naturally, the page changes instead, and the row is `allowed` with the form as an `accept` witness, since a second way to say something is no cost.
+2. **A meaning rule the parser cannot see.** A sentence rules something out for what a word means (a person where a thing belongs), which no lexical class tells apart: the row stays `allowed` with an `accept` witness, and the page says what the form means or why it is odd, not that it is no word.
+3. **A reserved spelling that parses.** A reservation row needs a reject witness, so a reserved spelling the parser reads becomes `allowed` with its reading and a cite, or `closed` with a `decision`, and then the engine rejects it. No status marks a spelling both accepted and reserved.
+4. **A rejection under another row's id.** A true rejection raised by another row keeps that row's id: the witness goes on that row, and the section that teaches it becomes a further cite of the row. A new rejection id is added only when the message the learner reads would mislead.
+5. **Two forms a page calls the same.** The row gets a `same` pair, and the reader changes until `grammar-rows --check` reads them alike. A construction is homed on the section that teaches it.
+6. **A reading the page teaches and the engine leaves out.** The row states the reading in `reads` or `solve`, and the reader or solver gains it.
+
+A row that names a function ([functions that stay](#functions-that-stay)) is settled the same way: the witness lands on the row, and the function changes by hand.

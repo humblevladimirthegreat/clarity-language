@@ -1,12 +1,12 @@
 # Prose in step: grammar prose that cannot drift from the rows
 
-**Status:** READY, 2026-12-12. User decisions 2026-12-12: (1) the bundle is the section stamp, teaching witnesses, verdicts on agent summary sentences, tables generated from or checked against the data, and the fresh-reader test, built in that order; (2) no hand-written comment on each paragraph naming what it cites, no sidecar ledger of stamps, no wider list of trigger words as a build gate, and no second judging of the noise verdicts; (3) the expected-failure marker stays with the idea `page-checks.md`, and its Fix it check is already built (`lintFixIt`, `src/lint/practice-item-rules.ts`).
+**Status:** READY, 2026-12-12. User decisions 2026-12-12: (1) the bundle is the section stamp, teaching witnesses, verdicts on agent summary sentences, tables generated from or checked against the data, and the fresh-reader test, built in that order; (2) no hand-written comment on each paragraph naming what it cites, no sidecar ledger of stamps, no wider list of trigger words as a build gate, and no second judging of the noise verdicts; (3) the expected-failure marker stays with the idea `page-checks.md`, and its Fix it check is already built (`lintFixIt`, `src/lint/practice-item-rules.ts`). User decision 2026-12-14: (4) a judging story settles each difference a rule of [settling a difference](../../meta/grammar-tables.md#settling) covers, now that the rows are the design authority.
 
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [cites and verdicts](../../meta/grammar-tables.md#verdicts), [tools](../../meta/grammar-tables.md#tools), [changing a family with rows](../../meta/grammar-tables.md#changing)), [agent summaries](../../meta/grammar-docs.md#agent-summaries), [read-by blocks](../../meta/grammar-docs.md#read-by-blocks), [what the build checks](../../meta/doc-style.md#what-the-build-checks), [cheat sheets](../../meta/procedures/cheat-sheets.md#cheat-sheets), [English helper eval](../../meta/procedures/english-helper-eval.md); code `src/grammar/` (`types.ts`, `check.ts`, `render.ts`), `src/lint/grammar-absolutes.ts`, `src/lint/free-english.ts` (`exampleBlocks`), `src/lint/practice-item-rules.ts`, `scripts/grammar-rows.ts`, `scripts/grammar-sets.ts`, `scripts/cheat-sheet-blocks.ts`, `scripts/changed-sections.ts`, `scripts/lint-agent-summaries.ts`; data `data/closed-words.csv`, `data/lexicon-overlays.csv`, `data/sound-names.csv`; the ideas `page-checks.md` and `trait-tables.md`.
 
 **Areas:** `language`
 
-**Design authority:** *none*. No form, reading, acceptance or rejection changes. A story that finds prose, a summary or a table disagreeing with the engine records the disagreement (a `pending` verdict, a finding in its report) and never settles it by changing the grammar.
+**Design authority:** the six rules of [settling a difference](../../meta/grammar-tables.md#settling), and nothing else. A story that finds prose, a summary or a table disagreeing with the engine settles it on its row when one of those rules covers it, with the page and engine change in the same commit; any other disagreement it records (a `pending` verdict, a finding in its report) and never settles by changing the grammar.
 
 ## Problem
 
@@ -27,8 +27,8 @@ The grammar changes often, and a stage page says the same rule in several places
 
 ## Non-goals
 
-- **Settling the pending verdicts.** The 152 pending sentences, and each pending entry this epic adds, are known disagreements. Settling one may change what the parser accepts, which needs design authority, so that work is ordinary backlog work outside this epic.
-- **Changing any form or reading**, as the Design authority line says.
+- **Settling the existing pending verdicts.** The 152 pending sentences measured on 2026-12-12 are known disagreements, settled by ordinary backlog work outside this epic; a judging story settles only those it meets in the summaries it judges.
+- **Changing any form or reading** beyond what a rule of settling a difference covers, as the Design authority line says.
 - **The expected-failure marker** (`<!-- lint: gap ID -->`), which stays in the idea `page-checks.md`.
 - **Checking the English under a page example against its row's reading.** It follows naturally once teaching witnesses exist and is left for a later idea.
 - **Checking a count word in prose** (*the six urges*) against an inventory's size.
@@ -91,7 +91,7 @@ A reworded summary sentence loses its verdict and fails until it is judged again
 
 **Judged pages.** A grammar file lists the pages whose summaries it judges, as `prose.judged` lists pages for the prose check. Only a listed page can fail. The machinery story lists none and reports; the three judging stories list the pages of one band each.
 
-**Judging.** Each sentence is judged against the rows and the engine, never against memory: a rule is backed only by a row whose witnesses prove it, and a new witness is checked with one batched `parse.mjs` call. A sentence that states a rule no row holds gets a row when a field can state it and the engine already behaves so; otherwise it is pending. A summary that says something its section's prose does not teach is a finding for the page: the summary is cut back, since it may state no rule the section does not teach.
+**Judging.** Each sentence is judged against the rows and the engine, never against memory: a rule is backed only by a row whose witnesses prove it, and a new witness is checked with one batched `parse.mjs` call. A sentence that states a rule no row holds gets a row when a field can state it and the engine already behaves so, or when a rule of settling a difference covers it and the engine changes with the row; otherwise it is pending. A summary that says something its section's prose does not teach is a finding for the page: the summary is cut back, since it may state no rule the section does not teach.
 
 **The form-trigger report.** The machinery story also adds a report, never a gate: the prose sentences on judged pages that hold a backticked form or letter and a word of order or requirement (*before*, *after*, *must*, *cannot*, *instead*, *default*) and have no verdict. Its count per band goes in the story's phase report, for the user to decide later whether prose needs a wider trigger.
 
