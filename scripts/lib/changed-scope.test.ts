@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, scopedJobs, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { jobKeys } from "./verify.ts";
 
 /** The three fields the earlier tests compare. */
@@ -30,6 +30,12 @@ describe("changedScope", () => {
     const exists = tree("src/interpret/read.ts", "scripts/lib/x.ts", BROWSER_ENTRIES_TEST);
     assert.deepEqual(changedScope(["src/interpret/read.ts"], exists).tests, [BROWSER_ENTRIES_TEST]);
     assert.deepEqual(changedScope(["scripts/lib/x.ts"], exists).tests, []);
+  });
+
+  it("a code edit to the realizer adds the round-trip ratchet test; a test edit under the reader alone does not", () => {
+    const exists = tree("src/realize/x.ts", "src/interpret/x.test.ts", ROUND_TRIP_RATCHET_TEST);
+    assert.deepEqual(changedScope(["src/realize/x.ts"], exists).tests, [ROUND_TRIP_RATCHET_TEST]);
+    assert.deepEqual(changedScope(["src/interpret/x.test.ts"], exists).tests, ["src/interpret/x.test.ts"]);
   });
 
   it("a src/ edit without a sibling test selects nothing", () => {
