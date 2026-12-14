@@ -130,6 +130,7 @@ describe("bashReadPaths and repoPath", () => {
     assert.deepEqual(bashSimpleCommands("cd /wt && cat 'docs/b.md' 2>&1 | head -5; git show HEAD:a.md > tmp/x"), [["cd", "/wt"], ["cat", "docs/b.md"], ["head", "-5"], ["git", "show", "HEAD:a.md"]]);
     assert.deepEqual(sedPrintPaths(["sed", "-n", "1,40p", "docs/a.md"]), ["docs/a.md"]);
     assert.deepEqual(sedPrintPaths(["sed", "-n", "-e", "5p", "-e", "9p", "docs/a.md"]), ["docs/a.md"]);
+    assert.deepEqual(sedPrintPaths(["sed", "-nE", "/^## (A|B)/p", "docs/a.md"]), ["docs/a.md"]);
     assert.deepEqual(sedPrintPaths(["sed", "-i", "-n", "5p", "docs/a.md"]), []);
     assert.deepEqual(sedPrintPaths(["cat", "-n", "docs/a.md"]), []);
   });
