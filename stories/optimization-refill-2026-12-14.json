@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-14T18:38:04.553Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "b4edc552-e5cd-4cec-b0ea-5de22d654f08"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T18:38:04.553Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-14T18:38:04.553Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 98
+    },
+    "sessions": [
+      "b4edc552-e5cd-4cec-b0ea-5de22d654f08"
+    ],
+    "worktree": ".claude/worktrees/optimization-refill-2026-12-14"
+  },
+  "skipRetro": false,
+  "staged": {}
+}
