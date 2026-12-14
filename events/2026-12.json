@@ -25272,5 +25272,77 @@
       "id": "lean-tests-corpus",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T15:18:27.059Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1421,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:27.084Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:18:27.079Z",
+      "id": "lean-tests-corpus",
+      "kind": "session-landing-begun",
+      "main": "8201acd83873c73893fcedf7195334b315b4aceb",
+      "step": "pushed",
+      "tip": "b125973c3f8ab557f656debd6d919b6951093f0f"
+    },
+    "seq": 1422,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:27.415Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1423,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:27.601Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1424,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:27.612Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-ended"
+    },
+    "seq": 1425,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
   }
 ]
