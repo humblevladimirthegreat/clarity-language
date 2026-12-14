@@ -247,9 +247,9 @@ export const grammar = {
       ],
       forms: [
         { key: "overlay:evidential:th", reach: "clause", anchor: "knowing.md#live-vs-memory", note: "On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`)" },
-        { key: "overlay:evidential:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", note: "adjective reach" },
+        { key: "overlay:evidential:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
         { key: "overlay:may:th", reach: "clause", anchor: "knowing.md#may" },
-        { key: "overlay:may:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", note: "adjective reach" },
+        { key: "overlay:may:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
         { key: "joinSeries:a:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:o:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:ao:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },

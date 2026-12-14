@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a lecture hall
   introduces: Channel on a generalization; fence vs warrant
-  notes: Mood on one adjective is Advanced on `universality.md`
+  notes: Mood on one adjective is Advanced on `mood-on-one-adjective.md`
 movedFrom:
   - from: /usually-vs-must.html#universality
     to: general-claims

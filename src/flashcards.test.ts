@@ -141,8 +141,8 @@ describe("buildNotes", () => {
 
   it("gives an ending set's new slot to its -m form only when the reading carries over", () => {
     const keys = new Set(notes.slots.map((n) => n.key));
-    assert.ok(keys.has("omam@universality") && keys.has("evum@universality") && keys.has("ewem@same-role-words"));
-    for (const key of ["omal@universality", "omar@universality", "eyur@universality", "eyul@universality", "evul@universality", "evur@universality"]) {
+    assert.ok(keys.has("omam@mood-on-one-adjective") && keys.has("evum@mood-on-one-adjective") && keys.has("ewem@same-role-words"));
+    for (const key of ["omal@mood-on-one-adjective", "omar@mood-on-one-adjective", "eyur@mood-on-one-adjective", "eyul@mood-on-one-adjective", "evul@mood-on-one-adjective", "evur@mood-on-one-adjective"]) {
       assert.ok(!keys.has(key), key);
     }
     // ewel reads *like* in the cite slot, taught as *like.closed*: its own slot note.

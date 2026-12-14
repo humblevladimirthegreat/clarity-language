@@ -90,7 +90,7 @@ z-Azozon | [h-as-of.ledger | bl-_#3,5] | v-sit | [in | bl-school]
 
 z-Ahelan | [d-station | [w-MEMORY | g-quiet]] | v-see
 
-**Rule:** [Mood on one adjective](universality.md#mood-on-adjective)
+**Rule:** [Mood on one adjective](mood-on-one-adjective.md#mood-on-adjective)
 :::
 
 **5.** *Ahelan sees the ZW.* (the School-Station office)
@@ -204,7 +204,7 @@ Open **-m** keeps the amount finite, just very large; **`grawal`** is infinitely
 
 On `/w/` right before the adjective, MEMORY covers only *sleepy*; **`thevum`** on `/th/` covers the whole sentence: *I remember sleepy Azozon sleeping*.
 
-**Rule:** [Mood on one adjective](universality.md#mood-on-adjective)
+**Rule:** [Mood on one adjective](mood-on-one-adjective.md#mood-on-adjective)
 :::
 
 **4.** *Azozon commands that Alazun cook.* `zazozon vorn zalazun vuguyol.` or `zazozon varn zalazun vuguyol.`

@@ -2197,23 +2197,23 @@ try.md a7f7899fc8 zazozon thomam howam varuyol.
 try.md b2da530d56 zazozon howar vowurol xen zazozor vozuyel.
 try.md c3ee879006 zazozon varuyol.
 try.md e9b4711e16 zazozon howar vowurol xen zazozor howal vozuyel.
-universality.md 29ab4b2e63 zazozon dahobal womam gerulol vayebel.
-universality.md 2aca99e08c zazozon dahobal wanam gerulol vayebel.
-universality.md 35dd6333d2 zazozon dahobal weyum gerulol vayebel.
-universality.md 365f814603 zazozon dahobal weyom gerulol vayebel.
-universality.md 40cd21ad47 zazozon dahobal wohevem womam gerulol vayebel.
-universality.md 505e02c1e3 zazozon thevum dahobal gerulol vayebel.
-universality.md 529191b6a2 zazozon dahobal wubom gerulol vayebel.
-universality.md 58b0b2a6da zazozon dahobal wugem gerulol vayebel.
-universality.md 622b315578 zazozon dahobal weyul gerulol vayebel.
-universality.md 6eba94952c zazozon dahobal weyur gerulol vayebel.
-universality.md 8444941176 zazozon dahobal welam gerulol vayebel.
-universality.md 8b210d6928 zazozon dahobal wevum gerulol vayebel.
-universality.md 9fedab5544 zazozon dahobal womal gerulol vayebel.
-universality.md a71e39ed44 zazozon waram gadamul vowurol.
-universality.md c90ca2d079 zazozon dahobal womar gerulol vayebel.
-universality.md de2b26eb47 zazozon dahobal wabem gerulol vayebel.
-universality.md e07ec8b75f zazozon dahobal webam gerulol vayebel.
+mood-on-one-adjective.md 29ab4b2e63 zazozon dahobal womam gerulol vayebel.
+mood-on-one-adjective.md 2aca99e08c zazozon dahobal wanam gerulol vayebel.
+mood-on-one-adjective.md 35dd6333d2 zazozon dahobal weyum gerulol vayebel.
+mood-on-one-adjective.md 365f814603 zazozon dahobal weyom gerulol vayebel.
+mood-on-one-adjective.md 40cd21ad47 zazozon dahobal wohevem womam gerulol vayebel.
+mood-on-one-adjective.md 505e02c1e3 zazozon thevum dahobal gerulol vayebel.
+mood-on-one-adjective.md 529191b6a2 zazozon dahobal wubom gerulol vayebel.
+mood-on-one-adjective.md 58b0b2a6da zazozon dahobal wugem gerulol vayebel.
+mood-on-one-adjective.md 622b315578 zazozon dahobal weyul gerulol vayebel.
+mood-on-one-adjective.md 6eba94952c zazozon dahobal weyur gerulol vayebel.
+mood-on-one-adjective.md 8444941176 zazozon dahobal welam gerulol vayebel.
+mood-on-one-adjective.md 8b210d6928 zazozon dahobal wevum gerulol vayebel.
+mood-on-one-adjective.md 9fedab5544 zazozon dahobal womal gerulol vayebel.
+mood-on-one-adjective.md a71e39ed44 zazozon waram gadamul vowurol.
+mood-on-one-adjective.md c90ca2d079 zazozon dahobal womar gerulol vayebel.
+mood-on-one-adjective.md de2b26eb47 zazozon dahobal wabem gerulol vayebel.
+mood-on-one-adjective.md e07ec8b75f zazozon dahobal webam gerulol vayebel.
 universals-domains.md 015352f98b zuan gedozel gedozem.
 universals-domains.md 0490ca32cf zul godozel vuzuvem.
 universals-domains.md 088424d932 zual gogozel zul vezuvel.

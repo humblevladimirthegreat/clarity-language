@@ -335,7 +335,7 @@ describe("round trip", () => {
       // A stance list and a standalone stance join last (verb-and-stance-joins.md#stance-join-reach).
       ["zazozon vowurol thomam thul.", ["zazozon vowurol thomam thul."]],
       ["thomam zazozon vowurol thul.", ["zazozon thomam vowurol thul."]],
-      // A mood word on one adjective (universality.md#mood-on-adjective).
+      // A mood word on one adjective (mood-on-one-adjective.md#mood-on-adjective).
       ["zazozon dahobal wevum gerulol vayebel.", ["zazozon dahobal wevum gerulol vayebel."]],
     ];
     for (const [text, want] of cases) {

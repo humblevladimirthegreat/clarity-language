@@ -10,17 +10,19 @@ checkpoint:
     `usually-vs-must.md`
 movedFrom:
   - from: /knowing.html#advanced
+  - from: /universality.html
+    note: Public URL after renaming universality.md to mood-on-one-adjective.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 14 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
-Inbound links: npm run page-refs -- universality.md
+Inbound links: npm run page-refs -- mood-on-one-adjective.md
 -->
 
 # Mood on one adjective {#mood-on-one-adjective-sitting}
@@ -63,7 +65,7 @@ form weyul = NOTIONAL-rehearse | set overlay.notional
 row overlay.evidential.w | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:w
-  also cites: universality.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
+  also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
   accept: zazozon dahobal w{member} gerulol vayebel.
 row overlay.aram.w | word | allowed
   slot: w root aram {overlay.residue}
@@ -76,7 +78,7 @@ row overlay.elam.w | word | allowed
 row overlay.may.w | word | allowed | each member of overlay.may
   slot: w {overlay.may}
   reads: frame:stance | family stance | reach adjective | key overlay:may:w
-  also cites: universality.md#mood-on-one-adjective
+  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)
 row overlay.notional.w | word | allowed | each member of overlay.notional

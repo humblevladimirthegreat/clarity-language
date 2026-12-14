@@ -106,10 +106,10 @@ describe("trait badges", () => {
   });
 
   it("shows only the traits every word at a heading shares", () => {
-    const heading = badgeHeadings(GRAMMAR_FILES).find((h) => h.anchor === "universality.md#mood-on-one-adjective")!;
+    const heading = badgeHeadings(GRAMMAR_FILES).find((h) => h.anchor === "mood-on-one-adjective.md#mood-on-one-adjective")!;
     assert.ok(new Set(heading.words.map((w) => w.traits.layer)).size > 1);
     assert.deepEqual(heading.traits, { reach: "operand", order: "none", owner: "view" });
-    assert.equal(badgeOf("universality.md#mood-on-one-adjective"), `*Reach: [the word it attaches to](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT})*`);
+    assert.equal(badgeOf("mood-on-one-adjective.md#mood-on-one-adjective"), `*Reach: [the word it attaches to](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT})*`);
   });
 
   it("links the frame carry to its definition on the holder page", () => {

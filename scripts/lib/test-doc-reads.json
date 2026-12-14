@@ -1157,7 +1157,7 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -3104,7 +3104,7 @@
       "docs/grammar/advanced/special-values.md",
       "docs/grammar/advanced/stacked-markers.md",
       "docs/grammar/advanced/stance-bars.md",
-      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/can-and-cant.md",
       "docs/grammar/beginner/causation.md",
@@ -3562,7 +3562,7 @@
     "tracked": true
   },
   "src/flashcards.test.ts": {
-    "hash": "59b3c30d5db7",
+    "hash": "4db4677e707a",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -3575,6 +3575,7 @@
       "docs/grammar/advanced/hooked-joins.md",
       "docs/grammar/advanced/initials.md",
       "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/nested-dependents.md",
       "docs/grammar/advanced/numeric-derivation.md",
       "docs/grammar/advanced/open-ranges.md",
@@ -3586,7 +3587,6 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/universality.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -3681,7 +3681,6 @@
       "docs/grammar/intermediate/sentence-linkers.md",
       "docs/grammar/intermediate/set-joins.md",
       "docs/grammar/intermediate/spans-as-words.md",
-      "docs/grammar/intermediate/speech-manner.md",
       "docs/grammar/intermediate/stand-in-vowels.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "docs/grammar/intermediate/tone-marks.md",
@@ -3729,7 +3728,7 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -3864,7 +3863,7 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -3999,7 +3998,7 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -4223,7 +4222,7 @@
     "tracked": true
   },
   "src/grammar/trait-badge.test.ts": {
-    "hash": "d95584a3e8a1",
+    "hash": "51a5bab775d1",
     "reads": [
       "tsconfig.json"
     ],
@@ -4380,7 +4379,7 @@
     "tracked": true
   },
   "src/interpret/inspect-notes.test.ts": {
-    "hash": "4b7ac221ac60",
+    "hash": "38216af6ade2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6528,7 +6527,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "f808c860a79e",
+    "hash": "e4ad8fbf6096",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

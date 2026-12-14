@@ -6,7 +6,7 @@ checkpoint:
   setting: a night desk
   introduces: Dated channel; signed offset; now and today
   notes: >-
-    Mood on one adjective is Advanced on `universality.md`. *Just* / *about to* / *soon* / *recently* (`blruwul`,
+    Mood on one adjective is Advanced on `mood-on-one-adjective.md`. *Just* / *about to* / *soon* / *recently* (`blruwul`,
     `blrawul`, `blrawum`, `blruwum`) are Advanced on `special-values.md`. Top up the existing checkpoint: its four
     hair-amount items moved off with the text to `special-values.md` (not placed yet), so it is short of English →
     Ageben and Ageben → English items and has no Pick one; Review keeps *camera* and *see*, now unused

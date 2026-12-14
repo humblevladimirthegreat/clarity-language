@@ -138,7 +138,7 @@ Reported by units, not re-checked:
 - The Cue column in [polar-inventory](../../grammar/intermediate/polar-inventory.md#the-six-polar-words) uses join cues, not the family + target reading.
 - Word-reach's carry table omits `addressees`, resume, role pointers and tags, and doesn't say that a sentence-start `xan` clears the topic.
 - D-44 ("word order carries no meaning…") contradicts earlier-covers-later as written.
-- [universality](../../grammar/advanced/universality.md)'s H1 doesn't match its file name.
+- [universality](../../grammar/advanced/mood-on-one-adjective.md)'s H1 doesn't match its file name.
 - `cheat-sheets/consonants.md:174` gives `/w/` as *with*, against the role table at line 30. `cheat-sheets/vowels.md:32` files the pointer vowels under size. `cheat-sheets/vowels.md:188` hides the `u`-first inversion of the extra-noun stacks.
 - D-197 conflicts with `ul barl` (*since*), the only hook that takes `barl`.
 
