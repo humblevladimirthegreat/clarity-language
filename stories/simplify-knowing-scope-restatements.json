@@ -45,23 +45,6 @@
     "by": "agent",
     "value": 2
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T17:07:22.255Z",
-    "landingBegun": {
-      "at": "2026-12-14T17:33:36.962Z",
-      "main": "be0ed8d678ccbfd72d674e304ece580bb4ce464f",
-      "step": "merged",
-      "tip": "8a4679f1cf5d9d3eb3125d1413b0a3e3076a38fb"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 96
-    },
-    "sessions": [
-      "add34271-7915-4ce5-a9da-35b92abab080"
-    ],
-    "worktree": ".claude/worktrees/simplify-knowing-scope-restatements"
-  },
   "skipRetro": false,
   "staged": {}
 }

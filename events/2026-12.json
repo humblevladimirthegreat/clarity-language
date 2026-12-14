@@ -28169,5 +28169,77 @@
       "id": "simplify-knowing-scope-restatements",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T17:36:49.924Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1592,
+    "subject": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:36:49.954Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:36:49.945Z",
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "session-landing-begun",
+      "main": "50962c6140d8db9595b9e95a8b7c5ad331ace346",
+      "step": "pushed",
+      "tip": "8a4679f1cf5d9d3eb3125d1413b0a3e3076a38fb"
+    },
+    "seq": 1593,
+    "subject": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:36:50.272Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1594,
+    "subject": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:36:50.456Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1595,
+    "subject": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:36:50.467Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "session-ended"
+    },
+    "seq": 1596,
+    "subject": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "story"
+    }
   }
 ]
