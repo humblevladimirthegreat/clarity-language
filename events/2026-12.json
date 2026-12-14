@@ -30350,5 +30350,77 @@
       "id": "optimization-refill-2026-12-14",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T19:00:55.863Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1722,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:55.893Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T19:00:55.885Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-landing-begun",
+      "main": "d8474d31e11001e4491714f8ae726b3f34df1f7f",
+      "step": "pushed",
+      "tip": "dd07cd6985508fd37ea162eb7043808f5a12226b"
+    },
+    "seq": 1723,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:56.200Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1724,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:56.412Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1725,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:56.425Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-ended"
+    },
+    "seq": 1726,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
   }
 ]
