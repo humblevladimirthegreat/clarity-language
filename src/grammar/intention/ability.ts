@@ -115,6 +115,27 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.ability", root: "odam" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      // Row 61 serves all three forms: this word, the vowel in the verb (`word.xFamily.ability`) and `oda` on `/w/`
+      // (`overlay.odam.w`), whose detail takes the same term. The user's decisions of 2026-12-14 (ability-solver-row).
+      solve: {
+        fn: "abilityOf",
+        rules: [
+          { head: "holds(able(V, T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "term" },
+          { head: "holds(able(a, T))", body: ["holds(T)", "abl(T)"], kind: "holds", trace: "able", when: "program" },
+          { head: "clash(able(u, T))", body: ["holds(able(a, T))", "holds(able(u, T))"], kind: "clash", when: "program" },
+          { head: "clash(able(u, T))", body: ["holds(able(o, T))", "holds(able(u, T))"], kind: "clash", when: "program" },
+          { head: "clash(able(u, T))", body: ["holds(able(e, T))", "holds(able(u, T))"], kind: "clash", when: "program" },
+          // `e` meets only a stated *can*: the *can* a stated act gives (`able`) would make *can't yet* clash with the act.
+          { head: "clash(able(e, T))", body: ["holds(able(a, T))", "holds(able(e, T))", "fired(R, able(a, T))", "R != able"], kind: "clash", when: "program" },
+        ],
+        table: {
+          row: 61,
+          title: "Can and can't: the ability vowel",
+          keys: "`xFamily:ability` on the claim's verb, `overlay:ability:h` (frame:ability) as the reading's only frame, `overlay:ability:w` on an adjective detail",
+          anchors: "`can-and-cant.md#ability`, `can-and-cant.md#ability-fallback`",
+          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on `/w/` the adjective's detail is `able(V, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`). A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. The `/ɡ/` quality (`gozuyexal`), any other frame beside it, a carried frame and a list claim stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability-fallback", quote: "With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades." },

@@ -2,6 +2,10 @@
 
 Each finished epic's *Decided by agent* entries, and each lone story's plan's, moved here when the epic was deleted or the plan removed, so a review never holds up a **Depends on:** line ([agent decisions](../meta/procedures/backlog.md#agent-decisions)). Review a section, then delete it; revert a decision by its commit.
 
+## lone story `ability-solver-row.md`, 2026-12-14
+
+*Decided by agent* (`ability-solver-row.md`, unreviewed): (1) 2026-12-14, *can't yet* (`e`) clashes only with a *can* a reading states (`fired(R, able(a, T)), R != able`), never with the *can* a stated act gives: the user's decisions give both `e` against `a` and *a stated act gives `able(a, T)`*, and also no clash between `e` and a stated act, which the first two together would break (high, not flagged, f75cd52ef).
+
 ## lone story `areas-major-only.md`, 2026-12-12
 
 *Decided by agent* (`areas-major-only.md`, unreviewed): (1) 2026-12-12, the measure drops the starting limit of more than 3 changed files and leaves test files' (`*.test.*`) lines out of the 40-line limit, after the calibration read 25 cases where size and structure or shape disagreed: all 5 files-only cases read were sweeps of one- or two-line fixes (comment cites, an import move, dead links, print breaks), and most lines-only misses were stories whose lines were mostly tests; structure and shape stand, since all 8 shape-only cases read were changes the rule calls major (high, not flagged, commit `areas-major-only C1`). (2) 2026-12-12, `areas <id> --set none` removes a story's own areas, not `--set ''` as the story wrote: `defineCli` refuses an empty value for every script, and `none` reads plainly in a shell (high, not flagged, commit `areas-major-only C1`). (3) 2026-12-12, the calibration flag is `areas --done --disagree`, and prints the disagreeing areas in place of the story lines (high, not flagged, commit `areas-major-only C1`).
