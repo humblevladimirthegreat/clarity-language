@@ -101,9 +101,9 @@ On the time scale, the same bar with `zol` is *too late*, and with `zuol` it is 
 | *too much* / *enough* / *not enough* | a met sake bar (`thudatham`), `zol` / `zoel` / `zuol` |
 | *too late* / *too early* (*too soon*) | a met sake bar (`thudatham`), `zol` / `zuol` with `bral` |
 
-To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed. In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then the same person's or thing's own, or the usual case in the situation: in the *often* example, Azozon walks more often than Azozon usually does. A `/b/` word right after `thubom` names whose cases set the usual instead, the people or things you compare against, by the [owner rule](bars.md#bars): `zazozon thubom bleyelx zol hral vowurol.` is *Azozon walks more often than people usually do*.
+To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed. In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then the same person's or thing's own, or the usual case in the situation: in the *often* example, Azozon walks more often than Azozon usually does. By the [owner rule](bars.md#bars), a `/b/` word right after `thubom` names whose cases set the usual instead, the people or things you compare against: `zazozon thubom bleyelx zol hral vowurol.` is *Azozon walks more often than people usually do*.
 
-The bar is never dropped: a single-item `zogozelx zol gral` already means *the most cats* (a [superlative](/comparatives#superlatives)), so a sentence without the bar says something else. And as with [any bar](bars.md#bars), after the comparison `thubom` is the channel of the whole claim, the way you know it:
+The bar is never dropped: a single-item `zogozelx zol gral` already means *the most cats* (a [superlative](/comparatives#superlatives)), so a sentence without the bar says something else. As with [any bar](bars.md#bars), where you put it matters too: after the comparison, `thubom` is the channel of the whole claim, the way you know it:
 
 > `zazozon zol hral vowurol thubom.`
 >

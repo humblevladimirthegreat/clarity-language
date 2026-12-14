@@ -116,11 +116,11 @@ The same stance word has two readings, and you tell them apart by where it sits.
 >
 > "I plan for Azozon to arrive last."
 
-Here is the rule that makes a word a bar. **A stance that sets a value, in the second name's place right before `zol`, `zuol` or `zoel`, is the bar.** It keeps its own endings, and after the fence it's a stance on the whole sentence again. A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar.
+The **bar rule** sums up what makes a word a bar. A stance that sets a value, in the second name's place right before `zol`, `zuol` or `zoel`, is the bar. It keeps its own endings, and after the fence it's a stance on the whole sentence again. A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar.
 
 A stance that sets no value can't be a bar. MAY weighs how sure you are, a cause or condition hinge gives a reason, ATTEMPT commits to an act, and a ban or *their call* on a [say word](/permission-consent#say-words) says who may act. None of them fixes a level to rank against.
 
-**A bar takes its owner the way its stance does on a clause.** A [holder](/holder#naming-a-holder) joined onto a channel bar makes it that person's expectation, and a holder word right before a PLAN or WANT bar makes the plan or the want theirs, as [someone else's plan](/holder#holder-plans-and-motives) does on a clause. A `/b/` word right after the bar names who or what sets it, as that word's `/b/` does on a clause: the source of REPORTED, the person who demands or grants on a say word, the people whose cases make a PATTERN, or whose stake a sake is. The owner covers only the bar, so the ranking is still your claim.
+You can also name a bar's owner, the one whose value it is, and the **owner rule** says how. A bar takes its owner the way its stance does on a clause. A [holder](/holder#naming-a-holder) joined onto a channel bar makes it that person's expectation, and a holder word right before a PLAN or WANT bar makes the plan or the want theirs, as [someone else's plan](/holder#holder-plans-and-motives) does on a clause. A `/b/` word right after the bar names who or what sets it, as that word's `/b/` does on a clause: the source of REPORTED, the person who demands or grants on a say word, the people whose cases make a PATTERN, or whose stake a sake is. The owner covers only the bar, so the ranking is still your claim.
 
 So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*).
 
@@ -177,7 +177,7 @@ An [intention adverb](/can-and-cant#intention-adverbs) that sets a level can be 
 ### Channels as comparison bars {#channel-bars}
 <!-- Agent summary: a channel right before the rank join = the comparison's bar: what that channel led you to expect, not how you know the claim (`zazozon thubom zol guzemel.` = sleepier than usual). After the comparison the same word is the claim's channel again (`zazozon zol guzemel thubom.` = the sleepiest, going by the pattern). Bars: `thugem` LIVE *than it looks* (`zanal thugem zol garolem.`), `thevum` MEMORY *than I remember*, `thubom` PATTERN *than usual*, `theyom` CLUES *than calculated*, `thebam` REPORTED *than advertised* / *than the stories say* (`zanal thebam zol garolem.`), `thabem` INTUITION *than I expected* (`zazozon thabem zol guzemel.`). MAY gives no expected value → cannot be a bar. *Than scheduled* = the PLAN bar `thagom`. A holder on the bar = whose expectation you rank against (`zazozon thabemalazun zol guzemel.` = than Alazun expected); it covers only the bar, the ranking is still your claim. -->
 
-English *sleepier than usual* and *bigger than it looks* compare against an expectation. A channel, the `/th/` stance word that says how you know a claim, sets one: what it led you to expect. So a channel can be a comparison's [bar](#bars), and the bar is then that expectation, not how you know the claim. After the comparison, the same word is the claim's channel again:
+English *sleepier than usual* and *bigger than it looks* compare against an expectation. A channel, the `/th/` stance word that says how you know a claim, sets one: what that channel led you to expect. Right before the rank join, as a comparison's [bar](#bars), the channel stands for that expectation, not for how you know the claim. After the comparison, the same word is the claim's channel again:
 
 > `zazozon thubom zol guzemel.`
 >
@@ -220,7 +220,7 @@ To learn the table, take the rows in the groups you know these channels by. LIVE
 
 MAY sets [no value](#bars), so it is never a bar. *Than scheduled* ranks against a plan: that is the [PLAN bar](#bars) (`thagom`), as in `zazozon thagom zol bral vavurol.` (*Azozon arrives later than planned*).
 
-A holder on a channel bar names whose expectation you rank against, by the [owner rule](#bars). With no holder the expectation is yours:
+As the [owner rule](#bars) says, a holder on a channel bar names whose expectation you rank against. With no holder the expectation is yours:
 
 > `zazozon thabem zol guzemel.`
 >
@@ -257,7 +257,7 @@ English *enough* and *too much* compare an amount with what a need requires. In 
 >
 > "There is not enough tea."
 
-Like [any bar](#bars), it keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last. The `-m` you have just seen is the middle of that scale, and it's the one to use when you're unsure of the horizon. **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
+Like [any bar](#bars), the sake bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last. The `-m` you have just seen is the middle of that scale, and it's the one to use when you're unsure of the horizon. **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
 
 > `zedudal thudathal zoel gral vuzuvem.`
 >
@@ -293,7 +293,7 @@ Name a sake in place of `uda` to say which need sets the limit. Here the sake is
 >
 > "The tea is too hot to be safe."
 
-To say whose stake it is, put that person in a `bl-` word right after the bar, by the [owner rule](#bars).
+To say whose stake it is, put that person in a `bl-` word right after the bar, as the [owner rule](#bars) says.
 
 > `zedudal thobatham blalazun zol gohamul.`
 >

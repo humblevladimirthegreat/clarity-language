@@ -392,7 +392,7 @@ English sizes a comparison in several ways: *far more*, *the second biggest*, *t
 | a count difference | a [`bl-` word](#amount-scale) right after `gral` | `zogozelx zodozelx zol gral blragel vuzuvem.` | *three more cats than dogs* |
 | a factor | a [number on `/h/`](#factor) right after the adjective, under a tie | `zazozon zalazun zoel gelazem hradol.` | *twice as big as* |
 
-Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word. Its size is a factor, and its ending says how close the match is. A `/w/` word there would grade the quality itself, so the tie would claim the quality, which a bare tie doesn't.
+Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word. A tie's size is a factor instead, and its ending says how close the match is. A `/w/` word there would grade the quality itself, so the tie would say the two have the quality, which a bare tie doesn't.
 
 ### Practice {#intermediate-practice}
 
