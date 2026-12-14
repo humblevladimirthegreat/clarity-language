@@ -65,10 +65,11 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     }
   });
 
-  it("no clash for can't-for-now against can or a stated act", async () => {
+  it("no clash for can't-for-now against can, nor for-now or yet against a stated act", async () => {
     for (const pair of [
       ["zalazun vozuyexol.", "zalazun vozuyexal."],
       ["zalazun vozuyexol.", "zalazun vozuyel."],
+      ["zalazun vozuyexel.", "zalazun vozuyel."],
     ]) {
       assert.deepEqual(await clashed(...pair), [], pair.join(" "));
     }

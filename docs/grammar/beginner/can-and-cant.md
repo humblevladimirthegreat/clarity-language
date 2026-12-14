@@ -204,13 +204,13 @@ Two more, with other people and another verb:
 ### When there is no single verb (`oda`) {#ability-fallback}
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability-fallback | rows 11768f228dd8 | prose 59d53ec5d4e6 | confirmed by agent 2026-12-14, prose unchanged
+stamp: #ability-fallback | rows 2e3921a52dbc | prose 59d53ec5d4e6 | confirmed by agent 2026-12-14, prose unchanged
 rows: 3 (src/grammar/intention/ability.ts)
 form hodam / wodam = ABIL | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
-  solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)).
+  solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able.
   also cites: can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
 row overlay.odam.w | word | allowed
