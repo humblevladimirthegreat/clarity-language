@@ -80,7 +80,7 @@ describe("costWarnings", () => {
   it("leads with what to do, shows at most five files, and names the list holding the rest", () => {
     const findings = Array.from({ length: 7 }, (_, i) => ({ kind: "over" as const, path: `f${i}.test.ts`, seconds: 9, recorded: 9 }));
     const { shown, all } = costWarnings(findings, [3], "tmp/logs/test-cost.txt");
-    assert.match(shown[0]!, /^warning: test cost: 7 test file\(s\) over the 5 s budget[^\n]*bring it under the budget now[^\n]*follow-ups\.md unless an item there or an open story names it/);
+    assert.match(shown[0]!, /^warning: test cost: 7 test file\(s\) over the 5 s budget[^\n]*bring it under the budget now[^\n]*hygiene finding \(npm run hygiene\): leave it\./);
     assert.equal(shown.filter((l) => / \d\.\d s \(/.test(l)).length, 5);
     assert.match(shown.at(-2)!, /… 2 more in tmp\/logs\/test-cost\.txt$/);
     assert.match(shown.at(-1)!, /line 3 gives no reason/);

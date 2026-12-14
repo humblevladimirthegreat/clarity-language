@@ -42,7 +42,7 @@ When a story lands, its last phase adds its clause to the epic's Status line. An
 ### A check for one epic's work
 <a id="epic-only-checks"></a>
 
-A warning an epic adds to runs every session makes (`npm test`, the build, a hook) that only its own stories are asked to act on is off by default behind a flag, and each story's Definition of Done sets it (`lean-tests.md#budgets`). The epic names the story that turns it on for every run once its findings are cleared.
+A warning an epic adds to runs every session makes (`npm test`, the build, a hook) that only its own stories are asked to act on is off by default behind a flag, and each story's Definition of Done sets it (`lean-tests.md#budgets`). A warning that blocks nothing is otherwise a [hygiene](../hygiene-checks.md) finding, which no run prints.
 
 ## How a story is built
 <a id="what-a-plan-holds"></a>

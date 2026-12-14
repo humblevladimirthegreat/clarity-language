@@ -17,7 +17,7 @@
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
 // A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); a run of named files never waits.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,7 +29,7 @@ import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { readParserFiles } from "./lib/test-imports.ts";
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
-import { testCostReport } from "./lib/test-cost.ts";
+import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -63,7 +63,7 @@ const cli = defineCli({
     "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit)" },
     "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
-    budgets: { type: "boolean", help: "a full run: also warn on each test over the per-test budget and on a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
+    budgets: { type: "boolean", help: "a full run: print the test cost warnings, which are otherwise only hygiene findings (npm run hygiene): files and tests over their budgets, and a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
     times: { type: "boolean", help: "with FILE: then print each test's milliseconds, slowest first (not passed to node); to compare old and new, npm run test-times -- --compare FILE" },
   },
   args: [
@@ -222,26 +222,15 @@ if (failed.length && !verbose && !raw) {
   console.log(testFailureClose(out, failed.length, LOG, root));
 }
 if (opts.times) for (const line of slowestTestLines(readRunTimes(tmpPath("logs"), "named-times-*.json").tests)) console.log(line);
-// A passing full run checks each file's seconds against the test cost budget: warnings only, never a failure.
-if (record && !failed.length) {
+// The test cost budget is a hygiene finding (npm run hygiene); with --budgets or TEST_BUDGETS=1, a passing full run
+// prints its warnings too, never a failure. Without the flag, no list is left behind to be read as this run's.
+const budgets = opts.budgets || process.env.TEST_BUDGETS === "1";
+if (record && !budgets) rmSync(tmpPath("logs", "test-cost.txt"), { force: true });
+if (record && !failed.length && budgets) {
   const list = tmpPath("logs", "test-cost.txt");
   // A likely new finding is timed again with its file run alone, one at a time, since a busy full run inflates times.
-  const alone = tmpPath("logs", "test-cost-alone.json");
-  const aloneSeconds = (file) => {
-    rmSync(alone, { force: true });
-    spawnSync(tsx, ["--test", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${alone}`, file], { cwd: root, stdio: "ignore", timeout: 180_000, env: { ...process.env, CLAUDE_CODE_REMOTE: undefined } });
-    let log;
-    try {
-      log = JSON.parse(readFileSync(alone, "utf8"));
-    } catch (error) {
-      if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
-      return undefined; // fallback: optional data: a run that crashed or timed out leaves no complete log, so no alone time
-    }
-    return log.files[file];
-  };
-  const budgets = opts.budgets || process.env.TEST_BUDGETS === "1";
-  const cost = testCostReport(root, tmpPath("logs"), tmpRel("logs", "test-cost.txt"), aloneSeconds, budgets);
-  rmSync(alone, { force: true });
+  const aloneSeconds = (file) => timeAlone(root, TIMES_REPORTER, tmpPath("logs", "test-cost-alone.json"), file);
+  const cost = testCostReport(root, tmpPath("logs"), tmpRel("logs", "test-cost.txt"), aloneSeconds);
   for (const line of cost.shown) console.log(line);
   if (cost.all.length) writeFileSync(list, `${cost.all.join("\n")}\n`);
   else rmSync(list, { force: true });

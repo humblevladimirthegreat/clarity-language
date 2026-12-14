@@ -22,7 +22,7 @@ By area (`areaOf`), test files and seconds: workflow 157 files, 166 s; engine 16
 
 - A full `npm test`'s test-seconds and its slowest shard's wall time drop as far as the stories' changes take them, ideally to half of the measure above (228 s and 75 s) on the same machine; the half is the hope, not a bar any story must clear.
 - Every area's tests meet [lean tests](../../meta/testing.md#lean-tests): redundant tests and assertions deleted, known libraries mocked, one spawn a script, one pass over each corpus.
-- The per-test budget is checked, so a new slow test shows in the next full run: with `--budgets` while the epic's stories run, and in every full run once no test is over it with no allow row, when the story that clears the last one drops the flag ([budgets](#budgets)).
+- The per-test budget is checked, so a new slow test shows in the next full run: with `--budgets` while the epic's stories run, and in `npm run hygiene` for every other change ([budgets](#budgets)).
 
 ## Non-goals
 
@@ -140,7 +140,7 @@ llm-prompt          checkpoint answers as the test set              0.7 / 0.1
 ### Budgets
 <a id="budgets"></a>
 
-The test cost check (`scripts/lib/test-cost.ts`) also warns on a test over half a second in a full run whose file has no row in `test-cost-allow.tsv`, listed as files are now, likely new ones first. It also keeps a suite record, the full run's total test-seconds, in `test-times.tsv`, and warns when a full run is more than 15% over it; `test-times -- --write` lowers the record and never raises it, and raising it takes `--raise-record`. Both are warnings, as the file budget is, since a busy machine can double a run's times. Both print only with `npm test -- --budgets` (or `TEST_BUDGETS=1` before `npm run build` or `verify`), so runs outside this epic get no lines they are not asked to act on: every story of this epic sets it for its full runs. The story whose change leaves no test over the per-test budget with no allow row also makes the per-test and suite checks run on every full run and drops the flag, so the budget then guards every change as the file budget does ([epic-only checks](../../meta/procedures/planning.md#epic-only-checks)).
+The test cost check (`scripts/lib/test-cost.ts`) also warns on a test over half a second in a full run whose file has no row in `test-cost-allow.tsv`, listed as files are now, likely new ones first. It also keeps a suite record, the full run's total test-seconds, in `test-times.tsv`, and warns when a full run is more than 15% over it; `test-times -- --write` lowers the record and never raises it, and raising it takes `--raise-record`. Both are warnings, as the file budget is, since a busy machine can double a run's times. Both print only with `npm test -- --budgets` (or `TEST_BUDGETS=1` before `npm run build` or `verify`), so runs outside this epic get no lines they are not asked to act on: every story of this epic sets it for its full runs. Outside them, the file, per-test and suite checks are hygiene findings, which `npm run hygiene` reports and the hygiene epic's refill turns into stories; no run prints them by default ([epic-only checks](../../meta/procedures/planning.md#epic-only-checks)).
 
 ### `--help` and usage tests
 <a id="help-tests"></a>
