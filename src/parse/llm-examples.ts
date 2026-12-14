@@ -13,7 +13,7 @@ import type { ClassifyTables } from "./classify.js";
 import { constructionRegistry } from "../grammar/registry.js";
 import { glossLabels, type ExamplePair, type PromptContext } from "./llm-prompt.js";
 import { morphGlossLine } from "./morph-gloss.js";
-import { parseWithTables } from "./parse-core.js";
+import { corpusParse } from "./corpus-parse.js";
 import { listMarkdown } from "../markdown-files.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { isParseRejection } from "./try-parse.js";
@@ -70,7 +70,7 @@ export function examplePair(example: DocExample, source: string, tables: Classif
   let gloss: string;
   let constructions: string[];
   try {
-    const parsed = parseWithTables(ageben, tables, { constructions: true });
+    const parsed = corpusParse(ageben, tables);
     gloss = morphGlossLine(ageben, tables, { strict: true, parsed });
     constructions = parsed.constructions ?? [];
   } catch (error) {

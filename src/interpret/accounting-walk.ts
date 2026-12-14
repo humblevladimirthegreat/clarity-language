@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-import type { Example } from "../find/examples.js";
+import { CORPUS_PARSER, type Example } from "../find/examples.js";
 import { passFiles } from "../find/pass.js";
 import { collectFileSpans } from "../find/walk.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -56,7 +56,7 @@ export type Walk = {
 /** Each grammar example under `docs/grammar` that has readings, with its file: the walk `npm run sweep` and `npm run scope-report` share. */
 export function forEachExample(tables: ClassifyTables, visit: (file: string, example: Example) => void): void {
   for (const file of passFiles(["docs/grammar"])) {
-    for (const example of collectFileSpans(file, readFileSync(file, "utf8"), tables).examples) {
+    for (const example of collectFileSpans(file, readFileSync(file, "utf8"), tables, CORPUS_PARSER).examples) {
       if (example.readings.length) visit(file, example);
     }
   }

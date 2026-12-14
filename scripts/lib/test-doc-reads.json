@@ -2538,7 +2538,7 @@
     ]
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "9e01dabcab2c",
+    "hash": "71e3b3e3db24",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -2680,10 +2680,6 @@
     "hash": "9a6fa3543821",
     "reads": []
   },
-  "src/interpret/solve-browser.test.ts": {
-    "hash": "4a666993685e",
-    "reads": []
-  },
   "src/interpret/solve-claims.test.ts": {
     "hash": "4bded8b3c068",
     "reads": []
@@ -2735,7 +2731,7 @@
     "reads": []
   },
   "src/interpret/sweep.test.ts": {
-    "hash": "78f6d51a2a7f",
+    "hash": "dc14e95af751",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -2988,7 +2984,7 @@
     "reads": []
   },
   "src/parse/allstar/fast-first.test.ts": {
-    "hash": "35722a14b2a8",
+    "hash": "ac1aa78c10b8",
     "reads": []
   },
   "src/parse/ambiguity.test.ts": {
@@ -3063,7 +3059,7 @@
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "0227a5ed5484",
+    "hash": "8590596670a4",
     "reads": [
       "docs/grammar/"
     ]

@@ -6,7 +6,11 @@ import { describe, it } from "node:test";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, restrictorGloss } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { morphGlossLine, parseForGloss } from "./morph-gloss.js";
+import { tryCorpusParse } from "./corpus-parse.js";
+import { morphGlossLine } from "./morph-gloss.js";
+import { normalizeAgeben } from "./morph-gloss-blocks.js";
+
+// test-shard-group: doc-example-index
 
 const tables = loadDefaultTables();
 
@@ -41,8 +45,8 @@ function copySets(map: Map<string, Set<string>>): Map<string, Set<string>> {
 const lines = [...new Set(docLines("docs/grammar"))];
 const bare = buildGlossIndex(tables);
 const index: GlossIndex = { ...bare, forms: copySets(bare.forms), roots: copySets(bare.roots) };
-/** Each doc line's parse, made once for the index and the corpus test's gloss. */
-const parses = new Map(lines.map((line) => [line, parseForGloss(line, tables)] as const));
+/** Each doc line's parse, as the gloss path parses it (`parseForGloss`), read from the corpus cache for the index and the corpus test's gloss. */
+const parses = new Map(lines.map((line) => [line, tryCorpusParse(normalizeAgeben(line), tables)] as const));
 indexLineForms(index, lines, tables, parses);
 
 /** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */

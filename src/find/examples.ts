@@ -5,6 +5,7 @@ import { allReadings, readParse } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { wordConstructions } from "../parse/construction-trace.js";
+import { corpusParse } from "../parse/corpus-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { parseWord } from "../parse/word.js";
@@ -58,6 +59,15 @@ export const CURRENT_PARSER: FindParser = {
   parse: parseWithTables as FindParse,
   read: (result, tables) => readParse(result as ParseResult, { tables }),
   all: allReadings,
+};
+
+/**
+ * The current parser, reading each parse with constructions from the corpus cache (`src/parse/corpus-parse.ts`): for a
+ * walk over the grammar pages, whose texts the doc example index parses too.
+ */
+export const CORPUS_PARSER: FindParser = {
+  ...CURRENT_PARSER,
+  parse: ((text, tables, options) => (options.constructions ? corpusParse(text, tables) : parseWithTables(text, tables, options))) as FindParse,
 };
 
 type ParsedShape = {

@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { parse } from "../parse/index.js";
+import { corpusParse } from "../parse/corpus-parse.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
 import { coverage, type WordSlot } from "./coverage.js";
@@ -72,7 +72,7 @@ describe("reader sweep over the doc examples", () => {
       let readings;
       let result;
       try {
-        result = parse(example.ageben, tables);
+        result = corpusParse(example.ageben, tables);
         readings = readParse(result, { tables, text: example.source });
       } catch (error) {
         failures.push(`${example.source} ${example.ageben}: ${(error as Error).message}`);

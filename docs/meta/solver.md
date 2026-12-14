@@ -115,7 +115,7 @@ An `Answer`'s `verdict` is `yes`, `no`, `unknown`, `both` (the claim and its den
 
 A question goes in as one more reading with its claim switched off. A first-mention noun's facts stay on as a witness, an arbitrary member of its kind, and the witness carries no claim, so a claim with the same shape never answers itself (`src/interpret/solve.test.ts`). A question with its own MAY asks whether it could be so: it runs without the MAY, as `couldBe`, whichever job is called.
 
-`src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (`src/interpret/solve-browser.test.ts`). A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await.
+`src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (checked at each release, [what stops a deploy](releases.md#what-stops-a-deploy)). A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await.
 
 The [loop](interpreter.md#the-host) may await a job through a host's verdict: `Host.verdict` may return a promise, and `run` awaits it before the turn's next reading (`src/interpret/run.test.ts`). The loop's default verdict stays synchronous and never calls the solver.
 

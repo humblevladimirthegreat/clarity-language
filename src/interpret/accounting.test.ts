@@ -11,6 +11,8 @@ import { walkAccounting } from "./accounting-walk.js";
 import { buildLog } from "./log.js";
 import { translate } from "./translate.js";
 
+// test-shard-group: doc-example-index
+
 const tables = loadDefaultTables();
 const logOf = (texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const program = (...texts: string[]) => translate(logOf(texts), { lexicon: tables });
