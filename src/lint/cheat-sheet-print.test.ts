@@ -17,19 +17,14 @@ describe("fingerprint", () => {
 });
 
 describe("pageStartsWith", () => {
-  it("accepts the slice at the top of the page", () => {
-    assert.equal(pageStartsWith("Consonants cheat sheet How consonants are reused", "Consonants cheat sheet"), true);
-  });
-
-  it("accepts the lead paragraph when the PDF skips the H1", () => {
-    assert.equal(pageStartsWith("How consonants are reused. Sounds, names, and digit", "How consonants are reused"), true);
-  });
-
-  it("rejects a heading that only appears later", () => {
-    assert.equal(
-      pageStartsWith("Consonants cheat sheet Role letters Endings Root-tail kinds", "Root-tail kinds"),
-      false,
-    );
+  it("accepts the slice at the top of the page, not a heading that only appears later", () => {
+    const cases: Array<[string, string, boolean]> = [
+      ["Consonants cheat sheet How consonants are reused", "Consonants cheat sheet", true],
+      // The PDF skips the H1: the lead paragraph starts the page.
+      ["How consonants are reused. Sounds, names, and digit", "How consonants are reused", true],
+      ["Consonants cheat sheet Role letters Endings Root-tail kinds", "Root-tail kinds", false],
+    ];
+    for (const [page, first, want] of cases) assert.equal(pageStartsWith(page, first), want, first);
   });
 });
 

@@ -48,18 +48,13 @@ z-Azozon | v-sit
 describe("extractTranslationExercises", () => {
   it("pairs spoiler and prompt Ageben with visible morph glosses", () => {
     const items = extractTranslationExercises(PRACTICE);
-    assert.equal(items.length, 2);
-    assert.equal(items[0]!.ageben, "zazozon vayul.");
-    assert.equal(items[0]!.morph, "z-Azozon | v-sit");
-    assert.equal(items[1]!.ageben, "zazozon vayul.");
-    assert.equal(items[0]!.loose, "Azozon sits.");
-    assert.equal(items[1]!.loose, "Azozon sits.");
+    const item = { ageben: "zazozon vayul.", morph: "z-Azozon | v-sit", loose: "Azozon sits." };
+    assert.deepEqual(items.map(({ ageben, morph, loose }) => ({ ageben, morph, loose })), [item, item]);
   });
 
   it("reads items under a converted Practice heading", () => {
     const items = extractTranslationExercises(PRACTICE.replace("### Translation practice", "### Practice"));
-    assert.equal(items.length, 2);
-    assert.equal(items[0]!.morph, "z-Azozon | v-sit");
+    assert.deepEqual(items.map((i) => i.morph), ["z-Azozon | v-sit", "z-Azozon | v-sit"]);
   });
 
   it("pairs decision items by type in a converted checkpoint", async () => {
@@ -74,7 +69,6 @@ describe("extractTranslationExercises", () => {
       ["zazozon vehohel.", "z-Azozon | v-sit"],
       ["zalazun vehohel.", "z-Alazun | v-sit"],
     ]);
-    assert.equal(items.length, 10);
   });
 
   it("compares converted decision items to the parser", async () => {
@@ -94,8 +88,7 @@ describe("extractTranslationExercises", () => {
 :::
 `;
     const items = extractTranslationExercises(md);
-    assert.equal(items.length, 1);
-    assert.equal(items[0]!.morph, null);
+    assert.deepEqual(items.map((i) => i.morph), [null]);
   });
 
   it("pairs a spoken → written prompt's answer, not the spoken row", () => {
@@ -110,8 +103,7 @@ g-20
 :::
 `;
     const items = extractTranslationExercises(md);
-    assert.equal(items[0]!.ageben, "g+20");
-    assert.equal(items[0]!.morph, "g-20");
+    assert.deepEqual(items.map((i) => [i.ageben, i.morph]), [["g+20", "g-20"]]);
   });
 
   it("skips a decision answer's spoken row when it pairs the morph line", () => {
@@ -132,8 +124,7 @@ Twenty is two tens.
 :::
 `;
     const items = extractTranslationExercises(md);
-    assert.equal(items[0]!.ageben, "g+20");
-    assert.equal(items[0]!.morph, "g-20");
+    assert.deepEqual(items.map((i) => [i.ageben, i.morph]), [["g+20", "g-20"]]);
   });
 });
 
@@ -230,7 +221,9 @@ z-Azozon | v-sit
       documented: "z-Azozon | v-walk",
       parser: "z-Azozon | v-sit",
     });
-    assert.match(text, /docs\/grammar\/clause.md:10  morph gloss mismatch/);
-    assert.match(text, /documented: z-Azozon \| v-walk/);
+    assert.equal(
+      text,
+      "docs/grammar/clause.md:10  morph gloss mismatch\n  ageben: `zazozon vayul.`\n  documented: z-Azozon | v-walk\n  parser:     z-Azozon | v-sit",
+    );
   });
 });

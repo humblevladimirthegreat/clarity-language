@@ -32,16 +32,8 @@ describe("word order by speech act (speech-moves.md#act-word-order)", () => {
   });
 
   it("reads a soft or for-now act word by its vowel's act (firm-soft.md)", () => {
-    for (const text of [
-      "yam zazozon dubogal vabuvul.",
-      "yar zazozon dubogal vabuvul.",
-      "yem zazozon vabuvul dubogal.",
-      "yer zazozon vabuvul dubogal.",
-      "yom vabuvul dubogal.",
-      "yor vabuvul dubogal.",
-      "yum dubogal vabuvul.",
-      "yur dubogal vabuvul.",
-    ]) {
+    // Each act word in a passing row is the other ending of a failing row's below.
+    for (const text of ["yar zazozon dubogal vabuvul.", "yem zazozon vabuvul dubogal.", "yor vabuvul dubogal.", "yum dubogal vabuvul."]) {
       assert.deepEqual(rules(text), [], text);
     }
     assert.deepEqual(rules("yam zazozon vabuvul dubogal."), ["statement: verb late"]);

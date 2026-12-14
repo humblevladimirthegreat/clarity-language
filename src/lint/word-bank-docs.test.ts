@@ -70,10 +70,7 @@ describe("lintWordBankMarkdown", () => {
 |---------|--------|
 | *see* | \`vayul\` |
 `;
-    const findings = lintWordBankMarkdown(md, tables);
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.ageben, "vayul");
-    assert.equal(findings[0]!.english, "see");
+    assert.deepEqual(lintWordBankMarkdown(md, tables).map((f) => [f.ageben, f.english]), [["vayul", "see"]]);
   });
 
   it("accepts the learner name slot only as *your name*", () => {
@@ -144,11 +141,6 @@ ${drills.map((d, i) => `**${i + 1}.** *…*\n\n::: details Show answer\n\`${d}\`
   it("matches roots, not spellings: other roles, full-root resumes, role compounds", () => {
     const rows = ["*Azozon* | `azozon`", "*tell* | `vezuyol`", "*run* | `eruvol`", "*dog* | `odozel`", "*scream* | `vozumul`"];
     const md = page(rows, ["zazozon vezuyol. zwubezuyor veruvol.", "zodozel veruvol. zodozer vozumul."]);
-    assert.deepEqual(kinds(md), []);
-  });
-
-  it("reads a resume as its antecedent's root", () => {
-    const md = page(["*Azozon* | `azozon`", "*run* | `eruvol`", "*scream* | `vozumul`"], ["zazozon veruvol. zazozor vozumul."]);
     assert.deepEqual(kinds(md), []);
   });
 

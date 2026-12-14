@@ -112,15 +112,10 @@ describe("lintAgebenToken", () => {
   });
 
   it("flags unknown content roots and unknown bare roots", () => {
-    const word = lintAgebenToken("zububul", tables);
-    assert.equal(word?.kind, "unknown-root");
-    const bare = lintAgebenToken("ububu", tables);
-    assert.equal(bare?.kind, "unknown-root");
-    const named = lintAgebenToken("zububun", tables);
-    assert.equal(named?.kind, "unknown-root");
+    for (const token of ["zububul", "ububu", "zububun", "zazawaxububun"]) {
+      assert.equal(lintAgebenToken(token, tables)?.kind, "unknown-root", token);
+    }
     assert.equal(lintAgebenToken("zazawaxululon", tables), null);
-    const title = lintAgebenToken("zazawaxububun", tables);
-    assert.equal(title?.kind, "unknown-root");
   });
 });
 
@@ -178,8 +173,7 @@ describe("lintAgebenSpans", () => {
   it("parses whole sentences: a join before its conjuncts fails", () => {
     const text = "> `yol zazawan vul vazawal. yael.`\n>\n> y-question | z-Azawan | v-not | v-swan . y-yes\n";
     const issues = lintAgebenSpans(text, tables);
-    assert.equal(issues.length, 1);
-    assert.equal(issues[0]!.kind, "sentence");
+    assert.deepEqual(issues.map((i) => i.kind), ["sentence"]);
     assert.match(issues[0]!.detail, /closes its conjuncts/);
     assert.deepEqual(lintAgebenSpans("`yol zazawan vazawal vul. yael.`", tables), []);
   });

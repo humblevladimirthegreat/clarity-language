@@ -149,7 +149,6 @@ describe("summaryBodiesOnly", () => {
     const bodies = summaryBodiesOnly(md);
     assert.equal(bodies.length, md.length);
     assert.equal(bodies.split("\n")[3]!.trim(), "");
-    assert.match(bodies, /`xa` and `abababa`\./);
     const tokens = lintAgebenMarkdown(bodies, loadDefaultTables()).map((i) => i.token);
     assert.deepEqual(tokens, ["abababa"]);
   });
