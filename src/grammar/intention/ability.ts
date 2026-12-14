@@ -150,7 +150,7 @@ export const grammar = {
       slots: [{ letters: ["w"], set: "overlay.ability", root: "odam" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:w", reach: "adjective" },
       status: "allowed",
-      cite: { anchor: "can-and-cant.md#ability-fallback", quote: "Here is the `/w/` form, with `wodaxam` immediately before `guzemel` (*sleepy*), the adjective it grades:" },
+      cite: { anchor: "can-and-cant.md#ability-fallback", quote: "Here is the `/w/` form: `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective, as a [mood word on `/w/`](/already-still-yet#stage-of-change) does:" },
       accept: ["zazozon dogozel wodaxam guzemel vayebel."],
       reject: [],
       differ: [["zazozon dogozel wodaxam guzemel vayebel.", "zazozon dogozel guzemel vayebel."]],
