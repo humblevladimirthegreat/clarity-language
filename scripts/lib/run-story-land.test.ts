@@ -318,6 +318,14 @@ describe("run-story landing", () => {
       assert.deepEqual(pushes(r.w), ["push origin main", "push origin --delete run/w"]);
     });
 
+    it("--no-push lands a claim with no push, no delete on origin and no backup, and drops the claim", async () => {
+      const { result: r } = await replayAsync(SCENES, "claimNoPush");
+      assert.equal(r.code, 0, r.w.lines.join("\n"));
+      assert.deepEqual([pushes(r.w), r.w.backups, r.claim], [[], 0, null]);
+      assert.deepEqual(r.events.slice(-3), ["session done", "session session-landing merged", "session session-ended"]);
+      assert.match(r.w.lines.at(-1) ?? "", /landed: merged into main, main not pushed, the claim dropped$/);
+    });
+
     it("records a failed landing as the claim's stop, keeps the claim, and a landing run again pushes without merging twice", async () => {
       const { result: r } = await replayAsync(SCENES, "claimPushRefused");
       assert.equal(r.refused.code, 3);

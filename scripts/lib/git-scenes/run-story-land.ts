@@ -550,6 +550,17 @@ export const SCENES = defineScenes("run-story-land", {
     const code = await landByHand(l.root, "w", w.deps);
     return { code, w, events: sessionEvents(l.root, before), status: statusOf(l.root), claim: claimOf(l.root, "w") };
   }),
+  /** `--land --no-push` of the claimed `w`, its `run/w` pushed to `origin`, which keeps it. */
+  claimNoPush: claimed(
+    async (l) => {
+      const w = claimWorld(l);
+      w.deps.push = false;
+      const before = count(l.root);
+      const code = await landByHand(l.root, "w", w.deps);
+      return { code, w, events: sessionEvents(l.root, before), claim: claimOf(l.root, "w") };
+    },
+    (s) => s.git("push", "-q", "origin", "run/w"),
+  ),
   /** `--land` of the claimed `w`, its `run/w` pushed to `origin`. */
   claimOnOrigin: claimed(
     async (l) => {

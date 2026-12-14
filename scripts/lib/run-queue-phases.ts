@@ -442,9 +442,9 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 /**
  * The end of a run in a worktree (docs/meta/procedures/runs.md#merging-the-run-branch): `mergePrep`, then the
  * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
- * runner and a watcher.
+ * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`).
  */
-export async function merge(tr: QueueRun, id: string): Promise<void> {
+export async function merge(tr: QueueRun, id: string, push = true): Promise<void> {
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(id);
   const branch = runBranch(id);
@@ -481,6 +481,10 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
     tr.apply({ kind: "done", id });
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${id} merged into main`);
+  if (!push) {
+    tr.deps.log(`run-queue: ${id} main not pushed (--no-push)`);
+    return;
+  }
   // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
   // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
   const refused = pushMain(tr.deps.root, tr.deps.git, { log: (line) => tr.deps.log(line) });

@@ -87,15 +87,17 @@ describe("merge: the merge lock and a recorded retro", () => {
   });
 
   it("pushes main after the merge when it is ahead of origin/main, nothing when it is not, and logs a refused push, the story done each time", async () => {
-    // Alpha's main is ahead; beta's was pushed by another process right after its merge; gamma's push origin refuses.
+    // Alpha's main is ahead; beta's was pushed by another process right after its merge; gamma's push origin refuses;
+    // delta's merge is told to push nothing.
     const { result: { w, pushes } } = await replayAsync(SCENES, "pushes");
-    assert.deepEqual(pushes, { alpha: [["push", "origin", "main"]], beta: [], gamma: [["push", "origin", "main"]] });
-    for (const id of ["alpha", "beta", "gamma"]) assert.equal(w.story(id).status, "done", id);
+    assert.deepEqual(pushes, { alpha: [["push", "origin", "main"]], beta: [], gamma: [["push", "origin", "main"]], delta: [] });
+    for (const id of ["alpha", "beta", "gamma", "delta"]) assert.equal(w.story(id).status, "done", id);
     // Each line's first line, without the padding git puts after a remote's message.
     assert.deepEqual(w.lines.filter((l) => /main (not )?pushed/.test(l)).map((l) => l.split("\n")[0]!.trimEnd()), [
       "run-queue: alpha main pushed",
       "run-queue: beta main pushed",
       "run-queue: gamma main not pushed (git push origin main refused: remote: main is frozen",
+      "run-queue: delta main not pushed (--no-push)",
     ]);
   });
 

@@ -45,7 +45,7 @@ export type StoryArgs =
   | { mode: "launch"; id: string; again: boolean; ceiling: number | null }
   | { mode: "in-cloud"; id: string; ceiling: number | null }
   | { mode: "watch"; id: string }
-  | { mode: "land"; id: string }
+  | { mode: "land"; id: string; push: boolean }
   | { mode: "cancel"; id: string }
   | { mode: "status"; id: string | null }
   | SessionBuildArgs;

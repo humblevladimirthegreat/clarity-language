@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "7b2b365003499ca4",
+  "sceneHash": "c6f84b82a1f20733",
   "scenes": {
     "removeRunState": {
       "tree": {
@@ -3590,6 +3590,85 @@
             "ls-remote",
             "origin",
             "refs/heads/run/w"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bbee306e5f988ba"
+        }
+      ]
+    },
+    "claimNoPush": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "1\n",
+          "docs/backlog/stories/w.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"cloud\": true\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "main^{commit}"
+          ],
+          "ok": true,
+          "out": "8cdb64c34134ca26c46bfcbd71588849f6db6011",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "-q",
+            "run/w^{commit}"
+          ],
+          "ok": true,
+          "out": "6d274ae24c39d325379710c65c8cb2da78749b60",
+          "tree": "6bbee306e5f988ba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            "w: merge run/w",
+            "run/w"
           ],
           "ok": true,
           "out": "",

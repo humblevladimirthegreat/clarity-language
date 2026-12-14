@@ -48,6 +48,11 @@ export type WatchDeps = {
    * reason of the stop it recorded when it stopped; throws on any other failure.
    */
   merge(run: StoryRun, writer: "watcher" | "session"): Promise<string | null>;
+  /**
+   * False when the landing pushes nothing (`--no-push`): its merge leaves `main` unpushed, and it neither deletes
+   * `origin/run/<id>` nor backs the store up; left out, true.
+   */
+  push?: boolean;
   pause(ms: number): Promise<void>;
   now(): Date;
   log(line: string): void;
@@ -257,14 +262,17 @@ function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep
 /**
  * The landing's steps after the merge, from the one after `done`: `git push origin main` (refused: exit 3, the story
  * kept in the cloud or claimed, with the step), the branch deleted on `origin` (a failure only logged; for a claimed
- * story only when `origin` has it), and the part dropped (`cloud-ended`, `session-ended`): exit 0. Each step is recorded
+ * story only when `origin` has it), and the part dropped (`cloud-ended`, `session-ended`): exit 0. With `deps.push`
+ * false, neither git step runs nor is recorded, and no backup is made: the part is dropped at once. Each step is recorded
  * as begun first (`beginStep`), and a step begun before that git says is done (`stepDone`) is recorded done without
  * running it again. A claimed story's landing then names its retro pack, when the fold brought one to `main`, and
  * backs the backlog's store up.
  */
 function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: LandingStep, part: Part): number {
   const say = (line: string) => deps.log(`${tag(part)}: ${id} ${line}`);
-  if (done === "merged") {
+  const push = deps.push ?? true;
+  if (!push) say(`pushes nothing (--no-push): main not pushed, ${runBranch(id)} not deleted on origin, the store not backed up`);
+  else if (done === "merged") {
     if (stepDone(root, id, deps, "pushed", part)) say("origin holds main already; not pushed again");
     else {
       const begun = beginStep(root, id, deps, "pushed", part);
@@ -274,7 +282,7 @@ function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: Landin
     }
     recordLanding(root, id, "pushed", part);
   }
-  if (done !== "branch-deleted") {
+  if (push && done !== "branch-deleted") {
     if (stepDone(root, id, deps, "branch-deleted", part)) say(`origin has no ${runBranch(id)} already; not deleted again`);
     else if (part === "session" && originLacks(root, id, deps)) say(`origin has no ${runBranch(id)}; nothing to delete there`);
     else {
@@ -285,15 +293,16 @@ function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: Landin
     }
     recordLanding(root, id, "branch-deleted", part);
   }
+  const pushed = push ? "main pushed" : "main not pushed";
   if (part === "cloud") {
     sendPart(root, id, part, { kind: "ended" });
-    say("landed: merged into main, main pushed, the story taken out of the cloud");
+    say(`landed: merged into main, ${pushed}, the story taken out of the cloud`);
     return 0;
   }
   sendPart(root, id, part, { kind: "ended" });
-  const backup = sessionDeps(deps).backup(root);
+  const backup = push ? sessionDeps(deps).backup(root) : null;
   if (backup !== null) say(backup);
-  say("landed: merged into main, main pushed, the claim dropped");
+  say(`landed: merged into main, ${pushed}, the claim dropped`);
   const pack = join(root, retroPackRel(id));
   if (existsSync(pack)) say(`retro pack: ${pack}`);
   return 0;

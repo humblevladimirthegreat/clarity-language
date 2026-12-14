@@ -260,17 +260,18 @@ export const SCENES = defineScenes("run-queue-merge", {
     },
   },
   /**
-   * Three stories merged in turn: alpha's main ahead of `origin/main`; beta's pushed by another process right after
-   * its merge, so it is not; gamma's refused by origin's `pre-receive` hook. Gives each one's pushes.
+   * Four stories merged in turn: alpha's main ahead of `origin/main`; beta's pushed by another process right after
+   * its merge, so it is not; gamma's refused by origin's `pre-receive` hook; delta's merged with no push
+   * (`--no-push`). Gives each one's pushes.
    */
   pushes: {
     ...crashSetup,
-    setup: onMain(["alpha", "beta", "gamma"]),
+    setup: onMain(["alpha", "beta", "gamma", "delta"]),
     run: async (c) => {
-      const w = worldOn(c, ["alpha", "beta", "gamma"]);
+      const w = worldOn(c, ["alpha", "beta", "gamma", "delta"]);
       const pushes = (): string[][] => w.mainGit.filter((a) => a[0] === "push");
       const by: Record<string, string[][]> = {};
-      for (const id of ["alpha", "beta", "gamma"]) {
+      for (const id of ["alpha", "beta", "gamma", "delta"]) {
         if (id === "beta") {
           wrapGit(w, (cwd, args, call) => {
             const r = call();
@@ -286,7 +287,7 @@ export const SCENES = defineScenes("run-queue-merge", {
         }
         finish(w, id, { spent: SPENT });
         const before = pushes().length;
-        await merging(w, id);
+        await (id === "delta" ? merge(new QueueRun(w.deps, { resume: false }), id, false) : merging(w, id));
         by[id] = pushes().slice(before);
       }
       return { w, pushes: by };

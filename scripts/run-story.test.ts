@@ -15,7 +15,8 @@ describe("run-story launch", () => {
     assert.deepEqual(storyArgs(["a", "--cloud", "--again", "--ceiling", "99"]), { mode: "launch", id: "a", again: true, ceiling: 99 });
     assert.deepEqual(storyArgs(["--in-cloud", "a", "--ceiling", "1"]), { mode: "in-cloud", id: "a", ceiling: 1 });
     assert.deepEqual(storyArgs(["--watch", "a"]), { mode: "watch", id: "a" });
-    assert.deepEqual(storyArgs(["a", "--land"]), { mode: "land", id: "a" });
+    assert.deepEqual(storyArgs(["a", "--land"]), { mode: "land", id: "a", push: true });
+    assert.deepEqual(storyArgs(["a", "--land", "--no-push"]), { mode: "land", id: "a", push: false });
     assert.deepEqual(storyArgs(["a", "--cancel"]), { mode: "cancel", id: "a" });
     assert.deepEqual(storyArgs(["--status"]), { mode: "status", id: null });
     assert.deepEqual(storyArgs(["--status", "a"]), { mode: "status", id: "a" });
@@ -43,6 +44,7 @@ describe("run-story launch", () => {
       ["a", "b", "--cloud"],
       ["a", "--watch", "--again"],
       ["a", "--land", "--ceiling", "5"],
+      ["a", "--cloud", "--no-push"],
       ["a", "--cloud", "--land"],
       ["--cancel"],
       ["a", "--cancel", "--again"],

@@ -98,6 +98,12 @@ export const cli = defineCli({
         "store up and print the retro pack's path; each step is journaled, so a landing run again goes on after its last\n" +
         "step done, and a failure is recorded as the claim's stop (exit 3), the story staying claimed",
     },
+    "no-push": {
+      type: "boolean",
+      help:
+        "with --land: land with no push: `main` stays ahead of `origin/main`, `origin/run/<id>` is not deleted, and the\n" +
+        "store is not backed up (its backup pushes); `git push origin main` and `npm run backlog -- backup` do them later",
+    },
     cancel: {
       type: "boolean",
       help:
@@ -224,11 +230,14 @@ export function storyArgs(argv: readonly string[], io?: CliIo): StoryArgs {
   if (force !== null && (mode !== "session" || action !== null)) fail("--force goes with a --session claim or --again only");
   if (again && action !== null) fail(`--again and --${action} go apart`);
   if (ceiling !== null && mode !== "launch" && mode !== "in-cloud") fail("--ceiling goes with --cloud or --in-cloud only");
+  const push = !flags["no-push"];
+  if (!push && mode !== "land") fail("--no-push goes with --land only");
   if (mode === "status") return { mode, id };
   if (id === null) return fail("a story id is needed");
   if (mode === "launch") return { mode, id, again, ceiling };
   if (mode === "in-cloud") return { mode, id, ceiling };
   if (mode === "session") return { mode, id, action: action ?? (again ? "again" : "claim"), force, paths };
+  if (mode === "land") return { mode, id, push };
   return { mode, id };
 }
 
@@ -266,7 +275,7 @@ export function launchDeps(root: string, run: GitRun = git): LaunchDeps {
  * the retro gate's `skipRetro` (false while the store holds none), writes the retro pack with the runner's `retroPack`, and backs the
  * store up (`backupMain`).
  */
-function watchDeps(root: MainCheckout): WatchDeps {
+function watchDeps(root: MainCheckout, push = true): WatchDeps {
   const settings = LANDING_SETTINGS;
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
   const queueRun = (writer: "watcher" | "session") => new QueueRun({ ...base, ...ownSettings(settings), runnerCode: () => [] }, { resume: false, writer });
@@ -278,7 +287,7 @@ function watchDeps(root: MainCheckout): WatchDeps {
     merge: async (run, writer) => {
       const tr = queueRun(writer);
       try {
-        await merge(tr, run.id);
+        await merge(tr, run.id, push);
         return null;
       } catch (e) {
         const stop = stopOf(tr.get(run.id).life);
@@ -290,6 +299,7 @@ function watchDeps(root: MainCheckout): WatchDeps {
     now: () => new Date(),
     log: (line) => console.log(`${logStamp()} ${line}`),
     pid: process.pid,
+    push,
     pollMs: WATCH_POLL_MS,
     fire: (payload, routine) => fireRoutine(payload, routine),
     routine: () => routineEnv(root),
@@ -388,7 +398,7 @@ async function main(): Promise<number> {
     case "watch":
       return watchStory(mainCheckout(REPO_ROOT), args.id, watchDeps(mainCheckout(REPO_ROOT)));
     case "land":
-      return landByHand(mainCheckout(REPO_ROOT), args.id, watchDeps(mainCheckout(REPO_ROOT)));
+      return landByHand(mainCheckout(REPO_ROOT), args.id, watchDeps(mainCheckout(REPO_ROOT), args.push));
     case "cancel":
       return cancel(mainCheckout(REPO_ROOT), args.id, { kill: (pid, signal) => process.kill(pid, signal), log: (line) => console.log(line) });
     case "in-cloud":
