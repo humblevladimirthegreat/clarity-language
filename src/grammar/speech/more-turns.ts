@@ -1,4 +1,4 @@
-// The rows of more-turn-words.md and speech-manner.md (the speech family): what the engines do today (filled in P2 of
+// The rows of more-turn-words.md (the speech family): what the engines do today (filled in P2 of
 // grammar-tables-speech-dependents).
 import type { GrammarFile } from "../types.js";
 
@@ -213,7 +213,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["more-turn-words.md", "speech-manner.md"],
+    judged: ["more-turn-words.md"],
     noise: [
       { anchor: "more-turn-words.md#doubled-act", quote: "`yal` is usually left out, but `yal yal` is always written, because the emphasis is in the repeat", why: "a style note: a bare body is a plain statement, so leaving out the doubled `yal` gives another sentence, not an error" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "Only its late verb, which is not a command's default order, shows that a word was lost.", why: "how a listener notices a lost word; no form is ruled out" },
@@ -226,7 +226,6 @@ export const grammar = {
       { anchor: "more-turn-words.md#stacked-endings", quote: "`yal yem` and `yal yer` keep the firm claim and only sound like wondering or checking, so in both you already hold the answer.", why: "reads two pairs by the ending rule; no form is ruled out" },
       { anchor: "more-turn-words.md#intermediate-pick-one", quote: "Two different act words stack as one sarcastic turn; repeating **`yol`** only insists on the command.", why: "a practice answer restating the doubled and stacked act words" },
       { anchor: "more-turn-words.md#intermediate-pick-one", quote: "(nobody does; no reply is owed)", why: "a practice answer's gloss" },
-      { anchor: "tone-marks.md#speech-manner", quote: "A tone mark cannot do that, because it changes only your voice.", why: "contrasts what a tone mark means with a speech-manner stance; no form is ruled out" },
     ],
     pending: [
       { anchor: "more-turn-words.md#doubled-act", quote: "In Ageben, repeat only the opening act word.", why: "an act word after the body raises `turnMidSentence` (`yul vozuyul yul.`), whose row (speech-moves.md#turn-y, R1 of grammar-tables-speech-dependents) is written in parallel; a third opening act word fails with no rejection id (a hand entry)" },

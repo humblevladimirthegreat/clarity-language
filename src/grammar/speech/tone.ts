@@ -243,6 +243,7 @@ export const grammar = {
   prose: {
     judged: ["tone-marks.md"],
     noise: [
+      { anchor: "tone-marks.md#speech-manner", quote: "A tone mark cannot do that, because it changes only your voice.", why: "contrasts what a tone mark means with a speech-manner stance; no form is ruled out" },
       { anchor: "tone-marks.md#tone-marks-sitting", quote: "To single out one word, as English does by stressing it or moving it, you mark that word only when you set it against others, because Ageben word order carries no emphasis.", why: "a summary of `&` (`tone.mark.contrast`) and of free word order (speech-moves.md); no form is ruled out" },
       { anchor: "tone-marks.md#showing-your-tone", quote: "When you speak, your voice shows how you feel and which word you stress, and English writing has only *!* and italics for that.", why: "*only* is about English writing; no form is ruled out" },
       { anchor: "tone-marks.md#showing-your-tone", quote: "A mark is never required, and it adds nothing when the words already say the tone.", why: "a sentence with no mark is plain; no form is ruled out" },

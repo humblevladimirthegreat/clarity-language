@@ -1,5 +1,5 @@
 emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core
-👓,glasses,agebe,body,one,small,g,clarity,glasses sharpen what you see; clarity is seeing clearly,,,speech-manner.md#intermediate-practice
+👓,glasses,agebe,body,one,small,g,clarity,glasses sharpen what you see; clarity is seeing clearly,,,tone-marks.md#intermediate-practice
 😀,grin,ugoma,mind,holds,,g,delight,grin shows delight,,glad; pleasant; joy; happiness; enjoy,
 🙂,face,oveme,mind,one,,v,,,,,
 😅,phew,uvume,mind,one,,v,,,,,
@@ -817,7 +817,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🎧,headphones,awa,tool,holds,,,immersion,headphones seal you in sound; immersion is deep involvement,,concentration; involvement,
 📻,radio,arowe,tool,one,medium,r,broadcast,radio sends sound through air; broadcast is sending widely,,spread,evidentiality.md#intermediate-practice
 🎷,saxophone,azoro,counting,order,medium,z,,,,,
-🎺,trumpet,adoro,counting,order,medium,d,,,,,speech-manner.md#intermediate-practice
+🎺,trumpet,adoro,counting,order,medium,d,,,,,tone-marks.md#intermediate-practice
 🪊,trombone,edoro,counting,order,medium,d,fanfare,trombones blare to herald a grand arrival,,,
 🪗,accordion,ogora,counting,holds,medium,g,width,an accordion stretches out sideways; width is how far across,,,
 🎸,guitar,egore,counting,one,medium,g,rebellion,guitar drives raw loud sound; rebellion is breaking from norms,,revolution,spans.md#beginner-practice
@@ -854,7 +854,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🔍,magnify,umewe,tool,one,small,m,scrutiny,magnifier enlarges small detail; scrutiny is close examination,v:find,seek; examination; detect; notice,word-endings.md#beginner-practice
 🕯️,candle,agewo,tool,order,small,g,awash,candle light fills the room; awash is charge in the surrounding field,,wax,for-a-sake.md#intermediate-practice
 💡,lightbulb,owe,tool,one,,,candela,lightbulb sets luminous intensity; candela is the SI luminous-intensity unit,,,
-🔦,flashlight,avewo,tool,order,small,v,revelation,flashlight reveals what was dark; revelation is making known,,expose; flash,speech-manner.md#intermediate-practice
+🔦,flashlight,avewo,tool,order,small,v,revelation,flashlight reveals what was dark; revelation is making known,,expose; flash,tone-marks.md#intermediate-practice
 🏮,lantern,olowo,tool,order,medium,l,guidance,lantern lights the path ahead; guidance is showing the way,,counsel,
 🪔,lamp,elowa,tool,holds,medium,l,,,,,how-you-feel.md#beginner-practice
 📖,book,ana,title,holds,,,knowledge,book holds knowledge,,know; literary,word-endings.md#beginner-practice
