@@ -40,9 +40,16 @@ The last 60 merges into `main` show how often a job's inputs stay untouched:
 - **When a job always runs.** A job always runs, and is never skipped, in any of these cases:
   - its record is missing, or older than its entry script;
   - the import scan is blind to part of its closure;
-  - it starts a process the preload cannot follow (`docs:publish` packages with `.venv/bin/python`), unless that process's inputs are listed in the record by hand;
+  - it starts a process the preload cannot follow, unless that process's inputs are listed in the record by hand;
   - it reads git, `tmp/`, the network or the output of another command;
   - an output it states is missing.
+
+  `docs:publish` is the one known case of a process the preload cannot follow. It packages the flashcard decks with `.venv/bin/python scripts/flashcards-package.py <json> <apkg>`. That process reads only:
+  - the pack JSON Node has just written, built from files the preload already sees;
+  - `scripts/flashcards-package.py`;
+  - the genanki pin in `requirements-publish.txt`.
+
+  List those two files by hand in `docs:publish`'s record, and the job can be cached.
 
   Write down, in the job table or beside it, each job that always runs and why. Expect `lint test git` (it reads git) and probably `lint meta docs` (it reads other commands' `--help`); the recording settles the rest.
 - **Skipping.** A job whose key matches its last passing key does not run. It prints `↷ <label> (cached)` where its `✓` line would be, and the build log gets the same line. `verify` reads that log, so check that a cached job counts as passed with no keys for `verify`, `--baseline`'s `ran` list and `scripts/lib/verify-reuse.ts`. A job that passes saves its key; a failed or crashed job saves nothing. The cache lives in `tmp/cache/`, and deleting it costs only the next build's time.
@@ -68,6 +75,7 @@ Leave alone: `npm test`'s own cache, `verify --changed`'s choice of jobs, and th
 - A failed job saves no key: after a failure, the next build runs it again.
 - `verify`, `--baseline` and `--reuse` handle a cached job as passed with no keys; a test of `scripts/lib/verify.ts` or `verify-reuse.ts` shows it.
 - The command that records a job's reads has been run for every cached job, and the record is committed. Each job that always runs is listed with its reason.
+- `docs:publish` is cached. A change to `scripts/flashcards-package.py` or `requirements-publish.txt` runs it again; a test covers this.
 - `lint fallbacks` and `lint unused results` run in one process over one program, each with its findings and exit status unchanged. A seeded finding for each lint still fails the build under its own label.
 - `lint ageben`'s page cache survives a change under `src/` that its import closure does not reach, and empties on one that it reaches. A test covers both.
 - `docs/meta/testing.md` and the header and `--help` of `build.mjs` describe the cache, its key, recording, the jobs that always run, and `BUILD_NO_CACHE`.
