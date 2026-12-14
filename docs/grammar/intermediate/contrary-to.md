@@ -232,7 +232,7 @@ English *against their plan* names whose plan the event goes against. A plan or 
 
 Without the holder word, `zazozon vowurol uom thagom.` is *contrary to my plan*. The channel in the holder word says how you know Alazun's plan, and here CLUES gives *as far as I can tell*.
 
-A holder on a channel after `uom` names whose view the event goes against. Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers), as it does before `thezem`: the event is still your claim.
+A holder on a channel after `uom` names whose view the event goes against. Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers): the event is still your claim.
 
 > `zazozon vowurol uom thebamalazun.`
 >
@@ -240,7 +240,7 @@ A holder on a channel after `uom` names whose view the event goes against. Eithe
 >
 > "Azozon walks, contrary to what I hear Alazun thinks."
 
-The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default, and `zazozon vowurol theyomalazun thezem blerulal.` makes it Alazun's by the same rule. [MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way. Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.
+The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default. By the same rule, a holder word right before it makes that expectation the holder's, so in `zazozon vowurol theyomalazun thezem blerulal.` it is Alazun's. [MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way. Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.
 
 > `zazozon vowurol thomam thezem blerulal.`
 >

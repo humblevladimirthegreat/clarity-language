@@ -67,7 +67,7 @@ Without `theyum`, `zazozon vowurol.` claims that Azozon is walking.
 
 **For *could be*, use:** [MAY](/knowing#may). `zazozon thomam vowurol.` is the guess *Azozon may be walking*. `zazozon theyum vowurol.` is no guess: the walk is only imagined.
 
-NOTIONAL carries forward too, but not as the [ground frame](evidentiality.md#carry-forward) of a channel or a holder, which a question skips. It is a **world frame**: your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`. So a story you make up, or a supposition you reason through, runs over several sentences. *Once upon a time* is NOTIONAL on the first sentence.
+NOTIONAL carries forward like a channel or a holder, but not as a [ground frame](evidentiality.md#carry-forward), which a question skips. It is a **world frame**: your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`. So a story you make up, or a supposition you reason through, runs over several sentences. *Once upon a time* is NOTIONAL on the first sentence.
 
 > `zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`
 >

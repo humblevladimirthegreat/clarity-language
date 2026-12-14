@@ -273,7 +273,7 @@ The other three words, *already*, *not yet*, and *no longer*, work the same way.
 | `zazozon dogozel welor guzemel vayebel.` | *Azozon sees a cat that is not sleepy yet, and may never be.* |
 | `zazozon dogozel wuvum guzemel vayebel.` | *Azozon sees a cat that is no longer sleepy.* |
 
-This is one case of a general rule for **mood words**, the words that say how things stand or how you know. On its own letter a mood word covers the whole clause; on `/w/` right before one `/ɡ/` adjective, it covers only that adjective.
+This is one case of a general rule for **mood words**, the words that say how things stand or how you know. On its own role letter a mood word covers the whole clause; on `/w/` right before one `/ɡ/` adjective, it covers only that adjective.
 
 ### Ever and never {#ever-never}
 <!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after). -->

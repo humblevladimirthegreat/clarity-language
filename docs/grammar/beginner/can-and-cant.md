@@ -251,7 +251,7 @@ Prefer the verb itself whenever one root is enough, with the same `x` and `o` in
 >
 > "Azozon can't sing right now."
 
-Here is the `/w/` form: `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective, as a [mood word on `/w/`](/already-still-yet#stage-of-change) does:
+Here is the `/w/` form. Like a [mood word on `/w/`](/already-still-yet#stage-of-change), `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective:
 
 > `zazozon dogozel wodaxam guzemel vayebel.`
 >

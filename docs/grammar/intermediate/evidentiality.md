@@ -626,7 +626,7 @@ row directiveChannel | predicate | closed | rejects directiveChannel
   reject: yol vowurol thugem.
 -->
 
-English tells a story with one *they say* or *I remember* at the start, and every sentence after it rests on the same ground. Ageben does the same. Once you put a channel on a claim, your later claims with no channel keep it. That channel is your **frame**: you name it once, then keep talking. A channel is the ground your claim stands on, so its frame is a **ground frame**: your later statements keep it, and a question skips it, as this section shows.
+English tells a story with one *they say* or *I remember* at the start, and every sentence after it rests on the same ground. Ageben does the same. Once you put a channel on a claim, your later claims with no channel keep it. That channel is your **frame**: you name it once, then keep talking. A channel is the ground your claim rests on, so its frame is a **ground frame**: your later statements keep it, but a question skips it, as this section shows.
 
 > `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.`
 >

@@ -364,7 +364,7 @@ The last row is about grounds, the fact that tells you a claim holds, given in t
 
 Grounds on the seam word itself are yours. In `zalazun vabuvul theyomazozon blarl zahelan vozumul.`, Ahelan's screaming is what tells you that Azozon thinks so, and you assert it.
 
-One kind of word is different: a word that names an expectation the event goes against. A holder on such a word owns only that expectation, and the event stays your claim. The [*although* hinge](/dependents#hinges) `thezem` is one: a holder right before it gives the holder only the hinge's expectation, that the obstacle would have stopped the event, and the event and the obstacle are still your claim. Here the obstacle is a noun, English *despite*:
+One kind of word is different: a word that names an expectation the event goes against. A holder on such a word owns only that expectation, and the event stays your claim. The [*although* hinge](/dependents#hinges) `thezem` is one: a holder right before it gives the holder only the hinge's expectation, that the obstacle would have stopped the event, and the obstacle is still your claim too. Here the obstacle is a noun, English *despite*:
 
 > `zazozon vowurol theyomalazun thezem blerulal.`
 >

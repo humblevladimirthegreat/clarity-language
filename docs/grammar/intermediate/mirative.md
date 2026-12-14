@@ -135,7 +135,7 @@ MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, 
 | Form | What the event goes against | Example |
 |------|-----------------------------|---------|
 | MIRATIVE `themem` | what you expected: the news surprises you | `zazozon themem vowurol.` *Azozon walks, it turns out.* |
-| [`uom` + a stance](contrary-to.md#contrary-to-stance) | that plan, source, or rule, whether or not you are surprised | `zazozon vowurol uom thabem.` *Azozon walks, against my gut.* |
+| [`uom` + a stance](contrary-to.md#contrary-to-stance) | the plan, source, or rule the stance names, whether or not you are surprised | `zazozon vowurol uom thabem.` *Azozon walks, against my gut.* |
 | [`thezem`](/dependents#hinges) *although* / *despite* | the expectation that what the hinge names would stop it | `zazozon vowurol thezem blerulal.` *Azozon walks despite the rain.* |
 
 ### Practice {#intermediate-practice}
