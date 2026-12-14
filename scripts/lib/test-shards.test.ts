@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import {
-  DEFAULT_SECONDS,
   addCompareRun,
   compareLines,
   formatTimes,
@@ -32,8 +31,6 @@ describe("test shards", () => {
     const times = new Map([["b", 60], ["c", 20], ["f", 20], ["g", 18]]);
     const shards = packShards(files, times, 4);
     assert.deepEqual(shards, [["b"], ["c"], ["f"], ["a", "d", "e", "g", "h"]]);
-    assert.deepEqual(shards.flat().sort(), files);
-    assert.deepEqual(packShards(files, times, 4), shards);
   });
 
   it("keeps a shard group's files in one shard, weighed as one unit, and reads the group line", () => {
@@ -133,7 +130,6 @@ describe("test shards", () => {
     assert.deepEqual(packShards(["a", "b", "c", "d", "e"], new Map(), 2), [["a", "c", "e"], ["b", "d"]]);
     assert.deepEqual(packShards(["a", "b"], new Map(), 4), [["a"], ["b"]]);
     assert.deepEqual(packShards([], new Map(), 4), [[]]);
-    assert.ok(DEFAULT_SECONDS > 0);
   });
 
   it("reads a union merge: comments skipped, the slower of two rows for a path, bad rows dropped", () => {

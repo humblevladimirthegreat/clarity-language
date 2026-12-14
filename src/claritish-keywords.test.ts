@@ -81,12 +81,14 @@ describe("Claritish keyword file", () => {
 thogem thugem,"Oh, MOM!",a scene
 uwa,,"Oh mom, it could be; I'm only guessing"
 `);
-    const problems = keywordFileProblems(bad, sheet).join("\n");
-    assert.match(problems, /:5: `thomazz` is not on the cheat sheet/);
-    assert.match(problems, /:6: forms differ in stem/);
-    assert.match(problems, /:6: keyword "Oh, MOM!" repeats line 2/);
-    assert.match(problems, /:7: empty keyword cell/);
-    assert.match(problems, /:7: scene .* repeats line 2/);
+    assert.deepEqual(keywordFileProblems(bad, sheet), [
+      "claritish-keywords.csv:5: `thomazz` is not on the cheat sheet",
+      "claritish-keywords.csv:6: `thogem` is not on the cheat sheet",
+      "claritish-keywords.csv:6: forms differ in stem (og, ug); one row is one stem",
+      'claritish-keywords.csv:6: keyword "Oh, MOM!" repeats line 2',
+      "claritish-keywords.csv:7: empty keyword cell",
+      `claritish-keywords.csv:7: scene "Oh mom, it could be; I'm only guessing" repeats line 2`,
+    ]);
   });
 });
 
@@ -114,12 +116,6 @@ describe("Claritish keyword lesson tables", () => {
     assert.match(problems, /thanks-and-sorry\.md .* row `uda`: Sounds like cell should be empty/);
     assert.match(problems, /how-you-know\.md .*has a Sounds like column, but no keyed form/);
     assert.equal(problems.split("\n").length, 3);
-  });
-
-  it("leaves a letters table's own Sounds like column alone", () => {
-    const md = fixtureLessons.find((l) => l.page === "could-be.md")!.markdown;
-    assert.match(md, /\| Letter \| Sounds like \|/);
-    assert.doesNotMatch(lessonTableProblems(rows, lessonOf, lessonsWith(good)).join("\n"), /Letter/);
   });
 });
 

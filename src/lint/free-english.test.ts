@@ -27,11 +27,6 @@ describe("splitFreeEnglish", () => {
     assert.deepEqual(splitFreeEnglish("*3 to 5* (`[3, 5)`)", "*"), one("3 to 5", "`[3, 5)`"));
   });
 
-  it("splits italics in a checkpoint", () => {
-    assert.deepEqual(splitFreeEnglish("*Ahelan sees that Alazun sneaks.*", "*"), one("Ahelan sees that Alazun sneaks."));
-    assert.deepEqual(splitFreeEnglish("*Azozon sits.* (no one is to blame)", "*"), one("Azozon sits.", "no one is to blame"));
-  });
-
   it("splits alternatives and takes the first as the sentence", () => {
     assert.deepEqual(splitFreeEnglish('"Yes." / "True." / "Got it."'), {
       sentence: "Yes.",

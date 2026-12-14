@@ -197,23 +197,16 @@ const code = [
 const codeLines = (collapse: boolean): string[] => outlineCode("f.ts", code, { depth: 6, minTokens: 0, collapse }).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
 
 describe("outline on code", () => {
-  it("ends each declaration's line with its doc comment's first sentence, class members included", () => {
-    const out = codeLines(true);
-    assert.ok(out.includes("    1-6  export function readThing — Read a thing."), out.join("\n"));
-    assert.ok(out.includes("    12-19  class Box — A box of parts."), out.join("\n"));
-    assert.ok(out.includes("      14-15  property parts — The parts, in order."), out.join("\n"));
-  });
-
-  it("prints a declaration with no doc comment as before, with no marker", () => {
-    const out = codeLines(true);
-    assert.ok(out.includes("    8-10  function bare"), out.join("\n"));
-    assert.ok(out.includes("      16-18  method size"), out.join("\n"));
-    assert.ok(out.includes("    25-27  export type Plain"), out.join("\n"));
-  });
-
-  it("keeps a run of short entries collapsed, with no sentence", () => {
-    assert.ok(codeLines(true).includes("    21-24  3 short: const a … const c"), codeLines(true).join("\n"));
-    assert.ok(codeLines(false).includes("    21-22  const a — One."), codeLines(false).join("\n"));
+  it("ends each declaration's line with its doc comment's first sentence, and collapses a run of short entries", () => {
+    const common = [
+      "    1-6  export function readThing — Read a thing.",
+      "    8-10  function bare",
+      "    12-19  class Box — A box of parts.",
+      "      14-15  property parts — The parts, in order.",
+      "      16-18  method size",
+    ];
+    assert.deepEqual(codeLines(true), [...common, "    21-24  3 short: const a … const c", "    25-27  export type Plain"]);
+    assert.deepEqual(codeLines(false), [...common, "    21-22  const a — One.", "    23-23  const b", "    24-24  const c", "    25-27  export type Plain"]);
   });
 });
 

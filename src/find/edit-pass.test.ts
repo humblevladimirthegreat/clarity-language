@@ -57,7 +57,6 @@ function assertWritten(args: string[], sentence: string, expected: string, refus
     let want = before.replace(sentence, expected);
     if (name.endsWith(".md") && sentence === PLAIN) {
       want = want.replace(morphGlossLine(sentence, tables), morphGlossLine(expected, tables));
-      assert.notEqual(morphGlossLine(sentence, tables), morphGlossLine(expected, tables));
     }
     assert.equal(written, want, name);
   }

@@ -6,7 +6,6 @@ import { countPageLines, fileLines } from "./page-lines.js";
 describe("fileLines", () => {
   it("matches wc -l for a trailing newline", () => {
     assert.deepEqual(fileLines("a\nb\n"), ["a", "b"]);
-    assert.equal(fileLines("a\nb\n").length, 2);
   });
 
   it("keeps a last line that has no newline", () => {

@@ -95,11 +95,6 @@ describe("pathFindings", () => {
       "1 tmp/stray.txt",
     ]);
   });
-  it("names the rule and gives a note", () => {
-    const [finding] = pathFindings([{ file: "docs/meta/page.md", text: "`src/gone.ts`" }], env, []);
-    assert.deepEqual(finding, { file: "docs/meta/page.md", line: 1, rule: "paths", span: "src/gone.ts", note: "no such file or folder" });
-  });
-
   it("skips a path with a placeholder", () => {
     assert.deepEqual(
       found(

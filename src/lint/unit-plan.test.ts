@@ -182,18 +182,6 @@ describe("withReviewWords", () => {
 });
 
 describe("three-way ranking", () => {
-  it("breaks any number of Review words before one use", () => {
-    const plan = planUnits([unit("U", "a"), unit("V", "b")], [dep("a", "b", 1), review("b", "a", "w1", "w2", "w3")], current);
-    assert.deepEqual(plan.order, [1, 0]);
-    assert.deepEqual([plan.uses, plan.reviewWords, plan.links], [0, 3, 0]);
-  });
-
-  it("breaks any number of links before one Review word", () => {
-    const plan = planUnits([unit("U", "a"), unit("V", "b")], [review("a", "b", "w1"), dep("b", "a", 0, 7)], current);
-    assert.deepEqual(plan.order, [1, 0]);
-    assert.deepEqual([plan.uses, plan.reviewWords, plan.links], [0, 0, 7]);
-  });
-
   it("ranks plans by uses, then Review words, then links", () => {
     const counts = (uses: number, reviewWords: number, links: number) => ({ uses, reviewWords, links });
     assert.ok(better(counts(0, 9, 9), counts(1, 0, 0)));

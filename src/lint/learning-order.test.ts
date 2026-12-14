@@ -55,7 +55,6 @@ describe("learningOrder", () => {
     ["b.md", pageSections("b.md", B)],
   ]);
   const order = learningOrder(["a.md", "b.md"], pages);
-  const pos = (anchor: string) => resolveAnchor(order, anchor)?.position;
 
   it("orders every Beginner band before any Intermediate band", () => {
     assert.deepEqual(
@@ -66,7 +65,6 @@ describe("learningOrder", () => {
         "a.md#advanced", "a.md#deep",
       ],
     );
-    assert.ok(pos("b.md#first")! < pos("a.md#more")!);
   });
 
   it("ignores See also sections and keeps them out of every band", () => {

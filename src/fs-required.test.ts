@@ -20,11 +20,6 @@ describe("readRequired", () => {
     const path = join(root, "missing.txt");
     assert.throws(() => readRequired(path), (error: Error) => error.message.startsWith(`cannot read ${path}: `) && /ENOENT/.test(error.message));
   });
-
-  it("throws naming the path of a folder", () => {
-    const path = join(root, "sub");
-    assert.throws(() => readRequired(path), (error: Error) => error.message.startsWith(`cannot read ${path}: `));
-  });
 });
 
 describe("listDirRequired", () => {

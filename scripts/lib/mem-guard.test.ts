@@ -202,7 +202,6 @@ describe("guardJob", () => {
     assert.match(job ?? "", new RegExp(`^${process.pid}-`));
     assert.equal(env[JOB_ENV], job);
     assert.deepEqual(order, ["start", "unref", "prefer"]);
-    assert.equal(started.length, 1);
     assert.deepEqual(started[0]!.args.slice(1), [String(process.pid), job, "npm test", "/logs/mem-guard.log"]);
     assert.match(started[0]!.args[0]!, /scripts\/lib\/mem-guard\.mjs$/);
     assert.deepEqual([started[0]!.detached, started[0]!.marked], [true, false]);

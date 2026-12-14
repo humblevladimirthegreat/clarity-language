@@ -13,52 +13,24 @@ import { READER_JOBS, readerPaths, reusedBaseline, reusedKeys, reuseDecision, SI
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
 describe("reuseDecision", () => {
-  it("reuses when only the backlog and plans changed", () => {
-    assert.deepEqual(reuseDecision(record, [`${PLANS_ACTIVE_DIR}/plan.md`, `${IDEAS_DIR}/x.md`], [`${PLANS_ACTIVE_DIR}/y.md`, `${EPICS_DIR}/e.md`]), { reuse: true });
+  it("reuses when only the backlog, plans or tmp/ changed", () => {
+    for (const [changed, dirty] of [
+      [[`${PLANS_ACTIVE_DIR}/plan.md`, `${IDEAS_DIR}/x.md`], [`${PLANS_ACTIVE_DIR}/y.md`, `${EPICS_DIR}/e.md`]],
+      [[`${PLANS_ROOT}active/plan.md`], [`${PLANS_ROOT}run-state/plan/notes.md`]],
+      [["tmp/state/notes.json"], ["tmp/scratch/probe.ts"]],
+    ]) assert.deepEqual(reuseDecision(record, changed!, dirty!), { reuse: true });
   });
 
-  it("reuses when only docs/plans/ changed", () => {
-    assert.deepEqual(reuseDecision(record, [`${PLANS_ROOT}active/plan.md`], [`${PLANS_ROOT}run-state/plan/notes.md`]), { reuse: true });
-  });
-
-  it("reuses when only tmp/ changed", () => {
-    assert.deepEqual(reuseDecision(record, ["tmp/state/notes.json"], ["tmp/scratch/probe.ts"]), { reuse: true });
-  });
-
-  it("refuses when a docs/meta/ path changed, naming it", () => {
-    const decision = reuseDecision(record, [`${PLANS_ACTIVE_DIR}/plan.md`, "docs/meta/interpreter.md"], []);
-    assert.equal(decision.reuse, false);
-    assert.match(!decision.reuse ? decision.reason : "", /docs\/meta\/interpreter\.md changed since 0123456789ab/);
-  });
-
-  it("refuses when several paths changed, counting the rest", () => {
-    const decision = reuseDecision(record, ["docs/meta/interpreter.md", `${PLANS_ACTIVE_DIR}/plan.md`, "src/parser.ts", "scripts/verify.ts"], []);
-    assert.equal(decision.reuse, false);
-    assert.equal(!decision.reuse ? decision.reason : "", "docs/meta/interpreter.md and 2 more paths changed since 0123456789ab");
-  });
-
-  it("refuses when a src/ path is dirty", () => {
-    const decision = reuseDecision(record, [], ["src/parser.ts"]);
-    assert.equal(decision.reuse, false);
-    assert.match(!decision.reuse ? decision.reason : "", /src\/parser\.ts has uncommitted changes/);
-  });
-
-  it("refuses when several paths are dirty, counting the rest", () => {
-    const decision = reuseDecision(record, [], ["src/parser.ts", "tmp/scratch/probe.ts", "src/lexer.ts"]);
-    assert.equal(decision.reuse, false);
-    assert.equal(!decision.reuse ? decision.reason : "", "src/parser.ts and 1 more paths have uncommitted changes");
-  });
-
-  it("refuses with no record", () => {
-    const decision = reuseDecision(undefined, [], []);
-    assert.equal(decision.reuse, false);
-    assert.match(!decision.reuse ? decision.reason : "", /no record/);
-  });
-
-  it("refuses when the recorded commit no longer exists", () => {
-    const decision = reuseDecision(record, null, []);
-    assert.equal(decision.reuse, false);
-    assert.match(!decision.reuse ? decision.reason : "", /no longer exists/);
+  it("refuses, naming the first path and counting the rest, or why it has no record to reuse", () => {
+    const cases: [Parameters<typeof reuseDecision>, string][] = [
+      [[record, [`${PLANS_ACTIVE_DIR}/plan.md`, "docs/meta/interpreter.md"], []], "docs/meta/interpreter.md changed since 0123456789ab"],
+      [[record, ["docs/meta/interpreter.md", `${PLANS_ACTIVE_DIR}/plan.md`, "src/parser.ts", "scripts/verify.ts"], []], "docs/meta/interpreter.md and 2 more paths changed since 0123456789ab"],
+      [[record, [], ["src/parser.ts"]], "src/parser.ts has uncommitted changes"],
+      [[record, [], ["src/parser.ts", "tmp/scratch/probe.ts", "src/lexer.ts"]], "src/parser.ts and 1 more paths have uncommitted changes"],
+      [[undefined, [], []], "no record of a full run"],
+      [[record, null, []], "the last full run's commit 0123456789ab no longer exists"],
+    ];
+    for (const [args, reason] of cases) assert.deepEqual(reuseDecision(...args), { reuse: false, reason });
   });
 });
 

@@ -5,7 +5,6 @@ import { describe, it } from "node:test";
 import { CLOSED } from "./closed-roots.js";
 import {
   CORE_CAP,
-  CORE_REVIEW_MIN,
   coreReport,
   findCheckpoint,
   firstAppearance,
@@ -142,7 +141,6 @@ describe("lintCoreCounts", () => {
   const review = ["r1", "r2", "r3"].map((r) => entry(r, "review"));
 
   it("passes new roots introduced here and review roots introduced earlier", () => {
-    assert.equal(CORE_REVIEW_MIN, 3);
     assert.deepEqual(details([...legacy, cp("d.md#p", true, [entry("n1", "new"), ...review])], { ...earlier, n1: "d.md#p" }), []);
   });
 

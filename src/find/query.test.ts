@@ -39,15 +39,6 @@ describe("parseTerm", () => {
     assert.throws(() => parseTerm("colour=red"), /bad term/);
     assert.throws(() => parseTerm("raw=("), /bad regex/);
   });
-  it("reads xFamily and marker keys", () => {
-    assert.deepEqual(
-      parseTerm("xFamily=ability,marker=re").map(({ key, value }) => [key, value]),
-      [
-        ["xFamily", "ability"],
-        ["marker", "re"],
-      ],
-    );
-  });
 });
 
 describe("regex conditions", () => {

@@ -14,10 +14,7 @@ const withLmStudio = resolveLlmConfig({
   OPENAI_API_KEY: "test-key",
   LLM_REQUEST_TIMEOUT_MS: "120000",
 });
-assert.equal(withLmStudio.baseUrl, "http://host.docker.internal:1234/v1");
-assert.equal(withLmStudio.model, "qwen/qwen3.6-27b");
-assert.equal(withLmStudio.apiKey, "test-key");
-assert.equal(withLmStudio.requestTimeoutMs, 120000);
+assert.deepEqual(withLmStudio, { baseUrl: "http://host.docker.internal:1234/v1", apiKey: "test-key", model: "qwen/qwen3.6-27b", requestTimeoutMs: 120000 });
 
 const legacy = resolveLlmConfig({
   OPENAI_BASE_URL: "http://127.0.0.1:1234/v1",

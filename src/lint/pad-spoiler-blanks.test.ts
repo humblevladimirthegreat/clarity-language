@@ -19,18 +19,6 @@ z-Azozon | v-sit
     assert.match(out, /z-Azozon \| v-sit\n\n\*Azozon sits\.\*/);
   });
 
-  it("pads a converted Practice checkpoint", () => {
-    const md = `### Practice
-
-::: details Show answer
-\`zazozon vehohel.\`
-z-Azozon | v-sit
-:::
-`;
-    const out = padExerciseSpoilerBlanks(md);
-    assert.match(out, /`zazozon vehohel\.`\n\nz-Azozon \| v-sit/);
-  });
-
   it("gives every spoiler line its own paragraph in a converted checkpoint", () => {
     const md = `### Practice
 

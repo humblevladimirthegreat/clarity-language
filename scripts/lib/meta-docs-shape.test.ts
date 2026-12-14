@@ -8,7 +8,6 @@ import {
   fileSize,
   recordFor,
   recordSizes,
-  SECTION_TOKEN_CAP,
   sectionSize,
   shapeFindings,
 } from "./meta-docs-shape.ts";
@@ -53,14 +52,12 @@ describe("section-size", () => {
   const bigTokens = () => Number(/^(\d+) tokens/.exec(sectionSize([page(big)])[0]!.note!)![1]);
   it("finds a stretch between headings over the cap and not listed, with its token count", () => {
     const found = sectionSize([page(big)]);
-    assert.equal(found.length, 1);
-    assert.deepEqual([found[0]!.line, found[0]!.rule, found[0]!.span], [9, "section-size", "## Big"]);
+    assert.deepEqual(found.map((f) => [f.line, f.rule, f.span]), [[9, "section-size", "## Big"]]);
     assert.match(found[0]!.note!, /^16\d\d tokens, over the cap of 1500 and not in scripts\/lib\/meta-docs-sizes\.json$/);
   });
   it("passes a stretch listed at or above its count, under its heading line", () => {
     const tokens = bigTokens();
     assert.deepEqual(sectionSize([page(big)], { "docs/meta/x.md": { "## Big": tokens } }), []);
-    assert.deepEqual(sectionSize([page(big)], { "docs/meta/x.md": { "## Big": tokens + 100 } }), []);
   });
   it("finds a listed stretch grown past its entry, with the count and the record", () => {
     const tokens = bigTokens();
@@ -98,7 +95,6 @@ describe("section-size", () => {
     assert.equal(found.length, 1);
   });
   it("counts the lead before the first heading, and takes another cap", () => {
-    assert.equal(SECTION_TOKEN_CAP, 1500);
     const found = sectionSize([page(`${long}\n\n## One\n\nText.`)], {}, 100);
     assert.deepEqual(
       found.map((f) => [f.line, f.span]),

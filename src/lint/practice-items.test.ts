@@ -81,24 +81,20 @@ describe("practiceItems, level review", () => {
 });
 
 describe("itemLimits", () => {
-  it("keeps small Beginner / Intermediate bands at 3–6 / 2–3", () => {
-    assert.deepEqual(itemLimits("beginner", 0).translation, { min: 3, max: 6 });
-    assert.deepEqual(itemLimits("intermediate", 5).translation, { min: 3, max: 6 });
-    assert.deepEqual(itemLimits("intermediate", 8).decision, { min: 2, max: 3 });
-  });
-
-  it("raises the cap with S, then stops at 10 / 5", () => {
-    assert.deepEqual(itemLimits("intermediate", 15).translation, { min: 3, max: 10 });
-    assert.deepEqual(itemLimits("intermediate", 15).decision, { min: 2, max: 4 });
-    assert.deepEqual(itemLimits("beginner", 17).translation, { min: 3, max: 10 });
-    assert.deepEqual(itemLimits("beginner", 17).decision, { min: 2, max: 5 });
-  });
-
-  it("uses the Advanced formula", () => {
-    assert.deepEqual(itemLimits("advanced", 2).translation, { min: 3, max: 4 });
-    assert.deepEqual(itemLimits("advanced", 2).decision, { min: 2, max: 2 });
-    assert.deepEqual(itemLimits("advanced", 12).translation, { min: 3, max: 7 });
-    assert.deepEqual(itemLimits("advanced", 12).decision, { min: 2, max: 3 });
+  it("keeps small Beginner / Intermediate bands at 3–6 / 2–3, raises the cap with S to 10 / 5, and uses the Advanced formula", () => {
+    const cases: Array<[Parameters<typeof itemLimits>[0], number, [number, number], [number, number]]> = [
+      ["beginner", 0, [3, 6], [2, 3]],
+      ["intermediate", 5, [3, 6], [2, 3]],
+      ["intermediate", 8, [3, 6], [2, 3]],
+      ["intermediate", 15, [3, 10], [2, 4]],
+      ["beginner", 17, [3, 10], [2, 5]],
+      ["advanced", 2, [3, 4], [2, 2]],
+      ["advanced", 12, [3, 7], [2, 3]],
+    ];
+    for (const [band, s, [tMin, tMax], [dMin, dMax]] of cases) {
+      const limits = itemLimits(band, s);
+      assert.deepEqual([limits.translation, limits.decision], [{ min: tMin, max: tMax }, { min: dMin, max: dMax }], `${band} ${s}`);
+    }
   });
 });
 

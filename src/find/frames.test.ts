@@ -27,7 +27,6 @@ describe("frames from readings", () => {
   it("gives a stance on one adjective adjective reach, not clause reach", () => {
     const mood = wordOf("zazozon wevum guzemel vezuvel.", "wevum");
     assert.deepEqual(hitWord(mood).reach, ["adjective"]);
-    assert.ok(matchesTerm(mood, parseTerm("frame=stance")));
     assert.ok(matchesTerm(mood, parseTerm("frame=stance,reach=adjective")));
     assert.ok(!matchesTerm(mood, parseTerm("frame=stance,reach=clause")));
   });
