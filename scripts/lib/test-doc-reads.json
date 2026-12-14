@@ -2538,7 +2538,7 @@
     ]
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "9e01dabcab2c",
+    "hash": "71e3b3e3db24",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -2731,7 +2731,7 @@
     "reads": []
   },
   "src/interpret/sweep.test.ts": {
-    "hash": "78f6d51a2a7f",
+    "hash": "dc14e95af751",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -3059,7 +3059,7 @@
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "0227a5ed5484",
+    "hash": "8590596670a4",
     "reads": [
       "docs/grammar/"
     ]
