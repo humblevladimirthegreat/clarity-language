@@ -36,7 +36,8 @@ import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const cli = defineCli({
   summary:
-    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4), and one more for the files\n" +
+    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4; those that import the sentence\n" +
+    "parser packed apart from the rest), and one more for the files\n" +
     "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
