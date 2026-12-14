@@ -423,7 +423,7 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
 
 /**
  * R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap.
- * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own for a nested clause list (row 61).
+ * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own for a nested clause list (row 62).
  */
 export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string }[], ctx: Ctx, key: string = ctx.id): void {
   const { series, ending } = list.values;

@@ -236,7 +236,7 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
   tr.rule(ctx, `while(${e1},${e2})`, []);
 }
 
-/** A clause list's job by its join: rows 50 and 61. */
+/** A clause list's job by its join: rows 50 and 62. */
 type ClauseJob = "and" | "seq" | "thenNot" | "or" | "deny";
 
 /** A clause list as the row reads it: a member clause, or a list with its job and its members. */
@@ -246,7 +246,7 @@ type ClauseNode = { kind: "clause"; reading: Reading } | { kind: "list"; list: L
 type End = { term: string; slot?: string };
 
 /**
- * Row 50's sequence (`xan`; `xun`, which the reader gives as `xan` with its later verb denied), and row 61's set joins
+ * Row 50's sequence (`xan`; `xun`, which the reader gives as `xan` with its later verb denied), and row 62's set joins
  * between clauses (joins.md#clause-joins): `xal` / `xam` claim each clause, `xel` / `xem` / `xael` / `xaem` are an *or*
  * list over the clauses, and `xul` / `xum` deny each one. Undefined for any other join (`xen`, `xual`, `xar`, a rank).
  */
@@ -264,7 +264,7 @@ function clauseJob(list: ListTerm): ClauseJob | undefined {
 /**
  * The list `t` as a {@link ClauseNode}, or undefined when a part has no row. Each member has a row, nested clauses
  * aside, and no frame but first mentions and a statement act word (row 52). An *or* list or a denial takes plain
- * clauses only: no first mention, link or list, and no group as an item; a group there has no term to choose (row 61).
+ * clauses only: no first mention, link or list, and no group as an item; a group there has no term to choose (row 62).
  */
 function clauseNode(tr: Translator, t: Term, under?: ClauseJob): ClauseNode | undefined {
   const strict = under === "or" || under === "deny";
@@ -299,7 +299,7 @@ function clauseLists(node: ClauseNode): ListTerm[] {
  * A clause list (clause-sequence.md#clause-sequence, joins.md#clause-joins, scope-islands.md#clause-groups), under the
  * outer reading's `on(Id)`. Row 50: `xan` (*and then*) between two clauses claims each one, and `xun` (*and then not*),
  * "the same as `xan` with `vul` after the later clause", which the reader gives as a `u` denial on the later clause's
- * verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Row 61: `xal` / `xam`
+ * verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Row 62: `xal` / `xam`
  * claim each clause as row 1 does; `xel`, `xem`, `xael` and `xaem` are row 8's *or* list with each clause an item
  * (`fits(i(Key, K), P)`); `xul` / `xum` deny each clause as row 2 does. A group (a list on the left, or an island in
  * braces) is one member of the list around it: an *and* list and a sequence take any group, an *or* list and a
@@ -408,7 +408,7 @@ function orKey(list: ListTerm, ctx: Ctx, keys: Map<ListTerm, string>): string {
 /**
  * Row 50's order (clause-sequence.md#clause-sequence): for each `xan` step, `holds(then(E1, E2)) :- on(Id).`, E1 and E2
  * the two members' claims as row 1 writes them (`zazozon vehohel xan zazozor vowurol.`:
- * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`. Row 61: a group is one member, and a
+ * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`. Row 62: a group is one member, and a
  * step to or from it names each clause it ends on ({@link ends}): every clause of an *and* list, the nearer end of a
  * sequence, and, of an *or* list, the item that holds, as row 8 joins it (`then(ehohe(z(azozo)),P1) :-
  * fits(i(Id,1),P1), holds(P1), on(Id).`). A step with a withdrawn member in `gone` (row 51) is not written.

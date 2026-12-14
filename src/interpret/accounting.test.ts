@@ -34,7 +34,7 @@ describe("accounting guard: the drops it catches", () => {
     assert.deepEqual(left("zazozon zalazun zal vowurol hwuvul."), []);
   });
 
-  it("row 61: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row", () => {
+  it("row 62: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row", () => {
     assert.deepEqual(left("zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."), ["noRow clauseJoin"]);
     assert.deepEqual(left("zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."), ["noRow clauseJoin"]);
     assert.deepEqual(left("zazozon vowurol xual zalazun veruvol."), ["noRow clauseJoin"]);
