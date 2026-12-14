@@ -399,7 +399,7 @@ When a say word covers a list or an *every*, it applies to each member, whatever
 >
 > "The rules forbid Azozon and Alazun to walk."
 
-Neither of them may walk. To say instead that they can't both walk, deny the list as a whole ([denying a whole list](/set-joins#and-or-and-denying-a-whole-list)) and require that:
+Neither of them may walk. To say instead that they can't both walk, deny the list as a whole ([denying a whole list](/set-joins#and-or-and-denying-a-whole-list)) and put a requirement over it:
 
 > `zazozon zalazun zal zul vowurol hwuvol.`
 >
