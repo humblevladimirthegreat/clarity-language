@@ -1,0 +1,63 @@
+{
+  "created": "2026-12-14T15:39:12.071Z",
+  "life": {
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "57e7f57b-8fb5-4868-bf1a-3692f3c7daa9"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 6.5220184
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-14T15:39:12.071Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-14T15:39:12.071Z",
+    "landingBegun": {
+      "at": "2026-12-14T15:58:31.655Z",
+      "main": "b5fbf4fc81b9fe3ea1b9ea32809244659b12adb8",
+      "step": "merged",
+      "tip": "56407def4038de2a1258c7b92cb2b451cfabe81c"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 94
+    },
+    "sessions": [
+      "57e7f57b-8fb5-4868-bf1a-3692f3c7daa9"
+    ],
+    "worktree": ".claude/worktrees/ability-solver-row"
+  },
+  "skipRetro": false,
+  "staged": {}
+}

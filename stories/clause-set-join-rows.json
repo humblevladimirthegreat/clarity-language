@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-14T15:42:41.631Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "63d1be58-7a67-42ff-8241-7831b6c3fd7c"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T15:42:41.631Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-14T15:42:41.631Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 94
+    },
+    "sessions": [
+      "63d1be58-7a67-42ff-8241-7831b6c3fd7c"
+    ],
+    "worktree": ".claude/worktrees/clause-set-join-rows"
+  },
+  "skipRetro": false,
+  "staged": {}
+}
