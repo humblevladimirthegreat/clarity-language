@@ -151,7 +151,7 @@ As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam
 
 Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try). Don't move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*. In `zazozon dahobal wagom gerulol vayebel.` the hat is *red as planned*: `wagom` is that ordinary word, and the sentence has no PLAN in it.
 
-[MIRATIVE](/mirative#mirative) stays on its own letter too, for the same reason: on `/w/` its spelling is the ordinary word `wemem` *surprisingly*. Before an adjective, `wemem` is a degree word, like *very*: it says how far the adjective goes, not that the fact surprised you.
+[MIRATIVE](/mirative#mirative) stays on its own letter too, for the same reason: on `/w/` its spelling is the ordinary word `wemem` *surprisingly*. Before an adjective, `wemem` is a degree word, like *very*: it says how strongly the adjective holds, not that the fact surprised you.
 
 > `zazozon wemem gadamul vowurol.`
 >
@@ -159,7 +159,7 @@ Only words about how you know or how things stand move to `/w/` this way: the on
 >
 > "Azozon walks, tired to an unexpected degree."
 
-*Tired, which I didn't expect*, the fact and not the degree, has no one-adjective form: put `themem` on the clause, or say it in a sentence of its own.
+When the surprise is that Azozon is tired at all (*tired, which I didn't expect*), no form on one adjective says it: put `themem` on the clause, or say it in a sentence of its own.
 
 ### Practice {#advanced-practice}
 

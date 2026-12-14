@@ -138,7 +138,7 @@ Each word has a time of its own: MEMORY is the past, LIVE is now, PLAN is later,
 | Channel | Its time | Sign | Why |
 |---------|----------|------|-----|
 | `thevum` MEMORY | past | `-` only | you already observed it |
-| `thugem` LIVE | now | zero only | the scene is in view now, so zero only repeats that |
+| `thugem` LIVE | now | zero only | the scene is in view now; zero repeats that |
 | `thubom` PATTERN | free | `-` or `+` | `-`: it happened then, if the pattern held; `+`: it will, if the pattern holds |
 | `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION | free | `-` or `+` | the channel does not fix the time |
 | [PLAN](/intention#plan-predict) `thagom` | later | `+` only | the intended act is later |
@@ -151,7 +151,7 @@ The table's first and last rows are the one-way words. `thevum` takes only a min
 >
 > "I plan to leave tomorrow."
 
-The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. LIVE `thugem` is now, so a signed offset goes against its time either way; only zero fits it.
+The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. The time of LIVE `thugem` is now, so an offset of either sign goes against it, and only zero fits.
 
 With `thubom` PATTERN, a minus offset says it happened then, if the pattern held:
 

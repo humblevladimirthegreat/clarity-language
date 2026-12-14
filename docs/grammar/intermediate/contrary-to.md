@@ -116,7 +116,7 @@ Only the stance right after `uom` is what the event goes against. A stance anywh
 
 `uom` and its stance may also come before a fence, as in `uom thagom zual godozel vowurol.`, and they still go with each member, just as they do after the fence.
 
-The word after `uom` has to say something the event can go against, such as a plan. Say words and channels can too, as the next sections show, and so can hope, the [speaker attitude](/feelings#speaker-attitude) `theguyom`:
+The word after `uom` has to say something the event can go against, such as a plan. Say words and channels do too, as the next sections show, and so does hope, the [speaker attitude](/feelings#speaker-attitude) `theguyom`:
 
 > `zazozon vowurol uom theguyom.`
 >
@@ -124,7 +124,7 @@ The word after `uom` has to say something the event can go against, such as a pl
 >
 > "Azozon walks, against my hopes."
 
-Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not come. Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it.
+Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen. Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it.
 
 | After `uom` | English |
 |-----------------|---------|

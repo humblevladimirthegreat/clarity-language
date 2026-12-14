@@ -150,7 +150,7 @@ For *against my wishes*, put WANT after the hook `uom` *contrary to* ([contrary 
 
 For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `uom` and WANT.
 
-**Compare with:** [hopefully](feelings.md#speaker-attitude) (`theguyom`) is your hope about whether a claim turns out true, and `thalom` is wanting the act itself. `zazozon theguyom vowurol.` is *Hopefully Azozon is walking*; `zazozon thalom vowurol.` is *I want Azozon to walk*. After `uom` the two stay apart: `zazozon vowurol uom theguyom.` is *Azozon walks, against my hopes*, where the outcome was still open when you hoped, and `uom thalom` is against what you wanted done. [Motive](for-a-sake.md#sake-preference) says which sake the act serves, not that it is wanted. Among the [stacked urges](feelings.md#emotion-compose) of a feeling, SEEKING is a feeling turning toward someone for comfort, not a plain want.
+**Compare with:** [hopefully](feelings.md#speaker-attitude) (`theguyom`) is your hope about whether a claim turns out true, and `thalom` is wanting the act itself. `zazozon theguyom vowurol.` is *Hopefully Azozon is walking*; `zazozon thalom vowurol.` is *I want Azozon to walk*. The two differ after `uom` as well: `zazozon vowurol uom theguyom.` is *Azozon walks, against my hopes*, where the outcome was still open when you hoped, and `uom thalom` is against what you wanted done. [Motive](for-a-sake.md#sake-preference) says which sake the act serves, not that it is wanted. Among the [stacked urges](feelings.md#emotion-compose) of a feeling, SEEKING is a feeling turning toward someone for comfort, not a plain want.
 
 ### Saying you have decided, and how final it is {#decision-revisability}
 <a id="decision"></a>
@@ -220,7 +220,7 @@ The ending on DECISION says how final the decision is, not how long the act last
 
 Use `-m` when you don't know whether the decision is final ([when unsure](/knowing#when-unsure)). You know how firm your own decision is, though, so when you say `thogem`, a listener takes it that the choice can still change: if it were final, you would have said `thogel`. This is a hint, not a claim, like *no backups yet* on your own [PLAN](/intention#plan-predict).
 
-To say both how detailed a plan is and how firm the decision is, put DECISION after [PLAN](/intention#plan-predict). As with any two words about the whole claim, [the earlier covers the later](/clause#which-covers-which): you plan the walk, and the choice to make it is final. A want comes before both, so the usual order is want, plan, decision:
+To say both how detailed a plan is and how firm the decision is, put DECISION after [PLAN](/intention#plan-predict). As with any two words about the whole claim, [the earlier covers the later](/clause#which-covers-which): in the example below you plan the walk, and the choice to make it is final. A want comes before both, so the usual order is want, plan, decision:
 
 > `zuwen thagom thogel vowurol.`
 >
@@ -230,7 +230,7 @@ To say both how detailed a plan is and how firm the decision is, put DECISION af
 
 With WANT in front, `zuwen thalol thagom thogel vowurol.` is *I have long wanted to walk, I plan to, and that choice is final*.
 
-Turned around, the words still read in the order you say them, the earlier covering the later. DECISION before PLAN means the choice you made is to plan:
+In another order, the earlier word still covers the later. DECISION before PLAN means the choice you made is to plan:
 
 > `zuwen thogel thagom vowurol.`
 >

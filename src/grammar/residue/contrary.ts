@@ -49,7 +49,7 @@ export const grammar = {
         },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it." },
-        { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not come." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },
         { anchor: "contrary-to.md#contrary-to-say", quote: "Put `uom` right before the say word for that rule or refusal." },

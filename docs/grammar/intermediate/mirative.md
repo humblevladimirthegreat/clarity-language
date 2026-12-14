@@ -128,7 +128,7 @@ A [holder](holder.md#naming-a-holder) says whose view the sentence gives: their 
 >
 > "Azozon walks, surprisingly tired."
 
-Here `wemem` says how tired Azozon is: tired to an unexpected degree. It doesn't move MIRATIVE onto the adjective, so to say that Azozon being tired at all surprised you, put `themem` on the clause.
+Here `wemem` says how tired Azozon is: tired to an unexpected degree. It is not MIRATIVE on the adjective, so to say that Azozon being tired at all surprised you, put `themem` on the clause.
 
 MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against. It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to* either: it already says the claim ran against what you expected. And leave it off a [command, request, or prohibition](/speech-moves#speech-act-beginner): an order is not news, so it cannot run against what you expected.
 

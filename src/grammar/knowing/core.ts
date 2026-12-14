@@ -122,7 +122,7 @@ export const grammar = {
       status: "closed",
       decision: "D-10",
       cite: [
-        { anchor: "dated-channel.md#counting-from-now", quote: "LIVE `thugem` is now, so a signed offset goes against its time either way; only zero fits it." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "The time of LIVE `thugem` is now, so an offset of either sign goes against it, and only zero fits." },
         { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.`" },
       ],
       accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol.", "zazozon thugem blugorum gramol vowurol."],
