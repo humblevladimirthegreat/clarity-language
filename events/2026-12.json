@@ -26304,5 +26304,77 @@
       "id": "clause-set-join-rows",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T16:23:37.232Z",
+    "by": "session",
+    "command": {
+      "id": "clause-set-join-rows",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1482,
+    "subject": {
+      "id": "clause-set-join-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:23:37.469Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:23:37.423Z",
+      "id": "clause-set-join-rows",
+      "kind": "session-landing-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "pushed",
+      "tip": "ce8de3acf608ae6629e7d0baaa7caf541bc6e9bd"
+    },
+    "seq": 1483,
+    "subject": {
+      "id": "clause-set-join-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:23:38.054Z",
+    "by": "session",
+    "command": {
+      "id": "clause-set-join-rows",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1484,
+    "subject": {
+      "id": "clause-set-join-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:23:38.519Z",
+    "by": "session",
+    "command": {
+      "id": "clause-set-join-rows",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1485,
+    "subject": {
+      "id": "clause-set-join-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:23:38.566Z",
+    "by": "session",
+    "command": {
+      "id": "clause-set-join-rows",
+      "kind": "session-ended"
+    },
+    "seq": 1486,
+    "subject": {
+      "id": "clause-set-join-rows",
+      "kind": "story"
+    }
   }
 ]
