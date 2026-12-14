@@ -442,6 +442,21 @@ export function addSpent<L extends Life>(run: StoryRun<L>, entry: z.infer<typeof
   return withLife(run, { ...run.life, spent: [...spent, { ...entry, id: entry.id ?? nextSpentId(spent, writer) }] });
 }
 
+/**
+ * `run` with the session `from`, which its record names by mistake, replaced by `to`, the one that ran, in place; with
+ * `spent`, its entry of that id takes the `usd` priced from `to`'s transcript. Throws when `from` is not among its
+ * sessions, when `to` is already, and when no entry has the id.
+ */
+export function correctSession<L extends Life>(run: StoryRun<L>, from: string, to: string, spent?: { id: string; usd: number }): StoryRun<L> {
+  const sessions = run.life.sessions ?? [];
+  if (!sessions.includes(from)) throw new Error(`no session ${from} to correct`);
+  if (sessions.includes(to)) throw new Error(`session ${to} is named already`);
+  const entries = run.life.spent ?? [];
+  if (spent && !entries.some((e) => e.id === spent.id)) throw new Error(`no spent entry ${spent.id}`);
+  const life = { ...run.life, sessions: sessions.map((s) => (s === from ? to : s)) };
+  return withLife(run, spent ? { ...life, spent: entries.map((e) => (e.id === spent.id ? { ...e, usd: spent.usd } : e)) } : life);
+}
+
 /** A claude session `run` started, once. */
 export function addSession<L extends Life>(run: StoryRun<L>, session: string): StoryRun<L> {
   if (run.life.sessions?.includes(session)) return run;
