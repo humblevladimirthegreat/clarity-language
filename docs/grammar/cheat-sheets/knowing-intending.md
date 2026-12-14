@@ -66,7 +66,7 @@ The ending grades evidence, not how sure you feel or how likely the event is: `-
 | Offset | Sign | Stage |
 |--------|------|-------|
 | [`thevum` MEMORY](/dated-channel#counting-from-now) | `-` only | I |
-| [`thugem` LIVE](/dated-channel#counting-from-now) | no offset | I |
+| [`thugem` LIVE](/dated-channel#counting-from-now) | zero only | I |
 | [`thubom` PATTERN](/dated-channel#counting-from-now) | `-` or `+` | I |
 
 After a channel, a `bl-` person or thing is the [source](/evidentiality#source); a time measure is the [offset](/dated-channel#counting-from-now). `blarl` takes only CLUES, PATTERN, and DEDUCED.

@@ -6,7 +6,7 @@ checkpoint:
   setting: a night desk
   introduces: Dated channel; signed offset; now and today
   notes: >-
-    Mood on one adjective is Advanced on `universality.md`. *Just* / *about to* / *soon* / *recently* (`blruwul`,
+    Mood on one adjective is Advanced on `mood-on-one-adjective.md`. *Just* / *about to* / *soon* / *recently* (`blruwul`,
     `blrawul`, `blrawum`, `blruwum`) are Advanced on `special-values.md`. Top up the existing checkpoint: its four
     hair-amount items moved off with the text to `special-values.md` (not placed yet), so it is short of English →
     Ageben and Ageben → English items and has no Pick one; Review keeps *camera* and *see*, now unused
@@ -22,7 +22,7 @@ Page shape read by code:
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
 - #counting-from-now: 3 rejections, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
-- #now: 3 grammar row cites (src/grammar/)
+- #now: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
 
@@ -31,9 +31,9 @@ Inbound links: npm run page-refs -- dated-channel.md
 English counts time from now (*three hours ago*, *in three hours*); in Ageben you put that amount of time right after the word that says how you know, so a dated claim always says how you know it. For *now* and *today*, that amount is zero.
 
 ### Counting time from now {#counting-from-now}
-<!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`). No bare *ago* word → a dated claim always says how you know it. One time rule: each word has a time (MEMORY past, LIVE now, PLAN later, the other channels free); an offset may not go against the word's own time, and zero has no sign; the table glosses it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE no offset; `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset. A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply; digitless `blrel` = at some date or time. -->
+<!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`). No bare *ago* word → a dated claim always says how you know it. One time rule: each word has a time (MEMORY past, LIVE now, PLAN later, the other channels free); an offset may not go against the word's own time, and zero has no sign; the table glosses it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE only zero (a redundant *right now*); `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset. A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply; digitless `blrel` = at some date or time. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #counting-from-now | rows ad3ee91488fb | prose 032af0537b3a | first stamp by agent 2026-12-12
+stamp: #counting-from-now | rows 3e99b250af2e | prose 2c29bf2cc62e | confirmed by agent 2026-12-14, prose changed
 rows: 6 (src/grammar/knowing/core.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 form ugel / ugem / uger | set parser.LIVE_CHANNELS
@@ -73,6 +73,7 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
   partner: after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-)]
   decision: D-10
+  also cites: dated-channel.md#now
   accept: zazozon thugem vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
 row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
@@ -137,7 +138,7 @@ Each word has a time of its own: MEMORY is the past, LIVE is now, PLAN is later,
 | Channel | Its time | Sign | Why |
 |---------|----------|------|-----|
 | `thevum` MEMORY | past | `-` only | you already observed it |
-| `thugem` LIVE | now | no offset | the scene is in view now |
+| `thugem` LIVE | now | zero only | the scene is in view now; zero repeats that |
 | `thubom` PATTERN | free | `-` or `+` | `-`: it happened then, if the pattern held; `+`: it will, if the pattern holds |
 | `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION | free | `-` or `+` | the channel does not fix the time |
 | [PLAN](/intention#plan-predict) `thagom` | later | `+` only | the intended act is later |
@@ -150,7 +151,7 @@ The table's first and last rows are the one-way words. `thevum` takes only a min
 >
 > "I plan to leave tomorrow."
 
-The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. LIVE `thugem` takes no offset of either sign.
+The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. The time of LIVE `thugem` is now, so an offset of either sign goes against it, and only zero fits.
 
 With `thubom` PATTERN, a minus offset says it happened then, if the pattern held:
 
@@ -209,7 +210,7 @@ A [date](/digit-strings#time) can also go right after the channel word, in the o
 A date with no digits, `blrel`, is *at some date or time*: the event has a set date, and the sentence does not say which.
 
 ### Now and today {#now}
-<!-- Agent summary: *now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it. The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blugorum gramol vezuvel.`, `zazozon thebam blugorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`). LIVE `thugem` already = now in view → no offset (`zazozon thugem vowurol.`). Zero has no sign, so by the time rule (#counting-from-now) it fits every channel that leaves the time free, and MEMORY and PLAN too: MEMORY = the part of that hour or day already past (`zazozon thevum blazurom gramol vowurol.` = I saw Azozon walk today), PLAN = the part still to come (`zuwen thagom blazurom gramol vudurul.` = I plan to leave today). -->
+<!-- Agent summary: *now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it. The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blugorum gramol vezuvel.`, `zazozon thebam blugorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`). LIVE `thugem` already = now in view → needs no offset (`zazozon thugem vowurol.`). Zero has no sign, so by the time rule (#counting-from-now) it fits every channel that leaves the time free, and LIVE, MEMORY and PLAN too: on LIVE a redundant *right now* (`zazozon thugem blugorum gramol vowurol.` = `zazozon thugem vowurol.`); MEMORY = the part of that hour or day already past (`zazozon thevum blazurom gramol vowurol.` = I saw Azozon walk today), PLAN = the part still to come (`zuwen thagom blazurom gramol vudurul.` = I plan to leave today). -->
 
 English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment. The channel stays, so *now* still says how you know it.
 
@@ -233,9 +234,9 @@ The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measure
 >
 > "I hear Azozon sings today."
 
-LIVE `thugem` already means *now in view*, so it needs no offset, and `zazozon thugem vowurol.` is *Azozon is walking, I can see it* as it stands.
+LIVE `thugem` already means *now in view*, so `zazozon thugem vowurol.` is *Azozon is walking, I can see it* with no offset.
 
-Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do MEMORY and PLAN. On MEMORY the event is in the part of that hour or day that has already passed, and on PLAN in the part still to come:
+Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN. On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.` On MEMORY the event is in the part of that hour or day that has already passed, and on PLAN in the part still to come:
 
 > `zazozon thevum blazurom gramol vowurol.`
 >

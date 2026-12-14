@@ -544,9 +544,9 @@ const ZONE_OVERLAY_KINDS = new Set(["evidential", "plan", "decision", "want"]);
 
 /**
  * A `/th/` word or clause adverb that can be the zone of `uom` *contrary to*: a channel (or a holder on one), PLAN,
- * DECISION, WANT, a say word's no or requirement, or a speaker attitude (an ordinary content root on `/th/`). Sakes,
+ * DECISION, WANT, a say word's no or requirement, or hope (`theguyom`, the one speaker attitude taught there). Sakes,
  * a say word's yes or *their call*, hinges, MAY, NOTIONAL, MIRATIVE, RESIDUE, FORMER, CAUSE, ATTEMPT, and ability say
- * nothing an event can contradict.
+ * nothing an event can contradict; every other speaker attitude is open (unassigned-reserved.md).
  */
 export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   if (word.pos !== "th" && !isClauseAdverb(word)) return false;
@@ -560,7 +560,13 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
         ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
         : undefined;
   if (row) return ZONE_OVERLAY_KINDS.has(row.kind);
-  return word.reading === "ordinary" && family.kind === "content";
+  return isZoneHope(word);
+}
+
+/** Hope as a speaker attitude, `theguyom`: the hope root on `/th/` with `-m` (feelings.md#speaker-attitude). */
+export function isZoneHope(word: LexWord): boolean {
+  const family = word.family;
+  return word.reading === "ordinary" && family.kind === "content" && family.roots.length === 1 && family.roots[0] === CLOSED.crossedFingers && word.ending === "m";
 }
 
 /** Arrow-rose roots (viewpoint.md#the-eight-arrow-roots); `DIR th e` on these is a landmark lateral. */

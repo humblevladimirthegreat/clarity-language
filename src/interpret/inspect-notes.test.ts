@@ -47,7 +47,7 @@ describe("inspectNotes", () => {
     assert.deepEqual(n.sentences, []);
   });
 
-  it("universality.md#mood-on-one-adjective: an adjective-reach frame reaches only its adjective", () => {
+  it("mood-on-one-adjective.md#mood-on-one-adjective: an adjective-reach frame reaches only its adjective", () => {
     const n = notes("zazozon womam gerulol vowurol.");
     const may = notesForToken(n, 1);
     assert.equal(may.length, 1);

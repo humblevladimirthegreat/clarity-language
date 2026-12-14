@@ -10,24 +10,26 @@ checkpoint:
     `usually-vs-must.md`
 movedFrom:
   - from: /knowing.html#advanced
+  - from: /universality.html
+    note: Public URL after renaming universality.md to mood-on-one-adjective.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 14 grammar row cites (src/grammar/)
+- #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 15 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
-Inbound links: npm run page-refs -- universality.md
+Inbound links: npm run page-refs -- mood-on-one-adjective.md
 -->
 
 # Mood on one adjective {#mood-on-one-adjective-sitting}
 
 ### Mood on one adjective
 <a id="mood-on-adjective"></a>
-<!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). -->
+<!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word: `zazozon wemem gadamul vowurol.` = walks, tired to an unexpected degree. The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mood-on-one-adjective | rows 9968c7f31198 | prose 2ead2f167c6b | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/knowing/moods.ts)
@@ -63,7 +65,7 @@ form weyul = NOTIONAL-rehearse | set overlay.notional
 row overlay.evidential.w | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:w
-  also cites: universality.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
+  also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
   accept: zazozon dahobal w{member} gerulol vayebel.
 row overlay.aram.w | word | allowed
   slot: w root aram {overlay.residue}
@@ -76,7 +78,7 @@ row overlay.elam.w | word | allowed
 row overlay.may.w | word | allowed | each member of overlay.may
   slot: w {overlay.may}
   reads: frame:stance | family stance | reach adjective | key overlay:may:w
-  also cites: universality.md#mood-on-one-adjective
+  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)
 row overlay.notional.w | word | allowed | each member of overlay.notional
@@ -148,6 +150,16 @@ As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam
 > "Azozon sees a hat that may be red; I'm not saying what I'll do about it."
 
 Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try). Don't move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*. In `zazozon dahobal wagom gerulol vayebel.` the hat is *red as planned*: `wagom` is that ordinary word, and the sentence has no PLAN in it.
+
+[MIRATIVE](/mirative#mirative) stays on its own letter too, for the same reason: on `/w/` its spelling is the ordinary word `wemem` *surprisingly*. Before an adjective, `wemem` is a degree word, like *very*: it says how strongly the adjective holds, not that the fact surprised you.
+
+> `zazozon wemem gadamul vowurol.`
+>
+> [z-Azozon | [w-amazement | g-tired]] | v-walk
+>
+> "Azozon walks, tired to an unexpected degree."
+
+When the surprise is that Azozon is tired at all (*tired, which I didn't expect*), no form on one adjective says it: put `themem` on the clause, or say it in a sentence of its own.
 
 ### Practice {#advanced-practice}
 

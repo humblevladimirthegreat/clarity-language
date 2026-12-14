@@ -11,7 +11,7 @@ import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
-import { groundsOf, reportedQuestion, wrapOf } from "./translate-say.js";
+import { groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
 
 /** Any function, whatever it takes. */
 type SolveFn = (...args: never[]) => unknown;
@@ -51,4 +51,5 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   sakeRow,
   talkRules,
   wrapOf,
+  zoneOf,
 };

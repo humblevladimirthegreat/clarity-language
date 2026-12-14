@@ -317,7 +317,7 @@ export function restrictorOnHook(frame: MeaningFrame, tables: ClassifyTables): s
 }
 
 /**
- * A mood word on one adjective (universality.md#mood-on-adjective): the stance on `/w/` right before the `/ɡ/` word it
+ * A mood word on one adjective (mood-on-one-adjective.md#mood-on-adjective): the stance on `/w/` right before the `/ɡ/` word it
  * covers, glossed by the reader's gloss of its sense (`w-MEMORY`), which holds its ending's meaning.
  */
 function moodWord(frame: MeaningFrame, tables: ClassifyTables): string {

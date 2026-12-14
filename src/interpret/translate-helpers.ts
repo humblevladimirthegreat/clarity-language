@@ -15,7 +15,7 @@ export const RESERVED = new Set([
   "less", "same", "always", "never", "notall", "none", "more", "c", "o", "i", "act", "lit", "pro", "cl", "quote", "speaker",
   "listener", "blank", "not", "view", "say", "via", "to", "grp", "sp", "rules", "unsaid", "interlocutors", "generic", "against",
   "requires", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
-  "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "grounds", "place", "notional", "while",
+  "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "hope", "grounds", "place", "notional", "while",
   "sake", "then", "px", "ap", "although", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unnamed",
 ]);

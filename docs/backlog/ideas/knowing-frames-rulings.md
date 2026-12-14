@@ -47,7 +47,7 @@ Repro lines run `node scripts/parse.mjs --check-lexicon` (a form and its gloss o
 9. **An offset on MAY or NOTIONAL.** The page says a dated claim always says how you know (here and in `#dated-channel-sitting`), and D-10 puts every offset from now on an evidential, a forecast or a PLAN; the parser takes one on MAY and on NOTIONAL. `'zazozon thomam blugorum grugel vowurol.'` → `z-Azozon | [th-MAY | [bl-hour | g-minus-three]] | v-walk`; `'zazozon theyum blugorum grugel vowurol.'` → `z-Azozon | [th-NOTIONAL | [bl-hour | g-minus-three]] | v-walk`. Sources: `m1.md` D2, `kn1.md` D2. Rule: `page-wins`.
 10. **A zero offset on LIVE.** The page says LIVE `thugem` takes no offset of either sign; the parser takes zero, which has no sign. `'zazozon thugem blugorum gramol vowurol.'` → `z-Azozon | [th-LIVE | [bl-hour | g-zero]] | v-walk`. `#now` says that zero has no sign, so the one-way words take it, and that LIVE needs no offset; the page is silent on LIVE with zero. Sources: `m1.md` D3, `kn1.md` D3. Rule: `rule-covers` (the form stays, and the page says LIVE takes zero).
 
-### universality.md and usually-vs-must.md
+### mood-on-one-adjective.md and usually-vs-must.md
 
 No difference (`kn3.md`). Two absolutes of `usually-vs-must.md#how-things-work` were judged noise: *a definition needs no channel*, and *write it on a closed fence with `thewum`*, which is a difference if the page means it as a rule (`'zuam geyel gwozeduyol thewum blarl zeyer veduyol.'` is accepted).
 
@@ -111,4 +111,4 @@ No difference (`kn3.md`). Two absolutes of `usually-vs-must.md#how-things-work` 
 
 ## Counts
 
-29 items. By page: knowing.md 3, evidentiality.md 2, holder.md 2, dated-channel.md 3, universality.md 0, usually-vs-must.md 0, residue-and-former.md 3, contrary-to.md 6, mirative.md 5, notional.md 1, already-still-yet.md 2, permission-consent.md 2. By rule: `page-wins` 7, `rule-covers` 1, `no-reading` 2, `loosen-page` 1, `precedent` 1, `meaning` 1, and 16 solver rows (their readings: `page-wins` 9, `rule-covers` 5, `meaning` 1, settled by item 6: 1). None is blocking.
+29 items. By page: knowing.md 3, evidentiality.md 2, holder.md 2, dated-channel.md 3, mood-on-one-adjective.md 0, usually-vs-must.md 0, residue-and-former.md 3, contrary-to.md 6, mirative.md 5, notional.md 1, already-still-yet.md 2, permission-consent.md 2. By rule: `page-wins` 7, `rule-covers` 1, `no-reading` 2, `loosen-page` 1, `precedent` 1, `meaning` 1, and 16 solver rows (their readings: `page-wins` 9, `rule-covers` 5, `meaning` 1, settled by item 6: 1). None is blocking.

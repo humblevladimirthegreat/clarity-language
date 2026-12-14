@@ -758,6 +758,14 @@ describe("solve: because, fault, contrary to (R2-1 rows 5 to 9, R2-10, R2-11)", 
     ]);
   });
 
+  it("hope after uom is a zone as a plan is, and the walk still stands (contrary-to.md#contrary-to-stance)", async () => {
+    const l = logOf([{ speaker: "a", at: 0, text: "zazozon vowurol uom theguyom." }], tables);
+    const t = translate(l, { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(t.program.split("\n").filter((x) => x.startsWith("holds(against(") && x.includes("on(\"t:")), ['holds(against(owuro(z(azozo)),hope(sp("a")))) :- on("t:0.0").']);
+    assert.equal((await follows(l, walks, base)).verdict, "yes");
+  });
+
   it("R4b-12, R4b-13 (D4): on a closed universal, either order, each member's act is marked (bc26 / bc27 + bc28)", async () => {
     for (const first of ["bc26", "bc27"]) {
       assert.equal((await follows(c([first, "bc28"]), walks, base)).verdict, "yes");

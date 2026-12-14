@@ -325,23 +325,23 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `wabel` | intuition evidential with strong evidence (strong gut sense) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wabem` | intuition evidential with fair evidence (gut sense you cannot fully spell out) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `waber` | intuition evidential with weak evidence (faint hunch) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wanal` | deduced evidential with strong evidence (every step could be shown) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wanam` | deduced evidential with fair evidence (follows from the premises) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wanar` | deduced evidential with weak evidence (seems to follow; steps unchecked) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `waram` | residue mood (outcome still on the current tally) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wabel` | intuition evidential with strong evidence (strong gut sense) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wabem` | intuition evidential with fair evidence (gut sense you cannot fully spell out) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `waber` | intuition evidential with weak evidence (faint hunch) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wanal` | deduced evidential with strong evidence (every step could be shown) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wanam` | deduced evidential with fair evidence (follows from the premises) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wanar` | deduced evidential with weak evidence (seems to follow; steps unchecked) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `waram` | residue mood (outcome still on the current tally) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 | `wavel` | ALREADY phasal (the change has happened); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wavem` | ALREADY phasal (the change has happened); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `waver` | ALREADY phasal (the change has happened); -r for now: likely to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wawul` | phasal still (the state continues); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wawum` | phasal still (the state continues); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wawur` | phasal still (the state continues); -r for now: about to end | [How far a change has come](/already-still-yet#stage-of-change) | B |
-| `webal` | reported evidential with strong evidence (reliable source) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `webam` | reported evidential with fair evidence (hearsay / said or written by someone else / reportative) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `webar` | reported evidential with weak evidence (rumor) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `welam` | former-climate mood (not the climate claimed now) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `webal` | reported evidential with strong evidence (reliable source) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `webam` | reported evidential with fair evidence (hearsay / said or written by someone else / reportative) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `webar` | reported evidential with weak evidence (rumor) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `welam` | former-climate mood (not the climate claimed now) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 | `welol` | NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `welom` | NOT-YET phasal (the change has not happened; the speaker expects it); -m expected | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `welor` | NOT-YET phasal (the change has not happened); -r the change may never come | [How far a change has come](/already-still-yet#stage-of-change) | B |
@@ -356,28 +356,28 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w skip=22 take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wevum` | memory evidential with fair evidence (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wevum` | memory evidential with fair evidence (remembered firsthand / reconstructive) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 | `wewem` | likeness like (degree match on the adjective after it) | [Likeness (like)](/relations#likeness) | B |
 | `wewom` | CAUSE mood (mechanism framing) | [What makes it happen](/cause#mechanism) | I |
-| `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `weyom` | clues evidential with fair evidence (reasoned from clues about this case) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `weyor` | clues evidential with weak evidence (a weak clue) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `weyul` | notional mood rehearsal follow-up (practicing a possible scene to prepare for action) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `weyum` | notional mood default follow-up (imagining a scene without a further purpose) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `weyur` | notional mood suppose follow-up (toying with a possibility or assumption for now) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `weyom` | clues evidential with fair evidence (reasoned from clues about this case) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `weyor` | clues evidential with weak evidence (a weak clue) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `weyul` | notional mood rehearsal follow-up (practicing a possible scene to prepare for action) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `weyum` | notional mood default follow-up (imagining a scene without a further purpose) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `weyur` | notional mood suppose follow-up (toying with a possibility or assumption for now) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 | `wodam` | hostless ability fallback (capacity) | [When there is no single verb (oda)](/can-and-cant#ability-fallback) | B |
 | `wohevem` | unpicked marker (the next word on -m leaves its ending choice unclaimed) | [When you're not sure](/knowing#when-unsure) | B |
-| `womal` | may mood find-out follow-up (I'll / let's find out) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `womam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't go looking for it) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `womar` | may mood who-knows follow-up (leave unsettled; may never know) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `womal` | may mood find-out follow-up (I'll / let's find out) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `womam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't go looking for it) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `womar` | may mood who-knows follow-up (leave unsettled; may never know) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 | `wubam` | respective pairing (item N of one list goes with item N of the other) | [Respectively (wubam)](/list-structure#respectively) | I |
-| `wubol` | pattern evidential with strong evidence (well-established pattern) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wubom` | pattern evidential with fair evidence (from trail of cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wubor` | pattern evidential with weak evidence (a few cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wugel` | live evidential with strong evidence (clear full view) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wugem` | live evidential with fair evidence (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wubol` | pattern evidential with strong evidence (well-established pattern) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wubom` | pattern evidential with fair evidence (from trail of cases) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wubor` | pattern evidential with weak evidence (a few cases) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wugel` | live evidential with strong evidence (clear full view) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
+| `wugem` | live evidential with fair evidence (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 <!-- /generated -->
 
 <PageBreak />
@@ -387,7 +387,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/mood-on-one-adjective#mood-on-one-adjective) | A |
 | `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `wunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `wuvul` | NO-LONGER phasal (the state has stopped); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |

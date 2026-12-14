@@ -59,6 +59,8 @@ const CLOSED_ROWS = {
   green: { emoji: "🟢", root: "olo" },
   noEntry: { emoji: "⛔", root: "egu" },
   memo: { emoji: "📝", root: "ona" },
+  // the one speaker attitude after `uom` (contrary-to.md#contrary-to-stance): hope, `theguyom`
+  crossedFingers: { emoji: "🤞", root: "eguyo" },
   // template sample filler
   walk: { emoji: "🚶", root: "owuro" },
   // the nine sake roots (sakes.md#sake-inventory); knot, tool and ballot are also template sample fillers

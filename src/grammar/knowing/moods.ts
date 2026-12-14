@@ -1,4 +1,4 @@
-// The rows of universality.md and usually-vs-must.md: what the engines do today (filled in P3 of grammar-tables-knowing-frames).
+// The rows of mood-on-one-adjective.md and usually-vs-must.md: what the engines do today (filled in P3 of grammar-tables-knowing-frames).
 // A mood word on `/w/` grades only the next word (clause.md#adjective-detail-w, a `/w/` word before a noun or a verb is
 // that page's rule), so every row here reads `reach: "adjective"`. The class keys are in the `stance`, `residue` and
 // `notional` family rows' `forms` (knowing/core.ts, residue/core.ts). usually-vs-must.md has only pair ids, named by
@@ -8,7 +8,7 @@ import type { GrammarFile } from "../types.js";
 export const grammar = {
   file: "src/grammar/knowing/moods.ts",
   constructions: [
-    // ---- the channels on `/w/` (universality.md#mood-on-one-adjective) ----
+    // ---- the channels on `/w/` (mood-on-one-adjective.md#mood-on-one-adjective) ----
     // One set row over `overlay.evidential`: `overlay.evum.w` … `overlay.aber.w`, 21 member rows.
     {
       id: "overlay.evidential.w",
@@ -20,10 +20,10 @@ export const grammar = {
       status: "allowed",
       cite: [
         {
-          anchor: "universality.md#mood-on-one-adjective",
+          anchor: "mood-on-one-adjective.md#mood-on-one-adjective",
           quote: "When one applies only to a single `/ɡ/` adjective, put it on `/w/` right before that adjective, as you do with the [*already* / *still* words](/already-still-yet#stage-of-change): its [reach](/word-reach#reach-sizes) shrinks from the clause to that one adjective.",
         },
-        { anchor: "universality.md#mood-on-one-adjective", quote: "The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION." },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION." },
         { anchor: "review-advanced.md#advanced-pick-one", quote: "On `/w/` right before the adjective, MEMORY covers only *sleepy*; **`thevum`** on `/th/` covers the whole sentence: *I remember sleepy Azozon sleeping*." },
       ],
       accept: ["zazozon dahobal w{member} gerulol vayebel."],
@@ -42,7 +42,7 @@ export const grammar = {
       slots: [{ letters: ["w"], set: "overlay.residue", root: "aram" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:w", reach: "adjective" },
       status: "allowed",
-      cite: { anchor: "universality.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" },
+      cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" },
       accept: ["zazozon waram gadamul vowurol.", "zazozon dahobal waram gerulol vayebel."],
       reject: [],
       differ: [
@@ -56,7 +56,7 @@ export const grammar = {
       slots: [{ letters: ["w"], set: "overlay.formerClimate", root: "elam" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:w", reach: "adjective" },
       status: "allowed",
-      cite: { anchor: "universality.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
+      cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
       accept: ["zazozon dahobal welam gerulol vayebel.", "zazozon welam gadamul vowurol."],
       reject: [],
       differ: [
@@ -75,8 +75,8 @@ export const grammar = {
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:w", reach: "adjective" },
       status: "allowed",
       cite: [
-        { anchor: "universality.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
-        { anchor: "universality.md#mood-on-one-adjective", quote: "To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:" },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:" },
       ],
       accept: ["zazozon dahobal w{member} gerulol vayebel."],
       // only `womam` takes the unpicked marker (`unpickedEnding`, knowing/core.ts)
@@ -96,7 +96,7 @@ export const grammar = {
       memberId: "overlay.{member}.w",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:w", reach: "adjective" },
       status: "allowed",
-      cite: { anchor: "universality.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
+      cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
       accept: ["zazozon dahobal w{member} gerulol vayebel."],
       reject: [],
       differ: [
@@ -106,16 +106,21 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["universality.md", "usually-vs-must.md"],
+    judged: ["mood-on-one-adjective.md", "usually-vs-must.md"],
     noise: [
       {
-        anchor: "universality.md#mood-on-one-adjective",
+        anchor: "mood-on-one-adjective.md#mood-on-one-adjective",
         quote: "Only words about how you know or how things stand move to `/w/` this way",
         why: "a reading claim: on `/w/` a plan, decision, try or want spelling reads as its root's ordinary word (`zazozon dahobal wagom gerulol vayebel.` → `[w-plan | g-red]`); no form is ruled out",
       },
-      { anchor: "universality.md#mood-on-one-adjective", quote: "`wagom` is that ordinary word, and the sentence has no PLAN in it", why: "a reading claim; no form is ruled out" },
-      { anchor: "universality.md#advanced-pick-one", quote: "**`wugem`** colors only the adjective; a clause **`thugem`** would frame the whole seeing.", why: "a practice answer, a reading claim; no form is ruled out" },
-      { anchor: "universality.md#advanced-what-changes", quote: "Both channels sit on the adjective only", why: "a practice answer, a reading claim; no form is ruled out" },
+      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`wagom` is that ordinary word, and the sentence has no PLAN in it", why: "a reading claim; no form is ruled out" },
+      {
+        anchor: "mood-on-one-adjective.md#mood-on-one-adjective",
+        quote: "When the surprise is that Azozon is tired at all (*tired, which I didn't expect*), no form on one adjective says it: put `themem` on the clause, or say it in a sentence of its own.",
+        why: "a reading claim: MIRATIVE has no `/w/` form (D-35), and `wemem` before an adjective reads as a degree word (`zazozon wemem gadamul vowurol.` → `[w-amazement | g-tired]`), as mirative.md#mirative's `wemem` paragraph says; no form is ruled out",
+      },
+      { anchor: "mood-on-one-adjective.md#advanced-pick-one", quote: "**`wugem`** colors only the adjective; a clause **`thugem`** would frame the whole seeing.", why: "a practice answer, a reading claim; no form is ruled out" },
+      { anchor: "mood-on-one-adjective.md#advanced-what-changes", quote: "Both channels sit on the adjective only", why: "a practice answer, a reading claim; no form is ruled out" },
       {
         anchor: "usually-vs-must.md#usually-vs-must",
         quote: "a universal fence or restrictor says how far the claim reaches, and a channel before or after that word says how you know the whole claim or each case",

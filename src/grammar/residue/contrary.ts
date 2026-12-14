@@ -9,8 +9,8 @@ export const grammar = {
   constructions: [
     // `uom` + a stance (hook job `zone`, hook-jobs.ts; marked by `markContext`, mark-context.ts): the stance says what the
     // event goes against and no longer applies to the claim. What may follow `uom` stays code (`isZoneStance`,
-    // classify.ts: an evidential, PLAN, DECISION or WANT overlay, a say word with answer `u` or `o`, an ordinary content
-    // root), enforced by `enforceZone` (enforce-structure.ts) with the rejection `zoneKind`, whose row is in-clause.ts.
+    // classify.ts: an evidential, PLAN, DECISION or WANT overlay, a say word with answer `u` or `o`, hope `theguyom`
+    // (`isZoneHope`)), enforced by `enforceZone` (enforce-structure.ts) with the rejection `zoneKind`, whose row is in-clause.ts.
     {
       id: "sentence.hookUnit.zone",
       shape: "placement",
@@ -28,6 +28,16 @@ export const grammar = {
       // The realizer writes the zone late in the body, or first when it covers another frame (`zoneFrame`), and
       // labels it `uom` with its stance words in order, a held one on its holder's seam (`zoneGloss`, details.ts).
       prefer: { preferSlot: "zones", realize: "zoneGloss" },
+      solve: {
+        fn: "zoneOf",
+        table: {
+          row: 63,
+          title: "Contrary to a stance: `uom` and the stance the event goes against",
+          keys: "`hookJob:zone` (frame:contrary) with one channel, PLAN, WANT, DECISION, hope or say word inside, or a holder on a channel or an intention",
+          anchors: "`contrary-to.md#contrary-to-stance`",
+          program: "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word; `W` the speaker, or the holder's term. A holder with no channel or intention after it, and a second stance inside, stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "contrary-to.md#contrary-to-stance", quote: "`uom` and that word are one unit, about just that word: it says what the event goes against, and it no longer applies to the claim." },
@@ -38,6 +48,8 @@ export const grammar = {
           quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first",
         },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },
         { anchor: "contrary-to.md#contrary-to-say", quote: "Put `uom` right before the say word for that rule or refusal." },
@@ -57,9 +69,11 @@ export const grammar = {
         "zazozon vowurol uom thabem.",
         "zazozon vowurol uom thubom.",
         "zazozon vowurol uom hwuvul.",
+        "zazozon vowurol uom theguyom.",
       ],
       reject: [
         { text: "zazozon vowurol uom thomam.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom tholezem.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom themem.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwuvam.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwudam.", rejection: "zoneKind" },

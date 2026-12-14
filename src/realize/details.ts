@@ -268,6 +268,8 @@ function zoneStance(inner: MeaningFrame, tables: ClassifyTables): string {
     if (!stance || rest.length || inner.content || inner.hosted || inner.details?.length) throw noRule("a zone holder that is not one stance word");
     return stanceWordGloss(stance, tables, inner);
   }
+  // Hope, the one speaker attitude a zone holds (`[contrary-to | th-hope]`), is its root on its ending.
+  if (inner.key === "slot:th" && !inner.party && !inner.inner?.length && !inner.content && !inner.details?.length) return stanceWordGloss(inner, tables);
   if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values["gloss"]) throw noRule("a zone that is not one stance");
   return `th-${inner.values["gloss"]}`;
 }
