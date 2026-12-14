@@ -34,6 +34,14 @@ describe("accounting guard: the drops it catches", () => {
     assert.deepEqual(left("zazozon zalazun zal vowurol hwuvul."), []);
   });
 
+  it("row 62: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row", () => {
+    assert.deepEqual(left("zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."), ["noRow clauseJoin"]);
+    assert.deepEqual(left("zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."), ["noRow clauseJoin"]);
+    assert.deepEqual(left("zazozon vowurol xual zalazun veruvol."), ["noRow clauseJoin"]);
+    assert.deepEqual(left("zazozon vowurol xuel zalazun veruvol."), ["noRow clauseJoin"]);
+    assert.deepEqual(left("zazozon vowurol xar zalazun veruvol."), ["noRow clauseJoin"]);
+  });
+
   it("R4c-1, R4c-2: a tie and a superlative use their SHARED word; a denied tie, an open tie with a factor and a place from the bottom stay left; D22, a place uses it", () => {
     assert.deepEqual(left("zazozon zalazun zoel gamahum."), []);
     assert.deepEqual(left("zahelan zol guzemel."), []);

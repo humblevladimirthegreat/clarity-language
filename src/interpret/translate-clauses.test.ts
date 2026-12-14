@@ -53,11 +53,25 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
     assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "zazozon vehohel xan zazozor vowurol."), "no");
   });
 
-  it("`xen` and `xam` stay left", () => {
+  it("`xen` stays left", () => {
     assert.equal(program("zazozon vowurol xen zazozor veruvol.").left[0]?.construction, "clauseJoin");
-    assert.equal(program("zazozon vehohel xam zalazun vowurol.").left[0]?.construction, "clauseJoin");
   });
 
+  it("an island is one member: `then` runs to the item of its *or* list that holds", async () => {
+    const said = "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.";
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(then\(ehohe\(z\(azozo\)\),R1\)\) :- fits\(i\("t:0\.0",1\),R1\), holds\(R1\), on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([said, "zalazun vowurol."], "zazozon vehohel xan zalazun vowurol."), "yes");
+    assert.equal(await ask([said, "zalazun vowurol."], "zahelan veruvol."), "no");
+    assert.equal(await ask([said], "zazozon vehohel xan zalazun vowurol."), "unknown");
+  });
+
+  it("a group on the left is one member too", async () => {
+    const said = "zalazun vowurol xel zahelan veruvol xan zazozon vehohel.";
+    assert.deepEqual(program(said).left, []);
+    assert.equal(await ask([said, "zahelan veruvol."], "zahelan veruvol xan zazozon vehohel."), "yes");
+  });
   it("each member's first mentions are its own: `nm(Id/m0, d)`, `nm(Id/m1, d)`", async () => {
     const said = ["zazozon dodozel vayebel xan zalazun dabedal vayebel."];
     const t = program(...said);
@@ -133,5 +147,53 @@ describe("translate: list ids, keyed by the reading that holds the list", () => 
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(ana\(z\(ls\("t:0\.0",z\)\),d\(cl\(owuro\(z\(ls\("t:0\.0\/d",z\)\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(said, "zodozel vowurol."), "unknown");
+  });
+});
+
+describe("translate: a set join between clauses (joins.md#clause-joins)", () => {
+  it("`xal` and `xam` claim each clause", async () => {
+    for (const said of ["zazozon vowurol xal zalazun veruvol.", "zazozon vehohel xam zalazun vowurol."]) {
+      const t = program(said);
+      assert.deepEqual(t.left, []);
+      assert.doesNotMatch(t.program, /then\(/);
+    }
+    assert.equal(await ask(["zazozon vowurol xal zalazun veruvol."], "zalazun veruvol."), "yes");
+  });
+
+  it("`xel` is an *or* list over the clauses: exactly one holds", async () => {
+    const said = "zalazun vozumul xel zahelan varal.";
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^\{ holds\(ozumu\(z\(alazu\)\)\) \} :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([said], "zahelan varal."), "unknown");
+    assert.equal(await ask([said, "zalazun vozumul."], "zahelan varal."), "no");
+    assert.equal(await ask([said, "zalazun vozumul vul."], "zahelan varal."), "yes");
+  });
+
+  it("`xem` allows none; `xael` needs one and allows both", async () => {
+    assert.equal(await ask(["zazozon vowurol xem zalazun veruvol.", "zazozon vowurol."], "zalazun veruvol."), "no");
+    assert.equal(await ask(["zazozon vowurol xem zalazun veruvol.", "zazozon vowurol vul."], "zalazun veruvol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol xael zalazun veruvol.", "zazozon vowurol vul."], "zalazun veruvol."), "yes");
+    assert.equal(await ask(["zazozon vowurol xael zalazun veruvol.", "zazozon vowurol."], "zalazun veruvol."), "unknown");
+  });
+
+  it("`xul` denies each clause", async () => {
+    const said = "zazozon vowurol xul zalazun veruvol.";
+    assert.deepEqual(program(said).left, []);
+    assert.equal(await ask([said], "zazozon vowurol vul."), "yes");
+    assert.equal(await ask([said], "zalazun veruvol."), "no");
+  });
+
+  it("a group of different joins nests: `A xel B xal C` is *(A or B) and C*", async () => {
+    const said = "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.";
+    assert.deepEqual(program(said).left, []);
+    assert.equal(await ask([said], "zahelan vezuvel."), "yes");
+    assert.equal(await ask([said], "zazozon vowurol."), "unknown");
+  });
+
+  it("an *and* group as an item of `xel`, `xual` and `xar` with clause items stay left", () => {
+    for (const said of ["zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", "zazozon vowurol xual zalazun veruvol.", "zazozon vowurol xar zalazun veruvol."]) {
+      assert.equal(program(said).left[0]?.construction, "clauseJoin", said);
+    }
   });
 });

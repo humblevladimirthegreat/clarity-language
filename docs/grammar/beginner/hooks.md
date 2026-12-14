@@ -247,7 +247,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: after *the family walks*, `ul zalazun vowurol vul.` takes out Alazun alone). Glue only when the next word is not a `bl-` word; with a `bl-` word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows a978a5cabca2 | prose b8e0de4a631c | first stamp by agent 2026-12-12
+stamp: #discourse-hooks | rows 03a5dea71da4 | prose b8e0de4a631c | confirmed by agent 2026-12-14, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -280,7 +280,7 @@ row sentence.hookUnit.Hook | placement | allowed
   at: afterJoin (run), afterLinker (run; when after b bl [forbidden, adjacent])
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
-  solve: fn clauseSequence
+  solve: fn clauseList
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
 row sentence.hookUnit.SecondHook | placement | allowed
@@ -340,7 +340,7 @@ row hook.ur | word | allowed
   accept: ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 940daf4a85d6 | prose b8e0de4a631c | first stamp by agent 2026-12-12
+stamp: #discourse-hooks | rows 940daf4a85d6 | prose b8e0de4a631c | confirmed by agent 2026-12-14, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook

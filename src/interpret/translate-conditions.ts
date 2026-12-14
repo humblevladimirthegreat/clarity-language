@@ -421,16 +421,19 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
   return true;
 }
 
-/** R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap. */
-export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string }[], ctx: Ctx): void {
+/**
+ * R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap.
+ * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own for a nested clause list (row 62).
+ */
+export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string }[], ctx: Ctx, key: string = ctx.id): void {
   const { series, ending } = list.values;
   const w = (t: string): string => tr.w(ctx, t);
   const atLeast = ending === "l" || series === "ae";
   const atMost = series === "e";
   for (const it of items) tr.rule({ ...ctx, choice: true }, w(it.text), []);
   if (atLeast) {
-    items.forEach((_, k) => tr.rule(ctx, `some(${ctx.id})`, held(items, k, w), "some"));
-    tr.rule(ctx, w(`noneof(${ctx.id})`), [{ atom: `not some(${ctx.id})` }], "clash");
+    items.forEach((_, k) => tr.rule(ctx, `some(${key})`, held(items, k, w), "some"));
+    tr.rule(ctx, w(`noneof(${key})`), [{ atom: `not some(${key})` }], "clash");
     if (items.length > 1) items.forEach((it, k) => tr.rule(ctx, w(it.text), items.flatMap((_, j) => (j === k ? [] : denied(items, j, w)))));
   }
   if (atMost) items.forEach((_, k) => items.forEach((jt, j) => j !== k && tr.rule(ctx, w(`neg(${jt.text})`), held(items, k, w))));

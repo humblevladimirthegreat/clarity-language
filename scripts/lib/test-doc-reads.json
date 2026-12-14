@@ -4205,7 +4205,7 @@
     "tracked": true
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "71e3b3e3db24",
+    "hash": "9d871fa81de6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4592,7 +4592,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "13c388c98c5c",
+    "hash": "3aead9be59a9",
     "reads": [
       "tsconfig.json"
     ],
@@ -4754,7 +4754,7 @@
     "tracked": true
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "077d77a49cc0",
+    "hash": "268a455c9f56",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
