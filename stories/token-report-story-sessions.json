@@ -32,23 +32,6 @@
     "by": "agent",
     "value": 2
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T20:13:43.073Z",
-    "landingBegun": {
-      "at": "2026-12-14T20:28:22.755Z",
-      "main": "fa41c77f552c2c2fca013eacf35258a4b8d87013",
-      "step": "merged",
-      "tip": "34cc9e3f8c4841fcea87b1d62a34cb75010d95d4"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 99
-    },
-    "sessions": [
-      "42ccbb32-8988-4dda-81b7-33c7de16bd4f"
-    ],
-    "worktree": ".claude/worktrees/token-report-story-sessions"
-  },
   "skipRetro": false,
   "staged": {}
 }
