@@ -6,7 +6,7 @@
       "1"
     ],
     "sessions": [
-      "c104682a-d557-42aa-9935-b839c7464f03"
+      "2c8139bf-06ee-4b21-ad73-1b448540094e"
     ],
     "spent": [
       {
@@ -21,7 +21,7 @@
         "id": "session-1",
         "sessionBuild": true,
         "step": "phase 1",
-        "usd": 0.4004752
+        "usd": 11.9667973
       },
       {
         "after": {

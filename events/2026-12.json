@@ -31036,5 +31036,197 @@
       "id": "verify-and-test-tooling-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T20:13:43.073Z",
+    "by": "session",
+    "command": {
+      "id": "token-report-story-sessions",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 99
+      },
+      "session": "42ccbb32-8988-4dda-81b7-33c7de16bd4f",
+      "worktree": ".claude/worktrees/token-report-story-sessions"
+    },
+    "seq": 1764,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:26:22.178Z",
+    "by": "runner",
+    "command": {
+      "from": "c104682a-d557-42aa-9935-b839c7464f03",
+      "id": "cli-spec-lint",
+      "kind": "session-corrected",
+      "spent": {
+        "id": "session-1",
+        "usd": 11.9667973
+      },
+      "to": "2c8139bf-06ee-4b21-ad73-1b448540094e"
+    },
+    "seq": 1765,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:22.588Z",
+    "by": "session",
+    "command": {
+      "id": "token-report-story-sessions",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 99
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 99
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 8.170607799999999
+      }
+    },
+    "seq": 1766,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:22.677Z",
+    "by": "session",
+    "command": {
+      "id": "token-report-story-sessions",
+      "kind": "finishing"
+    },
+    "seq": 1767,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:22.724Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T20:28:22.711Z",
+      "id": "token-report-story-sessions",
+      "kind": "step-begun",
+      "main": "fa41c77f552c2c2fca013eacf35258a4b8d87013",
+      "step": "rebase",
+      "tip": "34cc9e3f8c4841fcea87b1d62a34cb75010d95d4"
+    },
+    "seq": 1768,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:22.774Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T20:28:22.755Z",
+      "id": "token-report-story-sessions",
+      "kind": "session-landing-begun",
+      "main": "fa41c77f552c2c2fca013eacf35258a4b8d87013",
+      "step": "merged",
+      "tip": "34cc9e3f8c4841fcea87b1d62a34cb75010d95d4"
+    },
+    "seq": 1769,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:22.821Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T20:28:22.808Z",
+      "id": "token-report-story-sessions",
+      "kind": "step-begun",
+      "main": "fa41c77f552c2c2fca013eacf35258a4b8d87013",
+      "step": "rebase",
+      "tip": "34cc9e3f8c4841fcea87b1d62a34cb75010d95d4"
+    },
+    "seq": 1770,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:22.997Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T20:28:22.987Z",
+      "id": "token-report-story-sessions",
+      "kind": "step-begun",
+      "main": "fa41c77f552c2c2fca013eacf35258a4b8d87013",
+      "step": "merge",
+      "tip": "f1b75f8c9427918bbdc23d78ec3c126de7565675"
+    },
+    "seq": 1771,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:23.290Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T20:28:23.281Z",
+      "id": "token-report-story-sessions",
+      "kind": "step-begun",
+      "main": "b2d53fd3e95cc1b2ae3fa7f05bce3d9fe5a67b19",
+      "step": "fold",
+      "tip": "f1b75f8c9427918bbdc23d78ec3c126de7565675"
+    },
+    "seq": 1772,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:23.790Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T20:28:23.782Z",
+      "id": "token-report-story-sessions",
+      "kind": "step-begun",
+      "main": "b2d53fd3e95cc1b2ae3fa7f05bce3d9fe5a67b19",
+      "step": "cleanup",
+      "tip": "f1b75f8c9427918bbdc23d78ec3c126de7565675"
+    },
+    "seq": 1773,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T20:28:24.491Z",
+    "by": "session",
+    "command": {
+      "id": "token-report-story-sessions",
+      "kind": "done"
+    },
+    "seq": 1774,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
   }
 ]
