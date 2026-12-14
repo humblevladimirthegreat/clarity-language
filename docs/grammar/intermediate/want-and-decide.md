@@ -44,7 +44,7 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what someone w
 <a id="desire"></a>
 <!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim; `-n` → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #want | rows 351ea612d160 | prose 3f561f557642 | first stamp by agent 2026-12-12
+stamp: #want | rows 351ea612d160 | prose 3f561f557642 | confirmed by agent 2026-12-14, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | set overlay.want
 form thalom = WANT-these-days | set overlay.want
@@ -104,13 +104,11 @@ In English you can also want a person or a thing (*want Azozon*). In Ageben, nam
 
 #### Endings: lastingness {#want-endings}
 
-On `alo`, the endings `-l` / `-m` / `-r` say how long the wanting lasts. They follow the [settled-to-passing scale](/knowing#settled-to-passing), which runs from `-l` settled through `-m` the middle to `-r` passing, read here as duration. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n).
+On `alo`, the endings `-l` / `-m` / `-r` say how long the wanting lasts. They are the [settled-to-passing scale](/knowing#settled-to-passing), read as duration. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n).
 
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| `thalol` | a want that keeps coming back | *really want …* / *have long wanted …* | `-l` ≈ lasting (a steady star) |
-| `thalom` | a want that holds through this stretch of life | *want …* / *these days I want …* | `-m` middle (a star that shines a while) |
-| `thalor` | a want that will pass | *feel like …* / *have a whim to …* | `-r` ≈ right now (a streak) |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| WANT | how long the wanting lasts | `thalol` a want that keeps coming back: *really want …* / *have long wanted …* | `thalom` a want that holds through this stretch of life: *want …* / *these days I want …* | `thalor` a want that will pass: *feel like …* / *have a whim to …* |
 
 Here's one want with each ending:
 
@@ -159,7 +157,7 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 <a id="decision-mood"></a>
 <!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) leaves how final unstated, the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stack order: WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #decision-revisability | rows f934ca8c89fc | prose 758a6159e0d0 | first stamp by agent 2026-12-12
+stamp: #decision-revisability | rows f934ca8c89fc | prose 3e7c356042bb | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/intention/core.ts)
 form thogel = DECISION-irreversible | set overlay.decision
 form thogem = DECISION | set overlay.decision
@@ -200,13 +198,11 @@ DECISION says how readily you may change a choice, and it carries no time. It sa
 #### Endings: how final the decision is {#endings-changeability}
 <a id="decision-changeability"></a>
 
-The ending on DECISION says how final the decision is, not how long the act lasts. `-l` and `-r` are the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as they are for [changeability](/sakes#sake-changeability) on an unmet sake: `-l` is irreversible and `-r` is temporary. `-m` leaves how final the decision is unstated. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+The ending on DECISION says how final the decision is, not how long the act lasts. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as finality: `-l` and `-r` are its two ends, as they are for [changeability](/sakes#sake-changeability) on an unmet sake, so `-l` is irreversible and `-r` is temporary. `-m` leaves how final the decision is unstated. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| `thogel` | irreversible | *have decided for good to …* | `-l` ≈ lasting (for good) |
-| `thogem` | how final unstated (soft default if unknown) | *have decided to …* | `-m` ≈ open to change |
-| `thoger` | temporary | *have decided for now to …* | `-r` ≈ right now (for now only) |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| DECISION | how final the decision is | `thogel` irreversible: *have decided for good to …* | `thogem` how final unstated: *have decided to …* | `thoger` temporary: *have decided for now to …* |
 
 `zuwen thogem vozuyel.`, the first DECISION example above, has `-m`. Here's the same decision at the two ends:
 

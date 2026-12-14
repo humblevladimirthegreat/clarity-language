@@ -62,7 +62,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Use `-l` when it is not expected to." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is not expected to change back" },
       ],
       accept: ["zazozon havel vowurol.", "zalazun havel vudurul."],
       reject: [],
@@ -76,7 +76,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Use `-m` when it could change back, or when you don't know." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` could change back" },
       ],
       accept: ["zazozon havem vowurol.", "zalazun havem vudurul."],
       reject: [],
@@ -90,7 +90,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Use `-r` when it holds only for now: it is likely to change back soon." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-r` holds only for now: it is likely to change back soon" },
       ],
       accept: ["zazozon haver vowurol.", "zalazun haver vudurul."],
       reject: [],
@@ -182,7 +182,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "*Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Use `-l` when you are sure it will come: *not yet, but it will*." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is sure to come" },
       ],
       accept: ["zazozon thelol vowurol.", "zalazun thelol vudurul."],
       reject: [],
@@ -196,7 +196,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "*Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Use `-m` when you expect it, or when you don't say how firmly." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` is expected" },
       ],
       accept: ["zazozon thelom vowurol.", "zalazun thomam thelom vudurul."],
       reject: [],
@@ -210,7 +210,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "*Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Use `-r` when it may never come." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-r` may never come" },
       ],
       accept: ["zazozon thelor vowurol."],
       reject: [],

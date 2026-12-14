@@ -92,12 +92,12 @@ A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channe
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
 <!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` try out a *what if* for the moment (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows 727f955c7b98 | prose d20878175a31 | first stamp by agent 2026-12-12
+stamp: #follow-up-endings-notional | rows 727f955c7b98 | prose 8386a830287e | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/knowing/holder.ts)
 pair holder over notional: no solver row
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows 4f5c5456babf | prose d20878175a31 | first stamp by agent 2026-12-12
+stamp: #follow-up-endings-notional | rows 4f5c5456babf | prose 8386a830287e | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | set overlay.notional
 form theyur = NOTIONAL-suppose | set overlay.notional
@@ -112,15 +112,13 @@ row overlay.notional.th | word | allowed | each member of overlay.notional
   reject: zazozon vowurol uom th{member}. (zoneKind)
 -->
 
-English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict), from a settled `-l` to a passing `-r`. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment. The three are the [settled-to-passing scale](/knowing#settled-to-passing), as on MAY and [PLAN](/intention#plan-predict), read as what the imagining is for. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
-| Ageben | Use | English | Same root as | Cue |
-|--------|-----|---------|--------------|-----|
-| `theyul` | rehearse a possible scene to prepare for action | *let’s practice…* / *try acting as if…* | `eyul` *theater* | 🎭: practice a scene |
-| `theyum` | imagine a scene without a further purpose (default) | *imagine…* / *as if…* | `eyul` *theater* | 🎭: picture a scene |
-| `theyur` | try out a possibility or assumption, for now | *suppose…* / *what if…?* | `eyul` *theater* | 🎭: try on a mask for a moment |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| NOTIONAL | what the imagining is for | `theyul` rehearse a possible scene to prepare for action: *let's practice …* / *try acting as if …* | `theyum` picture a scene with no further purpose: *imagine …* / *as if …* | `theyur` try out a possibility or assumption, for now: *suppose …* / *what if …?* |
 
-[When you are not sure](/knowing#when-unsure), use `theyum`. Here's the same scene with each ending:
+[When you're not sure](/knowing#when-unsure), use `theyum`. Here's the same scene with each ending:
 
 > `zahelan theyul vozuyel.`
 >

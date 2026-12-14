@@ -24,7 +24,7 @@ Inbound links: npm run page-refs -- mirative.md
 ### *It turns out* (`themem`) {#mirative}
 <!-- Agent summary: MIRATIVE = `/th/` stance word `themem` on the clause: the news ran against what you expected (*it turns out*, *to my surprise*): `zalazun themem vudurul.` vs plain `zalazun vudurul.` Ending = how firm the overturned expectation was, on the settled-to-passing scale: `themel` firm, locked in (`zalazun themel vudurul.` = I never expected that); `themem` ordinary, the middle and the one to use when unsure; `themer` a loose guess (`zalazun themer vudurul.` = as it happens). Not a channel: says nothing about how you know, so add a channel beside it (`zalazun thugem themel vowurol.`). In a question the surprise stays the speaker's and the question asks only about the claim (`yel themem vowurol zazozon.`); to ask whether the listener is surprised → the surprise as the verb (`yel zawan vemem darl zazozon vowurol.`). Does not end a carried channel: the news is still what you heard, and the surprise is yours (`zalazun thebam vudurul. zazozon themem vowurol.` = Alazun left, so they say; and Azozon walked, it turns out). Says unexpected, never good or bad: add a feeling word; MIRATIVE after `goyom` = the stimulus was unexpected (`zewal wawethamar goyom themem.`). With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`). Never a comparison bar; never after `uom`; never on a command, request or prohibition. `zazozon themem vowurol.` (the walking surprised you) vs `zazozon vowurol uom thabem.` (your gut expected otherwise, surprised or not). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mirative | rows f693f6cc7e69 | prose 202d13397b92 | first stamp by agent 2026-12-12
+stamp: #mirative | rows f693f6cc7e69 | prose 10a0bf1b68ff | confirmed by agent 2026-12-14, prose changed
 rows: 6 (src/grammar/residue/contrary.ts)
 form themem = MIRATIVE | set overlay.mirative
 form themel = MIRATIVE.firm | set overlay.mirative
@@ -58,13 +58,11 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 >
 > "Alazun left, it turns out."
 
-The ending says how firm the expectation was that the news overturned. The three endings run on the [settled-to-passing scale](/knowing#settled-to-passing), the line from a settled `-l` to a passing `-r` that the endings on MAY follow. Here `-l` is a firm expectation, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
+The ending says how firm the expectation was that the news overturned. The three endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as how firm that expectation was: `-l` is a firm expectation, locked in, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| `themel` | it overturns a firm expectation | *astonishingly*, *I never expected that* | `-l` ≈ the expectation was locked in |
-| `themem` | it overturns an ordinary expectation | *it turns out*, *surprisingly* | `-m` ≈ the ordinary case |
-| `themer` | it runs against a loose expectation | *oh*, *as it happens* | `-r` ≈ a passing guess |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| MIRATIVE | how firm the overturned expectation was | `themel` a firm expectation: *astonishingly*, *I never expected that* | `themem` an ordinary expectation: *it turns out*, *surprisingly* | `themer` a loose expectation: *oh*, *as it happens* |
 
 The first example has `-m`. Here's the same news on the other two endings:
 

@@ -175,7 +175,7 @@ A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as Englis
 ### Evidence strength {#evidence-strength}
 <!-- Agent summary: ending on a channel = how strong the evidence is; test = what you could offer if asked *how do you know?* `-l`: you could show it (something checkable apart from you); `-m` fair evidence, good enough to go on, neither vivid nor faint: you could describe it; the form to use when unsure of the strength (knowing.md#when-unsure); `-r`: you could only gesture at it. `zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor). Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`). LIVE, MEMORY `-l` = could narrate in fine detail; INTUITION `-l` = can say what it rests on. Same order as the settled-to-passing scale. Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`). -->
 
-English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on the channel word says how strong your evidence is. To choose the ending, ask what you could offer if someone asked *how do you know?*:
+English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on the channel word says how strong your evidence is. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as evidence strength, with `-l` at the settled end, fair evidence in the middle, and `-r` at the passing end. To choose the ending, ask what you could offer if someone asked *how do you know?*:
 
 - `-l`: you could **show** it. You can hand over something checkable apart from you (the document, the clues, the source), and the hearer can weigh it themselves.
 - `-m`: you could **describe** it. You can say what you saw, were told, or noticed, and the hearer takes your account on trust. This is **fair evidence**: good enough to go on, neither vivid nor faint.
@@ -204,8 +204,8 @@ English grades evidence with words like *clearly*, *a glimpse*, and *rumor has i
 What counts as showing depends on the channel, so the table names what each channel grades.
 
 <!-- cheat-sheet: knowing-intending -->
-| Channel | Graded on | `-l` show | `-m` fair: describe | `-r` gesture |
-|---------|-----------|-------------|---------------------------|----------------|
+| Channel | Graded on | `-l` settled: show | `-m` middle: describe | `-r` passing: gesture |
+|---------|-----------|--------------------|-----------------------|-----------------------|
 | LIVE | clarity of view | `thugel` a clear, full view | `thugem` a fair view | `thuger` a glimpse |
 | MEMORY | vividness of memory | `thevul` a vivid memory | `thevum` a fair memory | `thevur` a hazy memory |
 | PATTERN | number and consistency of cases | `thubol` a well-established pattern | `thubom` a fair run of cases | `thubor` a few cases |
@@ -223,8 +223,6 @@ On three rows you have nothing to hand over, so *show* means something else ther
 > "Azozon walked, I remember it clearly."
 
 INTUITION is private, so `-l` means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be valid and still start from a false premise, so a deduction with every step checked can still be wrong.
-
-The three endings run in the same order as on MAY, the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, `-m` is fair evidence in the middle, and `-r` is the passing end. On a channel, that scale reads as evidence strength.
 
 Strength grades your evidence. It doesn't say how sure you feel or how likely the event is. Likelihood is a separate [stance number](number-roles.md#number-as-stance-by-marker), a percent such as `th+70`, so a strong pattern can still give middling odds, and a rumor can claim certainty:
 

@@ -114,7 +114,7 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows 2fbc742d84b9 | prose 3fab2a3a0c8e | first stamp by agent 2026-12-12
+stamp: #follow-up-endings-may | rows 2fbc742d84b9 | prose f8b7c46e2401 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | set overlay.may
 form thomal = MAY-find-out | set overlay.may
@@ -128,11 +128,9 @@ row overlay.may.th | word | allowed | each member of overlay.may
 
 After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.
 
-| Ageben | Use | English | Same root as | Cue |
-|--------|-----|---------|--------------|-----|
-| **`thomal`** | could be, and you are committed to settling it | *may, I'll find out* / *let's find out* | `omal` *thought* | 💭: balloon plus a magnifying glass (`-l` the full run) |
-| **`thomam`** | could be, and you'll take the answer if it comes, but won't go looking for it | *may* / *could be* / *may, we'll see* | `omal` *thought* | 💭: balloon left to float until the answer comes (`-m` middle) |
-| **`thomar`** | could be, as a passing thought you are not pursuing right now | *may, who knows* | `omal` *thought* | 💭: balloon drifting off (`-r` ≈ right now) |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| MAY | what you'll do about the guess | **`thomal`** *may, I'll find out*: you're committed to settling it | **`thomam`** *may, we'll see*: you'll take the answer if it comes, but won't go looking for it | **`thomar`** *may, who knows*: a passing thought you aren't pursuing |
 
 Here's the same guess with each ending:
 
@@ -154,7 +152,7 @@ Here's the same guess with each ending:
 >
 > "Ahelan may be crying, who knows."
 
-To keep the three in order, read them as one line from settled to passing. `-l` is the settled end because the question will be settled: you will find out the answer. It doesn't mean you hold the guess more firmly. `-m` is the middle and the most common reading, *we'll see* (you'll take the answer if it comes, but won't go looking), and `-r` is the passing end, a thought that holds right now. This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing.
+To keep the three in order, read them as one line from settled to passing. `-l` is the settled end because the question will be settled: you will find out the answer. It doesn't mean you hold the guess more firmly. `-m` is the middle and the most common reading, *we'll see*, and `-r` is the passing end, a thought that holds right now. This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing. (cue: `-l` the full run, `-m` the middle, `-r` ≈ right now)
 
 No ending is better than the others. Finding out, leaving it at *may*, and letting it go are all fine choices, so pick the one that matches what you'll do. When you're not sure, use `thomam`.
 
@@ -487,7 +485,7 @@ z-Ahelan | th-MEMORY | d-sandwich | v-eat
 
 z-Azozon | th-MAY | v-cry
 
-When you're not sure which follow-up you mean, use **-m**, the middle of the scale. **-l** would commit you to finding out.
+[When you're not sure](#when-unsure) which follow-up you mean, use **-m**, the middle of the scale. **-l** would commit you to finding out.
 :::
 
 #### Fix it {#beginner-fix-it}
