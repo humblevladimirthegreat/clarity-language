@@ -1,74 +1,127 @@
 {
   "docs/grammar/.vitepress/components/popoverPlacement.test.ts": {
     "hash": "5c45ade44b75",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/components/selectionToTokens.test.ts": {
     "hash": "6e4df0bc49ec",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/build-stamp.test.ts": {
     "hash": "f15437d526d4",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/hash-redirect.test.ts": {
     "hash": "d9bc3b9e654f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/map-node-tokens.test.ts": {
     "hash": "0fe2f8c46a12",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/mind-map-layout.test.ts": {
     "hash": "f2915aea5532",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/pitch-detect.test.ts": {
     "hash": "c09c7c29bedc",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/reading-order.test.ts": {
     "hash": "72d1816128e8",
     "reads": [
-      "docs/grammar/cheat-sheets/"
-    ]
+      "docs/grammar/cheat-sheets/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/role-letters.test.ts": {
     "hash": "71d5e491c713",
     "reads": [
-      "docs/grammar/beginner/clause.md"
-    ]
+      "docs/grammar/beginner/clause.md",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/roots-table-sort.test.ts": {
     "hash": "4e9b0469d121",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "docs/grammar/.vitepress/lib/vowel-voice.test.ts": {
     "hash": "13cb8c7af1fd",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/agent-rules.test.ts": {
     "hash": "773565de8703",
-    "reads": []
+    "reads": [
+      ".claude/agents/auditor.md",
+      ".claude/agents/checkpoint-writer.md",
+      ".claude/agents/optimization-applier.md",
+      ".claude/agents/phase-owner.md",
+      ".claude/agents/researcher.md",
+      ".claude/agents/retro.md",
+      ".claude/agents/style-editor.md",
+      ".claude/agents/worker.md",
+      "package.json",
+      "scripts/agent-rules.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/backlog-data.test.ts": {
     "hash": "a5e083ce82dd",
     "reads": [
-      "docs/backlog/done",
       "docs/backlog/done/",
-      "docs/backlog/epics",
       "docs/backlog/epics/",
-      "docs/backlog/stories",
-      "docs/backlog/stories/"
-    ]
+      "docs/backlog/stories/",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/backlog.test.ts": {
     "hash": "852d14201105",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/cli-backlog.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/cheat-sheet-blocks.test.ts": {
     "hash": "7d21bf4af092",
     "reads": [
+      "docs/grammar/.vitepress/lib/reading-order.json",
+      "docs/grammar/.vitepress/lib/reading-order.ts",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/clause.md",
       "docs/grammar/beginner/how-you-feel.md",
@@ -82,118 +135,336 @@
       "docs/grammar/intermediate/more-turn-words.md",
       "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/residue-and-former.md",
-      "docs/grammar/intermediate/want-and-decide.md"
-    ]
+      "docs/grammar/intermediate/want-and-decide.md",
+      "package.json",
+      "scripts/cheat-sheet-blocks.ts",
+      "src/assert.ts",
+      "src/closed-roots.ts",
+      "src/closed-words.ts",
+      "src/csv.ts",
+      "src/define-cli.mjs",
+      "src/english-in-code.ts",
+      "src/flag-label.ts",
+      "src/grammar/causation/because.ts",
+      "src/grammar/causation/core.ts",
+      "src/grammar/clause/core.ts",
+      "src/grammar/clause/modifiers.ts",
+      "src/grammar/comparatives/arity.ts",
+      "src/grammar/comparatives/core.ts",
+      "src/grammar/compounds.ts",
+      "src/grammar/dependents/hinges.ts",
+      "src/grammar/dependents/linkers.ts",
+      "src/grammar/dependents/stand-in-vowels.ts",
+      "src/grammar/dependents/stand-ins.ts",
+      "src/grammar/endings.ts",
+      "src/grammar/every-program.ts",
+      "src/grammar/expand.ts",
+      "src/grammar/feelings/core.ts",
+      "src/grammar/feelings/more.ts",
+      "src/grammar/fill-ask.ts",
+      "src/grammar/hinge.ts",
+      "src/grammar/hooks/core.ts",
+      "src/grammar/hooks/discourse.ts",
+      "src/grammar/hooks/in-clause.ts",
+      "src/grammar/hooks/joined.ts",
+      "src/grammar/index.ts",
+      "src/grammar/intention/ability.ts",
+      "src/grammar/intention/core.ts",
+      "src/grammar/joins/arity.ts",
+      "src/grammar/joins/clauses.ts",
+      "src/grammar/joins/list-verbs.ts",
+      "src/grammar/joins/lists.ts",
+      "src/grammar/joins/relations.ts",
+      "src/grammar/joins/structure.ts",
+      "src/grammar/joins/universals.ts",
+      "src/grammar/joins/verbs.ts",
+      "src/grammar/knowing/channels.ts",
+      "src/grammar/knowing/core.ts",
+      "src/grammar/knowing/holder.ts",
+      "src/grammar/knowing/may.ts",
+      "src/grammar/knowing/moods.ts",
+      "src/grammar/knowing/say.ts",
+      "src/grammar/numbers/core.ts",
+      "src/grammar/numbers/exponents.ts",
+      "src/grammar/numbers/markers.ts",
+      "src/grammar/numbers/measures.ts",
+      "src/grammar/numbers/roles.ts",
+      "src/grammar/numbers/special-values.ts",
+      "src/grammar/numeric-prefixes.ts",
+      "src/grammar/plurality.ts",
+      "src/grammar/predication/core.ts",
+      "src/grammar/predication/reach.ts",
+      "src/grammar/pronouns/pointers.ts",
+      "src/grammar/pronouns/resume.ts",
+      "src/grammar/pronouns/tags.ts",
+      "src/grammar/questions/core.ts",
+      "src/grammar/questions/polar.ts",
+      "src/grammar/relations/as-of.ts",
+      "src/grammar/relations/core.ts",
+      "src/grammar/relations/of-and-locative.ts",
+      "src/grammar/relations/same-role.ts",
+      "src/grammar/residue/contrary.ts",
+      "src/grammar/residue/core.ts",
+      "src/grammar/residue/phase.ts",
+      "src/grammar/restrictors/core.ts",
+      "src/grammar/restrictors/occasions.ts",
+      "src/grammar/reviews.ts",
+      "src/grammar/roles/core.ts",
+      "src/grammar/roles/parts.ts",
+      "src/grammar/sakes/bars.ts",
+      "src/grammar/sakes/core.ts",
+      "src/grammar/sakes/stances.ts",
+      "src/grammar/sets.generated.ts",
+      "src/grammar/spans/core.ts",
+      "src/grammar/spans/islands.ts",
+      "src/grammar/spans/words.ts",
+      "src/grammar/speech/frames.ts",
+      "src/grammar/speech/more-turns.ts",
+      "src/grammar/speech/tone.ts",
+      "src/grammar/speech/turns.ts",
+      "src/grammar/topic.ts",
+      "src/grammar/word-reach.ts",
+      "src/lexicon-compounds.ts",
+      "src/lexicon-search.ts",
+      "src/lint/bands.ts",
+      "src/lint/grammar-anchors.ts",
+      "src/lint/learning-order.ts",
+      "src/parse/boundaries.ts",
+      "src/parse/classify.ts",
+      "src/parse/discourse-slots.ts",
+      "src/parse/hook-compounds.ts",
+      "src/parse/overlay-grade.ts",
+      "src/parse/peel.ts",
+      "src/parse/scope-profiles.ts",
+      "src/parse/scope-rows.ts",
+      "src/parse/series.ts",
+      "src/parse/span-scan.ts",
+      "src/repo-paths.ts",
+      "src/retie/tokens.ts",
+      "src/root-shape.ts",
+      "src/root-tails.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/conduct.test.ts": {
     "hash": "7a4504fbf4de",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/hooks/context-threshold.mjs",
+      "scripts/hooks/count-calls.mjs",
+      "scripts/hooks/fail-closed.mjs",
+      "scripts/hooks/fire-log.mjs",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/conduct.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/engine-diff-run.test.ts": {
     "hash": "b13238f13b3c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/engine-diff.test.ts": {
     "hash": "731e942ce5a6",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/engine-diff.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/fold-run-state.test.ts": {
     "hash": "0f1d900f6a0c",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
     "hash": "ce1edb633e40",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
       "docs/grammar/advanced/hook-compounds.md",
       "docs/grammar/advanced/hooked-joins.md",
-      "docs/grammar/intermediate/word-reach.md"
-    ]
+      "docs/grammar/intermediate/word-reach.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
     "hash": "2bd750b28180",
-    "reads": []
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/grammar/ids.generated.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
     "hash": "5c6385b5593d",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
     "hash": "34252bc8c4ec",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/deny-generic-agent.test.ts": {
     "hash": "58bad31efc88",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/deny-pattern-kill.test.ts": {
     "hash": "3ffc80f822c9",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/deny-prettier.test.ts": {
     "hash": "d810920f93f5",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/deny-release.test.ts": {
     "hash": "62dc0b89a30b",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
     "hash": "0f152423f926",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/deny-run-queue.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
     "hash": "33fc0fa1cded",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/diagnose-background.test.ts": {
     "hash": "e018a354ece3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/fable-override.test.ts": {
     "hash": "4335e23b547e",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/fail-closed.test.ts": {
     "hash": "75abd38808d4",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/fire-log.test.ts": {
     "hash": "52d881210048",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/guard-long-output.test.ts": {
     "hash": "1fd0c09ee563",
     "reads": [
-      "docs/.git",
-      "docs/meta/.git",
-      "docs/meta/design-decisions.md"
-    ]
+      "docs/meta/design-decisions.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/guard-long-read.test.ts": {
     "hash": "641951e18dce",
     "reads": [
-      "docs/.git",
-      "docs/meta/.git",
       "docs/meta/design-decisions.md",
-      "docs/meta/procedures/.git",
-      "docs/meta/procedures/ideas.md"
-    ]
+      "docs/meta/procedures/ideas.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/guard-wait-loop.test.ts": {
     "hash": "cab1caddd976",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/guard-worktree-cd.test.ts": {
     "hash": "2a209bd2118b",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/nudge-read-before-edit.test.ts": {
     "hash": "a2975f98557b",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
     "hash": "4ab1ee92f43c",
     "reads": [
+      ".claude/agents/auditor.md",
+      ".claude/agents/checkpoint-writer.md",
+      ".claude/agents/optimization-applier.md",
+      ".claude/agents/phase-owner.md",
+      ".claude/agents/researcher.md",
+      ".claude/agents/retro.md",
+      ".claude/agents/run-merger.md",
+      ".claude/agents/style-editor.md",
+      ".claude/agents/worker.md",
       "AGENTS.md",
       "docs/meta/ageben-spec.md",
       "docs/meta/agents-md.md",
@@ -240,337 +511,599 @@
       "docs/meta/solver.md",
       "docs/meta/testing.md",
       "docs/meta/translation-exercises.md",
-      "docs/meta/wizard-game.md"
-    ]
+      "docs/meta/wizard-game.md",
+      "package.json",
+      "scripts/lib/git-answers/procedure-at-edit.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hygiene.test.ts": {
     "hash": "f53b2cb9ba01",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/inventory-jobs.test.ts": {
     "hash": "dfe83ffc4d93",
-    "reads": []
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/interpret/inventory-jobs.generated.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/agent-bundle.test.ts": {
     "hash": "5b73dd22f6d9",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-areas.test.ts": {
     "hash": "176f4bee17a3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-areas.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-blockers.test.ts": {
     "hash": "c8bb31c37e0c",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-brands.test.ts": {
     "hash": "6740965c53dd",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
     "hash": "0ec16178e13c",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-decide.test.ts": {
     "hash": "8e8789be9af6",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-decide.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-decisions.test.ts": {
     "hash": "5864d8b0a1e5",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-doctor.test.ts": {
     "hash": "63ca31bfc1ea",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-doctor.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-epic-move.test.ts": {
     "hash": "4dab4cee6b73",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-epic-move.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-files.test.ts": {
     "hash": "f1b56cf49383",
     "reads": [
-      "docs/backlog/done",
       "docs/backlog/done/",
-      "docs/backlog/epics",
       "docs/backlog/epics/",
-      "docs/backlog/stories",
-      "docs/backlog/stories/"
-    ]
+      "docs/backlog/stories/",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-legacy.test.ts": {
     "hash": "5c8072931730",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-legacy.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-migrate.test.ts": {
     "hash": "a675369c11ee",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-migrate.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-queue.test.ts": {
     "hash": "b1f6a594ff4f",
     "reads": [
-      "docs/backlog/done/a.md",
-      "docs/backlog/done/b.md",
-      "docs/backlog/done/big.md",
-      "docs/backlog/done/c.md",
-      "docs/backlog/done/first.md",
-      "docs/backlog/done/forced.md",
-      "docs/backlog/done/g.md",
-      "docs/backlog/done/np.md",
-      "docs/backlog/done/o.md",
-      "docs/backlog/done/r.md",
-      "docs/backlog/done/s.md",
-      "docs/backlog/done/small.md",
-      "docs/backlog/done/t.md",
-      "docs/backlog/done/u.md",
-      "docs/backlog/done/u1.md",
-      "docs/backlog/done/u2.md",
-      "docs/backlog/done/v.md",
-      "docs/backlog/done/w.md",
-      "docs/backlog/done/waits.md",
-      "docs/backlog/epics/e1.md",
-      "docs/backlog/epics/e2.md",
-      "docs/backlog/stories/a.md",
-      "docs/backlog/stories/b.md",
-      "docs/backlog/stories/big.md",
-      "docs/backlog/stories/c.md",
-      "docs/backlog/stories/first.md",
-      "docs/backlog/stories/forced.md",
-      "docs/backlog/stories/g.md",
-      "docs/backlog/stories/np.md",
-      "docs/backlog/stories/o.md",
-      "docs/backlog/stories/r.md",
-      "docs/backlog/stories/s.md",
-      "docs/backlog/stories/small.md",
-      "docs/backlog/stories/t.md",
-      "docs/backlog/stories/u.md",
-      "docs/backlog/stories/u1.md",
-      "docs/backlog/stories/u2.md",
-      "docs/backlog/stories/v.md",
-      "docs/backlog/stories/w.md",
-      "docs/backlog/stories/waits.md"
-    ]
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-record.test.ts": {
     "hash": "c94b75d5f41e",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-refill.test.ts": {
     "hash": "7a8063643818",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-refill.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-refine.test.ts": {
     "hash": "8e39f033cac1",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-refine.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-snapshot.test.ts": {
     "hash": "f5e9a89f77ab",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/backlog-snapshot.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
     "hash": "43c564c3f649",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-backup.test.ts": {
     "hash": "08627e817031",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store-backup.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-branch.test.ts": {
     "hash": "de6374a45d0f",
-    "reads": []
+    "reads": [
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-cli.test.ts": {
     "hash": "38f882b64f36",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store-cli.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-clone.test.ts": {
     "hash": "55b55a829427",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store-clone.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-cloud.test.ts": {
     "hash": "7b486733c6ee",
-    "reads": []
+    "reads": [
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-contract.test.ts": {
     "hash": "962246965b11",
-    "reads": []
+    "reads": [
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-for.test.ts": {
     "hash": "72cfd08f6d9c",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store-for.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-procs.test.ts": {
     "hash": "53690378edda",
-    "reads": []
+    "reads": [
+      "scripts/lib/backlog-store-child.ts",
+      "scripts/lib/backlog-store-version.json",
+      "src/define-cli.mjs",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-scan.test.ts": {
     "hash": "47e8346cd6d2",
-    "reads": []
+    "reads": [
+      "scripts/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-seed.test.ts": {
     "hash": "80099d18c5b5",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-snapshot.test.ts": {
     "hash": "477d6f3dbe48",
-    "reads": []
+    "reads": [
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-startup.test.ts": {
     "hash": "c39e89888283",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store-startup.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-upgrade-dry-run.test.ts": {
     "hash": "44cb919ae698",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store-upgrade-dry-run.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
     "hash": "4f7f7380c8e2",
-    "reads": []
+    "reads": [
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog-store.test.ts": {
     "hash": "bea531d64c07",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-store.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/backlog.test.ts": {
     "hash": "d0e24bfd4b54",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/build-output.test.ts": {
     "hash": "8f394a29042f",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/calculated-points.test.ts": {
     "hash": "8a8bbadb3a8d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
     "hash": "9063f1e7aa60",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/class-row.test.ts": {
     "hash": "241878caa124",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/cli-entry-lint.test.ts": {
     "hash": "d086113b72e2",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/cluster-size.test.ts": {
     "hash": "764247a173ed",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/deps.test.ts": {
     "hash": "827ac64cfac2",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/doc-reads.test.ts": {
-    "hash": "f6f843aa2b47",
-    "reads": []
+    "hash": "c29c828ecf7f",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/engine-diff-shard.test.ts": {
     "hash": "363553a06629",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/epic-folders.test.ts": {
     "hash": "293af2ab6cde",
-    "reads": []
+    "reads": [
+      "scripts/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/folder-tests.test.ts": {
     "hash": "b07c08140dc7",
-    "reads": []
+    "reads": [
+      "src/interpret/standing.test.ts",
+      "src/parse/gloss-inverse.test.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/fresh-reader.test.ts": {
     "hash": "2d8c7a40b565",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/beginner/clause.md",
       "docs/grammar/beginner/phonology.md",
       "docs/grammar/beginner/word-endings.md",
       "docs/grammar/index.md",
       "docs/grammar/introduction.md",
-      "docs/grammar/no-such-page.md"
-    ]
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/full-runs-line.test.ts": {
     "hash": "4e576120f5ca",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/git-answers.test.ts": {
     "hash": "1b27011ce292",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/",
+      "scripts/lib/git-scenes/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/git-line-stats.test.ts": {
     "hash": "37ba1436d548",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/git-line-stats.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/git-mock.test.ts": {
     "hash": "621356246f7a",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/git-record.test.ts": {
     "hash": "c2ce687a28c2",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/git-replay.test.ts": {
     "hash": "0052f112855a",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/git-run.test.ts": {
     "hash": "1289796595de",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/handoff-check.test.ts": {
     "hash": "a7ae1583be1e",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/handoff-progress.test.ts": {
     "hash": "bc65bd938ab0",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
     "hash": "d7fa1597d142",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/heavy-lock.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/ipa-clips.test.ts": {
     "hash": "3f9ec7ac690d",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/jsonl.test.ts": {
     "hash": "9d6a6b43b3e2",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "04f63634c9a7",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/lexicon-review.test.ts": {
     "hash": "fe783af1c9d9",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/link-rewrite.test.ts": {
     "hash": "c30fe4e9a275",
     "reads": [
       "AGENTS.md",
-      "docs/meta/procedures",
-      "docs/meta/procedures/"
-    ]
+      "docs/meta/procedures/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/live-log.test.ts": {
     "hash": "8994cda57214",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/llm-client.test.ts": {
     "hash": "5cd6c39f106d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/llms-txt.test.ts": {
     "hash": "4091e5d77c93",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -590,135 +1123,47 @@
       "docs/grammar/advanced/tail-suffixes.md",
       "docs/grammar/advanced/universality.md",
       "docs/grammar/advanced/usually-vs-must.md",
-      "docs/grammar/already-still-yet.md",
-      "docs/grammar/as-of.md",
-      "docs/grammar/bars.md",
-      "docs/grammar/because-and-iff.md",
       "docs/grammar/beginner/already-still-yet.md",
-      "docs/grammar/beginner/as-of.md",
-      "docs/grammar/beginner/bars.md",
-      "docs/grammar/beginner/because-and-iff.md",
       "docs/grammar/beginner/can-and-cant.md",
       "docs/grammar/beginner/causation.md",
-      "docs/grammar/beginner/cause.md",
       "docs/grammar/beginner/clause-sequence.md",
       "docs/grammar/beginner/clause.md",
-      "docs/grammar/beginner/collectives.md",
-      "docs/grammar/beginner/comparative-arity.md",
       "docs/grammar/beginner/comparatives.md",
-      "docs/grammar/beginner/compound-families.md",
       "docs/grammar/beginner/compounds.md",
-      "docs/grammar/beginner/contrary-to.md",
-      "docs/grammar/beginner/conversation-length.md",
-      "docs/grammar/beginner/dated-channel.md",
       "docs/grammar/beginner/dependents.md",
       "docs/grammar/beginner/digit-strings.md",
-      "docs/grammar/beginner/digitless-exponents.md",
-      "docs/grammar/beginner/discourse-hooks.md",
-      "docs/grammar/beginner/evidentiality.md",
       "docs/grammar/beginner/extra-noun-hooks.md",
       "docs/grammar/beginner/fault.md",
-      "docs/grammar/beginner/feelings.md",
       "docs/grammar/beginner/fill-ask-jobs.md",
-      "docs/grammar/beginner/fill-ask-roles.md",
       "docs/grammar/beginner/firm-soft.md",
-      "docs/grammar/beginner/for-a-sake.md",
-      "docs/grammar/beginner/generations.md",
       "docs/grammar/beginner/here-there.md",
-      "docs/grammar/beginner/holder.md",
-      "docs/grammar/beginner/hook-compounds.md",
-      "docs/grammar/beginner/hooked-joins.md",
       "docs/grammar/beginner/hooks.md",
       "docs/grammar/beginner/how-you-feel.md",
-      "docs/grammar/beginner/in-clause-hooks.md",
-      "docs/grammar/beginner/initials.md",
       "docs/grammar/beginner/intention.md",
-      "docs/grammar/beginner/join-limits.md",
-      "docs/grammar/beginner/join-relations.md",
       "docs/grammar/beginner/joins.md",
       "docs/grammar/beginner/knowing.md",
-      "docs/grammar/beginner/label-reach.md",
       "docs/grammar/beginner/label-seams.md",
       "docs/grammar/beginner/left-bound-adjectives.md",
-      "docs/grammar/beginner/letter-names.md",
-      "docs/grammar/beginner/list-structure.md",
-      "docs/grammar/beginner/list-verbs.md",
-      "docs/grammar/beginner/locative-relations.md",
-      "docs/grammar/beginner/longer-chains.md",
-      "docs/grammar/beginner/measures-and-percent.md",
-      "docs/grammar/beginner/mirative.md",
-      "docs/grammar/beginner/more-hinges.md",
-      "docs/grammar/beginner/more-occasions.md",
-      "docs/grammar/beginner/more-turn-words.md",
-      "docs/grammar/beginner/nested-dependents.md",
       "docs/grammar/beginner/no-subject.md",
-      "docs/grammar/beginner/notional.md",
-      "docs/grammar/beginner/number-markers.md",
-      "docs/grammar/beginner/number-roles.md",
       "docs/grammar/beginner/numbers.md",
-      "docs/grammar/beginner/numeric-derivation.md",
-      "docs/grammar/beginner/of-relations.md",
-      "docs/grammar/beginner/open-ranges.md",
       "docs/grammar/beginner/ought-for-a-sake.md",
-      "docs/grammar/beginner/permission-consent.md",
       "docs/grammar/beginner/phonology.md",
-      "docs/grammar/beginner/phonotactics.md",
-      "docs/grammar/beginner/place-name-roots.md",
       "docs/grammar/beginner/plurality.md",
-      "docs/grammar/beginner/polar-inventory.md",
       "docs/grammar/beginner/predication.md",
       "docs/grammar/beginner/pronouns.md",
-      "docs/grammar/beginner/proper-names.md",
       "docs/grammar/beginner/questions.md",
-      "docs/grammar/beginner/quote-contents.md",
-      "docs/grammar/beginner/ranges.md",
-      "docs/grammar/beginner/rank-joins.md",
       "docs/grammar/beginner/relations.md",
-      "docs/grammar/beginner/residue-and-former.md",
       "docs/grammar/beginner/restrictors.md",
-      "docs/grammar/beginner/resume-sense.md",
-      "docs/grammar/beginner/review-advanced.md",
-      "docs/grammar/beginner/review-intermediate.md",
       "docs/grammar/beginner/review.md",
-      "docs/grammar/beginner/role-parts.md",
       "docs/grammar/beginner/roles.md",
       "docs/grammar/beginner/root-tails.md",
       "docs/grammar/beginner/sakes.md",
-      "docs/grammar/beginner/same-role-words.md",
-      "docs/grammar/beginner/scope-islands.md",
-      "docs/grammar/beginner/sentence-linkers.md",
-      "docs/grammar/beginner/set-joins.md",
-      "docs/grammar/beginner/singability.md",
       "docs/grammar/beginner/social-ties.md",
-      "docs/grammar/beginner/span-nesting.md",
-      "docs/grammar/beginner/spans-as-words.md",
       "docs/grammar/beginner/spans.md",
-      "docs/grammar/beginner/special-values.md",
-      "docs/grammar/beginner/speech-manner.md",
       "docs/grammar/beginner/speech-moves.md",
-      "docs/grammar/beginner/stacked-markers.md",
-      "docs/grammar/beginner/stance-bars.md",
-      "docs/grammar/beginner/stand-in-roles.md",
-      "docs/grammar/beginner/stand-in-vowels.md",
-      "docs/grammar/beginner/tag-pronouns.md",
-      "docs/grammar/beginner/tail-suffixes.md",
       "docs/grammar/beginner/thanks-and-sorry.md",
-      "docs/grammar/beginner/tone-marks.md",
-      "docs/grammar/beginner/topic.md",
-      "docs/grammar/beginner/try.md",
-      "docs/grammar/beginner/universality.md",
-      "docs/grammar/beginner/universals-domains.md",
-      "docs/grammar/beginner/usually-vs-must.md",
-      "docs/grammar/beginner/vague-amounts.md",
-      "docs/grammar/beginner/verb-and-stance-joins.md",
       "docs/grammar/beginner/very-and-slightly.md",
-      "docs/grammar/beginner/viewpoint.md",
-      "docs/grammar/beginner/want-and-decide.md",
       "docs/grammar/beginner/word-endings.md",
-      "docs/grammar/beginner/word-reach.md",
-      "docs/grammar/can-and-cant.md",
-      "docs/grammar/causation.md",
-      "docs/grammar/cause.md",
       "docs/grammar/cheat-sheets/comparing.md",
       "docs/grammar/cheat-sheets/consonants.md",
       "docs/grammar/cheat-sheets/joins-hooks.md",
@@ -751,41 +1196,8 @@
       "docs/grammar/claritish/tone-marks.md",
       "docs/grammar/claritish/wants-and-plans.md",
       "docs/grammar/claritish/what-a-feeling-wants.md",
-      "docs/grammar/clause-sequence.md",
-      "docs/grammar/clause.md",
-      "docs/grammar/collectives.md",
-      "docs/grammar/comparative-arity.md",
-      "docs/grammar/comparatives.md",
-      "docs/grammar/compound-families.md",
-      "docs/grammar/compounds.md",
-      "docs/grammar/contrary-to.md",
-      "docs/grammar/conversation-length.md",
-      "docs/grammar/dated-channel.md",
-      "docs/grammar/dependents.md",
-      "docs/grammar/digit-strings.md",
-      "docs/grammar/digitless-exponents.md",
-      "docs/grammar/discourse-hooks.md",
       "docs/grammar/english.md",
-      "docs/grammar/evidentiality.md",
-      "docs/grammar/extra-noun-hooks.md",
-      "docs/grammar/fault.md",
-      "docs/grammar/feelings.md",
-      "docs/grammar/fill-ask-jobs.md",
-      "docs/grammar/fill-ask-roles.md",
-      "docs/grammar/firm-soft.md",
-      "docs/grammar/for-a-sake.md",
-      "docs/grammar/generations.md",
-      "docs/grammar/here-there.md",
-      "docs/grammar/holder.md",
-      "docs/grammar/hook-compounds.md",
-      "docs/grammar/hooked-joins.md",
-      "docs/grammar/hooks.md",
-      "docs/grammar/how-you-feel.md",
-      "docs/grammar/in-clause-hooks.md",
       "docs/grammar/index.md",
-      "docs/grammar/initials.md",
-      "docs/grammar/intention.md",
-      "docs/grammar/intermediate/as-of.md",
       "docs/grammar/intermediate/bars.md",
       "docs/grammar/intermediate/because-and-iff.md",
       "docs/grammar/intermediate/cause.md",
@@ -801,13 +1213,8 @@
       "docs/grammar/intermediate/feelings.md",
       "docs/grammar/intermediate/fill-ask-roles.md",
       "docs/grammar/intermediate/for-a-sake.md",
-      "docs/grammar/intermediate/generations.md",
       "docs/grammar/intermediate/holder.md",
-      "docs/grammar/intermediate/hook-compounds.md",
-      "docs/grammar/intermediate/hooked-joins.md",
       "docs/grammar/intermediate/in-clause-hooks.md",
-      "docs/grammar/intermediate/initials.md",
-      "docs/grammar/intermediate/join-limits.md",
       "docs/grammar/intermediate/join-relations.md",
       "docs/grammar/intermediate/label-reach.md",
       "docs/grammar/intermediate/letter-names.md",
@@ -820,13 +1227,10 @@
       "docs/grammar/intermediate/more-hinges.md",
       "docs/grammar/intermediate/more-occasions.md",
       "docs/grammar/intermediate/more-turn-words.md",
-      "docs/grammar/intermediate/nested-dependents.md",
       "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/number-markers.md",
       "docs/grammar/intermediate/number-roles.md",
-      "docs/grammar/intermediate/numeric-derivation.md",
       "docs/grammar/intermediate/of-relations.md",
-      "docs/grammar/intermediate/open-ranges.md",
       "docs/grammar/intermediate/permission-consent.md",
       "docs/grammar/intermediate/phonotactics.md",
       "docs/grammar/intermediate/place-name-roots.md",
@@ -837,739 +1241,1667 @@
       "docs/grammar/intermediate/rank-joins.md",
       "docs/grammar/intermediate/residue-and-former.md",
       "docs/grammar/intermediate/resume-sense.md",
-      "docs/grammar/intermediate/review-advanced.md",
       "docs/grammar/intermediate/review-intermediate.md",
       "docs/grammar/intermediate/role-parts.md",
       "docs/grammar/intermediate/same-role-words.md",
       "docs/grammar/intermediate/scope-islands.md",
       "docs/grammar/intermediate/sentence-linkers.md",
       "docs/grammar/intermediate/set-joins.md",
-      "docs/grammar/intermediate/singability.md",
-      "docs/grammar/intermediate/span-nesting.md",
       "docs/grammar/intermediate/spans-as-words.md",
-      "docs/grammar/intermediate/special-values.md",
       "docs/grammar/intermediate/speech-manner.md",
-      "docs/grammar/intermediate/stacked-markers.md",
-      "docs/grammar/intermediate/stance-bars.md",
-      "docs/grammar/intermediate/stand-in-roles.md",
       "docs/grammar/intermediate/stand-in-vowels.md",
       "docs/grammar/intermediate/tag-pronouns.md",
-      "docs/grammar/intermediate/tail-suffixes.md",
       "docs/grammar/intermediate/tone-marks.md",
       "docs/grammar/intermediate/topic.md",
       "docs/grammar/intermediate/try.md",
-      "docs/grammar/intermediate/universality.md",
       "docs/grammar/intermediate/universals-domains.md",
-      "docs/grammar/intermediate/usually-vs-must.md",
       "docs/grammar/intermediate/vague-amounts.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md",
-      "docs/grammar/join-limits.md",
-      "docs/grammar/join-relations.md",
-      "docs/grammar/joins.md",
-      "docs/grammar/knowing.md",
-      "docs/grammar/label-reach.md",
-      "docs/grammar/label-seams.md",
-      "docs/grammar/left-bound-adjectives.md",
-      "docs/grammar/letter-names.md",
-      "docs/grammar/list-structure.md",
-      "docs/grammar/list-verbs.md",
-      "docs/grammar/locative-relations.md",
-      "docs/grammar/longer-chains.md",
-      "docs/grammar/measures-and-percent.md",
-      "docs/grammar/mirative.md",
-      "docs/grammar/more-hinges.md",
-      "docs/grammar/more-occasions.md",
-      "docs/grammar/more-turn-words.md",
-      "docs/grammar/nested-dependents.md",
-      "docs/grammar/no-subject.md",
-      "docs/grammar/notional.md",
-      "docs/grammar/number-markers.md",
-      "docs/grammar/number-roles.md",
-      "docs/grammar/numbers.md",
-      "docs/grammar/numeric-derivation.md",
-      "docs/grammar/of-relations.md",
-      "docs/grammar/open-ranges.md",
-      "docs/grammar/ought-for-a-sake.md",
-      "docs/grammar/permission-consent.md",
-      "docs/grammar/phonology.md",
-      "docs/grammar/phonotactics.md",
-      "docs/grammar/place-name-roots.md",
-      "docs/grammar/plurality.md",
-      "docs/grammar/polar-inventory.md",
-      "docs/grammar/predication.md",
-      "docs/grammar/pronouns.md",
-      "docs/grammar/proper-names.md",
       "docs/grammar/purpose.md",
-      "docs/grammar/questions.md",
-      "docs/grammar/quote-contents.md",
-      "docs/grammar/ranges.md",
-      "docs/grammar/rank-joins.md",
-      "docs/grammar/relations.md",
-      "docs/grammar/residue-and-former.md",
-      "docs/grammar/restrictors.md",
-      "docs/grammar/resume-sense.md",
-      "docs/grammar/review-advanced.md",
-      "docs/grammar/review-intermediate.md",
-      "docs/grammar/review.md",
-      "docs/grammar/role-parts.md",
-      "docs/grammar/roles.md",
-      "docs/grammar/root-tails.md",
-      "docs/grammar/sakes.md",
-      "docs/grammar/same-role-words.md",
       "docs/grammar/say-amounts.md",
       "docs/grammar/say-people-places.md",
       "docs/grammar/say-questions.md",
       "docs/grammar/say-reasons.md",
       "docs/grammar/say-tense.md",
-      "docs/grammar/scope-islands.md",
-      "docs/grammar/sentence-linkers.md",
-      "docs/grammar/set-joins.md",
-      "docs/grammar/singability.md",
-      "docs/grammar/social-ties.md",
-      "docs/grammar/span-nesting.md",
-      "docs/grammar/spans-as-words.md",
-      "docs/grammar/spans.md",
-      "docs/grammar/special-values.md",
-      "docs/grammar/speech-manner.md",
-      "docs/grammar/speech-moves.md",
-      "docs/grammar/stacked-markers.md",
-      "docs/grammar/stance-bars.md",
-      "docs/grammar/stand-in-roles.md",
-      "docs/grammar/stand-in-vowels.md",
-      "docs/grammar/tag-pronouns.md",
-      "docs/grammar/tail-suffixes.md",
       "docs/grammar/terminology.md",
-      "docs/grammar/thanks-and-sorry.md",
-      "docs/grammar/tone-marks.md",
-      "docs/grammar/topic.md",
-      "docs/grammar/try.md",
-      "docs/grammar/universality.md",
-      "docs/grammar/universals-domains.md",
-      "docs/grammar/usually-vs-must.md",
-      "docs/grammar/vague-amounts.md",
-      "docs/grammar/verb-and-stance-joins.md",
-      "docs/grammar/very-and-slightly.md",
-      "docs/grammar/viewpoint.md",
-      "docs/grammar/want-and-decide.md",
-      "docs/grammar/word-endings.md",
-      "docs/grammar/word-reach.md"
-    ]
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/machine-load-checkouts.test.ts": {
     "hash": "0240e3d35ecc",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/machine-load-history.test.ts": {
     "hash": "db2370545dca",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/machine-load-report.test.ts": {
     "hash": "72f0d2f10dbe",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/machine-load.test.ts": {
     "hash": "89cfa56d2f23",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/main-commit-scan.test.ts": {
     "hash": "ff46ac1b3691",
-    "reads": []
+    "reads": [
+      "scripts/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/main-commit.test.ts": {
     "hash": "d76e48d01793",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/main-commit.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/mem-guard.test.ts": {
     "hash": "af3ead8a5571",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
     "hash": "bcd3746fe73f",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-commands.test.ts": {
     "hash": "5f6b12c775d2",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/run-bundled.mjs",
+      "scripts/lib/script-specs-run.mjs",
+      "src/define-cli.mjs",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-content.test.ts": {
     "hash": "9402f6fa15b3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
     "hash": "8425fb91de71",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-paths.test.ts": {
     "hash": "27892a217447",
     "reads": [
       "AGENTS.md",
-      "docs/meta/no-such-page.md"
-    ]
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-retired.test.ts": {
     "hash": "5b2ea6fab53a",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-shape.test.ts": {
     "hash": "615890f6dd99",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
     "hash": "88ff3fa37460",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/meta-docs-tasks.json",
+      "scripts/lib/meta-docs-task-sizes.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/metaphor-assign-data.test.ts": {
     "hash": "c714da3f7bc5",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/move-heading.test.ts": {
     "hash": "78b4548eb3c3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/node-modules-sync.test.ts": {
     "hash": "f801f4161539",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/old-plans.test.ts": {
     "hash": "92a294bda211",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/page-cache.test.ts": {
     "hash": "8018739a973f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/page-readers.test.ts": {
     "hash": "c62000ac1ef5",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/peel-band.test.ts": {
     "hash": "0ce5232df6a0",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/peel-headings.test.ts": {
     "hash": "4763e93ccadd",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/phase-gate.test.ts": {
     "hash": "28e4a3759557",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/plan-paths.test.ts": {
     "hash": "7acb3554f8a5",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/procedure-sections.test.ts": {
     "hash": "780f2c86e70f",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/push-main.test.ts": {
     "hash": "5cd5c1b6a177",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/push-main.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/reload-command.test.ts": {
     "hash": "c635fdfb0a9f",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/retarget-id.test.ts": {
     "hash": "6c11e92d4cd8",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/retie-steps.test.ts": {
     "hash": "83eb8fbe0b43",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/retro-gate.test.ts": {
     "hash": "5384b4438060",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-bundled.test.ts": {
     "hash": "04fd04fb85fb",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/build.mjs",
+      "scripts/english-helper.mjs",
+      "scripts/find-english.mjs",
+      "scripts/find.mjs",
+      "scripts/mind-map.mjs",
+      "scripts/parse.mjs",
+      "scripts/pegs.mjs",
+      "scripts/reading.mjs",
+      "scripts/spec.mjs",
+      "scripts/test.mjs",
+      "scripts/token-report.mjs",
+      "src/define-cli.mjs",
+      "src/english-helper/cli-args.ts",
+      "src/find-english/cli-args.ts",
+      "src/find/cli-args.ts",
+      "src/find/entry-kinds.ts",
+      "src/find/term-keys.ts",
+      "src/interpret/cli-args.ts",
+      "src/lint/bands.ts",
+      "src/mind-map/cli-args.ts",
+      "src/parse/cli-args.ts",
+      "src/pegs/cli-args.ts",
+      "src/spec/cli-args.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-line-join.test.ts": {
     "hash": "0dd7d3537bae",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-line.test.ts": {
     "hash": "38490c8c72a3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-line.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-args.test.ts": {
     "hash": "eaf615d1cb6f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-blocked.test.ts": {
     "hash": "8685c713fcc5",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-branch-files.test.ts": {
     "hash": "346bbc66b08f",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/run-queue-branch-files.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-dirty.test.ts": {
     "hash": "7bb5cfbbb23a",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-dirty.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-events.test.ts": {
     "hash": "7e1cf0c6d0b9",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-fable.test.ts": {
     "hash": "4bf59cd4baf1",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-fable.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-leftover.test.ts": {
     "hash": "93f237afb704",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-leftover.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-life.test.ts": {
     "hash": "fab621c18860",
     "reads": [
-      "docs/backlog/done/s.md",
-      "docs/backlog/stories/s.md"
-    ]
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-lines.test.ts": {
     "hash": "6b9cb31bb34d",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
     "hash": "654cf78be729",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-merge.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-npm-ci.test.ts": {
     "hash": "02aea3f7c202",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-npm-ci.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-procs.test.ts": {
     "hash": "98c1d87311f8",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-procs.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-prompts.test.ts": {
     "hash": "98519b24ff0e",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-rebase.test.ts": {
     "hash": "e7de70e50cf7",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-rebase.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-reload.test.ts": {
     "hash": "a7ebc0a985e6",
-    "reads": []
+    "reads": [
+      "docs/grammar/.vitepress/lib/holding-list.ts",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/claude-cli.ts",
+      "scripts/runner-ui/post-action.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-resume.test.ts": {
     "hash": "96ca08059718",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-resume.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-run-state.test.ts": {
     "hash": "d4dda9b4f5c4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-settings.test.ts": {
     "hash": "e4554704005d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-slots.test.ts": {
     "hash": "fe45a01678e1",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-standing.test.ts": {
     "hash": "ba8ad792ac71",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-state.test.ts": {
     "hash": "1372f60280c2",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-state.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-status.test.ts": {
     "hash": "edde492614a4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
     "hash": "ee56eb9ab48d",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-stop-slots.test.ts": {
     "hash": "acd887e1f2d9",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-stop-slots.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-stops.test.ts": {
     "hash": "554c2c178e36",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-stops.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-store.test.ts": {
     "hash": "f1c4d1fba0ab",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-queue-version.test.ts": {
     "hash": "ff4cc1ae3491",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-stats-backfill.test.ts": {
     "hash": "7e93b7a5887d",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-stats.test.ts": {
     "hash": "4e1210078ee9",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-branch.test.ts": {
     "hash": "6850af66ea8c",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/run-story-branch.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-claim.test.ts": {
     "hash": "1a5bdf727df3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-cloud.test.ts": {
     "hash": "0ffd86326a79",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-cost.test.ts": {
     "hash": "50c608b62c76",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-deps.test.ts": {
     "hash": "46b2010b9b9e",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-story-deps.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-fire.test.ts": {
     "hash": "7616c1a691f4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/run-story-routine.md",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-land.test.ts": {
     "hash": "aabfeaf01235",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-story-land.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-launch-flow.test.ts": {
     "hash": "fb7db606c077",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-story-launch-flow.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-launch.test.ts": {
     "hash": "47ac9419a8b1",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-story-launch.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-record.test.ts": {
     "hash": "53c1336134c4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-session.test.ts": {
     "hash": "28f4298a7c0b",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-story-session.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-story-watch.test.ts": {
     "hash": "b523581468dc",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-story-watch.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/run-usage.test.ts": {
     "hash": "9d0802a9cfa9",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/runner-launch.test.ts": {
     "hash": "29d9729c3bba",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/runner-lock.test.ts": {
     "hash": "23fe08e916eb",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/runner-settings-commands.test.ts": {
     "hash": "57f59fdee69a",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
     "hash": "dffa0b3059c7",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/runner-status.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/runner-stops.test.ts": {
     "hash": "4f3b5721d936",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/script-specs.test.ts": {
     "hash": "e19eb4123a2a",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/session-agents.test.ts": {
     "hash": "bdf3c4171572",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/site-redirects.test.ts": {
     "hash": "8f1b2943378e",
     "reads": [
-      "docs/grammar/"
-    ]
+      "docs/grammar/",
+      "package.json",
+      "scripts/site-redirects.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/step-readings.test.ts": {
     "hash": "e167027e633a",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/story-areas.test.ts": {
     "hash": "fc6696b547a0",
-    "reads": []
+    "reads": [
+      ".gitattributes",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/story-stage.test.ts": {
     "hash": "8c3e79fcba54",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/sweep.test.ts": {
     "hash": "cb04daa2b294",
-    "reads": []
+    "reads": [
+      "docs/grammar/.vitepress/lib/reading-order.json",
+      "docs/grammar/.vitepress/lib/reading-order.ts",
+      "package.json",
+      "scripts/lib/git-run.ts",
+      "scripts/lib/heavy-lock.mjs",
+      "scripts/sweep.ts",
+      "src/assert.ts",
+      "src/closed-roots.ts",
+      "src/csv.ts",
+      "src/define-cli.mjs",
+      "src/english-in-code.ts",
+      "src/find/batch.ts",
+      "src/find/cli-args.ts",
+      "src/find/edits.ts",
+      "src/find/examples.ts",
+      "src/find/frames.ts",
+      "src/find/free-gloss.ts",
+      "src/find/pass.ts",
+      "src/find/query.ts",
+      "src/find/rewrite.ts",
+      "src/find/scope-diff.ts",
+      "src/find/term-keys.ts",
+      "src/find/walk.ts",
+      "src/flag-label.ts",
+      "src/generated/word-parser.js",
+      "src/grammar/causation/because.ts",
+      "src/grammar/causation/core.ts",
+      "src/grammar/clause/core.ts",
+      "src/grammar/clause/modifiers.ts",
+      "src/grammar/comparatives/arity.ts",
+      "src/grammar/comparatives/core.ts",
+      "src/grammar/compounds.ts",
+      "src/grammar/dependents/hinges.ts",
+      "src/grammar/dependents/linkers.ts",
+      "src/grammar/dependents/stand-in-vowels.ts",
+      "src/grammar/dependents/stand-ins.ts",
+      "src/grammar/endings.ts",
+      "src/grammar/every-program.ts",
+      "src/grammar/expand.ts",
+      "src/grammar/feelings/core.ts",
+      "src/grammar/feelings/more.ts",
+      "src/grammar/fill-ask.ts",
+      "src/grammar/hinge.ts",
+      "src/grammar/hooks/core.ts",
+      "src/grammar/hooks/discourse.ts",
+      "src/grammar/hooks/in-clause.ts",
+      "src/grammar/hooks/joined.ts",
+      "src/grammar/index.ts",
+      "src/grammar/intention/ability.ts",
+      "src/grammar/intention/core.ts",
+      "src/grammar/joins/clauses.ts",
+      "src/grammar/joins/list-verbs.ts",
+      "src/grammar/joins/lists.ts",
+      "src/grammar/joins/relations.ts",
+      "src/grammar/joins/structure.ts",
+      "src/grammar/joins/universals.ts",
+      "src/grammar/joins/verbs.ts",
+      "src/grammar/knowing/channels.ts",
+      "src/grammar/knowing/core.ts",
+      "src/grammar/knowing/holder.ts",
+      "src/grammar/knowing/may.ts",
+      "src/grammar/knowing/moods.ts",
+      "src/grammar/knowing/say.ts",
+      "src/grammar/numbers/core.ts",
+      "src/grammar/numbers/exponents.ts",
+      "src/grammar/numbers/markers.ts",
+      "src/grammar/numbers/measures.ts",
+      "src/grammar/numbers/roles.ts",
+      "src/grammar/numbers/special-values.ts",
+      "src/grammar/numeric-prefixes.ts",
+      "src/grammar/plurality.ts",
+      "src/grammar/predication/core.ts",
+      "src/grammar/predication/reach.ts",
+      "src/grammar/pronouns/pointers.ts",
+      "src/grammar/pronouns/resume.ts",
+      "src/grammar/pronouns/tags.ts",
+      "src/grammar/questions/core.ts",
+      "src/grammar/questions/polar.ts",
+      "src/grammar/registry.ts",
+      "src/grammar/relations/as-of.ts",
+      "src/grammar/relations/core.ts",
+      "src/grammar/relations/of-and-locative.ts",
+      "src/grammar/relations/same-role.ts",
+      "src/grammar/render-reserved.ts",
+      "src/grammar/render.ts",
+      "src/grammar/residue/contrary.ts",
+      "src/grammar/residue/core.ts",
+      "src/grammar/residue/phase.ts",
+      "src/grammar/restrictors/core.ts",
+      "src/grammar/restrictors/occasions.ts",
+      "src/grammar/reviews.ts",
+      "src/grammar/roles/core.ts",
+      "src/grammar/roles/parts.ts",
+      "src/grammar/sakes/bars.ts",
+      "src/grammar/sakes/core.ts",
+      "src/grammar/sakes/stances.ts",
+      "src/grammar/sets.generated.ts",
+      "src/grammar/spans/core.ts",
+      "src/grammar/spans/islands.ts",
+      "src/grammar/spans/words.ts",
+      "src/grammar/speech/frames.ts",
+      "src/grammar/speech/more-turns.ts",
+      "src/grammar/speech/tone.ts",
+      "src/grammar/speech/turns.ts",
+      "src/grammar/topic.ts",
+      "src/grammar/types.ts",
+      "src/grammar/word-reach.ts",
+      "src/interpret/accounting-walk.ts",
+      "src/interpret/classes.ts",
+      "src/interpret/inventory-jobs.generated.ts",
+      "src/interpret/inventory-jobs.ts",
+      "src/interpret/log.ts",
+      "src/interpret/match.ts",
+      "src/interpret/numeric-kind.ts",
+      "src/interpret/read-clauses.ts",
+      "src/interpret/read-context.ts",
+      "src/interpret/read-joins.ts",
+      "src/interpret/read-reply.ts",
+      "src/interpret/read-rows.ts",
+      "src/interpret/read-terms.ts",
+      "src/interpret/read.ts",
+      "src/interpret/steps.ts",
+      "src/interpret/tones.ts",
+      "src/interpret/translate-ability.ts",
+      "src/interpret/translate-although.ts",
+      "src/interpret/translate-conditions.ts",
+      "src/interpret/translate-helpers.ts",
+      "src/interpret/translate-holder.ts",
+      "src/interpret/translate-links.ts",
+      "src/interpret/translate-numeric.ts",
+      "src/interpret/translate-pairs.ts",
+      "src/interpret/translate-rows.ts",
+      "src/interpret/translate-sake.ts",
+      "src/interpret/translate-say.ts",
+      "src/interpret/translate-types.ts",
+      "src/interpret/translate.ts",
+      "src/interpret/value.ts",
+      "src/learner-name.ts",
+      "src/lexicon-compounds.ts",
+      "src/lexicon-search.ts",
+      "src/lint/ageben-docs.ts",
+      "src/lint/ageben-words.ts",
+      "src/lint/bands.ts",
+      "src/lint/grammar-anchors.ts",
+      "src/lint/learning-order.ts",
+      "src/lint/morph-gloss-docs.ts",
+      "src/lint/practice-items.ts",
+      "src/lint/practice-sections.ts",
+      "src/lint/template-trace.ts",
+      "src/parse/allstar/all-star-lookahead.ts",
+      "src/parse/allstar/atn.ts",
+      "src/parse/allstar/dfa.ts",
+      "src/parse/allstar/fast-first.ts",
+      "src/parse/ambiguity.ts",
+      "src/parse/ast-walk.ts",
+      "src/parse/boundaries.ts",
+      "src/parse/carry.ts",
+      "src/parse/classify.ts",
+      "src/parse/construction-sets.ts",
+      "src/parse/construction-trace.ts",
+      "src/parse/corpus-parse.ts",
+      "src/parse/default-tables.ts",
+      "src/parse/discourse-slots.ts",
+      "src/parse/enforce-act.ts",
+      "src/parse/enforce-bind-rows.ts",
+      "src/parse/enforce-binding.ts",
+      "src/parse/enforce-failure.ts",
+      "src/parse/enforce-retired.ts",
+      "src/parse/enforce-rows.ts",
+      "src/parse/enforce-structure.ts",
+      "src/parse/enforce-word.ts",
+      "src/parse/enforce.ts",
+      "src/parse/gloss-structure.ts",
+      "src/parse/grammar/clause-rules.ts",
+      "src/parse/grammar/modifier-rules.ts",
+      "src/parse/grammar/np-rules.ts",
+      "src/parse/grammar/package-rules.ts",
+      "src/parse/grammar/unit-rules.ts",
+      "src/parse/grammar/vp-rules.ts",
+      "src/parse/hook-compounds.ts",
+      "src/parse/hook-jobs.ts",
+      "src/parse/index.ts",
+      "src/parse/inspect.ts",
+      "src/parse/linkers.ts",
+      "src/parse/mark-context.ts",
+      "src/parse/morph-gloss-blocks.ts",
+      "src/parse/morph-gloss-labels.ts",
+      "src/parse/morph-gloss-tables.ts",
+      "src/parse/morph-gloss.ts",
+      "src/parse/number-body.ts",
+      "src/parse/overlay-grade.ts",
+      "src/parse/parse-core.ts",
+      "src/parse/peel.ts",
+      "src/parse/resolve-anaphor.ts",
+      "src/parse/resolve.ts",
+      "src/parse/scope-profiles.ts",
+      "src/parse/scope-rows.ts",
+      "src/parse/scope.ts",
+      "src/parse/sentence-build.ts",
+      "src/parse/sentence-grammar.ts",
+      "src/parse/sentence-parser.ts",
+      "src/parse/sentence-shapes.ts",
+      "src/parse/series.ts",
+      "src/parse/slot-match.ts",
+      "src/parse/span-scan.ts",
+      "src/parse/stance-joins.ts",
+      "src/parse/tokenize.ts",
+      "src/parse/tokens.ts",
+      "src/parse/try-parse.ts",
+      "src/parse/verb-items.ts",
+      "src/parse/verbless.ts",
+      "src/parse/word-shape-rows.ts",
+      "src/parse/word-shape.ts",
+      "src/parse/word.ts",
+      "src/regloss.ts",
+      "src/repo-paths.ts",
+      "src/retie/follow.ts",
+      "src/retie/lexicon.ts",
+      "src/retie/markdown.ts",
+      "src/retie/rebuild.ts",
+      "src/retie/resume.ts",
+      "src/retie/source.ts",
+      "src/retie/tables.ts",
+      "src/retie/tokens.ts",
+      "src/retie/unreadable.ts",
+      "src/root-shape.ts",
+      "src/root-tails.ts",
+      "src/tmp-paths.ts",
+      "src/tts/numbers.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/test-cache.test.ts": {
+    "hash": "75cb5903d477",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-children.test.ts": {
     "hash": "31a98a67f9b6",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-cost.test.ts": {
     "hash": "b6b21e31ce2b",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-files.test.ts": {
     "hash": "2b362e07874d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-git.test.ts": {
     "hash": "57969f1da9f2",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-hooks.test.ts": {
     "hash": "37040ed14bc3",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-imports.test.ts": {
-    "hash": "953d49633bf7",
-    "reads": []
+    "hash": "d253dd3ca45d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-repo.test.ts": {
     "hash": "0af02ab5f598",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/test-shards.test.ts": {
     "hash": "07ffc2330bd3",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-closure.test.ts": {
     "hash": "f79988eb1197",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/token-report-closure.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
     "hash": "a3a036bb60f3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/token-report-clusters.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-meta-reads.test.ts": {
     "hash": "86b7138a5bd2",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-misses.test.ts": {
     "hash": "8a7bd8054349",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-parse.test.ts": {
     "hash": "816be0fc06a1",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-retro.test.ts": {
     "hash": "5e4b5abd957c",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/token-report-retro.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-script.test.ts": {
     "hash": "59f10fd2ba72",
-    "reads": []
+    "reads": [
+      "docs/grammar/.vitepress/lib/hash-redirect.ts",
+      "package.json",
+      "scripts/conduct.ts",
+      "scripts/lib/backlog-blockers.ts",
+      "scripts/lib/backlog-commands.ts",
+      "scripts/lib/backlog-files.ts",
+      "scripts/lib/backlog-record.ts",
+      "scripts/lib/backlog-schemas.ts",
+      "scripts/lib/backlog-snapshot.ts",
+      "scripts/lib/backlog-standing.ts",
+      "scripts/lib/backlog-store-clone.ts",
+      "scripts/lib/backlog-store-for.ts",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/backlog-store.ts",
+      "scripts/lib/backlog.ts",
+      "scripts/lib/build-output.ts",
+      "scripts/lib/checkouts.ts",
+      "scripts/lib/engine-diff-record.ts",
+      "scripts/lib/epic-status.ts",
+      "scripts/lib/full-runs-line.ts",
+      "scripts/lib/git-line-stats.ts",
+      "scripts/lib/git-run.ts",
+      "scripts/lib/handoff-check.ts",
+      "scripts/lib/hash-rows.ts",
+      "scripts/lib/heavy-lock.mjs",
+      "scripts/lib/jsonl.ts",
+      "scripts/lib/ledger-probe.ts",
+      "scripts/lib/link-rewrite.ts",
+      "scripts/lib/old-plans.ts",
+      "scripts/lib/page-section.ts",
+      "scripts/lib/peel-band.ts",
+      "scripts/lib/phase-gate.ts",
+      "scripts/lib/plan-paths.ts",
+      "scripts/lib/run-line-join.ts",
+      "scripts/lib/run-line.ts",
+      "scripts/lib/run-queue-life.ts",
+      "scripts/lib/run-queue-procs.ts",
+      "scripts/lib/run-queue-settings.ts",
+      "scripts/lib/run-queue-state.ts",
+      "scripts/lib/runner-api.ts",
+      "scripts/lib/runner-lock.ts",
+      "scripts/lib/runner-settings-commands.ts",
+      "scripts/lib/runner-settings-import.ts",
+      "scripts/lib/runner-settings-store.ts",
+      "scripts/lib/session-agents.ts",
+      "scripts/lib/shared-store.ts",
+      "scripts/lib/step-readings.ts",
+      "scripts/lib/story-areas.ts",
+      "scripts/lib/story-stage.ts",
+      "scripts/lib/token-report-closure.ts",
+      "scripts/lib/token-report-parse.ts",
+      "scripts/lib/token-report-sections.ts",
+      "scripts/lib/token-report-story.ts",
+      "scripts/lib/usage-window-deltas.ts",
+      "scripts/lib/verify-snapshot.ts",
+      "scripts/lib/verify.ts",
+      "scripts/lib/wave-active.ts",
+      "scripts/lint-anchors.ts",
+      "scripts/token-report.mjs",
+      "src/assert.ts",
+      "src/define-cli.mjs",
+      "src/fs-required.ts",
+      "src/lint/allowlist.ts",
+      "src/lint/bands.ts",
+      "src/lint/grammar-anchors.ts",
+      "src/lint/learning-order.ts",
+      "src/lint/moved-from.ts",
+      "src/lint/page-front-matter.ts",
+      "src/page-contracts.ts",
+      "src/tmp-paths.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-session-cost.test.ts": {
     "hash": "7e17ae9100b5",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/token-report-session-cost.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
     "hash": "6568d8d1f3d0",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/token-report-story.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/token-report.test.ts": {
     "hash": "18894590a3a3",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/token-report.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/trip-triage.test.ts": {
     "hash": "c956c1980d7f",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/unit-baseline.test.ts": {
     "hash": "f46bb10ea52b",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/unit-baseline.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/unit-cap.test.ts": {
     "hash": "9b0ada79ba46",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/unit-cap.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/usage-latest.test.ts": {
     "hash": "9201fd9740e4",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/usage-window-deltas.test.ts": {
     "hash": "606efadd5091",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/verify-reuse.test.ts": {
     "hash": "6957b78a817e",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/verify-reuse.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
     "hash": "907995f0e18b",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/verify-snapshot.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/verify.test.ts": {
     "hash": "ee7aa2608a22",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/wave-active.test.ts": {
     "hash": "c770d4a65680",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/wave-active.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lib/worktree-gc.test.ts": {
     "hash": "411f1dac0d57",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/worktree-gc.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lint-anchors.test.ts": {
     "hash": "7beeead3a5e5",
     "reads": [
-      "docs/grammar/"
-    ]
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lint-fallbacks.test.ts": {
     "hash": "63edbe837b2d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lint-forward-links.test.ts": {
     "hash": "b61fc13414c9",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lint-meta-docs.test.ts": {
     "hash": "609803732381",
     "reads": [
-      "AGENTS.md",
-      "docs/meta",
-      "docs/meta/"
-    ]
+      "./"
+    ],
+    "tracked": true
   },
   "scripts/lint-prose-style.test.ts": {
     "hash": "0ec29432fe17",
     "reads": [
-      "docs/grammar/no-such-page.md"
-    ]
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/lint-unused-results.test.ts": {
     "hash": "6a50b2885dc9",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/move-decl.test.ts": {
     "hash": "f9b804dad66f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/optimization-ledger.test.ts": {
     "hash": "9c386ddd05af",
     "reads": [
-      "docs/meta/optimization-ledger.md"
-    ]
+      "docs/meta/optimization-ledger.md",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/optimization-ledger.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/optimize.test.ts": {
     "hash": "b210922f47bf",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/optimize.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/outline.test.ts": {
     "hash": "9790bd43d3f0",
     "reads": [
-      "docs/grammar/terminology.md"
-    ]
+      "docs/grammar/terminology.md",
+      "package.json",
+      "src/parse/tokens.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/page-refs.test.ts": {
     "hash": "34e60db144a6",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/procedure.test.ts": {
     "hash": "d71df6930bbd",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/procedure.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/realizer-tables.test.ts": {
     "hash": "366969fcc6ad",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/release.test.ts": {
     "hash": "6313b5624543",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-ceiling.test.ts": {
     "hash": "950ba6813ca4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-cloud.test.ts": {
     "hash": "fecf5537b3d8",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-cloud.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-doctor.test.ts": {
     "hash": "af5f3f707dcf",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
     "hash": "f41d00d56acd",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-parallel.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-park.test.ts": {
     "hash": "9938e3435cb9",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-park.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-standing.test.ts": {
     "hash": "673f667b7ef8",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-standing.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue-usage.test.ts": {
     "hash": "50382a9bd084",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-queue.test.ts": {
     "hash": "99b2751718a2",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/cli-run-queue.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/run-story.test.ts": {
     "hash": "74a30335b054",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/cli-run-story.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/runner-ui-park.test.ts": {
     "hash": "78b6468e94a4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/style.css",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/runner-ui-polls.test.ts": {
     "hash": "5bcf5f3bea6d",
-    "reads": []
+    "reads": [
+      "scripts/lib/calculated-points.ts",
+      "scripts/lib/runner-stops.ts",
+      "scripts/lib/story-stage.ts",
+      "scripts/runner-ui/backlog-panel.ts",
+      "scripts/runner-ui/card-row.ts",
+      "scripts/runner-ui/cards.ts",
+      "scripts/runner-ui/cloud-view.ts",
+      "scripts/runner-ui/controls.ts",
+      "scripts/runner-ui/dom.ts",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/live-stories.ts",
+      "scripts/runner-ui/parks.ts",
+      "scripts/runner-ui/server.ts",
+      "scripts/runner-ui/session-build-view.ts",
+      "scripts/runner-ui/settings-form.ts",
+      "scripts/runner-ui/stage-view.ts",
+      "scripts/runner-ui/status-panel.ts",
+      "scripts/runner-ui/story-marks.ts",
+      "scripts/runner-ui/story-viewer.ts",
+      "scripts/runner-ui/times.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/runner-ui.test.ts": {
     "hash": "5d5bcc182a94",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/runner-ui.json",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/style.css",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/solve-rows.test.ts": {
     "hash": "7800cf185495",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
     "hash": "594580c7736a",
-    "reads": []
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/unit-worktree.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "150ab4c29ac9",
-    "reads": []
+    "hash": "1ab226b29942",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/assert.test.ts": {
     "hash": "ee9ed6a2c387",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/browser-entries.test.ts": {
     "hash": "4c4462f1ddb9",
-    "reads": []
+    "reads": [
+      "docs/grammar/.vitepress/config.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/claritish-editor/data.test.ts": {
     "hash": "1b43f21217ae",
     "reads": [
+      "data/claritish-flows.json",
+      "data/claritish-triggers.csv",
+      "data/claritish-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
       "docs/grammar/claritish/cheat-sheet.md",
@@ -1583,12 +2915,19 @@
       "docs/grammar/claritish/thanks-and-sorry.md",
       "docs/grammar/claritish/tone-marks.md",
       "docs/grammar/claritish/wants-and-plans.md",
-      "docs/grammar/claritish/what-a-feeling-wants.md"
-    ]
+      "docs/grammar/claritish/what-a-feeling-wants.md",
+      "package.json",
+      "src/generated/english-wordnet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/claritish-editor/match.test.ts": {
     "hash": "70712eaaa238",
     "reads": [
+      "data/claritish-flows.json",
+      "data/claritish-triggers.csv",
+      "data/claritish-words.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
       "docs/grammar/claritish/cheat-sheet.md",
@@ -1602,12 +2941,19 @@
       "docs/grammar/claritish/thanks-and-sorry.md",
       "docs/grammar/claritish/tone-marks.md",
       "docs/grammar/claritish/wants-and-plans.md",
-      "docs/grammar/claritish/what-a-feeling-wants.md"
-    ]
+      "docs/grammar/claritish/what-a-feeling-wants.md",
+      "package.json",
+      "src/generated/english-wordnet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/claritish-editor/place.test.ts": {
     "hash": "1486b659cae3",
     "reads": [
+      "data/claritish-flows.json",
+      "data/claritish-triggers.csv",
+      "data/claritish-words.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
       "docs/grammar/claritish/cheat-sheet.md",
@@ -1621,12 +2967,19 @@
       "docs/grammar/claritish/thanks-and-sorry.md",
       "docs/grammar/claritish/tone-marks.md",
       "docs/grammar/claritish/wants-and-plans.md",
-      "docs/grammar/claritish/what-a-feeling-wants.md"
-    ]
+      "docs/grammar/claritish/what-a-feeling-wants.md",
+      "package.json",
+      "src/generated/english-wordnet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/claritish-editor/read-back.test.ts": {
     "hash": "8025acd6ba88",
     "reads": [
+      "data/claritish-flows.json",
+      "data/claritish-triggers.csv",
+      "data/claritish-words.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
       "docs/grammar/claritish/cheat-sheet.md",
@@ -1640,20 +2993,33 @@
       "docs/grammar/claritish/thanks-and-sorry.md",
       "docs/grammar/claritish/tone-marks.md",
       "docs/grammar/claritish/wants-and-plans.md",
-      "docs/grammar/claritish/what-a-feeling-wants.md"
-    ]
+      "docs/grammar/claritish/what-a-feeling-wants.md",
+      "package.json",
+      "src/generated/english-wordnet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/claritish-keywords.test.ts": {
     "hash": "5e6238263f27",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/closed-roots.test.ts": {
     "hash": "be972417e63b",
-    "reads": []
+    "reads": [
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/closed-words.test.ts": {
     "hash": "5ce3d4f3677d",
     "reads": [
+      "data/closed-words.csv",
       "docs/grammar/beginner/firm-soft.md",
       "docs/grammar/beginner/hooks.md",
       "docs/grammar/beginner/pronouns.md",
@@ -1662,16 +3028,29 @@
       "docs/grammar/intermediate/discourse-hooks.md",
       "docs/grammar/intermediate/polar-inventory.md",
       "docs/grammar/intermediate/sentence-linkers.md",
-      "docs/grammar/intermediate/topic.md"
-    ]
+      "docs/grammar/intermediate/topic.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/compound-fill.test.ts": {
     "hash": "ea02f6c77e3d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/core-vocabulary.test.ts": {
     "hash": "7a79d457345b",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
       "docs/grammar/advanced/join-limits.md",
@@ -1765,174 +3144,361 @@
       "docs/grammar/intermediate/topic.md",
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
-      "docs/grammar/intermediate/word-reach.md"
-    ]
+      "docs/grammar/intermediate/word-reach.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/csv.test.ts": {
     "hash": "36b72974823a",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/define-cli.test.ts": {
     "hash": "bf7c1ee53fd8",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/digit-pegs.test.ts": {
     "hash": "4089894ac6b0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/echo-metric.test.ts": {
     "hash": "0857b634d078",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/analyze.test.ts": {
     "hash": "282e5b9b9750",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/browser.test.ts": {
     "hash": "e14f2ae21d7a",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/coverage.test.ts": {
     "hash": "3eb41c128ef0",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/cues.test.ts": {
     "hash": "1f94e0ac94d3",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/detectors.test.ts": {
     "hash": "ec12cd33a2d9",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/lexicon.test.ts": {
     "hash": "e2d318dc98de",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/llm-prompt.test.ts": {
     "hash": "88380d03b8f4",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/load.test.ts": {
     "hash": "522854223156",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/paradigms.test.ts": {
     "hash": "20491a6bd462",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/plant.test.ts": {
     "hash": "953ad11a3e8c",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/tag.test.ts": {
     "hash": "889df5e5ceac",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/verify.test.ts": {
     "hash": "8f7bdfb73a1c",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/english-helper/wordnet-index.test.ts": {
     "hash": "096edd425503",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/batch.test.ts": {
     "hash": "d41f3b507a2c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/find/fixtures/map-write.md",
+      "src/find/fixtures/map-write.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/edit-pass.test.ts": {
     "hash": "89ffab8980f0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/edits.test.ts": {
     "hash": "2a7b288bb38a",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/english.test.ts": {
     "hash": "beda0040b509",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/examples.test.ts": {
     "hash": "f9e43a84a330",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/frames.test.ts": {
     "hash": "8c5c26af8c1f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/free-gloss.test.ts": {
     "hash": "db3878165b40",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/find/fixtures/free-gloss.md",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/from.test.ts": {
     "hash": "e10ef275019c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/find/fixtures/from-old.md",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/output.test.ts": {
     "hash": "8aed5c398603",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/pass.test.ts": {
     "hash": "b997abe9af41",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/find/fixtures/map-write.md",
+      "src/find/fixtures/map-write.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/pool.test.ts": {
     "hash": "b679b6743b00",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/find/fixtures/map-write.md",
+      "src/find/fixtures/map-write.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/query.test.ts": {
     "hash": "0cb97d5ab7e9",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/rewrite.test.ts": {
     "hash": "6ea5b25cd078",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/find/fixtures/map-write.md",
+      "src/find/fixtures/never-rewrite.md",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/scope-diff.test.ts": {
     "hash": "915eb25224d6",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/find/walk.test.ts": {
     "hash": "bb697551a099",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/finger-code.test.ts": {
     "hash": "5e5c6cc71151",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/flashcards-claritish.test.ts": {
     "hash": "9f6f73ca350e",
     "reads": [
+      "data/claritish-keywords.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
       "docs/grammar/claritish/cheat-sheet.md",
@@ -1945,12 +3511,20 @@
       "docs/grammar/claritish/thanks-and-sorry.md",
       "docs/grammar/claritish/tone-marks.md",
       "docs/grammar/claritish/wants-and-plans.md",
-      "docs/grammar/claritish/what-a-feeling-wants.md"
-    ]
+      "docs/grammar/claritish/what-a-feeling-wants.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/flashcards.test.ts": {
     "hash": "59b3c30d5db7",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/sound-names.csv",
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -2076,16 +3650,24 @@
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md",
-      "docs/grammar/no-such-page"
-    ]
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/fs-required.test.ts": {
     "hash": "5138d9519d02",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/build.test.ts": {
     "hash": "60095c690e7f",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -2210,12 +3792,17 @@
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md",
-      "docs/grammar/no-such-page.md"
-    ]
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/compose.test.ts": {
     "hash": "7a01024b87e6",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -2339,12 +3926,18 @@
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
-      "docs/grammar/introduction.md"
-    ]
+      "docs/grammar/introduction.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/engine.test.ts": {
     "hash": "53a33ee8fff2",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -2468,143 +4061,298 @@
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
-      "docs/grammar/introduction.md"
-    ]
+      "docs/grammar/introduction.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/gating.test.ts": {
     "hash": "354cd2526c43",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/objects.test.ts": {
     "hash": "c6aaa3792b70",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/reachability.test.ts": {
     "hash": "87a327e3beee",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/game/recast.test.ts": {
     "hash": "626dc61dd227",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar-check/grammar-check.test.ts": {
     "hash": "ba09c384b9b6",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/check.test.ts": {
     "hash": "8e515833e5a7",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/every-program.test.ts": {
     "hash": "f8bce3d2b01c",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/expand.test.ts": {
     "hash": "f81d77ad72c6",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/joins/arity.test.ts": {
     "hash": "64b61cba4331",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/registry.test.ts": {
     "hash": "a411135a3806",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/render-reserved.test.ts": {
     "hash": "5f53792ffb65",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/render.test.ts": {
     "hash": "22c55df9faa0",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/rulings.test.ts": {
     "hash": "ac4cbb742132",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/stamp.test.ts": {
     "hash": "caf6a385233d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/trait-badge.test.ts": {
     "hash": "d95584a3e8a1",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/traits.test.ts": {
     "hash": "e6a84cf312c8",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/grammar/word-shapes.test.ts": {
     "hash": "edb595aac869",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/accounting.test.ts": {
     "hash": "71e3b3e3db24",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/actions.test.ts": {
     "hash": "68c616d82a1a",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/beginner/causation.md",
       "docs/grammar/beginner/questions.md",
       "docs/grammar/intermediate/cause.md",
       "docs/grammar/intermediate/fill-ask-roles.md",
       "docs/grammar/intermediate/notional.md",
-      "docs/grammar/intermediate/tag-pronouns.md"
-    ]
+      "docs/grammar/intermediate/tag-pronouns.md",
+      "package.json",
+      "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/ask.test.ts": {
     "hash": "433508fa925f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/audit.test.ts": {
     "hash": "1f244cd749d8",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/classes.test.ts": {
     "hash": "3013c7c2101e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/cli.test.ts": {
     "hash": "06a8f13a2a6c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/.vitepress/lib/",
+      "package.json",
+      "scripts/lib/run-bundled.mjs",
+      "scripts/reading.mjs",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/coverage.test.ts": {
     "hash": "c89124343085",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/equal.test.ts": {
     "hash": "c188c76bec86",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/evaluate.test.ts": {
     "hash": "acf87d29ac07",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/evidence.test.ts": {
     "hash": "924d43ecbef7",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/in-force.test.ts": {
     "hash": "9803091eef23",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/inspect-notes.test.ts": {
     "hash": "4b7ac221ac60",
     "reads": [
-      "docs/grammar/terminology.md"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/terminology.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/kinds.test.ts": {
     "hash": "138a9c7c2fc5",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/beginner/intention.md",
       "docs/grammar/beginner/knowing.md",
       "docs/grammar/beginner/questions.md",
@@ -2614,261 +4362,659 @@
       "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/permission-consent.md",
       "docs/grammar/intermediate/try.md",
-      "docs/grammar/intermediate/want-and-decide.md"
-    ]
+      "docs/grammar/intermediate/want-and-decide.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/labels.test.ts": {
     "hash": "9f4eb7a1a6d4",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/log.test.ts": {
     "hash": "4daa35bbbafc",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/match.test.ts": {
     "hash": "3fce923aa99e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/numeric-kind.test.ts": {
     "hash": "bfe61948fa3c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/predicate-fns.test.ts": {
     "hash": "d2754948c59a",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-carried.test.ts": {
     "hash": "7fe841b3c88e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-clauses.test.ts": {
     "hash": "822ad1adfe3d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-degree.test.ts": {
     "hash": "c48ca3d3dd58",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-loud.test.ts": {
     "hash": "37b0050cf806",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-measure.test.ts": {
     "hash": "faa916d5fc38",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
     "hash": "975c076af500",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-rows.test.ts": {
     "hash": "cbc8955e4b28",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read-values.test.ts": {
     "hash": "6dcd44be70ed",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/read.test.ts": {
     "hash": "001464ec6208",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/reply.test.ts": {
     "hash": "5e70e5559961",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/run.test.ts": {
     "hash": "779b46c22074",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/scope-report.test.ts": {
     "hash": "9a6fa3543821",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-claims.test.ts": {
     "hash": "4bded8b3c068",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
     "hash": "a38dd015e861",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-existence.test.ts": {
     "hash": "7475196abebb",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-fill.test.ts": {
     "hash": "37720f2a453c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/solve-fill.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
     "hash": "13c388c98c5c",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-replies.test.ts": {
     "hash": "2e2ad9031b7e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
     "hash": "bb85532faedc",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/solve-always.txt",
+      "src/interpret/fixtures/solve-because.txt",
+      "src/interpret/fixtures/solve-channels.txt",
+      "src/interpret/fixtures/solve-hinges.txt",
+      "src/interpret/fixtures/solve-links.txt",
+      "src/interpret/fixtures/solve-lists.txt",
+      "src/interpret/fixtures/solve-maybe.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve-say.test.ts": {
     "hash": "a6eb82db16b1",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "src/interpret/fixtures/solve-precedence.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/solve.test.ts": {
     "hash": "700ba6ca8fe0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/solve-always.txt",
+      "src/interpret/fixtures/solve-because.txt",
+      "src/interpret/fixtures/solve-clash.txt",
+      "src/interpret/fixtures/solve-compound.txt",
+      "src/interpret/fixtures/solve-denial.txt",
+      "src/interpret/fixtures/solve-faithful.txt",
+      "src/interpret/fixtures/solve-hinges.txt",
+      "src/interpret/fixtures/solve-holders.txt",
+      "src/interpret/fixtures/solve-maybe.txt",
+      "src/interpret/fixtures/solve-numbers.txt",
+      "src/interpret/fixtures/solve-or.txt",
+      "src/interpret/fixtures/solve-say.txt",
+      "src/interpret/fixtures/solve-worked.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/standing-orders.test.ts": {
     "hash": "6c06056260cb",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/standing.test.ts": {
     "hash": "c1358f57bcb8",
     "reads": [
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/steps.test.ts": {
     "hash": "0f502e5ba9fe",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/sweep.test.ts": {
     "hash": "dc14e95af751",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "src/interpret/coverage-ratchet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/topic-stretches.test.ts": {
     "hash": "298defd70f5a",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-ability.test.ts": {
     "hash": "42e5d4b5175c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-acts.test.ts": {
     "hash": "0863897d5043",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-although.test.ts": {
     "hash": "4936371d58ae",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-clauses.test.ts": {
     "hash": "077d77a49cc0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
     "hash": "ee94ccb564e5",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-numeric.test.ts": {
     "hash": "ba8c03448f12",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/solve-numeric.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-pairs.test.ts": {
     "hash": "8fec79314b96",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-rows.test.ts": {
     "hash": "f3e74fa9f314",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
     "hash": "7a7d6a9e21f7",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/translate.test.ts": {
     "hash": "f88485167c97",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/value.test.ts": {
     "hash": "5960b161fb83",
     "reads": [
-      "docs/grammar/intermediate/measures-and-percent.md"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/intermediate/measures-and-percent.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/view-audit.test.ts": {
     "hash": "0250c6a54202",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/actions-wizard.txt",
+      "src/interpret/fixtures/view-cases.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/view-spell.test.ts": {
     "hash": "8693ce4f2186",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/interpret/view.test.ts": {
     "hash": "bc5238bdd101",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/learner-name.test.ts": {
     "hash": "5ca2cef15059",
-    "reads": []
+    "reads": [
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lexicon-compounds.test.ts": {
     "hash": "21a3c769fe65",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lexicon-place.test.ts": {
     "hash": "a0b0a2a54d18",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lexicon-published-lint.test.ts": {
     "hash": "00d91a2cbb7c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lexicon-search.test.ts": {
     "hash": "311a20a51e8b",
-    "reads": []
+    "reads": [
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/ageben-docs.test.ts": {
     "hash": "2af110e04d68",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/agent-summaries.test.ts": {
     "hash": "6828f42cf801",
     "reads": [
-      "docs/grammar/claritish/could-be.md"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/claritish/could-be.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/allowlist.test.ts": {
     "hash": "c0dbb93e51e0",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/cheat-sheet-print.test.ts": {
     "hash": "0a8a01615fa4",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/checkpoint-inventory.test.ts": {
     "hash": "82bbc1caf2f2",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/construction-order.test.ts": {
     "hash": "7a3f4d03e70f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/draft-order.test.ts": {
     "hash": "10030a613b09",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/drill-coverage.test.ts": {
     "hash": "1cbbf87db3d3",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/free-english.test.ts": {
     "hash": "04b7f23c8301",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/grammar-absolutes.test.ts": {
     "hash": "e2cf008ce7f3",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/grammar-literals.test.ts": {
     "hash": "60e854171914",
-    "reads": []
+    "reads": [
+      "package.json",
+      "src/grammar/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/hints.test.ts": {
     "hash": "9272da74d25f",
@@ -2877,722 +5023,1706 @@
       "docs/meta/grammar-docs.md",
       "docs/meta/learning-levels.md",
       "docs/meta/procedures/drill-generation.md",
-      "docs/meta/translation-exercises.md"
-    ]
+      "docs/meta/translation-exercises.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/initials-docs.test.ts": {
     "hash": "1387f1dc2f66",
     "reads": [
-      "docs/grammar/advanced/initials.md"
-    ]
+      "docs/grammar/advanced/initials.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/learning-order.test.ts": {
     "hash": "c7460e6411bb",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/level-review.test.ts": {
     "hash": "c842198f3ef9",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/morph-gloss-docs.test.ts": {
     "hash": "81f676e7302d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/moved-from.test.ts": {
     "hash": "c3707ad225a4",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/number-speech-docs.test.ts": {
     "hash": "d070c8dc3e9d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/pad-spoiler-blanks.test.ts": {
     "hash": "505c523418a8",
     "reads": [
-      "docs/grammar/beginner/comparatives.md"
-    ]
+      "docs/grammar/beginner/comparatives.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/page-lines.test.ts": {
     "hash": "983ccd2f9331",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/practice-item-rules.test.ts": {
     "hash": "546fe38dfaeb",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/practice-items.test.ts": {
     "hash": "b50098200564",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/practice-sections.test.ts": {
     "hash": "43cb7c3a063f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/prose-style.test.ts": {
     "hash": "350d1971a287",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/retie-format.test.ts": {
     "hash": "2eaa161afc0e",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/section-rules.test.ts": {
     "hash": "3cd5ba7db3e0",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/sections.test.ts": {
     "hash": "97711d6bec62",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/stale-names.test.ts": {
     "hash": "d571d0bfc57b",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/terminology-docs.test.ts": {
     "hash": "e8876599c4e0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/unit-plan.test.ts": {
     "hash": "5fc9f19ee630",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/word-bank-docs.test.ts": {
     "hash": "d43eefa97d5b",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/lint/word-order.test.ts": {
     "hash": "8f3052cfba8d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/mind-map/audit.test.ts": {
     "hash": "7c82e0bab345",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/mind-map/build.test.ts": {
     "hash": "d1750b30f8e1",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/mind-map/cli.test.ts": {
     "hash": "810af05090be",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/mind-map/links.test.ts": {
     "hash": "430427fea90b",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/mind-map/map.test.ts": {
     "hash": "a59b87037242",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/mind-map/place.test.ts": {
     "hash": "1ca3f6a42ff9",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/name-respell.test.ts": {
     "hash": "e5629d83720f",
-    "reads": []
+    "reads": [
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/allstar/fast-first.test.ts": {
     "hash": "ac1aa78c10b8",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/ambiguity.test.ts": {
     "hash": "617827393cec",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/boundaries.test.ts": {
     "hash": "3cffacdcc608",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/classify.test.ts": {
     "hash": "238337e9ec08",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/cli-args.test.ts": {
     "hash": "2bb511f45183",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/cli-report.test.ts": {
     "hash": "586b8d89599f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/closed-hinges.test.ts": {
     "hash": "4197e7a2777d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
     "hash": "b59c82694706",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/construction-sets.test.ts": {
     "hash": "80875807ed43",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/context-report.test.ts": {
     "hash": "89089f6c184f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/discourse-hook-rulings.test.ts": {
     "hash": "968f1543c6d0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/discourse-slots.test.ts": {
     "hash": "6690f59448c5",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/enforce-act.test.ts": {
     "hash": "c3b5983c1bfe",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/enforce-bind-rows.test.ts": {
     "hash": "7bcbf8f136b4",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/enforce-count.test.ts": {
     "hash": "ae1cbd0ce84c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/enforce-failure.test.ts": {
     "hash": "114ca10876f2",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
     "hash": "5b5daf0403f6",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/fail-loudly.test.ts": {
     "hash": "b226325a2bf0",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/gloss-inverse.test.ts": {
     "hash": "8590596670a4",
     "reads": [
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/gloss-leaf-greeting-special.test.ts": {
     "hash": "432d119bb3f8",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/holder-rulings.test.ts": {
     "hash": "ec7357031200",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/inspect.test.ts": {
     "hash": "b8e4922d96a5",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
     "hash": "b0d8f1152a40",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/lexicon-check.test.ts": {
     "hash": "af0fd41871c3",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/llm-prompt.test.ts": {
     "hash": "15db981bc75d",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/morph-gloss-labels.test.ts": {
     "hash": "3e9bec85f56c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
     "hash": "729327c8d9e4",
     "reads": [
-      "docs/meta/glosses.md"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/meta/glosses.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/number-body.test.ts": {
     "hash": "3ec2c82d8692",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/numeric-rows.test.ts": {
     "hash": "3f44dd6001ae",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/overlay-grade.test.ts": {
     "hash": "ebfb899df064",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/parse.test.ts": {
     "hash": "9ddf57bcd2cb",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/resolve.test.ts": {
     "hash": "2f996615920b",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
     "hash": "456b4ffae7d4",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/scope-rows.test.ts": {
     "hash": "4d9fbc6fe0ab",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/scope.test.ts": {
     "hash": "0960a5094966",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/sentence-parser.test.ts": {
     "hash": "0babfe5fe147",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/series.test.ts": {
     "hash": "9fc6357898e8",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/slot-match.test.ts": {
     "hash": "44c4ecedf40e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/tokens.test.ts": {
     "hash": "850f9bfe0be8",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/try-parse.test.ts": {
     "hash": "0b3f65fe1e3c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/word-shape-rows.test.ts": {
     "hash": "6a95e8559184",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/word-shape.test.ts": {
     "hash": "ffb8f02e6bea",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/parse/word.test.ts": {
     "hash": "370d541b7827",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/place-root.test.ts": {
     "hash": "29bf13e7aa64",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/act-and-denial.test.ts": {
     "hash": "95bd35691617",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/body-framed-early.test.ts": {
     "hash": "18ab05333e5b",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/body-front.test.ts": {
     "hash": "e70eede76bea",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/body-grounds.test.ts": {
     "hash": "32f77ff2d6b4",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/body-order.test.ts": {
     "hash": "f1dd0f2bf8f3",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/body-pieces.test.ts": {
     "hash": "8d3fa16097cf",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/body-stand-in.test.ts": {
     "hash": "1ae474fc1471",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/claim.test.ts": {
     "hash": "abcdc3f5f2bd",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/clause-join.test.ts": {
     "hash": "7d106adeabce",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-adverb.test.ts": {
     "hash": "dee02c0525be",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-aside.test.ts": {
     "hash": "66723078cf6d",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-g-span.test.ts": {
     "hash": "8c414aba4141",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-island.test.ts": {
     "hash": "95971a96df11",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-likeness.test.ts": {
     "hash": "9a0dbfdba01b",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-place.test.ts": {
     "hash": "e84d0f3526c3",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-range.test.ts": {
     "hash": "2b2d43612d2f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/details-relation.test.ts": {
     "hash": "39760813610f",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/existence.test.ts": {
     "hash": "43ad97f852ea",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-binder.test.ts": {
     "hash": "1a1724e0e5d1",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-hinge.test.ts": {
     "hash": "7927c9b1c256",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-number.test.ts": {
     "hash": "1a1afb4b55ab",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-occasion.test.ts": {
     "hash": "d5ea3358750d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-phasal.test.ts": {
     "hash": "3a5f1450d2f8",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-sake.test.ts": {
     "hash": "7493aa815498",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-say.test.ts": {
     "hash": "affc52950e8b",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-span.test.ts": {
     "hash": "3aa68e4a8eff",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-stance.test.ts": {
     "hash": "3b2879a14816",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/frames-standalone-join.test.ts": {
     "hash": "98ea73943060",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/gaps.test.ts": {
     "hash": "896bb7395b7a",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/grounds-offset.test.ts": {
     "hash": "6a1a745813b3",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/link-entries.test.ts": {
     "hash": "11c09b7b9eea",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/link-grounds.test.ts": {
     "hash": "825389320a87",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/link-linker.test.ts": {
     "hash": "b965d81c0559",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/link-stand-in.test.ts": {
     "hash": "8542d9d8e67a",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/link-verb-shared.test.ts": {
     "hash": "821bd693686f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/meaning.test.ts": {
     "hash": "e2ef77560a86",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "src/realize/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/numbers-and-literals.test.ts": {
     "hash": "b5d3c1597748",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/numbers-digitless.test.ts": {
     "hash": "d1de3e994951",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/numbers-plural.test.ts": {
     "hash": "dcbcb37df21e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/realize-fns.test.ts": {
     "hash": "8a913df4ce01",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/realize-turn.test.ts": {
     "hash": "922775bd051a",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/replies.test.ts": {
     "hash": "072b66968ad7",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/residue-clause-lateral.test.ts": {
     "hash": "f7ab15074cfc",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/residue-hinge-scale.test.ts": {
     "hash": "b9216e698a5d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/residue-linkers.test.ts": {
     "hash": "c7c55d998929",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/residue-relation-order.test.ts": {
     "hash": "a40a3d3268f1",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/residue-resume-gloss.test.ts": {
     "hash": "b6fa4622d1bf",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/residue.test.ts": {
     "hash": "761ee0a3ed31",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/rows.test.ts": {
     "hash": "ae0ed9bad5c2",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/tables.test.ts": {
     "hash": "2933b8fdf41e",
-    "reads": []
+    "reads": [
+      "src/interpret/match.ts",
+      "src/interpret/numeric-kind.ts",
+      "src/interpret/reply.ts",
+      "src/parse/",
+      "src/realize/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-asked-degree.test.ts": {
     "hash": "069f158d144c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-bar.test.ts": {
     "hash": "baa875549482",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-blank.test.ts": {
     "hash": "705effef242c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-list.test.ts": {
     "hash": "e81c3eb44798",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-literal.test.ts": {
     "hash": "7f8be9d0e1ad",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-loan-predicate.test.ts": {
     "hash": "9f1ea6cbd100",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-number.test.ts": {
     "hash": "451736d7ca6e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-pronoun.test.ts": {
     "hash": "4f671b152b46",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-quote.test.ts": {
     "hash": "553747809175",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-special.test.ts": {
     "hash": "c21d320382e5",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-stand-in.test.ts": {
     "hash": "1f2fa12e4117",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/terms-thing.test.ts": {
     "hash": "5469536d87e1",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/unpicked.test.ts": {
     "hash": "0a2317f41453",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/variants-genitive.test.ts": {
     "hash": "68681a0a8545",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/realize/variants-scale.test.ts": {
     "hash": "0919dee597bf",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/regloss.test.ts": {
     "hash": "51992abbf502",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/comments.test.ts": {
     "hash": "f8aa58e959e9",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/derived.test.ts": {
     "hash": "4e43ad642e50",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/drift.test.ts": {
     "hash": "255900669c4c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/fixtures.test.ts": {
     "hash": "ee52e2614b92",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/initials.test.ts": {
     "hash": "97f462f69029",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/lexicon.test.ts": {
     "hash": "2796e1c5dd30",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
     "hash": "a1e2735fab56",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/tokens.test.ts": {
     "hash": "34dcbaf5f186",
     "reads": [
-      "docs/"
-    ]
+      "docs/",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/retie/unreadable.test.ts": {
     "hash": "a8f13fc7a569",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/root-tails.test.ts": {
     "hash": "6729948036c5",
-    "reads": []
+    "reads": [
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/round-trip/fields.test.ts": {
     "hash": "760a4a8d9bf2",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/round-trip/prefer-witnesses.test.ts": {
     "hash": "a36f4c659d4e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/round-trip/round-trip-ratchet.test.ts": {
     "hash": "a4109baa46d5",
     "reads": [
-      "docs/grammar",
-      "docs/grammar/"
-    ]
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "src/round-trip/round-trip-ratchet-notes.tsv",
+      "src/round-trip/round-trip-ratchet-ok.txt",
+      "src/round-trip/round-trip-ratchet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
     "hash": "f808c860a79e",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/round-trip/variants.test.ts": {
     "hash": "6629a81506e4",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/sound-names.test.ts": {
     "hash": "006609a9c6f6",
     "reads": [
+      "data/sound-names.csv",
       "docs/grammar/beginner/numbers.md",
-      "docs/grammar/intermediate/letter-names.md"
-    ]
+      "docs/grammar/intermediate/letter-names.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/check-evidence.test.ts": {
     "hash": "642b31a69a1f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/check-evidence-channel.spec.ab",
+      "src/spec/fixtures/check-evidence-question.spec.ab",
+      "src/spec/fixtures/check-evidence-thin.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/check-form.test.ts": {
     "hash": "8836ab3b705d",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/check-form-incomplete.spec.ab",
+      "src/spec/fixtures/check-form-name-before-glossary.spec.ab",
+      "src/spec/fixtures/check-form-unparsed.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/check-frames.test.ts": {
     "hash": "26b786660694",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/check-frames-assumed-consent.spec.ab",
+      "src/spec/fixtures/check-frames-open-list.spec.ab",
+      "src/spec/fixtures/check-frames-revisable.spec.ab",
+      "src/spec/fixtures/check-frames-sketch.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/check-solve.test.ts": {
     "hash": "3a920025eef7",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/check-solve-clash.spec.ab",
+      "src/spec/fixtures/check-solve-left.spec.ab",
+      "src/spec/fixtures/check-solve-tension.spec.ab",
+      "src/spec/fixtures/check-solve-unsettled.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/check.test.ts": {
     "hash": "2e86c43ea23c",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/lending.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/cli.test.ts": {
     "hash": "bf9e9ec17395",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/ir.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/file.test.ts": {
     "hash": "0a8cf718e1af",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/ir.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/ir.test.ts": {
     "hash": "a831384d9b7f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/ir.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/prompt.test.ts": {
     "hash": "4b2d204e8dcc",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/ir.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/readback.test.ts": {
     "hash": "db87a991c375",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/readback-allowed.spec.ab",
+      "src/spec/fixtures/readback-dropped.spec.ab",
+      "src/spec/fixtures/readback-extra.spec.ab",
+      "src/spec/fixtures/readback-faithful.spec.ab",
+      "src/spec/fixtures/readback-spec.spec.ab",
+      "src/spec/fixtures/readback-twin-spec.spec.ab",
+      "src/spec/fixtures/readback-twin.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/spec/render.test.ts": {
     "hash": "6b996666500f",
-    "reads": []
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/spec/fixtures/ir.spec.ab",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/tmp-paths.test.ts": {
     "hash": "f8a263578978",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/tts/numbers.test.ts": {
     "hash": "d6742b62ecd1",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/tts/phonemes.test.ts": {
     "hash": "38a7a099f8bf",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/tts/plan.test.ts": {
     "hash": "bf08c96100f0",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/tts/spans.test.ts": {
     "hash": "7476fa579e83",
-    "reads": []
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/vowel-pitch.test.ts": {
     "hash": "b1a1419576a7",
     "reads": [
-      "docs/grammar/intermediate/letter-names.md"
-    ]
+      "docs/grammar/intermediate/letter-names.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/word-converter.test.ts": {
     "hash": "44e92e7f3221",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "src/wordnet.test.ts": {
     "hash": "0f4873dfe1ce",
-    "reads": []
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
   }
 }
