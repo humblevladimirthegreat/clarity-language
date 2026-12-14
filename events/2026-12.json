@@ -28473,5 +28473,77 @@
       "id": "hygiene-no-unused-locals",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T17:48:51.989Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1610,
+    "subject": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:48:52.025Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:48:52.017Z",
+      "id": "hygiene-no-unused-locals",
+      "kind": "session-landing-begun",
+      "main": "21a22ba197016ac1cd357ee3e05b29639286834c",
+      "step": "pushed",
+      "tip": "b1c64071780fb5b833245318e367214e36062f99"
+    },
+    "seq": 1611,
+    "subject": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:48:52.376Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1612,
+    "subject": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:48:52.578Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1613,
+    "subject": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:48:52.606Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "session-ended"
+    },
+    "seq": 1614,
+    "subject": {
+      "id": "hygiene-no-unused-locals",
+      "kind": "story"
+    }
   }
 ]

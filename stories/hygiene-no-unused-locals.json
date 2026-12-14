@@ -41,23 +41,6 @@
     "takenUp": "2026-12-14T17:27:58.563Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-14T17:27:58.563Z",
-    "landingBegun": {
-      "at": "2026-12-14T17:46:56.694Z",
-      "main": "50962c6140d8db9595b9e95a8b7c5ad331ace346",
-      "step": "merged",
-      "tip": "b1c64071780fb5b833245318e367214e36062f99"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 96
-    },
-    "sessions": [
-      "ecb45c9a-2252-406d-a5e4-c85559a667ac"
-    ],
-    "worktree": ".claude/worktrees/hygiene-no-unused-locals"
-  },
   "skipRetro": false,
   "staged": {}
 }
