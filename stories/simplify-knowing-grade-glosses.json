@@ -45,23 +45,6 @@
     "by": "agent",
     "value": 1
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T16:26:52.682Z",
-    "landingBegun": {
-      "at": "2026-12-14T16:42:30.554Z",
-      "main": "4ea827a6f70bbc6b4fca5e820edfaf95d0581563",
-      "step": "merged",
-      "tip": "8241bf3795108cf99543d71c0ee1eebd196e89eb"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 95
-    },
-    "sessions": [
-      "15daab32-386a-44ca-a1c9-4b168a97ac8a"
-    ],
-    "worktree": ".claude/worktrees/simplify-knowing-grade-glosses"
-  },
   "skipRetro": false,
   "staged": {}
 }

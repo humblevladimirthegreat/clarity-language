@@ -26926,5 +26926,77 @@
       "id": "simplify-knowing-grade-glosses",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T16:44:20.387Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1519,
+    "subject": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:44:20.461Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:44:20.453Z",
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "session-landing-begun",
+      "main": "f8109400bcabd19d1b7f12bda800c3f2e7d34f87",
+      "step": "pushed",
+      "tip": "8241bf3795108cf99543d71c0ee1eebd196e89eb"
+    },
+    "seq": 1520,
+    "subject": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:44:21.197Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1521,
+    "subject": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:44:21.630Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1522,
+    "subject": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:44:21.691Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "session-ended"
+    },
+    "seq": 1523,
+    "subject": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "story"
+    }
   }
 ]
