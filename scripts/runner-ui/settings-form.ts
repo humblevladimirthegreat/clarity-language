@@ -10,7 +10,7 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "fableOverride", "haltOnPark", "stopAt"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "fableOverride", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "owner", "checker"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or a select) and whether it is checked (the checkbox). */
@@ -31,7 +31,15 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
   switch (field) {
     case "ceiling":
     case "stories":
+    case "phaseCap":
+    case "contextThreshold":
       return { [field]: numberOrNull(input.value) };
+    case "owner":
+    case "checker": {
+      // A `MODEL/EFFORT` word, which the server reads; empty is the default.
+      const text = input.value.trim();
+      return { [field]: text === "" ? null : text };
+    }
     case "parallel":
       return { parallel: Number(input.value) };
     case "prioritize":
@@ -68,12 +76,24 @@ function stopAtText(value: unknown, now: Date): string {
   return `${two(at.getHours())}:${two(at.getMinutes())}`;
 }
 
+/** An `owner` or `checker` key as its input shows it: `MODEL/EFFORT` while set, else empty (the default). */
+function agentText(value: unknown): string {
+  if (typeof value !== "object" || value === null) return "";
+  const { model, effort } = value as { model?: unknown; effort?: unknown };
+  return typeof model === "string" && typeof effort === "string" ? `${model}/${effort}` : "";
+}
+
 /** What `field`'s input shows for the server's `settings` (null when the file is missing or refused). */
 function shown(field: SettingsField, settings: Record<string, unknown> | null, now: Date): InputState {
   switch (field) {
     case "ceiling":
     case "stories":
+    case "phaseCap":
+    case "contextThreshold":
       return { value: runKeyText(settings?.[field]), checked: false };
+    case "owner":
+    case "checker":
+      return { value: agentText(settings?.[field]), checked: false };
     case "parallel":
       return { value: String(settings?.["parallel"] ?? 1), checked: false };
     case "prioritize":

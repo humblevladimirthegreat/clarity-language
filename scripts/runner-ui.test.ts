@@ -29,6 +29,7 @@ import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
+import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
@@ -195,6 +196,9 @@ describe("runner-ui server", () => {
     const all = { ...asked, parallel: 3, skipRetro: true, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
     assert.deepEqual(storedSettings(root), all, "each key alone keeps the others");
     assert.match(await post({ prioritize: null }), /prioritize priority \(default\)$/);
+    assert.match(await post({ owner: " opus/high ", phaseCap: 3 }), /set phaseCap and owner: phaseCap 3, owner opus\/high$/);
+    assert.deepEqual([storedSettings(root)!.owner, storedSettings(root)!.phaseCap], [{ model: "opus", effort: "high" }, 3], "a MODEL/EFFORT word is stored as its model and effort");
+    assert.match(await post({ owner: "", phaseCap: null }), /phaseCap 6 \(default\), owner \S+ \(default\)$/);
     await post({ stories: null, stopAt: null, skipRetro: false, fableOverride: false });
     assert.deepEqual(storedSettings(root), { ...all, prioritize: null, stories: null, stopAt: null, skipRetro: false, fableOverride: false }, "null clears a key");
   });
@@ -214,6 +218,8 @@ describe("runner-ui server", () => {
       const got = await send("POST", "/api/control/settings", JSON.stringify(body));
       assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 409, ok: false, message: `the runner's settings: settings-set refused: ${why}` });
     }
+    const agent = await send("POST", "/api/control/settings", JSON.stringify({ checker: "opus", ceiling: 70 }));
+    assert.deepEqual({ status: agent.status, ...JSON.parse(agent.text) }, { status: 409, ok: false, message: "runner-ui: checker must be MODEL/EFFORT, such as opus/high, or empty for the default" });
     assert.deepEqual(storedSettings(root), before);
   });
 
@@ -413,6 +419,19 @@ describe("runner-ui server", () => {
       assert.deepEqual({ status: refused.status, ...JSON.parse(refused.text) }, { status: 409, ok: false, message: refusal.out });
     }
     assert.deepEqual([cloudCancels, releases, cloudLaunches], [["lone", "lone"], ["lone", "lone"], []]);
+  });
+
+  it("refuses a story move or flag with 400 for a bad body, and 404 for a missing story, committing nothing", async () => {
+    const post = async (path: string, body: unknown): Promise<number> => (await send("POST", `/api/control/${path}`, JSON.stringify(body))).status;
+    const bad = [
+      await post("move-story", { id: "../x", epic: null }),
+      await post("move-story", { id: "lone" }),
+      await post("move-story", { id: "lone", epic: "../e" }),
+      await post("story-flag", { id: "lone", flag: "size", on: true }),
+      await post("story-flag", { id: "lone", flag: "global", on: "yes" }),
+    ];
+    assert.deepEqual(bad, [400, 400, 400, 400, 400]);
+    assert.deepEqual([await post("move-story", { id: "missing", epic: null }), await post("story-flag", { id: "missing", flag: "global", on: true })], [404, 404]);
   });
 
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
@@ -649,6 +668,25 @@ describe("runner-ui server, on recorded git", () => {
     assert.deepEqual(epic?.refill && [epic.refill.open, epic.refill.refusal], [id, `open refill ${id}`]);
     const story = items.find((item) => item.name === id);
     assert.deepEqual([story?.kind, story?.priority], ["story", null]);
+  });
+
+  it("moves a story and sets its flags, committing its file alone, keeping the areas it took from the epic it leaves, and refuses a taken-up story or an epic not READY", async () => {
+    const r = (await replayAsync(SCENES, "storyEdit")).result;
+    const rel = `${STORIES_DIR}/mover.md`;
+    const front = (text: string): unknown => JSON.parse(/^---\n([\s\S]*?)\n---\n/.exec(text)![1]!);
+    assert.deepEqual(r.movedCalls, [`ls-files -s -z -- ${rel}`, `add --all -- ${rel}`, `commit --only --quiet -m mover: moved into epic b.md from the runner UI -- ${rel}`, "rev-parse HEAD"]);
+    assert.deepEqual(front(r.movedText), { epic: "b.md", after: [], related: [], size: null, defer_until: null, areas: ["tooling"] });
+    assert.equal(r.again.message, "runner-ui: mover is already in epic b.md; nothing to change");
+    assert.deepEqual([r.madeLone.status, front(r.loneText)], [200, { epic: null, after: [], related: [], size: null, defer_until: null, areas: ["tooling"] }]);
+    assert.deepEqual(r.refused, [
+      { status: 409, ok: false, message: "runner-ui: story taken is running: only a story the runner has not taken up moves" },
+      { status: 409, ok: false, message: "runner-ui: epic c.md is not READY: a story moves only into a ready epic" },
+      { status: 404, ok: false, message: "runner-ui: no epic named gone.md" },
+    ]);
+    assert.equal((front(r.flagText) as { global?: boolean }).global, true);
+    assert.equal(r.flagAgain.message, "runner-ui: solo's global is already on; nothing to change");
+    assert.deepEqual(front(r.offText), { epic: null, after: [], related: [], size: null, defer_until: null, areas: ["learner"] }, "a cleared flag is left out");
+    assert.deepEqual(r.commits, ["mover: moved into epic b.md from the runner UI", "mover: made a lone story from the runner UI", "solo: global on from the runner UI", "solo: global off from the runner UI"]);
   });
 
   it("answers a decide in each body shape as ui and commits once for each, and a second answer to a decision adds no commit", async () => {
@@ -1041,6 +1079,24 @@ describe("runner-ui page", () => {
     assert.equal(buildInSessionPrompt("lone"), "Build story `lone` in session");
   });
 
+  it("gives a story's flag buttons, each pressed while set and posting the other value, and the places it can move to", () => {
+    const flags = flagActions({ id: "s", global: true, reload: false, cloudSafe: true });
+    assert.deepEqual(flags.map((f) => [f.text, f.on, f.body]), [
+      ["Global", true, { id: "s", flag: "global", on: false }],
+      ["Reload after", false, { id: "s", flag: "reload", on: true }],
+      ["Cloud-safe", true, { id: "s", flag: "cloud", on: false }],
+    ]);
+    const todo = { status: "todo", cloud: null };
+    const free = { elsewhere: false, refill: false };
+    assert.deepEqual(moveTargets(todo, "a.md", ["a.md", "b.md"], free), [{ epic: null, label: "lone story" }, { epic: "b.md", label: "b.md" }]);
+    assert.deepEqual(moveTargets(todo, null, ["a.md"], free), [{ epic: "a.md", label: "a.md" }], "a lone story is offered no lone story");
+    assert.deepEqual(
+      [moveTargets({ status: "planned", cloud: null }, null, ["a.md"], free), moveTargets({ status: "todo", cloud: "held" }, null, ["a.md"], free), moveTargets(todo, null, ["a.md"], { ...free, elsewhere: true }), moveTargets(todo, null, ["a.md"], { ...free, refill: true })],
+      [[], [], [], []],
+      "a story taken up, in the cloud, in a slot or claimed, or a refill story does not move",
+    );
+  });
+
   /** An input holding `value`, checked or not. */
   const typed = (value: string, checked = false): InputState => ({ value, checked });
 
@@ -1053,6 +1109,9 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
+    assert.deepEqual(settingsBody("phaseCap", typed("4")), { phaseCap: 4 });
+    assert.deepEqual(settingsBody("owner", typed(" opus/high ")), { owner: "opus/high" });
+    assert.deepEqual(settingsBody("checker", typed("")), { checker: null }, "an emptied agent is the default");
     const now = new Date(2026, 11, 8, 12, 0);
     assert.deepEqual(settingsBody("stopAt", typed("18:00"), now), { stopAt: new Date(2026, 11, 8, 18, 0).toISOString() }, "a time still ahead is today's");
     assert.deepEqual(settingsBody("stopAt", typed("07:30"), now), { stopAt: new Date(2026, 11, 9, 7, 30).toISOString() }, "a time already passed is tomorrow's");
@@ -1072,9 +1131,14 @@ describe("runner-ui page", () => {
       fableOverride: typed("", true),
       haltOnPark: typed(""),
       stopAt: typed(""),
+      phaseCap: typed(""),
+      contextThreshold: typed(""),
+      owner: typed(""),
+      checker: typed(""),
     });
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["stories", "parallel", "prioritize", "skipRetro", "fableOverride", "haltOnPark", "stopAt"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], SETTINGS_FIELDS.filter((f) => f !== "ceiling"), "the input being edited is left alone, the others refresh");
+    assert.deepEqual(refreshedInputs({ ...settings, owner: { model: "opus", effort: "high" } }, new Set(["ceiling"] as const)).get("owner"), typed("opus/high"), "an agent shows as MODEL/EFFORT");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
     const none = refreshedInputs(null, new Set());

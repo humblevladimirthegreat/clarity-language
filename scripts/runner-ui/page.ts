@@ -1,8 +1,8 @@
 /**
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
  * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
- * it polls `/api/status` every 3 s and `/api/backlog` every 15 s (and `/api/live` every 3 s while the **Live log** part
- * is open), and writes through
+ * it polls `/api/status` every 3 s and `/api/backlog` every 15 s (and `/api/live` every 3 s while a slot card's
+ * **Live log** fold is open), and writes through
  * `POST /api/control/*`, a priority input in the backlog included
  * (a poll waits while one has focus). The story viewer reads `/api/story` when a
  * story is opened and again with each backlog poll. The DOM is built with `textContent`, never
@@ -22,7 +22,7 @@ import { setCollapsed, epicNames, pollBacklog } from "./backlog-panel.ts";
 import { storyClose, openStory, pollStory } from "./story-viewer.ts";
 import { lastStatus, pollStatus } from "./status-panel.ts";
 import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, commandForm, commandInput, commandClear, stopAfterMark, startButton, resumeButton } from "./controls.ts";
-import { liveLog, pollLive } from "./live-log-panel.ts";
+import { pollLive } from "./live-log-panel.ts";
 import { post, stamp } from "./server.ts";
 
 // ---- Backlog ----
@@ -87,10 +87,6 @@ resumeButton.addEventListener("click", () => {
   const ids = lastStatus.stops.map((stop) => stop.id).join(", ");
   if (confirm(`Resume the runner (stopped: ${ids})?`)) void post("resume", {});
 });
-
-// ---- Live log ----
-
-liveLog.addEventListener("toggle", () => void pollLive());
 
 // ---- Polling ----
 

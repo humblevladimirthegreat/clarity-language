@@ -1,8 +1,8 @@
 /**
- * The runner UI page's controls: the settings inputs, the stop, reload and stop-after buttons, Start and Resume, and the
- * **At next reload** command, refreshed from each status poll; `page.ts` wires their events.
+ * The runner UI page's controls: the settings inputs (the checkboxes and the standing keys a run seldom changes folded
+ * under **Show more**), the stop, reload and stop-after buttons, Start and Resume, and the **At next reload** command,
+ * refreshed from each status poll; `page.ts` wires their events.
  */
-import { stopAtLabel } from "../lib/runner-stops.ts";
 import { statusStopNotes } from "./status-panel.ts";
 import { byId, press } from "./dom.ts";
 import { type RunnerStatus, post } from "./server.ts";
@@ -19,7 +19,10 @@ const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const fableOverrideInput = byId<HTMLInputElement>("fable-override");
 const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
 const stopAtInput = byId<HTMLInputElement>("stop-at");
-const stopAtShown = byId<HTMLSpanElement>("stop-at-label");
+const phaseCapInput = byId<HTMLInputElement>("phase-cap");
+const contextThresholdInput = byId<HTMLInputElement>("context-threshold");
+const ownerInput = byId<HTMLInputElement>("owner");
+const checkerInput = byId<HTMLInputElement>("checker");
 export const startButton = byId<HTMLButtonElement>("start");
 export const resumeButton = byId<HTMLButtonElement>("resume");
 export const reloadButton = byId<HTMLButtonElement>("reload");
@@ -36,6 +39,10 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   fableOverride: fableOverrideInput,
   haltOnPark: haltOnParkInput,
   stopAt: stopAtInput,
+  phaseCap: phaseCapInput,
+  contextThreshold: contextThresholdInput,
+  owner: ownerInput,
+  checker: checkerInput,
 };
 
 /**
@@ -46,7 +53,7 @@ export const typing = new Set<SettingsField>();
 
 const pending = new Set<SettingsField>();
 
-/** The controls as the status gives them: each settings input not being edited, the stop and reload buttons' pressed state, Start and Resume, the `stopAt` and `stopAfter` notes, and the **At next reload** part. */
+/** The controls as the status gives them: each settings input not being edited, the stop and reload buttons' pressed state, Start and Resume, the `stopAfter` note, and the **At next reload** part. */
 export function renderControls(status: RunnerStatus): void {
   renderReloadCommand(status.reloadCommand);
   startButton.hidden = status.running;
@@ -60,9 +67,6 @@ export function renderControls(status: RunnerStatus): void {
   stopAfterMark.textContent = note ?? "";
   stopAfterMark.dataset["story"] = stopAfter ?? "";
   stopAfterMark.title = stopAfter === null ? "" : `Press to clear the stop after ${stopAfter}, so new stories start again`;
-  // Beside the time picker, the day and time its `stopAt` resolved to; empty while unset.
-  const stopAt = status.settings?.["stopAt"];
-  stopAtShown.textContent = typeof stopAt === "string" ? stopAtLabel(stopAt, new Date()) : "";
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
     if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = state.checked;

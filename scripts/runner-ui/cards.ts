@@ -12,6 +12,7 @@ import type { CardRow } from "./card-row.ts";
 import { cloudRows, cloudCardAction, cancelAction, cloudStep, cloudAction, type CloudAction } from "./cloud-view.ts";
 import { type Child, cardText, el, toneClass, fields, stageBadge, badge, press } from "./dom.ts";
 import { sessionBuildRows, releaseAction, sessionBuildStage, buildInSessionShown, buildInSessionPrompt, BUILD_IN_SESSION, SESSION_BADGE } from "./session-build-view.ts";
+import { liveLogFor } from "./live-log-panel.ts";
 import type { LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
@@ -152,8 +153,8 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 }
 
 /**
- * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold; a slot that
- * `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
+ * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, and last its
+ * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
  * labelled `off slot`. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
  * last one card per idle story, labelled `no slot`.
  */
@@ -173,7 +174,10 @@ export function slotCards(status: RunnerStatus): HTMLElement {
       box.append(el("div", "slot free", el("div", "slot-head", label, el("span", "muted", "free"))));
       continue;
     }
-    box.append(storyCard(slot, label, false, true));
+    // A story in a slot has a session to follow: its card folds its live log.
+    const card = storyCard(slot, label, false, true);
+    card.append(liveLogFor(slot.id));
+    box.append(card);
   }
   for (const held of status.held ?? []) box.append(storyCard(held, el("span", "slot-label", "off slot"), false, true));
   box.append(...next, ...idle);

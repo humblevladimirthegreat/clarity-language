@@ -2,8 +2,8 @@
  * The git scenes of the runner UI's server (`createRunnerUi`, `scripts/runner-ui.ts`; `scripts/runner-ui.test.ts`)
  * (`git-scene.ts`): each starts the server on the scene's folder with the scene's git, sends a case's requests and
  * closes it. Outside a repo, the status asks git for the main checkout and the backup refs, and the doctor asks it too:
- * each status case is built there in turn. In a new repo, a claimed story's view asks for its run branch; a refill and
- * a decision answer commit their file.
+ * each status case is built there in turn. In a new repo, a claimed story's view asks for its run branch; a refill, a
+ * decision answer, a story's move and a story's flag commit their file.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
@@ -330,6 +330,43 @@ export const SCENES = defineScenes("runner-ui", {
         const bad = [(await refill("../x")).status, (await refill(3)).status];
         const commits = commitsIn(s.calls);
         return { first, written, firstCalls, second, plain, bad, commits, backlog: await json(s.send("GET", "/api/backlog")) };
+      } finally {
+        await s.close();
+        forgetStore(c.root);
+      }
+    },
+  },
+  /**
+   * A repo with one commit: a story moved out of an epic whose areas it takes into another, again (no commit), then made a
+   * lone story; moves refused for a story the runner has taken up, an epic not READY and a missing epic; a flag set,
+   * set again (no commit) and cleared.
+   */
+  storyEdit: {
+    repo: { files: { "README.md": "A repo.\n" } },
+    ignore: [TMP],
+    run: async (c) => {
+      const root = mainCheckout(c.root);
+      mkdirSync(join(root, EPICS_DIR), { recursive: true });
+      writeFileSync(join(root, EPICS_DIR, "a.md"), "# A\n\n**Status:** READY\n**Areas:** `tooling`\n\n## Stories\n");
+      writeFileSync(join(root, EPICS_DIR, "b.md"), "# B\n\n**Status:** READY\n**Areas:** `engine`\n\n## Stories\n");
+      writeFileSync(join(root, EPICS_DIR, "c.md"), "# C\n\n**Status:** REFINING\n\n## Stories\n");
+      const part = (id: string, status: Story["status"]): Story => ({ ...lone(id), epic: "a.md", status });
+      putIn(root, [part("mover", "todo"), part("taken", "running"), { ...lone("solo"), areas: ["learner"] }], { taken: { phases: ["1"], phase: "1" } });
+      const s = await serve(root, c.git);
+      try {
+        const post = async (path: string, body: unknown) => reply(await s.send("POST", `/api/control/${path}`, JSON.stringify(body)));
+        const text = (id: string): string => readFileSync(join(root, STORIES_DIR, `${id}.md`), "utf8");
+        const moved = await post("move-story", { id: "mover", epic: "b.md" });
+        const movedText = text("mover");
+        const movedCalls = [...s.calls];
+        const again = await post("move-story", { id: "mover", epic: "b" });
+        const madeLone = await post("move-story", { id: "mover", epic: null });
+        const refused = [await post("move-story", { id: "taken", epic: "b.md" }), await post("move-story", { id: "solo", epic: "c.md" }), await post("move-story", { id: "solo", epic: "gone.md" })];
+        const flagOn = await post("story-flag", { id: "solo", flag: "global", on: true });
+        const flagText = text("solo");
+        const flagAgain = await post("story-flag", { id: "solo", flag: "global", on: true });
+        const flagOff = await post("story-flag", { id: "solo", flag: "global", on: false });
+        return { moved, movedText, movedCalls, again, madeLone, refused, flagOn, flagText, flagAgain, flagOff, loneText: text("mover"), offText: text("solo"), commits: commitsIn(s.calls) };
       } finally {
         await s.close();
         forgetStore(c.root);

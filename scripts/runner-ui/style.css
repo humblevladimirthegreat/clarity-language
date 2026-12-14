@@ -425,12 +425,60 @@ input.priority::placeholder {
   color: var(--muted);
 }
 
-/* A backlog story's buttons (cloud, Skip retro, Stop after), in the cell after its status. */
-.story-actions-cell {
+/* The settings a run seldom changes, folded under the controls' last row. */
+.more-settings > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+.more-settings[open] > summary {
+  margin-bottom: 0.4rem;
+}
+
+.more-settings .control-row + .control-row {
+  margin-top: 0.4rem;
+}
+
+/* An owner or checker setting, MODEL/EFFORT. */
+input.agent {
+  width: 9ch;
+}
+
+/* A backlog story's menu toggle, at the right end of its first line, after its areas when it has them. */
+button.menu-toggle {
+  flex: none;
+  margin-left: auto;
+  padding: 0 0.45rem;
+  line-height: 1.2;
+}
+
+.badge.area + button.menu-toggle {
+  margin-left: 0;
+}
+
+button.menu-toggle[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--strong);
+}
+
+/* A story's open menu: its actions on a line of their own under its first line. */
+.story-menu {
   display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  margin: 0.25rem 0 0.1rem;
+  padding: 0.35rem 0.45rem;
+  background: var(--raised);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+
+select.move-to {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.3rem;
 }
 
 .buttons.tight {
@@ -813,15 +861,16 @@ input.decision-input {
   padding: 0.05rem 0.3rem;
 }
 
-/* The live log: a collapsible part under the reload command; each slot's session heads its last turns, one clipped line
-   a turn, tool calls in the accent and results muted, the list scrolling on its own. */
-#live-log > summary {
+/* A slot card's live log: a fold at the card's foot; its session heads its last turns, one clipped line a turn, tool
+   calls in the accent and results muted, the list scrolling on its own. */
+details.live-log > summary {
   cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
-#live-log > summary h2 {
-  display: inline;
-  margin: 0;
+details.live-log .live-body > p {
+  margin: 0.25rem 0 0;
 }
 
 .live-head {

@@ -9,6 +9,7 @@ import { editingIn } from "./parks.ts";
 import { slotCards, cloudCard, sessionBuildCard } from "./cards.ts";
 import { renderControls } from "./controls.ts";
 import { byId, type Child, el, fields } from "./dom.ts";
+import { placeLiveScroll } from "./live-log-panel.ts";
 import { liveStories } from "./live-stories.ts";
 import { type RunnerStatus, type RunnerSlot, getJson, showStatusProblem } from "./server.ts";
 import { reloadText, unitsText } from "./stage-view.ts";
@@ -50,6 +51,7 @@ export function renderStatus(status: RunnerStatus): void {
   for (const view of status.sessionBuilds) cards.append(sessionBuildCard(view));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
   statusBox.replaceChildren(head, ...doctorBlock(status.doctor), cards, fields([["merged", merged]]));
+  placeLiveScroll();
 }
 
 /**
