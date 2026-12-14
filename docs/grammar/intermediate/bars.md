@@ -27,8 +27,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #bars: 3 construction homes, 2 rejections, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
-- #channel-bars: 3 grammar row cites (src/grammar/)
+- #bars: 3 construction homes, 2 rejections, 1 interpreter class, 1 frame key, 18 grammar row cites (src/grammar/)
+- #channel-bars: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- bars.md
 -->
 
@@ -37,9 +37,9 @@ Inbound links: npm run page-refs -- bars.md
 English *more than planned*, *sleepier than usual*, *enough*, and *too much* compare against what a plan, an expectation, or a need sets, not against another thing. Ageben writes the plan, expectation, or need as a stance word in the place of the second name. There it is the bar: the value you rank against. With a plan word the bar gives *than planned*, with a channel it gives *than usual*, and with a sake word it gives *enough* and *too*.
 
 ### Comparing against a stance (bars) {#bars}
-<!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/` that sets a level (`zazozon dodelx hodaxal doel gral vozedal.` = as many strawberries as possible), in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. One item against one bar: no second name, no second bar. A holder word right before a PLAN or WANT bar is that bar's holder, not a second bar: it covers only that pair and the ranking stays yours (`zazozon theyomalazun thagom zol bral vavurol.` = later than Alazun planned). Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em bluwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
+<!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/` that sets a level (`zazozon dodelx hodaxal doel gral vozedal.` = as many strawberries as possible), in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. The rule: a stance that sets a value, in the second name's place before `zol` / `zuol` / `zoel`, is the bar; it keeps its endings; after the fence it is a clause stance again; one item against one bar: no second name, no second bar. A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*). Owner rule: a bar takes its owner as its stance does on a clause: a holder fused onto a channel bar; a holder word right before a PLAN or WANT bar; a `/b/` right after the bar = the source of REPORTED, the person on a say word, whose cases make a PATTERN, whose stake a sake is; the owner covers only the bar, the ranking stays yours. So a holder word right before a PLAN or WANT bar is no second bar (`zazozon theyomalazun thagom zol bral vavurol.` = later than Alazun planned). Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em bluwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bars | rows d2cbfed1e503 | prose 7bf263817756 | first stamp by agent 2026-12-12
+stamp: #bars | rows d2cbfed1e503 | prose 481cfe38f94a | confirmed by agent 2026-12-14, prose changed
 rows: 8 (src/grammar/sakes/bars.ts)
 family bar | seat body | order text | forms slot:bar/nested
   in a short reply: dropped
@@ -50,7 +50,7 @@ row sentence.zCoordPart.bar | placement | allowed
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
   prefer: realizer barLeaf
-  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars
+  also cites: bars.md#bars, bars.md#bars, bars.md#bars
   accept: zazozon thagom zol bral vavurol.
 row sentence.dCoordPart.bar | placement | allowed
   slot: th|h
@@ -67,7 +67,7 @@ row sentence.bCoordPart.bar | placement | allowed
   accept: zazozon vezuyol balazun thagom bol hral.
 row barKind | predicate | allowed | rejects barKind
   predicate: isBarStance (kept as code)
-  also cites: bars.md#channel-bars
+  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars
   accept: zazozon thagom zol bral vavurol.
   reject: zazozon thomal zol bral vavurol. (barKind)
 row reserved.barKind | predicate | open | rejects barKind
@@ -78,7 +78,7 @@ row reserved.barKind | predicate | open | rejects barKind
   reject: zazozon hwuvul zol bral vavurol. (barKind)
 row barCount | predicate | allowed | rejects barCount
   predicate: enforceBars (kept as code)
-  also cites: bars.md#bars
+  also cites: bars.md#bars, bars.md#bars
   accept: zazozon thagom zol bral vavurol.
   reject: zazozon thagom thubom zol bral vavurol. (barCount)
 row reserved.barCount | predicate | open | rejects barCount
@@ -116,7 +116,13 @@ The same stance word has two readings, and you tell them apart by where it sits.
 >
 > "I plan for Azozon to arrive last."
 
-A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar. A [holder](/holder#naming-a-holder) word right before a PLAN or WANT bar is not a second bar: it makes the bar that person's, and it covers only that pair, so the ranking is still your claim (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*). The bar keeps its own ending.
+The **bar rule** sums up what makes a word a bar. A stance that sets a value, in the second name's place right before `zol`, `zuol` or `zoel`, is the bar. It keeps its own endings, and after the fence it's a stance on the whole sentence again. A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar.
+
+A stance that sets no value can't be a bar. MAY weighs how sure you are, a cause or condition hinge gives a reason, ATTEMPT commits to an act, and a ban or *their call* on a [say word](/permission-consent#say-words) says who may act. None of them fixes a level to rank against.
+
+You can also name a bar's owner, the one whose value it is, and the **owner rule** says how. A bar takes its owner the way its stance does on a clause. A [holder](/holder#naming-a-holder) joined onto a channel bar makes it that person's expectation, and a holder word right before a PLAN or WANT bar makes the plan or the want theirs, as [someone else's plan](/holder#holder-plans-and-motives) does on a clause. A `/b/` word right after the bar names who or what sets it, as that word's `/b/` does on a clause: the source of REPORTED, the person who demands or grants on a say word, the people whose cases make a PATTERN, or whose stake a sake is. The owner covers only the bar, so the ranking is still your claim.
+
+So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*).
 
 The fence can rank an object or a recipient the same way. Its join then starts with that role's letter, `dol` or `bol`, and the scale word follows the join as usual: `gral` for an amount, `hral` for how often.
 
@@ -169,9 +175,9 @@ An [intention adverb](/can-and-cant#intention-adverbs) that sets a level can be 
 **Compare with:** a name before the rank join is someone you rank against (`zazozon zalazun zol guzemel` *Azozon is sleepier than Alazun*). A stance word in that place is the value that stance sets.
 
 ### Channels as comparison bars {#channel-bars}
-<!-- Agent summary: a channel right before the rank join (`zol` / `zuol` / `zoel`) = the comparison's bar: what that channel led you to expect, not how you know the claim (`zazozon thubom zol guzemel.` = sleepier than usual). After the comparison the same word is the claim's channel again (`zazozon zol guzemel thubom.` = the sleepiest, going by the pattern). Bars: `thugem` LIVE *than it looks* (`zanal thugem zol garolem.`), `thevum` MEMORY *than I remember*, `thubom` PATTERN *than usual*, `theyom` CLUES *than calculated*, `thebam` REPORTED *than advertised* / *than the stories say* (`zanal thebam zol garolem.`), `thabem` INTUITION *than I expected* (`zazozon thabem zol guzemel.`). MAY gives no expected value → cannot be a bar. *Than scheduled* = the PLAN bar `thagom`. A holder on the bar = whose expectation you rank against (`zazozon thabemalazun zol guzemel.` = than Alazun expected); it covers only the bar, the ranking is still your claim. -->
+<!-- Agent summary: a channel right before the rank join = the comparison's bar: what that channel led you to expect, not how you know the claim (`zazozon thubom zol guzemel.` = sleepier than usual). After the comparison the same word is the claim's channel again (`zazozon zol guzemel thubom.` = the sleepiest, going by the pattern). Bars: `thugem` LIVE *than it looks* (`zanal thugem zol garolem.`), `thevum` MEMORY *than I remember*, `thubom` PATTERN *than usual*, `theyom` CLUES *than calculated*, `thebam` REPORTED *than advertised* / *than the stories say* (`zanal thebam zol garolem.`), `thabem` INTUITION *than I expected* (`zazozon thabem zol guzemel.`). MAY gives no expected value → cannot be a bar. *Than scheduled* = the PLAN bar `thagom`. A holder on the bar = whose expectation you rank against (`zazozon thabemalazun zol guzemel.` = than Alazun expected); it covers only the bar, the ranking is still your claim. -->
 
-English *sleepier than usual* and *bigger than it looks* compare against an expectation. A channel, the `/th/` stance word that says how you know a claim, can stand for that expectation. Put it right before the rank join (`zol` / `zuol` / `zoel`) as the comparison's [bar](#bars), the value you rank against. The bar is then what that channel led you to expect, not how you know the claim. After the comparison, the same word is the claim's channel again:
+English *sleepier than usual* and *bigger than it looks* compare against an expectation. A channel, the `/th/` stance word that says how you know a claim, sets one: what that channel led you to expect. Right before the rank join, as a comparison's [bar](#bars), the channel stands for that expectation, not for how you know the claim. After the comparison, the same word is the claim's channel again:
 
 > `zazozon thubom zol guzemel.`
 >
@@ -212,9 +218,9 @@ With `thevum` in that place the book is *heavier than I remember*, and with `the
 
 To learn the table, take the rows in the groups you know these channels by. LIVE and MEMORY are the direct channels: what you sense now, and what you remember sensing. PATTERN and CLUES are reasoned: what similar cases showed, and what you worked out from clues. REPORTED is what you received from someone else, and INTUITION is your gut sense.
 
-MAY gives no expected value to compare against, so it cannot be a bar. *Than scheduled* ranks against a plan: that is the [PLAN bar](#bars) (`thagom`), as in `zazozon thagom zol bral vavurol.` (*Azozon arrives later than planned*).
+MAY sets [no value](#bars), so it is never a bar. *Than scheduled* ranks against a plan: that is the [PLAN bar](#bars) (`thagom`), as in `zazozon thagom zol bral vavurol.` (*Azozon arrives later than planned*).
 
-A [holder](holder.md#naming-a-holder) says whose view a sentence gives: you join their name onto a channel word or MAY. On a comparison bar, the holder names whose expectation you rank against. With no holder the expectation is yours:
+As the [owner rule](#bars) says, a holder on a channel bar names whose expectation you rank against. With no holder the expectation is yours:
 
 > `zazozon thabem zol guzemel.`
 >
@@ -227,8 +233,6 @@ A [holder](holder.md#naming-a-holder) says whose view a sentence gives: you join
 > [z-Azozon | th-INTUITION-Alazun | z-rank/more | g-sleepy]
 >
 > "Azozon is sleepier than Alazun expected."
-
-Inside the fence, the holder covers only the bar: the ranking itself is still your claim.
 
 ### Enough and too (sake bars) {#sake-bars}
 <!-- Agent summary: *enough* / *too* = a met sake word on `/th/` as the bar right before a rank join: it stands for what that sake needs, and the join compares the amount with it. `zoel` reaches it = *enough* (`zedudal thudatham zoel gral vuzuvem.`); `zol` past it = *too much* (`zedudal thudatham zol gral vuzuvem.`); `zuol` short of it = *not enough* (`zedudal thudatham zuol gral vuzuvem.`). Sake not named → the unspecified sake `uda` (`thudatham`). The bar keeps its time-horizon ending = how long the payoff has to last: `thudathal` *enough to last* (`zedudal thudathal zoel gral vuzuvem.`), `thudatham` *enough* (the one to use when unsure), `thudathar` *enough for now* (`zedudal thudathar zoel gral vuzuvem.`). A quality as the scale → *ADJ enough* / *too ADJ* (`zedudal thudatham zoel gohamul.`, `zedudal thudatham zol gohamul.`). A named sake = which need sets the limit (`zedudal thobatham zol gohamul.` = too hot to be safe); whose stake = a `bl-` word right after the bar (`zedudal thobatham blalazun zol gohamul.`). Time scale: *too late* `zazozon thudatham zol bral vavurol.`, *too early* `zazozon thudatham zuol bral vavurol.` The same met word after the fence is about the whole claim (`zedudal zol gohamul thobatham` = the tea is the hottest, and that serves my health). -->
@@ -253,7 +257,7 @@ English *enough* and *too much* compare an amount with what a need requires. In 
 >
 > "There is not enough tea."
 
-The bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last. The `-m` you have just seen is the middle of that scale, and it's the one to use when you're unsure of the horizon. **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
+Like [any bar](#bars), the sake bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last. The `-m` you have just seen is the middle of that scale, and it's the one to use when you're unsure of the horizon. **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
 
 > `zedudal thudathal zoel gral vuzuvem.`
 >
@@ -289,7 +293,7 @@ Name a sake in place of `uda` to say which need sets the limit. Here the sake is
 >
 > "The tea is too hot to be safe."
 
-To say whose stake it is, put that person in a `bl-` word right after the bar.
+To say whose stake it is, put that person in a `bl-` word right after the bar, as the [owner rule](#bars) says.
 
 > `zedudal thobatham blalazun zol gohamul.`
 >

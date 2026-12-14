@@ -48,10 +48,16 @@ export const grammar = {
       decision: "D-83",
       advice: "Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).",
       message: "no /w/ word between a tie (zoel / zoem) and its adjective: a tie has no gap to size; a factor goes on /h/ after the adjective",
-      cite: {
-        anchor: "comparatives.md#equatives-oe-shared-scale",
-        quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`.",
-      },
+      cite: [
+        {
+          anchor: "comparatives.md#equatives-oe-shared-scale",
+          quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`.",
+        },
+        {
+          anchor: "comparative-arity.md#sizing",
+          quote: "Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word.",
+        },
+      ],
       accept: ["zazozon zalazun zoel gamahum.", "zazozon zalazun zol wohalal gamahum."],
       reject: [
         { text: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree" },
@@ -102,11 +108,6 @@ export const grammar = {
         anchor: "stance-bars.md#which-bar",
         quote: "With one name ranked and no bar, the comparison is a superlative:",
         why: "It restates comparatives.md on a one-name `zol`; the paragraph's point is the stance word's place.",
-      },
-      {
-        anchor: "stance-bars.md#which-bar",
-        quote: "With `thubor` you have only a few cases to go by: *than the few cases so far*.",
-        why: "It gives the meaning of `thubor` as a bar; it states no rule on forms.",
       },
       {
         anchor: "stance-bars.md#which-bar",

@@ -28,6 +28,7 @@ Sections named by data:
 - #time-scale: 1 construction home, 1 grammar row cite (src/grammar/)
 - #covarying: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #factor: 1 construction home, 2 grammar row cites (src/grammar/)
+- #sizing: 1 grammar row cite (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- comparative-arity.md
@@ -378,6 +379,20 @@ Inverse marker `ru` divides: `hrudol` is *half as*. The factor hosts nothing, so
 > "Alazun is half as big as Azozon."
 
 For a gap in units (*two meters taller*), put a measure noun on the scale instead of a factor.
+
+### Sizing a comparison {#sizing}
+<!-- Agent summary: where a comparison's size goes, one slot per kind of size: a vague gap = a degree word on `/w/` right before the shared adjective, after `zol` or `zuol` (`zazozon zalazun zol wohalal gamahum.` = far more challenging than); a place = an ordinal on `/w/` right before the adjective, one name only (`zazozon zol wrodol gelazem.` = the second biggest); a count difference = a `bl-` word right after `gral` (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs); a factor = a number on `/h/` right after the adjective, under a tie (`zazozon zalazun zoel gelazem hradol.` = twice as big as). Why a tie takes no `/w/` word (D-83): the `/w/` slot in a rank fence is about the comparison, and a tie has no gap to size; its size is a factor, and its ending says how close the match is; a `/w/` word there would grade the quality, so the tie would claim the quality, which a bare tie does not. A gap in units → a measure noun on the scale. -->
+
+English sizes a comparison in several ways: *far more*, *the second biggest*, *three more*, *twice as big*. Ageben gives each kind of size its own slot, so where the word sits tells you which kind you hear:
+
+| Size | Where it goes | Example | English |
+|------|---------------|---------|---------|
+| a vague gap | a [degree word](/comparatives#degree) on `/w/` right before the shared adjective, after `zol` or `zuol` | `zazozon zalazun zol wohalal gamahum.` | *far more challenging than* |
+| a place | an [ordinal](#place-on-a-scale) on `/w/` right before the adjective, with one name | `zazozon zol wrodol gelazem.` | *the second biggest* |
+| a count difference | a [`bl-` word](#amount-scale) right after `gral` | `zogozelx zodozelx zol gral blragel vuzuvem.` | *three more cats than dogs* |
+| a factor | a [number on `/h/`](#factor) right after the adjective, under a tie | `zazozon zalazun zoel gelazem hradol.` | *twice as big as* |
+
+Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word. A tie's size is a factor instead, and its ending says how close the match is. A `/w/` word there would grade the quality itself, so the tie would say the two have the quality, which a bare tie doesn't.
 
 ### Practice {#intermediate-practice}
 
