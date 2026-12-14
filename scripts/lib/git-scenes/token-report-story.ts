@@ -7,7 +7,7 @@ import { forgetStore } from "../backlog-store-for.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes } from "../git-scene.ts";
 import { phaseName } from "../plan-paths.ts";
-import { checkoutRoot, mainCheckoutRoot, resolveStory } from "../token-report-story.ts";
+import { checkoutRoot, mainCheckoutRoot, resolveStory, worktreeRoots } from "../token-report-story.ts";
 
 /** What a state file left in the folder says, which no store here agrees with. */
 export const FILED = { phases: ["1", "2"], spent: [{ step: phaseStep(phaseName("1")), points: 3 }], sessions: ["f0000000-3"] };
@@ -39,6 +39,13 @@ export const SCENES = defineScenes("token-report-story", {
     setup: ({ git }) => void git("worktree", "add", "-q", "-b", "run", WORKTREE),
     ignore: [{ path: ".claude", why: "the worktree's files: the calls only name its folders" }],
     run: ({ root, git }) => ({ main: mainCheckoutRoot(join(root, WORKTREE), git), checkout: checkoutRoot(join(root, WORKTREE, "src"), git) }),
+  },
+  /** The same main checkout and run worktree: every checkout's root, from the main one. */
+  worktrees: {
+    repo: { files: { "src/a.ts": "a\n" } },
+    setup: ({ git }) => void git("worktree", "add", "-q", "-b", "run", WORKTREE),
+    ignore: [{ path: ".claude", why: "the worktree's files: the call only names its folder" }],
+    run: ({ root, git }) => worktreeRoots(root, git),
   },
   /** A folder outside any repository. */
   noRepo: {

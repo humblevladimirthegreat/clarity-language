@@ -16,7 +16,9 @@ import {
   priceTranscript,
   readHeavyRuns,
   repoProjectDirs,
+  hookFireLogs,
   resolveStory,
+  RUNNER,
   sessionGapLines,
   sessionRoles,
   sessionSteps,
@@ -117,6 +119,10 @@ describe("finding the checkouts", () => {
   it("takes the main checkout's root from the common git folder, a checkout's from its top level, and throws on a git failure", () => {
     const { result, root } = replay(SCENES, "checkouts");
     assert.deepEqual(result, { main: root, checkout: join(root, ".claude/worktrees/run") });
+    const worktrees = replay(SCENES, "worktrees");
+    assert.deepEqual(worktrees.result, [worktrees.root, join(worktrees.root, ".claude/worktrees/run")]);
+    assert.deepEqual(hookFireLogs("/m", "/m/.claude/worktrees/x"), ["/m/tmp/state/hook-fires.jsonl", "/m/.claude/worktrees/x/tmp/state/hook-fires.jsonl"]);
+    assert.deepEqual(hookFireLogs("/m", "/m"), ["/m/tmp/state/hook-fires.jsonl"]);
     const noRepo = replay(SCENES, "noRepo");
     assert.equal(noRepo.result, `git rev-parse --show-toplevel in ${noRepo.root}: fatal: not a git repository (or any of the parent directories): .git`);
   });
@@ -201,6 +207,18 @@ describe("resolveStory", () => {
       // sessionRoles reads the same lines for every story: a schema 2 `phase` line is the phase owner there too.
       assert.equal(sessionRoles(root2).get("c0000000-2"), "phase-owner");
       assert.equal(sessionRoles(root2).get("f0000000-2"), "planner");
+      // A worktree's own lines give a running story's sessions their roles; main's lines come first.
+      const wt = join(root2, "wt");
+      mkdirSync(join(wt, "tmp", "state"), { recursive: true });
+      writeFileSync(
+        join(wt, "tmp", "state", "full-runs.jsonl"),
+        jsonl([
+          { schema: 2, role: "planner", story: "run", proposal: "run.md", session: "g0000000-2", start: at("12:00") },
+          { schema: 2, role: "retro", story: "two", proposal: "two.md", session: "c0000000-2", start: at("12:00") },
+        ]),
+      );
+      const both = sessionRoles(root2, [root2, wt]);
+      assert.deepEqual([both.get("g0000000-2"), both.get("c0000000-2")], ["planner", "phase-owner"]);
       const phases = phaseLines(two, [], []).filter((l) => l.startsWith("phase "));
       assert.equal(phases.length, 2);
       assert.match(phases[0]!, /^phase 1: 30 min · 3 launches · /);
@@ -208,6 +226,36 @@ describe("resolveStory", () => {
     } finally {
       forgetStore(root2);
       rmSync(root2, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("runner sessions", () => {
+  it("adds a main transcript that runs `npm run conduct -- <id>` in the run's window as a runner, and no other", () => {
+    const root5 = tempCheckout("story-root-");
+    const projects5 = mkdtempSync(join(tmpdir(), "story-projects-"));
+    try {
+      storyFileIn(root5, "stories", "five", null);
+      seedRoot(root5, [story("five", { status: "running", priority: 1 })], { five: { phases: ["1"], phase: "1", spent: [], sessions: [] } });
+      mkdirSync(join(root5, "tmp", "state"), { recursive: true });
+      writeFileSync(join(root5, "tmp", "state", "full-runs.jsonl"), jsonl([{ schema: 2, role: "phase", story: "five", proposal: "five.md", phase: "P1", session: "p0000000-5", start: at("10:00"), end: at("11:00"), exit: 0 }]));
+      const dir = join(projects5, root5.replace(/[^A-Za-z0-9]/g, "-"));
+      mkdirSync(dir, { recursive: true });
+      const bash = (t: string, command: string) => JSON.stringify({ type: "assistant", timestamp: at(t), message: { id: `m${t}`, content: [{ type: "tool_use", name: "Bash", input: { command } }] } }) + "\n";
+      writeFileSync(join(dir, "r0000000-5.jsonl"), bash("09:58", "npm run -s conduct -- five --phase 1"));
+      // The same words in text, a longer id, and a session that started after the run all leave the list alone.
+      writeFileSync(join(dir, "s0000000-5.jsonl"), JSON.stringify({ type: "user", timestamp: at("10:30"), message: { content: "npm run conduct -- five" } }) + "\n");
+      writeFileSync(join(dir, "l0000000-5.jsonl"), bash("10:05", "npm run conduct -- five-b"));
+      writeFileSync(join(dir, "z0000000-5.jsonl"), bash("11:30", "npm run conduct -- five"));
+      const five = resolveStory(root5, "five", projects5);
+      assert.deepEqual(five.sessions.map((s) => [s.id, s.role, s.file]), [
+        ["p0000000-5", "phase-owner", null],
+        ["r0000000-5", RUNNER, join(dir, "r0000000-5.jsonl")],
+      ]);
+    } finally {
+      forgetStore(root5);
+      rmSync(root5, { recursive: true, force: true });
+      rmSync(projects5, { recursive: true, force: true });
     }
   });
 });

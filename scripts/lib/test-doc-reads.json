@@ -1094,7 +1094,7 @@
     "tracked": true
   },
   "scripts/lib/ledger-probe.test.ts": {
-    "hash": "04f63634c9a7",
+    "hash": "8d246dc2d8bc",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2543,7 +2543,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "6568d8d1f3d0",
+    "hash": "d98726e19bc0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2709,7 +2709,7 @@
     "tracked": true
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "9c386ddd05af",
+    "hash": "3a143afa4677",
     "reads": [
       "docs/meta/optimization-ledger.md",
       "package.json",

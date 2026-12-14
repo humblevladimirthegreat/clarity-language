@@ -18,7 +18,7 @@ import { clip } from "./lib/build-output.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { matchProbe, parseProbe, storyEvidence, type Probe, type ProbeEvidence } from "./lib/ledger-probe.ts";
-import { mainCheckoutRoot, resolveStory, storyAnalyses } from "./lib/token-report-story.ts";
+import { checkoutRoot, hookFireLogs, mainCheckoutRoot, resolveStory, storyAnalyses } from "./lib/token-report-story.ts";
 
 /** The ledger page, absolute. */
 export const LEDGER_PATH = join(REPO_ROOT, "docs", "meta", "optimization-ledger.md");
@@ -425,10 +425,10 @@ export function checkLedger(ledger: Ledger, commitExists: (sha: string) => boole
   return problems;
 }
 
-/** An entry's status for a printed line; a dormant one as the page writes it, `dormant (was deferred: <trigger>)`. */
+/** An entry's status for a printed line, as the page writes it: `deferred: <trigger>`, `dormant (was deferred: <trigger>)`. */
 function entryStatusLabel(status: EntryStatus): string {
   if (status.kind === "dormant") return `dormant (was ${status.wasText})`;
-  return status.kind === "deferred" ? `deferred (${status.trigger})` : status.kind;
+  return status.kind === "deferred" ? `deferred: ${status.trigger}` : status.kind;
 }
 
 /** One clipped line per open opportunity. */
@@ -596,7 +596,8 @@ const TRIAGE_EVIDENCE = 5;
  * (its probe matched the story's evidence, or it has no probe) with its **Watch:** and **Harm:**
  * in full and the evidence matched (5 lines at most) or `no probe`, then a ready watch line per
  * entry its probe ruled out. A probe only rules an entry out; it judges nothing else. When sessions of `story` have no
- * transcript here, a line under the heading names them, since a probe could not see what they did.
+ * transcript here, a line under the heading names them, since a probe could not see what they did; when `story` resolved
+ * to no session at all, a line says every "not exercised" is unverified.
  */
 export function triageLines(ledger: Ledger, evidence: ProbeEvidence, story: string): string[] {
   const judge: string[] = [];
@@ -619,6 +620,7 @@ export function triageLines(ledger: Ledger, evidence: ProbeEvidence, story: stri
   return [
     "## Ledger triage",
     "",
+    ...(evidence.sessions === 0 ? [`${story} resolves to no session on this machine: every "not exercised" below is unverified`, ""] : []),
     ...(missing.length ? [`${missing.length} sessions of ${story} have no transcript on this machine (${missing.join(", ")}): a "not exercised" below may be wrong`, ""] : []),
     "Entries to judge (a probe matched, or no probe):",
     "",
@@ -708,13 +710,15 @@ export interface MainOptions {
 }
 
 /**
- * Story `id`'s evidence, read through `resolveStory` and its transcripts from the main checkout (a run worktree finds it),
- * with the run's sessions that have no transcript here.
+ * Story `id`'s evidence, read through `resolveStory` and its transcripts from the main checkout (a run worktree finds it)
+ * and from the checkout it runs in (a run worktree's own state, before the fold carries it to main), with the run's
+ * sessions that have no transcript here and how many it resolved to.
  */
 function readStoryEvidence(id: string): ProbeEvidence {
   const mainRoot = mainCheckoutRoot();
-  const run = resolveStory(mainCheckout(mainRoot), id);
-  return { ...storyEvidence(run, storyAnalyses(run), mainRoot), missing: run.missing };
+  const checkout = checkoutRoot();
+  const run = resolveStory(mainCheckout(mainRoot), id, undefined, checkout);
+  return { ...storyEvidence(run, storyAnalyses(run), mainRoot, hookFireLogs(mainRoot, checkout)), missing: run.missing, sessions: run.sessions.length };
 }
 
 /**

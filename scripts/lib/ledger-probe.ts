@@ -24,7 +24,7 @@ import path from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { clipTo } from "./build-output.ts";
 import { PHASE_OWNER } from "./full-runs-line.ts";
-import { hookFires, type Analysis } from "./token-report-parse.ts";
+import { hookFiresIn, type Analysis } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
 /** The clause kinds, in the order the grammar lists them. */
@@ -54,6 +54,8 @@ export type ProbeEvidence = {
   reportLines: string[];
   /** The story's sessions with no transcript on this machine (`StoryRun.missing`); absent when none is known missing. */
   missing?: string[];
+  /** How many sessions the story resolved to on this machine (`StoryRun.sessions`); absent when not known. */
+  sessions?: number;
 };
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -226,11 +228,12 @@ export function repoPath(file: string, mainRoot: string): string {
 
 /**
  * Story `run`'s evidence for `matchProbe`: the agent types of its sessions (a main session's is
- * its role) and subagents, the hook fires of its sessions from the main checkout's
- * `tmp/state/hook-fires.jsonl`, each Bash command, each Read, `cat` or `sed -n` path, each Edit or
- * Write path, and each non-blank line of its phase reports.
+ * its role) and subagents, the hook fires of its sessions from each log of `hookLogs` (by default the
+ * main checkout's `tmp/state/hook-fires.jsonl`; `hookFireLogs` adds a run worktree's), each Bash
+ * command, each Read, `cat` or `sed -n` path, each Edit or Write path, and each non-blank line of
+ * its phase reports.
  */
-export function storyEvidence(run: StoryRun, analyses: Analysis[], mainRoot: string): ProbeEvidence {
+export function storyEvidence(run: StoryRun, analyses: Analysis[], mainRoot: string, hookLogs: string[] = [path.join(mainRoot, tmpRel("state", "hook-fires.jsonl"))]): ProbeEvidence {
   const roleOf = new Map(run.sessions.map((s) => [s.id, s.role]));
   const evidence: ProbeEvidence = { agentTypes: [], hooks: [], bash: [], reads: [], edits: [], reportLines: [] };
   for (const a of analyses) {
@@ -247,7 +250,7 @@ export function storyEvidence(run: StoryRun, analyses: Analysis[], mainRoot: str
   }
   const sessions = run.sessions.map((s) => s.id);
   if (sessions.length) {
-    for (const f of hookFires(path.join(mainRoot, tmpRel("state", "hook-fires.jsonl")), sessions)) {
+    for (const f of hookFiresIn(hookLogs, sessions)) {
       evidence.hooks.push({ hook: f.hook, agentType: f.agentType || (f.agent ? null : (roleOf.get(f.session) ?? null)) });
     }
   }

@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "27da2ee87fea22a7",
+  "sceneHash": "34f40b6d983c0be5",
   "scenes": {
     "units": {
       "tree": {
@@ -432,6 +432,18 @@
           ],
           "ok": true,
           "out": "<root>/.git",
+          "tree": "9c834455920f4048"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 0000000000000000000000000000000000000000\nbranch refs/heads/main",
           "tree": "9c834455920f4048"
         }
       ]

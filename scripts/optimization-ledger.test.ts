@@ -154,7 +154,7 @@ describe("parseLedger", () => {
     const ledger = parseLedger(FIXTURE);
     assert.deepEqual(openLines(ledger), [
       "OPT-001 trial: Trim outlines; watch: outline calls per worker in the token report",
-      "OPT-003 deferred (until a plan runs more than 20 probes): Batch probes; watch: outline calls per worker in the token report",
+      "OPT-003 deferred: until a plan runs more than 20 probes: Batch probes; watch: outline calls per worker in the token report",
       "OPT-005 regressed: Skip round-trip; watch: outline calls per worker in the token report",
       "opportunity double-build: 600k per run, 2 retros, 1.2M in total; fix size: small, one script",
     ]);
@@ -475,6 +475,12 @@ describe("triageLines", () => {
   it("names the story's sessions with no transcript under the heading", () => {
     const missing = triageLines(parseLedger(TRIAGE), { ...EVIDENCE, missing: ["c1000000", "d2000000"] }, "alpha");
     assert.deepEqual(missing.slice(0, 4), ["## Ledger triage", "", '2 sessions of alpha have no transcript on this machine (c1000000, d2000000): a "not exercised" below may be wrong', ""]);
+  });
+
+  it("says when the story resolves to no session, and says nothing when the count is not known", () => {
+    const none = triageLines(parseLedger(TRIAGE), { ...EVIDENCE, sessions: 0 }, "alpha");
+    assert.deepEqual(none.slice(0, 4), ["## Ledger triage", "", 'alpha resolves to no session on this machine: every "not exercised" below is unverified', ""]);
+    assert.equal(triageLines(parseLedger(TRIAGE), { ...EVIDENCE, sessions: 2 }, "alpha")[2], triageLines(parseLedger(TRIAGE), EVIDENCE, "alpha")[2]);
   });
 });
 

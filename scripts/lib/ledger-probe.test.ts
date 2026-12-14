@@ -180,6 +180,24 @@ describe("storyEvidence", () => {
         edits: [{ path: "src/c.ts", agentType: "worker" }],
         reportLines: ["# Phase 1", "- **Outcome:** done"],
       });
+      // A run worktree's log beside main's: its own fire is read, and a fire both logs hold is kept once.
+      const worktree = join(root, "wt");
+      mkdirSync(join(worktree, "tmp", "state"), { recursive: true });
+      writeFileSync(
+        join(worktree, "tmp", "state", "hook-fires.jsonl"),
+        [
+          { t: "x", hook: "read-cap", kind: "nudge", session: "s1" },
+          { t: "y", hook: "lookup-chain", kind: "nudge", session: "s1" },
+        ]
+          .map((r) => JSON.stringify(r))
+          .join("\n"),
+      );
+      const logs = [join(root, "tmp", "state", "hook-fires.jsonl"), join(worktree, "tmp", "state", "hook-fires.jsonl")];
+      assert.deepEqual(storyEvidence(run, analyses, root, logs).hooks, [
+        { hook: "deny-prettier", agentType: "worker" },
+        { hook: "read-cap", agentType: "phase-owner" },
+        { hook: "lookup-chain", agentType: "phase-owner" },
+      ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -917,6 +917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 100k weighted tokens per session run whose runner consults another procedure page
 - **Watch:** runner transcripts: Read or `cat` calls on a whole procedure page (`queues.md` above all), against outline-then-range reads
 - **Harm:** a runner that misses a rule outside the slice it read and takes a wrong step, or spends more calls on outline and ranges than the whole page would have cost
+- **Probe:** `runner: read docs/meta/procedures/queues.md`
 - **Status:** trial
 - **Runs:**
   - runner-hardening 2026-12-07: not exercised, a queue run with no runner session

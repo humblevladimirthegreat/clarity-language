@@ -72,7 +72,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { git as realGit, gitInput as realGitInput, gitRaw as realGitRaw } from "./lib/git-run.ts";
-import { agentType, analyse, hookFires, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
+import { agentType, analyse, hookFiresIn, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
 import { sharedReadLines } from "./lib/token-report-closure.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
@@ -303,7 +303,7 @@ export async function tokenReport(argv, io = {}) {
     return 2;
   }
 
-  const { checkoutRoot, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
+  const { checkoutRoot, hookFireLogs, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts, worktreeRoots } = await import("./lib/token-report-story.ts");
 
   // ---------- report ----------
 
@@ -333,12 +333,13 @@ export async function tokenReport(argv, io = {}) {
 
   // --story reads its run from the main checkout of the checkout it is run in (and, in a run worktree, that worktree's own
   // records and phase reports, which the fold has not yet carried to main), and its transcripts from every folder of the repo.
-  let mainRoot, run, inWindow, sessionTranscripts;
+  let mainRoot, checkout, run, inWindow, sessionTranscripts;
   let readDirs = [opts.dir];
   try {
     if (opts.story) {
       mainRoot = mainCheckoutRoot(cwd, git);
-      run = resolveStory(mainRoot, opts.story, projects, checkoutRoot(cwd, git));
+      checkout = checkoutRoot(cwd, git);
+      run = resolveStory(mainRoot, opts.story, projects, checkout);
       inWindow = storyAnalyses(run).filter((x) => x.n > 0);
     } else {
       const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
@@ -366,8 +367,9 @@ export async function tokenReport(argv, io = {}) {
     err(e.message);
     return 1;
   }
-  // A story's hook fires are the main checkout's log.
-  const hookFireLog = env.HOOK_FIRE_LOG || (mainRoot ? path.join(mainRoot, "tmp", "state", "hook-fires.jsonl") : tmpPath("state", "hook-fires.jsonl"));
+  // A story's hook fires are the main checkout's log, then the run worktree's it is run in (the fold carries that one to
+  // main only at the merge); HOOK_FIRE_LOG names one log in their place.
+  const hookFireLogList = env.HOOK_FIRE_LOG ? [env.HOOK_FIRE_LOG] : mainRoot ? hookFireLogs(mainRoot, checkout) : [tmpPath("state", "hook-fires.jsonl")];
   // --agent main picks the main transcripts, and no subagent.
   const mainOnly = opts.agent?.toLowerCase() === "main";
   const selected = (x) => {
@@ -440,7 +442,7 @@ export async function tokenReport(argv, io = {}) {
   // --meta-reads prints only its own view. A subagent's type is its agent type; a main session's is its role in the
   // story's run, else in the main checkout's run lines, else `session`: a session no run line names is one a user ran.
   if (opts.metaReads) {
-    const roles = sessionRoles(mainRoot);
+    const roles = sessionRoles(mainRoot, worktreeRoots(mainRoot, git));
     const storyRole = (id) => run?.sessions.find((s) => s.id === id)?.role;
     const typeOf = (x) => (x.sub ? x.type || "unknown" : (storyRole(x.session) ?? roles.get(x.session) ?? "session"));
     // Loaded here, not at the top: no other view needs it. It resolves a `procedure` call's page with
@@ -459,7 +461,7 @@ export async function tokenReport(argv, io = {}) {
         analyses: inWindow,
         readings: storyReadings(mainRoot),
         heavyRuns: readHeavyRuns(mainRoot),
-        fires: hookFires(hookFireLog, storySessions),
+        fires: hookFiresIn(hookFireLogList, storySessions),
         skipped: skippedStories(mainRoot, run),
         root,
         mainRoot,
@@ -487,9 +489,9 @@ export async function tokenReport(argv, io = {}) {
   }
   print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
   if (opts.session) {
-    print(hookLines(hookFires(hookFireLog, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));
+    print(hookLines(hookFiresIn(hookFireLogList, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));
   } else if (opts.story) {
-    print(hookLines(hookFires(hookFireLog, storySessions), inWindow));
+    print(hookLines(hookFiresIn(hookFireLogList, storySessions), inWindow));
   }
   print(skillLines(all));
   if (opts.calls) print(callLines(all, { top: opts.top, root }));

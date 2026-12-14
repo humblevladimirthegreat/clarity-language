@@ -8,11 +8,12 @@ import type { StoryState } from "./backlog.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
 import { git, type GitRun } from "./git-run.ts";
-import { readJsonl } from "./jsonl.ts";
+import { jsonlEntries, readJsonl } from "./jsonl.ts";
 import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { analyse, isPriced, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
+import { parseWorktrees } from "./worktree-gc.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** One line of `full-runs.jsonl`, the old name of `RunLine`. */
@@ -133,7 +134,8 @@ function storyState(mainRoot: Checkout, id: string, storeGit?: GitRun): StorySta
  * `opt-<id>.md` lines, of the main checkout's `tmp/state/full-runs.jsonl` and the run state's copy), each session
  * with its transcript found across `repoProjectDirs`, and its phase reports. A `checkout` other than `mainRoot` (the run
  * worktree the retro pack is built in, before the fold) adds its own `tmp/state` records and phase reports, so the
- * pack sees the phases the fold has not yet carried to main. A session with no transcript is listed in `missing`.
+ * pack sees the phases the fold has not yet carried to main. The runner sessions that launched its phase owners
+ * (`runnerSessions`) close the list, with role `runner`. A session with no transcript is listed in `missing`.
  * Throws when the story does not exist, and when its state can be read from nowhere. `storeGit` finds the clone's
  * store, the real git when not given.
  */
@@ -156,6 +158,7 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
     });
   const ids = [...new Set([...(state.sessions ?? []), ...fullRuns.map((l) => l.session)])];
   const dirs = repoProjectDirs(mainRoot, projects);
+  const runners = runnerSessions(dirs, id, fullRuns, new Set(ids));
   const sessions = ids.map((sid): StorySession => {
     const lines = fullRuns.filter((l) => l.session === sid);
     const line = lines.find((l) => l.end) ?? lines[0];
@@ -172,6 +175,7 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
       exit: typeof line?.exit === "number" ? line.exit : null,
     };
   });
+  for (const r of runners) sessions.push({ id: r.id, file: r.file, role: RUNNER, phase: null, tag: null, start: null, end: null, costUsd: null, exit: null });
   // A report is kept once, by name: main's copy first, else the checkout's.
   const byName = new Map<string, string>();
   for (const root of roots) {
@@ -189,6 +193,53 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
   return { id, state, storyFile: file, epic: typeof epic === "string" ? epic : null, fullRuns, sessions, missing: sessions.filter((s) => !s.file).map((s) => s.id), reports };
 }
 
+/** The role of a runner session ([runs.md](../../docs/meta/procedures/runs.md)): the session that launched a story's phase owners. */
+export const RUNNER = "runner";
+
+/**
+ * The runner sessions of story `id`: each main transcript in `dirs`, not among `known`, that runs `npm run conduct --
+ * <id>` in a Bash call and started by the end of the story's run lines. A runner session writes no run line, so this
+ * is the only way to find it. Only transcripts written since the first run line's start are read (a file last
+ * written before it is skipped unread, as `windowTranscripts` does); with no run line there is no window, and none.
+ */
+export function runnerSessions(dirs: string[], id: string, fullRuns: RunLine[], known: Set<string>): { id: string; file: string }[] {
+  const starts = fullRuns.flatMap((l) => (l.start ? [Date.parse(l.start)] : [])).filter(Number.isFinite);
+  const ends = fullRuns.flatMap((l) => [l.start, l.end].flatMap((t) => (t ? [Date.parse(t)] : []))).filter(Number.isFinite);
+  if (!starts.length) return [];
+  const since = Math.min(...starts);
+  const until = Math.max(...ends);
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const conduct = new RegExp(`npm run (?:-s |--silent )?conduct -- ${escaped}(?![\\w.-])`);
+  const out: { id: string; file: string }[] = [];
+  for (const dir of dirs) {
+    for (const f of fs.readdirSync(dir)) {
+      const sid = f.slice(0, -6);
+      if (!f.endsWith(".jsonl") || known.has(sid) || out.some((o) => o.id === sid)) continue;
+      const file = path.join(dir, f);
+      if (fs.statSync(file).mtimeMs < since) continue;
+      const text = fs.readFileSync(file, "utf8");
+      // The raw text is tested first: most transcripts never name the command, and parsing every line costs more.
+      if (!conduct.test(text)) continue;
+      const entries = jsonlEntries<TranscriptRecord>(text, file);
+      const first = entries.find((e) => typeof e.record.timestamp === "string")?.record.timestamp;
+      if (typeof first !== "string" || Date.parse(first) > until) continue;
+      if (entries.some((e) => conduct.test(e.line) && bashCommands(e.record).some((c) => conduct.test(c)))) out.push({ id: sid, file });
+    }
+  }
+  return out;
+}
+
+/** A transcript record, as far as `runnerSessions` reads it. */
+type TranscriptRecord = { type?: unknown; timestamp?: unknown; message?: { content?: unknown } };
+
+/** The commands of a transcript record's Bash calls; none for a record that holds none. */
+function bashCommands(o: TranscriptRecord): string[] {
+  if (o.type !== "assistant" || !Array.isArray(o.message?.content)) return [];
+  return (o.message.content as { type?: unknown; name?: unknown; input?: { command?: unknown } }[]).flatMap((c) =>
+    c.type === "tool_use" && c.name === "Bash" && typeof c.input?.command === "string" ? [c.input.command] : [],
+  );
+}
+
 /** The transcripts of the run's sessions (each main transcript followed by its subagents), read with `listTranscripts`. */
 export function storyTranscripts(run: StoryRun): Transcript[] {
   return run.sessions.flatMap((s) => {
@@ -203,17 +254,35 @@ export function storyTranscripts(run: StoryRun): Transcript[] {
 }
 
 /**
- * Each session a run line names, with its role (`sessionRole`). Reads every line of the main checkout's
- * `tmp/state/full-runs.jsonl`; a session's first line with a known role gives it.
+ * Each session a run line names, with its role (`sessionRole`). Reads every line of the `tmp/state/full-runs.jsonl` of
+ * the main checkout, then of each checkout in `worktrees` (`worktreeRoots`), where a running story's planner and phase
+ * owners have their lines until the fold; a session's first line with a known role gives it.
  */
-export function sessionRoles(mainRoot: string): Map<string, string> {
+export function sessionRoles(mainRoot: string, worktrees: string[] = []): Map<string, string> {
   const roles = new Map<string, string>();
-  for (const line of readRunLines(path.join(mainRoot, "tmp", "state", "full-runs.jsonl"))) {
-    const role = sessionRole(line);
-    const had = roles.get(line.session);
-    if (had === undefined || had === "unknown") roles.set(line.session, role);
+  const roots = [mainRoot, ...worktrees.filter((w) => path.resolve(w) !== path.resolve(mainRoot))];
+  for (const root of roots) {
+    for (const line of readRunLines(path.join(root, "tmp", "state", "full-runs.jsonl"))) {
+      const role = sessionRole(line);
+      const had = roles.get(line.session);
+      if (had === undefined || had === "unknown") roles.set(line.session, role);
+    }
   }
   return roles;
+}
+
+/** The root of every checkout of the clone at `mainRoot`, as `git worktree list --porcelain` names them: the main one first. */
+export function worktreeRoots(mainRoot: string, run: GitRun = git): string[] {
+  return parseWorktrees(gitOut(run, mainRoot, "worktree", "list", "--porcelain")).map((w) => w.path);
+}
+
+/**
+ * The hook-fire logs a story's report reads: the main checkout's `tmp/state/hook-fires.jsonl`, then `checkout`'s when
+ * it is another folder (a run worktree's hooks log there until the fold carries its lines to main).
+ */
+export function hookFireLogs(mainRoot: string, checkout?: string): string[] {
+  const roots = checkout && path.resolve(checkout) !== path.resolve(mainRoot) ? [mainRoot, checkout] : [mainRoot];
+  return roots.map((r) => path.join(r, "tmp", "state", "hook-fires.jsonl"));
 }
 
 /**
