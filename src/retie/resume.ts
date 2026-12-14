@@ -1,6 +1,9 @@
 /** Resume words in a retie: how the old spellings read a word, and the stem roots a later **-r** respells with. */
 
+import { type ClassifyTables, classifiedShape } from "../parse/classify.js";
 import type { Ending, MorphWord, MorphWordFamily } from "../parse/types.js";
+import { retieCore } from "./rebuild.js";
+import type { CoreRewrite } from "./tokens.js";
 
 /**
  * How the old spellings read a word. A content **-r** spells its antecedent's whole stem
@@ -33,4 +36,10 @@ export function contentStemRoots(word: StemWord): string[] {
   }
   if (family.kind === "x" && family.xFamily === "numeric") return family.rightRoots ?? [];
   return [];
+}
+
+/** Retie each word as the old spellings read it (`tables` should know the old roots, see `bridgeTables`). */
+export function resumeRewrite(map: ReadonlyMap<string, string>, tables?: ClassifyTables): CoreRewrite {
+  const reshape = tables ? (word: MorphWord) => classifiedShape(word, tables) : undefined;
+  return (core) => retieCore(core, map, { reshape });
 }

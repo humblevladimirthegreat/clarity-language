@@ -46,9 +46,6 @@ const TEACHING_GLOSS_RE = /^(?:th|[zdbvgwhxy])-(?:[a-z@]+$|[<[{(])/;
 /** Mid-word x family fragments (`x`, `xa`, `ax`), not full words. */
 const X_FRAGMENT_RE = /^[aeou]?x[aeou]?$/;
 
-/** English the lint reads as English in code. */
-export { ENGLISH_IN_CODE };
-
 const POS = "zdbvgwhxy";
 
 const BRACKET_PAIRS = [

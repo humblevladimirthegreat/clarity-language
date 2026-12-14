@@ -8,7 +8,7 @@
 import { invariant } from "./assert.js";
 import { CLOSED } from "./closed-roots.js";
 import { DEFAULT_SELF_ROOT, fillSelf } from "./learner-name.js";
-import { bankUses, findRootsTable, practiceBank, type BankRow } from "./lint/word-bank-docs.js";
+import { bankUses, findRootsTable, practiceBank, type BankRow } from "./lint/word-bank-tables.js";
 import { practiceRanges } from "./lint/practice-sections.js";
 import { drillSections } from "./lint/drill-coverage.js";
 import { BANDS, pageSections, type Band } from "./lint/learning-order.js";

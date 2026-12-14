@@ -6,7 +6,8 @@
  */
 import ts from "typescript";
 
-import { ENGLISH_IN_CODE, classifyAgebenSpan } from "../lint/ageben-docs.js";
+import { ENGLISH_IN_CODE } from "../english-in-code.js";
+import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { fillSelf } from "../learner-name.js";
 import { namedEnglish } from "../closed-roots.js";
 import { isAgebenRootShape } from "../root-shape.js";
@@ -15,9 +16,9 @@ import { tryParseWord } from "../parse/try-parse.js";
 
 import { followPairs, type FollowPairs } from "./follow.js";
 import { retieOverlayForm } from "./lexicon.js";
-import { contentStemRoots } from "./resume.js";
+import { contentStemRoots, resumeRewrite } from "./resume.js";
 import { rewriteMarkdown, type RetieReview } from "./markdown.js";
-import { resumeRewrite, rewritePlainTokens, type RetieChange } from "./tokens.js";
+import { rewritePlainTokens, type RetieChange } from "./tokens.js";
 import { unreadableOldRoot, unreadableReason } from "./unreadable.js";
 
 export type SourceLiteral = {

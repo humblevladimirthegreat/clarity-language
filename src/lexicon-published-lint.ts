@@ -3,7 +3,6 @@
  * word, nor share a stem once an inflectional ending (`-s`, `-ed`, `-ing`) is dropped.
  */
 
-import { normalizeEnglish } from "./lint/word-bank-docs.js";
 import type { PublishedRow } from "./lexicon-search.js";
 
 const INFLECTION_SUFFIXES = ["ing", "ed", "es", "s"] as const;
@@ -94,4 +93,13 @@ export function validatePublishedSenseSeparation(rows: PublishedRow[]): Publishe
   }
 
   return errors;
+}
+
+export function normalizeEnglish(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[_/]+/g, " ")
+    .replace(/\s+/g, "-")
+    .replace(/[()]/g, "");
 }

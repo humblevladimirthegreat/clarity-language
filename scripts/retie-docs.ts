@@ -15,7 +15,7 @@ import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../src/claritish-k
 import { CLOSED_ENTRIES, HOUSE_CAST, closedRootsIn, namedEnglish } from "../src/closed-roots.js";
 import { parseCompoundCsv, validateCompoundRows } from "../src/lexicon-compounds.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { ENGLISH_IN_CODE } from "../src/lint/ageben-docs.js";
+import { ENGLISH_IN_CODE } from "../src/english-in-code.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { tryParseWord } from "../src/parse/try-parse.js";
 import { headingIdRenames, relinkMarkdown, relinkOverlayAnchors, type AnchorRenames } from "../src/retie/anchors.js";

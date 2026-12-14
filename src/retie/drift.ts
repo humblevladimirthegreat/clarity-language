@@ -6,7 +6,8 @@ import { basename } from "node:path";
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { fillSelf } from "../learner-name.js";
-import { ENGLISH_IN_CODE, lintAgebenMarkdown, lintAgebenSpans } from "../lint/ageben-docs.js";
+import { ENGLISH_IN_CODE } from "../english-in-code.js";
+import { lintAgebenMarkdown, lintAgebenSpans } from "../lint/ageben-docs.js";
 import { formatMorphGlossFinding, lintMorphGlossMarkdown } from "../lint/morph-gloss-docs.js";
 import { formatNumberSpeechFinding, lintNumberSpeechMarkdown, NUMBER_SPEECH_FILES } from "../lint/number-speech-docs.js";
 import { lintRetieFormat } from "../lint/retie-format.js";
