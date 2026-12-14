@@ -2377,3 +2377,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /cherry-pick --abort/` or `bash /unit-worktree -- remove .*--force/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-090 Predict shard seconds before a full run after a packer change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-14, `bd710f8f6`, `tips-from_lean-tests-shard-load.md` #1
+- **Cause:** a packer change in `scripts/lib/test-shards.ts` was judged by a full `TEST_BUDGETS=1` verify, which made the slowest shard worse, because the `test-times` preview summed test-seconds only and could not show the load imbalance; the rework ran at high context with a second full verify (about 300k weighted tokens and 4 critical-path minutes)
+- **Change:** `scripts/test-times.ts` (the bare preview adds `predicted seconds per shard`, test-seconds plus each shared shard's load per file of its kind), `scripts/hooks/procedure-at-edit.mjs` (path warning `test-shards` on `scripts/lib/test-shards.ts` and `scripts/test.mjs`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 300k weighted tokens and 4 critical-path minutes per run that changes how the packer weighs or splits files
+- **Watch:** sessions and workers that edit `scripts/lib/test-shards.ts` or `scripts/test.mjs`: whether they run `npm run -s test-times` and compare its `predicted seconds per shard` with `--shards` wall seconds before a full run, and whether a full run after a packer change still makes the slowest shard worse
+- **Harm:** a prediction far from the next full run's shard wall seconds that sent a session the wrong way, or extra preview runs with no full run saved
+- **Probe:** `edit scripts/lib/test-shards.ts` or `edit scripts/test.mjs`
+- **Status:** trial
+- **Runs:**
