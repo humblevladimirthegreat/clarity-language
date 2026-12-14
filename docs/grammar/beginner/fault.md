@@ -25,9 +25,9 @@ Inbound links: npm run page-refs -- fault.md
 # Fault {#fault-sitting}
 
 ### Fault {#fault}
-<!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The three endings are the hinge's own set, not the settled-to-passing scale (`-l` fault, `-m` plain cause, `-r` one share). Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person: never `thahul blalazun`; fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Unsure whether there was fault → `thahum` (#when-unsure). Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
+<!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The endings keep their traits (knowing#ending-traits), graded on this hinge: pinned `-l` the firmest claim (fault), open `-m` plain cause, displaced `-r` one share (an unnamed member among other reasons). Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person: never `thahul blalazun`; fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Unsure whether there was fault → `thahum` (#when-unsure). Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fault | rows 7bbe530c2f39 | prose 00698260bbd3 | first stamp by agent 2026-12-12
+stamp: #fault | rows 7bbe530c2f39 | prose b9868d6d354e | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/causation/because.ts)
 form thahul = because.fault | set overlay.clauseHinge
 form thahur = because.share | set overlay.clauseHinge
@@ -52,7 +52,7 @@ English *because* names what made something happen without saying anyone did wro
 | **`thahum`** | the reason made it happen; no fault claimed | *because* | `-m` ≈ the ordinary case |
 | **`thahur`** | the reason is one share among others | *partly because* / *played a part* | `-r` ≈ one wall of several holding it up |
 
-These three endings are the hinge's own set. They aren't the scale you met on [MAY](knowing.md#may), where the endings run from a question that will be settled to a passing thought.
+Each ending keeps its [trait](knowing.md#ending-traits), and on this hinge the trait grades how much you claim about the reason. The pinned ending `-l` makes the firmest claim, fault. The open ending `-m` claims the plain cause. The displaced ending `-r` makes the reason one share: an unnamed member among other reasons.
 
 Watch the last letter of the hinge in the same sentence three ways:
 
@@ -88,7 +88,7 @@ That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul
 
 Before you choose `-l`, check two things: the act broke a rule, and whoever did it could have done otherwise. If they couldn't (they slipped, or nobody had told them the rule), the act is a plain cause, `-m`, or one share among others, `-r`. After something goes badly, people tend to believe it could have been avoided, so ask whether it really could. Ask the same about your own acts. If you still can't tell, say `thahum`, which claims the cause and leaves fault unstated, as with any ending set [when you're not sure](knowing.md#when-unsure).
 
-Fault is still a claim, so you can hedge it. Put [MAY](knowing.md#may), the stance word for *could be so*, right before the hinge. Like any word before the hinge, it covers the whole claim: the leaving, its cause, and the fault.
+Fault is still a claim, so you can hedge it. Put [MAY](knowing.md#may), the stance word for *could be so*, right before the hinge. Like any word before the hinge, it [covers the whole claim](clause.md#which-covers-which): the leaving, its cause, and the fault.
 
 > `zazozon vudurul thomam thahul blarl zalazun vezuyol.`
 >

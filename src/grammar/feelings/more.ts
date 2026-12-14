@@ -51,7 +51,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: [
-        { anchor: "feelings.md#feeling-whose-stake", quote: "After the three urges with no landmark, `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours." },
+        { anchor: "feelings.md#feeling-whose-stake", quote: "After the three urges that aren't [directed](/how-you-feel#urges), `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours." },
         { anchor: "feelings.md#emotion-compose", quote: "`ae` and `ue` have no landmark, like `a`: holding still and not knowing which way to go point at no one." },
         { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." },
         { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." },
@@ -101,7 +101,7 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "feelings.md#feeling-whose-stake", quote: "After the other seven urges it is the landmark, so it cannot also name whose stake it is." },
+        { anchor: "feelings.md#feeling-whose-stake", quote: "After a directed urge it is the landmark, so it cannot also name whose stake it is." },
         { anchor: "how-you-feel.md#urge-landmark", quote: "That person or thing is the urge's **landmark**, and you name it in a `bl-` word right after the feeling word." },
       ],
       accept: ["thunathulem blazozon.", "thewathumum blalazun.", "thunathumuom blalazun.", "zonal wawethumel goyom blalazun."],

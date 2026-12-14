@@ -24,9 +24,9 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 
 ### Should do it for a sake (`the`) {#prescription-the-ought-this-act-for-this-sake}
 <a id="sake-force"></a>
-<!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th` + `e` + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-` word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds. None of the three applies → drop `the`. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
+<!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th` + `e` + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-` word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l` a standing invitation, open `-m` a soft open offer, displaced `-r` a tryout held for now. None of the three applies → drop `the`. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #prescription-the-ought-this-act-for-this-sake | rows 2a8f8216f2d6 | prose 7fc0dd155184 | first stamp by agent 2026-12-12
+stamp: #prescription-the-ought-this-act-for-this-sake | rows 2a8f8216f2d6 | prose c842adde3575 | confirmed by agent 2026-12-14, prose changed
 rows: 5 (src/grammar/sakes/stances.ts)
 form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.e | word | allowed
@@ -87,12 +87,14 @@ The `/b/` word says whose sake the act serves, not why they would do it.
 
 The ending says why you think the move is welcome. Use `-l` when the person invited this move, explicitly or through a clear standing invitation. Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation. These endings describe why you make the move and what it aims at, and they say nothing about whether it succeeds. If none of the three reasons applies, drop `the`.
 
+Each ending keeps its [trait](knowing.md#ending-traits) here: the pinned `-l` rests on an invitation that stands, the open `-m` is a soft offer left open, and the displaced `-r` is a tryout, held for now.
+
 <!-- cheat-sheet: why-allowed -->
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| `…thel` | the person invited this kind of move | *invited* | `-l` ≈ lasting: their invitation stands |
-| `…them` | an unsolicited offer meant to serve the sake | *unasked* | `-m` ≈ open offer |
-| `…ther` | a move worth trying, to see whether it serves the sake | *worth a try* | `-r` ≈ right now (a tryout) |
+| Ageben | Trait | Use | English | Cue |
+|--------|-------|-----|---------|-----|
+| `…thel` | pinned | the person invited this kind of move | *invited* | `-l` ≈ lasting: their invitation stands |
+| `…them` | open | an unsolicited offer meant to serve the sake | *unasked* | `-m` ≈ open offer |
+| `…ther` | displaced | a move worth trying, to see whether it serves the sake | *worth a try* | `-r` ≈ right now (a tryout) |
 
 The first example had `-l`, because Ahelan asked. Give Ahelan the same advice unasked, and the ending is `-m`:
 

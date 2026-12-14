@@ -50,7 +50,7 @@ export const grammar = {
       cite: [
         { anchor: "causation.md#if", quote: "Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**." },
         { anchor: "causation.md#if", quote: "Put it first to make the outcome only a guess (*if Azozon walks, maybe Alazun sits*)." },
-        { anchor: "causation.md#if", quote: "The *if* pair stays last, so MAY covers the whole sentence: you claim neither the walking nor the sitting, only that the sitting could follow from the walking." },
+        { anchor: "causation.md#if", quote: "The *if* pair [stays last](clause.md#which-covers-which), so MAY covers the whole sentence: you claim neither the walking nor the sitting, only that the sitting could follow from the walking." },
       ],
       accept: [
         "zazozon vowurol thohem blerulal.",
@@ -188,7 +188,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "cause.md#mechanism", quote: "CAUSE also has a `/w/` form, `wewom`, which goes right before an adjective." },
-        { anchor: "cause.md#mechanism", quote: "There it applies only to that adjective: the mechanism produces that one property." },
+        { anchor: "cause.md#mechanism", quote: "There it [applies only to that adjective](/clause#which-covers-which): the mechanism produces that one property." },
       ],
       accept: ["zazozon wewom gelunem vowurol."],
       reject: [],
