@@ -31,6 +31,17 @@ build FAILED in 42.8s
 failed: lint ageben, test
 `;
 
+const LINT_KEYS = [
+  "lint ageben | docs/grammar/intermediate/try.md | practice-item  (1 English → Ageben item(s); this band teaches 1 sections, use 3–6)",
+  "lint ageben | docs/grammar/review-intermediate.md | level-review  (no item has a **Rule:** link to try.md intermediate; give each intermediate page at least one item)",
+  "lint ageben | docs/meta/procedures/drill-generation.md | checkpoint-inventory  (`try.md` is **generate**: write its ### Practice checkpoint (then mark it **exists**), or mark it **skip** with a reason)",
+  "lint ageben | N construction(s) not exercised by their anchor page",
+  "lint ageben | N construction(s) not exercised by their anchor page | sentence.npCoordPart.itemHook  →  joins.md#right-close  (used on list-structure.md)",
+  "lint ageben | Page bands with taught families but no translation practice",
+  "lint ageben | Page bands with taught families but no translation practice | set-joins.md  intermediate  (expected ### Practice {#intermediate-practice})",
+  "lint ageben | N translation word-bank issue(s)",
+];
+
 describe("splitJobs and jobKeys", () => {
   const jobs = splitJobs(BUILD);
 
@@ -47,17 +58,7 @@ describe("splitJobs and jobKeys", () => {
   });
 
   it("keys lint lines without line numbers, progress lines, or header counts", () => {
-    const keys = jobKeys(jobs[1]!);
-    assert.ok(keys.includes("lint ageben | docs/grammar/intermediate/try.md | practice-item  (1 English → Ageben item(s); this band teaches 1 sections, use 3–6)"));
-    assert.ok(keys.includes("lint ageben | N construction(s) not exercised by their anchor page"));
-    assert.ok(
-      keys.includes(
-        "lint ageben | N construction(s) not exercised by their anchor page | sentence.npCoordPart.itemHook  →  joins.md#right-close  (used on list-structure.md)",
-      ),
-    );
-    assert.ok(keys.includes("lint ageben | N translation word-bank issue(s)"));
-    assert.ok(!keys.some((k) => /checked, /.test(k)));
-    assert.ok(!keys.some((k) => /:76|:9\b|:360/.test(k)));
+    assert.deepEqual(jobKeys(jobs[1]!), LINT_KEYS);
   });
 
   it("keys failing tests by name, once", () => {
@@ -101,20 +102,12 @@ describe("splitJobs and jobKeys", () => {
 });
 
 describe("onGenerateRow", () => {
-  const generate = new Set(["try.md", "set-joins.md"]);
-  const keys = jobKeys(splitJobs(BUILD)[1]!);
-  const on = keys.filter((k) => onGenerateRow(k, generate));
-
-  it("counts checkpoint errors whose subject page is a generate row", () => {
-    assert.ok(on.some((k) => k.includes("try.md | practice-item")));
-    assert.ok(on.some((k) => k.includes("checkpoint-inventory")));
-    assert.ok(on.some((k) => k.includes("set-joins.md  intermediate")));
-  });
-
-  it("leaves level reviews, construction coverage, and summaries alone", () => {
-    assert.ok(!on.some((k) => k.includes("level-review")));
-    assert.ok(!on.some((k) => k.includes("itemHook")));
-    assert.ok(!on.some((k) => k.endsWith("word-bank issue(s)")));
+  it("counts checkpoint errors whose subject page is a generate row, and leaves level reviews, construction coverage, and summaries alone", () => {
+    const generate = new Set(["try.md", "set-joins.md"]);
+    assert.deepEqual(
+      LINT_KEYS.filter((k) => onGenerateRow(k, generate)),
+      [LINT_KEYS[0], LINT_KEYS[2], LINT_KEYS[6]],
+    );
   });
 });
 
@@ -198,8 +191,7 @@ describe("splitFailedJobs", () => {
 
   it("keeps a job with a new key under failed", () => {
     const split = splitFailedJobs(jobs, lintKeys.slice(1), undefined);
-    assert.ok(split.failed.includes("lint ageben"));
-    assert.ok(!split.baselineOnly.includes("lint ageben"));
+    assert.deepEqual(split, { failed: ["lint ageben", "test", "tsc vitepress"], baselineOnly: [] });
   });
 
   it("keeps a failed job with no key under failed", () => {

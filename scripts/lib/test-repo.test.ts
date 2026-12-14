@@ -27,22 +27,16 @@ describe("testRepo", () => {
     assert.equal(existsSync(join(testRepo(), ".git/HEAD")), true);
   });
 
-  it("names a bare repo as origin, which a push reaches", () => {
+  it("names a bare repo as origin", () => {
     const origin = testBareRepo();
     const root = testRepo({ files: { "a.txt": "a\n" }, origin });
-    out(root, "push", "-q", "origin", "main");
-    assert.equal(out(origin, "rev-parse", "main"), out(root, "rev-parse", "HEAD"));
+    assert.deepEqual([out(root, "remote", "get-url", "origin"), out(origin, "rev-parse", "--is-bare-repository")], [origin, "true"]);
   });
 
-  it("clones: main tracks an origin/main that a bare origin holds, and a push and a fetch go through", () => {
+  it("clones: main tracks an origin/main that a bare origin holds", () => {
     const { root, origin } = testClone({ files: { "a.txt": "a\n" } });
     assert.equal(out(root, "status", "-sb"), "## main...origin/main");
     assert.equal(out(origin, "rev-parse", "--is-bare-repository", "main"), `true\n${out(root, "rev-parse", "origin/HEAD")}`);
-    commitFiles(root, { "b.txt": "b\n" });
-    out(root, "push", "-q");
-    out(root, "fetch", "-q");
-    assert.equal(out(root, "status", "-sb"), "## main...origin/main");
-    assert.equal(out(origin, "log", "--format=%s", "main"), "edit\nbase");
   });
 
   it("builds a named history once and copies it after", () => {

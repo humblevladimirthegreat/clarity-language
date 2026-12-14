@@ -145,8 +145,7 @@ describe("page-lines skips the block", () => {
     const block = `${READ_BY_HEADER}\nSections named by data:\n- #a: 1 construction home\nInbound links: npm run page-refs -- clause.md\n-->`;
     const bare = countPageLines(STAGE);
     const withBlock = countPageLines(placeBlock(STAGE, block));
-    assert.equal(withBlock.lines, bare.lines);
-    assert.equal(withBlock.teach, bare.teach);
+    assert.deepEqual(withBlock, bare);
   });
 });
 
@@ -173,8 +172,10 @@ describe("whole-site block", () => {
   const body = renderSiteBody([{ name: "pageTitle", contract: h1, readers: ["x.ts"] }], ["t.ts"]);
 
   it("lists contracts and tools", () => {
-    assert.match(body, /^- H1 \(every page\): a title \(`x\.ts`\)$/m);
-    assert.match(body, /^- `t\.ts`$/m);
+    assert.equal(
+      body,
+      "Page shape read on every page or every stage page:\n\n- H1 (every page): a title (`x.ts`)\n\nTools that read or rewrite every page alike, with no page contract:\n\n- `t.ts`",
+    );
   });
 
   it("fills the markers, then is fresh; no markers is a note, not a change", () => {
