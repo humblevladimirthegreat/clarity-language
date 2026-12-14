@@ -24664,5 +24664,381 @@
       "id": "lean-tests-recorded-git",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-13T17:39:10.403Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 92
+      },
+      "session": "c3e8127a-61e6-4ea3-a318-aea330c7e446",
+      "worktree": ".claude/worktrees/lean-tests-corpus"
+    },
+    "seq": 1386,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T18:10:00.029Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 92
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 4.650813799999999
+      }
+    },
+    "seq": 1387,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T18:10:00.068Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-ended"
+    },
+    "seq": 1388,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T18:24:23.494Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 93
+      },
+      "session": "c3e8127a-61e6-4ea3-a318-aea330c7e446",
+      "worktree": ".claude/worktrees/lean-tests-corpus"
+    },
+    "seq": 1389,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T18:24:29.779Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "sessionBuild": true,
+        "step": "phase 2",
+        "usd": 5.4905116000000005
+      }
+    },
+    "seq": 1390,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-13T18:24:29.814Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-ended",
+      "reset": true
+    },
+    "seq": 1391,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:15:11.463Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 93
+      },
+      "session": "3f049644-4758-4f3d-957f-23e45c01267e",
+      "worktree": ".claude/worktrees/lean-tests-shard-load"
+    },
+    "seq": 1392,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.440Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 11.0187192
+      }
+    },
+    "seq": 1393,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.479Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "finishing"
+    },
+    "seq": 1394,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.495Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:08.489Z",
+      "id": "lean-tests-shard-load",
+      "kind": "step-begun",
+      "main": "e7e533bd5aa9692bb4e888150e2a85c796849bbb",
+      "step": "rebase",
+      "tip": "9ce2bcb2483aa488dd6464fee22cae3cdc1ffc6c"
+    },
+    "seq": 1395,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.510Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:08.505Z",
+      "id": "lean-tests-shard-load",
+      "kind": "session-landing-begun",
+      "main": "e7e533bd5aa9692bb4e888150e2a85c796849bbb",
+      "step": "merged",
+      "tip": "9ce2bcb2483aa488dd6464fee22cae3cdc1ffc6c"
+    },
+    "seq": 1396,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.528Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:08.522Z",
+      "id": "lean-tests-shard-load",
+      "kind": "step-begun",
+      "main": "e7e533bd5aa9692bb4e888150e2a85c796849bbb",
+      "step": "rebase",
+      "tip": "9ce2bcb2483aa488dd6464fee22cae3cdc1ffc6c"
+    },
+    "seq": 1397,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.594Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:08.590Z",
+      "id": "lean-tests-shard-load",
+      "kind": "step-begun",
+      "main": "e7e533bd5aa9692bb4e888150e2a85c796849bbb",
+      "step": "merge",
+      "tip": "d0094bc79f07675ca63712b9c11c63aa3e967b54"
+    },
+    "seq": 1398,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:08.803Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:08.799Z",
+      "id": "lean-tests-shard-load",
+      "kind": "step-begun",
+      "main": "695876eeb40712dc142eb9090f7a05d0a9c537ab",
+      "step": "fold",
+      "tip": "d0094bc79f07675ca63712b9c11c63aa3e967b54"
+    },
+    "seq": 1399,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:09.072Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:09.067Z",
+      "id": "lean-tests-shard-load",
+      "kind": "step-begun",
+      "main": "695876eeb40712dc142eb9090f7a05d0a9c537ab",
+      "step": "cleanup",
+      "tip": "d0094bc79f07675ca63712b9c11c63aa3e967b54"
+    },
+    "seq": 1400,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:09.265Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "done"
+    },
+    "seq": 1401,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:09.507Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1402,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:09.524Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T14:47:09.520Z",
+      "id": "lean-tests-shard-load",
+      "kind": "session-landing-begun",
+      "main": "695876eeb40712dc142eb9090f7a05d0a9c537ab",
+      "step": "pushed",
+      "tip": "9ce2bcb2483aa488dd6464fee22cae3cdc1ffc6c"
+    },
+    "seq": 1403,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:47:09.603Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-landing-failed",
+      "reason": "git push origin main refused; the merge stays on the local main: fatal: could not read Username for 'https://github.com': No such device or address"
+    },
+    "seq": 1404,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:50:12.659Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1405,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:50:12.674Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1406,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T14:50:12.681Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-shard-load",
+      "kind": "session-ended"
+    },
+    "seq": 1407,
+    "subject": {
+      "id": "lean-tests-shard-load",
+      "kind": "story"
+    }
   }
 ]

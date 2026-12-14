@@ -1,7 +1,31 @@
 {
   "created": "2026-12-12T12:05:25.099Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "3f049644-4758-4f3d-957f-23e45c01267e"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 11.0187192
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-14T14:15:11.463Z"
   },
   "priority": {
     "at": "2026-12-13T14:51:06.514Z",

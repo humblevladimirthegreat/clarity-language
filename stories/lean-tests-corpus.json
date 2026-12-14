@@ -1,6 +1,39 @@
 {
   "created": "2026-12-12T12:05:20.533Z",
   "life": {
+    "sessions": [
+      "c3e8127a-61e6-4ea3-a318-aea330c7e446"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 92
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 4.650813799999999
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "id": "session-2",
+        "sessionBuild": true,
+        "step": "phase 2",
+        "usd": 5.4905116000000005
+      }
+    ],
     "status": "todo"
   },
   "priority": {
