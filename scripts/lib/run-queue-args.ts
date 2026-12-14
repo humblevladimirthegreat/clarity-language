@@ -99,7 +99,7 @@ export const QUEUE_SPEC = {
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
     },
     owner: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the phase owner's model and effort (default opus/high); a story's own `effort` wins over the effort" },
-    checker: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the model and effort of the run merger, the auditor and the retro (default opus/high)" },
+    checker: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the model and effort of the run merger and the auditor, and the retro's model (default opus/high; the retro runs at medium)" },
     "fable-override": {
       type: "boolean",
       help: "set the standing key `fableOverride` on: each `opus` launch runs on `fable`, except an `owner` or `checker` the file sets (the later of the two fable flags wins)",

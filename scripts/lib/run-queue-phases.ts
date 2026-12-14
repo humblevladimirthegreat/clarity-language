@@ -851,7 +851,7 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd);
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack, s.fableOverride);
-  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt });
+  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: "medium", cwd, prompt });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.
   const { entry } = tr.spend(id, false);

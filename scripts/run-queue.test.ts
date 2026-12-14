@@ -413,7 +413,7 @@ describe("run-queue loop", () => {
     const owner = w.owners[0]!;
     assert.deepEqual([owner.model, owner.effort, owner.contextThreshold], ["opus", "high", 200000]);
     const retro = w.agents.find((a) => a.role === "retro")!;
-    assert.deepEqual([retro.model, retro.effort], ["opus", "high"]);
+    assert.deepEqual([retro.model, retro.effort], ["opus", "medium"]);
   });
 
   it("a story's own effort wins over the owner setting's, and a story with none runs at the setting's", async () => {
@@ -430,12 +430,12 @@ describe("run-queue loop", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => {
-      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { checker: { model: "opus", effort: "max" } });
+      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { checker: { model: "sonnet", effort: "max" } });
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
-    assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: owner opus/high, checker opus/max, parallel 1, phaseCap 6, contextThreshold 200000"), w.lines.join("\n"));
+    assert.deepEqual([retro.model, retro.effort], ["sonnet", "medium"]);
+    assert.ok(w.lines.includes("run-queue: settings: owner opus/high, checker sonnet/max, parallel 1, phaseCap 6, contextThreshold 200000"), w.lines.join("\n"));
   });
 
   it("a signal finishes the running phase, starts no new one, records no stop, and the next plain launch finishes", async () => {

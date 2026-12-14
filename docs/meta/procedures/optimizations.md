@@ -237,7 +237,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout; a second launcher waits for it.
 2. **Tips file.** Finds the tips file the argument names; for a name, a tips file with no `-N` suffix counts as 1. A name with no tips file is a run whose retro found nothing, and exits 0; a named file that does not exist is a mistake, and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
-4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `high`, with `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
+4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `medium`, with `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Up to five tries of:
    - rebase onto `main`
    - when `main` moved, `npm run verify -- --since <the old base>`

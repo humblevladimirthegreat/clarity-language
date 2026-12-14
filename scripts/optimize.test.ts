@@ -81,7 +81,7 @@ describe("optimize", () => {
     ]);
     assert.deepEqual(fake.npmCalls, ["root: fold-run-state .claude/worktrees/opt-alpha"]);
     const [launch] = fake.launches;
-    assert.deepEqual([launch!.role, launch!.model, launch!.effort, launch!.cwd], ["optimization-applier", "opus", "high", wt]);
+    assert.deepEqual([launch!.role, launch!.model, launch!.effort, launch!.cwd], ["optimization-applier", "opus", "medium", wt]);
     for (const named of [`${TIPS_DIR}/tips-from_alpha-2.md`, wt, "docs/meta/optimization-ledger.md", join(wt, "tmp", "state", "queues", "opt-alpha-optimization-applier.json")]) {
       assert.ok(launch!.prompt.includes(named), `the prompt names ${named}`);
     }

@@ -192,7 +192,7 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   };
   if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
 
-  const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "high", cwd } as const;
+  const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "medium", cwd } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
   if (!isResult(run.result)) return fail(`the applier wrote no result (exit ${run.exit}, session ${run.session}); see ${run.log}`);
   const result = run.result;
