@@ -41,6 +41,8 @@ A story's proof commands are its Definition of Done: its phase owner runs each b
 ## Turned down
 <a id="turned-down"></a>
 
+- 2026-12-14, `allstar-config-key-intern`, `algorithm`: rejected
+
 ## Left out
 <a id="left-out"></a>
 
