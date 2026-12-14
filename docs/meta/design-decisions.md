@@ -322,6 +322,32 @@ No adjective for someone else's feeling: it would bypass the holder warrant. A n
 
 A **u** join after a closed list denies the list as a whole: it is single-item *not X*, with the list as X (`val vul` *not both*). The rejected reading denied each item and kept the list's vowel. It made `val vul` a second *neither*, it made `vol vul` say the same as plain `vel`, and it left *not both* with no form.
 
+### A say word over a list
+
+A say word over a list or an *every* applies to each member, whatever its answer ([say reach](../grammar/intermediate/permission-consent.md#say-reach)): `zazozon zalazun zal vowurol hwuvul.` forbids each walk. *Not both* is a requirement over a whole-list denial (`zazozon zalazun zal zul vowurol hwuvol.`). Rejected:
+
+- **A ban over the joint act.** The say word covers the whole listed thought, and forbidding *both walk* only forbids that both do, so a joint ban is sound as scope logic, and it is how the solver first read it. It was a learner trap: an English speaker reads *Azozon and Alazun may not walk* as a ban on each, and the list rule had one exception, for one answer.
+- **Every say word reads a list jointly**, each member only through an *every* fence. It makes permission over a list stricter than any English speaker expects, and a named list can't take the fence.
+
+### A speaker attitude and the holder
+
+A speaker attitude (`theguyom`, `thewemum`) stays yours inside a holder's clause, where every other `/th/` mind word is the holder's (D-46): it is a remark on the whole claim, as a speech move is, while a holder's mind is content inside the claim. Rejected: **an attitude through the seam**, so that `theguyom theyomazozon` would be *Azozon hopes*. Someone else's hope is their want, so the holder with WANT already says it, and a holder clause already leaves the event unasserted. The rejected reading would lose your own attitude on a clause that reports someone else's view (`theyomazozon … theguyom` *I gather Azozon thinks so, and I hope so*), which would then take a second sentence, and it would make an attitude word mean two things by what came earlier in the clause. [Speaker attitude](../grammar/intermediate/feelings.md#speaker-attitude) states the reason, and [what the holder covers](../grammar/intermediate/holder.md#what-the-holder-covers) cites the holder with WANT, since the path teaches both after the attitude.
+
+### A sake word as yours
+
+A sake word on `/ɡ/` also says the noun is yours, and a noun that is not yours takes the `/w/` sake word with `goyom` ([personal possession](../grammar/beginner/sakes.md#personal-possession)). Rejected: **a sake word that says only that the noun serves the sake**, with ownership by `gegunum` as for any noun. Tying a sake word to what is yours points the evaluation at your own things: gratitude for what you have (a met sake) and minimalism about it (an unmet sake), rather than judgments of others' things. It also keeps an evaluation of someone else's belongings marked as your reaction, not stated as a fact about the thing, the same guard against a hidden evaluator as D-16.
+
+### Fault on the *because* hinge
+
+`thahul` is fault, and the *because* endings are graded by their traits ([fault](../grammar/beginner/fault.md#fault)): `-l` the firmest claim about the reason, `-m` plain cause, `-r` one share. *Only because* is the hinge stack `thebem thahum` (`hingeStack`). Rejected:
+
+- **`thahul` as *only because***, with fault said another way (a stance on the reason plus a could-have-done-otherwise marker, which would need its own design). It makes the hinge's endings match the other hinges', but it moves fault from one ending away from the plain cause to a longer form, which makes the two-part fault test, the guard against hindsight and blaming the person, harder to apply; and *only because* gains nothing the stack lacks.
+- **`thahul` as a listed exception to the ending grades.** The grade reading already covers it, so a learner keeps one rule for the ending.
+
+### *Make* with a person
+
+CAUSE with no hinge takes the causer, a person, as its own `bl-` word (`zalazun vezuyol thewom blazozon.`, [make](../grammar/intermediate/cause.md#make)), although after a *because* hinge the cause is the act, not the person. Rejected: ***make* only as `thewom thahum blarl`** + what the causer did, with no person after `thewom`. Naming who makes someone act is honest about agency and claims no fault; the act-not-person guard belongs to the *because* hinge and fault, which keep it.
+
 ### An adjective resumed as a noun
 
 `zerulor` after `gerulol` is the property as a thing, *that quality* (`zarowel gerulol. zalazun derulor vayebel.` *A radio is red. Alazun sees that red.*), not *the red one*. Reading it as the one that has the quality was rejected:

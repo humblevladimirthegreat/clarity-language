@@ -4249,7 +4249,7 @@
     "tracked": true
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "9d871fa81de6",
+    "hash": "be985162f50f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4683,7 +4683,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "700ba6ca8fe0",
+    "hash": "1590f901345b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

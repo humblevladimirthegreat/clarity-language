@@ -240,7 +240,7 @@ export const grammar = {
       },
       {
         anchor: "permission-consent.md#say-reach",
-        quote: "When a say word covers a list or an *every*, an allow or a require applies to each member: `zazozon zalazun zal vowurol hwuval.` lets each of them walk.",
+        quote: "When a say word covers a list or an *every*, it applies to each member, whatever its answer: `zazozon zalazun zal vowurol hwuval.` lets each of them walk, and a ban works the same way:",
         why: "the solver runs it (`members`, translate.ts), but no field states the spread over a list's members",
       },
       {

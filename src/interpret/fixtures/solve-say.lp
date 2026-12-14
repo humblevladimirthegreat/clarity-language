@@ -187,6 +187,9 @@ used("t:0.15",say(rules,v,u,a,l,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)
 on("t:0.16").
 holds(say(rules,v,u,u,l,owuro(z(every(odoze))))) :- on("t:0.16").
 fired("t:0.16",say(rules,v,u,u,l,owuro(z(every(odoze))))) :- on("t:0.16").
+holds(say(rules,v,u,u,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.16").
+fired("t:0.16",say(rules,v,u,u,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.16").
+used("t:0.16",say(rules,v,u,u,l,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.16").
 % t:0.17
 on("t:0.17").
 holds(say(rules,v,u,a,l,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
@@ -197,6 +200,8 @@ fired("t:0.17",say(rules,v,u,a,l,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on
 on("t:0.18").
 holds(say(rules,v,u,u,l,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
 fired("t:0.18",say(rules,v,u,u,l,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
+holds(say(rules,v,u,u,l,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
+fired("t:0.18",say(rules,v,u,u,l,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
 % t:0.19
 on("t:0.19").
 holds(say(ls("t:0.19",b),b,u,a,r,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
@@ -234,5 +239,7 @@ fits(owuro(z(ls("t:0.18",z))),owuro(z(ls("t:0.17",z)))).
 % Members, from claimMemberLists().
 member(ls("t:0.17",z),azozo,1).
 member(ls("t:0.17",z),alazu,2).
+member(ls("t:0.18",z),azozo,1).
+member(ls("t:0.18",z),alazu,2).
 member(ls("t:0.19",b),ahela,1).
 member(ls("t:0.19",b),alazu,2).

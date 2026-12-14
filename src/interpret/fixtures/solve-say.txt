@@ -69,16 +69,16 @@ zual godozel vowurol hwuval.
 zual godozel vowurol hwuvul.
 = For every dog: the rules forbid it to walk.
 
-# R4a-11 (D1): a say word over a universal or an *and* list gives one per member for allow and require only.
-# k42 + k54, ? zazozon vowurol hwuval. -> follows: yes. k43 + k54, same question -> unknown, follows and couldBe.
-# k44, same question -> yes. k45 -> unknown. k46, ? zazozon vezuyol bahelan hwubar. -> yes.
+# R4a-11: a say word over a universal or an *and* list gives one per member, whatever its answer, a ban included.
+# k42 + k54, ? zazozon vowurol hwuval. -> follows: yes. k43 + k54, same question -> follows: no, couldBe: no.
+# k44, same question -> yes. k45 -> no. k46, ? zazozon vezuyol bahelan hwubar. -> yes.
 @ k42
 hwuval zual godozel vowurol.
 = The rules allow every dog to walk.
 
 @ k43
 hwuvul zual godozel vowurol.
-= The rules forbid that every dog walks.
+= The rules forbid every dog to walk.
 
 @ k44
 zazozon zalazun zal vowurol hwuval.
@@ -86,7 +86,7 @@ zazozon zalazun zal vowurol hwuval.
 
 @ k45
 zazozon zalazun zal vowurol hwuvul.
-= The rules forbid Azozon and Alazun both walking.
+= The rules forbid Azozon and Alazun to walk.
 
 @ k46
 zazozon vezuyol bahelan balazun bal hwubar.

@@ -116,7 +116,9 @@ Swap the two names, and Alazun is the one who makes Azozon speak:
 >
 > "Alazun makes Azozon speak."
 
-When a hinge follows `thewom`, the `/b/` belongs to the hinge and names the condition, as in [What makes it happen](#mechanism): `thewom thahum blavulul` (*because of fire, as mechanism*). Don't add a hinge for *make*. Without a hinge, the `bl-` word is CAUSE's own, and its job is to name the causer, the person who makes someone act. A hinge's `bl-` word has a different job: a noun after a because hinge names an act or a thing ([choosing the hinge](because-and-iff.md#choosing-a-hinge)). The same holds after `thohem`. For *if Azozon speaks, that is what makes Alazun speak*, say what Azozon does after `blarl`: `zalazun vezuyol thewom thohem blarl zazozon vezuyol.`
+When a hinge follows `thewom`, the `/b/` belongs to the hinge and names the condition, as in [What makes it happen](#mechanism): `thewom thahum blavulul` (*because of fire, as mechanism*). Don't add a hinge for *make*. Without a hinge, the `bl-` word is CAUSE's own, and its job is to name the causer, the person who makes someone act. Naming the causer says who made it happen. It doesn't say anyone did wrong: fault goes on the *because* hinge ([fault](fault.md#fault)).
+
+A hinge's `bl-` word has a different job: a noun after a because hinge names an act or a thing ([choosing the hinge](because-and-iff.md#choosing-a-hinge)). The same holds after `thohem`. For *if Azozon speaks, that is what makes Alazun speak*, say what Azozon does after `blarl`: `zalazun vezuyol thewom thohem blarl zazozon vezuyol.`
 
 **Compare with:** *Ask* or *tell someone to* is *tell* with a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence. There the one who asks is the subject of *tell*:
 

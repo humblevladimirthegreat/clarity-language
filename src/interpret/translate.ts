@@ -799,11 +799,11 @@ export class Translator {
       ctx.every = { list, kind: k };
       const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
       if (say && frames.say && over(reading, frames.say, f)) {
-        // R4a-11 (D1): over a universal the whole stays one wrapped term, `T[every(K)]`; allow and require reach each one.
+        // R4a-11: over a universal the whole stays one wrapped term, `T[every(K)]`, and the say word, whatever its
+        // answer, reaches each one (permission-consent.md#say-reach).
         if (none || open || denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
         const whole = new Map(ctx.subst).set(list, { text: `every(${k})` });
         this.rule(ctx, this.w(ctx, this.claim(claim, { ...ctx, subst: whole })), []);
-        if (say.answer !== "a" && say.answer !== "o") return true;
       }
       if (!claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1) {
         // R4a-3: inside a holder's view, *no K* clashes with the holder's own `isa` views.
@@ -942,7 +942,8 @@ export class Translator {
     }
 
     // Membership (row 10): the claim keeps its list term, and each member (or each paired place) holds; R2-5, inside a
-    // view too. R4a-11 (D1): under a plain say word the content stays one wrapped term, and `a` and `o` reach each member.
+    // view too. R4a-11: under a plain say word the content stays one wrapped term, and the say word, whatever its
+    // answer, reaches each member.
     // R4c-2 (D17), R4c decision 2: a rank or tie with a verb gives each member's act, as row 11 does.
     const lists = ranked?.acts ? new Map<Term, object | undefined>([[ranked.acts, undefined]]) : undefined;
     // R4d-9: after a verb join, row 11 on each verb's claim; R4d-10's paired verbs wrote their member rules already.
@@ -1206,12 +1207,6 @@ export class Translator {
   members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading)): void {
     if (!lists.size) return;
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
-    if (say && say.answer !== "a" && say.answer !== "o") {
-      // A ban or *their call* over a list is the whole term only (D1): the list is used, no member rule.
-      for (const l of lists.keys()) this.use(l);
-      for (const link of reading.links) if (link.kind === "pairing") this.use(link);
-      return;
-    }
     const groups = new Map<object | Term, ListTerm[]>();
     const order = (l: Term): number => ["z", "d", "b", "g"].indexOf(placeOf(claim, l)[0]!);
     for (const [l, g] of [...lists].sort((a, b) => order(a[0]) - order(b[0]))) {

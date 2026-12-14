@@ -360,7 +360,7 @@ Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-lik
 <a id="stimulus"></a>
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-` word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #personal-possession | rows 4ef608c15999 | prose 5eb7c2646d97 | first stamp by agent 2026-12-12
+stamp: #personal-possession | rows 4ef608c15999 | prose ea40361c40a7 | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
 form wunam = autonomy | set overlay.sake
 form wuwam = competence | set overlay.sake
@@ -407,6 +407,8 @@ To say who owns something without naming a sake, or to name someone else's thing
 > z-book | [g-ownership | bl-Azozon]
 >
 > "The book is Azozon's." (Azozon owns it.)
+
+Keeping a sake word for what is yours points your judgment at your own things: you notice what serves you and feel grateful for it, and you notice what doesn't and can let it go. With `goyom`, a judgment of someone else's things stays marked as your reaction, not stated as a fact about them.
 
 The stance vowel and the ending mean what they mean on `/ɡ/`:
 

@@ -285,9 +285,9 @@ Read these whole words part by part. The parentheses give the reading of each pa
 | `zezuyol wuwathumuor guzezam` | *the dialogue is frustratingly slow* (unmet competence at the slowness; pushing back; a wave) |
 
 ### Hopefully and other attitudes {#speaker-attitude}
-<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → make hope the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope: never `theguyom`. -->
+<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speaker-attitude | rows d62c358d7667 | prose f015e0ca4456 | first stamp by agent 2026-12-12
+stamp: #speaker-attitude | rows d62c358d7667 | prose c757dbd89979 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/feelings/more.ts)
 family attitude | seat body | order text | forms slot:th/clause, edge:interjection/clause, edge:tone/clause
   in a short reply: dropped
@@ -354,7 +354,7 @@ Next to a noun that brings in something new, such as *a jar*, a stance word foll
 >
 > "I doubt that a jar was found."
 
-An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:
+An attitude is a remark on the whole claim, as a [speech move](/speech-moves) is, and not part of what is claimed. An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:
 
 > `yel theguyom vowurol zazozon.`
 >
@@ -362,9 +362,9 @@ An attitude is one of the words that [stay yours even in a question](/clause#whi
 >
 > "Is Azozon walking? I hope so."
 
-To ask what the listener hopes, make the hope the verb: `yel zawan veguyom darl zazozon vowurol.` is *Do you hope Azozon walks?*
+To ask what the listener hopes, use hope as the verb: `yel zawan veguyom darl zazozon vowurol.` is *Do you hope Azozon walks?*
 
-**Compare with:** *Azozon hopes Alazun walks* is Azozon's hope, not yours, so `theguyom` cannot say it.
+**Compare with:** *Azozon hopes Alazun walks* is not your remark on a claim. Azozon's hope is Azozon's want, a view in Azozon's mind, so `theguyom` cannot say it.
 
 ### Practice {#intermediate-practice}
 
