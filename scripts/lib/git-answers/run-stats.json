@@ -1,0 +1,66 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "fd8b9e5d6b748f6b",
+  "scenes": {
+    "planned": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/plans/ready/demo.md": "# Demo\n\n## Phases\n\n- **P1. Rows.** Units: A1, A2.\n- **P2. Docs.** No units.\n",
+          "README.md": "start\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--format=%h",
+            "-1",
+            "--grep=^demo\\.md: planned"
+          ],
+          "ok": true,
+          "out": "979877d\n",
+          "tree": "b4a540c9349580bb"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "979877d:docs/plans/ready/demo.md"
+          ],
+          "ok": true,
+          "out": "# Demo\n\n## Phases\n\n- **P1. Rows.** Units: A1, A2.\n- **P2. Docs.** No units.\n",
+          "tree": "b4a540c9349580bb"
+        }
+      ]
+    },
+    "unplanned": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "start\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--format=%h",
+            "-1",
+            "--grep=^demo\\.md: planned"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4e3ddbbbf6c7e2b9"
+        }
+      ]
+    }
+  }
+}

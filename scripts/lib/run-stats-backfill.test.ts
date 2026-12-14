@@ -114,7 +114,7 @@ describe("run stats backfill", () => {
 
   it("takes each step's usage from its nearest labeled pair, the plan-checker sharing the planning step, and none without a pair", () => {
     assert.deepEqual(by("check").usage, by("plan").usage);
-    assert.deepEqual(by("plan").usage as unknown, { five_hour: { used_percentage: 3, resets_at: T + 9_999 }, seven_day: seven(11) });
+    assert.deepEqual(by("plan").usage, { five_hour: { used_percentage: 3, resets_at: T + 9_999 }, seven_day: seven(11) });
     assert.deepEqual(
       ["plan", "check", "p1", "p2", "retro", "opt", "b1"].map((s) => [by(s).step, by(s).points_7d, by(s).points_5h]),
       [
