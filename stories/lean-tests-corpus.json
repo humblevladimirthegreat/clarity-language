@@ -1,8 +1,13 @@
 {
   "created": "2026-12-12T12:05:20.533Z",
   "life": {
+    "finished": [],
+    "phases": [
+      "1"
+    ],
     "sessions": [
-      "c3e8127a-61e6-4ea3-a318-aea330c7e446"
+      "c3e8127a-61e6-4ea3-a318-aea330c7e446",
+      "670a15c2-d841-4759-ab4d-36d873f037ac"
     ],
     "spent": [
       {
@@ -32,14 +37,59 @@
         "sessionBuild": true,
         "step": "phase 2",
         "usd": 5.4905116000000005
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "id": "session-3",
+        "sessionBuild": true,
+        "step": "phase 3",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "id": "session-4",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "todo"
+    "status": "done",
+    "takenUp": "2026-12-14T14:54:15.483Z"
   },
   "priority": {
     "at": "2026-12-13T14:51:05.819Z",
     "by": "agent",
     "value": 6
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-14T14:54:15.483Z",
+    "landingBegun": {
+      "at": "2026-12-14T15:16:36.463Z",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "merged",
+      "tip": "b125973c3f8ab557f656debd6d919b6951093f0f"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 93
+    },
+    "sessions": [
+      "670a15c2-d841-4759-ab4d-36d873f037ac"
+    ],
+    "worktree": ".claude/worktrees/lean-tests-corpus"
   },
   "skipRetro": false,
   "staged": {}

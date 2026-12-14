@@ -25040,5 +25040,237 @@
       "id": "lean-tests-shard-load",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T14:54:15.483Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 93
+      },
+      "session": "670a15c2-d841-4759-ab4d-36d873f037ac",
+      "worktree": ".claude/worktrees/lean-tests-corpus"
+    },
+    "seq": 1408,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:34.971Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "sessionBuild": true,
+        "step": "phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 1409,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:36.431Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "finishing"
+    },
+    "seq": 1410,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:36.451Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:16:36.446Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "rebase",
+      "tip": "b125973c3f8ab557f656debd6d919b6951093f0f"
+    },
+    "seq": 1411,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:36.469Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:16:36.463Z",
+      "id": "lean-tests-corpus",
+      "kind": "session-landing-begun",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "merged",
+      "tip": "b125973c3f8ab557f656debd6d919b6951093f0f"
+    },
+    "seq": 1412,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:36.489Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:16:36.482Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "rebase",
+      "tip": "b125973c3f8ab557f656debd6d919b6951093f0f"
+    },
+    "seq": 1413,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:36.551Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:16:36.546Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "rebase",
+      "tip": "56b82f51b10f67efedabc2932c87bf6b6cfbda28"
+    },
+    "seq": 1414,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:16:38.714Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:16:38.709Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "verify",
+      "tip": "115a90235d6466fb59f8a372612944d365915e4e"
+    },
+    "seq": 1415,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:17.564Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 93
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1416,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:17.597Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:18:17.591Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "e91d06de8954806480222e458d625a397f570574",
+      "step": "merge",
+      "tip": "115a90235d6466fb59f8a372612944d365915e4e"
+    },
+    "seq": 1417,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:17.771Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:18:17.765Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "8201acd83873c73893fcedf7195334b315b4aceb",
+      "step": "fold",
+      "tip": "115a90235d6466fb59f8a372612944d365915e4e"
+    },
+    "seq": 1418,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:18.178Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T15:18:18.171Z",
+      "id": "lean-tests-corpus",
+      "kind": "step-begun",
+      "main": "8201acd83873c73893fcedf7195334b315b4aceb",
+      "step": "cleanup",
+      "tip": "115a90235d6466fb59f8a372612944d365915e4e"
+    },
+    "seq": 1419,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T15:18:18.576Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-corpus",
+      "kind": "done"
+    },
+    "seq": 1420,
+    "subject": {
+      "id": "lean-tests-corpus",
+      "kind": "story"
+    }
   }
 ]
