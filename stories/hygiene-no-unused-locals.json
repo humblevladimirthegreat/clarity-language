@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-14T17:27:58.563Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "ecb45c9a-2252-406d-a5e4-c85559a667ac"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T17:27:58.563Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-14T17:27:58.563Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 96
+    },
+    "sessions": [
+      "ecb45c9a-2252-406d-a5e4-c85559a667ac"
+    ],
+    "worktree": ".claude/worktrees/hygiene-no-unused-locals"
+  },
+  "skipRetro": false,
+  "staged": {}
+}
