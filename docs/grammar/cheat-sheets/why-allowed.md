@@ -103,7 +103,7 @@ A sake is a kind of payoff. A sake word is a sake root, mid-word `th`, a stance 
 | Ending | Met `tha` | Unmet `thu` | Ought `the` | Motive `tho` | Stage |
 |--------|---------------|-----------------|-----------------|------------------|-------|
 | `-l` | [`…thal`](/sakes#time-horizon-endings-on-met) *lasting* | [`…thul`](/sakes#sake-changeability) *irreversible* | [`…thel`](/ought-for-a-sake#sake-force) *invited* | [`…thol`](/for-a-sake#sake-preference) *lasting* | B / I |
-| `-m` | [`…tham`](/sakes#time-horizon-endings-on-met) *for a while* | [`…thum`](/sakes#sake-changeability) *modifiable* | [`…them`](/ought-for-a-sake#sake-force) *unasked* | [`…thom`](/for-a-sake#sake-preference) *for a while* | B / I |
+| `-m` | [`…tham`](/sakes#time-horizon-endings-on-met) *for a while* | [`…thum`](/sakes#sake-changeability) *can be changed* | [`…them`](/ought-for-a-sake#sake-force) *unasked* | [`…thom`](/for-a-sake#sake-preference) *for a while* | B / I |
 | `-r` | [`…thar`](/sakes#time-horizon-endings-on-met) *immediate* | [`…thur`](/sakes#sake-changeability) *passing* | [`…ther`](/ought-for-a-sake#sake-force) *tryout* | [`…thor`](/for-a-sake#sake-preference) *immediate* | B / I |
 
 The scale runs `-l` most settled, `-m` the middle, `-r` most passing. When unsure, use `-m`.
@@ -114,7 +114,7 @@ The scale runs `-l` most settled, `-m` the middle, `-r` most passing. When unsur
 |-----|---------|---------|-------|
 | [Serves, on a noun](/sakes#met) | `zohahal guwatham.` | *My house serves competence.* | B |
 | [Serves, lasting](/sakes#time-horizon-endings-on-met) | `zewal gawethal.` | *My gift serves relatedness in the long term.* | B |
-| [Detracts](/sakes#sake-changeability) | `zanal guwathum.` | *My book detracts from competence.* (modifiable) | B |
+| [Detracts](/sakes#sake-changeability) | `zanal guwathum.` | *My book detracts from competence.* (can be changed) | B |
 | [Costly now, good later](/sakes#sake-changeability) | `zanal godethur guwathal gal.` | *My book is a slog for now, but builds lasting competence.* | B |
 | [On the event](/sakes#word-shape) | `zazozon vezuyol thuwatham.` | *Azozon talks, and that boosts my confidence.* | B |
 | [Not your noun](/sakes#personal-possession): `goyom` | `zabowam wunathur goyom.` | *the gathering, passing harm to autonomy* | B |

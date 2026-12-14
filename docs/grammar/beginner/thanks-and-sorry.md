@@ -26,7 +26,7 @@ Inbound links: npm run page-refs -- thanks-and-sorry.md
 
 # Thanks and sorry {#thanks-and-sorry}
 
-You thank and apologize in Ageben by saying whose sake was served or harmed. For thanks, you say the met sake word alone: your own sake is met. For sorry, you say the unmet sake word with the other person in a `bl-` word: their sake went unmet. Neither has endings of its own; they are the sake word's.
+You thank and apologize in Ageben by saying whose sake was served or harmed. For thanks, you say the met sake word alone: your own sake is met. For sorry, you say the unmet sake word with the other person in a `bl-` word: their sake went unmet. Neither adds endings of its own: both use the sake word's endings.
 
 ### Saying thanks {#saying-thanks}
 <!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a` (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met): `…thal` the help lasts, `…tham` *for a while* (the most common; the open ending when unsure, knowing#when-unsure), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
@@ -47,7 +47,7 @@ Pick the sake their help served, so the thanks tells them what it did for you. `
 >
 > "Thank you, that helped me get it right."
 
-The endings are the met word's own, [how long the payoff lasts](sakes.md#time-horizon-endings-on-met), so here is what each says as thanks:
+The endings are the met word's own: they say [how long the payoff lasts](sakes.md#time-horizon-endings-on-met). Here is what each says as thanks:
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English |

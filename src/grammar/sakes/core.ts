@@ -216,7 +216,7 @@ export const grammar = {
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.l" }],
       status: "allowed",
       cite: [
-        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on met, *how long the effect lasts*, now read on the harm." },
+        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm." },
         { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "At the settled end, `-l`, the harm is fixed as far as you can tell:" },
       ],
       accept: ["zanal guwathul."],
@@ -231,7 +231,7 @@ export const grammar = {
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.m" }],
       status: "allowed",
       cite: [
-        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on met, *how long the effect lasts*, now read on the harm." },
+        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm." },
         { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "If you don't know, say `-m`, the open ending ([when you're not sure](knowing.md#when-unsure))." },
       ],
       accept: ["zanal guwathum.", "zazozon vezuyol thuwathum."],
@@ -245,7 +245,7 @@ export const grammar = {
       summary: "unmet -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.r" }],
       status: "allowed",
-      cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on met, *how long the effect lasts*, now read on the harm." },
+      cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm." },
       accept: ["zabowam wunathur goyom.", "zanal godethur guwathal gal."],
       reject: [],
       differ: [["zanal guwathur.", "zanal guwathul."]],

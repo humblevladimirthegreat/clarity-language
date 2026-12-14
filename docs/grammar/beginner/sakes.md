@@ -140,7 +140,7 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 <a id="sake-contact"></a>
 <!-- Agent summary: Ending on a `tha` word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. One scale for met and unmet sake words, *how long the effect lasts*, a gloss of the ending traits (knowing.md#ending-traits): pinned `-l` the lasting end, open `-m` the middle, displaced `-r` the passing end (the settled-to-passing scale from MAY). Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time-horizon-endings-on-met | rows b73a5d7b9c8c | prose e0688a08bb5b | confirmed by agent 2026-12-14, prose changed
+stamp: #time-horizon-endings-on-met | rows b73a5d7b9c8c | prose 30ee9b9da3b4 | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
 form ending.a.l / ending.a.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.a.l | word | allowed
@@ -151,7 +151,7 @@ row sake.ending.a.r | word | allowed
   accept: zanal guwathar.
 -->
 
-On a *serves* word, the ending is the time horizon, a scale of *how long the effect lasts* (here, the payoff) on which each ending keeps its [trait](knowing.md#ending-traits). The pinned `-l` is the lasting end, the open `-m` is the middle, *for a while* (the payoff covers a stretch, such as this week or this project), and the displaced `-r` is the passing end, a payoff right now. It's the [settled-to-passing scale](knowing.md#settled-to-passing) you met on MAY. When you're not sure of the time horizon, say `…tham`, the open ending ([when you're not sure](knowing.md#when-unsure)).
+On a *serves* word, the ending is the time horizon, a scale of *how long the effect lasts* (here, the payoff), and each ending keeps its [trait](knowing.md#ending-traits) on that scale. The pinned `-l` is the lasting end, the open `-m` is the middle, *for a while* (the payoff covers a stretch, such as this week or this project), and the displaced `-r` is the passing end, a payoff right now. It's the [settled-to-passing scale](knowing.md#settled-to-passing) you met on MAY. When you're not sure of the time horizon, say `…tham`, the open ending ([when you're not sure](knowing.md#when-unsure)).
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Trait | Use | English | Cue |
@@ -194,7 +194,7 @@ An immediate payoff is often exactly what is needed:
 <a id="sake-changeability"></a>
 <!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how long the harm lasts, the same *how long the effect lasts* scale as met (pinned `-l`, open `-m`, displaced `-r`): `…thul` irreversible (fixed as far as you can tell), `…thum` can be changed (effort or circumstance may soften it; the open ending, knowing.md#when-unsure), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). Without `gal`, only the last word is the predicate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unmet-thu-detracts-from-the-sake | rows ea97be8a312f | prose 1d7e0d2f34c5 | confirmed by agent 2026-12-14, prose changed
+stamp: #unmet-thu-detracts-from-the-sake | rows ea97be8a312f | prose 8c9d5ac9c907 | confirmed by agent 2026-12-14, prose changed
 rows: 4 (src/grammar/sakes/core.ts)
 form stance.u / ending.u.l / ending.u.m / ending.u.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.u | word | allowed
@@ -225,9 +225,9 @@ To say that a belonging of yours *detracts from* a sake, write that thing as a n
 >
 > z-book | g-competence-unmet-modifiable
 >
-> "My book detracts from competence." (modifiable)
+> "My book detracts from competence." (can be changed)
 
-The glosses show that `-m` reads differently after `u`. The ending on a *detracts from* word is **changeability**: the same scale as on met, *how long the effect lasts*, now read on the harm. The pinned `-l` is the lasting end, the open `-m` says the harm can be changed, and the displaced `-r` says it passes. If you don't know, say `-m`, the open ending ([when you're not sure](knowing.md#when-unsure)).
+The glosses show that `-m` reads differently after `u`. The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm. The pinned `-l` is the lasting end, the open `-m` says the harm can be changed, and the displaced `-r` says it passes. If you don't know, say `-m`, the open ending ([when you're not sure](knowing.md#when-unsure)).
 
 | Ageben | Trait | Use | English | Cue |
 |--------|-------|-----|---------|-----|
@@ -255,7 +255,7 @@ One noun can take both a `tha` word and a `thu` word. The pair can go either way
 <a id="sake-stake"></a>
 <!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). Ending `-l`, `-m` or `-r` on the one *how long the effect lasts* scale, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-shape | rows 44a698514e8e | prose a255803d98f6 | confirmed by agent 2026-12-14, prose changed
+stamp: #word-shape | rows 44a698514e8e | prose 0a549db3a3a0 | confirmed by agent 2026-12-14, prose changed
 rows: 8 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | set overlay.sake
@@ -336,7 +336,7 @@ The stance vowel works on `/th/` as it does on `/ɡ/`. With `u`, the same talk i
 >
 > z-Azozon | v-tell | th-competence-unmet-modifiable
 >
-> "Azozon talks, and that undermines my confidence." (modifiable)
+> "Azozon talks, and that undermines my confidence." (can be changed)
 
 Both sentences are about the talking. On `/ɡ/` after `zazozon`, the sake word would describe Azozon instead.
 
@@ -511,7 +511,7 @@ z-knife | g-sake-met-for-a-while
 z-wind | [w-physical-unmet-passing | g-stimulus]
 :::
 
-**4.** *The thunderstorm detracts from pleasure.* (modifiable)
+**4.** *The thunderstorm detracts from pleasure.* (can be changed)
 
 ::: details Show answer
 `zozulul wodethum goyom.`
@@ -527,7 +527,7 @@ z-storm | [w-pleasure-unmet-modifiable | g-stimulus]
 z-Azozon | v-cook | th-pleasure-met-immediate
 :::
 
-**6.** *My calendar detracts from autonomy.* (modifiable)
+**6.** *My calendar detracts from autonomy.* (can be changed)
 
 ::: details Show answer
 `zogorol gunathum.`
@@ -550,7 +550,7 @@ z-bucket | g-beneficence-met-lasting
 ::: details Show answer
 z-rain | [w-physical-unmet-modifiable | g-stimulus]
 
-*The rain detracts from the physical sake.* (modifiable)
+*The rain detracts from the physical sake.* (can be changed)
 :::
 
 **3.** `zugedel godethar.`
@@ -566,7 +566,7 @@ z-cookie | g-pleasure-met-immediate
 ::: details Show answer
 z-Azozon | v-sing | th-competence-unmet-modifiable
 
-*Azozon sings, and that knocks my confidence.* (modifiable)
+*Azozon sings, and that knocks my confidence.* (can be changed)
 :::
 
 **5.** `zodahal godethur gobathal gal.`
@@ -587,7 +587,7 @@ z-night | [w-understanding-met-for-a-while | g-stimulus]
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *My knife detracts from competence.* (modifiable) `zanewul guwathum.` or `zanewul guwatham.`
+**1.** *My knife detracts from competence.* (can be changed) `zanewul guwathum.` or `zanewul guwatham.`
 
 ::: details Show answer
 `zanewul guwathum.`
