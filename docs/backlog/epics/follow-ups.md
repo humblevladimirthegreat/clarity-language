@@ -12,8 +12,10 @@
 Clear the small fixes people and agents noticed and left alone, listed as items in `follow-ups.md` (the **Source:** line), by grouping them into a handful of stories, each filled to about a phase of work. It covers:
 
 - **Notes:** a dead link, a stale name or path, a page under `docs/meta/` or `docs/backlog/` that disagrees with the code or with another page.
-- **Code:** a file past its size limit, dead code, a small tooling bug with an obvious fix, a test that asserts something no longer true.
+- **Code:** dead code, a small tooling bug with an obvious fix, a test that asserts something no longer true.
 - **Anything else** small enough: it needs no design decision and about one phase of work at most.
+
+A finding of `npm run hygiene` (a file past its size limit among them) is not a follow-up: the standing epic `hygiene.md` takes it.
 
 Items are grouped by subsystem and audit tier, not by file, and a story holds at least 5 items: each story costs an audit or a review, a retro and a merge however few items it holds (*The synthesizer*, under `## Refill`). An item that needs a design decision, or more than about one phase, is not a follow-up: the refill writes it up as an idea instead.
 

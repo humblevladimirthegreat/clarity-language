@@ -276,9 +276,9 @@ function run(fast: boolean, baseline: boolean): Run {
 /** Keys and notes for a run's jobs, read from its build-format log. */
 function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
   const keys = jobs.flatMap(jobKeys);
-  // The source-size lint and the test cost budget only warn; show their lines so a file past the ceiling or a test file
-  // over the budget is seen on a passing run. The test job prints at most a few: the rest are in tmp/logs/test-cost.txt.
-  const shown = (j: JobResult) => (j.label === "lint source size" ? /^warning: / : j.label === "test" ? /^warning: test cost: / : null);
+  // The test cost budget only warns; show its lines so a test file over the budget is seen on a passing run. The test
+  // job prints at most a few: the rest are in tmp/logs/test-cost.txt.
+  const shown = (j: JobResult) => (j.label === "test" ? /^warning: test cost: / : null);
   const warnings = jobs.flatMap((j) => j.lines.filter((l) => shown(j)?.test(l)));
   return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), warnings, jobs, assertions: testAssertions(log), testFiles: testFilesByName(log), locations: keyLocations(jobs) };
 }

@@ -192,7 +192,7 @@
     "reads": []
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "9370bdbc4b20",
+    "hash": "4ab1ee92f43c",
     "reads": [
       "AGENTS.md",
       "docs/meta/ageben-spec.md",
@@ -206,6 +206,7 @@
       "docs/meta/glosses.md",
       "docs/meta/grammar-docs.md",
       "docs/meta/grammar-tables.md",
+      "docs/meta/hygiene-checks.md",
       "docs/meta/interpreter.md",
       "docs/meta/language-name.md",
       "docs/meta/learning-levels.md",
@@ -241,6 +242,10 @@
       "docs/meta/translation-exercises.md",
       "docs/meta/wizard-game.md"
     ]
+  },
+  "scripts/hygiene.test.ts": {
+    "hash": "f53b2cb9ba01",
+    "reads": []
   },
   "scripts/inventory-jobs.test.ts": {
     "hash": "dfe83ffc4d93",
@@ -1441,7 +1446,7 @@
     "reads": []
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "40ecd3fbaf76",
+    "hash": "65fcf1ddca41",
     "reads": [
       "AGENTS.md",
       "docs/meta",

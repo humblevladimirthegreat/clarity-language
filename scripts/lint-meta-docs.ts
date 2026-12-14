@@ -3,7 +3,8 @@
  *
  * The scanned pages are `loadMetaPages` (scripts/lib/meta-docs-pages.ts). A rule is one entry of {@link RULES}, in
  * one of four groups. A finding of the references, the shape or the tasks group fails the lint, and so does a content
- * finding on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a warning.
+ * finding on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a hygiene
+ * finding, which this lint does not print and `npm run hygiene` reports (docs/meta/hygiene-checks.md).
  * Each finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
  * shape group reads two record files: the size records, which the lint's record mode writes, and the agent caps, which
  * no command writes. The tasks group reads the task size records, which the record mode writes too.
@@ -218,7 +219,7 @@ export const TASK_RULES: MetaRule[] = [
   { rule: "task-size", group: "tasks", run: (ctx) => taskSize(ctx.pages, taskSizesOf(ctx).pages) },
   { rule: "procedure-calls", group: "tasks", run: (ctx) => procedureCalls(ctx.pages, (args) => runProcedure(args, ctx.root)) },
 ];
-/** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a warning on any other page. */
+/** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a hygiene finding on any other page. */
 export const CONTENT_RULES: MetaRule[] = [
   { rule: "history", group: "content", run: (ctx) => history(ctx.pages) },
   { rule: "tool-output", group: "content", run: (ctx) => toolOutput(ctx.pages, scriptNames(ctx.root)) },
@@ -252,8 +253,8 @@ export const cli = defineCli({
     `              task's load are held to ${TASK_SIZES_FILE} (pages: page to (core) and each task to`,
     "              tokens). procedure-calls reads every page: each `npm run -s procedure -- …` call in a code span or a fenced",
     "              block names a page, and tasks or ids, that exist; a call with a placeholder or a flag is skipped",
-    "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
-    "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",
+    "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/; one on any other",
+    "              page is a hygiene finding: not printed here (--report lists it; npm run hygiene reports it)",
   ].join("\n"),
   flags: {
     rule: { type: "string", value: "NAME", help: "run one rule only" },
@@ -282,7 +283,7 @@ export const cli = defineCli({
   },
   args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "keep only the findings in these files" }],
   exits: {
-    0: ["no finding fails (content warnings may print)", "--report, --record or --tasks ran"],
+    0: ["no finding fails", "--report, --record or --tasks ran"],
     1: "a finding fails",
     2: ["a bad argument (one line on stderr says which)", "an unknown --rule name", "--record or --tasks beside a flag it does not combine with"],
   },
@@ -399,8 +400,8 @@ export function lint(options: LintOptions, ctx: LintContext, rules: readonly Met
     return { exitCode: 0, out: [...summary, named], err: [], report: findings.map(findingLine) };
   }
   const groupOf = new Map(rules.map((rule) => [rule.rule, rule.group]));
+  // A finding that does not fail is a hygiene finding: npm run hygiene reports it (docs/meta/hygiene-checks.md).
   const failing = findings.filter((finding) => failsBuild(finding, groupOf.get(finding.rule)));
-  const warnings = findings.filter((finding) => !failsBuild(finding, groupOf.get(finding.rule))).map((finding) => `warning: ${clip(findingLine(finding))}`);
   if (failing.length) {
     // A finding of a rule outside the lists fails, with the references fix line.
     const err = RULE_GROUPS.flatMap((group) =>
@@ -409,10 +410,10 @@ export function lint(options: LintOptions, ctx: LintContext, rules: readonly Met
         FIX_LINES[group],
       ),
     );
-    return { exitCode: 1, out: warnings, err };
+    return { exitCode: 1, out: [], err };
   }
   const ran = options.rule === undefined ? rules.length : 1;
-  return { exitCode: 0, out: [...warnings, `OK: ${ctx.pages.length} pages, ${ran} rules, ${warnings.length} warning(s)`], err: [] };
+  return { exitCode: 0, out: [`OK: ${ctx.pages.length} pages, ${ran} rules`], err: [] };
 }
 
 function main(): void {

@@ -141,7 +141,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "bc76514e49ca9abb"
+          "tree": "5f438d75c77f404e"
         },
         {
           "runner": "gitRaw",
@@ -157,7 +157,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "bc76514e49ca9abb"
+          "tree": "5f438d75c77f404e"
         },
         {
           "runner": "git",
@@ -168,7 +168,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "bc76514e49ca9abb"
+          "tree": "5f438d75c77f404e"
         },
         {
           "runner": "gitRaw",
@@ -184,34 +184,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "bc76514e49ca9abb"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/src/things",
-          "args": [
-            "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>",
-          "tree": "bc76514e49ca9abb"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--",
-            "AGENTS.md",
-            ":(glob).claude/agents/*.md",
-            ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md"
-          ],
-          "ok": true,
-          "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "bc76514e49ca9abb"
+          "tree": "5f438d75c77f404e"
         },
         {
           "runner": "git",
@@ -222,7 +195,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "11cfe981b8a2ed1e"
+          "tree": "5f438d75c77f404e"
         },
         {
           "runner": "gitRaw",
@@ -238,7 +211,34 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "11cfe981b8a2ed1e"
+          "tree": "5f438d75c77f404e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "ca900c844e2c5f02"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "AGENTS.md",
+            ":(glob).claude/agents/*.md",
+            ":(glob)docs/meta/*.md",
+            ":(glob)docs/meta/procedures/*.md"
+          ],
+          "ok": true,
+          "out": "docs/meta/procedures/things.md\u0000",
+          "tree": "ca900c844e2c5f02"
         },
         {
           "runner": "git",
@@ -249,7 +249,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "c0c501e6aa74c925"
+          "tree": "c5bf495826888030"
         },
         {
           "runner": "gitRaw",
@@ -265,7 +265,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "c0c501e6aa74c925"
+          "tree": "c5bf495826888030"
         },
         {
           "runner": "git",
@@ -276,7 +276,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "c0c501e6aa74c925"
+          "tree": "c5bf495826888030"
         },
         {
           "runner": "gitRaw",
@@ -292,7 +292,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "c0c501e6aa74c925"
+          "tree": "c5bf495826888030"
         },
         {
           "runner": "git",
@@ -303,7 +303,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "2fb184a2ee4cf894"
+          "tree": "6896cca9a2ba4e9e"
         },
         {
           "runner": "gitRaw",
@@ -319,7 +319,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "2fb184a2ee4cf894"
+          "tree": "6896cca9a2ba4e9e"
         },
         {
           "runner": "git",
@@ -330,7 +330,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "223a7e96abdd9312"
+          "tree": "e6d15894ac20b922"
         },
         {
           "runner": "gitRaw",
@@ -346,7 +346,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "223a7e96abdd9312"
+          "tree": "e6d15894ac20b922"
         },
         {
           "runner": "git",
@@ -357,7 +357,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "223a7e96abdd9312"
+          "tree": "e6d15894ac20b922"
         },
         {
           "runner": "gitRaw",
@@ -373,7 +373,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "223a7e96abdd9312"
+          "tree": "e6d15894ac20b922"
         },
         {
           "runner": "git",
@@ -384,7 +384,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "f379ed6ef6dc5abe"
+          "tree": "908bd34be02fe068"
         },
         {
           "runner": "gitRaw",
@@ -400,7 +400,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "f379ed6ef6dc5abe"
+          "tree": "908bd34be02fe068"
         },
         {
           "runner": "git",
@@ -411,7 +411,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "f379ed6ef6dc5abe"
+          "tree": "908bd34be02fe068"
         },
         {
           "runner": "gitRaw",
@@ -427,7 +427,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "f379ed6ef6dc5abe"
+          "tree": "908bd34be02fe068"
         },
         {
           "runner": "git",
@@ -438,7 +438,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "f379ed6ef6dc5abe"
+          "tree": "908bd34be02fe068"
         },
         {
           "runner": "gitRaw",
@@ -454,7 +454,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "f379ed6ef6dc5abe"
+          "tree": "908bd34be02fe068"
         },
         {
           "runner": "git",
@@ -465,7 +465,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "0a71cfc88f30e120"
+          "tree": "16d783663e6e8fd2"
         },
         {
           "runner": "gitRaw",
@@ -481,7 +481,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "0a71cfc88f30e120"
+          "tree": "16d783663e6e8fd2"
         },
         {
           "runner": "git",
@@ -492,7 +492,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "1fc7808d20599c23"
+          "tree": "61a9ede81f88a661"
         },
         {
           "runner": "gitRaw",
@@ -508,7 +508,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "1fc7808d20599c23"
+          "tree": "61a9ede81f88a661"
         },
         {
           "runner": "git",
@@ -519,7 +519,7 @@
           ],
           "ok": true,
           "out": "<root>",
-          "tree": "c8e7499c2d508970"
+          "tree": "7af3ba90cf62e419"
         },
         {
           "runner": "gitRaw",
@@ -535,7 +535,7 @@
           ],
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
-          "tree": "c8e7499c2d508970"
+          "tree": "7af3ba90cf62e419"
         }
       ]
     }

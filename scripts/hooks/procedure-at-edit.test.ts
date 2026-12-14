@@ -72,7 +72,7 @@ describe("procedure-at-edit", () => {
     const { result } = await replayAsync(SCENES, "decide");
     const [test, testAgain, diff, save, outline, data, grammar] = result.warn;
     assert.match(test.hookSpecificOutput.additionalContext, /^npm-test-file: run one test file as `timeout 90 npm test -- FILE`/);
-    assert.match(test.hookSpecificOutput.additionalContext, /\n\nsource-size: /);
+    assert.doesNotMatch(test.hookSpecificOutput.additionalContext, /source-size/);
     assert.equal(testAgain, null);
     assert.match(diff.hookSpecificOutput.additionalContext, /^engine-diff: a phase owner.s start record comes from `--harness`/);
     assert.equal(save, null);

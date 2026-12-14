@@ -201,11 +201,11 @@ describe("the command", () => {
     for (const rule of ["paths", "identifiers", "code-cites"]) assert.ok(stamped.find((r) => r.rule === rule)!.fired, `${rule} found nothing in the fixture root`);
   });
 
-  it("prints OK with its count of warnings and exits 0 with no failing finding", () => {
-    assert.deepEqual(lint(options(), CTX, []), { exitCode: 0, out: ["OK: 2 pages, 0 rules, 0 warning(s)"], err: [] });
+  it("prints OK and exits 0 with no failing finding", () => {
+    assert.deepEqual(lint(options(), CTX, []), { exitCode: 0, out: ["OK: 2 pages, 0 rules"], err: [] });
     const clean: LintContext = { root: "/repo", pages: [{ file: "AGENTS.md", text: "nothing\n" }] };
-    assert.deepEqual(lint(options(), clean, LISTS), { exitCode: 0, out: ["OK: 1 pages, 3 rules, 0 warning(s)"], err: [] });
-    assert.deepEqual(lint(options("--rule", "paths"), clean, LISTS).out, ["OK: 1 pages, 1 rules, 0 warning(s)"]);
+    assert.deepEqual(lint(options(), clean, LISTS), { exitCode: 0, out: ["OK: 1 pages, 3 rules"], err: [] });
+    assert.deepEqual(lint(options("--rule", "paths"), clean, LISTS).out, ["OK: 1 pages, 1 rules"]);
   });
   it("prints the reference findings to stderr, then the fix line, and exits 1", () => {
     assert.deepEqual(lint(options(), CTX, REFS), {
@@ -226,11 +226,11 @@ describe("the command", () => {
     assert.deepEqual(result.err, ["docs/meta/a.md:2: paths: .ts`", FIX_LINE, "docs/meta/a.md:1: anchor-on-heading: one", FIX_LINES.shape]);
     for (const fix of Object.values(FIX_LINES)) assert.match(fix, /^Fix: .*\(docs\/meta\/meta-docs\.md#what-the-build-checks\)$/);
   });
-  it("warns on a content finding on a meta page, with exit 0, and fails on one on AGENTS.md or an agent definition", () => {
+  it("leaves a content finding on a meta page to hygiene, with exit 0, and fails on one on AGENTS.md or an agent definition", () => {
     const meta: LintContext = { root: "/repo", pages: [{ file: "docs/meta/solver.md", text: "see\n" }] };
     assert.deepEqual(lint(options(), meta, [HISTORY]), {
       exitCode: 0,
-      out: ["warning: docs/meta/solver.md:1: history: see", "OK: 1 pages, 1 rules, 1 warning(s)"],
+      out: ["OK: 1 pages, 1 rules"],
       err: [],
     });
     const held: LintContext = {
@@ -239,18 +239,18 @@ describe("the command", () => {
     };
     assert.deepEqual(lint(options(), held, [HISTORY]), {
       exitCode: 1,
-      out: ["warning: docs/meta/solver.md:1: history: see"],
+      out: [],
       err: [".claude/agents/worker.md:1: history: see", "AGENTS.md:1: history: see", FIX_LINES.content],
     });
   });
   it("keeps the findings of the named files and of one rule", () => {
     assert.deepEqual(lint(options("docs/meta/solver.md", "--rule=paths"), CTX, LISTS).err, ["docs/meta/solver.md:2: paths: .ts`", FIX_LINE]);
-    assert.deepEqual(lint(options("AGENTS.md", "--rule", "identifiers"), CTX, LISTS), { exitCode: 0, out: ["OK: 2 pages, 1 rules, 0 warning(s)"], err: [] });
+    assert.deepEqual(lint(options("AGENTS.md", "--rule", "identifiers"), CTX, LISTS), { exitCode: 0, out: ["OK: 2 pages, 1 rules"], err: [] });
   });
   it("runs any rule with --rule, a content rule too, and refuses a rule it does not hold", () => {
     assert.deepEqual(lint(options("--rule", "history"), CTX, LISTS), {
       exitCode: 1,
-      out: ["warning: docs/meta/solver.md:2: history: see"],
+      out: [],
       err: ["AGENTS.md:1: history: see", FIX_LINES.content],
     });
     assert.deepEqual(lint(options("--rule", "nope"), CTX, LISTS), {
@@ -330,7 +330,7 @@ describe("the size records", () => {
     const recorded = lint(options("--record", "docs/meta/x.md"), grown);
     assert.deepEqual(recorded.out, [`docs/meta/x.md: files 150 → ${recordFor(202)}`, "1 change(s) to scripts/lib/meta-docs-sizes.json", "0 change(s) to scripts/lib/meta-docs-task-sizes.json"]);
     assert.deepEqual(recorded.records, { files: { "docs/meta/x.md": 250 }, sections: {} });
-    assert.deepEqual(lint(options(), { ...grown, sizes: recorded.records }, SHAPE_RULES), { exitCode: 0, out: ["OK: 1 pages, 3 rules, 0 warning(s)"], err: [] });
+    assert.deepEqual(lint(options(), { ...grown, sizes: recorded.records }, SHAPE_RULES), { exitCode: 0, out: ["OK: 1 pages, 3 rules"], err: [] });
   });
   it("--record leaves the caps and a grown sections entry alone", () => {
     const sections = { "docs/meta/x.md": { "## One": 1600 } };
@@ -390,7 +390,7 @@ describe("the tasks group", () => {
       "2 change(s) to scripts/lib/meta-docs-task-sizes.json",
     ]);
     assert.ok(Object.hasOwn(recorded.records!.files, FILE));
-    assert.deepEqual(lint(options(), ctx(TEXT, recorded.taskRecords!), TASK_RULES), { exitCode: 0, out: ["OK: 2 pages, 5 rules, 0 warning(s)"], err: [] });
+    assert.deepEqual(lint(options(), ctx(TEXT, recorded.taskRecords!), TASK_RULES), { exitCode: 0, out: ["OK: 2 pages, 5 rules"], err: [] });
   });
   it("--record FILE sets the named page's task records and leaves another page's alone", () => {
     const two = ctx(TEXT, { pages: { "docs/meta/y.md": { "(core)": 10, "write-story": 10 } } });

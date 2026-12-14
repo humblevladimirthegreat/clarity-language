@@ -119,13 +119,6 @@ export const WARNINGS = [
       "move or remove a realizer or leaf entry, and never stage its output.",
   },
   {
-    id: "source-size",
-    applies: (path) => /^(?:src|scripts)\/.*\.(?:ts|mjs)$/.test(path),
-    text:
-      "source-size: hand-written `.ts` and `.mjs` under `src/` and `scripts/` have a soft target of about 800 lines and a ceiling of 1500, a warning " +
-      "rather than a failure; split a file past it with `npm run deps` and `npm run move-decl`, never by hand (`docs/meta/code-layout.md#splitting-a-file`).",
-  },
-  {
     id: "test-shards",
     applies: (path) => path === "scripts/lib/test-shards.ts" || path === "scripts/test.mjs",
     text:

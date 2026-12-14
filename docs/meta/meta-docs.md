@@ -114,7 +114,7 @@ A reader that matches no key may skip the section. A subsection takes its parent
 
 ## What the build checks
 
-`npm run lint:meta-docs` runs four groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A content finding fails on `AGENTS.md` and an agent definition, and on any other page prints as a warning.
+`npm run lint:meta-docs` runs four groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A content finding fails on `AGENTS.md` and an agent definition; on any other page it is a [hygiene](hygiene-checks.md) finding, which the lint does not print and `npm run hygiene` reports.
 
 A change that retires a name (a file, a folder, a role, a concept) adds it to `RETIRED_TERMS` in the same commit, with what to say instead.
 
