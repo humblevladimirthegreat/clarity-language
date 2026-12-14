@@ -511,12 +511,12 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
     assert.equal((await follows(p(["k41", "k54"]), allow, base)).verdict, "no");
   });
 
-  it("R4a-11 (D1): over every or an and list, allow reaches each member and a ban only the whole", async () => {
+  it("R4a-11: over every or an and list, a say word reaches each member, a ban included", async () => {
     assert.equal((await follows(p(["k42", "k54"]), allow, base)).verdict, "yes");
-    assert.equal((await follows(p(["k43", "k54"]), allow, base)).verdict, "unknown");
-    assert.equal((await couldBe(p(["k43", "k54"]), allow, base)).verdict, "unknown");
+    assert.equal((await follows(p(["k43", "k54"]), allow, base)).verdict, "no");
+    assert.equal((await couldBe(p(["k43", "k54"]), allow, base)).verdict, "no");
     assert.equal((await follows(p(["k44"]), allow, base)).verdict, "yes");
-    assert.equal((await follows(p(["k45"]), allow, base)).verdict, "unknown");
+    assert.equal((await follows(p(["k45"]), allow, base)).verdict, "no");
     assert.equal((await follows(p(["k46"]), q("zazozon vezuyol bahelan hwubar."), base)).verdict, "yes");
   });
 

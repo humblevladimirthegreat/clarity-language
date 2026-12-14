@@ -29,7 +29,7 @@ describe("accounting guard: grammar examples", () => {
 describe("accounting guard: the drops it catches", () => {
   const left = (...texts: string[]) => program(...texts).left.map((l) => `${l.reason} ${l.key ?? l.construction}`);
 
-  it("R4a-11: a say word over an and list uses the list (each member for allow, the whole term for a ban)", () => {
+  it("R4a-11: a say word over an and list uses the list, a rule for each member whatever its answer", () => {
     assert.deepEqual(left("zazozon zalazun zal vowurol hwuval."), []);
     assert.deepEqual(left("zazozon zalazun zal vowurol hwuvul."), []);
   });
