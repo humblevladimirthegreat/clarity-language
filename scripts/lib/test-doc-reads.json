@@ -4765,7 +4765,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "ee94ccb564e5",
+    "hash": "ee2fb596ad75",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
