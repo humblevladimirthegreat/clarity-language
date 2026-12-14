@@ -12,6 +12,9 @@ export const ASSERTION_LIMIT = 12;
 /** A footer line longer than this is cut: a failed `assert.match` prints its whole input on one line. */
 export const LINE_WIDTH = 200;
 
+/** How the line {@link exitNote} gives starts. */
+const EXIT_NOTE_PREFIX = "job ended: ";
+
 /** A line cut to {@link LINE_WIDTH}, saying how much was cut. */
 export function clip(line: string): string {
   return clipTo(line, LINE_WIDTH);
@@ -41,7 +44,9 @@ export function jobFooter(label: string, output: string, log: string, limit = IS
     else body.push(clip(issue.text));
   });
   if (!body.length && !summaries.length) return lastLines(lines, 10).map(clip);
-  return [...capped(body, limit, log), ...summaries];
+  // The issue lines skip the exit note, which says why a job whose output holds only warnings failed.
+  const ended = lines.find((line) => line.startsWith(EXIT_NOTE_PREFIX));
+  return [...capped(body, limit, log), ...summaries, ...(ended ? [ended] : [])];
 }
 
 function capped(lines: string[], limit: number, log: string): string[] {
@@ -191,6 +196,15 @@ export function testFailureClose(output: string, failedShards: number, log: stri
   const files = [...new Set(failures.map((f) => f.testFile))];
   const tests = `${failures.length} failing test${failures.length === 1 ? "" : "s"}`;
   return `${tests} in ${files.join(", ")}; each is listed above (full output: ${log})`;
+}
+
+/**
+ * The line build.mjs appends to a job that ended non-zero, so a job that printed no error line of its own (one the
+ * memory guard or the OOM killer ended) still says why; null for a job that exited 0. Verify's keys skip the line.
+ */
+export function exitNote(code: number | null, signal: NodeJS.Signals | null): string | null {
+  if (code === 0) return null;
+  return `${EXIT_NOTE_PREFIX}${signal ? `killed by ${signal}` : `exited ${code ?? "with no code"}`}`;
 }
 
 /** The footer for a failed build: each failed job's lines under a `✗ label` line, last on stdout. */

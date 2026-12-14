@@ -891,7 +891,7 @@
     "tracked": true
   },
   "scripts/lib/build-output.test.ts": {
-    "hash": "fecd5c3490ea",
+    "hash": "ed695e9ed020",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2615,7 +2615,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "7c6de126219d",
+    "hash": "22dabd69bea8",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2917,7 +2917,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "85be20cb69a2",
+    "hash": "255361ce0c41",
     "reads": [
       "package.json",
       "tsconfig.json"

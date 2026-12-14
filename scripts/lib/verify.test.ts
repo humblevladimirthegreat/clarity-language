@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { baselineLine, buildCrashed, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { baselineLine, buildCrashed, jobsNotRun, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -271,5 +271,18 @@ describe("buildCrashed", () => {
   it("is no crash when a job line failed, or when the build exited 0", () => {
     assert.equal(buildCrashed(1, [ok, failed]), false);
     assert.equal(buildCrashed(0, [ok]), false);
+  });
+});
+
+describe("jobsNotRun", () => {
+  const labels = ["typecheck", "lint ageben", "test"];
+
+  it("names each job a whole run never reached, in build order", () => {
+    assert.deepEqual(jobsNotRun(new Set(["typecheck"]), labels, false), ["lint ageben", "test"]);
+    assert.deepEqual(jobsNotRun(new Set(labels), labels, false), []);
+  });
+
+  it("leaves test out of a --fast run", () => {
+    assert.deepEqual(jobsNotRun(new Set(["typecheck", "lint ageben"]), labels, true), []);
   });
 });

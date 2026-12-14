@@ -24,7 +24,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { buildFooter } from "./lib/build-output.ts";
+import { buildFooter, exitNote } from "./lib/build-output.ts";
 import { BUILD_JOBS, splitParts } from "./lib/build-jobs.ts";
 import { planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
@@ -111,8 +111,10 @@ function run(label, cmd, args, env = {}, parts = undefined) {
     let out = "";
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
-    child.on("close", (code) => {
+    child.on("close", (code, signal) => {
       children.delete(child);
+      const note = exitNote(code, signal);
+      if (note) out += `${out && !out.endsWith("\n") ? "\n" : ""}${note}\n`;
       const secs = ((Date.now() - start) / 1000).toFixed(1);
       const results = parts ? splitParts(out, parts, code) : [{ label, code, out }];
       for (const result of results) report(result.label, result.code, result.out, secs);

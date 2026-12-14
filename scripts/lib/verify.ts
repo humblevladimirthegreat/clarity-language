@@ -28,7 +28,7 @@ export function maskRoot(text: string, root = REPO_ROOT): string {
  */
 const STATUS = /^(?:([✓✗]) (.+?) \(\d+(?:\.\d+)?s\)|(↷) (.+?) \(cached\))$/;
 const SHARD = /^shard \d+\/\d+:/;
-const NOISE = [/: \d+ checked, /, /morph gloss\(es\) compared to parser$/, /^> /, /^build (?:FAILED|ok) in /, /^failed: /];
+const NOISE = [/: \d+ checked, /, /morph gloss\(es\) compared to parser$/, /^> /, /^build (?:FAILED|ok) in /, /^failed: /, /^job ended: /];
 const PATH_LINE = /^(\S+?\.(?:md|ts|tsx|vue|csv|tsv|json|mjs|js))(?::\d+(?::\d+)?|\(\d+,\d+\))?:?(\s|$)/;
 
 export type JobResult = { label: string; ok: boolean; lines: string[] };
@@ -290,6 +290,15 @@ export function compare(
  */
 export function buildCrashed(code: number, jobs: readonly JobResult[]): boolean {
   return code !== 0 && !jobs.some((j) => !j.ok);
+}
+
+/**
+ * The build's jobs that a whole run never reached, in build order: `labels` less those that printed a status line,
+ * with `test` left out of a `--fast` run. A build that fails one job and stops before the rest names the failed job,
+ * so its key may match the baseline; the jobs it never ran are what make such a run a failure.
+ */
+export function jobsNotRun(ran: ReadonlySet<string>, labels: readonly string[], fast: boolean): string[] {
+  return labels.filter((label) => !ran.has(label) && !(fast && label === "test"));
 }
 
 /** The line `verify --wait` prints for a baseline file's content (null when there is no file). */
