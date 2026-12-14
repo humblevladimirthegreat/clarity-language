@@ -1,16 +1,17 @@
 /**
- * The test cost budget (docs/meta/testing.md#test-cost). After a full `npm test` that passes, scripts/test.mjs
- * prints a `warning: test cost:` line for each test file over {@link TEST_FILE_BUDGET} with no row in
- * scripts/lib/test-cost-allow.tsv and for each row its file no longer needs; with `--budgets`, also for each test over
- * {@link TEST_BUDGET} whose file has no row, and for a run more than {@link SUITE_SLACK} over the suite record in
- * scripts/lib/test-times.tsv. It warns and never
- * fails: each head line asks whoever made a file or test slow to fix it now, and anyone else to see that a follow-up
- * names it. A full run on a busy machine can take twice its quiet time, so a likely new file finding, the kind a change
- * is asked to fix, is timed again alone and dropped when it is within the budget there. A test finding is not: the
- * slow tests of a full run are spread over dozens of files, and timing them alone would add minutes to every run.
+ * The test cost budget (docs/meta/testing.md#test-cost): each test file over {@link TEST_FILE_BUDGET} with no row in
+ * scripts/lib/test-cost-allow.tsv, each row its file no longer needs, each test over {@link TEST_BUDGET} whose file
+ * has no row, and a run more than {@link SUITE_SLACK} over the suite record in scripts/lib/test-times.tsv, all read
+ * from the last full `npm test`. By default they are hygiene findings, which `npm run hygiene` reports
+ * ({@link costHygiene}); with `--budgets` (or `TEST_BUDGETS=1`), scripts/test.mjs also prints them as `warning: test
+ * cost:` lines after a full run that passes ({@link testCostReport}). It never fails. A full run on a busy machine can
+ * take twice its quiet time, so a likely new file finding is timed again alone and dropped when it is within the budget
+ * there. A test finding is not: the slow tests of a full run are spread over dozens of files, and timing them alone
+ * would add minutes to every run.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { AREAS, areaOf } from "./story-areas.ts";
@@ -27,7 +28,6 @@ const STALE_SHARE = 0.6;
 export const TIMES_FILE = "scripts/lib/test-times.tsv";
 export const ALLOW_FILE = "scripts/lib/test-cost-allow.tsv";
 export const COST_DOC = "docs/meta/testing.md#test-cost";
-const FOLLOW_UPS = "docs/backlog/follow-ups.md";
 /** File lines printed on stdout; the rest go to the full list. */
 const SHOWN = 5;
 
@@ -99,7 +99,7 @@ function findingLine(f: CostFinding): string {
   return `warning: test cost: ${f.path} ${s} s${f.alone === undefined ? "" : `, ${f.alone.toFixed(1)} s alone`} (${note})`;
 }
 
-const TO_DO = `One your change added or slowed: bring it under the budget now. Any other: add it to ${FOLLOW_UPS} unless an item there or an open story names it.`;
+const TO_DO = "One your change added or slowed: bring it under the budget now. Any other is a hygiene finding (npm run hygiene): leave it.";
 
 /**
  * The line for a full run whose `total` test-seconds is more than {@link SUITE_SLACK} over the suite `record`, or none:
@@ -159,27 +159,78 @@ export function shownWarnings(warnings: readonly string[], pass: boolean, listRe
   return [...warnings.filter((l) => !isCost(l)), `warning: test cost: ${cost.length} line(s) left out while verify fails: ${listRel}`];
 }
 
-/**
- * The warnings for the last full run in checkout `root`, whose times are in `logsDir`, each likely new finding confirmed
- * with `aloneSeconds`; none when no run left times. The per-test budget and the suite record warn only with `budgets`
- * (`npm test -- --budgets`, or `TEST_BUDGETS=1` through the build and verify), for the work that is cutting the suite's
- * time: every other run would get lines it is not asked to act on.
- */
+/** The findings and suite line of the last full run in checkout `root`, whose times are in `logsDir`, each likely new file finding confirmed with `aloneSeconds`; null when no full run left times there. */
+function lastRunCost(root: string, logsDir: string, aloneSeconds: (path: string) => number | undefined) {
+  const run = readRunTimes(logsDir);
+  if (!run.logs) return null;
+  // fallback: optional data: a checkout with no recorded times or no allow file has no rows to hold the run to.
+  const read = (rel: string) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : "");
+  const times = read(TIMES_FILE);
+  const { allow, unreasoned } = parseAllow(read(ALLOW_FILE));
+  const findings = confirmAlone(costFindings(run.files, run.tests, parseTimes(times), allow), aloneSeconds);
+  return { findings, unreasoned, total: suiteSeconds(run.files), record: parseSuiteRecord(times) };
+}
+
+/** The warning lines for the last full run, as {@link lastRunCost} reads it: none when no run left times. Printed by `npm test -- --budgets`. */
 export function testCostReport(
   root: string,
   logsDir: string,
   listRel: string,
   aloneSeconds: (path: string) => number | undefined,
-  budgets = false,
 ): { shown: string[]; all: string[] } {
-  const run = readRunTimes(logsDir);
-  // fallback: optional data: a checkout with no recorded times or no allow file has no rows to hold the run to.
-  const read = (rel: string) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : "");
-  const times = read(TIMES_FILE);
-  const { allow, unreasoned } = parseAllow(read(ALLOW_FILE));
-  const found = costFindings(run.files, run.tests, parseTimes(times), allow).filter((f) => budgets || f.kind !== "test");
-  const suite = budgets ? suiteWarning(suiteSeconds(run.files), parseSuiteRecord(times)) : [];
-  return costWarnings(confirmAlone(found, aloneSeconds), unreasoned, listRel, suite);
+  const cost = lastRunCost(root, logsDir, aloneSeconds);
+  if (!cost) return { shown: [], all: [] };
+  return costWarnings(cost.findings, cost.unreasoned, listRel, suiteWarning(cost.total, cost.record));
+}
+
+/** A hygiene finding of the test cost check: where it is and what it says. */
+export type CostHygiene = { file: string; line: number; message: string };
+
+/**
+ * The last full run's cost as hygiene findings: each file, test and stale row of {@link costFindings}, a suite over its
+ * record, and each allow row with no reason. Null when no full run left times in `logsDir`.
+ */
+export function costHygiene(root: string, logsDir: string, aloneSeconds: (path: string) => number | undefined): CostHygiene[] | null {
+  const cost = lastRunCost(root, logsDir, aloneSeconds);
+  if (!cost) return null;
+  const one = (f: CostFinding): CostHygiene => {
+    const s = f.seconds.toFixed(1);
+    const recorded = f.recorded === undefined ? "no recorded time" : `recorded ${f.recorded} s`;
+    if (f.kind === "stale") return { file: f.path, line: 1, message: `${s} s with no test near the budget: remove its row from ${ALLOW_FILE}` };
+    if (f.kind === "test") return { file: fileOfTest(f.path), line: 1, message: `test "${f.path.slice(f.path.indexOf(" :: ") + 4)}" ${s} s, over the ${TEST_BUDGET} s test budget (its file ${recorded})` };
+    const alone = f.alone === undefined ? "" : `, ${f.alone.toFixed(1)} s alone`;
+    return { file: f.path, line: 1, message: `${s} s${alone}, over the ${TEST_FILE_BUDGET} s file budget (${recorded})` };
+  };
+  const suite = suiteWarning(cost.total, cost.record).length
+    ? [{ file: TIMES_FILE, line: 1, message: `the full run's tests took ${Math.round(cost.total)} s, more than ${Math.round(SUITE_SLACK * 100)}% over the suite record of ${cost.record} s` }]
+    : [];
+  const rows = cost.unreasoned.map((line) => ({ file: ALLOW_FILE, line, message: "an allow row with no reason: say what the file covers that a cheaper test could not" }));
+  return [...suite, ...cost.findings.map(one), ...rows];
+}
+
+/**
+ * Times test file `file` run by itself, with the times reporter `reporter` writing to `logFile`: its seconds, or
+ * undefined when the run crashed or timed out and left no complete log.
+ */
+export function timeAlone(root: string, reporter: string, logFile: string, file: string): number | undefined {
+  rmSync(logFile, { force: true });
+  const tsx = join(root, "node_modules", ".bin", "tsx");
+  spawnSync(tsx, ["--test", `--test-reporter=${reporter}`, `--test-reporter-destination=${logFile}`, file], {
+    cwd: root,
+    stdio: "ignore",
+    timeout: 180_000,
+    env: { ...process.env, CLAUDE_CODE_REMOTE: undefined },
+  });
+  let log: { files: Record<string, number> };
+  try {
+    log = JSON.parse(readFileSync(logFile, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+    return undefined; // fallback: optional data: a run that crashed or timed out leaves no complete log, so no alone time
+  } finally {
+    rmSync(logFile, { force: true });
+  }
+  return log.files[file];
 }
 
 /** A full run's total test-seconds: the sum of its files' seconds, which the suite record holds. */
