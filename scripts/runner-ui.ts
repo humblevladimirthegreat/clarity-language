@@ -11,9 +11,10 @@
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
-// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride` and `haltOnPark`, where an
+// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`,
+// `contextThreshold`, `owner` and `checker` (a `MODEL/EFFORT` word), where an
 // absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
@@ -30,7 +31,9 @@
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which takes a story whose launch never fired out of the cloud,
 // and answers with its output; `release` (`{ id }`) runs `run-story <id> --session --release`, which records the build's
 // spent and drops a session build's claim, leaving the story at its phase for the runner (back at `todo` when its
-// branch holds no commits), and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
+// branch holds no commits), and answers with its output; `move-story` (`{ id, epic }`, `epic` an epic's file name or null for a lone
+// story) and `story-flag` (`{ id, flag, on }`, `flag` one of `global`, `reload` and `cloud`) rewrite a story's frontmatter and commit
+// its file alone (scripts/lib/backlog-story-edit.ts), with 404 for a missing story or epic and 409 for a refusal. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
 // (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
 // run at most once a minute in a child process (`tsx scripts/lib/backlog-doctor.ts <root>`), so its git calls never hold the server up: the first
@@ -59,13 +62,14 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
+import { moveStory, setStoryFlag, type StoryEditResult } from "./lib/backlog-story-edit.ts";
 import type { Subject } from "./lib/backlog-store-for.ts";
 import { DONE_STORIES_DIR, findEpic, epicFile, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
+import { DEFAULT_PARALLEL, limitsLine, parseAgentSetting, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLockChecked } from "./lib/runner-lock.ts";
 import {
@@ -228,24 +232,52 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return cancelCloud(root, request.body, deps.cloudCancel);
     case "release":
       return releaseSessionBuild(root, request.body, deps.release);
+    case "move-story":
+      return edited(moveStory(root, request.body.id, request.body.epic, { git: deps.git ?? git, now: deps.now() }));
+    case "story-flag":
+      return edited(setStoryFlag(root, request.body.id, request.body.flag, request.body.on, { git: deps.git ?? git, now: deps.now() }));
     default:
       return assertNever(request, "write");
   }
 }
 
+/** A story edit's answer: 200 with its message, 404 for a missing story or epic, 409 for any other refusal. */
+function edited(r: StoryEditResult): Answer {
+  if (r.ok) return replied({ ok: true, message: r.message });
+  return refused(r.missing ? 404 : 409, `runner-ui: ${r.reason}`);
+}
+
+/**
+ * The settings' `owner` or `checker` as the body gives it: a `MODEL/EFFORT` word as its model and effort, a blank one as
+ * null (the default), and a value of another type as given, for the store's schema to name; null for a word that is no
+ * `MODEL/EFFORT`.
+ */
+function agentKey(value: unknown): { value: unknown } | null {
+  if (typeof value !== "string") return { value };
+  if (value.trim() === "") return { value: null };
+  const agent = parseAgentSetting(value.trim());
+  return agent ? { value: agent } : null;
+}
+
 /**
  * Sets only the keys the body gives, with one settings command as the writer `ui` (`settings-set`): the run keys
  * `ceiling`, `stories` and `skipRetro`, the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
- * `phaseCap` and `contextThreshold`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
+ * `phaseCap`, `contextThreshold`, `owner` and `checker` (a `MODEL/EFFORT` word, blank for the default), and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
  * `null` one clears it, so the page can send the one field the user changed, and a `stories` a merge counted down
  * since the page last read it is never written back. A value the settings' schema refuses (a bad `parallel` or
  * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`) changes nothing and answers its message.
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const runKeys = (["ceiling", "stories", "skipRetro", "stopAt"] as const).filter((k) => k in body);
-  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "owner", "checker"] as const).filter((k) => k in body);
   // A value of the wrong type goes to the store as given, whose schema names it; an absent key is left out, so it keeps the stored value.
-  const keys = Object.fromEntries([...runKeys, ...standingKeys].map((k) => [k, (body as Record<string, unknown>)[k] ?? null]));
+  const given = (k: string): unknown => (body as Record<string, unknown>)[k] ?? null;
+  const keys: Record<string, unknown> = Object.fromEntries([...runKeys, ...standingKeys].map((k) => [k, given(k)]));
+  for (const k of (["owner", "checker"] as const).filter((key) => key in body)) {
+    const agent = agentKey(given(k));
+    if (agent === null) return replied({ ok: false, message: `runner-ui: ${k} must be MODEL/EFFORT, such as opus/high, or empty for the default` });
+    keys[k] = agent.value;
+  }
   const sent = sendSettings(root, { kind: "settings-set", keys }, "ui");
   if (!sent.ok) return replied({ ok: false, message: sent.refusal });
   const set = sent.settings;
@@ -255,6 +287,10 @@ function settings(root: Checkout, body: ActionBody<"settings">): Answer {
     if (k === "parallel") return `parallel ${set.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
     if (k === "prioritize") return `prioritize ${set.prioritize ?? "priority (default)"}`;
     if (k === "phaseCap" || k === "contextThreshold") return `${k} ${set[k] ?? standingOf(set)[k]}${set[k] === null ? " (default)" : ""}`;
+    if (k === "owner" || k === "checker") {
+      const agent = set[k] ?? standingOf(set)[k];
+      return `${k} ${agent.model}/${agent.effort}${set[k] === null ? " (default)" : ""}`;
+    }
     return `${k} ${set[k] ? "on" : "off"}`;
   });
   const names = standingKeys.join(" and ");

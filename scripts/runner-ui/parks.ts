@@ -11,9 +11,10 @@ import { lastStatus, renderStatus, clock } from "./status-panel.ts";
 /** What is typed in each open decision's answer box, by `<target>#<n>`, so a redraw puts it back. */
 const drafts = new Map<string, string>();
 
-/** True while a text input in `box` has focus: a poll then leaves the box as it is, so it does not wipe what is being typed. */
+/** True while a text input or a select in `box` has focus: a poll then leaves the box as it is, so it does not wipe what is being typed. */
 export function editingIn(box: HTMLElement): boolean {
-  return document.activeElement instanceof HTMLInputElement && box.contains(document.activeElement);
+  const active = document.activeElement;
+  return (active instanceof HTMLInputElement || active instanceof HTMLSelectElement) && box.contains(active);
 }
 
 /** Draws the cards and the backlog again from their last polls, once focus has left the box that held it. */

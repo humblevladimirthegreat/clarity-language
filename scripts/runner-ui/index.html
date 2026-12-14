@@ -27,16 +27,27 @@
             </div>
             <div class="control-row">
               <button type="button" id="reload" aria-pressed="false">Reload</button>
-              <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
+              <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /></label>
               <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
               <button type="button" id="start" hidden>Start</button>
               <button type="button" id="resume" hidden>Resume</button>
             </div>
-            <div class="control-row">
-              <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
-              <label title="Run every opus launch on fable instead (an explicit owner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
-              <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
-            </div>
+            <details id="more-settings" class="more-settings">
+              <summary>Show more</summary>
+              <div class="control-row">
+                <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
+                <label title="Run every opus launch on fable instead (an explicit owner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
+                <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
+              </div>
+              <div class="control-row">
+                <label title="The most phases one story runs; a story whose next phase would pass it parks. Empty for the default">phase cap <input id="phase-cap" class="narrow" type="number" min="1" step="1" placeholder="def" /></label>
+                <label title="The context size, in tokens, at which a phase owner is told to hand off. Empty for the default">context <input id="context-threshold" type="number" min="1" step="1000" placeholder="default" /></label>
+              </div>
+              <div class="control-row">
+                <label title="Each phase owner's model and effort, as MODEL/EFFORT (opus/high). Empty for the default">owner <input id="owner" class="agent" type="text" placeholder="default" spellcheck="false" autocomplete="off" /></label>
+                <label title="The model and effort of the run merger, the auditor and the retro, as MODEL/EFFORT. Empty for the default">checker <input id="checker" class="agent" type="text" placeholder="default" spellcheck="false" autocomplete="off" /></label>
+              </div>
+            </details>
           </form>
           <div id="answer" class="answer refused" hidden></div>
         </section>
@@ -54,12 +65,6 @@
             <code id="command-text"></code>
             <button type="button" id="command-clear" title="Take the command back before it runs">Clear</button>
           </div>
-        </section>
-        <section id="live-part">
-          <details id="live-log">
-            <summary><h2>Live log</h2></summary>
-            <div id="live">Loading…</div>
-          </details>
         </section>
       </div>
       <section id="backlog-part">

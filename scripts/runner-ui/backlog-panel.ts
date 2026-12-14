@@ -4,7 +4,7 @@
  * (`lastBacklog`) the other parts read.
  */
 import type { BacklogItemView, BacklogView } from "../lib/runner-api.ts";
-import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge, cloudButton, buildInSessionButton, resumeStoryButton, skipRetroButton, stopAfterButton, forceNextButton } from "./cards.ts";
+import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge } from "./cards.ts";
 import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
@@ -12,6 +12,7 @@ import { editingIn, parkPanel } from "./parks.ts";
 import { post, getJson } from "./server.ts";
 import { itemReadiness, epicSummary, statusCell, shownBlocks, stopText } from "./stage-view.ts";
 import { lastStatus, renderStatus } from "./status-panel.ts";
+import { menuOpen, menuToggle, storyMenu, storyMenuActions } from "./story-menu.ts";
 import { shownStory, renderStoryActions } from "./story-viewer.ts";
 
 const backlogBox = byId<HTMLDivElement>("backlog");
@@ -167,7 +168,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line and a line of buttons, priority and size, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status, id and menu line, its open menu's line, a line of priority and size, then its stop or blocks and park; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
@@ -227,8 +228,8 @@ export function renderBacklog(view: BacklogView): void {
     // its decisions in its row.
     const carded = new Set(runnerCarded(lastStatus).map((slot) => slot.id));
     const table = el("table");
-    // Each story takes a line of its own for its status and id, across the table, then a line of these columns under it.
-    const heads = ["", ...(epic ? ["priority"] : []), "size"];
+    // Each story takes a line of its own for its status, id and menu, across the table, then a line of these columns under it.
+    const heads = [...(epic ? ["priority"] : []), "size"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
@@ -256,17 +257,24 @@ export function renderBacklog(view: BacklogView): void {
         return tr;
       };
       // The status first, never wrapped, then the id, cut with `…` in what room is left.
-      // The areas badge, if any, at the line's right end.
-      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story)));
+      // The areas badge, if any, then the **⋯** of its menu (`story-menu.ts`), at the line's right end.
+      const actions = storyMenuActions(story, item, live !== null);
+      const toggle = actions.length > 0 && menuToggle(story.id);
+      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story), toggle));
       name.colSpan = heads.length;
       const nameRow = line("story-name-row", name);
       // The anchor a standing epic's **open** link points at.
       nameRow.id = storyRowId(story.id);
+      table.append(nameRow);
+      // An open menu drops down as a line of its own under the story's first line.
+      if (toggle && menuOpen(story.id)) {
+        const cell = el("td", undefined, storyMenu(story.id, actions));
+        cell.colSpan = heads.length;
+        table.append(line("story-data-row", cell));
+      }
       table.append(
-        nameRow,
         line(
           "story-data-row",
-          el("td", undefined, el("span", "story-actions-cell", forceNextButton(story.id, story.status, live !== null || story.cloud !== null), cloudButton(story), buildInSessionButton(story, live !== null), resumeStoryButton(story.id, story.stop !== null, story.cloud), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
         ),

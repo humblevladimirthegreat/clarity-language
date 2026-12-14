@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "69c7ab89fad36ce8",
+  "sceneHash": "2816898342b6841b",
   "scenes": {
     "server": {
       "tree": {
@@ -1057,6 +1057,232 @@
           "ok": true,
           "out": "1767225600",
           "tree": "44d2115af488c1b0"
+        }
+      ]
+    },
+    "storyEdit": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "A repo.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/mover.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9020904b8ad877bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/mover.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9b15cc7df15947be"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "mover: moved into epic b.md from the runner UI",
+            "--",
+            "docs/backlog/stories/mover.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9b15cc7df15947be"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "6f7b8bef568bb6d84e872fa90a030242e136373a",
+          "tree": "9b15cc7df15947be"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/mover.md"
+          ],
+          "ok": true,
+          "out": "100644 93a2f0df60edb1f16217a696a02f5d3bfab81d1c 0\tdocs/backlog/stories/mover.md\u0000",
+          "tree": "9b15cc7df15947be"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/mover.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3056bb766a4eb61a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "mover: made a lone story from the runner UI",
+            "--",
+            "docs/backlog/stories/mover.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3056bb766a4eb61a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "b59d6970461d76e94560eadaf34745e9f30e45c4",
+          "tree": "3056bb766a4eb61a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/solo.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3056bb766a4eb61a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/solo.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ecd776a0e1f17d38"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "solo: global on from the runner UI",
+            "--",
+            "docs/backlog/stories/solo.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ecd776a0e1f17d38"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "6ccb60d77d607fbc03043a945a2da1de056a03d0",
+          "tree": "ecd776a0e1f17d38"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/solo.md"
+          ],
+          "ok": true,
+          "out": "100644 ba59243707407c4551b2e7b5479134b888f16b80 0\tdocs/backlog/stories/solo.md\u0000",
+          "tree": "ecd776a0e1f17d38"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/solo.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3056bb766a4eb61a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "solo: global off from the runner UI",
+            "--",
+            "docs/backlog/stories/solo.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "3056bb766a4eb61a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "86ca535b585fadeb447e51b81b3c6f77d4368954",
+          "tree": "3056bb766a4eb61a"
         }
       ]
     },

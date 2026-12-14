@@ -272,7 +272,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -285,6 +285,10 @@ const fileName = (error: string) => z.string({ error }).regex(STORY_ID, { error 
 
 /** `true` or `false`, named `key` when it is neither. */
 const flag = (key: string) => z.boolean({ error: `${key} must be true or false` });
+
+/** The story flags the runner UI sets: each a frontmatter key that is `true` when set and left out otherwise. */
+export const STORY_FLAGS = ["global", "reload", "cloud"] as const;
+export type StoryFlag = (typeof STORY_FLAGS)[number];
 
 /** When a stop takes effect: at once, after the stories under way, or none (`run-queue --stop`). */
 export const STOP_WHENS = ["now", "after-story", "clear"] as const;
@@ -324,8 +328,9 @@ const decideSchema = z
 const ACTION_SCHEMAS = {
   /**
    * The run keys `ceiling`, `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
-   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and `contextThreshold`: an absent key keeps the stored
-   * value and `null` clears it. Each is taken as given: the store checks the values and names a bad one (a 409).
+   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `owner` and `checker` (each a
+   * `MODEL/EFFORT` word): an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
+   * checks the values and names a bad one (a 409).
    */
   settings: z.object({
     ceiling: z.unknown().optional(),
@@ -338,6 +343,8 @@ const ACTION_SCHEMAS = {
     haltOnPark: z.unknown().optional(),
     phaseCap: z.unknown().optional(),
     contextThreshold: z.unknown().optional(),
+    owner: z.unknown().optional(),
+    checker: z.unknown().optional(),
   }),
   stop: z.object({ when: z.enum(STOP_WHENS, { error: `when must be one of ${STOP_WHENS.join(", ")}` }) }),
   /** `on: false` takes a reload back; absent asks for one. */
@@ -358,6 +365,10 @@ const ACTION_SCHEMAS = {
   cancel: z.object({ id: fileName("id must be a story's id") }),
   /** Drops a session build's claim on a story, as `npm run run-story -- <id> --session --release` does. */
   release: z.object({ id: fileName("id must be a story's id") }),
+  /** Moves a story into epic `epic` (its file name), or makes it a lone story with `epic` null. */
+  "move-story": z.object({ id: fileName("id must be a story's id"), epic: fileName("epic must be an epic's file name, or null for a lone story").nullable() }),
+  /** Sets (`on`) or clears one of a story's frontmatter flags. */
+  "story-flag": z.object({ id: fileName("id must be a story's id"), flag: z.enum(STORY_FLAGS, { error: `flag must be one of ${STORY_FLAGS.join(", ")}` }), on: flag("on") }),
 } satisfies Record<Action, z.ZodType>;
 
 /** Write `A`'s body as its schema gives it. */
