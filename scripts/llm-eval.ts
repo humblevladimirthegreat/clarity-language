@@ -15,7 +15,7 @@ import { basename, join } from "node:path";
 
 import { invariant } from "../src/assert.js";
 import { defineCli } from "../src/define-cli.mjs";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { buildTestSet, docExamples, loadPromptContext } from "../src/parse/llm-examples.js";
 import { buildPrompt, featureWeights, normalizeGloss, type ExamplePair } from "../src/parse/llm-prompt.js";
 import { listMarkdown } from "../src/markdown-files.js";

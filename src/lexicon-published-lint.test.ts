@@ -11,7 +11,7 @@ import {
 } from "./lexicon-published-lint.js";
 import { parsePublishedCsv } from "./lexicon-search.js";
 import { glossCollisions } from "./parse/gloss-inverse.js";
-import { loadDefaultTables } from "./parse/index.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");

@@ -7,7 +7,7 @@ import { emptyPosEnglish, parseEnglishByPos } from "../lexicon-search.js";
 
 import { lintPracticeBank, lintWordBankMarkdown, lintWordBankUsage } from "./word-bank-docs.js";
 import { houseTables, PRACTICE } from "./practice-fixtures.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 function tablesOf(): ClassifyTables {
   return createClassifyTablesFromRows(

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { buildLog, readQuestion } from "../interpret/log.js";
 import { readText } from "../interpret/read.js";
 import type { Term } from "../interpret/types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { linkLayer, type LinkLayer, type Source } from "./links.js";
 
 const tables = loadDefaultTables();

@@ -8,7 +8,8 @@ import { MORPH_GLOSS_LABELS } from "../parse/morph-gloss-labels.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isAgebenRootShape } from "../root-shape.js";
-import { classifyAgebenSpan, decodeEntities, walkAgebenSpans } from "./ageben-docs.js";
+import { classifyAgebenSpan, walkAgebenSpans } from "./ageben-docs.js";
+import { decodeEntities } from "./ageben-words.js";
 import { grammarHeadings } from "./grammar-anchors.js";
 import { anchorLinks, pageSections } from "./learning-order.js";
 

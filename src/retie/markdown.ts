@@ -5,11 +5,13 @@
  */
 import {
   classifyAgebenSpan,
-  decodeEntities,
-  HTML_CODE_RE,
-  isAgebenLintCandidate,
   LINT_MARKER_RE,
 } from "../lint/ageben-docs.js";
+import {
+  decodeEntities,
+  HTML_CODE_RE
+} from "../lint/ageben-words.js";
+import { isAgebenLintCandidate } from "../lint/ageben-words.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { fillSelf } from "../learner-name.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -23,7 +25,8 @@ import {
   type RetieChange,
 } from "./tokens.js";
 import { resumeRewrite } from "./resume.js";
-import { loadDefaultTables, tryParse } from "../parse/index.js";
+import { tryParse } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { morphPairsMatching, reglossMarkdown, type ReglossEdit } from "../regloss.js";
 import { followPairs, followProse, mergeFollowPairs, type FollowPairs } from "./follow.js";

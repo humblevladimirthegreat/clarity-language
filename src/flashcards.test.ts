@@ -31,7 +31,7 @@ import { endingNoteKey, endingReading, SCALE_ANCHOR, SCALE_NOTE_KEY } from "./fl
 import { overlayExamples, overlayRowKey } from "./flashcards-examples.js";
 import { overlaySetNotes, setNoteKey, SET_MIN_MEMBERS } from "./flashcards-sets.js";
 import { highlightExample, slotNoteKey, slotReadings, slotTaughtByMForm, wordNoteGloss } from "./flashcards-overlays.js";
-import { loadDefaultTables } from "./parse/index.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 import { BANDS } from "./lint/learning-order.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
 

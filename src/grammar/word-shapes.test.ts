@@ -12,7 +12,7 @@ import { withLexiconClosedRoots } from "../closed-roots.js";
 import { spanWords, walkAgebenSpans } from "../lint/ageben-docs.js";
 import { listMarkdown } from "../markdown-files.js";
 import { classify } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseWord } from "../parse/word.js";
 import { wordShapeMatches } from "../parse/word-shape.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";

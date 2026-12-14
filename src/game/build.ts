@@ -16,7 +16,7 @@ import { constructionRegistry } from "../grammar/registry.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { looksLikeMorphLine } from "../parse/morph-gloss-blocks.js";
 import { unknownWords } from "../parse/lexicon-check.js";
 import { parseWithTables } from "../parse/parse-core.js";

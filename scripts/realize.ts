@@ -3,7 +3,8 @@
  */
 import { defineCli } from "../src/define-cli.mjs";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
-import { isParseRejection, loadDefaultTables } from "../src/parse/index.js";
+import { isParseRejection } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { project } from "../src/realize/meaning.js";
 import { gapSite } from "../src/realize/gaps.js";
 import { spellGloss } from "../src/realize/realize.js";

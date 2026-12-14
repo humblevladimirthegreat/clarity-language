@@ -5,7 +5,8 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { CLOSED } from "../closed-roots.js";
-import { classify, loadDefaultTables, morphGlossLine } from "../parse/index.js";
+import { classify, morphGlossLine } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseWord } from "../parse/word.js";
 import { collectPageSpans } from "./examples.js";
 import { matchesTerm, parseTerm } from "./query.js";

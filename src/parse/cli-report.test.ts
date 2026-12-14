@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { Letter, SlotTemplate } from "../grammar/types.js";
 import { describeError, reportInput } from "./cli-report.js";
 import { ConstructionError } from "./enforce.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { describeShape, type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
 

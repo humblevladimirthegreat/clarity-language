@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.ts";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
-import { loadDefaultTables } from "../parse/index.ts";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
 
 const PAGE = [

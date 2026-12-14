@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { project } from "../realize/meaning.js";
 import { readTurn, type CorpusEntry } from "./corpus.js";
 import { exampleVariants, slotDomains, variantOf } from "./variants.js";

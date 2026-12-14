@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables, parse } from "./index.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { visitResult } from "./ast-walk.js";
 import type { AnaphorBind, LexWord } from "./types.js";
 

@@ -13,7 +13,8 @@ import { extractFreeEnglish, lintFreeEnglish, type FreeEnglishFinding } from "..
 import { pageSections, sectionAt } from "../src/lint/learning-order.js";
 import { fillSelf } from "../src/learner-name.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { isParseRejection, loadDefaultTables } from "../src/parse/index.js";
+import { isParseRejection } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { lineNumberAt } from "../src/retie/tokens.js";

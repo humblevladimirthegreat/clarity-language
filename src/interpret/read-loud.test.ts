@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables, parse } from "../parse/index.js";
+import { parse } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { CLASSES, type ClassRow } from "./classes.js";
 import { readParse, readText } from "./read.js";
 

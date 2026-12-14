@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables, parse } from "./index.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { unknownWords } from "./lexicon-check.js";
 
 // Roots are picked from the lexicon, so a retie that respells them leaves these cases standing.

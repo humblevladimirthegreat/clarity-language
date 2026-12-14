@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { collectEnglishEntries } from "../find/english.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildCueIndex, COUNT_SLOT, matchCues, RANK_SLOT, type CueIndex } from "./cues.js";
 import { cueWords } from "./tag.js";
 

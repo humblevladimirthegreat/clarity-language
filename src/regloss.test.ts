@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ClassifyTables } from "./parse/classify.js";
-import { loadDefaultTables } from "./parse/index.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 import { morphPairsMatching, reglossMarkdown } from "./regloss.js";
 
 const tables = loadDefaultTables();

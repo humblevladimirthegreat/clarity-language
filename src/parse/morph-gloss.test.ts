@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, morphRedundantWithLoose, normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { isParseRejection } from "./try-parse.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");

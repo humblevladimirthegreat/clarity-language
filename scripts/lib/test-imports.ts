@@ -3,7 +3,8 @@
  * from the rest and a shard with none never loads or builds the parser (scripts/lib/test-shards.ts, `planShards`).
  *
  * The scan reads each file's static `import … from`, `export … from`, side-effect `import "…"` and string-literal
- * `import("…")` specifiers; `import type` and `export type` lines are left out, since they are erased. Only relative
+ * `import("…")` specifiers; `import type` and `export type` lines and a `typeof import("…")` type are left
+ * out, since they are erased. Only relative
  * specifiers are followed: a package is never the parser. A `.js` specifier resolves to the `.ts` file beside it, as
  * tsx maps it. It loads no module, so it costs a read of each file the test files reach.
  */
@@ -13,7 +14,7 @@ import { join, posix } from "node:path";
 /** The module that builds the sentence parser (`src/parse/sentence-parser.ts`): a test file whose imports reach it loads the parser. */
 export const PARSER_MODULE = "src/parse/sentence-parser.ts";
 
-const SPECIFIER = /(?:^|[\s;}])(?:import|export)\s+(type\s+)?(?:[\w*${}\s,]+?\s+from\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;
+const SPECIFIER = /(?:^|[\s;}])(?:import|export)\s+(type\s+)?(?:[\w*${}\s,]+?\s+from\s+)?["']([^"']+)["']|(?<!typeof\s+)\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
 /** The specifiers a module's text imports at run time, in order: type-only imports and exports left out. */
 export function importSpecifiers(text: string): string[] {

@@ -18,6 +18,7 @@ import { tokenizeUtterance } from "./tokenize.js";
 import type { ParseOptions, ParseResult } from "./types.js";
 import { WordParseError } from "./word.js";
 import { wordShapeHit } from "./word-shape-rows.js";
+import { unlessRejected } from "./try-parse.js";
 
 /** End-to-end parse with caller-supplied lexicon tables (browser-safe). Closed roots read as `tables` spell them. */
 export function parseWithTables(
@@ -80,4 +81,9 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   }
   if (!options.checkAmbiguity) return result;
   return { ...result, ambiguity: collectAmbiguity(text, tables) };
+}
+
+/** {@link parseWithTables}, or `undefined` when the sentence is rejected. */
+export function tryParseWithTables(text: string, tables: ClassifyTables, options?: ParseOptions): ParseResult | undefined {
+  return unlessRejected(() => parseWithTables(text, tables, options));
 }

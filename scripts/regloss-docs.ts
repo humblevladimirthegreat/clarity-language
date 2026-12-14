@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { reglossMarkdown } from "../src/regloss.js";
 

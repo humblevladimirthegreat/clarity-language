@@ -8,7 +8,7 @@ import { buildLog, readQuestion } from "./log.js";
 import { parseProbe, type ProbeCase } from "./probe.js";
 import { askView, view, type ViewMatch } from "./view.js";
 import { spellView } from "./view-spell.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 /**
  * The who-knows-what audit (A1): conversations in `fixtures/view-cases.txt`, each party's answers checked against the

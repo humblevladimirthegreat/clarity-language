@@ -9,15 +9,16 @@ import { forEachMarkdownCodeToken } from "../retie/tokens.js";
 import {
   classifyAgebenSpan,
   emptySpanStats,
-  isAgebenLintCandidate,
   lintAgebenSpans,
-  lintAgebenMarkdown,
-  lintAgebenToken,
-  peelLintChunk,
   unhostedJoins,
   wordSpanConstructions,
 } from "./ageben-docs.js";
-import { loadDefaultTables } from "../parse/index.js";
+import {
+  isAgebenLintCandidate, lintAgebenMarkdown,
+  lintAgebenToken,
+  peelLintChunk
+} from "./ageben-words.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseWithTables } from "../parse/parse-core.js";
 
 function tablesOf(opts?: {
@@ -269,7 +270,6 @@ describe("lintAgebenSpans", () => {
 
 describe("lintBareRoots", () => {
   it("flags a bare root missing from the lexicon, not a published one or a th seam", async () => {
-    const { loadDefaultTables } = await import("../parse/index.js");
     const { lintBareRoots } = await import("./ageben-docs.js");
     const tables = loadDefaultTables();
     // Spellings from the live lexicon, so a retie can't publish the unknown one.

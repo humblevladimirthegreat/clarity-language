@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 
 import { emptyCells, isDigitInput, pegBank, suggestPegs, wordDigits } from "../digit-pegs.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
-import { classifyAll, isParseRejection, loadDefaultTables, parseWords } from "../parse/index.js";
+import { classifyAll, isParseRejection, parseWords } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { dataPath } from "../repo-paths.js";
 import { cli } from "./cli-args.js";
 

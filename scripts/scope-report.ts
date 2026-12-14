@@ -16,7 +16,7 @@ import {
   type ReportExample,
   type ScopeReport,
 } from "../src/interpret/scope-report.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 const SAVE = "scope-report.json";

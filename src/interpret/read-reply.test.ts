@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables, parse } from "../parse/index.js";
+import { parse } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import type { Detail, Reading, Term } from "./types.js";

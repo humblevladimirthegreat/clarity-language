@@ -17,7 +17,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables, parse } from "../parse/index.js";
+import { parse } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
 import { coverage, type WordSlot } from "./coverage.js";
 import { allReadings, readParse } from "./read.js";

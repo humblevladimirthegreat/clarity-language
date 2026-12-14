@@ -18,7 +18,7 @@ import { overlaySlotNotes, overlayWordNotes } from "./flashcards-overlays.js";
 import { packUnits, type PackUnit } from "./flashcards-packs.js";
 import { overlaySetNotes } from "./flashcards-sets.js";
 import { pageSections, type Band, type PageSections } from "./lint/learning-order.js";
-import { loadDefaultTables } from "./parse/index.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 import { loadSoundNames, type SoundNameRow } from "./sound-names.js";
 import { grammarFile, readData } from "./repo-paths.js";
 

@@ -10,7 +10,7 @@ import { letterTablesFor, wordLetterHtml } from "./flashcards-letters.js";
 import type { OverlayRow } from "./lexicon-search.js";
 import { visitResult } from "./parse/ast-walk.js";
 import type { ClassifyTables } from "./parse/classify.js";
-import { loadDefaultTables } from "./parse/index.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 import { parseWithTables } from "./parse/parse-core.js";
 import type { LexWord } from "./parse/types.js";
 

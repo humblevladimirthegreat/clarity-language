@@ -16,7 +16,7 @@ import { CLOSED_ENTRIES, HOUSE_CAST, closedRootsIn, namedEnglish } from "../src/
 import { parseCompoundCsv, validateCompoundRows } from "../src/lexicon-compounds.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { ENGLISH_IN_CODE } from "../src/english-in-code.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tryParseWord } from "../src/parse/try-parse.js";
 import { headingIdRenames, relinkMarkdown, relinkOverlayAnchors, type AnchorRenames } from "../src/retie/anchors.js";
 import { mergeFollowPairs } from "../src/retie/follow.js";

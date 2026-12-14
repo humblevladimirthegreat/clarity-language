@@ -10,7 +10,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { formatProbe, runProbeCase, type ProbeCase } from "../../src/interpret/probe.js";
 import { ConstructionError } from "../../src/parse/enforce.js";
-import { loadDefaultTables, parseWithTables } from "../../src/parse/index.js";
+import { parseWithTables } from "../../src/parse/index.js";
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import type { ParseResult } from "../../src/parse/types.js";
 import { morphGlossLine } from "../../src/parse/morph-gloss.js";

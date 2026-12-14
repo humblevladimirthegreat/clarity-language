@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { rewriteMarkdown } from "./markdown.js";
 import { headingIdRenames, relinkMarkdown, relinkOverlayAnchors } from "./anchors.js";
 import {

@@ -18,7 +18,8 @@ import { buildSync } from "esbuild";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { docSpans, spanVariants } from "../src/grammar-check/corpus.js";
-import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { parseWithTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath } from "../src/tmp-paths.js";

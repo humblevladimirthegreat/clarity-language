@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { constructionRegistry } from "../grammar/registry.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { FRAME_KEYS, pairRow, type FrameFamily } from "../parse/scope.js";
 import { frameKeyRows } from "../parse/scope-rows.js";
 import { CLASSES, classOf, constructionKey, rowOf } from "./classes.js";

@@ -9,7 +9,7 @@ import { framePath, readingTree } from "./match.js";
 import { readText } from "./read.js";
 import { accessShapes } from "./view-told.js";
 import { askView, nameKey, partyEvidence, view, type Access, type PartyEvidence, type View } from "./view.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 

@@ -7,7 +7,7 @@ import { overlayKey } from "./classify.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "./tokenize.js";
 import type { LexWord } from "./types.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {

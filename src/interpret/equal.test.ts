@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { houseTables } from "../lint/practice-fixtures.js";
 import { type CanonicalReadings, canonicalReadings, compareCanonical, diffCanonical, type ReadingsDiff, sameReadings } from "./equal.js";
 import { readText } from "./read.js";

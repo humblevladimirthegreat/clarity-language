@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 // The entry file loads first, before its consumer, so a load-time read across the cycle fails here.
 import { NUMBER_TERMS } from "./terms-number.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import type { NumberStem } from "../parse/types.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";

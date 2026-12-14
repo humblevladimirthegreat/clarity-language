@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, SlotTemplate } from "../grammar/types.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { parseWithTables } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { unknownWordsWith } from "./unknown-words.js";

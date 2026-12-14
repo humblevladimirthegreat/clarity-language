@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { readRatchet } from "./ratchet-files.js";
 import { compareRatchet, ratchetOf, roundTrip } from "./round-trip.js";
 

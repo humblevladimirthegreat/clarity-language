@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { buildLog } from "./log.js";
 import { clashes, type SolveOptions } from "./solve.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();

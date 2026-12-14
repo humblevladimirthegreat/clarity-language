@@ -5,7 +5,7 @@
  * the wrong boundary). Solver encoding (`holds(isa(X, oboza))`) is not Ageben either: there a token
  * that is exactly an old root is a root id and moves.
  */
-import { isAgebenLintCandidate } from "../lint/ageben-docs.js";
+import { isAgebenLintCandidate } from "../lint/ageben-words.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { isAgebenRootShape } from "../root-shape.js";
 

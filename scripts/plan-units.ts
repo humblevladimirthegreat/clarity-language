@@ -43,7 +43,7 @@ import {
   type ReviewBank,
   type Unit,
 } from "../src/lint/unit-plan.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { grammarFile } from "../src/repo-paths.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");

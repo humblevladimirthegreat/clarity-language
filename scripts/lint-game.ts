@@ -4,7 +4,7 @@
  */
 import { buildGateData } from "../src/game/build.js";
 import { lintGame } from "../src/game/lint.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 
 const tables = loadDefaultTables();
 const findings = lintGame(tables, buildGateData(tables));

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../../src/parse/index.ts";
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { sectionRules } from "../../src/lint/section-rules.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import type { CallResult } from "./claude-cli.ts";

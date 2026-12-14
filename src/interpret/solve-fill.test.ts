@@ -10,7 +10,7 @@ import { readText } from "./read.js";
 import { fill, type FillOptions, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import type { Reading } from "./types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();

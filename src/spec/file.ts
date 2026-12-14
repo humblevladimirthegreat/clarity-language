@@ -8,7 +8,7 @@ import { buildLog } from "../interpret/log.js";
 import { parseProbe } from "../interpret/probe.js";
 import type { ReadingId } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import type { SpecFile, SpecSentence } from "./types.js";
 
 const fail = (path: string, line: number, message: string): never => {

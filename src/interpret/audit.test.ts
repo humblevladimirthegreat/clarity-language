@@ -10,7 +10,7 @@ import { ask, type Match } from "./ask.js";
 import { buildLog, readQuestion, type Turn } from "./log.js";
 import { throughAntecedent, type PathFrame } from "./match.js";
 import type { Reading, Term } from "./types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);

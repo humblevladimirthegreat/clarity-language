@@ -3,7 +3,7 @@
  * that wraps them (llm-prompt.ts), or the parser's output for a draft beside each English line (verify.ts).
  */
 import type { Band } from "../lint/learning-order.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import { analyzeEnglish, slotTier } from "./analyze.js";
 import { cli } from "./cli-args.js";

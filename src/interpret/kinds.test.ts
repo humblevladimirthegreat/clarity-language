@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { grammarHeadings } from "../lint/grammar-anchors.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
 import { KIND_ROWS, NOT_STATED, statementKind, type StatementKind } from "./kinds.js";
 import { readText } from "./read.js";

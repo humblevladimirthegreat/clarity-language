@@ -5,7 +5,7 @@
  */
 import { build } from 'esbuild'
 
-import { loadDefaultTables } from '../../src/parse/index.ts'
+import { loadDefaultTables } from "../../src/parse/default-tables.js"
 import { loadPromptContext } from '../../src/parse/llm-examples.ts'
 import { readData, REPO_ROOT } from '../../src/repo-paths.ts'
 import { join } from 'node:path'

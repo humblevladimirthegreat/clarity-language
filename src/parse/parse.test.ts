@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { isGreeting } from "./ast-walk.js";
-import { loadDefaultTables, parse, SentenceParseError } from "./index.js";
+import { parse, SentenceParseError } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

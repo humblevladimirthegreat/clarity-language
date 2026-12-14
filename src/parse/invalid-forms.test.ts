@@ -10,7 +10,8 @@ import { describe, it } from "node:test";
 
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
-import { loadDefaultTables, parse } from "./index.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

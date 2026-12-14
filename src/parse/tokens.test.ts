@@ -15,7 +15,7 @@ import {
 } from "./tokens.js";
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import type { ExamplePair } from "../parse/llm-prompt.js";
 import { analyzeEnglish, type HelperData, type RootSuggestion, type SectionSummary } from "./analyze.js";

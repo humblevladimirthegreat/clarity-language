@@ -15,6 +15,7 @@ describe("test imports", () => {
       'export * from "./f.js";',
       'import {\n  g,\n  h,\n} from "./gh.js";',
       'const lazy = await import("./lazy.js");',
+      'type Mod = typeof import("./type-only.js");',
       'import { readFileSync } from "node:fs";',
       'const s = "import x from \'./not-a-line.js\'";',
     ].join("\n");

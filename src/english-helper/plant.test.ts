@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { analyzeEnglish, type RootSuggestion } from "./analyze.js";
 import { loadHelperData } from "./load.js";
 import { plantErrors, plantFlagged } from "./plant.js";

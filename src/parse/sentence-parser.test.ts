@@ -6,7 +6,7 @@ import { SentenceParseError } from "./sentence-shapes.js";
 import { tokenizeUtterance, tokensFromLexWords, punctToken } from "./tokenize.js";
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

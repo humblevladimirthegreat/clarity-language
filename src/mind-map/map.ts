@@ -13,7 +13,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossContexts } from "../parse/morph-gloss.js";
 import { lowerNative } from "../parse/span-scan.js";
 import { segmentUtterance } from "../parse/tokenize.js";
-import { tryParseWithTables } from "../parse/try-parse.js";
+import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
 import { buildMap } from "./build.js";
 import { linkLayer } from "./links.js";

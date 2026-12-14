@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import type { BodyContext } from "./body-order.js";
 import { STATEMENT_ORDER, VERB_FIRST_ORDER } from "./body-order.js";
 import { FRAMED_EARLY_PIECE } from "./body-framed-early.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";

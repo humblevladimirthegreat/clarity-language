@@ -5,7 +5,7 @@ import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { readText } from "./read.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, openCount, universalInstance } from "./steps.js";
 import type { Reading, Term } from "./types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);

@@ -3,7 +3,7 @@
  * the game lint).
  */
 
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { unknownWordsWith, type UnknownWord } from "./unknown-words.js";
 
 export type { UnknownWord } from "./unknown-words.js";

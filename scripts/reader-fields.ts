@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { corpus } from "../src/round-trip/corpus.js";
 import { readerFields, type FieldRow } from "../src/round-trip/fields.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";

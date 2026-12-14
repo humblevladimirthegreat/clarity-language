@@ -7,7 +7,7 @@ import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { contextCounts, diffContextCounts, formatReport, formatSummary, walkContext } from "../src/parse/context-report.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
 

@@ -26,7 +26,7 @@ import {
 } from "../src/core-vocabulary.js";
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { dataPath, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 
 const grammarDir = join(REPO_ROOT, "docs", "grammar");

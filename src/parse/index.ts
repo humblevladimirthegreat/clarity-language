@@ -3,11 +3,11 @@
  * read from `data/`. The site uses `browser.ts` instead, which reads no files.
  */
 
-import { createClassifyTables, type ClassifyTables } from "./classify.js";
+import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
 import { unlessRejected } from "./try-parse.js";
 import type { ParseOptions, ParseResult } from "./types.js";
-import { readData } from "../repo-paths.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 export {
   classify,
@@ -29,6 +29,8 @@ export { parseWord, parseWords, parseWordStream, probeMorphWord, WordParseError 
 export { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";
 export { collectAmbiguity } from "./ambiguity.js";
 export { parseWithTables } from "./parse-core.js";
+// The barrel keeps it: a find --diff bundle of a past revision imports it from here (src/find/rev-parser.ts).
+export { loadDefaultTables } from "./default-tables.js";
 export { inspectText, glossFor, chipsFor, morphDetails, endingSense } from "./inspect.js";
 export { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, morphRedundantWithLoose, normalizeAgeben, normalizeLooseEnglish, normalizeMorphLine } from "./morph-gloss-blocks.js";
 export { morphGlossFor, morphGlossLine } from "./morph-gloss.js";
@@ -43,19 +45,6 @@ export type {
   InspectWhy,
 } from "./inspect.js";
 export type * from "./types.js";
-
-let defaultTables: ClassifyTables | null = null;
-
-/** The classify tables built from the published, overlay and compound lexicon files, read once and kept. */
-export function loadDefaultTables(): ClassifyTables {
-  if (defaultTables) return defaultTables;
-  defaultTables = createClassifyTables(
-    readData("lexicon-published.csv"),
-    readData("lexicon-overlays.csv"),
-    readData("lexicon-compounds.csv"),
-  );
-  return defaultTables;
-}
 
 /** End-to-end parse: surface text → sentence AST. */
 export function parse(text: string, tables?: ClassifyTables, options?: ParseOptions): ParseResult {

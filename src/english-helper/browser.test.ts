@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { dataPath } from "../repo-paths.js";
 import { analyzeEnglish, createHelperData, suggestionChip, type HelperPayload } from "./browser.js";
 import { helperPayload, loadHelperData } from "./load.js";

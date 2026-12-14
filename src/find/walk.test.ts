@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { parseTerm } from "./query.js";
 import { parseMap, rewriteExample, rewriteMarkdownSpans, rewritePlainSpans } from "./rewrite.js";

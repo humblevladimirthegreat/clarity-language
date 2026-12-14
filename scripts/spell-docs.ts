@@ -7,7 +7,7 @@
  */
 import { defineCli } from "../src/define-cli.mjs";
 import { spellDocMisses } from "../src/parse/gloss-doc-misses.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { variantCorpus, variantSpellMisses } from "../src/round-trip/variants.js";
 import { writeLog } from "./lib/trip-triage.ts";
 

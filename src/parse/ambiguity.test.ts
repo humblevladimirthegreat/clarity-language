@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { createClassifyTablesFromRows } from "./classify.js";
-import { loadDefaultTables, parse } from "./index.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import { classifyHits } from "./classify.js";
 import { collectAmbiguity, morphConflictMemo } from "./ambiguity.js";

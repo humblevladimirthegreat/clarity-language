@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import type { Reading } from "../interpret/types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { incomplete, nameBeforeGlossary, unparsed } from "./check-form.js";
 import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";

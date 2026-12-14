@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, wordFailure, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { GRAMMAR_FILES } from "./index.js";

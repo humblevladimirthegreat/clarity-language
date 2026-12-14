@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
-import { loadDefaultTables, parseWithTables } from "../parse/index.js";
+import { parseWithTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import { parseWord } from "../parse/word.js";
 import { analyzeEnglish } from "./analyze.js";
