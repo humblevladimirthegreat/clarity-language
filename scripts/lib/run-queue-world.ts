@@ -1,7 +1,6 @@
 // The fake world for the runner's tests: a temp main checkout, fake agents, phases and git.
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { mock } from "node:test";
 import { REPO_ROOT } from "../../src/repo-paths.js";

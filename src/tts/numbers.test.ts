@@ -10,7 +10,6 @@ import {
   markerToSpeech,
   NUMBER_SYLLABLES,
   numberStemToSpeech,
-  numberStemToSpeechStressed,
   numberWordToSpeech,
   numberWordToSpeechStressed,
 } from "./numbers.js";

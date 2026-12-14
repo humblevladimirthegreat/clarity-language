@@ -14,10 +14,8 @@ import type {
   CoordShared,
   Hosted,
   HUnit,
-  IslandUnit,
   LexWord,
   MorphWord,
-  NpPackage,
   NpCoord,
   NumberMarker,
   PairingRecord,
@@ -31,8 +29,6 @@ import type {
   TagVowel,
   Unit,
   Utterance,
-  VpCoord,
-  WritingBracket,
 } from "./types.js";
 import { actWord, isDigitless, joinHook, KIND_SERIES, SCALE_SERIES } from "./series.js";
 import { isGreeting, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";

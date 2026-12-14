@@ -17,7 +17,6 @@
  *
  * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
-import { CLOSED } from "../closed-roots.js";
 import type { LexWord } from "../parse/types.js";
 import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";

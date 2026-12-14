@@ -4,7 +4,6 @@
  * review them, and apply the human's decision to lexicon-published.csv.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { escapeCsvField, parseCsv } from "../src/csv.js";
 import { defineCli } from "../src/define-cli.mjs";

@@ -18,7 +18,6 @@
 import { citesIn, normalizeQuote, splitAnchor } from "../grammar/check.js";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
-import type { ClassifyTables } from "../parse/classify.js";
 import { pageSections } from "./learning-order.js";
 
 /** Whether the engine accepts a text; it lives with the row check, which counts reject witnesses the same way. */

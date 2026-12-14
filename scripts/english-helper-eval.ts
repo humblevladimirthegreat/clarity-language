@@ -33,7 +33,7 @@
  * proportion to the pool, so every level shows its misses in a small batch.
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";

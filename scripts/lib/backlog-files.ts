@@ -15,7 +15,7 @@ import type { Checkout } from "./checkouts.ts";
 
 import { type Backlog, epicDependencies, type EpicInfo, parseStoryText, type Story, type StoryAudit } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
-import { epicStanding, REFILL_KIND, type Standing } from "./backlog-standing.ts";
+import { epicStanding, REFILL_KIND } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
 import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS, type StoryId, storyId } from "./plan-paths.ts";
 import { PLAN_ID } from "./run-queue-state.ts";

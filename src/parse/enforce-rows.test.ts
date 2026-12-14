@@ -3,7 +3,6 @@
  * witness fails with the row's rejection id (or the one the witness names).
  */
 import assert from "node:assert/strict";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "../grammar/index.js";

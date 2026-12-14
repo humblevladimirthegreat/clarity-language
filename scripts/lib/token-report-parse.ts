@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { readRequired } from "../../src/fs-required.ts";
 import { clipTo } from "./build-output.ts";
-import { jsonlEntries, parseJsonl, readJsonl } from "./jsonl.ts";
+import { jsonlEntries, readJsonl } from "./jsonl.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 
 /** The token counts of one API call, as a transcript's `message.usage` records them. */

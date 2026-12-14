@@ -5,7 +5,6 @@
 import { basename } from "node:path";
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
-import { fillSelf } from "../learner-name.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { lintAgebenSpans } from "../lint/ageben-docs.js";
 import { lintAgebenMarkdown } from "../lint/ageben-words.js";

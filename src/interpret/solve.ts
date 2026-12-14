@@ -27,7 +27,7 @@ import { match, throughAntecedent } from "./match.js";
 import { type StepLexicon } from "./steps.js";
 import { type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { type Raw, unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
+import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, prepare, type Prepared } from "./solve-questions.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */

@@ -10,7 +10,7 @@
  * same settings reuses rows whose prompt is unchanged), `report.md`, and `report.json`.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, appendFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 import { invariant } from "../src/assert.js";

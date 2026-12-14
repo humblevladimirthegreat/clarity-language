@@ -5,7 +5,7 @@
  * cannot read them, or whose merge meets another process's `index.lock`.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
 import { STORE_VERSION } from "../backlog-store.ts";

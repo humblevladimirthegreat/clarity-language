@@ -4,7 +4,7 @@ import { EventEmitter } from "node:events";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import type { Checkout, MainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { forgetStore } from "./backlog-store-for.ts";

@@ -3,7 +3,6 @@
  * The CLI lives in scripts/echo-metric.ts.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { parseCsv } from "./csv.ts";
 import { PHONEME_MAP } from "./pronunciation-map.ts";

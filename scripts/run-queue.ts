@@ -51,7 +51,7 @@
 // a fresh lock. Between the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { createWriteStream, mkdirSync, rmSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";

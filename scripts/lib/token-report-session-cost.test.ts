@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { commitCalls, mainCommits, matchCommits, sessionByTitle, sessionCostLines, sessionCosts, transcriptTitle, type Commit } from "./token-report-session-cost.ts";
+import { commitCalls, matchCommits, sessionByTitle, sessionCostLines, sessionCosts, transcriptTitle, type Commit } from "./token-report-session-cost.ts";
 
 const at = (hhmmss: string) => `2026-01-01T${hhmmss}.000Z`;
 const use = (id: string, command: string, time: string) =>

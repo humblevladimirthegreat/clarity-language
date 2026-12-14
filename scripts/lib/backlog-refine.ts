@@ -14,7 +14,7 @@ import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-fi
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
-import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicPath, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;

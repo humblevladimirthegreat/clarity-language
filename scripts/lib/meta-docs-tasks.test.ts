@@ -12,7 +12,6 @@ import { recordFor } from "./meta-docs-shape.ts";
 import {
   CORE_KEY,
   loadTaskSizeRecords,
-  loadTrackedFiles,
   type ProcedureOutcome,
   procedureCalls,
   recordTaskSizes,

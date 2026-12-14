@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/unit-cap.ts";
-import { DEFAULT_UNIT_CAP, mainEnvFile, unitCap } from "./unit-cap.ts";
+import { DEFAULT_UNIT_CAP, unitCap } from "./unit-cap.ts";
 
 describe("unit cap", () => {
   it("reads MAX_WORKERS, 4 when it is unset or empty", () => {

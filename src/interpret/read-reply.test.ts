@@ -1,6 +1,5 @@
 /** Reader tests for short replies and replies of `/w/` words alone (fill-ask-jobs.md#short-replies), split from read.test.ts. */
 import assert from "node:assert/strict";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { parse } from "../parse/index.js";
