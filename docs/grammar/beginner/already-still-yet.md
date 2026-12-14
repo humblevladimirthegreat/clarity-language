@@ -21,7 +21,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
-- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 33 grammar row cites (src/grammar/)
+- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 34 grammar row cites (src/grammar/)
 - #ever-never: 4 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- already-still-yet.md
