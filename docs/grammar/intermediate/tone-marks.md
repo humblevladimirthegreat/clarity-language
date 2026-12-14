@@ -32,13 +32,14 @@ movedFrom:
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
-- cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
 - #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 40 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
+- #speech-manner: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->
