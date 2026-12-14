@@ -1,4 +1,4 @@
-import { loadDefaultTables } from '../../../../src/parse/index.ts'
+import { loadDefaultTables } from '../../../../src/parse/default-tables.ts'
 import { loadPromptContext } from '../../../../src/parse/llm-examples.ts'
 import type { ExamplePair } from '../../../../src/parse/llm-prompt.ts'
 
