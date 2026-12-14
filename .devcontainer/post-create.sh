@@ -38,7 +38,8 @@ move_allow_scripts
 
 sudo apt-get update
 # earlyoom: started by post-start.sh, it ends a runaway process before the machine freezes.
-sudo apt-get install -y python3-venv earlyoom
+# poppler-utils: pdftoppm, so the Read tool can show the pages of a cheat-sheet PDF.
+sudo apt-get install -y python3-venv earlyoom poppler-utils
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 

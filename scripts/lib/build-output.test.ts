@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
+import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, exitNote, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
 import { jobKeys, splitJobs } from "./verify.ts";
 
 const LOG = "tmp/logs/build-last.log";
@@ -229,5 +229,21 @@ describe("assertions under verify's test keys", () => {
     const long = TEST_OUT.replace("one is not two", "x".repeat(LINE_WIDTH + 50));
     const [, message] = keysWithAssertions(["test | top-level fail"], testAssertions(long, ROOT));
     assert.match(message!, /… \(\+\d+ chars\)$/);
+  });
+});
+
+describe("exitNote", () => {
+  it("says how a job that failed ended, and nothing for one that exited 0", () => {
+    assert.equal(exitNote(1, null), "job ended: exited 1");
+    assert.equal(exitNote(null, "SIGKILL"), "job ended: killed by SIGKILL");
+    assert.equal(exitNote(0, null), null);
+  });
+
+  it("shows in the footer of a job that printed no error line, and adds no key", () => {
+    const out = `vitepress warning: The language 'ageben' is not loaded\n${exitNote(null, "SIGKILL")}\n`;
+    assert.ok(jobFooter("lint ageben", out, "log").includes("job ended: killed by SIGKILL"));
+    const bare = splitJobs("vitepress warning: x\n✗ lint ageben (1.0s)\n");
+    const noted = splitJobs(`vitepress warning: x\n${exitNote(1, null)}\n✗ lint ageben (1.0s)\n`);
+    assert.deepEqual(jobKeys(noted[0]!), jobKeys(bare[0]!));
   });
 });

@@ -6,14 +6,14 @@
  * `realShell`, a fake spawn.
  */
 import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
 import { defineScenes, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
-import { headOf, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
+import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
 
 /** `run`'s git, each call's arguments kept in `calls`. */
 function logged(run: GitRun): { git: GitRun; calls: string[] } {
@@ -73,8 +73,8 @@ function snapshotGit(c: SceneContext): { git: GitRun; calls: string[] } {
 type Step = (cwd: string, env: NodeJS.ProcessEnv) => number | undefined;
 
 /**
- * The fake `sys` of one in-process run: `steps` are the commands, named by VERIFY_SNAPSHOT_BUILD and
- * VERIFY_SNAPSHOT_SAVE in `env`. `calls` records the locks taken and the commands run, in order; `ran` the
+ * The fake `sys` of one in-process run: `steps` are the commands, named by VERIFY_SNAPSHOT_BUILD,
+ * VERIFY_SNAPSHOT_SAVE and VERIFY_SNAPSHOT_SWEEP in `env`. `calls` records the locks taken and the commands run, in order; `ran` the
  * commands' environments and `cwds` their folders; `started` resolves when a command starts.
  */
 function fakeSys(steps: Record<string, Step>) {
@@ -82,7 +82,7 @@ function fakeSys(steps: Record<string, Step>) {
   const ran: Record<string, NodeJS.ProcessEnv> = {};
   const cwds: Record<string, string> = {};
   const signals = new EventEmitter();
-  const env: NodeJS.ProcessEnv = { VERIFY_SNAPSHOT_BUILD: "build", VERIFY_SNAPSHOT_SAVE: "save", HEAVY_CHECKOUT_HELD: "1" };
+  const env: NodeJS.ProcessEnv = { VERIFY_SNAPSHOT_BUILD: "build", VERIFY_SNAPSHOT_SAVE: "save", VERIFY_SNAPSHOT_SWEEP: "sweep", HEAVY_CHECKOUT_HELD: "1" };
   let onStart = (_command: string) => {};
   const started = (command: string) => new Promise<void>((resolve) => (onStart = (c) => c === command && resolve()));
   const sys: Partial<SnapshotSys> = {
@@ -113,6 +113,17 @@ const writeBaseline: Step = (cwd) => {
   writeFileSync(join(cwd, "tmp/state/verify-baseline.json"), JSON.stringify({ saved: "s", fast: false, keys: [] }));
   return 0;
 };
+/** A build that also leaves the full run's logs: verify-last.log and one shard's test times. */
+const writeBaselineAndLogs: Step = (cwd, env) => {
+  mkdirSync(join(cwd, "tmp/logs"), { recursive: true });
+  writeFileSync(join(cwd, "tmp/logs/verify-last.log"), "log\n");
+  writeFileSync(join(cwd, "tmp/logs/test-times-1.json"), "{}");
+  return writeBaseline(cwd, env);
+};
+const writeCounts: Step = (cwd) => {
+  writeFileSync(join(cwd, "tmp/state/sweep-accounting.json"), JSON.stringify({ kept: 1 }));
+  return 0;
+};
 const writeRecord: Step = (cwd, env) => {
   mkdirSync(join(cwd, "tmp/state"), { recursive: true });
   writeFileSync(join(cwd, "tmp/state/engine-diff.json"), JSON.stringify({ version: 1, head: "x", clean: false, kinds: {} }));
@@ -133,6 +144,7 @@ function leftBy(root: string, unit: string, calls: string[]) {
   return {
     baseline: readAt(unit, "tmp/state/verify-baseline.json"),
     record: readAt(unit, "tmp/state/engine-diff.json"),
+    counts: readAt(unit, "tmp/state/sweep-accounting.json"),
     path,
     gone: !existsSync(path),
     added: calls.filter((call) => call.startsWith("worktree add")),
@@ -203,13 +215,52 @@ export const SCENES = defineScenes("verify-snapshot", {
       return { h1, h2, inputs, line, calls: calls.splice(0), record, other: reuseEngineRecord(root, h3, git) };
     },
   },
+  /**
+   * `main` has two commits; branch `story` forks from its first and commits twice. On `story`'s HEAD, a clean record of
+   * its first commit is kept; one of `main`'s first commit (the fork) is kept; one of `main`'s second (not on the
+   * branch) is not, nor is one older than the fork, nor one not clean, nor none.
+   */
+  kept: {
+    repo: { files: { ".gitignore": "tmp/\n", "file.txt": "zero" }, message: "zero" },
+    setup: ({ git, commit }) => {
+      commit({ "file.txt": "one" }, "one");
+      git("checkout", "-q", "-b", "story");
+      commit({ "file.txt": "s1" }, "s1");
+      commit({ "file.txt": "s2" }, "s2");
+      git("checkout", "-q", "main");
+      commit({ "file.txt": "two" }, "two");
+      git("checkout", "-q", "story");
+    },
+    run: ({ root, clean }) => {
+      const rev = (name: string) => clean.git(root, "rev-parse", name).out;
+      const head = rev("story");
+      const file = join(root, "tmp/state/engine-diff.json");
+      const keep = (record: object | null) => {
+        mkdirSync(join(root, "tmp/state"), { recursive: true });
+        if (record) writeFileSync(file, JSON.stringify(record));
+        return keptEngineRecord(root, head, clean.gitRaw);
+      };
+      const at = (name: string, recordClean = true) => keep({ version: 1, head: rev(name), clean: recordClean, kinds: {} });
+      return {
+        heads: { s1: rev("story~1"), fork: rev("main~1") },
+        storyCommit: at("story~1"),
+        fork: at("main~1"),
+        mainOnly: at("main"),
+        beforeFork: at("main~2"),
+        notClean: at("story~1", false),
+      };
+    },
+  },
   /** The build of the commit `decide` is given, under the heavy lock, with every lock marked held. */
   built: fromUnit(async (c, unit) => {
     const { git, calls } = snapshotGit(c);
-    const fake = fakeSys({ build: writeBaseline });
+    mkdirSync(join(unit, "tmp/logs"), { recursive: true });
+    writeFileSync(join(unit, "tmp/logs/test-times-2.json"), "{}");
+    const fake = fakeSys({ build: writeBaselineAndLogs });
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), BUILD_ONLY), git, fake.sys);
-    return { code, decided, calls: fake.calls, ran: fake.ran["build"]!, cwd: fake.cwds["build"], passed: [fake.env["VERIFY_SNAPSHOT_HEAD"], fake.env["VERIFY_SNAPSHOT_NEEDS"]], ...leftBy(c.root, unit, calls) };
+    const logs = readdirSync(join(unit, "tmp/logs")).sort();
+    return { code, decided, calls: fake.calls, ran: fake.ran["build"]!, cwd: fake.cwds["build"], passed: [fake.env["VERIFY_SNAPSHOT_HEAD"], fake.env["VERIFY_SNAPSHOT_NEEDS"]], logs, ...leftBy(c.root, unit, calls) };
   }),
   /** A re-run under a lock, given `main`'s commit and the needs in its environment; then a run with nothing to do. */
   rerun: fromUnit(async (c, unit) => {
@@ -257,7 +308,7 @@ export const SCENES = defineScenes("verify-snapshot", {
   /** `--harness`: the save and then the build, each writing its record. */
   harness: fromUnit(async (c, unit) => {
     const { git, calls } = snapshotGit(c);
-    const fake = fakeSys({ save: writeRecord, build: writeBaseline });
+    const fake = fakeSys({ save: writeRecord, sweep: writeCounts, build: writeBaseline });
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), BOTH), git, fake.sys);
     return { code, decided, calls: fake.calls, runPath: fake.ran["save"]!["ENGINE_DIFF_RUN_PATH"], ...leftBy(c.root, unit, calls) };

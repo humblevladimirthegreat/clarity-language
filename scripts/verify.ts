@@ -30,10 +30,10 @@ import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
-import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
+import { keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { jobLabels } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV } from "./lib/build-job-cache.ts";
-import { baselineLine, buildCrashed, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -503,12 +503,14 @@ function reuseSince(since: string, allowGenerate: boolean): boolean {
 
 /**
  * --snapshot's first pass, given the commit it read: makes every reuse it may (the baseline with --reuse, the
- * `engine-diff` record with --reuse --harness) and says what the snapshot must still run.
+ * `engine-diff` record with --reuse --harness, a start record saved since the fork with --harness) and says what the
+ * snapshot must still run.
  */
 function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): SnapshotNeeds {
   const build = !(options.reuse && reuseLastFull(head));
   if (!options.harness) return { build, save: false };
-  const line = options.reuse ? reuseEngineRecord(REPO_ROOT, head) : null;
+  // A start record saved since the fork is the one the diff needs, as in a resumed phase 1: never saved over.
+  const line = keptEngineRecord(REPO_ROOT, head) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, head) : null);
   console.log(line ?? `engine-diff: ${options.reuse ? "no record to reuse; " : ""}the snapshot runs the save on ${head.slice(0, 12)}`);
   return { build, save: line === null };
 }
@@ -566,6 +568,9 @@ async function main(options: VerifyOptions): Promise<void> {
   const changed = options.changed ? runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast, options.baseline);
   const { ran, failedJobs, warnings, assertions, testFiles, locations } = whole;
+  // A whole run that stopped before some of its jobs checked less than it says, whatever its keys match.
+  const missed = changed ? [] : jobsNotRun(ran, jobLabels(), options.fast);
+  const missedNote = missed.length ? `did not run: ${missed.join(", ")}` : "";
   // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
   const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
   const keys = whole.keys.filter((k) => !regenerated.has(k));
@@ -590,9 +595,7 @@ async function main(options: VerifyOptions): Promise<void> {
     const onGenerate = compare(keys, [], ran, generate).generate;
     const baseline: Baseline = { saved: new Date().toISOString(), fast: options.fast, keys, head: startState!.head, ran: [...ran] };
     writeJson(BASELINE, baseline);
-    const missed = jobLabels().filter((label) => !ran.has(label) && !(options.fast && label === "test"));
-    const missedNote = missed.length ? `; did not run: ${missed.join(", ")}` : "";
-    console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}${missedNote}; ${secs})`);
+    console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}${missedNote ? `; ${missedNote}` : ""}; ${secs})`);
     console.log(`  ${tmpRel("state", "verify-baseline.json")}; full log ${LAST_LOG_REL}`);
     for (const line of warnings) console.log(`  ${line}`);
     return;
@@ -604,7 +607,7 @@ async function main(options: VerifyOptions): Promise<void> {
   if (read.text !== null) baseline = JSON.parse(read.text) as Baseline;
   const baselineRan = baseline.ran ? new Set(baseline.ran) : undefined;
   const result = compare(keys, baseline.keys, ran, options.allowGenerate ? generatePages() : undefined, baselineRan);
-  const pass = result.fresh.length === 0;
+  const pass = result.fresh.length === 0 && missed.length === 0;
   const parts = [
     `${result.fresh.length} new`,
     `${result.resolved.length} resolved`,
@@ -617,7 +620,8 @@ async function main(options: VerifyOptions): Promise<void> {
   const notes = [
     ...(split.failed.length ? [`failed jobs: ${split.failed.join(", ")}`] : []),
     ...(split.baselineOnly.length ? [`baseline only: ${split.baselineOnly.join(", ")}`] : []),
-    ...(jobs.some((j) => !j.ok) ? [] : ["every job passed"]),
+    ...(jobs.some((j) => !j.ok) || missed.length ? [] : ["every job passed"]),
+    ...(missedNote ? [missedNote] : []),
   ];
   const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
   const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} with no current doc-reads record: npm run test-doc-reads)` : "";

@@ -1,10 +1,16 @@
 /**
  * Reading input that must exist (code-layout.md#fail-loudly): any error, a missing file included, throws an `Error`
  * that names the path. For what may truly be absent (a cache, a lock, an optional report), read with a narrow
- * `ENOENT` catch instead. Node only.
+ * `ENOENT` catch instead, tested with `hasErrnoCode`. Node only.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
+
+/** True when `error` is a system error with one of `codes` (`ENOENT`, `ESRCH`…): the test a narrow catch rethrows the rest by. */
+export function hasErrnoCode(error: unknown, ...codes: string[]): boolean {
+  const code = (error as NodeJS.ErrnoException | null | undefined)?.code;
+  return typeof code === "string" && codes.includes(code);
+}
 
 function failure(what: string, path: string, error: unknown): Error {
   const detail = error instanceof Error ? error.message : String(error);

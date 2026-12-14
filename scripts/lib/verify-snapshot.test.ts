@@ -26,10 +26,11 @@ describe("verify --snapshot in process", () => {
     assert.equal(r.cwd, r.path);
     assert.deepEqual(r.calls, ["heavy lock", "run build"]);
     assert.deepEqual(r.baseline, { saved: "s", fast: false, keys: [], head });
-    const { VERIFY_SNAPSHOT_BUILD, VERIFY_SNAPSHOT_SAVE, HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, ...rest } = r.ran;
+    const { VERIFY_SNAPSHOT_BUILD, VERIFY_SNAPSHOT_SAVE, VERIFY_SNAPSHOT_SWEEP, HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, ...rest } = r.ran;
     assert.deepEqual({ HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, rest }, { HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", VERIFY_SNAPSHOT_OF: unit, rest: {} });
     assert.deepEqual(r.passed, [head, JSON.stringify(BUILD_ONLY)], "the head and needs pass to the re-runs");
     assert.ok(r.gone, "the snapshot is removed after a passing build");
+    assert.deepEqual(r.logs, ["test-times-1.json", "verify-last.log"], "the full run's logs replace the checkout's test times");
   });
 
   it("a re-run under a lock reads the head and needs from the environment and skips decide; nothing to run takes no lock", async () => {
@@ -59,13 +60,14 @@ describe("verify --snapshot in process", () => {
     assert.deepEqual([r.listeners, r.gone], [0, true]);
   });
 
-  it("--harness: runs the save first, under the harness lock and then the heavy lock, and writes the checkout's record and baseline", async () => {
+  it("--harness: runs the save and then the sweep save, under the harness lock and then the heavy lock, and writes the checkout's record, counts and baseline", async () => {
     const { result: r, root } = await replayAsync(SCENES, "harness");
     const [head] = r.decided;
     assert.equal(r.code, 0);
-    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run build"]);
+    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run sweep", "run build"]);
     assert.equal(r.runPath, join(root, "wt", "unit", "tmp/state/engine-diff-run.json"));
     assert.deepEqual(r.record, { version: 1, head, clean: true, kinds: {} });
+    assert.deepEqual(r.counts, { kept: 1 });
     assert.equal((r.baseline as { head: string }).head, head);
     assert.ok(r.gone);
   });
@@ -99,6 +101,15 @@ describe("the snapshot worktree and the shared store, on recorded git", () => {
   it("outside git, headOf throws and the snapshot is under the folder itself", () => {
     const { result, root } = replay(SCENES, "noRepo");
     assert.deepEqual(result, { head: `git rev-parse HEAD failed in ${root}`, path: join(root, "tmp", "worktrees", `${basename(root)}.baseline`) });
+  });
+
+  it("--harness: keeps a clean start record saved between the fork from main and HEAD, and saves over any other", () => {
+    const { result: r } = replay(SCENES, "kept");
+    const kept = (head: string) => `engine-diff: kept the start record of ${head.slice(0, 12)}; delete tmp/state/engine-diff.json to save one for HEAD`;
+    assert.deepEqual(
+      [r.storyCommit, r.fork, r.mainOnly, r.beforeFork, r.notClean],
+      [kept(r.heads.s1), kept(r.heads.fork), null, null, null],
+    );
   });
 
   it("--harness: a record the shared store holds for the commit's engine-inputs key is written to the checkout without a run", () => {

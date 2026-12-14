@@ -244,6 +244,14 @@ export function updateTimes(recorded: ReadonlyMap<string, number>, measured: Rea
 }
 
 /**
+ * Whether new rows pack a run worse than the old: `oldSeconds` and `newSeconds` are each shard's predicted seconds on the
+ * measured run, load included, with the old rows and with the new, and the slowest shard sets the wall time of a full run.
+ */
+export function packsWorse(oldSeconds: readonly number[], newSeconds: readonly number[]): boolean {
+  return Math.max(0, ...newSeconds) > Math.max(0, ...oldSeconds);
+}
+
+/**
  * `files` split into at most `count` shards of about equal total time: slowest unit first, each to the shard that is
  * lightest so far. A file weighs its recorded test-seconds plus its `loadOf` seconds. A unit is one file, or all the
  * files `groups` maps to one group name, which share a shard so that a per-process cache they all fill is built once.

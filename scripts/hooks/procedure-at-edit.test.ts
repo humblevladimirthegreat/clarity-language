@@ -12,13 +12,21 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { answer, callOf, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
+import { answer, callOf, missingScriptNotes, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
 const repoRoot = join(dirname(hook), "../..");
 
 describe("procedure-at-edit", () => {
+  it("names a missing npm script and the nearest one package.json has, on every call", async () => {
+    const { result } = await replayAsync(SCENES, "missingScript");
+    const note = "npm run lint-meta-docs: package.json has no such script; nearest: lint:meta-docs";
+    for (const out of result.missing) assert.deepEqual(out, { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: note } });
+    assert.equal(result.present, null);
+    assert.deepEqual(missingScriptNotes(["test"], null), [], "a checkout with no package.json gets no note");
+  });
+
   it("reads the npm scripts a Bash command runs", () => {
     assert.deepEqual(runNames("cd wt && npm run -s things-check -- --x && npm run build; npm test"), ["things-check", "build"]);
     assert.deepEqual(runNames(undefined), []);

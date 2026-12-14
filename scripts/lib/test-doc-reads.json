@@ -454,7 +454,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "4ab1ee92f43c",
+    "hash": "ef68fd88df15",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -476,6 +476,7 @@
       "docs/meta/flashcards.md",
       "docs/meta/glosses.md",
       "docs/meta/grammar-docs.md",
+      "docs/meta/grammar-exceptions.md",
       "docs/meta/grammar-tables.md",
       "docs/meta/hygiene-checks.md",
       "docs/meta/interpreter.md",
@@ -891,7 +892,7 @@
     "tracked": true
   },
   "scripts/lib/build-output.test.ts": {
-    "hash": "fecd5c3490ea",
+    "hash": "ed695e9ed020",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -906,7 +907,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "27a614ff4648",
+    "hash": "2b1b5380e717",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1067,7 +1068,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "c65f68fd8c14",
+    "hash": "fa92bc5681f7",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
@@ -2095,7 +2096,7 @@
     "tracked": true
   },
   "scripts/lib/sweep.test.ts": {
-    "hash": "cb04daa2b294",
+    "hash": "9fa21f7c4a2b",
     "reads": [
       "docs/grammar/.vitepress/lib/reading-order.json",
       "docs/grammar/.vitepress/lib/reading-order.ts",
@@ -2388,7 +2389,14 @@
     "tracked": true
   },
   "scripts/lib/test-shards.test.ts": {
-    "hash": "68504c1ddcc1",
+    "hash": "af33d7bb672a",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/test-times-reporter.test.ts": {
+    "hash": "a0aeb006474c",
     "reads": [
       "tsconfig.json"
     ],
@@ -2606,7 +2614,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "86adaddf7d83",
+    "hash": "7b8606770dde",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",
@@ -2615,7 +2623,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "7c6de126219d",
+    "hash": "22dabd69bea8",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2722,7 +2730,7 @@
     "tracked": true
   },
   "scripts/outline.test.ts": {
-    "hash": "9fca25c29622",
+    "hash": "8491aa9bdde5",
     "reads": [
       "docs/grammar/terminology.md",
       "package.json",
@@ -2917,7 +2925,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "85be20cb69a2",
+    "hash": "255361ce0c41",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3709,7 +3717,7 @@
     "tracked": true
   },
   "src/fs-required.test.ts": {
-    "hash": "cca7fea53886",
+    "hash": "baa147c57524",
     "reads": [
       "tsconfig.json"
     ],

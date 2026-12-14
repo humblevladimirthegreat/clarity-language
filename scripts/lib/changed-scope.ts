@@ -8,7 +8,8 @@
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
  * the test files that import a changed source directly (not only through another file, and not
  * type-only), the test files that list the folder of a changed file other than a test or Markdown
- * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
+ * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, the round-trip ratchet test on a
+ * code change to the reader, the realizer or the round trip, and the tests recorded as reading a changed doc
  * (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section or `checkpoint` front matter, a deleted grammar page, the recipe-track
  * settings table, or a `core` column)
@@ -126,6 +127,12 @@ const SOURCE = /\.(?:ts|mjs)$/;
 const TEST_FILE = /\.test\.(?:ts|mjs)$/;
 /** Bundles each browser entry the site uses (about a second); runs on any `src/` code change, since any file may be reached from one. */
 export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
+/**
+ * The round-trip ratchet (about 11 s): it reaches the reader and the realizer only through `src/round-trip/round-trip.ts`,
+ * so no direct import selects it, and runs on any code change under the folders of {@link ROUND_TRIP_FOLDERS}.
+ */
+export const ROUND_TRIP_RATCHET_TEST = "src/round-trip/round-trip-ratchet.test.ts";
+const ROUND_TRIP_FOLDERS = ["src/interpret/", "src/realize/", "src/round-trip/"];
 
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed docs, and
@@ -177,6 +184,7 @@ export function changedScope(
       if (exists(sibling)) tests.add(sibling);
       for (const test of importerTests(path)) if (exists(test)) tests.add(test);
       if (path.startsWith("src/") && exists(BROWSER_ENTRIES_TEST)) tests.add(BROWSER_ENTRIES_TEST);
+      if (ROUND_TRIP_FOLDERS.some((dir) => path.startsWith(dir)) && exists(ROUND_TRIP_RATCHET_TEST)) tests.add(ROUND_TRIP_RATCHET_TEST);
     }
   }
   const changedDocs = [...docs].sort();

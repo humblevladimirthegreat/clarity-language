@@ -11,6 +11,7 @@ import {
   measuredLoads,
   ownsProcess,
   packShards,
+  packsWorse,
   parseLoads,
   parseSuiteRecord,
   parseTimes,
@@ -153,6 +154,13 @@ describe("test shards", () => {
     const measured = new Map([["same", 12.4], ["slower", 21.6], ["fast-now", 0.3], ["gone", 10], ["new-slow", 4.4], ["new-fast", 1.2]]);
     const next = updateTimes(recorded, measured, (path) => path !== "gone");
     assert.deepEqual([...next].sort(), [["new-slow", 4], ["not-run", 10], ["same", 10], ["slower", 22]]);
+  });
+
+  it("calls new rows worse only when their slowest predicted shard is slower than the old rows'", () => {
+    assert.equal(packsWorse([83, 96, 93, 95], [107, 82, 82, 97]), true);
+    assert.equal(packsWorse([83, 96, 93, 95], [90, 96, 90, 90]), false);
+    assert.equal(packsWorse([100, 20], [60, 60]), false);
+    assert.equal(packsWorse([], [5]), true);
   });
 
   it("--times reads only its own logs and lists each test's milliseconds, slowest first", () => {

@@ -277,6 +277,30 @@ describe("heavy lock on a fake flock", () => {
     assert.deepEqual(new Set(process.listeners("SIGTERM")), before, "the listener goes with the run");
   });
 
+  it("listens from the hold's start: a SIGTERM before any flock starts exits 143 and starts nothing", async (t) => {
+    setup(t);
+    const f = fakeFlock();
+    const before = new Set(process.listeners("SIGTERM"));
+    let listening = false;
+    // The signal lands while the hold looks for flock, before its first run: without a listener it would kill the process.
+    const spawnSync = ((command: string, args: readonly string[]) => {
+      const listener = process.listeners("SIGTERM").find((l) => !before.has(l));
+      if (args[0] === "--version" && listener) {
+        listening = true;
+        (listener as (signal: string) => void)("SIGTERM");
+      }
+      return (f.sys.spawnSync as unknown as (command: string, args: readonly string[]) => unknown)(command, args);
+    }) as unknown as HeavyLockSys["spawnSync"];
+    const done = holdHeavyLock(dir, { env: env(), sys: { ...f.sys, spawnSync } });
+    await settle();
+    assert.ok(listening, "a SIGTERM listener while the hold looks for flock");
+    await done;
+    assert.deepEqual(f.exits, [128 + 15]);
+    assert.deepEqual(f.spawned(), []);
+    assert.deepEqual(f.kills, []);
+    assert.deepEqual(new Set(process.listeners("SIGTERM")), before, "the listener goes with the hold");
+  });
+
   // The run under the checkout lock (HEAVY_CHECKOUT_HELD=1) takes a slot: these call it directly.
   describe("machine slots", () => {
     let slotsDir = "";
@@ -339,6 +363,28 @@ describe("heavy lock on a fake flock", () => {
       await done;
       assert.deepEqual(logged(), [{ waitedMs: REPORT_MS + POLL_MS, ranMs: 0, exit: 0, slotsHeld: 2, slots: 2, timedOut: undefined }]);
       held[0]!.end(0);
+    });
+
+    it("a SIGTERM between slot rounds, with no run to forward it to, exits 143 and tries no slot again", async (t) => {
+      fresh();
+      setup(t);
+      const f = fakeFlock();
+      const held = f.hold(slot(0));
+      const before = new Set(process.listeners("SIGTERM"));
+      const done = holdHeavyLock(dir, { env: slotEnv(1), sys: f.sys });
+      await settle();
+      const listener = process.listeners("SIGTERM").find((l) => !before.has(l));
+      assert.ok(listener, "a SIGTERM listener while the hold sleeps between rounds");
+      (listener as (signal: string) => void)("SIGTERM");
+      assert.deepEqual(f.exits, [128 + 15]);
+      held.end(0);
+      await advance(t, POLL_MS);
+      await done;
+      assert.deepEqual(f.exits, [128 + 15]);
+      assert.deepEqual(f.spawned(), [], "no try after the signal");
+      assert.deepEqual(f.kills, []);
+      assert.deepEqual(runLog(), [], "no run to log");
+      assert.deepEqual(new Set(process.listeners("SIGTERM")), before, "the listener goes with the hold");
     });
 
     it("with a free slot but memory under the floor, waits saying so, and takes the slot once memory frees, logging what was available", async (t) => {
@@ -510,6 +556,8 @@ console.log("second ran");
     mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
     copyFileSync(join(SCRIPTS, "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
     for (const lib of ["heavy-lock.mjs", "git-run.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "scripts", "lib", lib));
+    mkdirSync(join(repo, "src"));
+    copyFileSync(join(SCRIPTS, "..", "src", "fs-required.ts"), join(repo, "src", "fs-required.ts"));
     const bin = join(dir, "fake-bin");
     mkdirSync(bin);
     writeFileSync(join(bin, "npm"), FAKE_NPM);

@@ -82,7 +82,7 @@ describe("verify --wait", () => {
   let dir = "";
   const lock = () => join(dir, "heavy.lock");
   const env = () => ({ ...process.env, HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "", HEAVY_LOCK_PATH: lock() });
-  const waitRun = () => watch(spawn("npx", ["--no-install", "tsx", join(HERE, "verify.ts"), "--wait"], { cwd: dirname(HERE), env: env(), stdio: ["ignore", "pipe", "pipe"] }));
+  const waitRun = () => watch(spawn(process.execPath, ["--import", "tsx", join(HERE, "verify.ts"), "--wait"], { cwd: dirname(HERE), env: env(), stdio: ["ignore", "pipe", "pipe"] }));
 
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "verify-wait-"));

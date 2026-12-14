@@ -32,6 +32,7 @@ import {
   parseLoads,
   parseSuiteRecord,
   parseTimes,
+  packsWorse,
   planShards,
   readOwnProcessFiles,
   readRunTimes,
@@ -53,7 +54,10 @@ const cli = defineCli({
     "suite record (its @suite row, a full run's total test-seconds), from the seconds the last full `npm test` left in\n" +
     "tmp/logs/test-times-*.json. Alone it prints what would change and how the shards would pack.",
   flags: {
-    write: { type: "boolean", help: "write the changed rows to scripts/lib/test-times.tsv; the suite record only falls (or is set, when there is none)" },
+    write: {
+      type: "boolean",
+      help: "write the changed rows to scripts/lib/test-times.tsv; the suite record only falls (or is set, when there is none).\nRefuses, writing nothing, when the new rows' slowest predicted shard on the measured run is slower than the old rows'",
+    },
     "raise-record": { type: "boolean", help: "as --write, but set the suite record to the run's total even when that raises it" },
     areas: {
       type: "boolean",
@@ -258,11 +262,16 @@ function main(): void {
       .map((shard) => {
         const seconds = shard.files.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0);
         return Math.round(seconds + (load && !shard.own ? shard.files.length * (shard.parser ? perFile.parser : perFile.other) : 0));
-      })
-      .join(" / ");
-  console.log(`${changes.length} row(s) ${write ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);
-  console.log(`measured seconds per shard: ${loads(recorded, recordedLoads)} now, ${loads(next, nextLoads)} with the new rows`);
-  console.log(`predicted seconds per shard: ${loads(recorded, recordedLoads, true)} now, ${loads(next, nextLoads, true)} with the new rows`);
+      });
+  const predictedOld = loads(recorded, recordedLoads, true);
+  const predictedNew = loads(next, nextLoads, true);
+  const pack = (seconds: number[]) => seconds.join(" / ");
+  const worse = packsWorse(predictedOld, predictedNew);
+  console.log(`${changes.length} row(s) ${write && !worse ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);
+  console.log(`measured seconds per shard: ${pack(loads(recorded, recordedLoads))} now, ${pack(loads(next, nextLoads))} with the new rows`);
+  console.log(`predicted seconds per shard: ${pack(predictedOld)} now, ${pack(predictedNew)} with the new rows`);
+  if (write && worse)
+    cli.refuse(`the new rows pack the measured run worse (predicted seconds per shard: ${pack(predictedOld)} now, ${pack(predictedNew)} with the new rows): nothing written`);
   if (loadsMove) console.log(`load seconds per file: parser ${recordedLoads.parser} → ${nextLoads.parser}, other ${recordedLoads.other} → ${nextLoads.other} ${write ? "written" : "would be written"}`);
   const recordMoves = nextRecord !== record;
   if (recordMoves) console.log(`suite record: ${record ?? "-"} → ${nextRecord} s ${write ? "written" : "would be written"}`);
