@@ -159,7 +159,6 @@ const jobs = [
   run("lint forward links", bin("tsx"), ["scripts/lint-forward-links.ts"]),
   run("lint anchors", bin("tsx"), ["scripts/lint-anchors.ts"]),
   run("lint meta docs", bin("tsx"), ["scripts/lint-meta-docs.ts"]),
-  run("lint source size", bin("tsx"), ["scripts/lint-source-size.ts"]),
   run("lint unused results", bin("tsx"), ["scripts/lint-unused-results.ts"]),
   run("lint fallbacks", bin("tsx"), ["scripts/lint-fallbacks.ts"]),
   run("lint test hooks", bin("tsx"), ["scripts/lint-test-hooks.ts"]),

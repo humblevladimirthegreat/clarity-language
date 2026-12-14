@@ -1,0 +1,132 @@
+// The hygiene checks (docs/meta/hygiene.md): findings that block nothing, reported only when someone asks, so they are
+// fixed in bulk by the stories of the standing epic hygiene.md rather than in passing. No build, verify, test or hook
+// runs this script.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { defineCli } from "../src/define-cli.mjs";
+import { REPO_ROOT } from "../src/repo-paths.ts";
+import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
+import { clip } from "./lib/build-output.ts";
+import { filesOver } from "./lib/deps.ts";
+import { loadMetaPages } from "./lib/meta-docs-pages.ts";
+import { CONTENT_RULES, failsBuild, runLint } from "./lint-meta-docs.ts";
+
+/** Lines a hand-written source file may reach (docs/meta/code-layout.md#limits). */
+export const CEILING = 1500;
+/** Lines past which a source file marks its sections with banners (docs/meta/code-layout.md#limits). */
+export const SOFT_TARGET = 800;
+/** A section banner: a line comment `// ── Title ──`, its closing rule any length. */
+const BANNER = /^\s*\/\/ ── \S.*? ──/m;
+/** Findings printed per check on stdout; the rest are in the list file. */
+const SHOWN = 5;
+
+export interface HygieneFinding {
+  check: string;
+  /** Repo-relative, forward slashes. */
+  file: string;
+  line: number;
+  message: string;
+}
+
+export interface HygieneCheck {
+  name: string;
+  /** What a finding of the check is, for `--help` and the summary. */
+  finds: string;
+  run: (root: string) => HygieneFinding[];
+}
+
+/** Whether `text` holds a `// ── Title ──` section banner. */
+export function hasBanner(text: string): boolean {
+  return BANNER.test(text);
+}
+
+/** A `source-size` finding per file over {@link CEILING} lines. */
+export function sourceSize(root: string): HygieneFinding[] {
+  return filesOver(CEILING, ["src", "scripts"], root).map(({ file, lines }) => ({
+    check: "source-size",
+    file,
+    line: CEILING + 1,
+    message: `${lines} lines, over the ${CEILING}-line ceiling; split it at a clean point (docs/meta/code-layout.md#splitting-a-file)`,
+  }));
+}
+
+/** A `soft-target` finding per file over {@link SOFT_TARGET} lines (and within the ceiling) with no section banner. */
+export function softTarget(root: string): HygieneFinding[] {
+  return filesOver(SOFT_TARGET, ["src", "scripts"], root)
+    .filter(({ lines }) => lines <= CEILING)
+    .filter(({ file }) => !hasBanner(readFileSync(join(root, file), "utf8")))
+    .map(({ file, lines }) => ({
+      check: "soft-target",
+      file,
+      line: 1,
+      message: `${lines} lines, over the ${SOFT_TARGET}-line soft target with no \`// ── Title ──\` banner (docs/meta/code-layout.md#limits)`,
+    }));
+}
+
+/** A `meta-content` finding per content finding of the meta-docs lint that does not fail it: one on a page no cap holds. */
+export function metaContent(root: string): HygieneFinding[] {
+  const ctx = { root, pages: loadMetaPages(root) };
+  return runLint(CONTENT_RULES, ctx)
+    .filter((finding) => !failsBuild(finding, "content"))
+    .map((finding) => ({
+      check: "meta-content",
+      file: finding.file,
+      line: finding.line,
+      message: `${finding.rule}: ${finding.span.replace(/\s+/g, " ").trim()}${finding.note ? ` (${finding.note})` : ""}`,
+    }));
+}
+
+/** Every check, in the order the summary prints them. */
+export const CHECKS: readonly HygieneCheck[] = [
+  { name: "source-size", finds: `a hand-written .ts or .mjs file under src/ or scripts/ over ${CEILING} lines`, run: sourceSize },
+  { name: "soft-target", finds: `one over ${SOFT_TARGET} lines with no section banner`, run: softTarget },
+  { name: "meta-content", finds: "a history, tool-output or restated finding of the meta-docs lint on a page other than AGENTS.md and an agent definition", run: metaContent },
+];
+
+/** One finding as a list line: `check: file:line: message`. */
+export function findingLine(f: HygieneFinding): string {
+  return `${f.check}: ${f.file}:${f.line}: ${f.message}`;
+}
+
+/** The stdout summary: per check, its count and its first {@link SHOWN} findings, then the total and where the list is. */
+export function summaryLines(ran: readonly HygieneCheck[], findings: readonly HygieneFinding[], listRel: string): string[] {
+  const out: string[] = [];
+  for (const check of ran) {
+    const own = findings.filter((f) => f.check === check.name);
+    out.push(`${check.name}: ${own.length} finding(s)`);
+    for (const f of own.slice(0, SHOWN)) out.push(`  ${clip(`${f.file}:${f.line}: ${f.message}`)}`);
+    if (own.length > SHOWN) out.push(`  … ${own.length - SHOWN} more`);
+  }
+  out.push(`hygiene: ${findings.length} finding(s)${findings.length ? `, every one in ${listRel}` : ""}`);
+  return out;
+}
+
+const cli = defineCli({
+  summary: [
+    "Runs the hygiene checks, whose findings block nothing (docs/meta/hygiene.md), and prints a count per check with",
+    `its first few findings. Every finding goes to ${tmpRel("logs", "hygiene.txt")}, one \`check: file:line: message\` line each.`,
+    "The checks:",
+    ...CHECKS.map((c) => `  ${c.name.padEnd(13)} ${c.finds}`),
+  ].join("\n"),
+  flags: {
+    check: { type: "string", value: "NAME", help: "run one check only" },
+    json: { type: "boolean", help: `also write the findings as JSON to ${tmpRel("logs", "hygiene.json")}, for a refill of hygiene.md` },
+  },
+  exits: { 0: "always: a finding is never a failure", 2: ["a bad argument", "an unknown --check name"] },
+});
+
+function main(): void {
+  const { flags } = cli.parse(process.argv.slice(2));
+  const ran = flags.check === undefined ? CHECKS : CHECKS.filter((c) => c.name === flags.check);
+  if (!ran.length) cli.refuse(`unknown check: ${flags.check}; checks: ${CHECKS.map((c) => c.name).join(", ")}`);
+  const findings = ran.flatMap((c) => c.run(REPO_ROOT));
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  writeFileSync(tmpPath("logs", "hygiene.txt"), findings.map((f) => `${findingLine(f)}\n`).join(""));
+  if (flags.json) writeFileSync(tmpPath("logs", "hygiene.json"), `${JSON.stringify(findings, null, 2)}\n`);
+  for (const line of summaryLines(ran, findings, tmpRel("logs", "hygiene.txt"))) console.log(line);
+  if (flags.json) console.log(`json: ${tmpRel("logs", "hygiene.json")}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
