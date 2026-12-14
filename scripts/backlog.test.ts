@@ -514,7 +514,7 @@ describe("backlog: standing epics", () => {
     assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "3").lines, [
       "parallel 2 (--parallel)",
       "slot 1: s-refill-2026-12-05 (lone, p0.5, areas tooling) next",
-      "slot 2: free: no story starts beside a refill",
+      "slot 2: free: no story but a refill starts beside a refill",
     ]);
   });
 

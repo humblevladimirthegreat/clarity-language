@@ -132,11 +132,16 @@ describe("underWayNow", () => {
     assert.equal(calls, 1);
   });
 
-  it("fillSlots: starts no story beside a refill story it picks", () => {
+  it("fillSlots: starts no story but another refill beside a refill story it picks", () => {
     const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), ctx(2));
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
-      ["r", "no story starts beside a refill"],
+      ["r", "no story but a refill starts beside a refill"],
+    );
+    const two = fillSlots(of(ready("r", 1, true), ready("a", 2), ready("q", 3, true)), ctx(3));
+    assert.deepEqual(
+      two.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
+      ["r", "q", "no story but a refill starts beside a refill"],
     );
   });
 

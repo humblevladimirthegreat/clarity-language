@@ -26,7 +26,7 @@ import { npmCiLog, realNpmCi, syncCheckout } from "./node-modules-sync.ts";
 import { PLANS_ACTIVE_DIR, runBranch, storyId } from "./plan-paths.ts";
 import { pruneRefillSource } from "./run-queue-planning.ts";
 import { makeWorktree, readUsage, worktreePath } from "./run-queue-procs.ts";
-import { footprint, mergeSafePatterns, overlapPaths, slotBlockers } from "./run-queue-slots.ts";
+import { alone, footprint, mergeSafePatterns, overlapPaths, slotBlockers } from "./run-queue-slots.ts";
 import { stepReading, type StepReading } from "./run-queue-state.ts";
 import { activityText, ago, claimOf, claimView, type ClaimReadOptions } from "./run-story-claim.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
@@ -179,8 +179,6 @@ const CLEARS: Record<BlockKind, string> = {
 
 /** One story that blocks a claim: its id, its kind, and the refusal's text for it (the reason and the story's state). */
 export type Block = { id: string; kind: BlockKind; text: string };
-
-const alone = (s: Story): boolean => s.kind === REFILL_KIND || s.global === true;
 
 /** A refill or global story's name in a refusal line. */
 const aloneName = (s: Story): string => (s.kind === REFILL_KIND ? `refill ${s.id}` : `global story ${s.id}`);

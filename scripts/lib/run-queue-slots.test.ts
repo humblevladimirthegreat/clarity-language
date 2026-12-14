@@ -213,6 +213,15 @@ describe("run-queue-slots", () => {
     assert.deepEqual(blockers(b, "e2", "r", "e1"), { why: "same epic as e1", by: ["r", "e1"] });
   });
 
+  it("lets two refills run beside each other, but not beside another story or a global refill", () => {
+    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("q", { kind: REFILL_KIND }), lone("g", { kind: REFILL_KIND, global: true }), lone("x")]);
+    assert.equal(block(b, "r", "q"), null);
+    assert.equal(block(b, "q", "r"), null);
+    assert.deepEqual(blockers(b, "r", "q", "x"), { why: "a refill", by: ["x"] });
+    assert.deepEqual(blockers(b, "x", "q", "r"), { why: "refill q under way", by: ["q", "r"] });
+    assert.equal(block(b, "r", "g"), "a refill");
+  });
+
   it("holds a global story beside any other, and any story while a global one is under way", () => {
     const b = checkout([lone("g", { global: true }), lone("x"), lone("y")]);
     assert.equal(block(b, "g", "x"), "a global story");
