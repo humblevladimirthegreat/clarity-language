@@ -10,7 +10,7 @@ import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry } from "../src/grammar/registry.js";
 import { CLASSES, constructionKey } from "../src/interpret/classes.js";
 import { classNotes } from "../src/interpret/read-rows.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { classRows, formatRow, idsByKey, keySources, rowsFor } from "./lib/class-row.ts";
 

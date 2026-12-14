@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { PRACTICE } from "../lint/practice-fixtures.js";
 import { glossLabels as printableLabels } from "../lint/terminology-docs.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import {
   buildExampleIndex,
   buildTestSet,

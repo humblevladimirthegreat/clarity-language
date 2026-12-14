@@ -4,7 +4,7 @@
  * passes all checks.
  */
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { emptyPosEnglish, parseEnglishByPos } from "../lexicon-search.js";
 
 /**

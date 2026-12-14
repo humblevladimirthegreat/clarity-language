@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";

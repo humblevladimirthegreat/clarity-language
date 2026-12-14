@@ -30,7 +30,7 @@
  */
 import { walkAgebenSpans, classifyAgebenSpan } from "./ageben-docs.js";
 import { ERROR_MARKER, practiceItems } from "./practice-items.js";
-import { tryParseWithTables } from "../parse/try-parse.js";
+import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { BodyClause, Clause, ParseResult, Unit, Utterance } from "../parse/types.js";
 

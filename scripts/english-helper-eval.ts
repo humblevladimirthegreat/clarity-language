@@ -44,7 +44,7 @@ import { checkpointAnswers, loadHelperData } from "../src/english-helper/load.js
 import { readsOrNoParse, verifyDraft } from "../src/english-helper/verify.js";
 import { BANDS, pageSections, type Band } from "../src/lint/learning-order.js";
 import { practiceItems } from "../src/lint/practice-items.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { loadPromptContext } from "../src/parse/llm-examples.js";
 import { featureWeights, type PromptContext } from "../src/parse/llm-prompt.js";
 import { morphGlossLine, morphGlossWords } from "../src/parse/morph-gloss.js";

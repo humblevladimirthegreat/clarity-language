@@ -24,7 +24,7 @@ import { parseCompoundCsv } from "./lexicon-compounds.js";
 import { parsePublishedCsv } from "./lexicon-search.js";
 import { pageSections } from "./lint/learning-order.js";
 import { PRACTICE_TITLE_RE } from "./lint/practice-sections.js";
-import { loadDefaultTables } from "./parse/index.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 import { grammarFile, readData } from "./repo-paths.js";
 
 const tables = loadDefaultTables();

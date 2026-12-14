@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { plan } from "./evaluate.js";
 import type { Host, Referent } from "./host.js";
 import { emptyLog, readQuestion } from "./log.js";

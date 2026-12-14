@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, restrictorGloss } from "./gloss-inverse.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { morphGlossLine, parseForGloss } from "./morph-gloss.js";
 
 const tables = loadDefaultTables();

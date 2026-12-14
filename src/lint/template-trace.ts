@@ -15,7 +15,7 @@
 
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { tryParseWithTables } from "../parse/try-parse.js";
+import { tryParseWithTables } from "../parse/parse-core.js";
 
 /** A template or fragment with no filling that parses: the span's finding, not a bug. */
 export class TraceError extends Error {}

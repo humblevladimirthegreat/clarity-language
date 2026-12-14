@@ -10,7 +10,7 @@ import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { gapSite } from "../src/realize/gaps.js";
 import { preferLines, preferWitnesses, runCase, writer } from "../src/round-trip/prefer-witnesses.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";

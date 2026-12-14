@@ -14,7 +14,7 @@ import { couldBe, follows } from "./solve-questions.js";
 import { splitAtom } from "./solve-clingo.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 // test-shard-group: clingo
 

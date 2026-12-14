@@ -2,7 +2,7 @@
 
 import { CLOSED } from "../closed-roots.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
-import { tryParseWithTables } from "../parse/try-parse.js";
+import { tryParseWithTables } from "../parse/parse-core.js";
 import { spanInside } from "../parse/span-scan.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";

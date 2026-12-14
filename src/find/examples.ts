@@ -9,7 +9,8 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { parseWord } from "../parse/word.js";
 import { fillSelf, hasSelfSlot } from "../learner-name.js";
-import { classifyAgebenSpan, isAgebenLintCandidate, peelLintChunk, walkAgebenSpans } from "../lint/ageben-docs.js";
+import { classifyAgebenSpan, walkAgebenSpans } from "../lint/ageben-docs.js";
+import { isAgebenLintCandidate, peelLintChunk } from "../lint/ageben-words.js";
 import { flattenWords, type FoundWord } from "./query.js";
 
 /** One Ageben span on a page, parsed: its words, constructions and readings. */

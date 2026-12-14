@@ -9,7 +9,7 @@ import { blankSites, COMPOSES, PASS_THROUGH, passThrough, type Effect, type Held
 import { throughAntecedent } from "./match.js";
 import { createSession, defaultVerdict, run, type TurnResult } from "./run.js";
 import type { Term } from "./types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);

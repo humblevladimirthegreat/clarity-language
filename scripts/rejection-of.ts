@@ -2,7 +2,8 @@
 // message and not its id; this prints the id.
 import { defineCli } from "../src/define-cli.mjs";
 import type { ClassifyTables } from "../src/parse/classify.js";
-import { isParseRejection, loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { isParseRejection, parseWithTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { errorShape } from "../src/parse/inspect.js";
 import { unknownWordsWith } from "../src/parse/unknown-words.js";
 import { parseOne } from "./lib/engine-diff-shard.js";

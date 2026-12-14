@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { readText } from "./read.js";
 import { topicStretches, type TopicStretch } from "./topic-stretches.js";
 import type { Term } from "./types.js";

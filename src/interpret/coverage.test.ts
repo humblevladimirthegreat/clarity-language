@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { loadDefaultTables, parse } from "../parse/index.js";
+import { parse } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import type { ParseResult } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { allReadings, readParse } from "./read.js";

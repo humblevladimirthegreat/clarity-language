@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CURRENT_PARSER } from "../find/examples.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { countReport, diffReports, formatReport, scopeReport } from "./scope-report.js";
 
 const tables = loadDefaultTables();

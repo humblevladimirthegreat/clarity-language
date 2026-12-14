@@ -31,12 +31,12 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import {
   emptySpanStats,
   type AgebenSpanStats,
-  lintAgebenMarkdown,
   lintAgebenSpans,
   lintBareRoots,
   lintNativeOpaque,
   type ConstructionSink,
 } from "../src/lint/ageben-docs.js";
+import { lintAgebenMarkdown } from "../src/lint/ageben-words.js";
 import { lintStaleNames } from "../src/lint/stale-names.js";
 import {
   formatMorphGlossFinding,
@@ -107,7 +107,7 @@ import {
 import { lintLevelReview } from "../src/lint/level-review.js";
 import { loadAllowlist } from "../src/lint/allowlist.js";
 import { lintCheckpointInventory, practiceSettings, recipeBlocks } from "../src/lint/checkpoint-inventory.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { lineIndex, lineNumberAt } from "../src/retie/tokens.js";
 import { fillSelf } from "../src/learner-name.js";
 import { listMarkdown } from "../src/markdown-files.js";

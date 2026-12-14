@@ -9,15 +9,19 @@ import {
   addCompareRun,
   compareLines,
   formatTimes,
+  measuredLoads,
   ownsProcess,
   packShards,
+  parseLoads,
   parseSuiteRecord,
   parseTimes,
   planShards,
   processPlanFlag,
   readRunTimes,
   shardGroupOf,
+  shardLines,
   slowestTestLines,
+  updateLoads,
   updateTimes,
   type CompareSide,
 } from "./test-shards.js";
@@ -47,17 +51,82 @@ describe("test shards", () => {
     const times = new Map([["a", 30], ["c", 10]]);
     const own = new Set(["b", "e"]);
     assert.deepEqual(planShards(["a", "b", "c", "d", "e"], times, 2, new Map(), own), [
-      { files: ["a"], own: false },
-      { files: ["c", "d"], own: false },
-      { files: ["b", "e"], own: true },
+      { files: ["a"], own: false, parser: false },
+      { files: ["c", "d"], own: false, parser: false },
+      { files: ["b", "e"], own: true, parser: false },
     ]);
-    assert.deepEqual(planShards(["b", "e"], times, 4, new Map(), own), [{ files: ["b", "e"], own: true }]);
-    assert.deepEqual(planShards(["a", "c"], times, 4, new Map(), own), [{ files: ["a"], own: false }, { files: ["c"], own: false }]);
+    assert.deepEqual(planShards(["b", "e"], times, 4, new Map(), own), [{ files: ["b", "e"], own: true, parser: false }]);
+    assert.deepEqual(planShards(["a", "c"], times, 4, new Map(), own), [{ files: ["a"], own: false, parser: false }, { files: ["c"], own: false, parser: false }]);
     // A grouped file that owns a process leaves its group: the rest of the group still shares one shard.
     const groups = new Map([["a", "cache"], ["b", "cache"], ["c", "cache"]]);
-    assert.deepEqual(planShards(["a", "b", "c"], times, 4, groups, new Set(["b"])), [{ files: ["a", "c"], own: false }, { files: ["b"], own: true }]);
+    assert.deepEqual(planShards(["a", "b", "c"], times, 4, groups, new Set(["b"])), [{ files: ["a", "c"], own: false, parser: false }, { files: ["b"], own: true, parser: false }]);
     assert.equal(ownsProcess('import x from "y";\n// test-process: own\n'), true);
     assert.equal(ownsProcess("// test-process: shared\n// not test-process: own\n"), false);
+  });
+
+  it("packs the files that import the parser apart, splitting the shards so the slowest is fastest, a group whole", () => {
+    const files = ["p1", "p2", "p3", "q1", "q2", "q3", "g1", "g2"];
+    const times = new Map([["p1", 30], ["p2", 20], ["p3", 10], ["q1", 5], ["q2", 5], ["q3", 5], ["g1", 4], ["g2", 4]]);
+    const parser = new Set(["p1", "p2", "p3", "g2"]);
+    const groups = new Map([["g1", "cache"], ["g2", "cache"]]);
+    const shards = planShards(files, times, 4, groups, new Set(["q3"]), parser);
+    assert.deepEqual(shards, [
+      { files: ["p1"], own: false, parser: true },
+      { files: ["p2"], own: false, parser: true },
+      { files: ["p3", "g1", "g2"], own: false, parser: true },
+      { files: ["q1", "q2"], own: false, parser: false },
+      { files: ["q3"], own: true, parser: false },
+    ]);
+    // Files of one kind, or one shard, are not split; on a tie the fewer parser shards win.
+    assert.deepEqual(planShards(["p1", "p3"], times, 1, new Map(), new Set(), new Set(["p1"])), [{ files: ["p1", "p3"], own: false, parser: true }]);
+    assert.deepEqual(planShards(["p1", "p2"], times, 2, new Map(), new Set(), new Set(["p1", "p2"])), [
+      { files: ["p1"], own: false, parser: true },
+      { files: ["p2"], own: false, parser: true },
+    ]);
+    assert.deepEqual(planShards(["q1", "q2", "p3"], times, 3, new Map(), new Set(), new Set(["p3"])), [
+      { files: ["p3"], own: false, parser: true },
+      { files: ["q1"], own: false, parser: false },
+      { files: ["q2"], own: false, parser: false },
+    ]);
+  });
+
+  it("reads each shard's recorded times and prints them by shard number", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-shards-"));
+    try {
+      const log = (n: number, files: Record<string, number>, shard?: object) => writeFileSync(join(dir, `test-times-${n}.json`), JSON.stringify({ files, tests: {}, shard }));
+      log(10, { "own.test.ts": 2 }, { wall: 3, load: null, own: true, parser: false, rssMb: 90 });
+      log(2, { "a.test.ts": 4, "b.test.ts": 6 }, { wall: 30.25, load: 12.5, own: false, parser: true, rssMb: 2100 });
+      log(3, { "d.test.ts": 4 }, { wall: 9, load: 1.5, own: false, parser: false, rssMb: 600 });
+      log(1, { "c.test.ts": 1 });
+      assert.deepEqual(shardLines(readRunTimes(dir).shards), [
+        "shard  files  parser   test s   load s   wall s  peak MB",
+        "    2      2  yes        10.0     12.5     30.3     2100",
+        "    3      1  no          4.0      1.5      9.0      600",
+        "   10      1  no own      2.0        -      3.0      90*",
+        "slowest shard 30.3 s wall; summed over the shards, 14.0 s loading of 42.3 s wall; the shared shards peaked at 2700 MB together, at most",
+      ]);
+      // Per file, each kind's load over its shared shards; a row moves only on a change of more than half.
+      const measured = measuredLoads(readRunTimes(dir).shards);
+      assert.deepEqual(measured, { parser: 6.25, other: 1.5 });
+      assert.deepEqual(updateLoads({ parser: 5, other: 0 }, measured), { parser: 5, other: 1.5 });
+      assert.deepEqual(updateLoads({ parser: 2, other: 1.5 }, { parser: 6.25 }), { parser: 6.25, other: 1.5 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("weighs each file's load by its kind, and fills a parser shard's room with files that do not import the parser", () => {
+    const times = new Map([["p1", 10], ["p2", 10], ["q1", 12], ["q2", 4], ["q3", 4]]);
+    const parser = new Set(["p1", "p2"]);
+    assert.deepEqual(planShards(["p1", "p2", "q1", "q2", "q3"], times, 3, new Map(), new Set(), parser, { parser: 2, other: 0 }), [
+      { files: ["p1", "q2"], own: false, parser: true },
+      { files: ["p2", "q3"], own: false, parser: true },
+      { files: ["q1"], own: false, parser: false },
+    ]);
+    const text = formatTimes(new Map([["a", 3]]), 90, { parser: 0.34, other: 0.08 });
+    assert.match(text, /\n@suite\t90\n@load-parser\t0\.34\n@load-other\t0\.08\na\t3\n$/);
+    assert.deepEqual([parseLoads(text), [...parseTimes(text)], parseSuiteRecord(text)], [{ parser: 0.34, other: 0.08 }, [["a", 3]], 90]);
+    assert.deepEqual(parseLoads("a\t3\n"), { parser: 0, other: 0 });
   });
 
   it("with no times it deals the files round; never more shards than files", () => {
@@ -71,7 +140,7 @@ describe("test shards", () => {
     const merged = "# header\nx.test.ts\t5\ny.test.ts\t9\n# header\nx.test.ts\t8\nz.test.ts\tsoon\n\n";
     assert.deepEqual([...parseTimes(merged)], [["x.test.ts", 8], ["y.test.ts", 9]]);
     const text = formatTimes(parseTimes(merged));
-    assert.match(text, /^(# .*\n){3}x\.test\.ts\t8\ny\.test\.ts\t9\n$/);
+    assert.match(text, /^(# .*\n){4}x\.test\.ts\t8\ny\.test\.ts\t9\n$/);
     assert.deepEqual(parseTimes(text), parseTimes(merged));
   });
 
@@ -80,7 +149,7 @@ describe("test shards", () => {
     assert.deepEqual([...parseTimes(merged)], [["x.test.ts", 5]]);
     assert.equal(parseSuiteRecord(merged), 460);
     assert.equal(parseSuiteRecord("x.test.ts\t5\n"), undefined);
-    assert.match(formatTimes(parseTimes(merged), 455), /^(# .*\n){3}@suite\t455\nx\.test\.ts\t5\n$/);
+    assert.match(formatTimes(parseTimes(merged), 455), /^(# .*\n){4}@suite\t455\nx\.test\.ts\t5\n$/);
   });
 
   it("updates a row only on a real change, lists a file once it is slow, and drops gone or fast files", () => {

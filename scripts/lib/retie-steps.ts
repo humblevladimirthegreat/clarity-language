@@ -6,7 +6,7 @@ import { unlinkSync } from "node:fs";
 import { relative } from "node:path";
 
 import { ensureFrequencyFile, loadFrequencyRanks } from "../../src/lexicon-place.js";
-import { ENGLISH_IN_CODE } from "../../src/lint/ageben-docs.js";
+import { ENGLISH_IN_CODE } from "../../src/english-in-code.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 
 /** Frequency rank below which a word counts as common English for review. */

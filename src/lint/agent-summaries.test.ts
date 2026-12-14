@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { lintAgebenMarkdown } from "./ageben-docs.js";
+import { lintAgebenMarkdown } from "./ageben-words.js";
 import {
   formSetAside,
   headingSummaries,
@@ -15,7 +15,7 @@ import {
 } from "./agent-summaries.js";
 import { grammarHeadings } from "./grammar-anchors.js";
 import { BLOCK_END, BLOCK_START } from "../grammar/render.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
 
 const S = (text: string) => `<!-- Agent summary: ${text} -->`;

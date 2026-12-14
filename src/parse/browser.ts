@@ -5,8 +5,8 @@
 
 export { classifyAll, createClassifyTables } from "./classify.js";
 export { parseWords } from "./word.js";
-export { parseWithTables as parse } from "./parse-core.js";
-export { isParseRejection, tryParseWithTables as tryParse, tryParseWord, unlessRejected } from "./try-parse.js";
+export { parseWithTables as parse, tryParseWithTables as tryParse } from "./parse-core.js";
+export { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";
 export {
   chipsFor,
   endingSense,

@@ -8,7 +8,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog, readQuestion } from "../interpret/log.js";
 import { allReadings } from "../interpret/read.js";
 import { takesParty } from "../interpret/read-context.js";

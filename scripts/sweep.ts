@@ -8,7 +8,7 @@ import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { readSnapshot, walkAccounting, writeSnapshot } from "../src/interpret/accounting-walk.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { TMP_ROOT, tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, textsFor, type SweepCounts } from "./lib/sweep.ts";

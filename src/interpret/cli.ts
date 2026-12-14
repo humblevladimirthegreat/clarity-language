@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { LexWord } from "../parse/types.js";

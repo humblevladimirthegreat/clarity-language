@@ -9,9 +9,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, looksLikeMorphLine, morphRedundantWithLoose } from "../parse/morph-gloss-blocks.js";
 import { lineIndex } from "../retie/tokens.js";
 import type { AmbiguityConflict } from "../parse/types.js";
-import { SPEECH_MARK } from "./number-speech-docs.js";
 import { isPracticeBoundary, practiceRanges } from "./practice-sections.js";
-import { practiceItems, RULE_RE } from "./practice-items.js";
+import { practiceItems, RULE_RE, SPEECH_MARK } from "./practice-items.js";
 
 export type MorphPair = {
   ageben: string;

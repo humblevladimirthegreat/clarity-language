@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
 import { dataPath, REPO_ROOT } from "../repo-paths.js";
 import { loadEnglishEntries } from "../find/entries-cache.js";

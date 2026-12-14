@@ -7,7 +7,7 @@ import { framePath, readingTree } from "./match.js";
 import { readText } from "./read.js";
 import { askView, nameKey, view, type PartyEvidence, type ViewMatch } from "./view.js";
 import { spellView, type Spelled } from "./view-spell.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 

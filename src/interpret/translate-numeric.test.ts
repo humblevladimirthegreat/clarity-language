@@ -8,7 +8,7 @@ import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();

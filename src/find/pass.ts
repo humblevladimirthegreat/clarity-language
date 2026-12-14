@@ -8,7 +8,7 @@ import { relative } from "node:path";
 
 import { CliRefusal } from "../define-cli.mjs";
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { BatchLineError, readBatchLines } from "./batch.js";
 import { cli } from "./cli-args.js";
 import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec } from "./edits.js";

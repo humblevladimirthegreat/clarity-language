@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { preferLines, preferWitnesses, runCase, writer } from "./prefer-witnesses.js";
 
 const tables = loadDefaultTables();

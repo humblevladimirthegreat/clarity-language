@@ -6,7 +6,7 @@ import { readText } from "./read.js";
 import type { Term } from "./types.js";
 import { compareValues, measureValue, numberValue, samePayload, STOCK_UNIT_ROOTS, termValue, type NumberValue } from "./value.js";
 import { sectionLines } from "../grammar/stamp.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
 
 const tables = loadDefaultTables();

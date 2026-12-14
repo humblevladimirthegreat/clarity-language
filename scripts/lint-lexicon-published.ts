@@ -11,7 +11,7 @@ import {
 } from "../src/lexicon-published-lint.js";
 import { parsePublishedCsv } from "../src/lexicon-search.js";
 import { glossCollisions } from "../src/parse/gloss-inverse.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { dataPath } from "../src/repo-paths.js";
 
 const publishedPath = dataPath("lexicon-published.csv");

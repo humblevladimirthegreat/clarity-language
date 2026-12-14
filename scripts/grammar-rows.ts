@@ -22,7 +22,7 @@ import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulin
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { PAIR_ROWS } from "../src/parse/scope.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { listMarkdown } from "../src/markdown-files.js";

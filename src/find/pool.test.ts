@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { FindUsageError, parseFindArgs, passFiles, runPass, scopePass } from "./pass.js";
 import { passJobs, poolPass, runTasks, type PassTask } from "./pool.js";
 

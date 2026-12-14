@@ -36,7 +36,7 @@ import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
 import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
-import { tryParseWithTables } from "./try-parse.js";
+import { tryParseWithTables } from "./parse-core.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { parseWords } from "./word.js";

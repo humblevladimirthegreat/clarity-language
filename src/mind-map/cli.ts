@@ -8,8 +8,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
-import { tryParseWithTables } from "../parse/try-parse.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { tryParseWithTables } from "../parse/parse-core.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
 import { cli, LONG_LINES } from "./cli-args.js";
 import { mindMap, type Badge, type Bracket, type MapNode } from "./map.js";

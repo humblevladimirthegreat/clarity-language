@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import { readText } from "./read.js";
 import type { Detail, Frame, Reading } from "./types.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 

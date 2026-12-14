@@ -5,12 +5,6 @@
 
 import { peelWordChunk } from "../parse/peel.js";
 import { writingSpanEnd } from "../parse/span-scan.js";
-import { classifiedShape, type ClassifyTables } from "../parse/classify.js";
-import type { MorphWord } from "../parse/types.js";
-
-import { retieCore } from "./rebuild.js";
-
-export { retieCore } from "./rebuild.js";
 
 export type RetieChange = {
   from: string;
@@ -331,12 +325,6 @@ function nextMarkup(input: string, from: number, nextAt: number[]): number {
     }
   }
   return next === from ? from + 1 : next;
-}
-
-/** Retie each word as the old spellings read it (`tables` should know the old roots, see `bridgeTables`). */
-export function resumeRewrite(map: ReadonlyMap<string, string>, tables?: ClassifyTables): CoreRewrite {
-  const reshape = tables ? (word: MorphWord) => classifiedShape(word, tables) : undefined;
-  return (core) => retieCore(core, map, { reshape });
 }
 
 export function lineNumberAt(text: string, index: number): number {

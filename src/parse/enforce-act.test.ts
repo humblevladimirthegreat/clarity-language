@@ -9,7 +9,7 @@ import type { ActCondition, ConstructionRow } from "../grammar/types.js";
 import { readActRow } from "./enforce-act.js";
 import { parseWithTables } from "./parse-core.js";
 import type { LeftEdge } from "./types.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

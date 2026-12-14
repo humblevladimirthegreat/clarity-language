@@ -10,7 +10,7 @@ import { classifyAgebenSpan, walkAgebenSpans } from "./lint/ageben-docs.js";
 import { visitResult } from "./parse/ast-walk.js";
 import type { ClassifyTables } from "./parse/classify.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
-import { tryParseWithTables } from "./parse/try-parse.js";
+import { tryParseWithTables } from "./parse/parse-core.js";
 import type { LexWord } from "./parse/types.js";
 
 /** A page span that parses, with the overlay slots (`sense_form@pos`) its words use. */

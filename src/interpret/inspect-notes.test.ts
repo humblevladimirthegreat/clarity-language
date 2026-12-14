@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { headingSlug } from "../lint/grammar-anchors.js";
 import { inspectText } from "../parse/inspect.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { FAMILY_TERMS, inspectNotes, notesForToken } from "./inspect-notes.js";
 
 const tables = loadDefaultTables();

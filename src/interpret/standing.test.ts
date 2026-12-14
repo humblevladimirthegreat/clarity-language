@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { FRAME_KEYS, type FrameFamily } from "../parse/scope.js";
 import type { Match } from "./ask.js";

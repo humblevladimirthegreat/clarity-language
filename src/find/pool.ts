@@ -10,7 +10,7 @@ import { statSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { CURRENT_PARSER } from "./examples.js";
 import { mergeBatchRecords, mergeRecords, scanFile, scanFileBatch, scopeFile, type FileRecord, type FindOptions } from "./pass.js";
 import type { ImportedParser } from "./rev-parser.js";

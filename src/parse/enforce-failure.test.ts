@@ -13,7 +13,7 @@ import { markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { parseSentenceTokensWithCst } from "./sentence-parser.js";
 import { tokenizeUtterance } from "./tokenize.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

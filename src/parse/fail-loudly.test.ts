@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { lexiconContentRoots } from "./classify.js";
-import { loadDefaultTables, parse } from "./index.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import { compareMorphGloss } from "./morph-gloss-blocks.js";
 import { unknownWordsWith } from "./unknown-words.js";
 import { parseNumberStem } from "./word.js";

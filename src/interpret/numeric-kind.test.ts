@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { bodyKeepsKind, keepsKind, samePrefix } from "./numeric-kind.js";
 import { readText } from "./read.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 /** The values on the subject of a one-word-subject sentence (`zNUMxROOTl vayebel.`). */

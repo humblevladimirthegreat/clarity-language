@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);

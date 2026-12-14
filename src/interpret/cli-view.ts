@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 
 import type { ClassifyTables } from "../parse/classify.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { readActions, type ActionRecord } from "./actions.js";
 import type { CommandLine } from "./cli-args.js";

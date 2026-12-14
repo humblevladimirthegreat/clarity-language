@@ -5,7 +5,7 @@ import type { Letter, SlotTemplate } from "../grammar/types.js";
 import { inspectErrorFrom, inspectText } from "./inspect.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
-import { loadDefaultTables } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
 

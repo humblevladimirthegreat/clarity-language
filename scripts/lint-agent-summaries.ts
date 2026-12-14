@@ -6,10 +6,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { lintAgebenMarkdown, lintAgebenSpans } from "../src/lint/ageben-docs.js";
+import { lintAgebenSpans } from "../src/lint/ageben-docs.js";
+import { lintAgebenMarkdown } from "../src/lint/ageben-words.js";
 import { AGENT_SUMMARIES_ANCHOR, lintAgentSummaries, summaryBodiesOnly, summaryFormMisses, summaryPageKind } from "../src/lint/agent-summaries.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { fillSelf } from "../src/learner-name.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Test runner: splits the test files across a few shards that run in parallel. Each
-// shard runs its files in one process, so the sentence parser, whose construction takes
-// seconds, is built once per shard instead of once per file.
+// shard runs its files in one process, so a module is loaded once per shard instead of once per file.
+// The files whose imports reach the sentence parser are packed into shards apart from the rest, so
+// a shard with none never loads or builds it (scripts/lib/test-imports.ts).
 // The files are packed by their recorded times (scripts/lib/test-times.tsv), so the shards
 // finish together; a full run leaves each file's seconds in tmp/logs/test-times-N.json for
 // `npm run test-times` (scripts/lib/test-shards.ts).
@@ -26,7 +27,8 @@ import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
-import { parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
+import { readParserFiles } from "./lib/test-imports.ts";
+import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -34,7 +36,8 @@ import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const cli = defineCli({
   summary:
-    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4), and one more for the files\n" +
+    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4; those that import the sentence\n" +
+    "parser packed apart from the rest), and one more for the files\n" +
     "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
@@ -120,13 +123,16 @@ try {
   process.exit(2);
 }
 let times = new Map();
+let loads = NO_LOADS;
 try {
-  times = parseTimes(readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8"));
+  const text = readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8");
+  times = parseTimes(text);
+  loads = parseLoads(text);
 } catch (error) {
   if (error?.code !== "ENOENT") throw error;
   // fallback: optional data: no recorded times, so every file weighs the same
 }
-const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root));
+const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root), readParserFiles(files, root), loads);
 const shards = plan.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
@@ -136,6 +142,26 @@ const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-
 if (record || opts.times) {
   mkdirSync(tmpPath("logs"), { recursive: true });
   for (const stale of globSync(`${record ? "test" : "named"}-times-*.json`, { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
+}
+
+/**
+ * Adds the shard's wall seconds and load seconds (from its start to its first test, which with --test-isolation=none is
+ * importing every file of the shard), whether its files own a process and whether any imports the sentence parser, to its
+ * times log as `shard`, for `npm run test-times -- --shards`; returns the load.
+ */
+function recordShard(log, { start, wall, own, parser }) {
+  let times;
+  try {
+    times = JSON.parse(readFileSync(log, "utf8"));
+  } catch (error) {
+    if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+    return undefined; // fallback: optional data: a shard that crashed leaves no complete log, and its failure is reported
+  }
+  const load = typeof times.firstTestAt === "number" ? Math.max(0, (times.firstTestAt - start) / 1000) : undefined;
+  const rssMb = typeof times.maxRssMb === "number" ? times.maxRssMb : null;
+  times.shard = { wall: Math.round(wall * 10) / 10, load: load === undefined ? null : Math.round(load * 10) / 10, own, parser, rssMb };
+  writeFileSync(log, `${JSON.stringify(times)}\n`);
+  return load;
 }
 
 function runShard(index) {
@@ -171,11 +197,13 @@ function runShard(index) {
     child.on("close", (code) => {
       if (finished) return;
       finished = true;
-      const secs = ((Date.now() - start) / 1000).toFixed(1);
+      const wall = (Date.now() - start) / 1000;
+      const load = record || opts.times ? recordShard(timesLog(index), { start, wall, own, parser: plan[index - 1].parser }) : undefined;
       // The shard's own summary is the last one: a child a test runs may print its own summary first.
       const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";
       if (verbose || (raw && code !== 0)) process.stdout.write(out);
-      const status = `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${count("pass")}/${count("tests")} passed (${secs}s)`;
+      const loading = load === undefined ? "" : `, ${load.toFixed(1)}s loading`;
+      const status = `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${count("pass")}/${count("tests")} passed (${wall.toFixed(1)}s${loading})`;
       console.log(status);
       resolve({ code, out: `${out}${status}\n` });
     });

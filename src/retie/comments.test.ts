@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { rewriteSourceComments, sourceComments } from "./comments.js";
 import { SOURCE_RETIE_SKIP_RE } from "./source.js";
 

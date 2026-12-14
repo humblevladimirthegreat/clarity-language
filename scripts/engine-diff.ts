@@ -56,7 +56,7 @@ import { readText } from "../src/interpret/read.js";
 import type { Reading } from "../src/interpret/types.js";
 import { fillSelf } from "../src/learner-name.js";
 import { exampleBlocks } from "../src/lint/free-english.js";
-import { loadDefaultTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import type { MorphWord } from "../src/parse/types.js";
 import { isParseRejection } from "../src/parse/try-parse.js";

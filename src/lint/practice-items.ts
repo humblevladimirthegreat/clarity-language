@@ -6,9 +6,10 @@
  * (docs/meta/procedures/drill-generation.md#execute), and a spoiler on every item.
  * A level review ([level-review.ts](level-review.ts)) has its own counts, so `review` skips them.
  */
-import { SPEECH_MARK } from "./number-speech-docs.js";
 import { BANDS, pageBand, type Band } from "./learning-order.js";
 import { PRACTICE_H3_RE, practiceRanges } from "./practice-sections.js";
+
+export const SPEECH_MARK = "🔊";
 
 export type PracticeItemType = "en-ag" | "ag-en" | "pick" | "fix" | "changes";
 

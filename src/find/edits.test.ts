@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { loadDefaultTables, morphGlossLine } from "../parse/index.js";
+import { morphGlossLine } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec } from "./edits.js";
 import type { Example } from "./examples.js";
 import { matchSequenceHits, parseTerm, SEQ_GAP } from "./query.js";

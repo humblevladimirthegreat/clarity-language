@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { readBatchLines, splitBatchFlags } from "./batch.js";
 import { batchQueryOptions, FindUsageError, parseFindArgs, passFiles, runBatchPass, runPass } from "./pass.js";
 import { poolBatch } from "./pool.js";

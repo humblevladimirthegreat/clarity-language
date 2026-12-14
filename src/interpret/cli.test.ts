@@ -14,7 +14,7 @@ import { ask } from "./ask.js";
 import { conversationLog, formatLog, formatMatch, formatReadings, main, parseConversation, readingsJson } from "./cli.js";
 import { parseProbe } from "./probe.js";
 import { readText } from "./read.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = loadDefaultTables();

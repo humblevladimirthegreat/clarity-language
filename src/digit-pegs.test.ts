@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 
 import { chunkDigits, emptyCells, isDigitInput, pegBank, rootPayload, suggestPegs, wordDigits, type WordDigits } from "./digit-pegs.ts";
 import { parsePublishedCsv } from "./lexicon-search.ts";
-import { classifyAll, loadDefaultTables, parseWords } from "./parse/index.js";
+import { classifyAll } from "./parse/classify.js";
+import { parseWords } from "./parse/word.js";
+import { loadDefaultTables } from "./parse/default-tables.js";
 import { readData } from "./repo-paths.ts";
 
 const bank = pegBank(parsePublishedCsv(readData("lexicon-published.csv")));

@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { clash, left, tension } from "./check-solve.js";
 import { readSpec } from "./file.js";
 import type { Finding, SpecFile } from "./types.js";

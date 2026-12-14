@@ -8,7 +8,8 @@ import { describe, it } from "node:test";
 import type { ConstructionRow, Count } from "../grammar/types.js";
 import { ConstructionError } from "./enforce.js";
 import { COUNTED_SCOPES, enforceCount, readCountRow, SITED_SCOPES } from "./enforce-rows.js";
-import { loadDefaultTables, parse } from "./index.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
 import type { IslandUnit, Unit } from "./types.js";
 
 const tables = loadDefaultTables();

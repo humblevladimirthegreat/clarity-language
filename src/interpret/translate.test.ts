@@ -8,7 +8,7 @@ import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildLog, readQuestion } from "./log.js";
 import { inRange } from "./translate-helpers.js";
 import { translate } from "./translate.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures");

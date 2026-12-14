@@ -6,6 +6,7 @@
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { toSpeechText, type BoundaryTag } from "../tts/plan.js";
+import { SPEECH_MARK } from "./practice-items.js";
 
 /**
  * Pronunciation rows on the number pages (numbers.md, digitless-exponents.md,
@@ -17,8 +18,6 @@ import { toSpeechText, type BoundaryTag } from "../tts/plan.js";
  * column and a **Spoken** column start each spoken cell with `\`spoken\``.
  * The expected spoken form is computed from the shorthand.
  */
-
-export const SPEECH_MARK = "🔊";
 
 export const NUMBER_SPEECH_FILES = [
   "numbers.md",

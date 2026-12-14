@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { rewriteMarkdown } from "./markdown.js";
 import { headingIdRenames, relinkMarkdown, relinkOverlayAnchors } from "./anchors.js";
 import {
@@ -14,10 +14,10 @@ import {
   type RetiePair,
 } from "./map.js";
 import { rewriteSourceLiterals, sourceLiterals } from "./source.js";
-import { rewriteParsedWord } from "./rebuild.js";
+import { retieCore, rewriteParsedWord } from "./rebuild.js";
 import { parseWord } from "../parse/word.js";
 import { followProse } from "./follow.js";
-import { lineIndex, lineNumberAt, peelChunk, retieCore } from "./tokens.js";
+import { lineIndex, lineNumberAt, peelChunk } from "./tokens.js";
 import { retieTables as bridgeTables } from "./tables.js";
 import { verifyRetiedSpans } from "./verify.js";
 

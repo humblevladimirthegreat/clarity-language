@@ -1,0 +1,17 @@
+/** The classify tables read from the lexicon files in `data/`, built once per process. Node only: the site builds its own. */
+
+import { readData } from "../repo-paths.js";
+import { type ClassifyTables, createClassifyTables } from "./classify.js";
+
+let defaultTables: ClassifyTables | null = null;
+
+/** The classify tables built from the published, overlay and compound lexicon files, read once and kept. */
+export function loadDefaultTables(): ClassifyTables {
+  if (defaultTables) return defaultTables;
+  defaultTables = createClassifyTables(
+    readData("lexicon-published.csv"),
+    readData("lexicon-overlays.csv"),
+    readData("lexicon-compounds.csv"),
+  );
+  return defaultTables;
+}
