@@ -35,7 +35,7 @@ By page and H3.
 ### special-values.md
 
 11. **Zero × exponent** (`#zero-exponent`), hand entry *Mantissa `0` + named exp `0`*: `rej.ts 'zazozon g+0e0 vayebel.'` → `accepted`; also `v+0e0`, `h+0e0`, `y+0e0`, `g#0e0`. The free `+0e0` now reads as zero measured to the ones place. Before a root it is `numeric.reserved.zeroAtMagnitude`, a gap the one prefix rule names: it stays a gap with the other prefix `e0` bodies.
-12. **Zero × exponent**, hand entry *Other `±0eN`*: settled by `simplify-numbers-magnitude-and-spelling`. Every `±0eK` reads literally, as zero measured to the 10^K place ([zero × exponent](../../grammar/advanced/special-values.md#zero-exponent)), and the row `numeric.reserved.wipeAtScale` became that reading.
+12. **Zero × exponent**, hand entry *Other `±0eN`*: settled by `simplify-numbers-magnitude-and-spelling`. Every `±0eK` reads literally, as zero measured to the 10^K place ([zero × exponent](../../../grammar/advanced/special-values.md#zero-exponent)), and the row `numeric.reserved.wipeAtScale` became that reading.
 13. **Zero × exponent**, line 390, *only amounts (`ra`, `ru`) take `±0e-1`* (`prose.pending`). `rej.ts 'zazozon g#0e-1 vayebel.'` → `accepted` (`g-#-0e-1`; spoken `growubayamol` too).
 14. **Zero × exponent**, hand entry *Overlay `/y/` — zero-exp* (no cheer job): `rej.ts 'yrumowul.'` → `accepted` (`y---0e-`).
 15. **Zero × exponent**, hand entries *Overlay `/x/`* 3 and 4: `rej.ts 'xramowal zazozon vayebel.' 'xromowal zazozon vayebel.'` → `accepted`; also `xrawubayamol`, `xruwubayamol`.
