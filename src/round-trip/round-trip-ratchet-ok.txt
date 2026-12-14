@@ -250,9 +250,9 @@ compounds.md cb5b33c26d zodozexohahal
 compounds.md edcf4ca6b1 zazozon duwedal dubudal dal vumewel.
 contrary-to.md 0463528b88 zazozon vowurol uom thebamalazun.
 contrary-to.md 048e8bfc6a zazozon vowurol thagom.
-contrary-to.md 0ad9435245 zazozon vowurol theyomalazun thezem blerulal.
 contrary-to.md 16018ce6dd zazozon vowurol uom theyomalazun thagom.
 contrary-to.md 161755bf51 zuwen vezuvel thezem blarl zuwen vowurol hwuzal.
+contrary-to.md 3a10e22dce zazozon vowurol uom theguyom.
 contrary-to.md 4ac6dbd533 yel zazozon vowurol uom thagom.
 contrary-to.md 5ed054a3c2 zazozon vowurol hwuvul.
 contrary-to.md 67734f228f zazozon vowurol uom thabem.
@@ -609,6 +609,7 @@ here-there.md f52d480c75 el blal
 here-there.md f8dea172a4 el blual
 here-there.md f910f33235 zazozon danal em blawan vayebel.
 holder.md 03a5f84f8d zahelan vozuyel thobathel blwuzor theyomazozon.
+holder.md 0ad9435245 zazozon vowurol theyomalazun thezem blerulal.
 holder.md 0c2dff3866 zazozon thagom vowurol.
 holder.md 1311af2e45 zazozon theyomalazun thagom vowurol.
 holder.md 1bfeb381a3 zalazun theyomeyelx vudurul.
@@ -618,9 +619,11 @@ holder.md 2c53491988 zawan vebal hal thevumayan.
 holder.md 309d1fdd2d zazozon thebamazozon thagom vowurol.
 holder.md 34568a932a zalazun theyomazozonx vudurul.
 holder.md 39fdcc01cb zalazun theyom vudurul.
+holder.md 3f208f7292 yel zahelan vudurul theyomazozon. zalazun theyomazozon.
 holder.md 4704181610 zazozon vowurol thul thevumazozon.
 holder.md 4c34f3fe82 zalazun theyomazozon thomam vudurul.
 holder.md 57ea1f53ad zazozon vowurol. zalazun theyomazozor vudurul.
+holder.md 61f612da03 yel zahelan vudurul theyomazozon. zalazun.
 holder.md 639450974b zalazun thebarazozon vudurul.
 holder.md 63eb3f104d zalazun thebamazozon vudurul.
 holder.md 642bfddcb9 theyomeyen zalazun vudurul.
@@ -984,13 +987,30 @@ measures-and-percent.md d44cf2685d zuderem bodurum gradol vabuhom.
 measures-and-percent.md f154cbd581 zogozelx g+25 vehohel.
 mirative.md 0bc04edc27 zalazun thugem themel vowurol.
 mirative.md 307b4ad43f zalazun themel vudurul.
-mirative.md 7c09ab5637 zazozon wemem gadamul vowurol.
 mirative.md 849a5cd201 zalazun themem theyomazozon vudurul.
 mirative.md a1e67ffc87 zalazun themer vudurul.
 mirative.md c0a43e78dc zewal wawethamar goyom themem.
 mirative.md c4441577ff zalazun thebam vudurul. zazozon themem vowurol.
 mirative.md cdf9f7447e zalazun themem vudurul.
 mirative.md e19c671284 yel themem vowurol zazozon.
+mood-on-one-adjective.md 29ab4b2e63 zazozon dahobal womam gerulol vayebel.
+mood-on-one-adjective.md 2aca99e08c zazozon dahobal wanam gerulol vayebel.
+mood-on-one-adjective.md 35dd6333d2 zazozon dahobal weyum gerulol vayebel.
+mood-on-one-adjective.md 365f814603 zazozon dahobal weyom gerulol vayebel.
+mood-on-one-adjective.md 40cd21ad47 zazozon dahobal wohevem womam gerulol vayebel.
+mood-on-one-adjective.md 505e02c1e3 zazozon thevum dahobal gerulol vayebel.
+mood-on-one-adjective.md 529191b6a2 zazozon dahobal wubom gerulol vayebel.
+mood-on-one-adjective.md 58b0b2a6da zazozon dahobal wugem gerulol vayebel.
+mood-on-one-adjective.md 622b315578 zazozon dahobal weyul gerulol vayebel.
+mood-on-one-adjective.md 6eba94952c zazozon dahobal weyur gerulol vayebel.
+mood-on-one-adjective.md 7c09ab5637 zazozon wemem gadamul vowurol.
+mood-on-one-adjective.md 8444941176 zazozon dahobal welam gerulol vayebel.
+mood-on-one-adjective.md 8b210d6928 zazozon dahobal wevum gerulol vayebel.
+mood-on-one-adjective.md 9fedab5544 zazozon dahobal womal gerulol vayebel.
+mood-on-one-adjective.md a71e39ed44 zazozon waram gadamul vowurol.
+mood-on-one-adjective.md c90ca2d079 zazozon dahobal womar gerulol vayebel.
+mood-on-one-adjective.md de2b26eb47 zazozon dahobal wabem gerulol vayebel.
+mood-on-one-adjective.md e07ec8b75f zazozon dahobal webam gerulol vayebel.
 more-hinges.md 2aaefa2bbe zalazun dowurol gezem blozulul vayebel.
 more-hinges.md 2f1aa17f72 zalazun dowurol halam blozulul vayebel.
 more-hinges.md 38ed195f61 zalazun dowurol galam blozulul vayebel.
@@ -1250,6 +1270,7 @@ polar-inventory.md 09008ec9c0 yel zalazun vezuvel. yel yoem.
 polar-inventory.md 101a6ef56d yel zarx vowurol. yel zahelan zal.
 polar-inventory.md 2c547724fd yel zazozon veruvol vul. yaol.
 polar-inventory.md 2f30ebd375 yel zalazun vezuvel. yoel.
+polar-inventory.md 3c1f048cf5 yom vowurol zawan. yuel yuel.
 polar-inventory.md 51666cf083 yom vowurol zayan. yuel.
 polar-inventory.md 5d22038f95 yol vowurol zawan. yaol.
 polar-inventory.md 5e95911876 yel zalazun vezuvel. yuor.
@@ -1260,6 +1281,7 @@ polar-inventory.md 7c362fe9ff yel zazozon vowurol ul blohahal. yuol.
 polar-inventory.md 7ddaff3b66 yaol veruvol vul.
 polar-inventory.md 83623dff0d zazozon vowurol. yel zazozon zal.
 polar-inventory.md 8ce04f6d14 yom vowurol zayan. yem yael.
+polar-inventory.md 926fa2b53c zazozon vowurol. yel yaol yuol.
 polar-inventory.md 928af64c97 yel zazozon vowurol ul blohahal. yual.
 polar-inventory.md 931947442d yol yem vowurol zawan. yel yael.
 polar-inventory.md 959e66119f yaor zazozon vowurol.
@@ -1267,6 +1289,7 @@ polar-inventory.md 9a02d7a8ee yom vowurol zawan. yuer.
 polar-inventory.md 9c41b83c12 yom vowurol zawan. yel yuel.
 polar-inventory.md 9f1eb8c547 yel zazozon vowurol ul blohahal. yuam.
 polar-inventory.md a35bfe8f2e zazozon vowurol. yel yuol.
+polar-inventory.md ac23be4970 yel zazozon vowurol. yuol yaol.
 polar-inventory.md ad62c07625 yel zalazun vezuvel. yoer.
 polar-inventory.md c01be62bb3 yel zarx vowurol. yel zazozon zul.
 polar-inventory.md c074e38c94 yel zalazun vezuvel. yuom.
@@ -1278,6 +1301,7 @@ polar-inventory.md e928f0ac0f yol yel vowurol zawan. yael.
 polar-inventory.md f549432273 yol vowurol zawan. yual.
 polar-inventory.md f9f57585e3 zazozon vowurol. yel yaor.
 polar-inventory.md fc8a7ecd4f yom vowurol zawan. yaer.
+polar-inventory.md fc9ab0dc87 yel zawan venumul huvum. yuol yual.
 predication.md 080cfa0a39 zazozon gorel blebayol.
 predication.md 0a83c03227 zazozon gamahum dodozel vayebel.
 predication.md 125fa94ae0 zalazun gadamul. zalazur vudurul.
@@ -1371,6 +1395,7 @@ questions.md 3de3c65f91 yem zalazun vezuvel.
 questions.md 3eb3ae9a46 azozon.
 questions.md 433a293530 yel zar vowurol. yalazun azozon.
 questions.md 434900a157 yel zal vowurol.
+questions.md 4e45a9d8db yel zazozon vowurol. yuol yuol.
 questions.md 4fc5491530 yel zazozon vowurol. yaol zazozon vowurol.
 questions.md 572244ec39 yel bar zazozon vezuyol. balazun bahelan bal.
 questions.md 59478b0afa zazozon dogozel vayebel.
@@ -1393,6 +1418,7 @@ questions.md d0cf6dcd2f zazozon vowurol. yaol.
 questions.md d15075613b yel ? zazozon vowurol.
 questions.md d22a181fa0 yel zur vezuvel.
 questions.md e2aea6664a yuol.
+questions.md e6585d2fd8 yel zazozon vowurol. yaol yuol.
 questions.md e954e582d6 yael.
 questions.md f6df6c307a yuom.
 quote-contents.md 1deb3fd42a zazozon d[yel zalazun vowurol] vezuyol.
@@ -2197,23 +2223,6 @@ try.md a7f7899fc8 zazozon thomam howam varuyol.
 try.md b2da530d56 zazozon howar vowurol xen zazozor vozuyel.
 try.md c3ee879006 zazozon varuyol.
 try.md e9b4711e16 zazozon howar vowurol xen zazozor howal vozuyel.
-mood-on-one-adjective.md 29ab4b2e63 zazozon dahobal womam gerulol vayebel.
-mood-on-one-adjective.md 2aca99e08c zazozon dahobal wanam gerulol vayebel.
-mood-on-one-adjective.md 35dd6333d2 zazozon dahobal weyum gerulol vayebel.
-mood-on-one-adjective.md 365f814603 zazozon dahobal weyom gerulol vayebel.
-mood-on-one-adjective.md 40cd21ad47 zazozon dahobal wohevem womam gerulol vayebel.
-mood-on-one-adjective.md 505e02c1e3 zazozon thevum dahobal gerulol vayebel.
-mood-on-one-adjective.md 529191b6a2 zazozon dahobal wubom gerulol vayebel.
-mood-on-one-adjective.md 58b0b2a6da zazozon dahobal wugem gerulol vayebel.
-mood-on-one-adjective.md 622b315578 zazozon dahobal weyul gerulol vayebel.
-mood-on-one-adjective.md 6eba94952c zazozon dahobal weyur gerulol vayebel.
-mood-on-one-adjective.md 8444941176 zazozon dahobal welam gerulol vayebel.
-mood-on-one-adjective.md 8b210d6928 zazozon dahobal wevum gerulol vayebel.
-mood-on-one-adjective.md 9fedab5544 zazozon dahobal womal gerulol vayebel.
-mood-on-one-adjective.md a71e39ed44 zazozon waram gadamul vowurol.
-mood-on-one-adjective.md c90ca2d079 zazozon dahobal womar gerulol vayebel.
-mood-on-one-adjective.md de2b26eb47 zazozon dahobal wabem gerulol vayebel.
-mood-on-one-adjective.md e07ec8b75f zazozon dahobal webam gerulol vayebel.
 universals-domains.md 015352f98b zuan gedozel gedozem.
 universals-domains.md 0490ca32cf zul godozel vuzuvem.
 universals-domains.md 088424d932 zual gogozel zul vezuvel.
@@ -2356,6 +2365,7 @@ want-and-decide.md a9a06bad0f yel zawan vowurol thalom.
 want-and-decide.md b1fe2d6caf zuwen thagor thoger vowurol.
 want-and-decide.md ba9d9e07c3 zalazun vezuvel uom theyomazozon thalom.
 want-and-decide.md c0c4cce17c zuwen thogel vozuyel.
+want-and-decide.md c58a4c32b0 zuwen thogel thagom vowurol.
 want-and-decide.md cb1e78361a zuwen thagom thogel vowurol.
 want-and-decide.md e29d59e43e zayan thalom vowurol.
 want-and-decide.md e8315c98c5 yel zazozon vowurol theyomazozon thalom.

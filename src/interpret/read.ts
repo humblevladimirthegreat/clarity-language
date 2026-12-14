@@ -354,6 +354,8 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
         if (zone.family.kind === "x" && zone.family.xFamily === "holder") inner.push(holderFrame(zone, here));
         else {
           const said = frameOf(wordKey(zone, unit.zone.closes), zone, here);
+          // Hope (`theguyom`, contrary-to.md#contrary-to-stance) is a stance word on an ordinary root: it keeps its root, as `fromScope` writes one.
+          if (said.key === "slot:th" && zone.family.kind === "content") said.values["root"] = zone.family.roots.join("");
           sayParty(said, zone);
           inner.push(said);
         }
