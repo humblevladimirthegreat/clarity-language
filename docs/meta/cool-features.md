@@ -37,18 +37,6 @@ The grammatical topic is at the root, each sentence gets a node under it, and un
 >
 > "Azozon sees Alazun. Alazun tells them. They run, which wasn't the plan."
 
-```
-🦢 Azozon
-├─ see
-│  ├─ Azozon → topic
-│  └─ Alazun
-├─ tell
-│  ├─ Alazun → Alazun in "see"
-│  └─ Azozon → topic
-└─ run  [contrary to plan]
-   └─ Azozon → topic
-```
-
 (Azozon is a proper name derived from the word for swan, hence why the emoji is shown in the topic for easier scanning in a large map with many topics)
 
 Note that in the English, "they" could be either person. Ageben pronouns point by role, so the code always knows who "they" is. This allows the map to always point to the correct referent.
