@@ -3,7 +3,8 @@
   "epic": "recall-check-in-runs.md",
   "after": [
     "recall-check-speed",
-    "run-background-waits"
+    "run-background-waits",
+    "recall-baseline"
   ],
   "related": [],
   "size": 1,

@@ -14,27 +14,11 @@
   "effort": "xhigh"
 }
 ---
-Fixes small faults across the language engine and its CLIs (the CLI helper and `find`, the reader, glosses, the round trip, the wizard, the solver, a grammar lint, the site theme), led by an urgent item: the English helper's recall check fails on `main`, which hides a real regression and blocks turning the check back on in runs.
+Fixes small faults across the language engine and its CLIs (the CLI helper and `find`, the reader, glosses, the round trip, the wizard, the solver, a grammar lint, the site theme). The English helper's recall baseline moved to `recall-baseline.md` (`recall-check-in-runs.md`).
 
-Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`defineCli`); 3. find-cli-flags; 4. The find pass: rejected gloss pairs; 5. The reader: short replies; 6. Glosses: a `/w/` restrictor after an `/h/` word; 7. The round trip: readings always project; 8. Solver: a say word over a whole-list denial; 9. The wizard: one *Sure.* per actor; 10. The grammar lints: absolutes in link URLs; 11. The grammar site theme: a same-page hash redirect.
+Parts, in order: 1. The CLI helper (`defineCli`); 2. find-cli-flags; 3. The find pass: rejected gloss pairs; 4. The reader: short replies; 5. Glosses: a `/w/` restrictor after an `/h/` word; 6. The round trip: readings always project; 7. Solver: a say word over a whole-list denial; 8. The wizard: one *Sure.* per actor; 9. The grammar lints: absolutes in link URLs; 10. The grammar site theme: a same-page hash redirect.
 
-## Part 1: The English helper's recall baseline
-
-**Items:**
-
-- 2026-12-12 (retro of `fail-loudly-find-realize.md`): `npm run english-helper-recall -- --check` fails on `main` with 5 metrics past tolerance: prompt chars median up about 24% on every set (doc 22356 to 27651, checkpoint 22243 to 27460, wild 22704 to 28393), *checkpoint construction recall page* 48.1 to 46.1, and *checkpoint verify precision* 91.6 to 90.9. The baseline in `src/generated/english-helper-baseline.json` dates from 2026-12-03 (`56042a4bc`), and the check has been paused in runs since 2026-12-07 (`recall-check-in-runs.md`). Find the commit that raised the prompt size, then fix it or rewrite the baseline with `-- --write-baseline` on `main`. Until then, every branch's check fails, and telling that apart from a regression takes a second run on `main`.
-
-**State at the refill:** holds: the baseline's last commit is still `56042a4bc`. Since then, `src/english-helper/llm-prompt.ts` changed in three commits; `c1af0b1f8` (agent-summaries S5, 2026-12-07) added the *Section rules* section to the prompt, on by default (49 lines in `llm-prompt.ts`), which accounts for a rise of that size. The other two (`e9de06e6a`, `3790f3c3d`) changed what the helper rejects. The idea `helper-summaries-effect.md` keeps the section rules on by default.
-
-**The change.**
-1. On the run branch (it carries `main`), run `npm run english-helper-recall -- --check` and record the five failing metrics.
-2. Confirm the prompt rise is `c1af0b1f8`'s: check out its parent and the commit itself in a temp worktree (`git worktree add`) and run the check in each; the prompt chars median rises by about 24% across it. That rise is intended (the section rules are on by default), so it is not a regression to fix.
-3. For the two recall metrics (*checkpoint construction recall page*, *checkpoint verify precision*), read the sentences the check lists as moving them; when each is explained by an intended change since `56042a4bc` (the section rules crowding out examples, or a reader change), go on; when one shows a helper bug, fix it in `src/english-helper/` and rerun.
-4. `npm run english-helper-recall -- --check --write-baseline`, and name in the handoff each metric that moved and the commit that moved it.
-
-**Files:** `src/generated/english-helper-baseline.json`, and files under `src/english-helper/` only if step 3 finds a bug.
-
-## Part 2: The CLI helper (`defineCli`)
+## Part 1: The CLI helper (`defineCli`)
 
 **Items:**
 
@@ -54,7 +38,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/define-cli.mjs`, `src/define-cli.d.mts`, `src/define-cli.test.ts`, `src/interpret/cli.ts`, `src/interpret/cli.test.ts`, `scripts/cheat-sheet-blocks.ts`.
 
-## Part 3: find-cli-flags
+## Part 2: find-cli-flags
 
 **Items:**
 
@@ -73,7 +57,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/define-cli.mjs`, `src/define-cli.test.ts`, `src/find/cli-args.ts`, `src/find/pass.ts`, `src/find/edit-pass.test.ts`, maybe `src/find/edits.ts`.
 
-## Part 4: The find pass: rejected gloss pairs
+## Part 3: The find pass: rejected gloss pairs
 
 **Items:**
 
@@ -88,7 +72,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/find/rewrite.ts`, `src/find/pass.ts`, `src/find/edits.test.ts`.
 
-## Part 5: The reader: short replies
+## Part 4: The reader: short replies
 
 **Items:**
 
@@ -103,7 +87,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/interpret/read-reply.ts`, `src/interpret/read-reply.test.ts`.
 
-## Part 6: Glosses: a `/w/` restrictor after an `/h/` word
+## Part 5: Glosses: a `/w/` restrictor after an `/h/` word
 
 **Items:**
 
@@ -118,7 +102,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/parse/morph-gloss.ts`, `src/parse/morph-gloss.test.ts`, the round trip's ratchet file if a trip rises.
 
-## Part 7: The round trip: readings always project
+## Part 6: The round trip: readings always project
 
 **Items:**
 
@@ -134,7 +118,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/round-trip/corpus.ts`, `src/round-trip/round-trip.ts`, `src/realize/meaning.test.ts`, `src/spec/ir.test.ts` if it names the verdict.
 
-## Part 8: Solver: a say word over a whole-list denial
+## Part 7: Solver: a say word over a whole-list denial
 
 **Items:**
 
@@ -150,7 +134,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/interpret/translate.ts`, `src/interpret/solve.test.ts` (and the probe or log fixture it reads, if a label is added).
 
-## Part 9: The wizard: one *Sure.* per actor
+## Part 8: The wizard: one *Sure.* per actor
 
 **Items:**
 
@@ -165,7 +149,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/game/context.ts`, `src/game/engine.ts`, `src/game/compose.test.ts`.
 
-## Part 10: The grammar lints: absolutes in link URLs
+## Part 9: The grammar lints: absolutes in link URLs
 
 **Items:**
 
@@ -179,7 +163,7 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 **Files:** `src/lint/grammar-absolutes.ts`, `src/lint/grammar-absolutes.test.ts`.
 
-## Part 11: The grammar site theme: a same-page hash redirect
+## Part 10: The grammar site theme: a same-page hash redirect
 
 **Items:**
 
@@ -195,30 +179,28 @@ Parts, in order: 1. The English helper's recall baseline; 2. The CLI helper (`de
 
 ## Definition of Done
 
-- Part 1: `npm run english-helper-recall -- --check`
-- Part 1: `npm test -- src/english-helper/llm-prompt.test.ts`
-- Part 2: `npm test -- src/define-cli.test.ts`
-- Part 2: `npm test -- src/interpret/cli.test.ts`
-- Part 2: `npm run -s reading -- ask nosuch.log 'zazozon hodaxol.' --actions y 2>&1 | grep -c '^reading ask: --actions needs --as'` prints 1
-- Part 2: `npm run -s cheat-sheet-blocks -- --print nosuch 2>&1 | grep -c 'print'` prints 1
-- Part 3: `npm test -- src/define-cli.test.ts src/find/edit-pass.test.ts`
-- Part 3: a dry run of `node scripts/find.mjs --word <query> --replace ''` lists its replacements as `<word> → ∅`, or refuses with the `--delete` hint
-- Part 4: `npm test -- src/find/edits.test.ts`
-- Part 5: `npm test -- src/interpret/read-reply.test.ts`
-- Part 5: `printf 'zazozon hodaxol.\nzazozon hodaxol.\n' > tmp/scratch/twice.log && node scripts/reading.mjs log tmp/scratch/twice.log | grep -c 'overlay:ability:h "hodaxol"'` prints 2 (one per turn; 3 today)
+- Part 1: `npm test -- src/define-cli.test.ts`
+- Part 1: `npm test -- src/interpret/cli.test.ts`
+- Part 1: `npm run -s reading -- ask nosuch.log 'zazozon hodaxol.' --actions y 2>&1 | grep -c '^reading ask: --actions needs --as'` prints 1
+- Part 1: `npm run -s cheat-sheet-blocks -- --print nosuch 2>&1 | grep -c 'print'` prints 1
+- Part 2: `npm test -- src/define-cli.test.ts src/find/edit-pass.test.ts`
+- Part 2: a dry run of `node scripts/find.mjs --word <query> --replace ''` lists its replacements as `<word> → ∅`, or refuses with the `--delete` hint
+- Part 3: `npm test -- src/find/edits.test.ts`
+- Part 4: `npm test -- src/interpret/read-reply.test.ts`
+- Part 4: `printf 'zazozon hodaxol.\nzazozon hodaxol.\n' > tmp/scratch/twice.log && node scripts/reading.mjs log tmp/scratch/twice.log | grep -c 'overlay:ability:h "hodaxol"'` prints 2 (one per turn; 3 today)
+- Part 4: `npm run engine-diff -- --diff`
+- Part 5: `npm test -- src/parse/morph-gloss.test.ts`
+- Part 5: `npm run -s realize -- view 'zazozon huvum wal guzemel.' | grep -c 'trip: ok'` prints 1
 - Part 5: `npm run engine-diff -- --diff`
-- Part 6: `npm test -- src/parse/morph-gloss.test.ts`
-- Part 6: `npm run -s realize -- view 'zazozon huvum wal guzemel.' | grep -c 'trip: ok'` prints 1
-- Part 6: `npm run engine-diff -- --diff`
-- Part 7: `npm test -- src/realize/meaning.test.ts`
-- Part 7: `npm test -- src/round-trip/round-trip-ratchet.test.ts`
-- Part 7: `grep -rn 'skipped:project' src scripts docs/meta | wc -l` prints 0
-- Part 8: `npm test -- src/interpret/solve.test.ts`
-- Part 8: `npm test -- src/interpret/translate-rows.test.ts`
-- Part 8: `npm run engine-diff -- --diff`
-- Part 9: `npm test -- src/game/compose.test.ts`
-- Part 9: `npm test -- src/game/engine.test.ts`
-- Part 10: `npm test -- src/lint/grammar-absolutes.test.ts`
-- Part 11: `npm run verify -- --changed` (runs `tsc vitepress`)
-- Part 11: By hand, in the dev site (`npm run dev`): open `/grammar/spans.html#exact-paraphrase-proper`; the redirected heading sits below the nav, at the same height as after a cross-page redirect.
+- Part 6: `npm test -- src/realize/meaning.test.ts`
+- Part 6: `npm test -- src/round-trip/round-trip-ratchet.test.ts`
+- Part 6: `grep -rn 'skipped:project' src scripts docs/meta | wc -l` prints 0
+- Part 7: `npm test -- src/interpret/solve.test.ts`
+- Part 7: `npm test -- src/interpret/translate-rows.test.ts`
+- Part 7: `npm run engine-diff -- --diff`
+- Part 8: `npm test -- src/game/compose.test.ts`
+- Part 8: `npm test -- src/game/engine.test.ts`
+- Part 9: `npm test -- src/lint/grammar-absolutes.test.ts`
+- Part 10: `npm run verify -- --changed` (runs `tsc vitepress`)
+- Part 10: By hand, in the dev site (`npm run dev`): open `/grammar/spans.html#exact-paraphrase-proper`; the redirected heading sits below the nav, at the same height as after a cross-page redirect.
 - `npm run verify -- --changed`
