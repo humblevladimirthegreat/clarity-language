@@ -24,6 +24,7 @@ How a **phase owner** builds a story: each phase is one session that maps what i
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
 | `docs/backlog/ideas/` | loose specs ([ideas.md](ideas.md)) | `IDEA` |
+| `docs/backlog/ideas/automated/` | ideas an AI process wrote with minimal human input (little more than approval) that change little: follow-up refills, leftovers cut back from a landed story; a new feature goes in the root ([ideas.md](ideas.md)) | `IDEA` |
 | `docs/backlog/epics/<name>.md` | epics: `REFINING` has a decision open that the user settles (a runner's blocking decision changes no keyword, but parks the epic in the [store](backlog.md#story-state-files)), `READY` has none (the [Definition of Ready](planning.md#definition-of-ready)) | `READY` or `REFINING` |
 | `docs/backlog/rejected/` | ideas and epics turned down | `REJECTED` |
 | `docs/backlog/stories/<id>.md` | stories not done, each a part of an epic or a lone story ([backlog.md](backlog.md)) | none |
