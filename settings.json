@@ -8,7 +8,7 @@
   "owner": null,
   "parallel": 1,
   "phaseCap": null,
-  "prioritize": null,
+  "prioritize": "largest",
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,

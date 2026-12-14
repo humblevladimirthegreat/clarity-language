@@ -4,9 +4,9 @@
     "status": "todo"
   },
   "priority": {
-    "at": "2026-12-14T18:56:57.143Z",
-    "by": "agent",
-    "value": 4
+    "at": "2026-12-14T19:06:27.817Z",
+    "by": "ui",
+    "value": 0
   },
   "skipRetro": false,
   "staged": {}
