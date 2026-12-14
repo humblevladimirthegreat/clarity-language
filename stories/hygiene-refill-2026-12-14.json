@@ -1,0 +1,63 @@
+{
+  "created": "2026-12-14T18:30:36.400Z",
+  "life": {
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "00da199e-3e28-45c4-a852-bd30af226131"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 2.5979626000000002
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-14T18:30:36.400Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-14T18:30:36.400Z",
+    "landingBegun": {
+      "at": "2026-12-14T18:37:28.273Z",
+      "main": "ad1ea2ecfbbcf52274e032ac721ccbe3f6a63316",
+      "step": "merged",
+      "tip": "08e520c553711bed07274f007fd8735591cb2476"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 98
+    },
+    "sessions": [
+      "00da199e-3e28-45c4-a852-bd30af226131"
+    ],
+    "worktree": ".claude/worktrees/hygiene-refill-2026-12-14"
+  },
+  "skipRetro": false,
+  "staged": {}
+}

@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-14T18:13:44.891Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "aa1160b1-d9dd-4c35-bda5-5d2163a187d0"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T18:13:44.891Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-14T18:13:44.891Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 97
+    },
+    "sessions": [
+      "aa1160b1-d9dd-4c35-bda5-5d2163a187d0"
+    ],
+    "worktree": ".claude/worktrees/follow-ups-refill-2026-12-14"
+  },
+  "skipRetro": false,
+  "staged": {}
+}
