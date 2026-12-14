@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it, type TestContext } from "node:test";
@@ -63,11 +63,13 @@ interface FakeRun {
  * flock over a table of held files. A run starts (writing to its fd 3, as STARTED_WRAPPER does) when its lock is free,
  * or held only shared and it is shared; a `-n` run on a taken lock ends 75 without starting; any other waits in line
  * until the lock frees. `flock -n … true` (a slot check) exits 75 when any run holds the file. A SIGTERM to a run's
- * group ends it (unless `ignoreTerm`), a SIGKILL always; `exit` records the code a hold function exits with.
+ * group ends it (unless `ignoreTerm`), a SIGKILL always; `exit` records the code a hold function exits with. A
+ * `kill(pid, 0)` (a liveness probe) finds every pid alive but those in `dead`, and is not recorded in `kills`.
  */
 function fakeFlock() {
   const runs: FakeRun[] = [];
   const kills: [number, NodeJS.Signals | number][] = [];
+  const dead = new Set<number>();
   const exits: number[] = [];
   let nextPid = 90_000;
   const holding = (lock: string) => runs.filter((r) => r.lock === lock && r.started && !r.ended);
@@ -134,6 +136,10 @@ function fakeFlock() {
     spawn: spawnFake as unknown as HeavyLockSys["spawn"],
     spawnSync: spawnSyncFake as unknown as HeavyLockSys["spawnSync"],
     kill: (pid, signal) => {
+      if (signal === 0) {
+        if (dead.has(pid)) throw Object.assign(new Error(`kill ESRCH ${pid}`), { code: "ESRCH" });
+        return;
+      }
       kills.push([pid, signal]);
       const run = runs.find((r) => r.pid === -pid && !r.ended);
       if (run && (signal === "SIGKILL" || (signal === "SIGTERM" && !run.ignoreTerm))) run.end(null, signal);
@@ -148,7 +154,7 @@ function fakeFlock() {
   };
   /** The runs the code under test started, in order. */
   const spawned = () => runs.filter((r) => r.args.length > 0);
-  return { runs, kills, exits, sys, hold, spawned };
+  return { runs, kills, exits, dead, sys, hold, spawned };
 }
 
 /** Lets every pending callback and promise of the code under test run; setImmediate is not mocked. */
@@ -318,6 +324,14 @@ describe("heavy lock on a fake flock", () => {
     const fresh = () => {
       slotsDir = mkdtempSync(join(dir, "slots-"));
     };
+    /** The waiters' tickets in the slots folder. */
+    const tickets = () => readdirSync(slotsDir).filter((name) => name.startsWith("wait-"));
+    /** Writes another waiter's ticket, asked `agoMs` before NOW: its file name. */
+    const ticketOf = (pid: number, agoMs: number, checkout = "/co/a", command = "build.mjs") => {
+      const name = `wait-${NOW - agoMs}-${pid}.json`;
+      writeFileSync(join(slotsDir, name), JSON.stringify({ pid, asked: NOW - agoMs, checkout, command }));
+      return name;
+    };
 
     it("takes the first free slot with HEAVY_LOCK_HELD=1, names itself in the holder file while it runs, and logs the run", async (t) => {
       fresh();
@@ -335,6 +349,7 @@ describe("heavy lock on a fake flock", () => {
       await done;
       assert.deepEqual(f.exits, [0]);
       assert.ok(!existsSync(holderFile(0)), "the holder file goes with its run");
+      assert.deepEqual(tickets(), [], "the ticket goes once the run starts");
       assert.deepEqual(logged(), [{ waitedMs: 0, ranMs: 4000, exit: 0, slotsHeld: 1, slots: 2, timedOut: undefined }]);
       assert.deepEqual(errors, []);
     });
@@ -352,6 +367,7 @@ describe("heavy lock on a fake flock", () => {
         `waiting for a heavy-build slot (2 of 2 in use, ${slotsDir}): slot 0 held by /co/a (build.mjs), running 10s; slot 1 held by /co/b (scripts/test.mjs), running 2 min`,
       ]);
       assert.deepEqual(f.spawned(), [], "no try while every slot is taken");
+      assert.deepEqual(tickets(), [`wait-${NOW}-${process.pid}.json`], "a ticket while it waits");
       await advance(t, REPORT_MS);
       assert.equal(errors.length, 2);
       assert.match(errors[1]!, /^still waiting after 5 min for a heavy-build slot \(2 of 2 in use, .*\): slot 0 held by \/co\/a \(build\.mjs\), running 5 min; /);
@@ -384,6 +400,7 @@ describe("heavy lock on a fake flock", () => {
       assert.deepEqual(f.spawned(), [], "no try after the signal");
       assert.deepEqual(f.kills, []);
       assert.deepEqual(runLog(), [], "no run to log");
+      assert.deepEqual(tickets(), [], "the ticket goes with the signal");
       assert.deepEqual(new Set(process.listeners("SIGTERM")), before, "the listener goes with the hold");
     });
 
@@ -417,6 +434,50 @@ describe("heavy lock on a fake flock", () => {
       assert.deepEqual(f.exits, [LOW_MEMORY]);
       assert.match(errors.at(-1)!, /^gave up after 6s waiting for memory \(HEAVY_MEMORY_WAIT_MS\): 4\.0 GB available, under the 8\.0 GB a heavy run needs \(HEAVY_MIN_FREE_MB\); .* did not run\./);
       assert.deepEqual(logged(), [{ waitedMs: 2 * POLL_MS, ranMs: 0, exit: LOW_MEMORY, slotsHeld: 0, slots: 1, timedOut: undefined }]);
+      assert.deepEqual(tickets(), [], "the ticket goes with the give-up");
+    });
+
+    it("a later waiter takes no freed slot while an earlier live ticket waits, and names it; it takes the slot once that ticket goes", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const held = f.hold(slot(0));
+      const earlier = ticketOf(4242, 1000);
+      const done = holdHeavyLock(dir, { env: slotEnv(1), sys: f.sys });
+      await settle();
+      assert.deepEqual(errors, [`waiting for a heavy-build slot (1 of 1 in use, ${slotsDir}): slot 0 held by an unknown run; behind /co/a (build.mjs), waiting 1s`]);
+      held.end(0);
+      await advance(t, 2 * POLL_MS);
+      assert.deepEqual(f.spawned(), [], "the freed slot is the earlier waiter's");
+      assert.deepEqual(f.kills, [], "a liveness probe is no signal");
+      rmSync(join(slotsDir, earlier)); // the earlier waiter's run started
+      await advance(t, POLL_MS);
+      const [run] = f.spawned();
+      assert.equal(run!.lock, slot(0));
+      run!.end(0);
+      await done;
+      assert.deepEqual(f.exits, [0]);
+      assert.deepEqual(tickets(), []);
+    });
+
+    it("drops and removes a dead waiter's ticket, and with more free slots than tickets ahead takes one at once", async (t) => {
+      for (const [slots, ahead] of [[1, "dead"], [2, "live"]] as const) {
+        fresh();
+        setup(t);
+        const f = fakeFlock();
+        const earlier = ticketOf(4242, 1000);
+        if (ahead === "dead") f.dead.add(4242);
+        const done = holdHeavyLock(dir, { env: slotEnv(slots), sys: f.sys });
+        await settle();
+        const [run] = f.spawned();
+        assert.ok(run?.started, `${slots} slots, ${ahead} ticket ahead`);
+        assert.deepEqual(tickets(), ahead === "dead" ? [] : [earlier]);
+        run!.end(0);
+        await done;
+        assert.deepEqual(f.exits, [0]);
+        t.mock.timers.reset();
+        t.mock.restoreAll();
+      }
     });
 
     it("memoryCheck: the floor is 40% of the total or HEAVY_MIN_FREE_MB; 0 or no /proc/meminfo means no check", () => {
@@ -581,6 +642,47 @@ console.log("second ran");
     assert.deepEqual(readFileSync(record, "utf8").trim().split("\n"), ["ci", "allow_scripts=unset"]);
     const log = readFileSync(join(slotsDir, "heavy-runs.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { command: string; exit: number; slots: number });
     assert.deepEqual(log.map((r) => [r.command, r.exit, r.slots]), [["scripts/npm-ci.mjs", 3, 2], ["../second.mjs", 0, 2]]);
+  });
+
+  // Takes the heavy lock, prints `<NAME> ran`, and holds until its stdin closes.
+  const WAITER = `import { holdHeavyLock } from ${JSON.stringify(MODULE)};
+await holdHeavyLock(process.cwd());
+console.log(process.env.NAME + " ran");
+process.stdin.resume();
+await new Promise((resolve) => process.stdin.on("end", resolve));
+`;
+
+  it("with one slot held, waiter A, which asked first and polls slowly, starts before waiter B, which polls fast", async (t) => {
+    if (!hasFlock()) return t.skip("no flock on this system");
+    const home = mkdtempSync(join(tmpdir(), "heavy-lock-order-"));
+    t.after(() => rmSync(home, { recursive: true, force: true }));
+    writeFileSync(join(home, "waiter.mjs"), WAITER);
+    const slotsDir = join(home, "slots");
+    // Each waiter has a checkout lock of its own, so only the slot orders them.
+    const start = (name: string, pollMs: number) =>
+      run([join(home, "waiter.mjs")], home, { NAME: name, HEAVY_LOCK_PATH: join(home, `${name}.lock`), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "1", HEAVY_MIN_FREE_MB: "0", HEAVY_SLOT_POLL_MS: String(pollMs) });
+    const started: ReturnType<typeof start>[] = [];
+    t.after(() => {
+      for (const w of started) w.child.stdin.end(); // a failed test leaves no waiter holding its slot
+    });
+    const holder = start("H", 50);
+    started.push(holder);
+    await holder.seen(/H ran/);
+    const a = start("A", 1000);
+    started.push(a);
+    await a.seen(/waiting for a heavy-build slot/);
+    const b = start("B", 50);
+    started.push(b);
+    await b.seen(/waiting for a heavy-build slot .*; behind .* \(waiter\.mjs\), waiting/);
+    holder.child.stdin.end();
+    const first = await Promise.race([a.seen(/A ran/).then(() => "A"), b.seen(/B ran/).then(() => "B")]);
+    assert.equal(first, "A", "B, polling 20 times as often, did not overtake A");
+    a.child.stdin.end();
+    await b.seen(/B ran/);
+    b.child.stdin.end();
+    const codes = (await Promise.all([holder.done, a.done, b.done])).map((r) => r.code);
+    assert.deepEqual(codes, [0, 0, 0]);
+    assert.deepEqual(readdirSync(slotsDir).filter((name) => name.startsWith("wait-")), [], "no ticket left");
   });
 });
 

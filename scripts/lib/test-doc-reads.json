@@ -1068,7 +1068,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "fa92bc5681f7",
+    "hash": "a51c5c395704",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
