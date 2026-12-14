@@ -23,8 +23,13 @@ Design and write one solver row for the ability frame that serves both its keys,
 **The change.**
 
 1. Run `npm run sweep -- --save` before the first edit.
-2. Design the row: one encoding for both keys and, where they share it, for the `xFamily:ability` verbs; say what a verbless claim (`zazozon hodaxol.`) asserts. Settle it from the anchor: when the anchor does not state what a verbless claim says, that is a blocking decision at preflight; a new predicate or inference no existing row has is review later.
+2. Design the row: one encoding for both keys and, where they share it, for the `xFamily:ability` verbs. Settled by the user's decisions of 2026-12-14 (below); anything else the encoding needs follows the anchor.
 3. Write the row per `docs/meta/solver.md` (*Adding a row*) and its tests.
+
+**Decisions (the user, 2026-12-14).**
+
+1. **A verbless claim names an unnamed activity.** `zazozon hodaxol.` is a can't over an activity that is new to each reading, `able(o, act(unnamed(Id), z(azozo)))`: it answers no question about a named act and clashes with nothing. It is not *can't do anything*, and it is not left. A verb in the clause (`zazozon hodaxol dodozel vowurol.`) gives the same term as the verb form; on `/w/` the term sits in the adjective's detail.
+2. **The predicate and its inferences.** `holds(able(V, T))`, `V` the ability vowel, and no `holds(T)`: the ability claims no act, as row 56's intention does. Clashes, each holding at any time: `u` against `a`, `o` and `e`; `e` against `a`; a stated `T` against `u`. One entailment: a stated `T` gives `able(a, T)`. `o` does not clash with `a` (it says they usually can), and neither `o` nor `e` clashes with a stated `T`. The row is written in its own commit that cites these decisions; since the user made them, it needs no *Decided by agent* entry.
 
 **Files:** the solver row's file (`npm run solve-rows`), the solver files the encoding reaches, their tests.
 
