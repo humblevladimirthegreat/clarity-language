@@ -11,13 +11,19 @@
  * writes their records into the checkout's tmp/state/ with `head` the snapshot's commit, and removes the worktree,
  * whether they passed, failed or were stopped by a signal. The heavy-run log's one line names the checkout.
  *
- * SNAPSHOT_BUILD_ENV and SNAPSHOT_SAVE_ENV name other commands for the build and the save (tests stub them); each runs
- * under `sh -c` in the worktree, and must leave tmp/state/verify-baseline.json or tmp/state/engine-diff.json there.
+ * After a save that passed, the snapshot runs `sweep --save` beside it, so the phase start saves the accounting counts a
+ * `sweep --diff` reads, and copies tmp/state/sweep-accounting.json into the checkout as it does the record. After the
+ * build it copies the full run's tmp/logs/verify-last.log and tmp/logs/test-times-*.json, so `npm run test-times`
+ * reads the run the baseline came from.
+ *
+ * SNAPSHOT_BUILD_ENV, SNAPSHOT_SAVE_ENV and SNAPSHOT_SWEEP_ENV name other commands for the build, the save and the
+ * sweep save (tests stub them); each runs under `sh -c` in the worktree, and must leave tmp/state/verify-baseline.json,
+ * tmp/state/engine-diff.json or tmp/state/sweep-accounting.json there.
  * What the two run functions reach outside the process (the environment, the locks, the spawn, the stop signals) is
  * their `sys` option (`SnapshotSys`), so a test runs them in process on fakes.
  */
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
 import type { GitResult, GitRun } from "./git-run.ts";
@@ -32,6 +38,8 @@ export const SNAPSHOT_BUILD_ENV = "VERIFY_SNAPSHOT_BUILD";
 export const SNAPSHOT_SAVE_ENV = "VERIFY_SNAPSHOT_SAVE";
 /** The commit the first pass read, for the re-runs under the locks. */
 export const SNAPSHOT_HEAD_ENV = "VERIFY_SNAPSHOT_HEAD";
+/** The command that runs the `sweep` save after the `engine-diff` save in the snapshot; the default when unset. */
+export const SNAPSHOT_SWEEP_ENV = "VERIFY_SNAPSHOT_SWEEP";
 /** What must run (`SnapshotNeeds` as JSON), for the re-runs under the locks. */
 export const SNAPSHOT_NEEDS_ENV = "VERIFY_SNAPSHOT_NEEDS";
 /** Set for the snapshot's build: the checkout it builds for, which its full run names in the shared store. */
@@ -39,10 +47,15 @@ export const SNAPSHOT_OF_ENV = "VERIFY_SNAPSHOT_OF";
 
 const DEFAULT_BUILD = "node_modules/.bin/tsx scripts/verify.ts --baseline";
 const DEFAULT_SAVE = "node_modules/.bin/tsx scripts/engine-diff.ts --save";
+const DEFAULT_SWEEP = "node_modules/.bin/tsx scripts/sweep.ts --save";
 const BASELINE_REL = "tmp/state/verify-baseline.json";
 const ENGINE_RECORD_REL = "tmp/state/engine-diff.json";
 const ENGINE_RUN_REL = "tmp/state/engine-diff-run.json";
+const SWEEP_RECORD_REL = "tmp/state/sweep-accounting.json";
 const LOG_REL = "tmp/logs/verify-last.log";
+const LOGS_REL = "tmp/logs";
+/** The full run's per-shard test times, which `npm run test-times` reads. */
+const TEST_TIMES_LOG = /^test-times-.*\.json$/;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
 
 /** What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. */
@@ -145,6 +158,32 @@ export function reuseEngineRecord(root: string, head: string, git: GitRun = STOR
   return `engine-diff: record reused${where} for ${head.slice(0, 12)} (ran on ${found.head!.slice(0, 12)})`;
 }
 
+/**
+ * Keeps the checkout's `engine-diff` start record instead of saving one for `head`: when tmp/state/engine-diff.json is
+ * a clean record whose `head` lies between the fork from `main` (`git merge-base head main`) and `head`, as the
+ * pre-story record of a resumed phase 1 does. Returns the line to print, or null when a save should run: no record, one
+ * not clean, or one older than the fork (such as one copied from the main checkout).
+ */
+export function keptEngineRecord(root: string, head: string, git: GitRun = STORE_GIT): string | null {
+  const record = readJson<SavedRecords>(join(root, ENGINE_RECORD_REL));
+  if (!record?.clean || !record.head) return null;
+  const fork = git(root, "merge-base", head, "main");
+  if (!fork.ok) return null;
+  const ancestor = (older: string, newer: string) => git(root, "merge-base", "--is-ancestor", older, newer).ok;
+  if (!ancestor(fork.out.trim(), record.head) || !ancestor(record.head, head)) return null;
+  return `engine-diff: kept the start record of ${record.head.slice(0, 12)}; delete ${ENGINE_RECORD_REL} to save one for HEAD`;
+}
+
+/** Replaces the checkout's test-times logs with the snapshot's, when the snapshot's build wrote any. */
+function copyTestTimes(from: string, to: string): void {
+  const logs = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((name) => TEST_TIMES_LOG.test(name)) : []);
+  const fresh = logs(join(from, LOGS_REL));
+  if (!fresh.length) return;
+  for (const name of logs(join(to, LOGS_REL))) rmSync(join(to, LOGS_REL, name), { force: true });
+  mkdirSync(join(to, LOGS_REL), { recursive: true });
+  for (const name of fresh) cpSync(join(from, LOGS_REL, name), join(to, LOGS_REL, name));
+}
+
 function writeJson(file: string, value: unknown): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -230,6 +269,17 @@ export async function runSnapshot(
       if (!stopped && exit === 0 && saved) {
         writeJson(join(root, ENGINE_RECORD_REL), { ...saved, head, clean: true });
         console.log(`verify --snapshot: engine-diff record of ${head.slice(0, 12)} written to ${shown(join(root, ENGINE_RECORD_REL))}`);
+        // The sweep's counts read the engine inputs the record does, so they are saved beside it, on the same tree.
+        rmSync(join(path, SWEEP_RECORD_REL), { force: true });
+        const swept = await run(outer[SNAPSHOT_SWEEP_ENV] || DEFAULT_SWEEP, path);
+        const counts = existsSync(join(path, SWEEP_RECORD_REL));
+        if (!stopped && swept === 0 && counts) {
+          cpSync(join(path, SWEEP_RECORD_REL), join(root, SWEEP_RECORD_REL));
+          console.log(`verify --snapshot: sweep counts of ${head.slice(0, 12)} written to ${shown(join(root, SWEEP_RECORD_REL))}`);
+        } else if (!stopped) {
+          code ||= swept || 1;
+          console.log(`verify --snapshot: the sweep save exited ${swept}${counts ? "" : " and wrote no counts"}; ${SWEEP_RECORD_REL} left as it was`);
+        }
       } else if (!stopped) {
         code ||= exit || 1;
         console.log(`verify --snapshot: the engine-diff save exited ${exit}${saved ? "" : " and wrote no record"}; ${ENGINE_RECORD_REL} left as it was`);
@@ -244,6 +294,7 @@ export async function runSnapshot(
         mkdirSync(dirname(join(root, LOG_REL)), { recursive: true });
         cpSync(join(path, LOG_REL), join(root, LOG_REL));
       }
+      copyTestTimes(path, root);
       if (!stopped && built) {
         writeJson(join(root, BASELINE_REL), { ...built, head });
         console.log(`verify --snapshot: baseline of ${head.slice(0, 12)} written to ${shown(join(root, BASELINE_REL))}${log ? `; full log ${LOG_REL}` : ""}`);

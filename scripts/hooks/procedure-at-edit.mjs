@@ -12,6 +12,9 @@
  *   `store` for the store's schemas, `realize` for the reader or the solver, and the rules that once went into a
  *   unit's brief (how to run one test file, the grammar-page checks, the realizer tables, `engine-diff`, `sweep` …).
  *
+ * - a Bash call that runs an `npm run NAME` the checkout's package.json has no script for gets, on every such call, a
+ *   note naming the nearest script (`missingScriptNotes`): `npm run -s` hides npm's own *Missing script* line.
+ *
  * The text goes back as PreToolUse `additionalContext`, with no permission decision, so the hook never approves a
  * call the permission mode would ask about. With `PROCEDURE_AT_EDIT=block` (for a harness that drops that context)
  * it denies that one call with the text as the reason, and the retry passes, as each section is delivered once.
@@ -152,9 +155,10 @@ export const WARNINGS = [
     id: "sweep",
     runs: (name) => name === "sweep" || name === "class-row",
     text:
-      "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. Before checking with `npm run sweep -- --diff`, run " +
-      "`npm run sweep -- --save` before your first edit (with `engine-diff --save --reuse` in a unit worktree): the saved counts carry no commit and " +
-      "are often from an older tree, so a `--diff` with no save shows moves you did not make.",
+      "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. The phase's start baseline with `--harness` saves " +
+      "the counts `npm run sweep -- --diff` compares against, beside the engine-diff record, and a unit worktree with no save of its own reads its " +
+      "parent checkout's. With no such start, run `npm run sweep -- --save` before your first edit: the saved counts carry no commit, so a " +
+      "`--diff` against an older save shows moves you did not make.",
   },
   {
     id: "engine-diff",
@@ -281,6 +285,39 @@ export function warningsFor(call, delivered) {
   return { lines: due.map((w) => w.text), keys: due.map((w) => `warning:${w.id}`) };
 }
 
+/** The script names of the package.json at `root`, or null when it has none. */
+function packageScripts(root) {
+  const file = join(root, "package.json");
+  if (!existsSync(file)) return null;
+  return Object.keys(JSON.parse(readFileSync(file, "utf8")).scripts ?? {});
+}
+
+/** The edit distance between `a` and `b`. */
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * A note for each script in `runs` that `scripts` (package.json's names; null when there is none) lacks, naming the
+ * nearest one by edit distance with `-` and `:` read as the same, so `lint-meta-docs` finds `lint:meta-docs`.
+ */
+export function missingScriptNotes(runs, scripts) {
+  if (!scripts?.length) return [];
+  const plain = (name) => name.replace(/:/g, "-");
+  return runs
+    .filter((name) => !scripts.includes(name))
+    .map((name) => {
+      const nearest = scripts.reduce((best, s) => (distance(plain(name), plain(s)) < distance(plain(name), plain(best)) ? s : best));
+      return `npm run ${name}: package.json has no such script; nearest: ${nearest}`;
+    });
+}
+
 /** The text for one call: the warnings, then the sections; null when nothing is due. */
 export function textFor(warnings, sections) {
   if (!warnings.lines.length && !sections.lines.length) return null;
@@ -318,10 +355,12 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
   const warnings = warningsFor(call, delivered);
   const sections = sectionsFor(await lib(), call, delivered);
   const text = textFor(warnings, sections);
-  if (text === null) return null;
+  // Not once per session: each call to a missing script fails, and never holds a call in block mode.
+  const notes = missingScriptNotes(call.runs, packageScripts(call.root));
+  if (text === null) return notes.length ? answer(notes.join("\n"), "context") : null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, JSON.stringify([...delivered, ...warnings.keys, ...sections.keys]));
-  return answer(text, mode);
+  return answer([...notes, text].join("\n\n"), mode);
 }
 
 async function main() {

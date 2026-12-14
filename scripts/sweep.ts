@@ -4,14 +4,16 @@
  * reason and frame key, the unused parts by part key, and the examples where `translate()` threw. It is not the reader
  * coverage sweep (`src/interpret/sweep.test.ts`).
  */
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { readSnapshot, walkAccounting, writeSnapshot } from "../src/interpret/accounting-walk.js";
+import { walkAccounting, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { TMP_ROOT, tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
-import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, textsFor, type SweepCounts } from "./lib/sweep.ts";
+import { harnessLockPath, hasFlock, holdHarnessLock, recordHarnessRun, unitOwner, waitHarnessRun } from "./lib/heavy-lock.mjs";
+import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, sweepSaveFile, textsFor, type SweepCounts } from "./lib/sweep.ts";
 
 const SAVE = "sweep-accounting.json";
 const ROOT = dirname(TMP_ROOT);
@@ -65,10 +67,29 @@ if (flags.texts) {
   process.exit(0);
 }
 const { save, diff } = flags;
-const before = diff ? readSnapshot<SweepCounts>(SAVE) : undefined;
+const before = diff ? readSave() : undefined;
 if (diff && !before) {
   console.error(`No saved counts at ${tmpRel("state", SAVE)}; run npm run sweep -- --save first.`);
   process.exit(1);
+}
+
+/**
+ * The saved counts `--diff` compares against: this checkout's, or in a unit worktree with none, its parent's, read
+ * once the parent's `engine-diff` harness lock is free, since the phase start's snapshot saves them under that lock.
+ */
+function readSave(): SweepCounts | undefined {
+  const parent = unitOwner(ROOT)?.owner ?? null;
+  const file = sweepSaveFile(ROOT, existsSync, parent);
+  const lock = file.parent && parent ? harnessLockPath(parent, "engine-diff") : null;
+  if (lock && existsSync(lock) && hasFlock()) {
+    const free = spawnSync("flock", ["-s", "-n", "-E", "75", lock, "true"], { stdio: "ignore" });
+    if (free.status === 75) {
+      console.error(`waiting for the parent checkout's engine-diff save to finish (${lock})`);
+      spawnSync("flock", ["-s", lock, "true"], { stdio: "ignore" });
+    }
+  }
+  if (file.parent && existsSync(file.path)) console.error(`sweep --diff: reading the parent checkout's counts, ${file.path}`);
+  return existsSync(file.path) ? (JSON.parse(readFileSync(file.path, "utf8")) as SweepCounts) : undefined;
 }
 
 if (diff) {

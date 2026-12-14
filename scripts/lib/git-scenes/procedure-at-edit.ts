@@ -86,6 +86,21 @@ export const SCENES = defineScenes("procedure-at-edit", {
       };
     },
   },
+  /**
+   * `decide` in a checkout whose package.json has `lint:meta-docs` and `build`: a Bash call to a script it lacks gets
+   * a note on every call, in block mode too, and one to a script it has gets none.
+   */
+  missingScript: {
+    repo: { files: { ...REPO.files, "package.json": JSON.stringify({ scripts: { "lint:meta-docs": "x", build: "x" } }) } },
+    run: async ({ root, git, gitRaw }) => {
+      const lib = async () => ({ loadMetaPages: (top: string) => loadMetaPages(top, gitRaw), parsePage, matchSections, selectIds });
+      const at = (command: string, mode = "context") => decide(bash(root, command), join(root, "state"), mode, lib, git);
+      return {
+        missing: [await at("npm run -s lint-meta-docs 2>&1 | tail -5"), await at("npm run -s lint-meta-docs"), await at("npm run lint-meta-docs", "block")],
+        present: await at("npm run -s build"),
+      };
+    },
+  },
   /** An Edit in a folder that is no checkout. */
   outside: { repo: null, run: ({ root, git }) => callOf(edit(root, "src/other.ts"), git) },
   /**

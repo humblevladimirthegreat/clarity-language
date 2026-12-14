@@ -85,40 +85,6 @@
           "cwd": "<root>",
           "args": [
             "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "92b1037ae724bed7"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "92b1037ae724bed7"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "92b1037ae724bed7"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
             "--verify",
             "--quiet",
             "refs/heads/unit/U1"
@@ -213,40 +179,6 @@
           ],
           "ok": true,
           "out": "dc487b609fb83aa9a1713ac903e672a4a43cd104",
-          "tree": "0d974f7c3f6a6c70"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "0d974f7c3f6a6c70"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "0d974f7c3f6a6c70"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
           "tree": "0d974f7c3f6a6c70"
         },
         {
@@ -2336,40 +2268,6 @@
           "cwd": "<root>",
           "args": [
             "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
             "--verify",
             "--quiet",
             "refs/heads/unit/U1"
@@ -2506,74 +2404,6 @@
           ],
           "ok": true,
           "out": "<root>\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
           "tree": "5fbe8c75bc5ebd6c"
         },
         {
@@ -2986,40 +2816,6 @@
           ],
           "ok": true,
           "out": "<root>\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "5fbe8c75bc5ebd6c"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
           "tree": "5fbe8c75bc5ebd6c"
         },
         {
@@ -4233,40 +4029,6 @@
         }
       },
       "calls": [
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "24c303c0e8d3cf03"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--show-toplevel"
-          ],
-          "ok": true,
-          "out": "<root>\n",
-          "tree": "24c303c0e8d3cf03"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--absolute-git-dir"
-          ],
-          "ok": true,
-          "out": "<root>/.git\n",
-          "tree": "24c303c0e8d3cf03"
-        },
         {
           "runner": "clean.gitRaw",
           "cwd": "<root>",

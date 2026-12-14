@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, textsFor } from "./sweep.ts";
+import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, sweepSaveFile, textsFor } from "./sweep.ts";
 
 const left = (reason: string, key: string, unused: string[] = [], text = "t") => ({ file: "f.md", text, reading: "t:0.0", reason, key, unused });
 
@@ -70,5 +70,21 @@ describe("sweep --wait", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("sweepSaveFile", () => {
+  const has = (...paths: string[]) => (path: string) => paths.includes(path);
+
+  it("reads the checkout's own save, inside a unit worktree too", () => {
+    assert.deepEqual(sweepSaveFile("/u", has("/u/tmp/state/sweep-accounting.json"), "/p"), { path: "/u/tmp/state/sweep-accounting.json", parent: false });
+  });
+
+  it("in a unit worktree with no save of its own, reads its parent's", () => {
+    assert.deepEqual(sweepSaveFile("/u", has(), "/p"), { path: "/p/tmp/state/sweep-accounting.json", parent: true });
+  });
+
+  it("outside a unit worktree, names its own path even when there is no save", () => {
+    assert.deepEqual(sweepSaveFile("/c", has(), null), { path: "/c/tmp/state/sweep-accounting.json", parent: false });
   });
 });

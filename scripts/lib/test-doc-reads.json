@@ -454,7 +454,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "4ab1ee92f43c",
+    "hash": "ef68fd88df15",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -476,6 +476,7 @@
       "docs/meta/flashcards.md",
       "docs/meta/glosses.md",
       "docs/meta/grammar-docs.md",
+      "docs/meta/grammar-exceptions.md",
       "docs/meta/grammar-tables.md",
       "docs/meta/hygiene-checks.md",
       "docs/meta/interpreter.md",
@@ -2095,7 +2096,7 @@
     "tracked": true
   },
   "scripts/lib/sweep.test.ts": {
-    "hash": "cb04daa2b294",
+    "hash": "9fa21f7c4a2b",
     "reads": [
       "docs/grammar/.vitepress/lib/reading-order.json",
       "docs/grammar/.vitepress/lib/reading-order.ts",
@@ -2606,7 +2607,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "86adaddf7d83",
+    "hash": "7b8606770dde",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",

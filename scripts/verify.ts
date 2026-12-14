@@ -30,7 +30,7 @@ import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
-import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
+import { keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { jobLabels } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV } from "./lib/build-job-cache.ts";
 import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
@@ -503,12 +503,14 @@ function reuseSince(since: string, allowGenerate: boolean): boolean {
 
 /**
  * --snapshot's first pass, given the commit it read: makes every reuse it may (the baseline with --reuse, the
- * `engine-diff` record with --reuse --harness) and says what the snapshot must still run.
+ * `engine-diff` record with --reuse --harness, a start record saved since the fork with --harness) and says what the
+ * snapshot must still run.
  */
 function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): SnapshotNeeds {
   const build = !(options.reuse && reuseLastFull(head));
   if (!options.harness) return { build, save: false };
-  const line = options.reuse ? reuseEngineRecord(REPO_ROOT, head) : null;
+  // A start record saved since the fork is the one the diff needs, as in a resumed phase 1: never saved over.
+  const line = keptEngineRecord(REPO_ROOT, head) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, head) : null);
   console.log(line ?? `engine-diff: ${options.reuse ? "no record to reuse; " : ""}the snapshot runs the save on ${head.slice(0, 12)}`);
   return { build, save: line === null };
 }

@@ -5,6 +5,19 @@
  */
 import type { Walk } from "../../src/interpret/accounting-walk.js";
 
+/** Where `sweep --save` writes its counts, under a checkout's root. */
+export const SWEEP_SAVE_REL = "tmp/state/sweep-accounting.json";
+
+/**
+ * The counts `sweep --diff` in the checkout at `root` reads: its own save; else, in a unit worktree (`owner`, its
+ * parent checkout, or null outside one) with none, the parent's, which the phase start's snapshot saves (`parent`).
+ */
+export function sweepSaveFile(root: string, exists: (path: string) => boolean, owner: string | null): { path: string; parent: boolean } {
+  const own = `${root}/${SWEEP_SAVE_REL}`;
+  if (exists(own) || !owner) return { path: own, parent: false };
+  return { path: `${owner}/${SWEEP_SAVE_REL}`, parent: true };
+}
+
 /** Three tables of counts: `left` by `"<reason> <key>"`, `unused` by the key of each unused part, `threw` by message. */
 export type SweepCounts = { kept: number; left: Record<string, number>; unused: Record<string, number>; threw: Record<string, number> };
 

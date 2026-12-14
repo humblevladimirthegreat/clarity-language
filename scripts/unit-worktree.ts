@@ -36,10 +36,11 @@ const LINKED = ["node_modules", ".venv"];
 /** The file in a unit worktree's `tmp/state/` that names the commit it forked from, as `{"head": "<sha>"}`. */
 export const UNIT_FORK_FILE = "unit-fork.json";
 /**
- * The `tmp/state/` records `add` does not copy: the phase's start baseline and `engine-diff` save may
- * still be running, so a unit reads them from its parent checkout when its first check needs them.
+ * The `tmp/state/` records `add` does not copy: the phase's start baseline and `engine-diff` save, with the `sweep`
+ * counts saved beside it, may still be running, so a unit reads them from its parent checkout when its first check
+ * needs them.
  */
-const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json"]);
+const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json", "sweep-accounting.json"]);
 
 export class UnitWorktreeError extends Error {}
 
@@ -118,7 +119,8 @@ function checkIds(ids: string[]): void {
 export function unitPaths(cwd: string, ids: string[], gitRun: GitRun = realGit): string[] {
   checkIds(ids);
   const main = mainRoot(cwd, gitRun);
-  return ids.map((id) => worktreePath(main, unitKey(cwd, id, gitRun)));
+  const prefix = keyPrefix(cwd, gitRun);
+  return ids.map((id) => worktreePath(main, prefix + id));
 }
 
 function branchExists(cwd: string, branch: string, gitRun: GitRun): boolean {
@@ -197,7 +199,8 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
       `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${dirty.join("\n")}`,
     );
   }
-  const keys = ids.map((id) => unitKey(cwd, id, gitRun));
+  const prefix = keyPrefix(cwd, gitRun);
+  const keys = ids.map((id) => prefix + id);
   for (const key of keys) {
     if (existsSync(worktreePath(main, key))) throw new UnitWorktreeError(`${worktreePath(main, key)} already exists`);
     if (branchExists(checkout, unitBranch(key), gitRun)) throw new UnitWorktreeError(`branch ${unitBranch(key)} already exists`);
@@ -241,7 +244,8 @@ export function mergeUnits(cwd: string, ids: string[], gitRun: GitRun = realGit)
   checkIds(ids);
   const checkout = checkoutRoot(cwd, gitRun);
   const main = mainRoot(cwd, gitRun);
-  const key = new Map(ids.map((id) => [id, unitKey(cwd, id, gitRun)]));
+  const prefix = keyPrefix(cwd, gitRun);
+  const key = new Map(ids.map((id) => [id, prefix + id]));
   const branch = new Map(ids.map((id) => [id, unitBranch(key.get(id)!)]));
   for (const id of ids) {
     if (!branchExists(checkout, branch.get(id)!, gitRun)) throw new UnitWorktreeError(`no branch ${branch.get(id)}`);
@@ -379,7 +383,8 @@ export function removeUnits(cwd: string, ids: string[], force = false, gitRun: G
   checkIds(ids);
   const checkout = checkoutRoot(cwd, gitRun);
   const main = mainRoot(cwd, gitRun);
-  const key = new Map(ids.map((id) => [id, unitKey(cwd, id, gitRun)]));
+  const prefix = keyPrefix(cwd, gitRun);
+  const key = new Map(ids.map((id) => [id, prefix + id]));
   for (const id of ids) {
     const branch = unitBranch(key.get(id)!);
     if (resolve(checkout) === resolve(worktreePath(main, key.get(id)!))) throw new UnitWorktreeError(`run remove ${id} from another checkout than its own worktree`);
