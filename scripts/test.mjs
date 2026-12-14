@@ -17,6 +17,8 @@
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
 // A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); a run of named files never waits.
+// A full run skips each test file whose inputs are unchanged since it last passed, and carries its times over
+// (scripts/lib/test-cache.ts, docs/meta/testing.md#result-cache); --no-cache runs every file.
 import { spawn } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,7 +29,8 @@ import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
-import { readParserFiles } from "./lib/test-imports.ts";
+import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
+import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } from "./lib/test-cache.ts";
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
@@ -41,6 +44,10 @@ const cli = defineCli({
     "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
+    "A full run skips each test file whose inputs (its imports, the files it is recorded as reading, and what every test\n" +
+    "shares) are unchanged since it last passed, and carries its times over; the files that ran and why are in\n" +
+    "tmp/logs/test-cache.txt. --no-cache, --budgets, a flag for node, and UPDATE_GOLDEN, TEST_BUDGETS, TEST_NO_CACHE,\n" +
+    "AGEBEN_TRACE or AGEBEN_DEBUG set run every file (docs/meta/testing.md#result-cache).\n\n" +
     "Each flag below passes through to node's test runner. Any other node flag goes after a second separator:\n" +
     "npm test -- FILE -- --test-force-exit.\n\n" +
     "A full run refuses a flag that changes how its processes are planned (--test-isolation, its older name\n" +
@@ -64,6 +71,7 @@ const cli = defineCli({
     "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
     budgets: { type: "boolean", help: "a full run: print the test cost warnings, which are otherwise only hygiene findings (npm run hygiene): files and tests over their budgets, and a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
+    "no-cache": { type: "boolean", help: "a full run: run every test file, even one whose inputs are unchanged since it passed (not passed to node; TEST_NO_CACHE=1 does the same through the build and verify)" },
     times: { type: "boolean", help: "with FILE: then print each test's milliseconds, slowest first (not passed to node); to compare old and new, npm run test-times -- --compare FILE" },
   },
   args: [
@@ -96,7 +104,7 @@ const raw = process.env.TEST_REPORT === "raw";
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
-const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
+const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets" && name !== "no-cache").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
 if (opts.times && (!named.length || opts["test-reporter"].length)) cli.refuse("--times goes with FILE and no --test-reporter; a full run's slowest tests: npm run test-times -- --tests");
 // A full run plans its own processes (one per shard, two at a time in the own-process shard); a flag that overrides
@@ -132,10 +140,22 @@ try {
   if (error?.code !== "ENOENT") throw error;
   // fallback: optional data: no recorded times, so every file weighs the same
 }
-const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root), readParserFiles(files, root), loads);
-const shards = plan.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
+// The result cache: the files whose inputs are unchanged since they passed are skipped (scripts/lib/test-cache.ts).
+const mode = cacheMode({ named: named.length > 0, nodeFlags: flags.length > 0, noCache: opts["no-cache"], budgets: opts.budgets, env: process.env });
+let cache = null;
+let cacheLine = null;
+if (mode.save) {
+  const planned = planFromCache(root, files);
+  if ("error" in planned) cacheLine = `result cache off: ${planned.error}`;
+  else cache = planned;
+}
+const runFiles = cache && mode.use ? cache.run : files;
+const skipped = cache && mode.use ? cache.skip : [];
+const parserFiles = cache ? parserFilesOf(cache.graph, runFiles) : readParserFiles(runFiles, root);
+const plan = planShards(runFiles, times, SHARDS, readShardGroups(runFiles, root), readOwnProcessFiles(runFiles, root), parserFiles, loads);
+const shards = plan.length;
 const TIMES_REPORTER = join(root, "scripts", "lib", "test-times-reporter.mjs");
 // --times logs apart from a full run's, which `npm run test-times` reads.
 const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-${index}.json`);
@@ -143,6 +163,23 @@ if (record || opts.times) {
   mkdirSync(tmpPath("logs"), { recursive: true });
   for (const stale of globSync(`${record ? "test" : "named"}-times-*.json`, { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
 }
+if (cache) {
+  // Each file that runs, and why: a key that differs from its last pass, no pass, or no key at all.
+  const why = (file) => {
+    const key = cache.keys.get(file);
+    if (key && "reason" in key) return key.reason;
+    return cache.cache.files[file] ? "its inputs changed since it passed" : "no passing run";
+  };
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  writeFileSync(tmpPath("logs", "test-cache.txt"), runFiles.map((file) => `${file}\t${mode.use ? why(file) : mode.why}\n`).join(""));
+  // A skipped file's times carry over into a log of their own, so test-times and the cost check see every file.
+  if (skipped.length) writeFileSync(tmpPath("logs", "test-times-cached.json"), `${JSON.stringify(carriedTimes(cache.cache, skipped))}\n`);
+  if (mode.use) {
+    const keyless = files.filter((file) => "reason" in cache.keys.get(file)).length;
+    cacheLine = `↷ result cache: ${skipped.length} of ${files.length} test files skipped, their inputs unchanged since they passed (check ${cache.seconds.toFixed(1)}s; ${keyless} have no key and always run; ${tmpRel("logs", "test-cache.txt")}; --no-cache runs every file)`;
+  }
+}
+if (cacheLine) console.log(cacheLine);
 
 /**
  * Adds the shard's wall seconds and load seconds (from its start to its first test, which with --test-isolation=none is
@@ -212,6 +249,30 @@ function runShard(index) {
 
 const results = await Promise.all(Array.from({ length: shards }, (_, i) => runShard(i + 1)));
 const failed = results.filter((r) => r.code !== 0);
+if (cache) saveResults();
+
+/**
+ * Keeps each file that ran and passed, from the shards' times logs. A shard that failed with no failing test named (a
+ * crash, an error outside a test) vouches for none of its files, so they run next time.
+ */
+function saveResults() {
+  const outcome = { files: new Map(), tests: new Map(), failed: new Set() };
+  const trusted = new Set();
+  results.forEach((result, index) => {
+    let log;
+    try {
+      log = JSON.parse(readFileSync(timesLog(index + 1), "utf8"));
+    } catch (error) {
+      if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+      return; // fallback: optional data: a shard that crashed leaves no complete log, so none of its files is kept
+    }
+    for (const [file, seconds] of Object.entries(log.files)) outcome.files.set(file, seconds);
+    for (const [key, seconds] of Object.entries(log.tests ?? {})) outcome.tests.set(key, seconds);
+    for (const file of log.failed ?? []) outcome.failed.add(file);
+    if (result.code === 0 || log.failed?.length) for (const file of plan[index].files) trusted.add(file);
+  });
+  writeResults(updateCache(cache.cache, files, cache.keys, runFiles, outcome, trusted));
+}
 mkdirSync(tmpPath("logs"), { recursive: true });
 writeFileSync(tmpPath("logs", "test-last.log"), results.map((r) => r.out).join("\n"));
 if (failed.length && !verbose && !raw) {

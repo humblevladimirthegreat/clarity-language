@@ -75,7 +75,7 @@ export const cli = defineCli({
       help:
         "save the current errors to tmp/state/verify-baseline.json, with `head` and `ran`, the jobs its build reached: it\n" +
         "names the ones it did not, and a later verify notes the new keys from those jobs, which may predate the change\n" +
-        "(it still fails on them)",
+        "(it still fails on them). Its tests run every file, with no result cache (TEST_NO_CACHE=1)",
     },
     reuse: {
       type: "boolean",
@@ -251,6 +251,15 @@ type Run = {
   crashed?: string;
 };
 
+/**
+ * The build's environment: --fast skips the tests, and a baseline runs every test file, so a key it saves never rests on
+ * a pass the result cache carried over (docs/meta/testing.md#result-cache).
+ */
+export function buildEnv(fast: boolean, baseline: boolean): Record<string, string> {
+  if (fast) return { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" };
+  return baseline ? { BUILD_VERBOSE: "", TEST_NO_CACHE: "1" } : { BUILD_VERBOSE: "" };
+}
+
 function run(fast: boolean, baseline: boolean): Run {
   // A full run takes minutes and is often started in the background: say so at once, and keep the log current.
   const what = fast ? "cheat-sheet blocks, then the build without tests" : "cheat-sheet blocks, then the full build with tests";
@@ -260,7 +269,7 @@ function run(fast: boolean, baseline: boolean): Run {
   const blocks = sh("node_modules/.bin/tsx scripts/cheat-sheet-blocks.ts --write");
   appendFileSync(LAST_LOG, `$ cheat-sheet-blocks --write (exit ${blocks.code})\n${blocks.out}\n$ build (one status line per job as it finishes)\n`);
   rmSync(BUILD_LOG, { force: true });
-  const build = shToFile("node scripts/build.mjs", fast ? { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" } : { BUILD_VERBOSE: "" }, LAST_LOG);
+  const build = shToFile("node scripts/build.mjs", buildEnv(fast, baseline), LAST_LOG);
   // build.mjs saves every job's full output; its stdout is only a footer. Fall back to stdout if it died before writing the log.
   const buildOut = existsSync(BUILD_LOG) ? stripAnsi(readFileSync(BUILD_LOG, "utf8")) : build.out;
   writeFileSync(LAST_LOG, `$ cheat-sheet-blocks --write (exit ${blocks.code})\n${blocks.out}\n$ build (exit ${build.code})\n${buildOut}`);

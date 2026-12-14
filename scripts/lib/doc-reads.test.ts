@@ -8,6 +8,7 @@ describe("normalizeReads", () => {
   it("drops files a listed directory covers, and duplicates", () => {
     const lines = ["docs/grammar/beginner/clause.md", "docs/grammar/", "docs/meta/glosses.md", "docs/meta/glosses.md", "docs/grammar/beginner/"];
     assert.deepEqual(normalizeReads(lines), ["docs/grammar/", "docs/meta/glosses.md"]);
+    assert.deepEqual(normalizeReads([...lines, "./"]), ["./"]);
   });
 });
 
@@ -16,6 +17,7 @@ describe("readsCover", () => {
     assert.equal(readsCover(["docs/meta/glosses.md"], "docs/meta/glosses.md"), true);
     assert.equal(readsCover(["docs/grammar/"], "docs/grammar/beginner/new.md"), true);
     assert.equal(readsCover(["docs/grammar/"], "docs/meta/glosses.md"), false);
+    assert.equal(readsCover(["./"], "data/closed-words.csv"), true);
   });
 });
 

@@ -7,6 +7,9 @@
  * out, since they are erased. Only relative
  * specifiers are followed: a package is never the parser. A `.js` specifier resolves to the `.ts` file beside it, as
  * tsx maps it. It loads no module, so it costs a read of each file the test files reach.
+ *
+ * The result cache (scripts/lib/test-cache.ts) reads the same scan, and needs to know where it is blind: an `import()`
+ * whose path is not a string literal, and a specifier it cannot resolve to a file ({@link scanImports}, {@link scanGraph}).
  */
 import { readFileSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -16,16 +19,30 @@ export const PARSER_MODULE = "src/parse/sentence-parser.ts";
 
 const SPECIFIER = /(?:^|[\s;}])(?:import|export)\s+(type\s+)?(?:[\w*${}\s,]+?\s+from\s+)?["']([^"']+)["']|(?<!typeof\s+)\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
+/** A dynamic import whose argument is not one plain string literal: the scan cannot tell what it loads. */
+const DYNAMIC = /(?<![\w.$])import\(\s*(?!["'][^"'\n]*["']\s*[,)]|\))/;
+
 /** The specifiers a module's text imports at run time, in order: type-only imports and exports left out. */
 export function importSpecifiers(text: string): string[] {
-  const out: string[] = [];
+  return scanImports(text).specs;
+}
+
+/** One module's scan: its run-time specifiers, and whether it holds an `import()` of a path that is not a string literal. */
+export type ImportScan = { specs: string[]; dynamic: boolean };
+
+/** {@link importSpecifiers}, and whether the text holds an `import()` the scan cannot read. */
+export function scanImports(text: string): ImportScan {
+  const specs: string[] = [];
   for (const match of text.matchAll(SPECIFIER)) {
     if (match[1]) continue;
     const spec = match[2] ?? match[3];
-    if (spec !== undefined) out.push(spec);
+    if (spec !== undefined) specs.push(spec);
   }
-  return out;
+  return { specs, dynamic: DYNAMIC.test(text) };
 }
+
+/** A specifier that names a file, not a package: relative, absolute, a URL, or a package.json `imports` alias. */
+const FILE_SPECIFIER = /^(?:\.|\/|#|file:)/;
 
 /**
  * The repo path a relative `spec` imported from the file at `from` names, or undefined for a package or a file that does
@@ -38,18 +55,39 @@ export function resolveImport(from: string, spec: string, exists: (path: string)
     ? [base, base.replace(/js$/, "ts"), `${base.slice(0, -3)}.tsx`]
     : /\.[cm]?tsx?$/.test(base)
       ? [base]
-      : [`${base}.ts`, `${base}/index.ts`, `${base}.js`, `${base}/index.js`];
+      : [`${base}.ts`, `${base}/index.ts`, `${base}.js`, `${base}/index.js`, base];
   return candidates.find(exists);
 }
 
 /** The repo files each of `entries` reaches through its imports: file → the files it imports directly. */
 export function importGraph(entries: readonly string[], read: (path: string) => string, exists: (path: string) => boolean): Map<string, string[]> {
   const graph = new Map<string, string[]>();
+  for (const [file, node] of scanGraph(entries, (path) => scanImports(read(path)), exists)) graph.set(file, node.imports);
+  return graph;
+}
+
+/**
+ * One module of {@link scanGraph}: the repo files it imports; `blind`, why the scan cannot see all it loads (an
+ * `import()` of a path that is not a string literal, or a file specifier that names no file). A bare specifier is a
+ * package, which package-lock.json pins.
+ */
+export type GraphNode = { imports: string[]; blind: string[] };
+
+/** Each repo file `entries` reach through their imports, from `scan` of each, with what the scan of it could not see. */
+export function scanGraph(entries: readonly string[], scan: (path: string) => ImportScan, exists: (path: string) => boolean): Map<string, GraphNode> {
+  const graph = new Map<string, GraphNode>();
   const queue = [...entries];
   for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
     if (graph.has(file)) continue;
-    const imports = [...new Set(importSpecifiers(read(file)).map((spec) => resolveImport(file, spec, exists)).filter((path) => path !== undefined))];
-    graph.set(file, imports);
+    const { specs, dynamic } = scan(file);
+    const imports = new Set<string>();
+    const blind = dynamic ? ["an import() of a path that is not a string literal"] : [];
+    for (const spec of specs) {
+      const path = resolveImport(file, spec, exists);
+      if (path !== undefined) imports.add(path);
+      else if (FILE_SPECIFIER.test(spec)) blind.push(`an import of ${spec}, which names no file`);
+    }
+    graph.set(file, { imports: [...imports], blind });
     for (const next of imports) if (!graph.has(next)) queue.push(next);
   }
   return graph;
@@ -96,8 +134,21 @@ export function readImportGraph(files: readonly string[], root: string): Map<str
   return importGraph(
     files,
     (path) => readFileSync(join(root, path), "utf8"),
-    (path) => statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true,
+    (path) => {
+      try {
+        return statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
+        return false; // fallback: optional data: a path under a file (`x.json/index.ts`) names nothing
+      }
+    },
   );
+}
+
+/** Those of `files` whose imports reach the sentence parser, from a {@link scanGraph} that holds them. */
+export function parserFilesOf(graph: ReadonlyMap<string, GraphNode>, files: readonly string[]): Set<string> {
+  const reach = reaching(new Map([...graph].map(([file, node]) => [file, node.imports])), PARSER_MODULE);
+  return new Set(files.filter((file) => reach.has(file)));
 }
 
 /** Those of `files` (repo paths under `root`) whose imports reach the sentence parser. */

@@ -1,7 +1,9 @@
-// Preload for `npm run test-doc-reads`: logs every read of a file under docs/ (not the site's code
-// folder), AGENTS.md or TODO.md, one repo-relative path per line, to DOC_READS_OUT. A directory
-// listing logs the directory with a trailing slash, which stands for every file under it. Loaded
-// with `--require` through NODE_OPTIONS, so the scripts a test spawns are logged too.
+// Preload for `npm run test-doc-reads`: logs every read of a file in the checkout (not under
+// node_modules/, .git/ or tmp/), one repo-relative path per line, to DOC_READS_OUT. A directory
+// listing logs the directory with a trailing slash, which stands for every file under it; a listing
+// of the root logs `./`. Loaded with `--require` through NODE_OPTIONS, so the scripts a test spawns
+// are logged too, the modules tsx loads for them included. The recorder keeps the tracked and
+// untracked files among them (scripts/test-doc-reads.ts).
 const fs = require("node:fs");
 const path = require("node:path");
 const { syncBuiltinESMExports } = require("node:module");
@@ -30,15 +32,15 @@ if (out && root && !globalThis.__docReadsPatched) {
     if (Buffer.isBuffer(target)) target = target.toString();
     if (typeof target !== "string") return null;
     const r = path.relative(root, path.resolve(target)).split(path.sep).join("/");
-    if (r === "AGENTS.md" || r === "TODO.md") return r;
-    if (r !== "docs" && !r.startsWith("docs/")) return null;
-    if (r === "docs/grammar/.vitepress" || r.startsWith("docs/grammar/.vitepress/")) return null;
+    if (r === ".." || r.startsWith("../") || path.isAbsolute(r)) return null;
+    if (/^(node_modules|\.git|tmp)(\/|$)/.test(r)) return null;
     return r;
   };
   const note = (target, dir) => {
     const r = rel(target);
-    if (r === null) return;
-    const line = dir ? `${r}/` : r;
+    // A stat of the root reads nothing; a listing of it stands for every file.
+    if (r === null || (r === "" && !dir)) return;
+    const line = r === "" ? "./" : dir ? `${r}/` : r;
     if (seen.has(line)) return;
     seen.add(line);
     // No catch: a read the log misses would let `verify --changed` skip a test the doc change affects.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { importChain, importGraph, importSpecifiers, reaching, resolveImport } from "./test-imports.js";
+import { importChain, importGraph, importSpecifiers, reaching, resolveImport, scanGraph, scanImports } from "./test-imports.js";
 
 describe("test imports", () => {
   it("reads run-time specifiers and leaves out type-only imports and exports", () => {
@@ -29,6 +29,24 @@ describe("test imports", () => {
       ["./a.js", "./b.mjs", "./dir", "./dir/index.js", "./c.js", "./a", "chevrotain", "./gone.js"].map((spec) => resolveImport("src/x.ts", spec, exists)),
       ["src/a.ts", "src/b.mjs", "src/dir/index.ts", "src/dir/index.ts", "src/c.js", "src/a.ts", undefined, undefined],
     );
+  });
+
+  it("marks a module blind on an import() of a computed path or a specifier that names no file", () => {
+    const texts: Record<string, string> = {
+      "t.test.ts": 'import "./ok.js";\nimport "chevrotain";\nimport { x } from "node:fs";\nimport data from "./rows.json" with { type: "json" };',
+      "ok.ts": 'const m = await import("./lazy.js");\nexport type T = typeof import("./lazy.js");',
+      "lazy.ts": "const m = await import(`./${name}.js`);",
+      "gone.test.ts": 'import "./missing.js";\nimport "#alias";',
+      "rows.json": "[]",
+    };
+    const graph = scanGraph(["t.test.ts", "gone.test.ts"], (path) => scanImports(texts[path]!), (path) => path in texts);
+    assert.deepEqual(Object.fromEntries([...graph].map(([file, node]) => [file, node])), {
+      "t.test.ts": { imports: ["ok.ts", "rows.json"], blind: [] },
+      "ok.ts": { imports: ["lazy.ts"], blind: [] },
+      "lazy.ts": { imports: [], blind: ["an import() of a path that is not a string literal"] },
+      "rows.json": { imports: [], blind: [] },
+      "gone.test.ts": { imports: [], blind: ["an import of ./missing.js, which names no file", "an import of #alias, which names no file"] },
+    });
   });
 
   it("finds every file that reaches the target through a cycle, and the shortest chain to it", () => {

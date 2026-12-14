@@ -1,16 +1,19 @@
 /**
- * Which tests read which docs: the map `npm run test-doc-reads -- --write` records, and the lookup
- * `npm run verify -- --changed` uses to run, for a changed Markdown file, the tests that read it.
+ * Which tests read which files: the map `npm run test-doc-reads -- --write` records, the lookup
+ * `npm run verify -- --changed` uses to run, for a changed Markdown file, the tests that read it, and
+ * the reads part of the result cache's key (scripts/lib/test-cache.ts).
  *
  * The map (scripts/lib/test-doc-reads.json) gives each test file the hash of its source when it was
- * recorded and the paths it read under docs/ (plus AGENTS.md and TODO.md), repo-relative. A path
- * ending in `/` is a directory the test listed, and stands for every file under it. A test with no
- * entry, or whose source has changed since, counts as reading every doc: it runs for any doc change
- * until it is recorded again.
+ * recorded and the paths it read, repo-relative: every tracked or untracked file of the checkout
+ * (`tracked: true`; an older entry has only the docs), less the modules its own imports reach. A path
+ * ending in `/` is a directory the test listed, and stands for every file under it; `./` is the root.
+ * A test with no entry, or whose source has changed since, counts as reading every doc: it runs for
+ * any doc change until it is recorded again.
  */
 import { createHash } from "node:crypto";
 
-export type DocReads = Record<string, { hash: string; reads: string[] }>;
+/** Each test file's record: `tracked` when its reads cover every file of the checkout, not the docs alone. */
+export type DocReads = Record<string, { hash: string; reads: string[]; tracked?: true }>;
 
 /** The hash the map stores for a test file's source. */
 export function sourceHash(text: string): string {
@@ -21,12 +24,13 @@ export function sourceHash(text: string): string {
 export function normalizeReads(lines: readonly string[]): string[] {
   const all = [...new Set(lines.map((l) => l.trim()).filter(Boolean))];
   const dirs = all.filter((p) => p.endsWith("/"));
+  if (dirs.includes("./")) return ["./"];
   return all.filter((p) => !dirs.some((dir) => dir !== p && p.startsWith(dir))).sort();
 }
 
 /** Whether a recorded read list covers the path: the file itself, or a listed directory above it. */
 export function readsCover(reads: readonly string[], path: string): boolean {
-  return reads.some((r) => r === path || (r.endsWith("/") && path.startsWith(r)));
+  return reads.some((r) => r === path || r === "./" || (r.endsWith("/") && path.startsWith(r)));
 }
 
 /** Whether a changed path is one the map tracks: Markdown under docs/ outside the site's code folder, AGENTS.md or TODO.md. */
