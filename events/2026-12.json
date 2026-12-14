@@ -26376,5 +26376,251 @@
       "id": "clause-set-join-rows",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T16:25:00.468Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 3.287962574999999
+      }
+    },
+    "seq": 1487,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:00.514Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "finishing"
+    },
+    "seq": 1488,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:00.542Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:25:00.531Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "rebase",
+      "tip": "e2121b992498d15438c052445f0720f1d4c4b1d6"
+    },
+    "seq": 1489,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:00.562Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:25:00.556Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-landing-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "merged",
+      "tip": "e2121b992498d15438c052445f0720f1d4c4b1d6"
+    },
+    "seq": 1490,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:00.588Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:25:00.580Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "rebase",
+      "tip": "e2121b992498d15438c052445f0720f1d4c4b1d6"
+    },
+    "seq": 1491,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:00.735Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:25:00.731Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "rebase",
+      "tip": "92fba63888a2b99f2aa1dbc05dd5c1e25182e68d"
+    },
+    "seq": 1492,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:41.785Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-added",
+      "session": "5ca86031-288b-45ac-9fc6-494bd9ae1b02"
+    },
+    "seq": 1493,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:25:41.807Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:25:41.802Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "verify",
+      "tip": "3be589d4af44fe25ca17e150e41b5470f18ce83d"
+    },
+    "seq": 1494,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:26:52.682Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 95
+      },
+      "session": "15daab32-386a-44ca-a1c9-4b168a97ac8a",
+      "worktree": ".claude/worktrees/simplify-knowing-grade-glosses"
+    },
+    "seq": 1495,
+    "subject": {
+      "id": "simplify-knowing-grade-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:25.779Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 95
+        },
+        "step": "rebase",
+        "usd": 0.28
+      }
+    },
+    "seq": 1496,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:25.836Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:27:25.823Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
+      "step": "merge",
+      "tip": "3be589d4af44fe25ca17e150e41b5470f18ce83d"
+    },
+    "seq": 1497,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:26.164Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:27:26.155Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "4ea827a6f70bbc6b4fca5e820edfaf95d0581563",
+      "step": "fold",
+      "tip": "3be589d4af44fe25ca17e150e41b5470f18ce83d"
+    },
+    "seq": 1498,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:26.750Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:27:26.739Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "step-begun",
+      "main": "4ea827a6f70bbc6b4fca5e820edfaf95d0581563",
+      "step": "cleanup",
+      "tip": "3be589d4af44fe25ca17e150e41b5470f18ce83d"
+    },
+    "seq": 1499,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:27.279Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "done"
+    },
+    "seq": 1500,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
   }
 ]
