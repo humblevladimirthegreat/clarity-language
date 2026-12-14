@@ -444,6 +444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, the probe matched heredocs and loops; no phase owner call ran to its timeout, and P1 crashed before any final report
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -846,6 +847,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -904,6 +906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, the one match is a C10 heredoc of test source; no worker searched the verify log for a no-verdict line
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -964,6 +967,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, a queue run with no runner session
   - lean-tests-trim-workflow 2026-12-13: not exercised, no runner session (a crashed phase, then a session build)
   - lean-tests-recorded-git 2026-12-13: not exercised, a session build has no runner session; its 9 procedure reads were all sections through `npm run procedure`
+  - lean-tests-shard-load 2026-12-14: not exercised, a session build with no runner transcript
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1020,6 +1024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1327,6 +1332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1366,6 +1372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1404,6 +1411,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1510,6 +1518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1544,6 +1553,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1642,6 +1652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: harm, 2 `deny-stdin-read` fires (P1 leaves C6 and C7) blocked `grep -c … $F` / `$f` although the same command set the variable to a literal path first; 2 resent calls. Also 8 `diagnose-background` fires.
   - lean-tests-recorded-git 2026-12-13: harm, 7 `deny-stdin-read` fires on leaves; at least 3 denied an unquoted `$f`/`$T` set earlier in the same command (C6-runstory-d, C6-queue-b, C6-ui), which zsh does not drop, so the command would not have blocked; 9 `diagnose-background` fires (8 in the session, 1 in a leaf)
+  - lean-tests-shard-load 2026-12-14: helped, 0 `deny-stdin-read` fires; 4 `diagnose-background` fires in the session (baseline, both full verifies, the landing), each followed by other work and one read of the output when it finished, with no rerun, kill or poll
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1717,6 +1728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1794,6 +1806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1823,6 +1836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1852,6 +1866,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1879,6 +1894,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1924,6 +1940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1950,6 +1967,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: helped, P1's 20:37 `lookup-chain` fire was followed by no one-lookup chain in its 17 later calls (23 to 39); the session build's 150k of chains after its 12:44 fire (calls 43 to 45, 49 to 51, 115 to 118) is not a phase owner's
   - lean-tests-recorded-git 2026-12-13: no effect, one `lookup-chain` fire in the session near call 15; one-lookup chains still cost 111k later (calls 293 to 298)
+  - lean-tests-shard-load 2026-12-14: not exercised, no phase owner; the one `lookup-chain` fire was in the session build, whose calls 18 and 19 after it chained several lookups per command, with no flagged chain in the session after it
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1975,6 +1993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, the matches are C9's scoped runs of its own test files and a brief that names them; no full verify waited on the `token-report` shard on the critical path
   - lean-tests-recorded-git 2026-12-13: not exercised, the token-report tests ran only in per-file checks (C6-report-a, C6-report-b, the owner), and both full verifies took under 2 min
+  - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: leaf C3 ran the token-report tests in one scoped `timeout 90` call, and no full verify waited on that shard
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2020,6 +2039,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, three wait loops (P1's C1, C2 and C6) started on backgrounded `verify --changed` runs, and the container crash cut each off before it ended
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2031,7 +2051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that run `move-heading --emptying --write`: whether they follow the printed `next:` steps without searching for the sidebar, the redirect form or the generators, and whether they leave the level review's items alone
 - **Harm:** a step in the list that is wrong for the page, such as a session that drops a review item the review still needs, or a `next:` block printed when the page still teaches an H3
 - **Probe:** `bash /move-heading .*--emptying/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, probe matched nothing
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
@@ -2042,6 +2062,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2064,6 +2085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, every `verify --changed` ran on uncommitted edits; the session ran `--since main` once, for D6, after its full verify
   - lean-tests-recorded-git 2026-12-13: not exercised, no `verify --changed` ran in the session or its leaves; the two matches were full `verify -- --since main` runs
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
@@ -2086,6 +2108,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, P1 had no one-lookup chain after its fire; the session build's 150k after its fire is the shape the trigger names, but not a phase owner's
   - lean-tests-recorded-git 2026-12-13: promote, after the session's `lookup-chain` fire its one-lookup chains of three turns cost 111k (calls 293 to 295 at 56k, 296 to 298 at 55k), over the 50k trigger; not applied: the trigger names a phase owner and this was a session build, and a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
+  - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: no phase owner, and the session made no one-lookup chain of 3 or more turns after its fire
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2106,6 +2129,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2126,6 +2150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, no leaf timed a file old against new; the `git show HEAD:` copies (C1, C4, C11) were coverage probes and restores
   - lean-tests-recorded-git 2026-12-13: not exercised, the leaves' `git show HEAD:… > *.oldcount.test.ts` copies counted git starts, not times, which `--compare` does not cover (sketch 1)
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2145,6 +2170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2164,6 +2190,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2182,6 +2209,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, the only phase ended `DONE`, so there was no `HANDOFF` gate to reuse a verify at
   - lean-tests-trim-workflow 2026-12-13: not exercised, no runner gate ran (P1 crashed before a HANDOFF, and the session build landed with `--land`)
   - lean-tests-recorded-git 2026-12-13: not exercised, a session build has no handoff gate
+  - lean-tests-shard-load 2026-12-14: not exercised, a session build has no gate
 
 ### OPT-077 Bash calls that write a path get its edit-time warnings
 
@@ -2200,6 +2228,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, no edit under `docs/grammar/`; the match is a C6 heredoc
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
@@ -2218,6 +2247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: helped, both owners ran `lint:agent-summaries` after their summary edits (8ddd6217 call 40; 21f506b8 calls 19, 41, 43) and needed one scoped verify each for all their grammar clusters (calls 52 and 54); neither ran `lint:ageben` before committing, so C1's unused rows `polar.doubled` and `polar.pair` were found only by 21f506b8's baseline
   - lean-tests-trim-workflow 2026-12-13: not exercised, no grammar page; the match is a C11 heredoc of hook tests
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, no page under `docs/grammar/` was edited; the probe matched only a doc comment naming `lint:ageben`
 
 ### OPT-079 lint-fallbacks warning says which keys are drops
 
@@ -2248,6 +2278,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2264,6 +2295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2280,6 +2312,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: helped, P1 read main's times with `test-times -- --dir` (call 16) when its worktree had none, with no `find` or copy; calls 19 to 22 (54k) then looked for the base's own times, which the snapshot baseline does not keep
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: helped, the session's first `test-times` run that found no times (call 54) was followed at once by a `--dir` rerun (call 56), with no `find` or copy after it; the `find /` at call 44 came before any `test-times` run
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2296,6 +2329,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: not exercised, probe matched nothing
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2310,6 +2344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2324,6 +2359,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds an owner that ran three or more test-running leaves at once after 12cadc8e8, other than on purpose for short checks
 - **Runs:**
   - lean-tests-recorded-git 2026-12-13: not exercised, trigger not met: across 23 leaves, never more than two ran at once
+  - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: one worker leaf (C3), never more than one at once
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -2338,6 +2374,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -2351,6 +2388,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /GIT_LOG_FILE|QLOG_FILE|oldcount\.test/` or `bash /test-times -- --compare .*--git/`
 - **Status:** trial
 - **Runs:**
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -2364,6 +2402,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /lint-test-hooks\.ts|lint-fallbacks\.ts|lint-test-git\.ts/`
 - **Status:** trial
 - **Runs:**
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -2377,6 +2416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /cherry-pick --abort/` or `bash /unit-worktree -- remove .*--force/`
 - **Status:** trial
 - **Runs:**
+  - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
