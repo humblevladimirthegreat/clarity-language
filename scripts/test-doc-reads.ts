@@ -1,10 +1,12 @@
 /**
- * Records which docs each test file reads, for `npm run verify -- --changed`.
+ * Records which files each test file reads, for `npm run verify -- --changed` and the result cache of `npm test`
+ * (scripts/lib/test-cache.ts).
  *
- * Each test file runs alone under scripts/lib/doc-reads-preload.cjs, which logs the files it reads
- * under docs/ (and AGENTS.md, TODO.md), in the test's own process and in the scripts it spawns. The
- * result goes to scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). A read made through
- * `git` is not seen. A test that fails is still recorded, and named.
+ * Each test file runs alone, in a process of its own, under scripts/lib/doc-reads-preload.cjs, which logs the files of
+ * the checkout it reads, in the test's own process and in the scripts it spawns. Of those, the record keeps the tracked
+ * and untracked files and the directories that hold any, less the modules the test's own imports reach, which the
+ * cache's key hashes already. The result goes to scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). A read
+ * made through `git` is not seen. A test that fails is still recorded, and named.
  */
 import { spawn } from "node:child_process";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,11 +16,12 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import { normalizeReads, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { readTree } from "./lib/test-cache.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { readImportGraph } from "./lib/test-imports.ts";
 
 export const DOC_READS_FILE = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const PRELOAD = join(REPO_ROOT, "scripts", "lib", "doc-reads-preload.cjs");
-const JOBS = 3;
 
 function recordOne(test: string, dir: string): Promise<{ test: string; reads: string[]; ok: boolean }> {
   const out = join(dir, `${test.replaceAll("/", "__")}.txt`);
@@ -38,10 +41,12 @@ function recordOne(test: string, dir: string): Promise<{ test: string; reads: st
 
 const cli = defineCli({
   summary:
-    "Record which docs each test file reads, for `npm run verify -- --changed`, in scripts/lib/test-doc-reads.json.\n" +
-    "Alone it lists the test files with no current entry (none, or one made before the file last changed).",
+    "Record which files each test file reads, for `npm run verify -- --changed` and the result cache of `npm test`, in\n" +
+    "scripts/lib/test-doc-reads.json: each test file alone, in a process of its own. Alone it lists the test files with no\n" +
+    "current entry (none, one made before the file last changed, or one that records the docs alone).",
   flags: {
-    write: { type: "boolean", help: "record the test files named, or every test file when none is named (about 4 minutes)" },
+    write: { type: "boolean", help: "record the test files named, or every test file when none is named (about 4 minutes at 3 jobs)" },
+    jobs: { type: "string", value: "N", default: "3", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many test files to record at once; 1 on a machine short of memory" },
   },
   args: [
     {
@@ -64,7 +69,7 @@ async function main(): Promise<void> {
   const hashOf = (test: string) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8"));
 
   if (!write) {
-    const stale = all.filter((t) => map[t]?.hash !== hashOf(t));
+    const stale = all.filter((t) => !map[t]?.tracked || map[t]?.hash !== hashOf(t));
     console.log(`test-doc-reads: ${all.length - stale.length} of ${all.length} test files recorded`);
     for (const t of stale) console.log(`  not recorded: ${t}`);
     if (stale.length) console.log("  record them: npm run test-doc-reads -- --write FILE…");
@@ -72,6 +77,21 @@ async function main(): Promise<void> {
   }
 
   const todo = named.length ? named : all;
+  const tree = readTree(REPO_ROOT);
+  if ("error" in tree) throw new Error(`test-doc-reads: ${tree.error}`);
+  const paths = [...tree.tree.keys()];
+  const inCheckout = (read: string) => (read.endsWith("/") ? read === "./" || paths.some((path) => path.startsWith(read)) : tree.tree.has(read));
+  const graph = readImportGraph(todo, REPO_ROOT);
+  const closureOf = (test: string): Set<string> => {
+    const seen = new Set<string>();
+    for (const queue = [test]; queue.length; ) {
+      const file = queue.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      queue.push(...(graph.get(file) ?? []));
+    }
+    return seen;
+  };
   const dir = tmpPath("scratch", "doc-reads");
   mkdirSync(dir, { recursive: true });
   const failed: string[] = [];
@@ -80,17 +100,18 @@ async function main(): Promise<void> {
     while (next < todo.length) {
       const test = todo[next++]!;
       const result = await recordOne(test, dir);
-      map[test] = { hash: hashOf(test), reads: result.reads };
+      const own = closureOf(test);
+      map[test] = { hash: hashOf(test), reads: result.reads.filter((read) => inCheckout(read) && !own.has(read)), tracked: true };
       if (!result.ok) failed.push(test);
     }
   };
-  await Promise.all(Array.from({ length: JOBS }, worker));
+  await Promise.all(Array.from({ length: Number(flags.jobs) }, worker));
   // Drop tests that no longer exist, and keep the file's order stable.
   const sorted: DocReads = {};
   for (const t of all) if (map[t]) sorted[t] = map[t]!;
   writeFileSync(DOC_READS_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
   const readers = Object.values(sorted).filter((e) => e.reads.length).length;
-  console.log(`test-doc-reads: recorded ${todo.length} test file(s); ${readers} of ${Object.keys(sorted).length} read a doc`);
+  console.log(`test-doc-reads: recorded ${todo.length} test file(s); ${readers} of ${Object.keys(sorted).length} read a file they do not import`);
   for (const t of failed.sort()) console.log(`  failed while recording (entry kept): ${t}`);
 }
 
