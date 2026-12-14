@@ -17,6 +17,7 @@ import {
   processPlanFlag,
   readRunTimes,
   shardGroupOf,
+  shardLines,
   slowestTestLines,
   updateTimes,
   type CompareSide,
@@ -47,17 +48,61 @@ describe("test shards", () => {
     const times = new Map([["a", 30], ["c", 10]]);
     const own = new Set(["b", "e"]);
     assert.deepEqual(planShards(["a", "b", "c", "d", "e"], times, 2, new Map(), own), [
-      { files: ["a"], own: false },
-      { files: ["c", "d"], own: false },
-      { files: ["b", "e"], own: true },
+      { files: ["a"], own: false, parser: false },
+      { files: ["c", "d"], own: false, parser: false },
+      { files: ["b", "e"], own: true, parser: false },
     ]);
-    assert.deepEqual(planShards(["b", "e"], times, 4, new Map(), own), [{ files: ["b", "e"], own: true }]);
-    assert.deepEqual(planShards(["a", "c"], times, 4, new Map(), own), [{ files: ["a"], own: false }, { files: ["c"], own: false }]);
+    assert.deepEqual(planShards(["b", "e"], times, 4, new Map(), own), [{ files: ["b", "e"], own: true, parser: false }]);
+    assert.deepEqual(planShards(["a", "c"], times, 4, new Map(), own), [{ files: ["a"], own: false, parser: false }, { files: ["c"], own: false, parser: false }]);
     // A grouped file that owns a process leaves its group: the rest of the group still shares one shard.
     const groups = new Map([["a", "cache"], ["b", "cache"], ["c", "cache"]]);
-    assert.deepEqual(planShards(["a", "b", "c"], times, 4, groups, new Set(["b"])), [{ files: ["a", "c"], own: false }, { files: ["b"], own: true }]);
+    assert.deepEqual(planShards(["a", "b", "c"], times, 4, groups, new Set(["b"])), [{ files: ["a", "c"], own: false, parser: false }, { files: ["b"], own: true, parser: false }]);
     assert.equal(ownsProcess('import x from "y";\n// test-process: own\n'), true);
     assert.equal(ownsProcess("// test-process: shared\n// not test-process: own\n"), false);
+  });
+
+  it("packs the files that import the parser apart, splitting the shards so the slowest is fastest, a group whole", () => {
+    const files = ["p1", "p2", "p3", "q1", "q2", "q3", "g1", "g2"];
+    const times = new Map([["p1", 30], ["p2", 20], ["p3", 10], ["q1", 5], ["q2", 5], ["q3", 5], ["g1", 4], ["g2", 4]]);
+    const parser = new Set(["p1", "p2", "p3", "g2"]);
+    const groups = new Map([["g1", "cache"], ["g2", "cache"]]);
+    const shards = planShards(files, times, 4, groups, new Set(["q3"]), parser);
+    assert.deepEqual(shards, [
+      { files: ["p1"], own: false, parser: true },
+      { files: ["p2"], own: false, parser: true },
+      { files: ["p3", "g1", "g2"], own: false, parser: true },
+      { files: ["q1", "q2"], own: false, parser: false },
+      { files: ["q3"], own: true, parser: false },
+    ]);
+    // Files of one kind, or one shard, are not split; on a tie the fewer parser shards win.
+    assert.deepEqual(planShards(["p1", "p3"], times, 1, new Map(), new Set(), new Set(["p1"])), [{ files: ["p1", "p3"], own: false, parser: true }]);
+    assert.deepEqual(planShards(["p1", "p2"], times, 2, new Map(), new Set(), new Set(["p1", "p2"])), [
+      { files: ["p1"], own: false, parser: true },
+      { files: ["p2"], own: false, parser: true },
+    ]);
+    assert.deepEqual(planShards(["q1", "q2", "p3"], times, 3, new Map(), new Set(), new Set(["p3"])), [
+      { files: ["p3"], own: false, parser: true },
+      { files: ["q1"], own: false, parser: false },
+      { files: ["q2"], own: false, parser: false },
+    ]);
+  });
+
+  it("reads each shard's recorded times and prints them by shard number", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-shards-"));
+    try {
+      const log = (n: number, files: Record<string, number>, shard?: object) => writeFileSync(join(dir, `test-times-${n}.json`), JSON.stringify({ files, tests: {}, shard }));
+      log(10, { "own.test.ts": 2 }, { wall: 3, load: null, own: true, parser: false });
+      log(2, { "a.test.ts": 4, "b.test.ts": 6 }, { wall: 30.25, load: 12.5, own: false, parser: true });
+      log(1, { "c.test.ts": 1 });
+      assert.deepEqual(shardLines(readRunTimes(dir).shards), [
+        "shard  files  parser   test s   load s   wall s",
+        "    2      2  yes        10.0     12.5     30.3",
+        "   10      1  no own      2.0        -      3.0",
+        "slowest shard 30.3 s wall; summed over the shards, 12.5 s loading of 33.3 s wall",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("with no times it deals the files round; never more shards than files", () => {

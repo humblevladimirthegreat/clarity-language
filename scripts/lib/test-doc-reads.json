@@ -1334,12 +1334,16 @@
     "hash": "37040ed14bc3",
     "reads": []
   },
+  "scripts/lib/test-imports.test.ts": {
+    "hash": "bcb0dd9a16bc",
+    "reads": []
+  },
   "scripts/lib/test-repo.test.ts": {
     "hash": "0af02ab5f598",
     "reads": []
   },
   "scripts/lib/test-shards.test.ts": {
-    "hash": "9ca5a648817d",
+    "hash": "59f70ee14f49",
     "reads": []
   },
   "scripts/lib/token-report-closure.test.ts": {

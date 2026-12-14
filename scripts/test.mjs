@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Test runner: splits the test files across a few shards that run in parallel. Each
-// shard runs its files in one process, so the sentence parser, whose construction takes
-// seconds, is built once per shard instead of once per file.
+// shard runs its files in one process, so a module is loaded once per shard instead of once per file.
+// The files whose imports reach the sentence parser are packed into shards apart from the rest, so
+// a shard with none never loads or builds it (scripts/lib/test-imports.ts).
 // The files are packed by their recorded times (scripts/lib/test-times.tsv), so the shards
 // finish together; a full run leaves each file's seconds in tmp/logs/test-times-N.json for
 // `npm run test-times` (scripts/lib/test-shards.ts).
@@ -26,6 +27,7 @@ import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
+import { readParserFiles } from "./lib/test-imports.ts";
 import { parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
@@ -126,7 +128,7 @@ try {
   if (error?.code !== "ENOENT") throw error;
   // fallback: optional data: no recorded times, so every file weighs the same
 }
-const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root));
+const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root), readParserFiles(files, root));
 const shards = plan.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
@@ -140,9 +142,10 @@ if (record || opts.times) {
 
 /**
  * Adds the shard's wall seconds and load seconds (from its start to its first test, which with --test-isolation=none is
- * importing every file of the shard) to its times log as `shard`, for `npm run test-times -- --shards`; returns the load.
+ * importing every file of the shard), whether its files own a process and whether any imports the sentence parser, to its
+ * times log as `shard`, for `npm run test-times -- --shards`; returns the load.
  */
-function recordShard(log, { start, wall, own }) {
+function recordShard(log, { start, wall, own, parser }) {
   let times;
   try {
     times = JSON.parse(readFileSync(log, "utf8"));
@@ -151,7 +154,7 @@ function recordShard(log, { start, wall, own }) {
     return undefined; // fallback: optional data: a shard that crashed leaves no complete log, and its failure is reported
   }
   const load = typeof times.firstTestAt === "number" ? Math.max(0, (times.firstTestAt - start) / 1000) : undefined;
-  times.shard = { wall: Math.round(wall * 10) / 10, load: load === undefined ? null : Math.round(load * 10) / 10, own };
+  times.shard = { wall: Math.round(wall * 10) / 10, load: load === undefined ? null : Math.round(load * 10) / 10, own, parser };
   writeFileSync(log, `${JSON.stringify(times)}\n`);
   return load;
 }
@@ -190,7 +193,7 @@ function runShard(index) {
       if (finished) return;
       finished = true;
       const wall = (Date.now() - start) / 1000;
-      const load = record || opts.times ? recordShard(timesLog(index), { start, wall, own }) : undefined;
+      const load = record || opts.times ? recordShard(timesLog(index), { start, wall, own, parser: plan[index - 1].parser }) : undefined;
       // The shard's own summary is the last one: a child a test runs may print its own summary first.
       const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";
       if (verbose || (raw && code !== 0)) process.stdout.write(out);

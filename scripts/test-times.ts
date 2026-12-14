@@ -1,7 +1,8 @@
 /**
  * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts) and the suite
  * record the test cost check holds a full run to (scripts/lib/test-cost.ts), lists the slowest single tests of the
- * last full run, or prints each area's tests (`--areas`).
+ * last full run, prints each area's tests (`--areas`), prints each shard's load and wall seconds (`--shards`), or lists the
+ * test files whose imports reach the sentence parser (`--parser`).
  *
  * `--compare FILE` times FILE at a revision against the working copy instead, back to back; with `--git` it also counts
  * each side's git starts through a logging `git` first on PATH.
@@ -19,17 +20,21 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
+import { AREAS, areaOf } from "./lib/story-areas.ts";
 import { areaLines, areaTimes, suiteSeconds } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { PARSER_MODULE, importChain, readImportGraph, reaching } from "./lib/test-imports.ts";
 import {
   addCompareRun,
   compareLines,
   formatTimes,
-  packShards,
   parseSuiteRecord,
   parseTimes,
+  planShards,
+  readOwnProcessFiles,
   readRunTimes,
   readShardGroups,
+  shardLines,
   updateTimes,
   type CompareSide,
 } from "./lib/test-shards.ts";
@@ -50,6 +55,17 @@ const cli = defineCli({
     areas: {
       type: "boolean",
       help: "instead print each area's test files, tests and seconds in the last full run, and the seconds of its tests over the\nhalf-second budget, allowed files included (areas from areaOf, scripts/lib/story-areas.ts)",
+    },
+    shards: {
+      type: "boolean",
+      help: "instead print each shard of the last full run: its files, whether any imports the sentence parser, its test-seconds,\nits load seconds (from its start to its first test: importing its files) and its wall seconds",
+    },
+    parser: {
+      type: "string",
+      value: "AREA",
+      bare: "all",
+      check: (value) => value === "all" || (AREAS as readonly string[]).includes(value) || `all or an area: ${AREAS.join(", ")}`,
+      help: "instead list each test file (of AREA, default all) whose imports reach the sentence parser, which npm test packs\napart from the rest, with the shortest chain of imports to it (scripts/lib/test-imports.ts)",
     },
     tests: {
       type: "string",
@@ -135,6 +151,17 @@ function compare(file: string, rev: string, runs: number, countGit = false, run:
   for (const line of compareLines(sides.old, sides.new, readRunTimes(tmpPath("logs")).files.get(file))) console.log(line);
 }
 
+/** The lines of `--parser`: each test file of `area` (or all) whose imports reach the sentence parser, with its chain, then a count. */
+function parserLines(area: string): string[] {
+  const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
+  const graph = readImportGraph(files, REPO_ROOT);
+  const reach = reaching(graph, PARSER_MODULE);
+  const listed = files.filter((file) => reach.has(file) && (area === "all" || areaOf(file) === area));
+  const lines = listed.map((file) => `${areaOf(file) ?? "none"}  ${importChain(graph, file, PARSER_MODULE)!.join(" > ")}`);
+  const all = files.filter((file) => reach.has(file)).length;
+  return [...lines, `${listed.length} test file(s)${area === "all" ? "" : ` of ${area}`} reach ${PARSER_MODULE}; ${all} of ${files.length} in all`];
+}
+
 /** When this is a worktree, the lines naming the main checkout's newest times, which a reused baseline's full run left there. */
 function mainCheckoutTimes(): string[] {
   const root = mainCheckoutRoot(REPO_ROOT);
@@ -158,9 +185,20 @@ function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
   if (((flags.rev ?? flags.runs) !== undefined || flags.git) && flags.compare === undefined) cli.refuse(`--rev, --runs and --git go with --compare`);
-  const modes = [flags.compare !== undefined && "--compare", flags.tests !== undefined && "--tests", flags.areas && "--areas", (flags.write || flags["raise-record"]) && "--write"].filter(Boolean);
+  const modes = [
+    flags.compare !== undefined && "--compare",
+    flags.tests !== undefined && "--tests",
+    flags.areas && "--areas",
+    flags.shards && "--shards",
+    flags.parser !== undefined && "--parser",
+    (flags.write || flags["raise-record"]) && "--write",
+  ].filter(Boolean);
   if (modes.length > 1) cli.refuse(`${modes.join(" and ")} do not go together`);
-  if (flags.dir !== undefined && flags.compare !== undefined) cli.refuse(`--dir does not go with --compare`);
+  if (flags.dir !== undefined && (flags.compare ?? flags.parser) !== undefined) cli.refuse(`--dir does not go with ${flags.compare === undefined ? "--parser" : "--compare"}`);
+  if (flags.parser !== undefined) {
+    for (const line of parserLines(flags.parser)) console.log(line);
+    return;
+  }
   if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3), flags.git);
   const raise = flags["raise-record"];
   const write = flags.write || raise;
@@ -185,9 +223,18 @@ function main(): void {
     for (const line of areaLines(areaTimes(measured, tests))) console.log(line);
     return;
   }
+  if (flags.shards) {
+    if (!run.shards.length) cli.refuse(`the logs in ${shownDir} hold no shard times: they are from before npm test recorded them`);
+    for (const line of shardLines(run.shards)) console.log(line);
+    return;
+  }
   const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const known = new Set(files);
   const groups = readShardGroups(files, REPO_ROOT);
+  const own = readOwnProcessFiles(files, REPO_ROOT);
+  const graph = readImportGraph(files, REPO_ROOT);
+  const reach = reaching(graph, PARSER_MODULE);
+  const parser = new Set(files.filter((file) => reach.has(file)));
   // fallback: optional data: with no times file every row is new.
   const text = existsSync(TIMES_FILE) ? readFileSync(TIMES_FILE, "utf8") : "";
   const recorded = parseTimes(text);
@@ -200,8 +247,8 @@ function main(): void {
   for (const path of changes) console.log(`${path}: ${recorded.get(path) ?? "-"} → ${next.get(path) ?? "-"} s`);
   // How the shards would have balanced on the measured run, with the old rows and the new.
   const loads = (times: Map<string, number>) =>
-    packShards(files, times, SHARDS, groups)
-      .map((shard) => Math.round(shard.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0)))
+    planShards(files, times, SHARDS, groups, own, parser)
+      .map((shard) => Math.round(shard.files.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0)))
       .join(" / ");
   console.log(`${changes.length} row(s) ${write ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);
   console.log(`measured seconds per shard: ${loads(recorded)} now, ${loads(next)} with the new rows`);
