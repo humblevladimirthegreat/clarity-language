@@ -39,7 +39,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability", quote: "It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid." },
-        { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "For *can't*, the vowel after `x` says which kind: `o` for *just for now*, `e` for *not yet*, `u` for *never*." },
+        { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "`u` is the settled end, *never*; `e` is the middle, *not yet*; and `o` is the passing end, *just for now*." },
       ],
       accept: ["zazozon vozuyexal.", "zazozon gozuyexal.", "zalazun vozuyexol.", "zalazun vozuyexel.", "zalazun vozuyexul.", "zazozon vowuroxal. zalazun vowuroxar."],
       reject: [],
@@ -239,6 +239,7 @@ export const grammar = {
     noise: [
       { anchor: "can-and-cant.md#can-and-cant", quote: "Ageben puts English *can* and *can't* inside the verb or adjective: after the root you write `x` and a vowel, and the vowel also says whether a *can't* is for now, not yet, or never.", why: "the page's introduction; *never* names a vowel's meaning, and #can-xa and #can-t-xe-xo-xu state the rule" },
       { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead.", why: "the page's introduction to #ability-fallback, which states the rule (overlay.odam.h)" },
+      { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "(cue: `u` ≈ never, `e` ≈ not yet, `o` ≈ a dip)", why: "a cue; *never* names the vowel's meaning, which the section's scale sentence states" },
       { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "Put `e` or `u` in its place, and the sentence says *not yet* or *never*:", why: "*never* names the vowel's meaning in an example's lead-in, not a rule" },
       { anchor: "can-and-cant.md#beginner-ageben-to-english", quote: "*Ahelan can never run.*", why: "a Practice answer, an English gloss" },
       { anchor: "can-and-cant.md#beginner-pick-one", quote: "**`xo`** is *can't, just for now*; **`xu`** is *can never*.", why: "a Practice answer restating #can-t-xe-xo-xu" },

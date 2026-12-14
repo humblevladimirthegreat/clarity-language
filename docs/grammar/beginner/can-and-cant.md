@@ -22,7 +22,7 @@ Sections named by data:
 - #ability: 2 construction homes, 1 rejection, 2 interpreter classes, 2 frame keys, 6 grammar row cites (src/grammar/)
 - #can-xa: 2 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
-- #can-t-xe-xo-xu: 2 grammar row cites (src/grammar/)
+- #can-t-xe-xo-xu: 3 grammar row cites (src/grammar/)
 - #ability-fallback: 1 construction home, 2 overlay rows, 2 interpreter classes, 2 frame keys, 7 grammar row cites (src/grammar/)
 - #intention-adverbs: 2 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -37,9 +37,9 @@ Ageben puts English *can* and *can't* inside the verb or adjective: after the ro
 
 ### Ability and incapability {#ability}
 <a id="incapability"></a>
-<!-- Agent summary: can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; `xo` can't just for now (usually can); `xe` can't yet (the one to pick when unsure how lasting); `xu` can never / impossible. Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel. -->
+<!-- Agent summary: can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu` can never / impossible (`-l` end); `xe` can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo` can't just for now, usually can (`-r` end). Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability | rows 0e20f3349a71 | prose e0bd92eab6c4 | first stamp by agent 2026-12-12
+stamp: #ability | rows 0e20f3349a71 | prose c2868fe7af6e | confirmed by agent 2026-12-14, prose changed
 rows: 5 (src/grammar/intention/ability.ts)
 form ability / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form ability | set parser.WORD_READING_CONSTRUCTIONS
@@ -145,7 +145,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 <a id="ability-changeability"></a>
 <a id="ability-stance"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #can-t-xe-xo-xu | rows 75f60a079683 | prose 1870de9a1994 | first stamp by agent 2026-12-12
+stamp: #can-t-xe-xo-xu | rows 75f60a079683 | prose ff45d8720e95 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/intention/ability.ts)
 row reserved.abilityStackedVowel | word | open
   shape: [word] PoS:v|g|h ((w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:th|z|d|b|h|g|y|w|x))? ROOT:root ((x:x ROOT:root))* ability:x vowel:a|e|o|u{2,2} ending:l|m|n|r|rl|rm|rn plural:x?
@@ -155,7 +155,7 @@ row reserved.abilityStackedVowel | word | open
   reject: zazozon vozuyexual.
 -->
 
-For *can't*, the vowel after `x` says which kind: `o` for *just for now*, `e` for *not yet*, `u` for *never*. If you aren't sure how lasting it is, pick `e`.
+For *can't*, the vowel after `x` says which kind, and the three kinds are the [settled-to-passing scale](knowing.md#settled-to-passing) on the vowel, in the same order as [*never again*, *no longer* and *paused*](already-still-yet.md#stage-of-change) (`huvul`, `huvum`, `huvur`): `u` is the settled end, *never*; `e` is the middle, *not yet*; and `o` is the passing end, *just for now*. The ending stays the word's usual one. [When you're not sure](knowing.md#when-unsure) how lasting it is, pick `e`, the middle. (cue: `u` ≈ never, `e` ≈ not yet, `o` ≈ a dip)
 
 > `zalazun vozuyexol.`
 >
@@ -164,12 +164,11 @@ For *can't*, the vowel after `x` says which kind: `o` for *just for now*, `e` fo
 > "Alazun can't sing right now."
 
 <!-- cheat-sheet: knowing-intending -->
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| **`xa`** | they can (this verb or quality) | *can* | `a` ≈ full |
-| **`xo`** | they can't, just for now (they usually can) | *can't right now* | `o` ≈ a dip |
-| **`xe`** | they can't yet (use this if you are not sure how lasting it is) | *can't yet* | `e` ≈ not yet |
-| **`xu`** | they can never / it is impossible | *can never* / *impossible* | `u` ≈ never |
+| Word | Graded on | `xu` settled (`-l`) | `xe` middle (`-m`) | `xo` passing (`-r`) |
+|------|-----------|---------------------|--------------------|---------------------|
+| *can't* | how lasting the inability is | **`xu`** *can never* / *impossible* | **`xe`** *can't yet* | **`xo`** *can't right now*: they usually can |
+
+Plain *can* is `xa`, which is not on the scale.
 
 That example has `o`. Put `e` or `u` in its place, and the sentence says *not yet* or *never*:
 

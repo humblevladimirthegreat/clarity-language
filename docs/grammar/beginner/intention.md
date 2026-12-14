@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- intention.md
 <a id="plan-predict"></a>
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #plan | rows cf6009769f86 | prose 872af1fa3a6d | first stamp by agent 2026-12-12
+stamp: #plan | rows cf6009769f86 | prose 872af1fa3a6d | confirmed by agent 2026-12-14, prose unchanged
 rows: 3 (src/grammar/intention/core.ts)
 form thagor = plan-sketch | set overlay.plan
 form thagom = plan-itinerary | set overlay.plan
@@ -93,11 +93,9 @@ PLAN is about the whole sentence. Next to another word about the whole sentence,
 
 The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it is the middle, the likeliest case, so use it when you're unsure how much is worked out ([when unsure](knowing.md#when-unsure)).
 
-| Ageben | Use | English | Same root as | Cue |
-|--------|-----|---------|--------------|-----|
-| **`thagol`** | **atlas** | *am fully prepared to …*: hurdles are anticipated and prepared for | `agol` *map* | `-l` ≈ lasting (detours already drawn, so it holds up) |
-| **`thagom`** | **itinerary** (soft default) | *plan to …*: steps laid out | `agol` *map* | `-m` ≈ middle (the route, no backups) |
-| **`thagor`** | **sketch** | *intend to …*: the direction, details left open | `agol` *map* | `-r` ≈ right now (a rough direction) |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| PLAN | how fully planned | **`thagol`** atlas: *am fully prepared to …*, hurdles foreseen and prepared for | **`thagom`** itinerary: *plan to …*, steps laid out | **`thagor`** sketch: *intend to …*, the direction, details left open |
 
 The names come from maps, from the most detailed to the least: an atlas, an itinerary, a sketch. The first example on this page used `thagom`. Here is the same plan with the other two endings:
 

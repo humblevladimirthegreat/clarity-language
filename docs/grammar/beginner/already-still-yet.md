@@ -34,7 +34,7 @@ You say how far a change has come by now with four words, for *already*, *still*
 ### How far a change has come {#stage-of-change}
 <!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stage-of-change | rows 681274f3b714 | prose 95c1334b89b1 | first stamp by agent 2026-12-12
+stamp: #stage-of-change | rows 681274f3b714 | prose c048cf71fdf6 | confirmed by agent 2026-12-14, prose changed
 rows: 15 (src/grammar/residue/phase.ts)
 form havel / wavel = already.lasting | set overlay.phasal
 form havem / wavem = already | set overlay.phasal
@@ -171,23 +171,17 @@ The word `huvum` can also end a standing order, a command with `hual` or with li
 
 This command ends the order and leaves walking allowed. The prohibition `yul vowurol.` (*don't walk*) [ends the order too](restrictors.md), but it forbids walking from then on as well.
 
-The ending says how settled the current stage is, on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY: `-l` at the settled end, `-m` in the middle, `-r` at the passing end. Use `-m` when it could change back, or when you don't know. Use `-l` when it is not expected to. Use `-r` when it holds only for now: it is likely to change back soon.
-
-On *not yet*, the ending says how firmly you expect the change instead. Use `-m` when you expect it, or when you don't say how firmly. Use `-l` when you are sure it will come: *not yet, but it will*. Use `-r` when it may never come.
+The ending on these four words is the [settled-to-passing scale](knowing.md#settled-to-passing), read as how settled the current stage is. `-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon. On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`.
 
 <!-- cheat-sheet: knowing-intending -->
-| Ageben | Use | English |
-|--------|-----|---------|
-| `havel` | done, and it will stay done | *already, for good* |
-| `hawul` | goes on, with no end in sight | *still, and it will keep on* |
-| `thelol` | not yet, but it is sure to come | *not yet, but it will* |
-| `huvul` | stopped, and it will not come back | *never again* |
-| `haver` | done, but likely to come undone | *already, for now* |
-| `hawur` | goes on, but about to end | *still, for now* |
-| `thelor` | not yet, and it may never come | *not yet, maybe never* |
-| `huvur` | stopped for now; expected to resume | *paused* / *not for now* |
+| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+|------|-----------|--------------|-------------|--------------|
+| *already* | how settled the stage is | `havel` *already, for good* | `havem` *already* | `haver` *already, for now* |
+| *still* | how settled the stage is | `hawul` *still, and it will keep on* | `hawum` *still* | `hawur` *still, for now*: about to end |
+| *not yet* | how firmly you expect the change | `thelol` *not yet, but it will* | `thelom` *not yet* | `thelor` *not yet, maybe never* |
+| *no longer* | how settled the stage is | `huvul` *never again* | `huvum` *no longer* | `huvur` *paused* / *not for now*: expected to resume |
 
-The table has the four `-l` words first and then the four `-r` words, each group in the order of the first table. Here is *already* with all three endings, with Alazun's leaving as the change:
+Here is *already* with all three endings, with Alazun's leaving as the change:
 
 > `zalazun havem vudurul.`
 >
