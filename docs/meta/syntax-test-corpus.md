@@ -252,7 +252,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-1:** read as a plain report. A general truth (*the sun shines, as a rule*) would add *always* `hual`.
 - **STC-2–7, tense:** by design (no tense letter). The progressive is LIVE, the past is MEMORY, and the future is a channel + `blral`. *Tomorrow* is the day offset +1 on that channel. Each forecast has to choose a warrant; PATTERN is the honest one for sunrise.
 - **STC-5, *has been shining*:** *still* `hawum` carries "began earlier, goes on now". The English duration-up-to-now is only implied; a measured duration would need a measure phrase.
-- **STC-10, *now*:** LIVE already means "in view now" and takes no zero offset, so there is no separate *now* word.
+- **STC-10, *now*:** LIVE already means "in view now", so it needs no offset (a zero offset on it only repeats *now*), and there is no separate *now* word.
 - **STC-8:** with `v:shine` on *bright*, `hobulel vobulel` reads *shines brightly*, like the English.
 - **STC-11–13, *the people*:** `zual geyel` with no place hook is every person the situation is about. *Some of* / *many of* resume the known group (`zeyerx`) and give the amount, per the denominator recipe; *many* names the Typical bar.
 - **STC-15–20, *kitten*:** a live compound, *baby* `x` *cat* (`ebebexagada`); later mentions resume it in full.

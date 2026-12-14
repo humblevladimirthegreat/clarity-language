@@ -29,7 +29,7 @@ Inbound links: npm run page-refs -- mood-on-one-adjective.md
 
 ### Mood on one adjective
 <a id="mood-on-adjective"></a>
-<!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). -->
+<!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word: `zazozon wemem gadamul vowurol.` = walks, tired to an unexpected degree. The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mood-on-one-adjective | rows 9968c7f31198 | prose 2ead2f167c6b | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/knowing/moods.ts)
@@ -150,6 +150,16 @@ As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam
 > "Azozon sees a hat that may be red; I'm not saying what I'll do about it."
 
 Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try). Don't move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*. In `zazozon dahobal wagom gerulol vayebel.` the hat is *red as planned*: `wagom` is that ordinary word, and the sentence has no PLAN in it.
+
+[MIRATIVE](/mirative#mirative) stays on its own letter too, for the same reason: on `/w/` its spelling is the ordinary word `wemem` *surprisingly*. Before an adjective, `wemem` is a degree word, like *very*: it says how far the adjective goes, not that the fact surprised you.
+
+> `zazozon wemem gadamul vowurol.`
+>
+> [z-Azozon | [w-amazement | g-tired]] | v-walk
+>
+> "Azozon walks, tired to an unexpected degree."
+
+*Tired, which I didn't expect*, the fact and not the degree, has no one-adjective form: put `themem` on the clause, or say it in a sentence of its own.
 
 ### Practice {#advanced-practice}
 

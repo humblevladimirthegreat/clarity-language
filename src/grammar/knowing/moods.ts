@@ -114,6 +114,11 @@ export const grammar = {
         why: "a reading claim: on `/w/` a plan, decision, try or want spelling reads as its root's ordinary word (`zazozon dahobal wagom gerulol vayebel.` → `[w-plan | g-red]`); no form is ruled out",
       },
       { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`wagom` is that ordinary word, and the sentence has no PLAN in it", why: "a reading claim; no form is ruled out" },
+      {
+        anchor: "mood-on-one-adjective.md#mood-on-one-adjective",
+        quote: "*Tired, which I didn't expect*, the fact and not the degree, has no one-adjective form: put `themem` on the clause, or say it in a sentence of its own.",
+        why: "a reading claim: MIRATIVE has no `/w/` form (D-35), and `wemem` before an adjective reads as a degree word (`zazozon wemem gadamul vowurol.` → `[w-amazement | g-tired]`), as mirative.md#mirative's `wemem` paragraph says; no form is ruled out",
+      },
       { anchor: "mood-on-one-adjective.md#advanced-pick-one", quote: "**`wugem`** colors only the adjective; a clause **`thugem`** would frame the whole seeing.", why: "a practice answer, a reading claim; no form is ruled out" },
       { anchor: "mood-on-one-adjective.md#advanced-what-changes", quote: "Both channels sit on the adjective only", why: "a practice answer, a reading claim; no form is ruled out" },
       {

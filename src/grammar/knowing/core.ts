@@ -94,7 +94,7 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+"] } }, amount: { body: { sign: ["+"] } } },
       status: "closed",
       decision: "D-10",
-      message: "MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one",
+      message: "an offset may not go against its word's own time (MEMORY past, LIVE now, PLAN later), and zero has no sign",
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "One rule sets the sign: an offset may not go against the word's own time, and zero has no sign." },
         {
@@ -102,7 +102,7 @@ export const grammar = {
           quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
         },
         { anchor: "dated-channel.md#counting-from-now", quote: "A date is not counted from now, so it has no sign, and the sign rules above do not apply to it." },
-        { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do MEMORY and PLAN." },
+        { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN." },
       ],
       accept: [
         "zazozon thevum blugorum grugel vowurol.",
@@ -113,7 +113,7 @@ export const grammar = {
       reject: ["zazozon thevum blugorum gragel vowurol."],
     },
     {
-      // LIVE takes no signed offset; zero is unsigned (F3).
+      // LIVE takes no signed offset; zero is unsigned, a redundant *right now* (F3).
       id: "channelOffsetSign.live",
       shape: "partner",
       rejection: "channelOffsetSign",
@@ -121,8 +121,11 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+", "-"] } }, amount: { body: { sign: ["+", "-"] } } },
       status: "closed",
       decision: "D-10",
-      cite: { anchor: "dated-channel.md#counting-from-now", quote: "LIVE `thugem` takes no offset of either sign." },
-      accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol."],
+      cite: [
+        { anchor: "dated-channel.md#counting-from-now", quote: "LIVE `thugem` is now, so a signed offset goes against its time either way; only zero fits it." },
+        { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.`" },
+      ],
+      accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol.", "zazozon thugem blugorum gramol vowurol."],
       reject: ["zazozon thugem blugorum grugel vowurol.", "zazozon thugem blazurom grabal vowurol."],
     },
     {
@@ -291,7 +294,7 @@ export const grammar = {
       { anchor: "dated-channel.md#counting-from-now", quote: "Date the first sentence of a story, and the bare sentences after it happen then too", why: "a reading claim (the carried offset); no form is ruled out" },
       { anchor: "dated-channel.md#counting-from-now", quote: "A date with no digits, `blrel`, is *at some date or time*", why: "a reading claim about a label; no form is ruled out" },
       { anchor: "dated-channel.md#now", quote: "Ageben has no short *now* word: give the channel an offset of zero", why: "a note on the lexicon and advice; the zero offset is backed by `channelOffsetSign`" },
-      { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already means *now in view*, so it needs no offset", why: "a reading claim; a missing offset rules no form out" },
+      { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already means *now in view*, so `zazozon thugem vowurol.` is *Azozon is walking, I can see it* with no offset.", why: "a reading claim; a missing offset rules no form out" },
     ],
     pending: [
       { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it", why: "the engine accepts an offset on MAY, NOTIONAL, RESIDUE and FORMER, none a channel (`zazozon thomam blugorum grugel vowurol.`); difference D2 in kn1.md" },

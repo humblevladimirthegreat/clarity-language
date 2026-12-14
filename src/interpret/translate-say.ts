@@ -1,5 +1,6 @@
 /** Translator say words and holders (docs/meta/solver.md): the wrap a say word, a holder or a zone puts on a claim, as functions taking the translator. */
 import { namedEnglish } from "../closed-roots.js";
+import { isZoneHope } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
 import { wrapText, type Ctx, type Frames, type Why, type Wrap } from "./translate-types.js";
@@ -225,7 +226,8 @@ export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx)
   if (rest.length > 1 || (!holder && !rest.length)) return bad;
   const f = rest[0];
   const host = holder?.inner?.length === 1 && holder.inner[0]!.key === "overlay:evidential:th" ? holder.inner[0] : undefined;
-  const intention = f ? ZONE_INTENTIONS[f.key] : undefined;
+  // Hope after `uom` (`theguyom`, the parser's only speaker attitude there) is written as an intention is: `hope(Who)`.
+  const intention = f ? (ZONE_INTENTIONS[f.key] ?? (f.key === "slot:th" && f.words.length === 1 && isZoneHope(f.words[0]!) ? "hope" : undefined)) : undefined;
   const channel = f ? (f.key === "overlay:evidential:th" && !f.holderHost ? f : undefined) : host;
   const gloss = intention ? undefined : channel?.values["gloss"];
   if (holder && (!host || !(intention || (!f && gloss)))) return bad;

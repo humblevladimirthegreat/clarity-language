@@ -106,7 +106,7 @@ IDs are stable (code and other meta pages cite them). Retired IDs are not reused
 
 ### Contrary to a stance (`uom`)
 
-The stance after `uom` must have content the event can contradict: a norm, an intention, a wish, a report, or an expectation. The parser rejects other stances (`zoneKind`). Those cells are open in [unassigned-reserved](unassigned-reserved.md).
+The stance after `uom` must have content the event can contradict: a norm, an intention, a wish, a hope, a report, or an expectation. Of the speaker attitudes only hope is taught there (`uom theguyom`, *against my hopes*): it names an outcome that was still open, and the solver writes it as it writes a plan. The parser rejects other stances (`zoneKind`). Those cells, the other speaker attitudes among them, are open in [unassigned-reserved](unassigned-reserved.md).
 
 ### Whose plan or decision
 
