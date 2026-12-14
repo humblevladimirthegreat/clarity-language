@@ -113,7 +113,7 @@ row overlay.elor.th | word | allowed
 row overlay.phasal.w | word | allowed | each member of overlay.phasal
   slot: w {overlay.phasal}
   reads: frame:phase | family phase | reach adjective | key overlay:phasal:w
-  also cites: already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon dogozel w{member} guzemel vayebel.
 row retiredNotYet | word | closed | rejects retiredNotYet
   slot: h root elo !-n
